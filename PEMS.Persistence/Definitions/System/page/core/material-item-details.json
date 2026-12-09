@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "material-record",
             "fields": [
               {
@@ -161,7 +161,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -210,7 +210,7 @@
         {
           "id": "stocks",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "stocks",
             "title": {
               "en": "Stock by warehouse",
@@ -313,7 +313,7 @@
         {
           "id": "transactions",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "transactions",
             "title": {
               "en": "Recent transactions",
@@ -394,7 +394,7 @@
         {
           "id": "imports",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "imports",
             "title": {
               "en": "Import sources",
@@ -461,7 +461,7 @@
         {
           "id": "barcode-record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "material-barcode-record",
             "texts": {
               "notFound": {
@@ -568,7 +568,7 @@
         {
           "id": "barcode-tab",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "barcode-tab",
             "blocks": [
               {

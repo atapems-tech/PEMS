@@ -18,8 +18,10 @@ public sealed record PageFilterField
 {
     public required string Name { get; init; }
     public required TranslatableText Label { get; init; }
-    /// <summary>select, text, date, or hidden (SCRUM-845: a value kept in the query when the filters are applied, e.g. the id of the record of a details page).</summary>
+    /// <summary>The value type: select, text or date.</summary>
     public string Kind { get; init; } = "select";
+    /// <summary>SCRUM-845: a value kept in the query when the filters are applied (the id of the record of a details page), not shown; the same flag as <c>FieldDescriptor.Hidden</c> (SCRUM-1217).</summary>
+    public bool Hidden { get; init; }
     public string? Value { get; init; }
     public IReadOnlyList<PageFilterOption> Options { get; init; } = [];
     /// <summary>The empty choice of this select (the baseline "All projects"); null uses the bar's <see cref="PageFiltersOptions.All"/>.</summary>

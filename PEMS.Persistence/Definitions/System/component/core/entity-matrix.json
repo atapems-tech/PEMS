@@ -90,12 +90,14 @@
       {
         "id": "matrix",
         "component": "matrix",
-        "options": {
-          "id": "${id}",
+        "settings": {
           "cellType": "${cellType}",
+          "variant": "${variant}"
+        },
+        "inputs": {
+          "id": "${id}",
           "choices": "${choices}",
           "actionUrl": "${actionUrl}",
-          "variant": "${variant}",
           "bands": "${bands}",
           "bandBy": "${bandBy}",
           "cellUrl": "${cellUrl}",

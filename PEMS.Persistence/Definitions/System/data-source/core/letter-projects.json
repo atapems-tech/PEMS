@@ -13,10 +13,18 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "LetterPage",
-      "action": "Projects"
+      "entity": "Project",
+      "fields": [
+        "ProjectName"
+      ],
+      "sort": [
+        "ProjectName"
+      ],
+      "where": {
+        "IsActive": true
+      }
     }
   }
 }

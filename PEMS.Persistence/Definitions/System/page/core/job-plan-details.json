@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "job-plan-record",
             "fields": [
               {
@@ -100,7 +100,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -149,7 +149,7 @@
         {
           "id": "tasks",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "tasks",
             "title": {
               "en": "Tasks",
@@ -225,7 +225,7 @@
         {
           "id": "skills",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "skills",
             "title": {
               "en": "Required skills",
@@ -292,7 +292,7 @@
         {
           "id": "materials",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "materials",
             "title": {
               "en": "Required materials",

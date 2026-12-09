@@ -19,19 +19,21 @@
         {
           "id": "back",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "Back to the list",
               "fa": "بازگشت به فهرست"
             },
-            "tone": "neutral",
             "href": "/p/mdb"
           }
         },
         {
           "id": "head",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "mdb-head",
             "fields": [
               {
@@ -128,12 +130,14 @@
         {
           "id": "actions",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 1,
+            "height": 110
+          },
+          "inputs": {
             "id": "mdb-actions",
             "url": "/d/mdb-head?f.id={{params.id|url}}",
             "idField": "id",
-            "pageSize": 1,
-            "height": 110,
             "columns": [
               {
                 "key": "status",
@@ -204,7 +208,7 @@
         {
           "id": "h-a",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-a",
             "blocks": [
               {
@@ -221,7 +225,7 @@
         {
           "id": "part-a",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "part-a",
             "url": "/d/mdb-part-a?f.id={{params.id|url}}",
             "idField": "id",
@@ -296,7 +300,7 @@
         {
           "id": "add-a",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "add-a",
             "blocks": [
               {
@@ -313,7 +317,7 @@
         {
           "id": "h-b",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-b",
             "blocks": [
               {
@@ -330,7 +334,7 @@
         {
           "id": "part-b",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "part-b",
             "url": "/d/mdb-part-b?f.id={{params.id|url}}",
             "idField": "id",
@@ -405,7 +409,7 @@
         {
           "id": "add-b",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "add-b",
             "blocks": [
               {
@@ -422,7 +426,7 @@
         {
           "id": "h-c",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-c",
             "blocks": [
               {
@@ -439,7 +443,7 @@
         {
           "id": "part-c",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "part-c",
             "url": "/d/mdb-part-c?f.id={{params.id|url}}",
             "idField": "id",
@@ -514,7 +518,7 @@
         {
           "id": "add-c",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "add-c",
             "blocks": [
               {

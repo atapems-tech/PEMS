@@ -1,0 +1,132 @@
+{
+  "kind": "page",
+  "key": "erm-report-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "عکس فوری ثبت ریسک در گزارش",
+    "en": "Report register snapshot"
+  },
+  "description": {
+    "fa": "ثبت ریسک در لحظه‌ی ایجاد گزارش: یک ردیف برای هر ردیف فعال ثبت، بدون تغییر برای گزارش ماهانه.",
+    "en": "The register as it stood when a report was created: one row per active register row, kept unchanged for the monthly report."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-report-line",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-report-line",
+      "url": "/d/erm-report-line-grid",
+      "idField": "id",
+      "viewsKey": "erm-report-line",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد ثبت",
+            "en": "Register code"
+          },
+          "width": 140
+        },
+        {
+          "key": "unitName",
+          "header": {
+            "fa": "واحد",
+            "en": "Unit"
+          },
+          "width": 140
+        },
+        {
+          "key": "entryType",
+          "header": {
+            "fa": "نوع",
+            "en": "Type"
+          },
+          "width": 140
+        },
+        {
+          "key": "description",
+          "header": {
+            "fa": "شرح (انگلیسی)",
+            "en": "Description (English)"
+          },
+          "width": 280
+        },
+        {
+          "key": "rpn",
+          "header": {
+            "fa": "عدد اولویت",
+            "en": "RPN"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "level",
+          "header": {
+            "fa": "سطح",
+            "en": "Level"
+          },
+          "width": 140
+        },
+        {
+          "key": "strategy",
+          "header": {
+            "fa": "راهبرد",
+            "en": "Strategy"
+          },
+          "width": 140
+        },
+        {
+          "key": "entryStatus",
+          "header": {
+            "fa": "وضعیت در ثبت",
+            "en": "Register status"
+          },
+          "width": 140
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-report-line-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-report-line-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-report-line-create",
+      "newLabel": {
+        "fa": "جدید: عکس فوری ثبت ریسک در گزارش",
+        "en": "New: Report register snapshot"
+      }
+    }
+  }
+}

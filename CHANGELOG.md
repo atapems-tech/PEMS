@@ -3,6 +3,73 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-08 - SCRUM-1070: part catalogue diagnosis requester choices on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1070 (Robust DEC B9): `pc-admin-employee-choices` is `entity-options` over Employee under PartCatalogue.Admin (active, by last then first name, "{PersonnelCode} - {FirstName} {LastName}"), as PartCatalogueAdmin.EmployeeChoices listed them; the operation is removed and PartCatalogueAdminOperations no longer takes the database context. Employee FirstName, LastName, PersonnelCode and IsActive are granted to PartCatalogue.Admin.
+
+## 2026-12-04 - SCRUM-1051: Robust DEC B10, the vendor list and details on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1051: `vendors-grid` and `vendor-detail` read the Vendor registration with the generic `entity` provider (permission Vendors.View, as `Vendor.List` and `Vendor.Detail` checked) instead of the operations. The list keeps the order by name and the 2000-row cap. The counts `contracts`, `vdrItems` (every item, as before) and `overdueVdrItems` (not closed, planned before now, never submitted) are grid `counts`. Vendor makes its risk and qualification fields readable. Parity grants for Vendors.View: Contract `VendorId`, VDRItem `VendorId`, `WorkflowStatus` and `PlannedFirstIssueDate` (now readable), VDRSubmission `VDRItemId` (B11 agrees). On the vendor details page three record keys follow the row: `qualificationEffectiveDate`, `qualificationExpiryDate`, `qualificationEvidenceReference`. The qualification history and the two writes stay on their operations for now.
+
+## 2026-12-08 - SCRUM-1067: part catalogue report section filter on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1067 (Robust DEC B9): the section filter of the part catalogue report reads the generic `entity` grid; PartCatalogueReport.Sections and the uncalled `pc-report-sections` removed.
+
+## 2026-12-08 - SCRUM-1070: part catalogue admin commands on the generic entity writes (hamid)
+
+### Changed
+
+- SCRUM-1070 (Robust DEC B9): set section, update step, add/remove section commodity group, add/remove group 2 map and remove approver run on `entity.update` / `entity.create` / `entity.delete` under PartCatalogue.Admin with deny, unique and copyFrom checks; seven PartCatalogueAdmin commands removed.
+
+## 2026-12-08 - SCRUM-1069: part catalogue request list section filter on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1069 (Robust DEC B9): the section filter of the part catalogue request list reads the generic `entity` grid; PartCatalogueRequest.SectionChoices and the uncalled `pc-request-sections` removed.
+
+## 2026-12-08 - SCRUM-1189: an operator object inside a where is not a text (hamid)
+
+### Fixed
+
+- SCRUM-1189: the bilingual text check (`FileDefinitionStore.CheckTexts` at start-up and `tools/module-guard/guard.py` in CI) read an operator object of a fixed `where` such as `{ "ne": "Closed" }` or `{ "lt": "$now" }` as a one-language text, because `ne`, `lt` and `eq` look like language codes, so such a definition was refused. Nothing whose pointer contains `/where/` is a text now (entries, operator objects, the conditions of a `none` test). Guard self-test added (it fails without the fix). B7's `notIn` workaround stays as it is. Engine change.
+
+## 2026-12-08 - SCRUM-1177: dates, today() and addDays in the database form of an expression (hamid)
+
+### Changed
+
+- SCRUM-1177 (Robust DEC B9, engine turn): `CompiledExpression.ToLinq` translates date fields (their day), date comparisons and ordering, `today()` (a constant of the query) and `addDays(date, n)` with a whole number of days, so a `$expr` filter or a sortable computed column may compare dates with today (`NextDueDate <= addDays(today(), 30)`). The expression engine itself, its browser twin and the shared cases are unchanged.
+
+## 2026-12-08 - SCRUM-1038: the development pattern is renamed Robust Flexible DEC (hamid)
+
+### Changed
+
+- SCRUM-1038: the owner renamed the one development pattern (Data -> Engines -> Components with the ladder Use -> Extend -> Create) from Robust DEC to **Robust Flexible DEC**. AGENTS.md, the guidelines, the how-to, the PR template and the PEMS skills use the new name, and the PR line is now `Robust Flexible DEC: layer = ...`. Older code comments, CHANGELOG entries, plan rows and the audit snapshot keep the old name.
+
+## 2026-12-04 - SCRUM-1081, SCRUM-1079: Robust DEC B4, the last letter choice lists on the generic entity providers (hamid)
+
+### Changed
+
+- SCRUM-1081: three letter compose choice lists now use `entity-options`, with the same rows and order as before:
+  - contact groups: the user's own active groups and the shared ones, shared first, then by name. The LetterContactGroup row scope already reads exactly these.
+  - templates: active, ordered by name. A read grant on Correspondence.Create keeps the old check.
+  - requisitions: the newest 200 by creation date, labelled with the MR number. A read grant on Correspondence.Create keeps the old check; B9 agrees.
+- SCRUM-1079: the project and discipline filters of the letters list now use the `entity` grid: active rows, ordered by name.
+  - Project reads have no permission of their own.
+  - Discipline gets a read grant on Correspondence.View, the permission the old operation checked; B5 agrees.
+- SCRUM-1077: the `letter-departments` grid, which no page uses, now reads active departments by name from the `entity` grid. The Correspondence.View grant on Department covers it.
+
+### Removed
+
+- The operations LetterCompose.Templates, LetterCompose.Requisitions, LetterPage.Projects, LetterPage.Disciplines and LetterDetail.Departments.
+  - LetterPagesOperations no longer takes the database context.
+  - Cartable.Groups stays: the group list and the compose save use it.
+
 ## 2026-12-04 - SCRUM-1130: the DCC documents waiting for issue run on the entity grid with a 10-row limit (hamid)
 
 ### Changed

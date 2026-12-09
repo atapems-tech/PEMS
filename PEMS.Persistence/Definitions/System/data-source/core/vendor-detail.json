@@ -2,7 +2,7 @@
   "kind": "data-source",
   "key": "vendor-detail",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "en": "Vendor",
     "fa": "فروشنده"
@@ -13,13 +13,57 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
+    "permission": "Vendors.View",
     "parameters": {
-      "model": "Vendor",
-      "action": "Detail",
-      "args": {
-        "id": "param:id"
-      }
+      "entity": "Vendor",
+      "fields": [
+        "Name",
+        "VendorCode",
+        "Country",
+        "ContactName",
+        "ContactEmail",
+        "ContactPhone",
+        "RiskLevel",
+        "RiskScore",
+        "RiskAssessedDate",
+        "IsActive",
+        "QualificationStatus",
+        "QualificationCategory",
+        "QualificationEffectiveDate",
+        "QualificationExpiryDate",
+        "QualificationEvidenceReference",
+        "QualificationNotes"
+      ],
+      "search": [],
+      "counts": [
+        {
+          "name": "contracts",
+          "entity": "Contract",
+          "foreignKey": "VendorId"
+        },
+        {
+          "name": "vdrItems",
+          "entity": "VDRItem",
+          "foreignKey": "VendorId"
+        },
+        {
+          "name": "overdueVdrItems",
+          "entity": "VDRItem",
+          "foreignKey": "VendorId",
+          "where": {
+            "WorkflowStatus": {
+              "ne": "Closed"
+            },
+            "PlannedFirstIssueDate": {
+              "lt": "$now"
+            },
+            "Submissions": {
+              "none": true
+            }
+          }
+        }
+      ]
     }
   }
 }

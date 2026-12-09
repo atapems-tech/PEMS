@@ -19,7 +19,10 @@
         {
           "id": "report-nav",
           "component": "content-blocks",
-          "options": {
+          "settings": {
+            "variant": "buttons"
+          },
+          "inputs": {
             "id": "report-nav",
             "blocks": [
               {
@@ -78,14 +81,13 @@
                   "fa": "کاتالوگ قطعات"
                 }
               }
-            ],
-            "variant": "buttons"
+            ]
           }
         },
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "report-correspondence-filters",
             "resetUrl": "/p/report-correspondence",
             "fields": [
@@ -147,13 +149,15 @@
         {
           "id": "kpi-TotalLetters",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-slate"
+          },
+          "inputs": {
             "label": {
               "en": "Total",
               "fa": "کل"
             },
-            "icon": "bi-envelope",
-            "iconClass": "bg-icon-slate"
+            "icon": "bi-envelope"
           },
           "bindings": {
             "record": {
@@ -174,13 +178,15 @@
         {
           "id": "kpi-TotalIncoming",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-green"
+          },
+          "inputs": {
             "label": {
               "en": "Incoming",
               "fa": "ورودی"
             },
-            "icon": "bi-envelope-arrow-down",
-            "iconClass": "bg-icon-green"
+            "icon": "bi-envelope-arrow-down"
           },
           "bindings": {
             "record": {
@@ -200,13 +206,15 @@
         {
           "id": "kpi-TotalOutgoing",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-blue"
+          },
+          "inputs": {
             "label": {
               "en": "Outgoing",
               "fa": "خروجی"
             },
-            "icon": "bi-envelope-arrow-up",
-            "iconClass": "bg-icon-blue"
+            "icon": "bi-envelope-arrow-up"
           },
           "bindings": {
             "record": {
@@ -226,13 +234,15 @@
         {
           "id": "kpi-TotalInternal",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-purple"
+          },
+          "inputs": {
             "label": {
               "en": "Internal",
               "fa": "داخلی"
             },
-            "icon": "bi-envelope",
-            "iconClass": "bg-icon-purple"
+            "icon": "bi-envelope"
           },
           "bindings": {
             "record": {
@@ -252,13 +262,15 @@
         {
           "id": "kpi-OverdueReferrals",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-red"
+          },
+          "inputs": {
             "label": {
               "en": "Overdue Referrals",
               "fa": "ارجاعات معوق"
             },
-            "icon": "bi-exclamation-triangle",
-            "iconClass": "bg-icon-red"
+            "icon": "bi-exclamation-triangle"
           },
           "bindings": {
             "record": {
@@ -278,13 +290,15 @@
         {
           "id": "kpi-AvgReferralCompletionDays",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-amber"
+          },
+          "inputs": {
             "label": {
               "en": "Avg. Referral Time (days)",
               "fa": "میانگین زمان ارجاع (روز)"
             },
-            "icon": "bi-stopwatch",
-            "iconClass": "bg-icon-amber"
+            "icon": "bi-stopwatch"
           },
           "bindings": {
             "record": {
@@ -304,7 +318,7 @@
         {
           "id": "chart-volume-by-month",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/report-correspondence-chart-volume-by-month?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -348,7 +362,7 @@
         {
           "id": "chart-by-status",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/report-correspondence-chart-by-status?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -387,7 +401,7 @@
         {
           "id": "chart-by-discipline",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/report-correspondence-chart-by-discipline?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -427,7 +441,11 @@
         {
           "id": "list-top-tags",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 360
+          },
+          "inputs": {
             "id": "list-top-tags",
             "url": "/d/report-correspondence-top-tags?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "idField": "name",
@@ -449,9 +467,7 @@
                 "type": "number",
                 "width": 120
               }
-            ],
-            "pageSize": 10,
-            "height": 360
+            ]
           },
           "col": {
             "lg": 6
@@ -466,7 +482,11 @@
         {
           "id": "list-top-senders",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 360
+          },
+          "inputs": {
             "id": "list-top-senders",
             "url": "/d/report-correspondence-top-senders?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "idField": "name",
@@ -488,9 +508,7 @@
                 "type": "number",
                 "width": 120
               }
-            ],
-            "pageSize": 10,
-            "height": 360
+            ]
           },
           "col": {
             "lg": 6

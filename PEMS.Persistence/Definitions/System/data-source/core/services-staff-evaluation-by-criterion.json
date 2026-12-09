@@ -27,6 +27,13 @@
           "fn": "avg",
           "field": "score"
         }
+      ],
+      "lookups": [
+        {
+          "name": "criterionName",
+          "field": "criterionId",
+          "label": "title"
+        }
       ]
     }
   }

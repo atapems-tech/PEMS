@@ -20,7 +20,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "task-actions-links",
             "blocks": [
               {
@@ -45,7 +45,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "task-actions",
             "url": "/d/task-action-items",
             "idField": "id",

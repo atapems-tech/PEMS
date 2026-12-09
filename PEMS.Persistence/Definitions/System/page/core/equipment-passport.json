@@ -19,7 +19,10 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "settings": {
+            "variant": "minimal"
+          },
+          "inputs": {
             "id": "equipment-record",
             "fields": [
               {
@@ -149,8 +152,7 @@
                   "icon": "bi-pencil"
                 }
               ]
-            },
-            "variant": "minimal"
+            }
           },
           "bindings": {
             "record": {
@@ -172,7 +174,10 @@
             "showCount": false,
             "variant": "minimal"
           },
-          "options": {
+          "settings": {
+            "variant": "minimal"
+          },
+          "inputs": {
             "id": "equipment-overview-chips",
             "fields": [],
             "chips": [
@@ -245,8 +250,7 @@
                 },
                 "tab": "quality"
               }
-            ],
-            "variant": "minimal"
+            ]
           },
           "bindings": {
             "record": {
@@ -258,7 +262,7 @@
         {
           "id": "children",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "children",
             "title": {
               "en": "Child equipment",
@@ -299,7 +303,7 @@
         {
           "id": "suggested",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "suggested",
             "title": {
               "en": "Suggested links",
@@ -391,7 +395,11 @@
         {
           "id": "instrument",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 130
+          },
+          "inputs": {
             "id": "instrument",
             "url": "/d/equipment-instrument?f.id={{params.id|url}}",
             "idField": "instrumentId",
@@ -493,9 +501,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 5,
-            "height": 130
+            ]
           },
           "tab": {
             "key": "instrument",
@@ -511,7 +517,11 @@
         {
           "id": "mechanical",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 130
+          },
+          "inputs": {
             "id": "mechanical",
             "url": "/d/equipment-mechanical?f.id={{params.id|url}}",
             "idField": "tagNumber",
@@ -602,9 +612,7 @@
                 "width": 90,
                 "type": "number"
               }
-            ],
-            "pageSize": 5,
-            "height": 130
+            ]
           },
           "tab": {
             "key": "mechanical",
@@ -620,7 +628,11 @@
         {
           "id": "cm",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 130
+          },
+          "inputs": {
             "id": "cm",
             "url": "/d/equipment-condition-monitoring?f.id={{params.id|url}}",
             "idField": "pointCount",
@@ -661,9 +673,7 @@
                 "width": 120,
                 "type": "date"
               }
-            ],
-            "pageSize": 5,
-            "height": 130
+            ]
           },
           "tab": {
             "key": "cm",
@@ -679,7 +689,7 @@
         {
           "id": "cm-points",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "cm-points",
             "title": {
               "en": "Condition monitoring points",
@@ -768,7 +778,7 @@
         {
           "id": "cm-actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "cm-actions",
             "blocks": [
               {
@@ -812,7 +822,10 @@
             "icon": "bi-upc-scan",
             "showCount": false
           },
-          "options": {
+          "settings": {
+            "variant": "minimal"
+          },
+          "inputs": {
             "id": "equipment-barcode-record",
             "texts": {
               "notFound": {
@@ -899,8 +912,7 @@
                 },
                 "type": "date"
               }
-            ],
-            "variant": "minimal"
+            ]
           },
           "bindings": {
             "record": {
@@ -912,7 +924,7 @@
         {
           "id": "barcode-tab",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "barcode-tab",
             "blocks": [
               {
@@ -938,7 +950,11 @@
         {
           "id": "asset",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 130
+          },
+          "inputs": {
             "id": "asset",
             "url": "/d/equipment-asset?f.id={{params.id|url}}",
             "idField": "assetNumber",
@@ -992,9 +1008,7 @@
                 },
                 "width": 110
               }
-            ],
-            "pageSize": 5,
-            "height": 130
+            ]
           },
           "tab": {
             "key": "asset",
@@ -1009,7 +1023,7 @@
         {
           "id": "asset-actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "asset-actions",
             "blocks": [
               {
@@ -1035,7 +1049,7 @@
         {
           "id": "documents",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "documents",
             "title": {
               "en": "Engineering documents",
@@ -1099,7 +1113,7 @@
         {
           "id": "vdr",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "vdr",
             "title": {
               "en": "Vendor documents (VDR)",
@@ -1182,7 +1196,7 @@
         {
           "id": "mrs",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "mrs",
             "title": {
               "en": "Material requisitions",
@@ -1254,7 +1268,10 @@
               "fa": "قابلیت اطمینان"
             }
           },
-          "options": {
+          "settings": {
+            "variant": "minimal"
+          },
+          "inputs": {
             "id": "reliability",
             "fields": [
               {
@@ -1285,8 +1302,7 @@
                   "fa": "تعداد خرابی"
                 }
               }
-            ],
-            "variant": "minimal"
+            ]
           },
           "bindings": {
             "record": {
@@ -1310,7 +1326,7 @@
         {
           "id": "work-orders",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "work-orders",
             "title": {
               "en": "Work orders",
@@ -1367,7 +1383,7 @@
         {
           "id": "work-requests",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "work-requests",
             "title": {
               "en": "Work requests",
@@ -1440,7 +1456,7 @@
         {
           "id": "strategies",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "strategies",
             "title": {
               "en": "Maintenance strategies",
@@ -1506,7 +1522,7 @@
         {
           "id": "plans",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "plans",
             "title": {
               "en": "Maintenance plans",
@@ -1582,7 +1598,7 @@
         {
           "id": "maintenance-actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "maintenance-actions",
             "blocks": [
               {
@@ -1640,7 +1656,7 @@
         {
           "id": "inspections",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "inspections",
             "title": {
               "en": "Inspections",
@@ -1774,7 +1790,7 @@
             "icon": "bi-clipboard-pulse",
             "showCount": false
           },
-          "options": {
+          "inputs": {
             "id": "inspection-actions",
             "blocks": [
               {
@@ -1791,7 +1807,7 @@
         {
           "id": "ncrs",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "ncrs",
             "title": {
               "en": "Non-conformance reports",
@@ -1882,7 +1898,7 @@
         {
           "id": "mocs",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "mocs",
             "title": {
               "en": "Management of change",
@@ -1973,7 +1989,7 @@
         {
           "id": "tqs",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "tqs",
             "title": {
               "en": "Technical queries",
@@ -2064,7 +2080,7 @@
         {
           "id": "intelligence",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "intelligence",
             "title": {
               "en": "Classification",
@@ -2129,7 +2145,7 @@
         {
           "id": "suggestion",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "suggestion",
             "title": {
               "en": "Pending classification suggestion",
@@ -2236,7 +2252,7 @@
         {
           "id": "explanation",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "explanation",
             "title": {
               "en": "Classification explanation",
@@ -2293,7 +2309,7 @@
         {
           "id": "intel-activities",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "intel-activities",
             "title": {
               "en": "Applicable activities",
@@ -2350,7 +2366,7 @@
         {
           "id": "intel-pm-templates",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "intel-pm-templates",
             "title": {
               "en": "Candidate PM templates",
@@ -2416,7 +2432,7 @@
         {
           "id": "intel-failure-modes",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "intel-failure-modes",
             "title": {
               "en": "Applicable failure modes",
@@ -2465,7 +2481,7 @@
         {
           "id": "intel-standard-refs",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "intel-standard-refs",
             "title": {
               "en": "Standard references",
@@ -2514,7 +2530,7 @@
         {
           "id": "classification-actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "classification-actions",
             "blocks": [
               {

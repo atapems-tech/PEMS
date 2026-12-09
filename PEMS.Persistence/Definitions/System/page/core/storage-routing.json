@@ -202,7 +202,7 @@
         {
           "id": "storage-routing-intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "storage-routing-intro",
             "blocks": [
               {

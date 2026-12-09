@@ -16,7 +16,7 @@
         {
           "id": "routes",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "درخواست‌های مسیردهی‌شده",
               "en": "Routed requests"
@@ -36,7 +36,7 @@
         {
           "id": "routes-value",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "مبلغ برآوردی",
               "en": "Estimated value"
@@ -56,7 +56,7 @@
         {
           "id": "evaluations",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "ارزیابی تأمین‌کنندگان",
               "en": "Supplier evaluations"
@@ -76,7 +76,7 @@
         {
           "id": "evaluation-average",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "میانگین امتیاز ارزیابی",
               "en": "Average evaluation score"
@@ -96,7 +96,7 @@
         {
           "id": "progress",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "میانگین پیشرفت وزنی ٪",
               "en": "Average weighted progress %"
@@ -116,7 +116,7 @@
         {
           "id": "delay",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "میانگین تأخیر پیش‌بینی (روز)",
               "en": "Average forecast delay (days)"
@@ -136,7 +136,7 @@
         {
           "id": "guarantees",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "ضمانت‌نامه‌ها",
               "en": "Guarantees"
@@ -156,7 +156,7 @@
         {
           "id": "guarantee-amount",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "مبلغ ضمانت‌نامه‌ها",
               "en": "Guarantee amount"
@@ -176,7 +176,7 @@
         {
           "id": "h-levels",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-levels",
             "blocks": [
               {
@@ -193,12 +193,14 @@
         {
           "id": "by-level",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 260
+          },
+          "inputs": {
             "id": "supply-by-level",
             "url": "/d/supply-stats-routes-by-level",
             "idField": "dealLevel",
-            "pageSize": 10,
-            "height": 260,
             "columns": [
               {
                 "key": "dealLevel",
@@ -232,7 +234,7 @@
         {
           "id": "h-bands",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-bands",
             "blocks": [
               {
@@ -249,12 +251,14 @@
         {
           "id": "by-band",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 260
+          },
+          "inputs": {
             "id": "supply-by-band",
             "url": "/d/supply-stats-evaluations-by-level",
             "idField": "band",
-            "pageSize": 10,
-            "height": 260,
             "columns": [
               {
                 "key": "band",

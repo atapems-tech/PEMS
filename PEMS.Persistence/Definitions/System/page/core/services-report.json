@@ -16,11 +16,57 @@
     "route": "services-report",
     "permission": "Services.View",
     "regions": {
+      "header": [
+        {
+          "id": "period",
+          "component": "page-filters",
+          "inputs": {
+            "id": "services-report-period",
+            "resetUrl": "/p/services-report",
+            "fields": [
+              {
+                "name": "fromDate",
+                "label": {
+                  "fa": "از تاریخ",
+                  "en": "From"
+                },
+                "kind": "date",
+                "value": "{{params.fromDate}}"
+              },
+              {
+                "name": "toDate",
+                "label": {
+                  "fa": "تا (خود آن روز شامل نمی‌شود)",
+                  "en": "Until (that day not included)"
+                },
+                "kind": "date",
+                "value": "{{params.toDate}}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "period-note",
+          "component": "content-blocks",
+          "inputs": {
+            "id": "period-note",
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "fa": "بازه‌ی تاریخ روی ارقام خودرو، هزینه‌ی سفر، روزمزد، پرواز و ورزش اعمال می‌شود؛ ردیف‌های بازرسی، چک‌لیست، وعده، سهمیه و ارزیابی تاریخ جداگانه ندارند و همه‌ی دوره‌ها را نشان می‌دهند.",
+                  "en": "The date range applies to vehicle, travel cost, day-labour, flight and sport figures; inspection, checklist, meal, quota and evaluation rows have no date of their own and show all periods."
+                }
+              }
+            ]
+          }
+        }
+      ],
       "kpis": [
         {
           "id": "vehicle-requests",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "درخواست‌های خودرو",
               "en": "Vehicle requests"
@@ -29,7 +75,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-vehicle-requests",
+              "source": "/d/services-total-vehicle-requests?f.requestDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
               "first": true,
               "map": {
                 "value": "value"
@@ -40,7 +86,7 @@
         {
           "id": "travel-cost",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "هزینه‌ی ایاب‌وذهاب",
               "en": "Travel cost"
@@ -49,7 +95,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-travel-cost",
+              "source": "/d/services-total-travel-cost?f.tripDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
               "first": true,
               "map": {
                 "value": "value"
@@ -60,7 +106,7 @@
         {
           "id": "cleaning-pct",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "درصد انجام نظافت",
               "en": "Cleaning done %"
@@ -80,7 +126,7 @@
         {
           "id": "pantry-rating",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "میانگین آبدارخانه (از ۴)",
               "en": "Pantry average (of 4)"
@@ -100,7 +146,7 @@
         {
           "id": "day-labour",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "درخواست‌های روزمزد",
               "en": "Day-labour requests"
@@ -109,7 +155,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-day-labour",
+              "source": "/d/services-total-day-labour?f.requestDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
               "first": true,
               "map": {
                 "value": "value"
@@ -120,7 +166,7 @@
         {
           "id": "welfare-cost",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "هزینه‌ی فعالیت‌های رفاهی",
               "en": "Welfare activity cost"
@@ -129,7 +175,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-sport",
+              "source": "/d/services-total-sport?f.activityDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
               "first": true,
               "map": {
                 "value": "cost"
@@ -142,7 +188,7 @@
         {
           "id": "kitchen-conformity",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "kitchen-conformity",
             "title": {
               "fa": "انطباق بازرسی آشپزخانه",
@@ -152,7 +198,7 @@
             "idField": "resultId",
             "columns": [
               {
-                "key": "resultId",
+                "key": "resultName",
                 "header": {
                   "fa": "نتیجه",
                   "en": "Result"
@@ -183,7 +229,7 @@
         {
           "id": "accommodation-conformity",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "accommodation-conformity",
             "title": {
               "fa": "انطباق بازرسی اسکان",
@@ -193,7 +239,7 @@
             "idField": "resultId",
             "columns": [
               {
-                "key": "resultId",
+                "key": "resultName",
                 "header": {
                   "fa": "نتیجه",
                   "en": "Result"
@@ -224,7 +270,7 @@
         {
           "id": "meals-by-unit",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "meals-by-unit",
             "title": {
               "fa": "وعده‌ها به تفکیک واحد",
@@ -267,7 +313,7 @@
         {
           "id": "quota-by-item",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "quota-by-item",
             "title": {
               "fa": "سهمیه‌ی تحویلی به تفکیک قلم",
@@ -277,7 +323,7 @@
             "idField": "itemId",
             "columns": [
               {
-                "key": "itemId",
+                "key": "itemName",
                 "header": {
                   "fa": "قلم",
                   "en": "Item"
@@ -308,7 +354,7 @@
         {
           "id": "staff-by-criterion",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "staff-by-criterion",
             "title": {
               "fa": "ارزیابی نیروها به تفکیک معیار",
@@ -318,7 +364,7 @@
             "idField": "criterionId",
             "columns": [
               {
-                "key": "criterionId",
+                "key": "criterionName",
                 "header": {
                   "fa": "معیار",
                   "en": "Criterion"
@@ -349,13 +395,13 @@
         {
           "id": "labour-by-status",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "labour-by-status",
             "title": {
               "fa": "روزمزد به تفکیک وضعیت",
               "en": "Day-labour requests by status"
             },
-            "url": "/d/services-day-labour-by-status",
+            "url": "/d/services-day-labour-by-status?f.requestDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
             "idField": "status",
             "columns": [
               {
@@ -383,17 +429,17 @@
         {
           "id": "sport-by-activity",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "sport-by-activity",
             "title": {
               "fa": "فعالیت ورزشی به تفکیک نوع",
               "en": "Sport activities by type"
             },
-            "url": "/d/services-sport-by-activity",
+            "url": "/d/services-sport-by-activity?f.activityDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
             "idField": "activityId",
             "columns": [
               {
-                "key": "activityId",
+                "key": "activityName",
                 "header": {
                   "fa": "فعالیت",
                   "en": "Activity"
@@ -433,17 +479,17 @@
         {
           "id": "flights-by-result",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "flights-by-result",
             "title": {
               "fa": "پروازها به تفکیک نتیجه",
               "en": "Flights by result"
             },
-            "url": "/d/services-flights-by-result",
+            "url": "/d/services-flights-by-result?f.flightDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
             "idField": "resultId",
             "columns": [
               {
-                "key": "resultId",
+                "key": "resultName",
                 "header": {
                   "fa": "نتیجه",
                   "en": "Result"

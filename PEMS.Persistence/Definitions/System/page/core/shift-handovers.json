@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "shift-handover-filters",
             "resetUrl": "/p/shift-handovers",
             "fields": [
@@ -68,7 +68,7 @@
         {
           "id": "new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new",
             "blocks": [
               {
@@ -85,7 +85,11 @@
         {
           "id": "handovers",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 520
+          },
+          "inputs": {
             "id": "handovers",
             "url": "/d/shift-handover-list?f.status={{params.status|url}}",
             "idField": "shiftHandoverId",
@@ -162,9 +166,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 25,
-            "height": 520
+            ]
           }
         }
       ]

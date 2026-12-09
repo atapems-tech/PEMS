@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "scan-filters",
             "resetUrl": "/p/barcode-scan",
             "fields": [
@@ -38,7 +38,11 @@
         {
           "id": "resolution",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 200
+          },
+          "inputs": {
             "id": "resolution",
             "url": "/d/barcode-resolution?f.code={{params.code|url}}&f.expectedTargetType={{params.expectedTargetType|url}}&f.expectedTargetId={{params.expectedTargetId|url}}",
             "idField": "targetType",
@@ -101,9 +105,7 @@
                 },
                 "width": 300
               }
-            ],
-            "pageSize": 5,
-            "height": 200
+            ]
           }
         }
       ]

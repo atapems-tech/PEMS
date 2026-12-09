@@ -25,8 +25,8 @@
                 foreach (var a in Options.Attributes) attrs[a.Key] = a.Value;
             return new ButtonFrameOptions
             {
-                Tone = "neutral", Size = "small", Outline = true,
-                Css = string.IsNullOrWhiteSpace(Options.PageClass) ? "pems-contextual-help-btn" : "pems-contextual-help-btn " + Options.PageClass.Trim(),
+                Tone = "neutral", Size = Size.Small, Outline = true,
+                Css = string.IsNullOrWhiteSpace(Options.Css) ? "pems-contextual-help-btn" : "pems-contextual-help-btn " + Options.Css.Trim(),
                 Attributes = attrs
             };
         }

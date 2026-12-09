@@ -87,7 +87,6 @@
       {
         "id": "chart",
         "component": "chart",
-        "options": {},
         "bindings": {
           "chart": {
             "source": "${url}",

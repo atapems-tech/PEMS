@@ -57,6 +57,9 @@ public sealed class RecordRollupTests
     [InlineData("""{ "name": "n", "type": "number", "rollup": { "recordType": "audit-item", "parent": "auditId", "measure": "count", "field": "amount" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/field")]
     [InlineData("""{ "name": "n", "type": "number", "rollup": { "recordType": "audit-item", "parent": "auditId", "measure": "count", "where": [] }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/where")]
     [InlineData("""{ "name": "n", "type": "number", "rollup": { "recordType": "audit-item", "parent": "auditId", "measure": "count", "sql": "x" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/sql")]
+    [InlineData("""{ "name": "n", "type": "number", "rollup": { "recordType": "audit-item", "parent": "auditId", "measure": "latest" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/field")]
+    [InlineData("""{ "name": "n", "type": "number", "rollup": { "recordType": "audit-item", "parent": "auditId", "measure": "max", "field": "amount", "order": "note" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/order")]
+    [InlineData("""{ "name": "n", "type": "number", "rollup": { "recordType": "audit-item", "parent": "auditId", "measure": "latest", "field": "amount", "order": "x;y" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/order")]
     [InlineData("""{ "name": "n", "type": "number", "required": true, "rollup": { "recordType": "audit-item", "parent": "auditId", "measure": "count" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup")]
     [InlineData("""{ "name": "n", "type": "number", "compute": "1", "rollup": { "recordType": "audit-item", "parent": "auditId", "measure": "count" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup")]
     public void A_bad_rollup_is_refused_at_its_pointer(string field, string pointer)
@@ -90,6 +93,37 @@ public sealed class RecordRollupTests
         Assert.Contains("COALESCE(SUM(c.[amount]), 0)", sum, StringComparison.Ordinal);
         Assert.DoesNotContain("IN (", sum, StringComparison.Ordinal);
         Assert.Contains("AVG(CAST(c.[amount] AS decimal(38, 6)))", RecordRollups.RefreshSql(audit, audit.Field("average")!, types["audit-item"], [], null, null), StringComparison.Ordinal);
+    }
+
+    private const string Latest = """
+        ,
+        { "name": "lastAmount", "type": "decimal", "rollup": { "recordType": "audit-item", "parent": "auditId", "measure": "latest", "field": "amount", "order": "note", "where": { "isActive": true } }, "title": { "fa": "آخرین مبلغ", "en": "Last amount" } },
+        { "name": "newestAmount", "type": "decimal", "rollup": { "recordType": "audit-item", "parent": "auditId", "measure": "latest", "field": "amount" }, "title": { "fa": "جدیدترین مبلغ", "en": "Newest amount" } }
+        """;
+
+    [Fact]
+    public void A_latest_keeps_the_field_of_the_newest_child_row_by_order_then_by_id()   // SCRUM-1206
+    {
+        Assert.Empty(Validate(Latest));
+        var audit = RecordTypeKind.Parse("audit", Audit(Latest));
+        var latest = audit.Field("lastAmount")!.Rollup!;
+        Assert.Equal(("latest", (string?)"amount", (string?)"note"), (latest.Measure, latest.Field, latest.Order));
+        Assert.Null(audit.Field("newestAmount")!.Rollup!.Order);
+        var child = RecordTypeKind.Parse("audit-item", Item);
+        var types = new Dictionary<string, RecordType>(StringComparer.Ordinal) { [audit.Key] = audit, [child.Key] = child };
+        Assert.Empty(RecordRollups.Problems(audit, types));
+
+        var parameters = new List<object?>();
+        var sql = RecordRollups.RefreshSql(audit, audit.Field("lastAmount")!, child, parameters, [4], null);
+        Assert.Contains("(SELECT TOP (1) c.[amount] FROM", sql, StringComparison.Ordinal);
+        Assert.Contains("ORDER BY c.[note] DESC, c.[Id] DESC)", sql, StringComparison.Ordinal);
+        Assert.Contains("c.[auditId] = p.[Id]", sql, StringComparison.Ordinal);
+        Assert.Equal(new object?[] { true, 4 }, parameters);
+        Assert.Contains("ORDER BY c.[Id] DESC)", RecordRollups.RefreshSql(audit, audit.Field("newestAmount")!, child, [], null, null), StringComparison.Ordinal);
+
+        var badOrder = RecordTypeKind.Parse("audit", Audit(Latest.Replace("\"order\": \"note\"", "\"order\": \"missing\"", StringComparison.Ordinal)));
+        Assert.Contains(RecordRollups.Problems(badOrder, new Dictionary<string, RecordType>(StringComparer.Ordinal) { [badOrder.Key] = badOrder, [child.Key] = child }),
+            p => p.Contains("'missing' of order is not a field", StringComparison.Ordinal));
     }
 
     [Fact]

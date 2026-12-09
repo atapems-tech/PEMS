@@ -19,7 +19,7 @@
         {
           "id": "ife",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "امتیاز IFE",
               "en": "IFE score"
@@ -39,7 +39,7 @@
         {
           "id": "efe",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "امتیاز EFE",
               "en": "EFE score"
@@ -61,7 +61,7 @@
         {
           "id": "ife-factors",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-ife-factors",
             "title": {
               "fa": "عوامل داخلی (IFE)",
@@ -90,8 +90,8 @@
               {
                 "key": "weight",
                 "header": {
-                  "fa": "وزن (درصد)",
-                  "en": "Weight (%)"
+                  "fa": "وزن (سهم از ۱)",
+                  "en": "Weight (share of 1)"
                 },
                 "width": 120,
                 "type": "number"
@@ -104,6 +104,15 @@
                 },
                 "width": 100,
                 "type": "number"
+              },
+              {
+                "key": "score",
+                "header": {
+                  "fa": "امتیاز وزنی (وزن × رتبه)",
+                  "en": "Weighted score (weight × rating)"
+                },
+                "width": 150,
+                "type": "number"
               }
             ]
           }
@@ -111,7 +120,7 @@
         {
           "id": "efe-factors",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-efe-factors",
             "title": {
               "fa": "عوامل خارجی (EFE)",
@@ -140,8 +149,8 @@
               {
                 "key": "weight",
                 "header": {
-                  "fa": "وزن (درصد)",
-                  "en": "Weight (%)"
+                  "fa": "وزن (سهم از ۱)",
+                  "en": "Weight (share of 1)"
                 },
                 "width": 120,
                 "type": "number"
@@ -154,6 +163,15 @@
                 },
                 "width": 100,
                 "type": "number"
+              },
+              {
+                "key": "score",
+                "header": {
+                  "fa": "امتیاز وزنی (وزن × رتبه)",
+                  "en": "Weighted score (weight × rating)"
+                },
+                "width": 150,
+                "type": "number"
               }
             ]
           }
@@ -163,7 +181,7 @@
         {
           "id": "ie-guide",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "ie-guide",
             "blocks": [
               {

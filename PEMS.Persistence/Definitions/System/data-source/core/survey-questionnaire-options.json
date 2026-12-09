@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "survey-questionnaire-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پرسشنامه‌ها (گزینه‌ها)",
+    "en": "Questionnaires (choices)"
+  },
+  "description": {
+    "fa": "پرسشنامه‌ها (گزینه‌ها)",
+    "en": "Questionnaires (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "survey-questionnaire",
+      "label": "title"
+    }
+  }
+}

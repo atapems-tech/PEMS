@@ -19,7 +19,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "links",
             "blocks": [
               {
@@ -44,7 +44,11 @@
         {
           "id": "counts",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 160
+          },
+          "inputs": {
             "id": "counts",
             "url": "/d/criticality-assessment-dashboard",
             "idField": "frameworkVersion",
@@ -156,9 +160,7 @@
                 },
                 "width": 110
               }
-            ],
-            "pageSize": 5,
-            "height": 160
+            ]
           }
         }
       ]

@@ -192,6 +192,53 @@
       "create": "Knowledge.Publish",
       "edit": "Knowledge.Publish",
       "delete": "Knowledge.Admin"
+    },
+    "rowAccess": [
+      {
+        "roles": [
+          "SystemAdmin",
+          "Knowledge.ProcessOwner",
+          "Knowledge.Specialist",
+          "Knowledge.Committee"
+        ]
+      },
+      {
+        "roles": [
+          "Knowledge.UnitManager",
+          "Knowledge.Contributor",
+          "Knowledge.ExpertReviewer",
+          "Knowledge.Hr",
+          "Knowledge.SuggestionSecretary",
+          "Knowledge.SuggestionCommittee"
+        ],
+        "where": {
+          "accessLevel": {
+            "in": [
+              "Public",
+              "Internal"
+            ]
+          },
+          "itemStatus": "Published"
+        }
+      }
+    ],
+    "search": {
+      "fields": [
+        "title",
+        "titleFa",
+        "keywords",
+        "code"
+      ],
+      "label": "title",
+      "subLabel": "code",
+      "where": {
+        "itemStatus": "Published"
+      },
+      "url": "/p/km-bank-view?id={id}",
+      "title": {
+        "fa": "بانک دانش",
+        "en": "Knowledge bank"
+      }
     }
   }
 }

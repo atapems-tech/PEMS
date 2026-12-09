@@ -1073,17 +1073,20 @@
         ],
         "additionalProperties": false
       },
-      "pageClass": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
       "attributes": {
         "type": [
           "object",
           "null"
         ]
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
       }
     },
     "required": [
@@ -1234,5 +1237,33 @@
         "fa": "حذف"
       }
     }
-  }
+  },
+  "settings": [
+    "pageSize",
+    "rowHeight",
+    "height",
+    "density",
+    "variant",
+    "selectable",
+    "css",
+    "fit",
+    "size"
+  ],
+  "inputs": [
+    "id",
+    "url",
+    "idField",
+    "columns",
+    "texts",
+    "bulkActions",
+    "exportUrl",
+    "viewsKey",
+    "emphasisField",
+    "keys",
+    "facets",
+    "dockLinks",
+    "settings",
+    "rowDetail",
+    "attributes"
+  ]
 }

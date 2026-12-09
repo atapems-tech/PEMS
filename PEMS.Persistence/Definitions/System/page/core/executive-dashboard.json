@@ -20,14 +20,16 @@
         {
           "id": "executive",
           "component": "script-island",
-          "options": {
+          "settings": {
+            "css": "bk-scope exec-host"
+          },
+          "inputs": {
             "id": "executive-root",
             "bootId": "exec-boot",
             "module": "/dist/dashboards/dashboards.js",
             "styles": [
               "/dist/dashboards/dashboards.css"
             ],
-            "css": "bk-scope exec-host",
             "values": {
               "dataUrl": "/x/executive-dashboard-data"
             },

@@ -157,6 +157,22 @@ public sealed record FieldDescriptor
     /// with the field's value and other values of the form, refreshed when they change. It never writes a value. Null: no check.
     /// </summary>
     public FieldCheck? Check { get; init; }
+    /// <summary>SCRUM-1218: the browser's autofill hint (<c>username</c>, <c>current-password</c>, <c>new-password</c>, <c>one-time-code</c>, <c>email</c>, <c>off</c>); null keeps the default (a password field: <c>new-password</c>).</summary>
+    public string? AutoComplete { get; init; }
+    /// <summary>SCRUM-1218: the field takes the focus when the page opens (one per page).</summary>
+    public bool AutoFocus { get; init; }
+    /// <summary>SCRUM-1218: the writing direction of the value (<c>ltr</c> for codes, tokens and e-mail addresses on a Persian page); null follows the page.</summary>
+    public string? Dir { get; init; }
+    /// <summary>SCRUM-1218: false turns the browser spelling check off (codes, tokens); null keeps the browser default.</summary>
+    public bool? SpellCheck { get; init; }
+    /// <summary>SCRUM-1218: the visible lines of a text area.</summary>
+    public int? Rows { get; init; }
+    /// <summary>SCRUM-1013: a Bootstrap icon shown inside the input at its end (<c>bi-person</c>, <c>bi-lock</c>); null shows none and the output is unchanged.</summary>
+    public string? Icon { get; init; }
+    /// <summary>SCRUM-1013: a password field gets a show/hide button inside the input (pems-form.js switches the input type).</summary>
+    public bool Reveal { get; init; }
+    /// <summary>SCRUM-1013: the label is read by screen readers only (a compact form that shows the placeholder instead).</summary>
+    public bool LabelHidden { get; init; }
 }
 
 /// <summary>

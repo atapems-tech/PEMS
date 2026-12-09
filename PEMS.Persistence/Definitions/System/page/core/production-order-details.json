@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "production-order-record",
             "fields": [
               {
@@ -166,7 +166,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -247,7 +247,7 @@
         {
           "id": "runs",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "runs",
             "title": {
               "en": "Runs",
@@ -336,7 +336,7 @@
         {
           "id": "h-shortage",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-shortage",
             "blocks": [
               {
@@ -353,19 +353,79 @@
         {
           "id": "shortage",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "order-shortage",
             "url": "/d/production-order-shortage?f.id={{params.id|url}}",
             "idField": "materialCode",
             "columns": [
-              { "key": "materialCode", "header": { "en": "Material", "fa": "کد ماده" }, "width": 130 },
-              { "key": "materialName", "header": { "en": "Name", "fa": "نام ماده" }, "width": 200 },
-              { "key": "unit", "header": { "en": "Unit", "fa": "واحد" }, "width": 70 },
-              { "key": "requiredQuantity", "header": { "en": "Required", "fa": "مورد نیاز" }, "width": 110, "type": "number" },
-              { "key": "availableQuantity", "header": { "en": "Available", "fa": "موجود آزاد" }, "width": 110, "type": "number" },
-              { "key": "shortageQuantity", "header": { "en": "Shortage", "fa": "کسری" }, "width": 110, "type": "number" },
-              { "key": "isCritical", "header": { "en": "Critical", "fa": "بحرانی" }, "width": 80, "type": "boolean" },
-              { "key": "status", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 }
+              {
+                "key": "materialCode",
+                "header": {
+                  "en": "Material",
+                  "fa": "کد ماده"
+                },
+                "width": 130
+              },
+              {
+                "key": "materialName",
+                "header": {
+                  "en": "Name",
+                  "fa": "نام ماده"
+                },
+                "width": 200
+              },
+              {
+                "key": "unit",
+                "header": {
+                  "en": "Unit",
+                  "fa": "واحد"
+                },
+                "width": 70
+              },
+              {
+                "key": "requiredQuantity",
+                "header": {
+                  "en": "Required",
+                  "fa": "مورد نیاز"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "availableQuantity",
+                "header": {
+                  "en": "Available",
+                  "fa": "موجود آزاد"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "shortageQuantity",
+                "header": {
+                  "en": "Shortage",
+                  "fa": "کسری"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "isCritical",
+                "header": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "width": 80,
+                "type": "boolean"
+              },
+              {
+                "key": "status",
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                },
+                "width": 110
+              }
             ]
           }
         }

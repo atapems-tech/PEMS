@@ -20,7 +20,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "strategy-tag-links",
             "blocks": [
               {
@@ -45,7 +45,7 @@
         {
           "id": "strategy-tag-identity",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "strategy-tag-identity",
             "fields": [
               {
@@ -96,7 +96,7 @@
         {
           "id": "strategy-tag-assignments",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "strategy-tag-assignments",
             "url": "/d/strategy-tag-assignments?f.equipmentId={{params.equipmentId|url}}",
             "idField": "assignmentId",
@@ -173,7 +173,7 @@
         {
           "id": "strategy-tag-plans",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "strategy-tag-plans",
             "url": "/d/strategy-tag-plans?f.equipmentId={{params.equipmentId|url}}",
             "idField": "maintenancePlanId",
@@ -218,7 +218,7 @@
         {
           "id": "strategy-tag-work-orders",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "strategy-tag-work-orders",
             "url": "/d/strategy-tag-work-orders?f.equipmentId={{params.equipmentId|url}}",
             "idField": "workOrderId",

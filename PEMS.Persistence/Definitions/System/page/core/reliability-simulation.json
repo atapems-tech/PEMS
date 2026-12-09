@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "sim-filters",
             "resetUrl": "/p/reliability-simulation?id={{params.id}}",
             "fields": [
@@ -56,7 +56,11 @@
         {
           "id": "simulation",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 150
+          },
+          "inputs": {
             "id": "simulation",
             "url": "/d/rel-simulation?f.id={{params.id|url}}&f.iterations={{params.iterations|url}}&f.horizonHours={{params.horizonHours|url}}",
             "idField": "equipmentId",
@@ -192,9 +196,7 @@
                 },
                 "width": 260
               }
-            ],
-            "pageSize": 5,
-            "height": 150
+            ]
           }
         }
       ]

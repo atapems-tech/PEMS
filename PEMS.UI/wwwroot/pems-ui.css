@@ -17,6 +17,16 @@
 .pems-field__help { margin-block-start: .25rem; color: var(--pems-text-muted); font-size: .85rem; }
 .pems-field__error { margin-block-start: .25rem; color: var(--pems-chart-negative-text, var(--pems-text)); font-size: .85rem; }
 .pems-input { box-sizing: border-box; inline-size: 100%; padding-block: .4rem; padding-inline: .6rem; border: 1px solid var(--pems-surface-border); border-radius: .375rem; background: var(--pems-input-bg); color: var(--pems-text); font: inherit; }
+/* SCRUM-1013: an icon and a show/hide button inside the input, at its end (both directions) */
+.pems-field__control { position: relative; display: flex; align-items: center; }
+.pems-field__control--icon .pems-input { padding-inline-end: 2.5rem; }
+.pems-field__control--icon.pems-field__control--reveal .pems-input { padding-inline-end: 4.25rem; }
+.pems-field__control--reveal:not(.pems-field__control--icon) .pems-input { padding-inline-end: 2.5rem; }
+.pems-field__icon { position: absolute; inset-inline-end: .75rem; top: 50%; transform: translateY(-50%); color: var(--pems-text-muted); pointer-events: none; }
+.pems-field__reveal { position: absolute; inset-inline-end: .5rem; top: 50%; transform: translateY(-50%); display: flex; align-items: center; padding: .25rem; border: 0; background: transparent; color: var(--pems-text-muted); cursor: pointer; }
+.pems-field__control--icon .pems-field__reveal { inset-inline-end: 2.25rem; }
+.pems-field__reveal:hover { color: var(--pems-text); }
+.pems-field__reveal:focus-visible { outline: 2px solid var(--pems-focus); outline-offset: 2px; }
 .pems-input--invalid { border-color: var(--pems-chart-negative-text, var(--pems-surface-border)); }
 .pems-table { inline-size: 100%; border-collapse: collapse; }
 .pems-table__caption { text-align: start; font-weight: 600; padding-block-end: .5rem; }

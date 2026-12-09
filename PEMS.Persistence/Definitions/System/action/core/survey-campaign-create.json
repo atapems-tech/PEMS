@@ -1,0 +1,80 @@
+{
+  "kind": "action",
+  "key": "survey-campaign-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: دوره‌ی نظرسنجی",
+    "en": "Create: survey campaign"
+  },
+  "description": {
+    "fa": "ثبت: دوره‌ی نظرسنجی",
+    "en": "Create: survey campaign"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "head",
+          "parameters": {
+            "recordType": "survey-campaign",
+            "map": {
+              "questionnaireId": "questionnaireId",
+              "title": "title",
+              "titleFa": "titleFa",
+              "period": "period",
+              "audience": "audience",
+              "openDate": "openDate",
+              "closeDate": "closeDate",
+              "note": "note"
+            },
+            "required": [
+              "questionnaireId",
+              "title",
+              "period",
+              "openDate",
+              "closeDate"
+            ]
+          }
+        },
+        {
+          "handler": "record.createFrom",
+          "as": "questions",
+          "parameters": {
+            "recordType": "survey-campaign-question",
+            "source": {
+              "recordType": "survey-question",
+              "match": {
+                "questionnaireId": "questionnaireId"
+              },
+              "order": "itemOrder"
+            },
+            "map": {
+              "questionnaireId": "questionnaireId",
+              "text": "text",
+              "textFa": "textFa",
+              "itemOrder": "itemOrder",
+              "groupName": "groupName",
+              "groupNameFa": "groupNameFa",
+              "kindId": "kindId",
+              "scaleMax": "scaleMax",
+              "weight": "weight"
+            },
+            "parent": "campaignId"
+          },
+          "values": {
+            "parentId": "step:head.id"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ثبت شد. پرسش‌های پرسشنامه در دوره کپی شد.",
+      "en": "Saved. The questions of the questionnaire were copied to the campaign."
+    },
+    "redirect": "/p/survey-campaign"
+  }
+}

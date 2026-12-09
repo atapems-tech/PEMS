@@ -25,4 +25,17 @@ public interface IDefinitionWorkbench
 
     [PEMS.Application.Common.PemsOperation("Definition", "DiscardDraft", "Definitions.Edit")]
     Task<(bool Success, string? Error)> DiscardDraftAsync(string reference, string actor);
+
+    // ---- SCRUM-1201: the generic definition editor
+
+    /// <summary>The open draft of <paramref name="reference"/> (otherwise its published version) as one row for the raw JSON form: ref, kind, key, appKey, payload (indented), isDraft, changeSummary.</summary>
+    [PEMS.Application.Common.PemsOperation("Definition", "Draft", "Definitions.View")]
+    Task<List<DefinitionDraftRow>> DraftAsync(string reference);
+
+    /// <summary>Republishes the shipped payload of a shipped definition (the customer's version stays in the history); a definition the product does not ship is refused.</summary>
+    [PEMS.Application.Common.PemsOperation("Definition", "ResetToShipped", "Definitions.Approve")]
+    Task<(bool Success, string? Error)> ResetToShippedAsync(string reference, string actor);
 }
+
+/// <summary>The payload of a definition for the raw JSON form of the editor (SCRUM-1201); the field names of the form are these names in camel case.</summary>
+public sealed record DefinitionDraftRow(string Ref, string Kind, string Key, string AppKey, string Payload, bool IsDraft, string? ChangeSummary);

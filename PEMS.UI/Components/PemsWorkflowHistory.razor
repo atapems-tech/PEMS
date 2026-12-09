@@ -3,11 +3,11 @@
 @inject IPemsLocale Locale
 @if (Options.Entries.Count == 0)
 {
-    <div @attributes="Options.Attributes" class="@Join("pems-wfh pems-wfh--empty text-muted", Options.Css, Options.PageClass)" id="@Options.Id">@Locale.Text(Options.Empty)</div>
+    <div @attributes="Options.Attributes" class="@Join("pems-wfh pems-wfh--empty text-muted", Options.Css)" id="@Options.Id">@Locale.Text(Options.Empty)</div>
 }
 else
 {
-    <ol @attributes="Options.Attributes" class="@Join("pems-wfh", Options.Css, Options.PageClass)" id="@Options.Id">
+    <ol @attributes="Options.Attributes" class="@Join("pems-wfh", Options.Css)" id="@Options.Id">
         @foreach (var e in Options.Entries.OrderByDescending(x => x.When))
         {
             <li class="@("pems-wfh__item pems-wfh__item--" + e.Tone)">

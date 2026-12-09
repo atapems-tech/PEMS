@@ -119,7 +119,14 @@ public sealed class PageDefinitionKind : IDefinitionKind
     /// <summary>The variables an expression of a page can read: the signed-in user, the request (culture, route values), the hydrated values of the page and the current item.</summary>
     internal static readonly string[] PageExpressionRoots = ["user", "request", "values", "item", "params"];
 
-    private static readonly HashSet<string> AllowedInstance = new(StringComparer.Ordinal) { "id", "component", "options", "visible", "bindings", "tab", "col", "row", "card" };
+    private static readonly HashSet<string> AllowedInstance = new(StringComparer.Ordinal) { "id", "component", "settings", "inputs", "visible", "bindings", "tab", "col", "row", "card" };
+
+    /// <summary>SCRUM-1217: the group (settings or inputs) an error pointer into the merged options of a component belongs to, by its first segment.</summary>
+    private static string GroupOf(string component, string pointer)
+    {
+        var first = pointer.TrimStart('/').Split('/')[0];
+        return first.Length > 0 && PEMS.UI.Abstractions.ComponentSettings.IsSetting(component, first) ? PEMS.UI.Abstractions.ComponentSettings.SettingsKey : PEMS.UI.Abstractions.ComponentSettings.InputsKey;
+    }
 
     private readonly IPemsComponentRegistry _registry;
     private readonly ComponentManifestCatalog _catalog;
@@ -318,11 +325,21 @@ public sealed class PageDefinitionKind : IDefinitionKind
                         }
                 }
 
-                var options = inst["options"] ?? new JsonObject();
-                if (options is not JsonObject) { errors.Add(new(at + "/options", "wrong-type", "Def_Err_Type", "The options are an object.")); continue; }
+                // SCRUM-1217 (guideline 10 section 0.4a): a rendered component is name + settings + inputs; each option sits in its own group
+                var wrongGroup = false;
+                foreach (var group in new[] { PEMS.UI.Abstractions.ComponentSettings.SettingsKey, PEMS.UI.Abstractions.ComponentSettings.InputsKey })
+                {
+                    if (inst[group] is null) continue;
+                    if (inst[group] is not JsonObject groupValues) { errors.Add(new(at + "/" + group, "wrong-type", "Def_Err_Type", $"The {group} are an object.")); wrongGroup = true; continue; }
+                    foreach (var name in groupValues.Select(x => x.Key))
+                        if (PEMS.UI.Abstractions.ComponentSettings.IsSetting(component, name) != (group == PEMS.UI.Abstractions.ComponentSettings.SettingsKey))
+                            errors.Add(new(at + "/" + group + "/" + name, "wrong-group", "Def_Err_WrongGroup", $"'{name}' is {(group == PEMS.UI.Abstractions.ComponentSettings.SettingsKey ? "an input" : "a setting")} of {component}: write it under {(group == PEMS.UI.Abstractions.ComponentSettings.SettingsKey ? PEMS.UI.Abstractions.ComponentSettings.InputsKey : PEMS.UI.Abstractions.ComponentSettings.SettingsKey)}."));
+                }
+                if (wrongGroup) continue;
+                var options = PEMS.UI.Abstractions.ComponentSettings.Options(inst);
                 var supplied = new List<string>(); if (inst["bindings"] is JsonObject bnds) { if (bnds.ContainsKey("steps")) supplied.Add("steps"); if (bnds.ContainsKey("navItems")) supplied.Add("items"); if (bnds.ContainsKey("threadItems")) supplied.Add("comments"); if (bnds.ContainsKey("matrix")) { supplied.Add("rows"); supplied.Add("columns"); } if (bnds["each"]?["map"] is JsonObject eachMap) supplied.AddRange(eachMap.Select(x => x.Key.Split('.')[0])); }
                 foreach (var e in _catalog.Validate(component, options.ToJsonString(), supplied).Errors)
-                    errors.Add(new(at + "/options" + e.Pointer, e.Code, e.MessageKey, e.Message));
+                    errors.Add(new(at + "/" + GroupOf(component, e.Pointer) + e.Pointer, e.Code, e.MessageKey, e.Message));
             }
         }
         return errors;
@@ -363,7 +380,7 @@ public sealed class PageDefinitionKind : IDefinitionKind
                             && System.Text.RegularExpressions.Regex.Match((string)cbsv!, "^/d/([a-z0-9][a-z0-9._-]*)$") is { Success: true } cbm) refs.Add(new DefinitionRef("data-source", cbm.Groups[1].Value, "binds"));
                         if (inst["bindings"] is JsonObject bnd && bnd["record"] is JsonObject brec && brec["source"] is JsonValue bsv && bsv.GetValueKind() == JsonValueKind.String
                             && System.Text.RegularExpressions.Regex.Match((string)bsv!, "^/d/([a-z0-9][a-z0-9._-]*)$") is { Success: true } bm) refs.Add(new DefinitionRef("data-source", bm.Groups[1].Value, "binds"));
-                        if (inst["options"] is JsonObject options)
+                        if (PEMS.UI.Abstractions.ComponentSettings.Options(inst) is { Count: > 0 } options)
                         {
                             foreach (var text in Strings(options))
                                 if (System.Text.RegularExpressions.Regex.Match(text, "^/d/([a-z0-9][a-z0-9._-]*)(?:[?].*)?$") is { Success: true } m) refs.Add(new DefinitionRef("data-source", m.Groups[1].Value, "reads"));

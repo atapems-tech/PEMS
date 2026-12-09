@@ -28,7 +28,8 @@
               "mandatoryShare": "mandatoryShare",
               "watchTotal": "watchTotal",
               "achievedThreshold": "achievedThreshold",
-              "nearThreshold": "nearThreshold"
+              "nearThreshold": "nearThreshold",
+              "swotAlpha": "swotAlpha"
             },
             "required": [
               "title",

@@ -22,6 +22,9 @@
           "name": "requests",
           "fn": "count"
         }
+      ],
+      "filterable": [
+        "requestDate"
       ]
     }
   }

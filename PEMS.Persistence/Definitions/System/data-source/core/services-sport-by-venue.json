@@ -27,6 +27,13 @@
           "fn": "sum",
           "field": "cost"
         }
+      ],
+      "lookups": [
+        {
+          "name": "venueName",
+          "field": "venueId",
+          "label": "title"
+        }
       ]
     }
   }

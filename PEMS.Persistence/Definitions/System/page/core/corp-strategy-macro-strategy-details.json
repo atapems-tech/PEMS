@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-macro-strategy-record",
             "fields": [
               {
@@ -114,7 +114,7 @@
         {
           "id": "workflow",
           "component": "def:entity-workflow",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-macro-strategy-workflow",
             "url": "/d/corp-strategy-macro-strategy-workflow?f.id={{params.id|url}}",
             "action": "/a/corp-strategy-macro-strategy-workflow-execute",
@@ -124,7 +124,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -149,7 +149,7 @@
         {
           "id": "macro-strategy-goal",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-macro-strategy-macro-strategy-goal",
             "title": {
               "fa": "پیوند استراتژی و هدف کلان",
@@ -172,7 +172,7 @@
         {
           "id": "macro-strategy-goal-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "macro-strategy-goal-new",
             "blocks": [
               {
@@ -189,7 +189,7 @@
         {
           "id": "objective",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-macro-strategy-objective",
             "title": {
               "fa": "هدف راهبردی",
@@ -270,7 +270,7 @@
         {
           "id": "objective-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "objective-new",
             "blocks": [
               {
@@ -287,7 +287,7 @@
         {
           "id": "objective-strategy",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-macro-strategy-objective-strategy",
             "title": {
               "fa": "پیوند هدف راهبردی و استراتژی کلان",
@@ -310,7 +310,7 @@
         {
           "id": "objective-strategy-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "objective-strategy-new",
             "blocks": [
               {
@@ -327,7 +327,7 @@
         {
           "id": "unit-strategy",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-macro-strategy-unit-strategy",
             "title": {
               "fa": "استراتژی واحد",
@@ -398,7 +398,7 @@
         {
           "id": "unit-strategy-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "unit-strategy-new",
             "blocks": [
               {

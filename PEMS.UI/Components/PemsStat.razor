@@ -1,6 +1,6 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("stat", Category = "display", Icon = "bi-speedometer")]
-@FrameMarkup.Element("div", string.IsNullOrWhiteSpace(Options.Css) ? "admin-kpi" : "admin-kpi " + Options.Css.Trim(), Options.PageClass, Options.Attributes, Inner)
+@FrameMarkup.Element("div", string.IsNullOrWhiteSpace(Options.Css) ? "admin-kpi" : "admin-kpi " + Options.Css.Trim(), Options.Attributes, Inner)
 @code {
     [Parameter, EditorRequired] public StatOptions Options { get; set; } = default!;
     [Parameter] public RenderFragment? ChildContent { get; set; }

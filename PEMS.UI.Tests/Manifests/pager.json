@@ -26,19 +26,14 @@
       "href": {
         "type": "string"
       },
-      "scale": {
-        "type": [
-          "string",
-          "null"
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
         ]
       },
       "css": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "pageClass": {
         "type": [
           "string",
           "null"
@@ -49,6 +44,12 @@
           "object",
           "null"
         ]
+      },
+      "variant": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "default": "default",
+        "x-pems-engine": true
       }
     },
     "additionalProperties": false
@@ -65,7 +66,18 @@
     "current": 2,
     "total": 5,
     "href": "/items?page={page}",
-    "scale": "small",
+    "size": "sm",
     "css": "mb-0"
-  }
+  },
+  "settings": [
+    "size",
+    "css",
+    "variant"
+  ],
+  "inputs": [
+    "current",
+    "total",
+    "href",
+    "attributes"
+  ]
 }

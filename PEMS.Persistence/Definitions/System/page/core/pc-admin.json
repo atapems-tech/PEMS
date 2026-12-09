@@ -19,7 +19,10 @@
         {
           "id": "commands",
           "component": "content-blocks",
-          "options": {
+          "settings": {
+            "variant": "buttons"
+          },
+          "inputs": {
             "id": "commands",
             "blocks": [
               {
@@ -86,14 +89,13 @@
                   "fa": "تشخیص"
                 }
               }
-            ],
-            "variant": "buttons"
+            ]
           }
         },
         {
           "id": "h-counts",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-counts",
             "blocks": [
               {
@@ -110,7 +112,11 @@
         {
           "id": "counts",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 360
+          },
+          "inputs": {
             "id": "counts",
             "url": "/d/pc-admin-counts",
             "idField": "key",
@@ -132,15 +138,13 @@
                 "width": 100,
                 "type": "number"
               }
-            ],
-            "pageSize": 15,
-            "height": 360
+            ]
           }
         },
         {
           "id": "h-settings",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-settings",
             "blocks": [
               {
@@ -171,7 +175,11 @@
         {
           "id": "settings",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 160
+          },
+          "inputs": {
             "id": "settings",
             "url": "/d/pc-admin-settings",
             "idField": "partNoGenerationMethod",
@@ -218,15 +226,16 @@
                 "width": 100,
                 "type": "bool"
               }
-            ],
-            "pageSize": 5,
-            "height": 160
+            ]
           }
         },
         {
           "id": "h-org",
           "component": "content-blocks",
-          "options": {
+          "settings": {
+            "variant": "buttons"
+          },
+          "inputs": {
             "id": "h-org",
             "blocks": [
               {
@@ -260,14 +269,13 @@
                   "fa": "عیب‌یابی سازمان"
                 }
               }
-            ],
-            "variant": "buttons"
+            ]
           }
         },
         {
           "id": "h-sections",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-sections",
             "blocks": [
               {
@@ -291,7 +299,11 @@
         {
           "id": "sections",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 420
+          },
+          "inputs": {
             "id": "sections",
             "url": "/d/pc-admin-sections",
             "idField": "sectionId",
@@ -356,20 +368,18 @@
                       "en": "Edit",
                       "fa": "ویرایش"
                     },
-                    "url": "/f/pc-admin-set-section?sectionId={id}&requiresSparePartsReview={raw.requiresSparePartsReview}&isActive={raw.isActive}",
+                    "url": "/f/pc-admin-set-section?id={id}&requiresSparePartsReview={raw.requiresSparePartsReview}&isActive={raw.isActive}",
                     "method": "get"
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 420
+            ]
           }
         },
         {
           "id": "h-section-groups",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-section-groups",
             "blocks": [
               {
@@ -386,7 +396,11 @@
         {
           "id": "section-groups",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 420
+          },
+          "inputs": {
             "id": "section-groups",
             "url": "/d/pc-admin-section-groups",
             "idField": "mapId",
@@ -433,20 +447,18 @@
                       "en": "Remove",
                       "fa": "حذف"
                     },
-                    "url": "/f/pc-admin-remove-section-group?mapId={id}",
+                    "url": "/f/pc-admin-remove-section-group?id={id}",
                     "method": "get"
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 420
+            ]
           }
         },
         {
           "id": "h-group2-maps",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-group2-maps",
             "blocks": [
               {
@@ -463,7 +475,11 @@
         {
           "id": "group2-maps",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 420
+          },
+          "inputs": {
             "id": "group2-maps",
             "url": "/d/pc-admin-group2-maps",
             "idField": "commodityGroupChildId",
@@ -510,20 +526,18 @@
                       "en": "Remove",
                       "fa": "حذف"
                     },
-                    "url": "/f/pc-admin-remove-group-child?mapId={id}",
+                    "url": "/f/pc-admin-remove-group-child?id={id}",
                     "method": "get"
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 420
+            ]
           }
         },
         {
           "id": "h-steps",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-steps",
             "blocks": [
               {
@@ -555,7 +569,11 @@
         {
           "id": "steps",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 420
+          },
+          "inputs": {
             "id": "steps",
             "url": "/d/pc-admin-steps",
             "idField": "workflowStepId",
@@ -652,7 +670,7 @@
                       "en": "Edit",
                       "fa": "ویرایش"
                     },
-                    "url": "/f/pc-admin-update-step?stepId={id}&order={raw.stepOrder}&isActive={raw.isActive}&conditionKey={raw.conditionKey}",
+                    "url": "/f/pc-admin-update-step?id={id}&order={raw.stepOrder}&isActive={raw.isActive}&conditionKey={raw.conditionKey}",
                     "method": "get"
                   },
                   {
@@ -666,15 +684,13 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 420
+            ]
           }
         },
         {
           "id": "h-approvers",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-approvers",
             "blocks": [
               {
@@ -698,7 +714,11 @@
         {
           "id": "approvers",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 360
+          },
+          "inputs": {
             "id": "approvers",
             "url": "/d/pc-admin-approvers",
             "idField": "assignmentId",
@@ -736,14 +756,12 @@
                       "en": "Remove",
                       "fa": "حذف"
                     },
-                    "url": "/f/pc-admin-remove-approver?assignmentId={id}",
+                    "url": "/f/pc-admin-remove-approver?id={id}",
                     "method": "get"
                   }
                 ]
               }
             ],
-            "pageSize": 15,
-            "height": 360,
             "texts": {
               "empty": {
                 "en": "No approver assigned",
@@ -755,7 +773,7 @@
         {
           "id": "h-responsibilities",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-responsibilities",
             "blocks": [
               {
@@ -779,7 +797,11 @@
         {
           "id": "responsibilities",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 420
+          },
+          "inputs": {
             "id": "responsibilities",
             "url": "/d/pc-admin-responsibilities",
             "idField": "id",
@@ -905,15 +927,13 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 420
+            ]
           }
         },
         {
           "id": "h-commodity-responsibles",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-commodity-responsibles",
             "blocks": [
               {
@@ -937,7 +957,11 @@
         {
           "id": "commodity-responsibles",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 420
+          },
+          "inputs": {
             "id": "commodity-responsibles",
             "url": "/d/pc-admin-commodity-responsibles",
             "idField": "id",
@@ -1015,8 +1039,6 @@
                 ]
               }
             ],
-            "pageSize": 15,
-            "height": 420,
             "texts": {
               "empty": {
                 "en": "No commodity responsibility mapping yet.",
@@ -1028,7 +1050,7 @@
         {
           "id": "h-findings",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-findings",
             "blocks": [
               {
@@ -1045,7 +1067,11 @@
         {
           "id": "findings",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 360
+          },
+          "inputs": {
             "id": "findings",
             "url": "/d/pc-admin-findings",
             "idField": "code",
@@ -1083,8 +1109,6 @@
                 "width": 480
               }
             ],
-            "pageSize": 15,
-            "height": 360,
             "texts": {
               "empty": {
                 "en": "No configuration problems detected.",
@@ -1096,7 +1120,7 @@
         {
           "id": "h-stages",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-stages",
             "blocks": [
               {
@@ -1113,7 +1137,11 @@
         {
           "id": "stages",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 360
+          },
+          "inputs": {
             "id": "stages",
             "url": "/d/pc-admin-stages",
             "idField": "name",
@@ -1151,9 +1179,7 @@
                 },
                 "width": 280
               }
-            ],
-            "pageSize": 15,
-            "height": 360
+            ]
           }
         }
       ]

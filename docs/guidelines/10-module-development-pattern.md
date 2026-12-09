@@ -1,10 +1,14 @@
-# 10. Robust DEC - the development pattern of PEMS (a module is data)
+# 10. Robust Flexible DEC - the development pattern of PEMS (a module is data)
 
 Status: v2.0 - 2026-12-03 (owner decisions 2026-11-19, 2026-11-28/29, 2026-12-02 and 2026-12-03; [ADR-0017](../../plan/adr/0017-module-as-data.md), SCRUM-997, SCRUM-1038). **Section 0 is the one pattern every change follows**, a screen, a bug fix, a module, an engine or a component change; sections 1 to 8 apply it to a module. Read it before any task that changes product behaviour.
 
-## 0. Robust DEC: the one pattern (owner 2026-12-03, SCRUM-1038)
+## 0. Robust Flexible DEC: the one pattern (owner 2026-12-03, SCRUM-1038)
 
-**Robust DEC** = **D**ata -> **E**ngines -> **C**omponents, made **robust** by the robust-flexibility ladder **Use -> Extend -> Create**. It is the one name for what the guidelines wrote under four names; those names stay as the names of its parts (0.4).
+**Robust Flexible DEC is our Developing Pattern** (owner 2026-12-09): the name of the way PEMS is developed. Every task, agent and session follows it; when an engine or a component cannot yet express a need, the need is not left blocked: it climbs the ladder (Extend, then Create) in the engine or the library, and the module stays data.
+
+**In development, the components and engines are meant to change (owner 2026-12-09, SCRUM-1212).** PEMS is in development, so the desired UI/UX **should** be reached by using, extending and modifying the registered components and engines: add a `variant` (and a `size`) for a look, add a controlling input for layout or behaviour, or modify an existing input (its values, its default or its behaviour). A screen is never left short of the desired look or behaviour because a component "does not support it yet", and it never gets a page-local workaround. Modifying an existing input is allowed while PEMS is in development when every consumer found in the definitions and the code (grep) is updated in the same PR and the Typed Baseline side-effect check runs (chapter 2 section 1, rule 6); the manifest, sample, tests and registry row change with it, and the PR line says `ladder = extend (input: <name>, modified)`.
+
+**Robust Flexible DEC** = **D**ata -> **E**ngines -> **C**omponents, made **robust and flexible** by the robust-flexibility ladder **Use -> Extend -> Create**. Until 2026-12-08 it was called **Robust DEC** (owner renamed it); older code comments, CHANGELOG entries, plan rows and the SCRUM-1038 audit snapshot keep that name. It is the one name for what the guidelines wrote under four names; those names stay as the names of its parts (0.4).
 
 ### 0.1 The flow
 
@@ -20,7 +24,7 @@ Database (definitions + records)  ->  Engines (page, form, data, action, workflo
 4. **Nothing is hard-coded.** A list, menu item, label, threshold, role, status, workflow stage or layout that a user or a customer could want different is data. A change is a change of data, not of code.
 5. **The ladder, in this order, for every need** (robust flexibility):
    - a. **Use** an existing engine capability or registered component as it is (inventory first: absence is proved, not assumed);
-   - b. **Extend** the closest one with a named, optional, backwards-compatible input: a `variant` or `size` for a look (Typed Baseline, chapter 2 section 1), a controlling input named for what it controls (`columns`, `orientation`, `facets`, ...) for layout or behaviour; the default stays what every existing caller gets; then select it in the definition;
+   - b. **Extend** the closest one with a named, optional, backwards-compatible input: a `variant` or `size` for a look (Typed Baseline, chapter 2 section 1), a controlling input named for what it controls (`columns`, `orientation`, `facets`, ...) for layout or behaviour; the default stays what every existing caller gets (in development an existing input may also be modified, with every consumer updated in the same PR; see the paragraph at the top of this section); then select it in the definition;
    - c. **Create** a new registered generic engine capability or component only as the last option, after recording in Jira which candidates were considered and why extending them would distort them.
 6. **Code grows only in the engines and the component library**, generically, with tests, registry row and documentation (`engine-change: SCRUM-n` in the PR). A module, a screen or a customer never gets its own code.
 7. **Every text is in fa and en**: definition texts `{ "fa", "en" }`, record texts `x`/`xFa`, engine messages `TranslatableText` (section 7a). A text with one language stops the start and fails the module guard.
@@ -49,7 +53,18 @@ Database (definitions + records)  ->  Engines (page, form, data, action, workflo
 | The ladder: **robust flexibility** (2026-11-28/29) | this section 0.2 rule 5; for UI chapter 2 section 1; for a bug chapter 0 section 3a step 2a | use, extend, create; no fallback |
 | The Extend step for a look: **Typed Baseline** (2026-12-02/03) | chapter 2 section 1 | `variant` and `size` on every component, the default is the baseline |
 | Data for a module: **a module is data** (ADR-0017) | sections 1 to 8 below, the how-to | record types, lists, workflows, permissions, help, switch |
-| Restoring the baseline: **rebaselining** | chapter 7 section 6a, skill `pems-rebaselining` | Robust DEC applied to bring back every baseline capability |
+| Restoring the baseline: **rebaselining** | chapter 7 section 6a, skill `pems-rebaselining` | Robust Flexible DEC applied to bring back every baseline capability |
+
+### 0.4a Component and rendered component: name + settings + inputs (owner 2026-12-09, SCRUM-1215)
+
+- **A component** is a piece of code in `PEMS.UI`, registered under its name (its registry key: `button`, `data-grid`, `field`, ...). It declares two lists in its manifest: the **settings** it accepts and the **inputs** it accepts.
+- **A rendered component** is one use of a component on a screen: **name + settings + inputs**. A definition never holds a component, only rendered components that name one. With the name, the settings and the inputs, the engine renders every HTML tag a screen needs; nothing else (no screen key, route or page-local markup) takes part.
+- **Settings** say how the rendered component looks and behaves. They have fixed values and are the same for every record shown that way; they never hold text, so they never need fa+en. Every component has the three shared settings **`variant`** (default `default`), **`size`** (`sm`, `md`, `lg`) and **`css`** (extra classes after the component's own); its other settings are layout and behaviour switches named for what they control (`orientation`, `columns` as a count, `density`, `collapsed`, `searchable`, ...).
+- **Inputs** are what the rendered component shows. They change from one use or record to the next: texts (fa+en), values, items, links, a grid's list of columns, data bindings, and the state that comes from data or permissions (`disabled`, `readOnly`, `required`, `error`). A component that holds other components takes them as an input: a list of rendered components.
+- **The test:** two rendered components that should look the same but show different things differ only in inputs; the same content shown differently differs only in settings.
+- **A definition writes them apart:** `{ "component": "button", "settings": { "variant": "outline", "size": "sm" }, "inputs": { "title": { "fa": "...", "en": "Save" } } }`. The manifest validates each list on its own. The MVC tag-helper facades keep their attributes and sort them into settings and inputs themselves.
+- **Field inputs share one contract.** Every form-field component takes the same shared field state (name, label, placeholder, help, value, error, disabled, read-only, required) as one object from the engine (`FieldDescriptor`) and reports a change the same way (the new value, never a raw event). The engine computes that state once, including permission and status checks; a component never computes permissions and never repeats the shared state as its own inputs.
+- **No escape hatches.** No per-instance inline style input (the look comes only from settings); a field kind names the type of a value (`text`, `date`, `select`, ...), never a screen, a designer panel or an administration tool, which are components of their own.
 
 ### 0.5 Never (there is no fallback)
 
@@ -65,11 +80,11 @@ A controller, Razor view, script, style or handler written for one screen; `if (
 
 ### 0.7 One line in every pull request
 
-`Robust DEC: layer = data | component | engine; ladder = use | extend (input: ...) | create (candidates: ...); texts fa+en: yes` - next to the change manifest (`migration:`, `feed:`, `definitions:`, `engine-change:`). The reviewer refuses a PR without it or with a fallback of 0.5.
+`Robust Flexible DEC: layer = data | component | engine; ladder = use | extend (input: ...) | create (candidates: ...); texts fa+en: yes` - next to the change manifest (`migration:`, `feed:`, `definitions:`, `engine-change:`). The reviewer refuses a PR without it or with a fallback of 0.5.
 
 ### 0.8 Measuring it
 
-The state of `main` against Robust DEC is the audit snapshot [docs/audit-snapshots/SCRUM-1038/robust-dec-audit.md](../audit-snapshots/SCRUM-1038/robust-dec-audit.md): what follows the pattern, what does not yet (with counts) and the backlog that closes each gap. The ratchet (`DefinitionRatchetTests`), the module guard and the bilingual start check only ever lower the numbers; a new snapshot is written when a gap class closes.
+The state of `main` against Robust Flexible DEC is the audit snapshot [docs/audit-snapshots/SCRUM-1038/robust-dec-audit.md](../audit-snapshots/SCRUM-1038/robust-dec-audit.md): what follows the pattern, what does not yet (with counts) and the backlog that closes each gap. The ratchet (`DefinitionRatchetTests`), the module guard and the bilingual start check only ever lower the numbers; a new snapshot is written when a gap class closes.
 
 ## 1. The rule in one paragraph
 
@@ -91,7 +106,8 @@ A new PEMS module is **only definitions**: JSON files under `PEMS.Persistence/De
 | A process (states, approvals) | `workflow` + steps `workflow.start` / `workflow.execute` | stages with keys, transitions, roles; the record's `status` field follows the stage |
 | Permissions and roles | `permission-set` | `Module.Action` permissions, roles, default grants; `DefinitionGrants` for per-definition access |
 | Save rules over thresholds the customer keeps and counts of other records | record-type `rules` (`when`, `message`, `field`, `settings`, `counts`) | checked by the engine on every create and update after the computed fields; thresholds live in a settings record type the customer edits |
-| Which rows a role may see (confidentiality level, own rows) | record-type `rowAccess`: `[ { "roles": [...], "where": { field: value, "$user" or { "in": [...] } } } ]` | the engine applies it to every read and every write by id, so no data source or action can bypass it; a role with no rule sees nothing; a row the user may not see is "not found" |
+| Which rows a role may see (confidentiality level, own rows, own unit) | record-type `rowAccess`: `[ { "roles": [...], "where": { field: value, "$user", "$userDepartment" or { "in": [...] } } } ]`, or `{ "default": "none" \| "all", "rules": [ ... ] }` | the engine applies it to every read and every write by id, so no data source or action can bypass it; a role with no rule sees nothing; a row the user may not see is "not found" |
+| Rows found by the global search | record-type `search` (`fields`, `label`, `subLabel`, `where`, `url`, `title`) | read live with the read permission, `rowAccess`, active rows and `where`; no index to keep in step |
 | Help and reference procedures | `help-article` | neutral text in fa and en, category, related articles, standard reference |
 | Reports and KPIs | `data-source` `record-aggregate` + dashboard `page`, `file.export`, `pdf` | no report code |
 | Attachments | `file.upload` step writing a `file` field | upload guard and storage provider are the engine's |
@@ -105,9 +121,9 @@ A controller, a Razor view or page, a static script or style, a domain entity cl
 ## 4. When the engines or the library cannot express what you need
 
 1. **Inventory first**: the kinds above, `python tools/definition-audit/audit.py`, the component registry (`PEMS.UI`, `UiKeys`), the handler and provider keys (`DefinitionKinds`, `DefinitionActions`), chapter 4 section 7.
-2. Climb the Robust DEC ladder (section 0.2 rule 5): **use** an existing capability; **extend** the closest one with an optional, backwards-compatible input (a `variant`/`size` for a look); **create** a new generic capability only when nothing fits (chapter 2 section 1, chapter 4 section 7).
-3. **Ask** with a Jira issue under the engine epic (SCRUM-7), worded generically ("a grid column that shows a progress bar", never "the strategy page needs ..."), listing the consumers. Search first; add yourself as a consumer of an existing issue (rule 28).
-4. **Continue** with everything that can already be expressed; never wait idle and never work around the gap with module code (chapter 0, dependency rule).
+2. Climb the Robust Flexible DEC ladder (section 0.2 rule 5): **use** an existing capability; **extend** the closest one with an optional, backwards-compatible input (a `variant`/`size` for a look); **create** a new generic capability only when nothing fits (chapter 2 section 1, chapter 4 section 7).
+3. **Record** the gap as a Jira issue under the engine epic (SCRUM-7), worded generically ("a grid column that shows a progress bar", never "the strategy page needs ..."), listing the consumers. Search first; add yourself as a consumer of an existing issue (rule 28).
+4. **Close the gap yourself** (owner decision 2026-12-09, SCRUM-1205): a limitation is not a stopping point and not a reason to leave the module poorer. The module builder climbs the ladder itself: extend the engine or component with a generic, optional, backwards-compatible input (or create the generic capability), in its own engine slice (point 5), then use it in the module the same day. Hand it to the engine owner only when it collides with engine work in flight (an engine lock) or needs a domain decision; then continue with everything that can already be expressed. Never wait idle, never leave a known gap without its Jira issue, and never work around the gap with module code or a module-specific branch in an engine (chapter 0, dependency rule).
 5. The engine or library change is its own branch and pull request, declared with `engine-change: SCRUM-n` in the description, with tests (run at the owner's go) and a registry/manifest row where the library requires one.
 
 ## 5. How a definition reaches the database
@@ -150,7 +166,7 @@ A controller, a Razor view or page, a static script or style, a domain entity cl
 
 ## 8. Roles
 
-- **Module builder** (developer or agent): writes definitions only, runs the guard, opens the module pull request, asks for engine/library changes.
+- **Module builder** (developer or agent): writes the module as definitions only, runs the guard, opens the module pull request; when a gap is generic, records it and extends the engine or library itself in a separate engine slice (section 4).
 - **Definition engineer / engine owner**: extends engines and the library generically, keeps kinds, schemas, samples and tests, answers engine requests.
 - **Product manager**: words module stories as definitions and engine requests as generic capabilities.
 - **QA**: checks a module in the browser from its definitions (chapter 7), and that no module code was added.

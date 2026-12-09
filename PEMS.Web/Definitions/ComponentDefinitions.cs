@@ -8,7 +8,7 @@ using PEMS.UI.Rendering;
 namespace PEMS.Web.Definitions;
 
 // SCRUM-589 (the sprint goal: a screen is data). A component definition is a named, parameterized fragment of component instances stored in the database: the list page, the details page, a header block
-// are definitions, not code. A page uses one as a whole-page template (`"template": "entity-list", "args": {...}`) or an instance uses one inline (`"component": "def:key", "options": {args}`).
+// are definitions, not code. A page uses one as a whole-page template (`"template": "entity-list", "args": {...}`) or an instance uses one inline (`"component": "def:key", "inputs": {args}`).
 // Only the registered PEMS.UI components can render (the code owns the vocabulary); a definition only arranges them. Parameters are typed and checked; `${name}` in a text is the value of the parameter
 // (a text that is only the placeholder keeps the type of the value: a list stays a list).
 
@@ -19,7 +19,7 @@ namespace PEMS.Web.Definitions;
 public sealed class ComponentDefinitionKind(IPemsComponentRegistry registry) : IDefinitionKind
 {
     private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "parameters", "regions", "instances" };
-    private static readonly HashSet<string> AllowedInstance = new(StringComparer.Ordinal) { "id", "component", "options", "visible", "bindings", "if", "each", "as" };
+    private static readonly HashSet<string> AllowedInstance = new(StringComparer.Ordinal) { "id", "component", "settings", "inputs", "visible", "bindings", "if", "each", "as" };
     private static readonly HashSet<string> AllowedParameter = new(StringComparer.Ordinal) { "type", "required", "default", "description" };
     public static readonly string[] Types = ["string", "number", "boolean", "object", "array", "text", "any"];
     internal static readonly Regex Placeholder = new(@"\$\{([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)\}", RegexOptions.Compiled);
@@ -80,7 +80,8 @@ public sealed class ComponentDefinitionKind(IPemsComponentRegistry registry) : I
             if (string.IsNullOrWhiteSpace(component)) errors.Add(new(path + "/component", "required", "Def_Err_Required", "An instance needs a component key."));
             else if (!ComponentTemplate.IsDefinitionRef(component) && !registry.Keys.Contains(component, StringComparer.OrdinalIgnoreCase))
                 errors.Add(new(path + "/component", "unknown-component", "Def_Err_UnknownComponent", $"'{component}' is not a registered component (use def:key for a component definition)."));
-            if (inst["options"] is { } o && o is not JsonObject) errors.Add(new(path + "/options", "wrong-type", "Def_Err_Type", "The options are an object."));
+            foreach (var group in new[] { "settings", "inputs" })   // SCRUM-1217: a rendered component is name + settings + inputs
+                if (inst[group] is { } o && o is not JsonObject) errors.Add(new(path + "/" + group, "wrong-type", "Def_Err_Type", $"The {group} are an object."));
 
             // `each`: "${list}" repeats the instance once per item of an array parameter, the item is ${as.property} (as defaults to item)
             var inScope = new HashSet<string>(declared, StringComparer.Ordinal);

@@ -19,7 +19,7 @@
         {
           "id": "h-attention",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-attention",
             "blocks": [
               {
@@ -36,12 +36,14 @@
         {
           "id": "attention",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 280
+          },
+          "inputs": {
             "id": "home-attention",
             "url": "/d/home-attention",
             "idField": "name",
-            "pageSize": 10,
-            "height": 280,
             "columns": [
               {
                 "key": "name",
@@ -87,13 +89,15 @@
         {
           "id": "t-projects",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
             "label": {
               "en": "Active Projects",
               "fa": "پروژه‌های فعال"
             },
-            "icon": "bi-kanban",
-            "tone": "primary"
+            "icon": "bi-kanban"
           },
           "bindings": {
             "record": {
@@ -108,7 +112,7 @@
         {
           "id": "t-documents",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Engineering Documents",
               "fa": "مدارک مهندسی"
@@ -128,13 +132,15 @@
         {
           "id": "t-pending",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning"
+          },
+          "inputs": {
             "label": {
               "en": "Pending Approval",
               "fa": "در انتظار تأیید"
             },
-            "icon": "bi-hourglass-split",
-            "tone": "warning"
+            "icon": "bi-hourglass-split"
           },
           "bindings": {
             "record": {
@@ -149,13 +155,15 @@
         {
           "id": "t-rejected",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "danger"
+          },
+          "inputs": {
             "label": {
               "en": "Rejected Documents",
               "fa": "مدارک ردشده"
             },
-            "icon": "bi-x-circle",
-            "tone": "danger"
+            "icon": "bi-x-circle"
           },
           "bindings": {
             "record": {
@@ -170,13 +178,15 @@
         {
           "id": "t-returned",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning"
+          },
+          "inputs": {
             "label": {
               "en": "Returned With Comments (CO/AC)",
               "fa": "بازگشتی با نظر (CO/AC)"
             },
-            "icon": "bi-chat-left-text",
-            "tone": "warning"
+            "icon": "bi-chat-left-text"
           },
           "bindings": {
             "record": {
@@ -191,7 +201,7 @@
         {
           "id": "t-revisions",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Open Revisions",
               "fa": "بازنگری‌های باز"
@@ -211,7 +221,7 @@
         {
           "id": "t-mr",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Open MR / MRQ",
               "fa": "MR / MRQ باز"
@@ -231,7 +241,7 @@
         {
           "id": "t-contracts",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Active Contracts",
               "fa": "قراردادهای فعال"
@@ -251,7 +261,7 @@
         {
           "id": "t-work-orders",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Open Work Orders (CMMS)",
               "fa": "دستورکارهای باز (CMMS)"
@@ -271,13 +281,15 @@
         {
           "id": "t-ai",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "danger"
+          },
+          "inputs": {
             "label": {
               "en": "AI Alerts (Failed Analysis)",
               "fa": "هشدارهای هوش مصنوعی (تحلیل ناموفق)"
             },
-            "icon": "bi-robot",
-            "tone": "danger"
+            "icon": "bi-robot"
           },
           "bindings": {
             "record": {
@@ -292,13 +304,15 @@
         {
           "id": "t-equipment",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "success"
+          },
+          "inputs": {
             "label": {
               "en": "Registered Equipment",
               "fa": "تجهیزات ثبت‌شده"
             },
-            "icon": "bi-gear",
-            "tone": "success"
+            "icon": "bi-gear"
           },
           "bindings": {
             "record": {
@@ -313,7 +327,7 @@
         {
           "id": "t-transmittals",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Transmittals",
               "fa": "ترنسمیتال‌ها"
@@ -333,7 +347,7 @@
         {
           "id": "h-status",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-status",
             "blocks": [
               {
@@ -350,7 +364,7 @@
         {
           "id": "chart-status",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/home-documents-by-status",
             "labelField": "name",
             "series": [
@@ -376,7 +390,7 @@
         {
           "id": "h-disciplines",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-disciplines",
             "blocks": [
               {
@@ -393,12 +407,14 @@
         {
           "id": "disciplines",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 360
+          },
+          "inputs": {
             "id": "home-disciplines",
             "url": "/d/home-disciplines",
             "idField": "discipline",
-            "pageSize": 10,
-            "height": 360,
             "columns": [
               {
                 "key": "discipline",
@@ -450,7 +466,7 @@
         {
           "id": "h-widgets",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-widgets",
             "blocks": [
               {
@@ -467,7 +483,7 @@
         {
           "id": "customize",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "customize",
             "blocks": [
               {
@@ -484,12 +500,14 @@
         {
           "id": "widgets",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 320
+          },
+          "inputs": {
             "id": "home-widgets",
             "url": "/d/home-widgets",
             "idField": "title",
-            "pageSize": 10,
-            "height": 320,
             "columns": [
               {
                 "key": "title",

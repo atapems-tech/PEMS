@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "erm-audit-record",
             "fields": [
               {
@@ -152,7 +152,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -177,7 +177,7 @@
         {
           "id": "audit-check",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "erm-audit-audit-check",
             "title": {
               "fa": "ردیف‌های چک‌لیست ممیزی",
@@ -226,7 +226,7 @@
         {
           "id": "audit-check-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "audit-check-new",
             "blocks": [
               {
@@ -243,7 +243,7 @@
         {
           "id": "finding",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "erm-audit-finding",
             "title": {
               "fa": "یافته‌های ممیزی",
@@ -283,7 +283,7 @@
         {
           "id": "finding-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "finding-new",
             "blocks": [
               {

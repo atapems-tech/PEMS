@@ -19,12 +19,14 @@
         {
           "id": "eng-intel-counts",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 1,
+            "height": 90
+          },
+          "inputs": {
             "id": "eng-intel-counts",
             "url": "/d/eng-intel-counts",
             "idField": "id",
-            "pageSize": 1,
-            "height": 90,
             "columns": [
               {
                 "key": "total",
@@ -68,7 +70,7 @@
         {
           "id": "h-stages",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-stages",
             "blocks": [
               {
@@ -85,7 +87,7 @@
         {
           "id": "stages",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "stages",
             "url": "/d/eng-intel-stages",
             "idField": "id",
@@ -113,7 +115,7 @@
         {
           "id": "intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "intro",
             "blocks": [
               {
@@ -130,7 +132,7 @@
         {
           "id": "h-pending",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-pending",
             "blocks": [
               {
@@ -147,7 +149,7 @@
         {
           "id": "pending",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "pending",
             "url": "/d/eng-intel-pending",
             "idField": "id",

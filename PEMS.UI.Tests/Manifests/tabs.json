@@ -81,6 +81,26 @@
           "string",
           "null"
         ]
+      },
+      "variant": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "default": "default",
+        "x-pems-engine": true
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
+      },
+      "css": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_:/ -]{0,300}$",
+        "x-pems-engine": true
       }
     },
     "required": [
@@ -124,5 +144,17 @@
         }
       }
     ]
-  }
+  },
+  "settings": [
+    "skin",
+    "variant",
+    "size",
+    "css"
+  ],
+  "inputs": [
+    "id",
+    "label",
+    "items",
+    "active"
+  ]
 }

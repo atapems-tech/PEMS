@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "ppr-filters",
             "resetUrl": "/p/pre-procurement",
             "fields": [
@@ -108,7 +108,7 @@
         {
           "id": "queue",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "queue",
             "url": "/d/pre-procurement-queue?f.status={{params.status|url}}&f.source={{params.source|url}}",
             "idField": "procurementDemandId",

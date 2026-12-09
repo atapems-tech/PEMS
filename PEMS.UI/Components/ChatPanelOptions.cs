@@ -47,4 +47,6 @@ public sealed record ChatPanelOptions : FrameOptions
     public int MaxLength { get; init; } = 2000;
     public int Height { get; init; } = 480;
     public ChatPanelTexts Texts { get; init; } = new();
+    /// <summary>The shared css setting: extra classes after the component's own.</summary>
+    public string? Css { get; init; }
 }

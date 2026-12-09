@@ -15,12 +15,10 @@
 
     <pems-form asp-action="Generate" method="post" autocomplete="off"><pems-row gap="2" css="align-items-end">
         <pems-col sm="6">
-            <pems-label css="small" asp-for="CurrentPassword">@Localizer["Current password"]</pems-label>
-            <pems-input scale="small" asp-for="CurrentPassword" autocomplete="current-password" />
-            <span asp-validation-for="CurrentPassword" class="text-danger small"></span>
+            <pems-field asp-for="CurrentPassword" label="@Localizer["Current password"]" autocomplete="current-password" />
         </pems-col>
-        <pems-col sm="6">
-            <pems-button tone="primary" size="small" type="submit"><pems-icon name="bi-arrow-repeat" css="me-1" /> @Localizer["Generate new codes"]</pems-button>
+        <pems-col sm="6" css="mb-3">
+            <pems-button tone="primary" type="submit"><pems-icon name="bi-arrow-repeat" css="me-1" /> @Localizer["Generate new codes"]</pems-button>
         </pems-col>
     </pems-row></pems-form>
     <pems-text class="text-body-secondary small mt-2">@Localizer["Generating a new set invalidates every code you have not used yet."]</pems-text>

@@ -30,7 +30,7 @@ public class ShippedPageExpansionTests
                     if (!File.Exists(definitionFile)) { problems.Add($"{Path.GetFileName(file)}: no component definition {component}"); continue; }
                     var payload = (JsonObject)JsonNode.Parse(File.ReadAllText(definitionFile))!["payload"]!;
                     JsonArray expanded;
-                    try { expanded = ComponentTemplate.ExpandInstances(payload, instance!["options"] as JsonObject, (string?)instance["id"] ?? "x"); }
+                    try { expanded = ComponentTemplate.ExpandInstances(payload, instance.Opts(), (string?)instance["id"] ?? "x"); }
                     catch (Exception ex) { problems.Add($"{Path.GetFileName(file)} {instance!["id"]}: {ex.Message}"); continue; }
                     foreach (var child in expanded.OfType<JsonObject>())
                     {
@@ -38,7 +38,7 @@ public class ShippedPageExpansionTests
                         if (key is null || ComponentTemplate.IsDefinitionRef(key)) continue;
                         var supplied = new List<string>();
                         if (child["bindings"] is JsonObject b) { if (b.ContainsKey("steps")) supplied.Add("steps"); if (b.ContainsKey("matrix")) { supplied.Add("rows"); supplied.Add("columns"); } }
-                        foreach (var e in catalog.Validate(key, child["options"]?.ToJsonString() ?? "{}", supplied).Errors.Where(e => e.Code is "required" or "unknown-property"))
+                        foreach (var e in catalog.Validate(key, child.Opts().ToJsonString(), supplied).Errors.Where(e => e.Code is "required" or "unknown-property"))
                             problems.Add($"{Path.GetFileName(file)} {instance!["id"]}.{child["id"]}: {e.Pointer} {e.Code}");
                     }
                 }

@@ -58,7 +58,6 @@ public sealed class PemsComponentRegistry : IPemsComponentRegistry
         Register(UiKeys.ListSearch, typeof(PemsListSearch));
         Register(UiKeys.ListTools, typeof(PemsListTools));
         Register(UiKeys.ListFilters, typeof(PemsListFilters));
-        Register(UiKeys.ListFilterSelect, typeof(PemsListFilterSelect));
         Register(UiKeys.ListPopover, typeof(PemsListPopover));
         Register(UiKeys.ListKpiToggle, typeof(PemsListKpiToggle));
         Register(UiKeys.ListExport, typeof(PemsListExport));
@@ -92,14 +91,11 @@ public sealed class PemsComponentRegistry : IPemsComponentRegistry
         Register(UiKeys.Toast, typeof(PemsToast));
         Register(UiKeys.ScriptTemplates, typeof(PemsScriptTemplates));
         Register(UiKeys.Input, typeof(PemsInput));
-        Register(UiKeys.Select, typeof(PemsSelect));
-        Register(UiKeys.Textarea, typeof(PemsTextarea));
         Register(UiKeys.FormLabel, typeof(PemsFormLabel));
         Register(UiKeys.ValidationSummary, typeof(PemsValidationSummary));
         Register(UiKeys.Icon, typeof(PemsIcon));
         Register(UiKeys.Row, typeof(PemsRow));
         Register(UiKeys.Col, typeof(PemsCol));
-        Register(UiKeys.CheckRow, typeof(PemsCheckRow));
         Register(UiKeys.FormGroup, typeof(PemsFormGroup));
         Register(UiKeys.TreeSelect, typeof(PemsTreeSelect));
         Register(UiKeys.DataGrid, typeof(PemsDataGrid));

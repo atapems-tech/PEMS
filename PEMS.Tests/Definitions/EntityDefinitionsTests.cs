@@ -378,6 +378,40 @@ public sealed class EntityDefinitionsTests
     }
 
     [Fact]
+    public async Task CopyFrom_reads_with_a_field_grant_that_covers_the_copied_property_while_the_grid_keeps_the_rest_of_the_record_to_the_full_read()
+    {
+        // SCRUM-1086 (B8): an inspection is read with Inspection.View; a finding creator holds a grant on the fields a finding copies, and copies them, but does not read the record
+        var (scopes, db) = Setup(permission => permission is null || permission == "CMFinding.Create");
+        using (var seed = PemsDbContextFactory.CreateInMemory(db))
+        {
+            seed.InspectionRecords.Add(new InspectionRecord { EquipmentId = 7, InspectionType = "Visual", InspectionDate = new DateTime(2026, 6, 1), Condition = "Poor", Inspector = "A. Inspector" });
+            seed.SaveChanges();
+        }
+        int inspection;
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db)) inspection = await ctx.InspectionRecords.Select(r => r.InspectionRecordId).SingleAsync();
+        var catalog = new EntityCatalog()
+            .Add<InspectionRecord>("InspectionRecordId", e => e.Read("Inspection.View").Readable("EquipmentId", "InspectionDate", "Condition", "Result", "Inspector")
+                .ReadFields("CMFinding.Create", "EquipmentId", "InspectionDate", "Condition", "Result"))
+            .Add<Finding>("FindingId", e => e.Readable("EquipmentId", "InspectionRecordId", "ObservedAt", "Description", "Condition", "Status").Writable("InspectionRecordId", "Description", "Condition", "Status"));
+        JsonObject Def(string copied) => JsonNode.Parse("""{"entity":"Finding","map":{"inspection":"InspectionRecordId","description":"Description"},"defaults":{"Status":"Open"},"transform":{"EquipmentId":[{"kind":"copyFrom","entity":"InspectionRecord","key":"inspection","property":"EquipmentId"}],"Condition":[{"kind":"copyFrom","entity":"InspectionRecord","key":"inspection","property":"COPIED"}]}}""".Replace("COPIED", copied))!.AsObject();
+        ActionInvocation Act(JsonObject p) => new(new Dictionary<string, string?> { ["inspection"] = inspection.ToString(CultureInfo.InvariantCulture), ["description"] = "seen" }, "en", ["Planner"], "x", p);
+        var create = new EntityCreateAction(scopes, catalog);
+        Assert.True((await create.ExecuteAsync(Act(Def("Condition")), CancellationToken.None)).Ok);                         // the granted fields copy
+        var outside = await create.ExecuteAsync(Act(Def("Inspector")), CancellationToken.None);                            // a field outside the grant does not
+        Assert.Equal("The related record was not found.", outside.FormError!.Resolve(new CultureInfo("en")));
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+            Assert.Equal("7 Poor", await ctx.Findings.Select(f => f.EquipmentId + " " + f.Condition).SingleAsync());
+        // the grid: the finding creator reads the granted fields only; the full read sees the rest, as before
+        GridDataRequest Fields(string fields) => new(GridRequest.FromQuery([]), "en", ["Planner"], "x", new Dictionary<string, string?> { ["entity"] = "InspectionRecord", ["fields"] = fields, ["search"] = "[]" });
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => new EntityGridProvider(scopes, catalog).QueryAsync(Fields("""["Inspector"]"""), CancellationToken.None));
+        Assert.Equal(1, (await new EntityGridProvider(scopes, catalog).QueryAsync(Fields("""["Condition"]"""), CancellationToken.None)).Total);
+        var viewer = new ServiceCollection().AddScoped(_ => PemsDbContextFactory.CreateInMemory(db)).AddSingleton<IDefinitionAccess>(new Access(permission => permission is null || permission == "Inspection.View"))
+            .BuildServiceProvider().GetRequiredService<IServiceScopeFactory>();
+        Assert.Equal(1, (await new EntityGridProvider(viewer, catalog).QueryAsync(Fields("""["Inspector"]"""), CancellationToken.None)).Total);
+        Assert.True((await new EntityCreateAction(viewer, catalog).ExecuteAsync(Act(Def("Inspector")), CancellationToken.None)).Ok);   // the full read copies any readable field, as before
+    }
+
+    [Fact]
     public async Task Compute_sets_a_value_from_an_expression_over_the_row_and_the_posted_values_and_refuses_one_that_cannot_be_worked_out()
     {
         var (scopes, db) = Setup();
@@ -394,7 +428,7 @@ public sealed class EntityDefinitionsTests
         }
         foreach (var expression in new[] { "-values.code", "['a', 'b']" })   // a type error, and a list for a text
         {
-            var bad = JsonNode.Parse($$"""{"entity":"MaterialUOM","map":{"code":"Code","name":"Name"},"transform":{"Name":[{"kind":"compute","expression":"{{expression}}"}]}}""")!.AsObject();
+            var bad = JsonNode.Parse($$$"""{"entity":"MaterialUOM","map":{"code":"Code","name":"Name"},"transform":{"Name":[{"kind":"compute","expression":"{{{expression}}}"}]}}""")!.AsObject();
             var refused = await create.ExecuteAsync(Act(bad, ("code", "X"), ("name", "y")), CancellationToken.None);
             Assert.Equal("The value could not be worked out.", refused.FormError!.Resolve(new CultureInfo("en")));
             Assert.Equal("مقدار محاسبه نشد.", refused.FormError.Resolve(new CultureInfo("fa")));
@@ -710,7 +744,7 @@ public sealed class EntityDefinitionsTests
         Assert.Equal(["DisciplineId", "Name"], Fields("Discipline", "ProcurementPackage.View"));
         Assert.Equal(["Description", "IsActive", "IsStockItem", "MaterialCode", "MaterialItemId"], Fields("MaterialItem", "IRN.Create"));
         Assert.Equal(["Description", "EquipmentId", "TagNumber"], Fields("Equipment", "WorkOrder.View"));
-        Assert.Equal(["Name", "TeamId"], Fields("Team", "WorkOrder.View"));
+        Assert.Equal(["IsActive", "Name", "TeamId"], Fields("Team", "WorkOrder.View"));   // SCRUM-1098: IsActive for the active teams of the maintenance calendar filter
         Assert.Equal(["DocumentId", "DocumentNo", "IsActive", "ModifiedDate", "Status", "Title"], Fields("EngineeringDocument", "DCC.View"));
         // SCRUM-1181
         Assert.Equal(["EmployeeId", "FirstName", "IsActive", "LastName"], Fields("Employee", "ShiftHandover.View"));
@@ -959,12 +993,12 @@ public sealed class EntityDefinitionsTests
         var (scopes, db) = Setup(); SeedStockAndCrews(db);
         var grid = new EntityGridProvider(scopes, Stocked);
         // a computed comparison of two columns of the row (low stock), next to a plain equality and an operator
-        Assert.Equal([2], await WhereIds(grid, "MaterialStock", "materialStockId", """{ "$expr": "OnHandQuantity - ReservedQuantity <= ReorderPoint", "IsActive": true }"""));
-        Assert.Equal([1, 2], await WhereIds(grid, "MaterialStock", "materialStockId", """{ "OnHandQuantity": { "gte": 6 } }"""));
+        Assert.Equal(new[] { 2 }, await WhereIds(grid, "MaterialStock", "materialStockId", """{ "$expr": "OnHandQuantity - ReservedQuantity <= ReorderPoint", "IsActive": true }"""));
+        Assert.Equal(new[] { 1, 2 }, await WhereIds(grid, "MaterialStock", "materialStockId", """{ "OnHandQuantity": { "gte": 6 } }"""));
         // a field of the parent row: members of active crews
-        Assert.Equal([1], await WhereIds(grid, "CrewMember", "crewMemberId", """{ "Crew.IsActive": true }"""));
+        Assert.Equal(new[] { 1 }, await WhereIds(grid, "CrewMember", "crewMemberId", """{ "Crew.IsActive": true }"""));
         // the signed-in user's values come from the request on the server; without the value nothing matches
-        Assert.Equal([2], await WhereIds(grid, "Crew", "crewId", """{ "Code": "$user.name" }""", user: "C2"));
+        Assert.Equal(new[] { 2 }, await WhereIds(grid, "Crew", "crewId", """{ "Code": "$user.name" }""", user: "C2"));
         Assert.Empty(await WhereIds(grid, "Crew", "crewId", """{ "Code": "$user.name" }""", user: null));
         Assert.Empty(await WhereIds(grid, "CrewMember", "crewMemberId", """{ "EmployeeId": "$user.employeeId" }"""));   // no employee linked here
     }
@@ -1339,16 +1373,16 @@ public sealed class EntityDefinitionsTests
     {
         var (scopes, db) = Setup(); SeedStockAndCrews(db);
         var grid = new EntityGridProvider(scopes, Stocked);
-        Assert.Equal([1], await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.crewId", "eq:1")));
-        Assert.Equal([2], await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.CREWID", "eq:2")));          // the name in any case; the filter is consumed, not a column of the grid
-        Assert.Equal([2], await ParamIds(grid, """{ "Crew.Code": "param:code" }""", ("f.code", "eq:C2")));            // on a path
-        Assert.Equal([1, 2], await ParamIds(grid, """{ "EmployeeId": { "in": ["param:a", "8"] } }""", ("f.a", "eq:7")));   // in a list
-        Assert.Equal([2], await ParamIds(grid, """{ "EmployeeId": { "gt": "param:a" } }""", ("f.a", "eq:7")));         // as an operator's value
+        Assert.Equal(new[] { 1 }, await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.crewId", "eq:1")));
+        Assert.Equal(new[] { 2 }, await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.CREWID", "eq:2")));          // the name in any case; the filter is consumed, not a column of the grid
+        Assert.Equal(new[] { 2 }, await ParamIds(grid, """{ "Crew.Code": "param:code" }""", ("f.code", "eq:C2")));            // on a path
+        Assert.Equal(new[] { 1, 2 }, await ParamIds(grid, """{ "EmployeeId": { "in": ["param:a", "8"] } }""", ("f.a", "eq:7")));   // in a list
+        Assert.Equal(new[] { 2 }, await ParamIds(grid, """{ "EmployeeId": { "gt": "param:a" } }""", ("f.a", "eq:7")));         // as an operator's value
         Assert.Empty(await ParamIds(grid, """{ "CrewId": "param:crewId" }"""));                                       // missing: no row (fail closed)
         Assert.Empty(await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.crewId", "eq: ")));                 // blank
         Assert.Empty(await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.crewId", "ne:1")));                 // only an equality names the parameter
-        Assert.Equal([2], await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.crewId", "2")));               // a filter without an operator is an equality
-        Assert.Equal([2], await ParamIds(grid, """{ "CrewId": { "gte": 2 } }"""));                                    // a where without parameters is as before
+        Assert.Equal(new[] { 2 }, await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.crewId", "2")));               // a filter without an operator is an equality
+        Assert.Equal(new[] { 2 }, await ParamIds(grid, """{ "CrewId": { "gte": 2 } }"""));                                    // a where without parameters is as before
     }
 
     [Fact]

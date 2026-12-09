@@ -17,7 +17,11 @@
   "date-format": {},
   "date-input": {},
   "divider": {},
-  "dom-builder": {},
+  "dom-builder": {
+    "PEMS.UI/wwwroot/pems-field-watch.js": 1,
+    "PEMS.UI/wwwroot/pems-form-panels.js": 1,
+    "PEMS.UI/wwwroot/pems-item-rows.js": 1
+  },
   "dropdown": {},
   "flex": {},
   "form": {},
@@ -58,28 +62,10 @@
   "tab-strip": {},
   "table": {},
   "table-part": {},
-  "table-row": {
-    "PEMS.Web/Views/EngineeringDocuments/Details.cshtml": 1,
-    "PEMS.Web/Views/Equipment/Details.cshtml": 1,
-    "PEMS.Web/Views/EquipmentClassification/Coverage.cshtml": 1,
-    "PEMS.Web/Views/EquipmentImport/Review.cshtml": 1,
-    "PEMS.Web/Views/Letter/Dashboard.cshtml": 4,
-    "PEMS.Web/Views/Letter/Index.cshtml": 1,
-    "PEMS.Web/Views/LetterCartable/Report.cshtml": 1,
-    "PEMS.Web/Views/MaintenanceCalendar/Index.cshtml": 1,
-    "PEMS.Web/Views/TableExtraction/Analyze.cshtml": 1,
-    "PEMS.Web/Views/TableExtraction/Index.cshtml": 1,
-    "PEMS.Web/Views/TableExtraction/Review.cshtml": 1,
-    "PEMS.Web/Views/TaskManager/AdminSpace.cshtml": 2,
-    "PEMS.Web/Views/TaskManager/_ItemTable.cshtml": 1,
-    "PEMS.Web/Views/VDR/Details.cshtml": 1
-  },
+  "table-row": {},
   "table-scroll": {},
   "tabs": {},
-  "text": {
-    "PEMS.Web/Views/EngineeringDocuments/Details.cshtml": 1,
-    "PEMS.Web/Views/VDR/Details.cshtml": 1
-  },
+  "text": {},
   "text-input": {},
   "textarea": {},
   "validation-alert": {}

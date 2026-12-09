@@ -19,7 +19,7 @@
         {
           "id": "rule-note",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "nav-rule-note",
             "blocks": [
               {
@@ -36,7 +36,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "navigation-menu",
             "url": "/d/navigation-menu-rows",
             "idField": "key",
@@ -210,13 +210,15 @@
         {
           "id": "tree",
           "component": "data-view",
-          "options": {
+          "settings": {
+            "view": "tree",
+            "pageSize": 500,
+            "height": 560
+          },
+          "inputs": {
             "id": "navigation-menu-tree",
             "url": "/d/navigation-menu-rows",
-            "view": "tree",
             "itemUrl": "/f/navigation-menu-edit/{id}",
-            "pageSize": 500,
-            "height": 560,
             "fields": {
               "id": "key",
               "parent": "parentKey",

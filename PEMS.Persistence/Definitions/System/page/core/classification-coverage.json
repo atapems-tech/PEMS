@@ -19,7 +19,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "links",
             "blocks": [
               {
@@ -44,7 +44,11 @@
         {
           "id": "summary",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 120
+          },
+          "inputs": {
             "id": "summary",
             "url": "/d/classification-coverage-summary",
             "idField": "classesWithEquipment",
@@ -139,15 +143,17 @@
                 "width": 120,
                 "type": "number"
               }
-            ],
-            "pageSize": 5,
-            "height": 120
+            ]
           }
         },
         {
           "id": "classes",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 50,
+            "height": 560
+          },
+          "inputs": {
             "id": "classes",
             "url": "/d/classification-coverage-classes",
             "idField": "id",
@@ -247,9 +253,7 @@
                 },
                 "width": 360
               }
-            ],
-            "pageSize": 50,
-            "height": 560
+            ]
           }
         }
       ]

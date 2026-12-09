@@ -156,6 +156,19 @@
         "page": "km-bank-review"
       },
       {
+        "key": "km-sessions",
+        "parent": "km",
+        "kind": "link",
+        "order": 105,
+        "title": {
+          "fa": "جلسه‌های تسهیم دانش",
+          "en": "Knowledge-sharing sessions"
+        },
+        "icon": "bi-people",
+        "rule": "Perm:Knowledge.View",
+        "page": "km-sessions"
+      },
+      {
         "key": "km-suggestions",
         "parent": "km",
         "kind": "link",
@@ -247,6 +260,19 @@
         "page": "km-exit-check-list"
       },
       {
+        "key": "km-settings",
+        "parent": "km",
+        "kind": "link",
+        "order": 175,
+        "title": {
+          "fa": "تنظیمات مدیریت دانش",
+          "en": "Knowledge management settings"
+        },
+        "icon": "bi-sliders",
+        "rule": "Perm:Knowledge.Admin",
+        "page": "km-settings"
+      },
+      {
         "key": "km-maturity",
         "parent": "km",
         "kind": "link",
@@ -284,6 +310,19 @@
         "icon": "bi-graph-up",
         "rule": "Perm:Indicators.View",
         "page": "indicators-indicators"
+      },
+      {
+        "key": "km-roadmap",
+        "parent": "km",
+        "kind": "link",
+        "order": 195,
+        "title": {
+          "fa": "نقشه‌ی راه دانش (اقدام‌های راهبردی)",
+          "en": "Knowledge roadmap (strategy actions)"
+        },
+        "icon": "bi-signpost-split",
+        "rule": "Perm:CorpStrategy.View",
+        "page": "corp-strategy-action"
       }
     ]
   }

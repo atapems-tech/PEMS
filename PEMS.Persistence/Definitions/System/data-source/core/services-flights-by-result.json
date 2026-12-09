@@ -22,6 +22,16 @@
           "name": "flights",
           "fn": "count"
         }
+      ],
+      "lookups": [
+        {
+          "name": "resultName",
+          "field": "resultId",
+          "label": "title"
+        }
+      ],
+      "filterable": [
+        "flightDate"
       ]
     }
   }

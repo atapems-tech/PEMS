@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "finding-filters",
             "resetUrl": "/p/findings",
             "fields": [
@@ -70,7 +70,11 @@
         {
           "id": "findings",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 520
+          },
+          "inputs": {
             "id": "findings",
             "url": "/d/finding-list?f.equipmentId=opt:{{params.equipmentId|url}}&f.status=opt:{{params.status|url}}",
             "idField": "findingId",
@@ -197,9 +201,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 25,
-            "height": 520
+            ]
           }
         }
       ]

@@ -5,6 +5,7 @@ using System.Text.Json.Schema;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.AspNetCore.Components;
 using PEMS.UI.Abstractions;
+using PEMS.UI.Components;
 using PEMS.UI.Rendering;
 
 namespace PEMS.UI.Manifest;
@@ -69,6 +70,35 @@ public static class ComponentManifestGenerator
             schema = obj;
         }
 
+        // SCRUM-1213, Typed Baseline: every component shows the variant input, default "default"; one that does not declare it gets it engine-provided
+        // SCRUM-1217: the same for the other two shared settings, size (sm, md, lg) and css (extra classes after the component's own)
+        if (schema["properties"] is JsonObject properties)
+        {
+            if (!properties.ContainsKey(ComponentLook.Variant))
+                properties[ComponentLook.Variant] = new JsonObject
+                {
+                    ["type"] = "string",
+                    ["pattern"] = ComponentLook.NamePatternText,
+                    ["default"] = ComponentLook.Default,
+                    [ComponentLook.EngineProvided] = true
+                };
+            if (!properties.ContainsKey(ComponentLook.Size))
+                properties[ComponentLook.Size] = new JsonObject
+                {
+                    ["enum"] = new JsonArray(ComponentSize.Sm, ComponentSize.Md, ComponentSize.Lg),
+                    ["default"] = ComponentSize.Md,
+                    [ComponentLook.EngineProvided] = true
+                };
+            if (!properties.ContainsKey(ComponentLook.Css))
+                properties[ComponentLook.Css] = new JsonObject
+                {
+                    ["type"] = "string",
+                    ["pattern"] = ComponentLook.CssPatternText,
+                    [ComponentLook.EngineProvided] = true
+                };
+        }
+        var names = (schema["properties"] as JsonObject)?.Select(p => p.Key).ToList() ?? [];
+
         return new ComponentManifest
         {
             Key = attr.Key,
@@ -79,7 +109,9 @@ public static class ComponentManifestGenerator
             OptionsParameter = optionsParameter,
             Options = schema,
             Parameters = parameters,
-            Sample = ComponentSamples.Get(attr.Key)
+            Sample = ComponentSamples.Get(attr.Key),
+            Settings = names.Where(n => ComponentSettings.IsSetting(attr.Key, n)).ToList(),
+            Inputs = names.Where(n => !ComponentSettings.IsSetting(attr.Key, n)).ToList()
         };
     }
 

@@ -176,6 +176,9 @@ if (builder.Configuration["Definitions:RetainRetiredVersions"] is { Length: > 0 
     throw new InvalidOperationException($"Definitions:RetainRetiredVersions must be 'forever' (got '{retainSetting}'): retired definition versions are never deleted.");
 builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionTranslationsGridProvider>();
 builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionPayloadGridProvider>();
+builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionSchemaGridProvider>();   // SCRUM-1199
+builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionProblemsGridProvider>();   // SCRUM-1200
+builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionUpstreamGridProvider>();   // SCRUM-1201
 builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider>(sp => new PEMS.Web.Definitions.OperationCatalogGridProvider(sp.GetRequiredService<PEMS.Web.Definitions.OperationCatalog>()));   // SCRUM-606   // SCRUM-439, 604, 606, 607, 608   // SCRUM-419, 609
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionImpact, PEMS.Persistence.Services.DefinitionImpactService>();   // SCRUM-450, 457, 459
 builder.Services.AddScoped<PEMS.Persistence.Services.DefinitionPublishGuard>();   // SCRUM-785, 788, 789: precheck, acknowledgement, smoke check and automatic rollback of the REST publish
@@ -756,6 +759,7 @@ builder.Services.AddScoped<IHelpWorkflowDiagramService, HelpWorkflowDiagramServi
 builder.Services.AddScoped<IHelpVisualService, HelpVisualService>();
 builder.Services.AddScoped<IHelpStandardReferenceService, HelpStandardReferenceService>();
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.HelpArticleSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Definitions.RecordSearchProvider>();   // SCRUM-1014: record types that declare search
 
 
 builder.Services.AddScoped<IVendorService, VendorService>();
@@ -897,6 +901,9 @@ builder.Services.AddScoped<IIncomingCorrespondenceService, IncomingCorrespondenc
 builder.Services.AddScoped<IExecutiveDashboardService, ExecutiveDashboardService>();
 builder.Services.Configure<PEMS.Web.BackgroundJobs.LetterReminderOptions>(builder.Configuration.GetSection("LetterReminders"));
 builder.Services.AddHostedService<PEMS.Web.BackgroundJobs.LetterReminderBackgroundService>();
+// SCRUM-1210: the daily reminders that record types declare (reminders input)
+builder.Services.Configure<PEMS.Web.Definitions.RecordReminderOptions>(builder.Configuration.GetSection("RecordReminders"));
+builder.Services.AddHostedService<PEMS.Web.Definitions.RecordReminderBackgroundService>();
 
 builder.Services.AddScoped<ILetterReferralService, LetterReferralService>();
 

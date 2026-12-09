@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "tq-record",
             "fields": [
               {
@@ -153,7 +153,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -202,7 +202,7 @@
         {
           "id": "attachments",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "attachments",
             "title": {
               "en": "Attachments",

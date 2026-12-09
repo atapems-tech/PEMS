@@ -19,7 +19,7 @@
         {
           "id": "intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "database-update-intro",
             "blocks": [
               {
@@ -41,7 +41,10 @@
               "fa": "وضعیت"
             }
           },
-          "options": {
+          "settings": {
+            "variant": "minimal"
+          },
+          "inputs": {
             "id": "database-update-status",
             "fields": [
               {
@@ -86,8 +89,7 @@
                   "fa": "آخرین مورد در این نسخه از برنامه"
                 }
               }
-            ],
-            "variant": "minimal"
+            ]
           },
           "bindings": {
             "record": {
@@ -99,7 +101,7 @@
         {
           "id": "pending-link",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "database-update-pending-link",
             "blocks": [
               {
@@ -116,7 +118,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "database-update",
             "url": "/d/database-update-runs",
             "idField": "startedAtUtc",
@@ -207,7 +209,7 @@
         {
           "id": "preflight-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "preflight-title",
             "blocks": [
               {
@@ -232,12 +234,14 @@
         {
           "id": "preflight",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 20,
+            "height": 240
+          },
+          "inputs": {
             "id": "database-update-preflight",
             "url": "/d/database-update-ownership-grid",
             "idField": "form",
-            "pageSize": 20,
-            "height": 240,
             "columns": [
               {
                 "key": "form",

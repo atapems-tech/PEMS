@@ -62,6 +62,9 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
             foreach (var option in ComponentLook.Options)
                 if (withLook[option] is not null && (!Declares(manifest, option) || IsFreeText(manifest, option)) && !ComponentLook.IsValid(ComponentLook.Of(withLook, option)))
                     errors.Add(new OptionsError("/" + option, "pattern", "validation.pattern", ComponentLook.NameRule));
+            // SCRUM-1217: an engine-provided css setting is class names only
+            if (withLook[ComponentLook.Css] is not null && !Declares(manifest, ComponentLook.Css) && !ComponentLook.IsValidCss(ComponentLook.Of(withLook, ComponentLook.Css)))
+                errors.Add(new OptionsError("/" + ComponentLook.Css, "pattern", "validation.pattern", "css is class names separated by spaces."));
             optionsJson = WithoutLook(manifest, withLook);
         }
         if (suppliedByBindings is { Count: > 0 }) validator = Relaxed(key, manifest, suppliedByBindings);
@@ -108,8 +111,12 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         return result;
     }
 
-    /// <summary>Whether the component's own options declare the option (<c>variant</c> or <c>size</c>: it then maps it itself, its variant table; <c>type</c>: its own meaning, such as a button's HTML type).</summary>
-    public static bool Declares(ComponentManifest manifest, string option) => manifest.Options["properties"] is JsonObject properties && properties.ContainsKey(option);
+    /// <summary>
+    /// Whether the component's own options declare the option (<c>variant</c> or <c>size</c>: it then maps it itself, its variant table; <c>type</c>: its own meaning, such as a button's HTML type).
+    /// SCRUM-1213: the <c>variant</c> the generator adds to every other manifest is marked engine-provided and does not count, so the page engine keeps stamping it.
+    /// </summary>
+    public static bool Declares(ComponentManifest manifest, string option) =>
+        manifest.Options["properties"] is JsonObject properties && properties[option] is { } schema && !(schema is JsonObject o && o[ComponentLook.EngineProvided] is not null);
 
     /// <summary>Whether a declared look option is free text (no enum): its value then takes the look-name check.</summary>
     private static bool IsFreeText(ComponentManifest manifest, string option) =>
@@ -117,7 +124,7 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
 
     private static string WithoutLook(ComponentManifest manifest, JsonObject options)
     {
-        var undeclared = ComponentLook.Options.Where(o => options.ContainsKey(o) && !Declares(manifest, o)).ToList();
+        var undeclared = ComponentLook.Options.Append(ComponentLook.Css).Where(o => options.ContainsKey(o) && !Declares(manifest, o)).ToList();
         if (undeclared.Count == 0) return options.ToJsonString();
         var copy = (JsonObject)options.DeepClone();
         foreach (var o in undeclared) copy.Remove(o);

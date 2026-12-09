@@ -11,7 +11,7 @@ else
 {
     @if (Options.Hero is { } hero)
     {
-        <div class="@Join("pems-workspace-head", Options.Css, Options.PageClass)" id="@Options.Id" @attributes="Options.Attributes">
+        <div class="@Join("pems-workspace-head", Options.Css)" id="@Options.Id" @attributes="Options.Attributes">
             <div class="pems-ws-head">
                 <div class="pems-ws-identity">
                     <div class="pems-ws-title-row">
@@ -87,7 +87,7 @@ else
     }
     else if (Options.Fields.Count == 0 && Options.Chips is { Count: > 0 } standaloneChips)
     {
-        <div class="@Join("pems-ws-chips pems-ws-chips--standalone", Options.Css, Options.PageClass)" id="@Options.Id" @attributes="Options.Attributes">
+        <div class="@Join("pems-ws-chips pems-ws-chips--standalone", Options.Css)" id="@Options.Id" @attributes="Options.Attributes">
             @foreach (var ch in standaloneChips)
             {
                 <button type="button" class="pems-ws-chip" data-goto-tab="@ch.Tab">
@@ -100,7 +100,7 @@ else
     }
     else if (Options.Fields.Any(f => f.Section is not null))
     {
-        <div class="@Join("pems-info-sections", Options.Css, Options.PageClass)" id="@Options.Id" @attributes="Options.Attributes">
+        <div class="@Join("pems-info-sections", Options.Css)" id="@Options.Id" @attributes="Options.Attributes">
             @NoticeList(Options.Notices)
             @foreach (var group in FieldSections())
             {
@@ -128,7 +128,7 @@ else
     else
     {
         @NoticeList(Options.Notices)
-        <dl class="@Join("pems-info", Options.Css, Options.PageClass)" id="@Options.Id" @attributes="Options.Attributes">
+        <dl class="@Join("pems-info", Options.Css)" id="@Options.Id" @attributes="Options.Attributes">
             @foreach (var f in Options.Fields)
             {
                 <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">

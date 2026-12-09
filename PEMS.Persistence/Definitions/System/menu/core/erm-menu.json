@@ -230,10 +230,34 @@
         "rule": "Perm:Erm.View"
       },
       {
-        "key": "erm-audit-link",
+        "key": "erm-report-line-link",
         "parent": "erm",
         "kind": "link",
         "order": 17,
+        "title": {
+          "fa": "عکس فوری ثبت ریسک در گزارش",
+          "en": "Report register snapshot"
+        },
+        "page": "erm-report-line",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-body-meeting-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 18,
+        "title": {
+          "fa": "جلسات ارکان",
+          "en": "Body meetings"
+        },
+        "page": "erm-body-meeting",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-audit-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 19,
         "title": {
           "fa": "ممیزی‌های ریسک",
           "en": "Risk audits"
@@ -245,7 +269,7 @@
         "key": "erm-finding-link",
         "parent": "erm",
         "kind": "link",
-        "order": 18,
+        "order": 20,
         "title": {
           "fa": "یافته‌های ممیزی",
           "en": "Audit findings"
@@ -257,7 +281,7 @@
         "key": "erm-checklist-item-link",
         "parent": "erm",
         "kind": "link",
-        "order": 19,
+        "order": 21,
         "title": {
           "fa": "الگوی چک‌لیست ممیزی",
           "en": "Audit checklist template"
@@ -269,7 +293,7 @@
         "key": "erm-audit-check-link",
         "parent": "erm",
         "kind": "link",
-        "order": 20,
+        "order": 22,
         "title": {
           "fa": "ردیف‌های چک‌لیست ممیزی",
           "en": "Audit checklist rows"
@@ -281,7 +305,7 @@
         "key": "erm-initiative-link",
         "parent": "erm",
         "kind": "link",
-        "order": 21,
+        "order": 23,
         "title": {
           "fa": "اقدام‌های ارتقای بلوغ",
           "en": "Maturity improvement initiatives"

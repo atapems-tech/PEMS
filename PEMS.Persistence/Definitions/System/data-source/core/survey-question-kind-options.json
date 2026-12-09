@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "survey-question-kind-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نوع پرسش (گزینه‌ها)",
+    "en": "Question kinds (choices)"
+  },
+  "description": {
+    "fa": "نوع پرسش (گزینه‌ها)",
+    "en": "Question kinds (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "survey-question-kind",
+      "label": "title"
+    }
+  }
+}

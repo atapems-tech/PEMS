@@ -56,7 +56,7 @@ public sealed class PemsKpiTileTagHelper(IPemsComponentRenderer renderer) : TagH
         var options = new KpiTileOptions
         {
             Label = Label, Icon = string.IsNullOrEmpty(Icon) ? null : Icon, IconClass = ColorClass(Color), Sub = Sub, Href = Href, Hint = Hint, Compact = Compact, Tone = Tone,
-            CssClass = BlockTagHelper.PageClass(output), Attributes = BlockTagHelper.PageAttributes(output, "class", string.IsNullOrEmpty(Href) ? "" : "href", string.IsNullOrEmpty(Hint) ? "" : "title")
+            Css = BlockTagHelper.PageClass(output), Attributes = BlockTagHelper.PageAttributes(output, "class", string.IsNullOrEmpty(Href) ? "" : "href", string.IsNullOrEmpty(Hint) ? "" : "title")
         };
         output.Attributes.Clear();
         BlockTagHelper.Replace(output, await renderer.RenderAsync<PemsKpiTile>(new Dictionary<string, object?>

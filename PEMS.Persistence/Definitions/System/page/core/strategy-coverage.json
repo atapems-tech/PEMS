@@ -20,7 +20,7 @@
         {
           "id": "intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "intro",
             "blocks": [
               {
@@ -36,7 +36,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "strategy-coverage-links",
             "blocks": [
               {
@@ -61,7 +61,7 @@
         {
           "id": "strategy-coverage-figures",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "strategy-coverage-figures",
             "fields": [
               {
@@ -127,7 +127,7 @@
         {
           "id": "strategy-coverage-by-criticality",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "strategy-coverage-by-criticality",
             "url": "/d/strategy-coverage-by-criticality",
             "idField": "key",
@@ -182,7 +182,7 @@
         {
           "id": "strategy-coverage-by-class",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "strategy-coverage-by-class",
             "url": "/d/strategy-coverage-by-class",
             "idField": "key",
@@ -237,7 +237,7 @@
         {
           "id": "strategy-uncovered-critical",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "strategy-uncovered-critical",
             "url": "/d/strategy-uncovered-critical",
             "idField": "equipmentId",

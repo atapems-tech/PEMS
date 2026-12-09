@@ -27,8 +27,8 @@ public sealed class PemsDateTagHelper(IHtmlGenerator generator, IPemsComponentRe
     [HtmlAttributeName("value")] public string? Value { get; set; }
     [HtmlAttributeName("min")] public string? Min { get; set; }
     [HtmlAttributeName("max")] public string? Max { get; set; }
-    /// <summary>small or large; empty for the default size.</summary>
-    [HtmlAttributeName("scale")] public string? Scale { get; set; }
+    /// <summary>The shared size setting: sm, md (default) or lg.</summary>
+    [HtmlAttributeName("size")] public string? Size { get; set; }
     [HtmlAttributeName("css")] public string? Css { get; set; }
     /// <summary>auto (default: Jalali on a Persian page), jalali or gregorian.</summary>
     [HtmlAttributeName("calendar")] public string Calendar { get; set; } = "auto";
@@ -100,7 +100,7 @@ public sealed class PemsDateTagHelper(IHtmlGenerator generator, IPemsComponentRe
         if (Required) output.Attributes.SetAttribute("required", "required");
         if (Disabled) output.Attributes.SetAttribute("disabled", "disabled");
         if (ReadOnly) output.Attributes.SetAttribute("readonly", "readonly");
-        var css = ControlState.Css(ControlTagHelper.Options(ControlKind.Text, Scale, Css));
+        var css = ControlState.Css(ControlTagHelper.Options(ControlKind.Text, Size, Css));
         var iso = ToIsoText(Value);
         var jalali = UseJalali();
 

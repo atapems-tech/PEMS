@@ -20,7 +20,7 @@
         {
           "id": "add",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "add",
             "blocks": [
               {
@@ -37,7 +37,7 @@
         {
           "id": "chart",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "chart",
             "blocks": [
               {
@@ -54,12 +54,14 @@
         {
           "id": "teams",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 560
+          },
+          "inputs": {
             "id": "teams",
             "url": "/d/teams-grid",
             "idField": "teamId",
-            "pageSize": 25,
-            "height": 560,
             "columns": [
               {
                 "key": "code",

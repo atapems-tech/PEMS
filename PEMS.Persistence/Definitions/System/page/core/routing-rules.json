@@ -157,7 +157,7 @@
         {
           "id": "routing-rules-intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "routing-rules-intro",
             "blocks": [
               {

@@ -19,7 +19,7 @@
         {
           "id": "action-progress",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-action-progress",
             "title": {
               "fa": "پیشرفت اقدامات",

@@ -20,7 +20,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "cmms-operations-links",
             "blocks": [
               {
@@ -61,7 +61,7 @@
         {
           "id": "wr-total",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Work requests (total active)",
               "fa": "درخواست‌های کار (کل فعال)"
@@ -81,13 +81,15 @@
         {
           "id": "wr-pending",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning"
+          },
+          "inputs": {
             "label": {
               "en": "WR pending action (submitted, under review, approved)",
               "fa": "درخواست‌های منتظر اقدام"
             },
-            "icon": "bi-hourglass-split",
-            "tone": "warning"
+            "icon": "bi-hourglass-split"
           },
           "bindings": {
             "record": {
@@ -102,7 +104,7 @@
         {
           "id": "wo-total",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Work orders (total active)",
               "fa": "دستورکارها (کل فعال)"
@@ -122,13 +124,15 @@
         {
           "id": "wo-overdue",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "danger"
+          },
+          "inputs": {
             "label": {
               "en": "Work orders overdue (due date passed)",
               "fa": "دستورکارهای معوق (گذشتن از سررسید)"
             },
-            "icon": "bi-alarm",
-            "tone": "danger"
+            "icon": "bi-alarm"
           },
           "bindings": {
             "record": {
@@ -143,7 +147,7 @@
         {
           "id": "wr-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "wr-title",
             "blocks": [
               {
@@ -160,7 +164,11 @@
         {
           "id": "wr-status",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 20,
+            "height": 320
+          },
+          "inputs": {
             "id": "wr-status",
             "url": "/d/cmms-ops-wr-status",
             "idField": "name",
@@ -182,15 +190,13 @@
                 "width": 120,
                 "type": "number"
               }
-            ],
-            "pageSize": 20,
-            "height": 320
+            ]
           }
         },
         {
           "id": "wo-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "wo-title",
             "blocks": [
               {
@@ -207,7 +213,11 @@
         {
           "id": "wo-status",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 20,
+            "height": 360
+          },
+          "inputs": {
             "id": "wo-status",
             "url": "/d/cmms-ops-wo-status",
             "idField": "name",
@@ -229,15 +239,13 @@
                 "width": 120,
                 "type": "number"
               }
-            ],
-            "pageSize": 20,
-            "height": 360
+            ]
           }
         },
         {
           "id": "pm-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "pm-title",
             "blocks": [
               {
@@ -254,7 +262,7 @@
         {
           "id": "pm",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "pm",
             "fields": [
               {
@@ -315,7 +323,7 @@
         {
           "id": "types-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "types-title",
             "blocks": [
               {
@@ -332,7 +340,7 @@
         {
           "id": "type-summary",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "type-summary",
             "fields": [
               {
@@ -361,7 +369,11 @@
         {
           "id": "types",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 20,
+            "height": 280
+          },
+          "inputs": {
             "id": "types",
             "url": "/d/cmms-ops-types",
             "idField": "name",
@@ -383,9 +395,7 @@
                 "width": 120,
                 "type": "number"
               }
-            ],
-            "pageSize": 20,
-            "height": 280
+            ]
           }
         }
       ]

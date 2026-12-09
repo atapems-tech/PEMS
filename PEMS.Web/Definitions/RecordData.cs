@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
 using PEMS.Application.Grids;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
@@ -209,11 +210,46 @@ internal static class RecordFields
 /// Grid rows of a record type: <c>{ "kind": "grid", "provider": "record", "parameters": { "recordType": "tool-loans-loan", "fields": ["code", "toolName", "dueDate", "isActive"], "search": ["code", "toolName"],
 /// "sort": ["-dueDate"], "where": { "borrower": "$user" }, "lookups": [ { "name": "categoryName", "field": "categoryId", "label": "title" } ] } }</c>. <c>id</c> is always returned. A lookup adds the label of
 /// the row a lookup field points to (read with the target's own rights).
+/// SCRUM-1034: <c>"tree": { "parent": "parentId", "label": "title" }</c> reads a hierarchy (a lookup of the type to itself) in tree order: children after their parent, siblings in the
+/// grid's sort, each row with <c>depth</c> and <c>treeLabel</c> (the label indented by its depth); a row whose parent is filtered out stands at the top level. At most <see cref="MaxTreeRows"/> rows.
 /// </summary>
 public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
 {
     public string Key => "record";
     public IReadOnlyCollection<string>? AllowedRoles => null;
+    public const int MaxTreeRows = 2000;
+    private const int MaxTreeDepth = 12;
+
+    /// <summary>SCRUM-1034: the rows in tree order with their depth: children after their parent, siblings in the order given; a row whose parent is not among the rows (filtered out or
+    /// empty) is at the top level; rows caught in a loop of parents follow at the top level. Pure.</summary>
+    public static IReadOnlyList<(Dictionary<string, object?> Row, int Depth)> Walk(IReadOnlyList<Dictionary<string, object?>> rows, string parent)
+    {
+        static string? KeyOf(object? v) => v is null or DBNull ? null : Convert.ToString(v, CultureInfo.InvariantCulture);
+        var ids = rows.Select(r => KeyOf(r.GetValueOrDefault("id"))).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var children = rows.GroupBy(r => KeyOf(r.GetValueOrDefault(parent)) is { } p && ids.Contains(p) ? p : "", StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
+        var result = new List<(Dictionary<string, object?> Row, int Depth)>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        void Add(string key, int depth)
+        {
+            if (depth > MaxTreeDepth || !children.TryGetValue(key, out var list)) return;
+            foreach (var row in list)
+            {
+                if (!seen.Add(KeyOf(row.GetValueOrDefault("id")) ?? "")) continue;
+                result.Add((row, depth));
+                Add(KeyOf(row.GetValueOrDefault("id")) ?? "", depth + 1);
+            }
+        }
+        Add("", 0);
+        foreach (var row in rows)
+        {
+            var id = KeyOf(row.GetValueOrDefault("id")) ?? "";
+            if (!seen.Add(id)) continue;
+            result.Add((row, 0));
+            Add(id, 1);
+        }
+        return result;
+    }
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
@@ -229,6 +265,13 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             if (parameters?[k] is { } vl && (EntityJson.Str(vl) is not { } vn || !(fields.Contains(vn) || vn == "id"))) errors.Add(new("/" + k, "not-exposed", "Def_Err_NotReadable", $"{k} names one of the fields."));
         if (parameters?["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
         RecordLookups.Check(parameters, fields, "fields", errors);
+        if (parameters?["tree"] is { } tree)   // SCRUM-1034
+        {
+            if (tree is not JsonObject t || EntityJson.Str(t["parent"]) is not { } tp || !fields.Contains(tp))
+                errors.Add(new("/tree/parent", "not-exposed", "Def_Err_NotReadable", "tree names its parent lookup (parent), one of the fields."));
+            else if (t["label"] is { } tl && (EntityJson.Str(tl) is not { } tln || !fields.Contains(tln)))
+                errors.Add(new("/tree/label", "not-exposed", "Def_Err_NotReadable", "The label of a tree is one of the fields."));
+        }
         return errors;
     }
 
@@ -260,10 +303,31 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
 
         var from = $" FROM {RecordSql.Quoted(type.Key)}{filter.Sql}";
         var total = Convert.ToInt32(await RecordDb.ScalarAsync(db, "SELECT COUNT(*)" + from + ";", parameters, ct), CultureInfo.InvariantCulture);
-        var paged = new List<object?>(parameters) { (request.Grid.Page - 1) * request.Grid.PageSize, request.Grid.PageSize };
-        var sql = $"SELECT {string.Join(", ", fields.Select(n => RecordFields.Shown(type, n, request.Culture)))}{from} ORDER BY {string.Join(", ", order)} OFFSET @p{paged.Count - 2} ROWS FETCH NEXT @p{paged.Count - 1} ROWS ONLY;";
-        var rows = await RecordDb.RowsAsync(db, sql, paged, fields, ct);
-        foreach (var row in rows) foreach (var k in row.Keys.ToList()) row[k] = RecordValues.Shown(row[k]);
+        List<Dictionary<string, object?>> rows;
+        if (JsonNode.Parse(request.Parameters.GetValueOrDefault("tree") ?? "null") is JsonObject tree && EntityJson.Str(tree["parent"]) is { } parent && fields.Contains(parent))
+        {
+            // SCRUM-1034: the whole hierarchy in tree order (at most MaxTreeRows), then the page of it
+            var label = EntityJson.Str(tree["label"]) is { } l && fields.Contains(l) ? l : type.TitleField is { } tf && fields.Contains(tf) ? tf : "id";
+            var all = new List<object?>(parameters) { MaxTreeRows };
+            var allSql = $"SELECT TOP (@p{all.Count - 1}) {string.Join(", ", fields.Select(n => RecordFields.Shown(type, n, request.Culture)))}{from} ORDER BY {string.Join(", ", order)};";
+            var read = await RecordDb.RowsAsync(db, allSql, all, fields, ct);
+            foreach (var row in read) foreach (var k in row.Keys.ToList()) row[k] = RecordValues.Shown(row[k]);
+            var walked = Walk(read, parent);
+            foreach (var (row, depth) in walked)
+            {
+                row["depth"] = depth;
+                row["treeLabel"] = new string('\u00A0', depth * 4) + Convert.ToString(row.GetValueOrDefault(label), CultureInfo.InvariantCulture);
+            }
+            total = Math.Min(total, walked.Count);
+            rows = walked.Select(w => w.Row).Skip((request.Grid.Page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList();
+        }
+        else
+        {
+            var paged = new List<object?>(parameters) { (request.Grid.Page - 1) * request.Grid.PageSize, request.Grid.PageSize };
+            var sql = $"SELECT {string.Join(", ", fields.Select(n => RecordFields.Shown(type, n, request.Culture)))}{from} ORDER BY {string.Join(", ", order)} OFFSET @p{paged.Count - 2} ROWS FETCH NEXT @p{paged.Count - 1} ROWS ONLY;";
+            rows = await RecordDb.RowsAsync(db, sql, paged, fields, ct);
+            foreach (var row in rows) foreach (var k in row.Keys.ToList()) row[k] = RecordValues.Shown(row[k]);
+        }
 
         await RecordLookups.ApplyAsync(scope.ServiceProvider, db, type, rows, request.Parameters.GetValueOrDefault("lookups"), request.Roles, request.UserName, request.Culture, ct);
         // SCRUM-1009: the option shape of a dependent select (GET /d/{key}?f.{arg}=value answers items[].value and items[].label)
@@ -325,12 +389,16 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
 /// "measures": [ { "name": "loans", "fn": "count" }, { "name": "items", "fn": "sum", "field": "quantity" } ], "where": { "isActive": true }, "maxRows": 50000 } }</c>. Same grouping, sorting and paging as
 /// <see cref="EntityAggregateProvider"/>. SCRUM-1009: <c>groupBy</c> may be a list of two fields (a likelihood by impact matrix in one read); a measure <c>{ "fn": "share", "of": "loans" }</c> is
 /// a measure's part of its total over all groups (0 to 1) and <c>{ "fn": "ratio", "of": "weighted", "by": "weights" }</c> one measure divided by another (a weighted average); both name earlier
-/// measures and give null when they would divide by zero. Without <c>groupBy</c> the result is one row of totals (a KPI strip over the whole record type).
+/// measures and give null when they would divide by zero. SCRUM-1209: <c>{ "name": "score", "fn": "expr", "expr": "measures.weight * measures.rating" }</c> works out an expression (ADR-0015) per group
+/// over <c>measures</c> (the group's values and the measures before it) and, with <c>"settings": "x-settings"</c>, <c>settings</c> (the newest active row of that record type, as in a computed
+/// field, SCRUM-1027); null when it does not work out or the settings row is missing. Without <c>groupBy</c> the result is one row of totals (a KPI strip over the whole record type). SCRUM-1204: <c>"filterable": ["parentId"]</c>
+/// lets the page filter those fields (<c>/d/x?f.parentId=7</c>, the operators of the record grid); other request filters are refused, and without it none is applied.
 /// </summary>
 public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGridDataProvider
 {
     private static readonly HashSet<string> Functions = new(StringComparer.Ordinal) { "count", "sum", "avg", "min", "max" };
-    private static readonly HashSet<string> Derived = new(StringComparer.Ordinal) { "share", "ratio" };
+    private static readonly HashSet<string> Derived = new(StringComparer.Ordinal) { "share", "ratio", "expr" };
+    private static readonly IReadOnlyCollection<string> ExprRoots = ["measures", "settings"];   // SCRUM-1209
     public string Key => "record-aggregate";
 
     /// <summary>The group fields: one name, or a list of one or two (JSON text in the request).</summary>
@@ -344,10 +412,11 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
     public static IReadOnlyList<string> GroupNames(string? text) => text is null ? Array.Empty<string>() : GroupNames(JsonValue.Create(text));
 
     /// <summary>A measure worked out from other measures after the grouping: share of the total of <c>Of</c>, or <c>Of</c> divided by <c>By</c>.</summary>
-    public sealed record DerivedMeasure(string Name, string Function, string Of, string? By);
+    public sealed record DerivedMeasure(string Name, string Function, string Of, string? By, string? Expr = null, string? Settings = null);
 
     /// <summary>Groups the rows (the group values first, then the measured values) by one or two fields and adds the derived measures. Pure, so it is tested without a database.</summary>
-    public static List<Dictionary<string, object?>> Compute(IEnumerable<object?[]> rows, IReadOnlyList<string> groups, IReadOnlyList<AggregateMeasure> measures, IReadOnlyList<DerivedMeasure> derived)
+    public static List<Dictionary<string, object?>> Compute(IEnumerable<object?[]> rows, IReadOnlyList<string> groups, IReadOnlyList<AggregateMeasure> measures, IReadOnlyList<DerivedMeasure> derived,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? settings = null)
     {
         List<Dictionary<string, object?>> result;
         if (groups.Count == 0)
@@ -381,7 +450,33 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         }
         foreach (var d in derived)
         {
-            if (d.Function == "share")
+            if (d.Function == "expr")   // SCRUM-1209: an expression over the group's values, the measures before it and a settings row
+            {
+                IReadOnlyDictionary<string, object?>? settingsRow = null;
+                var missing = d.Settings is { } settingsKey && (settings is null || !settings.TryGetValue(settingsKey, out settingsRow));
+                var compiled = !missing && ExpressionCompiler.TryCompile(d.Expr ?? "", out var c, out _, ExprRoots) ? c : null;
+                var shownSettings = settingsRow is null ? new Dictionary<string, object?>() : RecordRules.Shown(settingsRow);
+                foreach (var r in result)
+                {
+                    object? value = null;
+                    if (compiled is not null)
+                        try
+                        {
+                            value = compiled.Evaluate(new ExpressionContext(new Dictionary<string, object?>
+                                { ["measures"] = new Dictionary<string, object?>(r, StringComparer.Ordinal), ["settings"] = shownSettings }, DateTime.Today)) switch
+                            {
+                                double n when double.IsFinite(n) => Math.Round((decimal)n, 6),
+                                bool b => b,
+                                string t => t,
+                                _ => null,
+                            };
+                        }
+                        catch (ExpressionException) { value = null; }
+                        catch (OverflowException) { value = null; }
+                    r[d.Name] = value;
+                }
+            }
+            else if (d.Function == "share")
             {
                 var total = result.Sum(r => Num(r.GetValueOrDefault(d.Of)) ?? 0m);
                 foreach (var r in result) r[d.Name] = total == 0m || Num(r.GetValueOrDefault(d.Of)) is not { } part ? null : (object?)Math.Round(part / total, 6);
@@ -422,17 +517,27 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
             var name = EntityJson.Str(m["name"]);
             if (name is null || string.IsNullOrWhiteSpace(name) || !names.Add(name)) errors.Add(new($"/measures/{i}/name", "duplicate", "Def_Err_Duplicate", "A measure has a name of its own (the column key)."));
             var fn = EntityJson.Str(m["fn"]);
+            if (fn == "expr")   // SCRUM-1209
+            {
+                if (EntityJson.Str(m["expr"]) is not { } source || !ExpressionCompiler.TryCompile(source, out _, out _, ExprRoots))
+                    errors.Add(new($"/measures/{i}/expr", "invalid-expression", "Def_Err_Type", "expr is an expression over measures (the group values and the measures before it) and settings."));
+                if (m["settings"] is { } st && (EntityJson.Str(st) is not { } sk || !RecordSql.TypeKey.IsMatch(sk)))
+                    errors.Add(new($"/measures/{i}/settings", "invalid-name", "Def_Err_Key", "settings names the record type whose newest active row the expression reads."));
+                continue;
+            }
             if (fn is not null && Derived.Contains(fn))
             {
                 if (EntityJson.Str(m["of"]) is not { } of || !measured.Contains(of)) errors.Add(new($"/measures/{i}/of", "unknown-measure", "Def_Err_Type", $"{fn} names an earlier count, sum, avg, min or max measure (of)."));
                 if (fn == "ratio" && (EntityJson.Str(m["by"]) is not { } by || !measured.Contains(by))) errors.Add(new($"/measures/{i}/by", "unknown-measure", "Def_Err_Type", "ratio divides by an earlier count, sum, avg, min or max measure (by)."));
                 continue;
             }
-            if (fn is null || !Functions.Contains(fn)) errors.Add(new($"/measures/{i}/fn", "unknown-function", "Def_Err_Type", "fn is count, sum, avg, min, max, share or ratio."));
+            if (fn is null || !Functions.Contains(fn)) errors.Add(new($"/measures/{i}/fn", "unknown-function", "Def_Err_Type", "fn is count, sum, avg, min, max, share, ratio or expr."));
             else if (fn != "count" && !RecordSql.FieldName.IsMatch(EntityJson.Str(m["field"]) ?? "")) errors.Add(new($"/measures/{i}/field", "required", "Def_Err_Required", $"{fn} reads a number field (field)."));
             else if (name is not null) measured.Add(name);
         }
         if (parameters["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
+        if (parameters["filterable"] is { } fl && (fl is not JsonArray || EntityJson.Names(fl).Any(n => !RecordSql.FieldName.IsMatch(n))))   // SCRUM-1204
+            errors.Add(new("/filterable", "invalid-name", "Def_Err_Key", "filterable is a list of the field names a page may filter (f.{field})."));
         RecordLookups.Check(parameters, groups, "groupBy fields", errors);   // SCRUM-1028: the label of a lookup group
         return errors;
     }
@@ -446,7 +551,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         if (groups.Count > 2) throw new GridQueryException("groupBy names at most two fields");
         var allNodes = (JsonNode.Parse(request.Parameters.GetValueOrDefault("measures") ?? "[]") as JsonArray ?? []).OfType<JsonObject>().ToList();
         var measureNodes = allNodes.Where(m => !Derived.Contains(EntityJson.Str(m["fn"]) ?? "")).ToList();
-        var derived = allNodes.Where(m => Derived.Contains(EntityJson.Str(m["fn"]) ?? "")).Select(m => new DerivedMeasure(EntityJson.Str(m["name"])!, EntityJson.Str(m["fn"])!, EntityJson.Str(m["of"]) ?? "", EntityJson.Str(m["by"]))).ToList();
+        var derived = allNodes.Where(m => Derived.Contains(EntityJson.Str(m["fn"]) ?? "")).Select(m => new DerivedMeasure(EntityJson.Str(m["name"])!, EntityJson.Str(m["fn"])!, EntityJson.Str(m["of"]) ?? "", EntityJson.Str(m["by"]), EntityJson.Str(m["expr"]), EntityJson.Str(m["settings"]))).ToList();
         var valueFields = measureNodes.Where(m => EntityJson.Str(m["fn"]) != "count").Select(m => EntityJson.Str(m["field"])!).Distinct(StringComparer.Ordinal).ToList();
         if (RecordFields.Unknown(type, groups.Concat(valueFields)) is { } unknown) throw new GridQueryException($"'{unknown}' is not a field of {type.Key}.");
         if (valueFields.FirstOrDefault(v => RecordFields.Of(type, v)!.Type is not ("number" or "decimal")) is { } notNumber) throw new GridQueryException($"'{notNumber}' is not a number field.");
@@ -457,12 +562,18 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);   // SCRUM-1005: a count never includes a row the user may not see
         filter.Fixed(JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, request.UserName);
+        // SCRUM-1204: the page filters (f.{field}) on the fields named in filterable, so a detail page totals the children of its own record; without filterable they are not applied
+        var filterable = EntityJson.Names(JsonNode.Parse(request.Parameters.GetValueOrDefault("filterable") ?? "[]")).Where(n => n.Length > 0).ToList();
+        if (RecordFields.Unknown(type, filterable) is { } notField) throw new GridQueryException($"'{notField}' is not a field of {type.Key}.");
+        if (filterable.Count > 0) foreach (var f in request.Grid.Filters) filter.Column(f, filterable);
         var columns = groups.Concat(valueFields).ToList();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var sql = $"SELECT TOP (@p0) {string.Join(", ", columns.Select(c => RecordSql.Column(type, c)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};";
         var names = columns.Select((c, i) => "c" + i.ToString(CultureInfo.InvariantCulture)).ToList();
         var rows = await RecordDb.RowsAsync(db, sql, parameters, names, ct);
-        var grouped = Compute(rows.Select(r => names.Select(n => RecordValues.Shown(r[n])).ToArray()), groups, measures, derived);
+        var settingsKeys = derived.Select(d => d.Settings).OfType<string>().Distinct(StringComparer.Ordinal).ToList();   // SCRUM-1209
+        var settings = settingsKeys.Count == 0 ? null : await RecordRules.SettingsAsync(scope.ServiceProvider, db, settingsKeys, ct);
+        var grouped = Compute(rows.Select(r => names.Select(n => RecordValues.Shown(r[n])).ToArray()), groups, measures, derived, settings);
         // SCRUM-1028: a group by a lookup field gets the label of the row it points to (lookups name group fields)
         await RecordLookups.ApplyAsync(scope.ServiceProvider, db, type, grouped, request.Parameters.GetValueOrDefault("lookups"), request.Roles, request.UserName, request.Culture, ct);
         return EntityAggregateProvider.Shape(grouped, request.Grid);
@@ -573,6 +684,8 @@ public static class RecordSchemaApplier
         names.AddRange(EntityJson.Names(parameters["required"]));
         foreach (var k in new[] { "value", "label", "field", "order" }) if (EntityJson.Str(parameters[k]) is { } n) names.Add(n);
         names.AddRange(RecordAggregateProvider.GroupNames(parameters["groupBy"]));   // SCRUM-1009: one or two group fields
+        names.AddRange(EntityJson.Names(parameters["filterable"]));   // SCRUM-1204
+        if (parameters["tree"] is JsonObject tree) foreach (var k in new[] { "parent", "label" }) if (EntityJson.Str(tree[k]) is { } n) names.Add(n);   // SCRUM-1034
         if (parameters["map"] is JsonObject map) names.AddRange(map.Select(m => EntityJson.Str(m.Value) ?? ""));
         foreach (var o in new[] { "defaults", "where" }) if (parameters[o] is JsonObject obj) names.AddRange(obj.Select(x => x.Key));
         if (parameters["unique"] is JsonArray unique) foreach (var u in unique.OfType<JsonObject>()) names.AddRange(EntityJson.Names(u["fields"]));

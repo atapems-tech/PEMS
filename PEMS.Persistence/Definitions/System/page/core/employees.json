@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "employees-filters",
             "resetUrl": "/p/employees",
             "fields": [
@@ -74,7 +74,7 @@
         {
           "id": "add",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "add",
             "blocks": [
               {
@@ -91,7 +91,7 @@
         {
           "id": "import",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "import",
             "blocks": [
               {
@@ -108,24 +108,28 @@
         {
           "id": "export",
           "component": "action-button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "action": "employee-export",
             "label": {
               "en": "Export to Excel",
               "fa": "خروجی اکسل"
             },
-            "tone": "neutral",
             "icon": "bi-download"
           }
         },
         {
           "id": "employees",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 560
+          },
+          "inputs": {
             "id": "employees",
             "idField": "employeeId",
-            "pageSize": 25,
-            "height": 560,
             "url": "/d/employees-grid?f.search={{params.q|url}}&f.departmentId={{params.departmentId|url}}&f.disciplineId={{params.disciplineId|url}}",
             "columns": [
               {

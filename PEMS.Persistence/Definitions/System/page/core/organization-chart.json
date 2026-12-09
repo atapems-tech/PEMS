@@ -19,7 +19,7 @@
         {
           "id": "chart",
           "component": "pems-org-chart",
-          "options": {
+          "inputs": {
             "id": "organizationPositionChart",
             "backUrl": "/p/organization-positions",
             "rows": {
@@ -77,7 +77,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "organization-chart",
             "url": "/d/organization-chart-rows",
             "idField": "id",

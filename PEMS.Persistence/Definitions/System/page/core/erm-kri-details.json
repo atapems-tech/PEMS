@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "erm-kri-record",
             "fields": [
               {
@@ -112,6 +112,20 @@
                   "fa": "کد در بانک شاخص",
                   "en": "Indicator bank code"
                 }
+              },
+              {
+                "key": "lastValue",
+                "label": {
+                  "fa": "آخرین مقدار",
+                  "en": "Latest value"
+                }
+              },
+              {
+                "key": "kriState",
+                "label": {
+                  "fa": "وضعیت",
+                  "en": "State"
+                }
               }
             ]
           },
@@ -126,7 +140,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -151,7 +165,7 @@
         {
           "id": "kri-value",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "erm-kri-kri-value",
             "title": {
               "fa": "مقادیر شاخص‌ها",
@@ -192,7 +206,7 @@
         {
           "id": "kri-value-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "kri-value-new",
             "blocks": [
               {

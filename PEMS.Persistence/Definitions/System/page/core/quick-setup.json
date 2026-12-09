@@ -20,7 +20,11 @@
         {
           "id": "steps",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 50,
+            "height": 560
+          },
+          "inputs": {
             "id": "quick-setup",
             "url": "/d/quick-setup-grid",
             "idField": "key",
@@ -87,15 +91,13 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 50,
-            "height": 560
+            ]
           }
         },
         {
           "id": "import",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "import",
             "blocks": [
               {

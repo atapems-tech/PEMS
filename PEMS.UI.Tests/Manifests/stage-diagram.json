@@ -49,6 +49,20 @@
           ],
           "additionalProperties": false
         }
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
+      },
+      "css": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_:/ -]{0,300}$",
+        "x-pems-engine": true
       }
     },
     "additionalProperties": false
@@ -82,5 +96,13 @@
         "state": "pending"
       }
     ]
-  }
+  },
+  "settings": [
+    "variant",
+    "size",
+    "css"
+  ],
+  "inputs": [
+    "steps"
+  ]
 }

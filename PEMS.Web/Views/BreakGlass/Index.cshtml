@@ -1,8 +1,11 @@
 @model PEMS.Web.Models.Account.BreakGlassViewModel
 @using Microsoft.Extensions.Localization
 @using PEMS.Web.Resources
+@using PEMS.UI.Abstractions
 @inject IStringLocalizer<SharedResource> Localizer
 @{
+    // SCRUM-1218: the administrators as the choices of the library select (data injected in the view)
+    var adminChoices = Model.Admins.Select(a => new FieldOption { Value = a.UserId.ToString(System.Globalization.CultureInfo.InvariantCulture), Label = TranslatableText.Literal(string.IsNullOrWhiteSpace(a.FullName) ? a.UserName : $"{a.UserName} ({a.FullName})") }).ToList();
     ViewData["Title"] = "Break-glass recovery";
     Layout = "_AuthLayout";
 }
@@ -29,22 +32,12 @@ else
 else
 {
     <pems-form asp-controller="BreakGlass" asp-action="Index" method="post" autocomplete="off">
-        <pems-form-group css="mb-3">
-            <pems-label for="TargetUserId">@Localizer["Administrator account"]</pems-label>
-            <pems-select id="TargetUserId" name="TargetUserId" required>
-                <option value="">-</option>
-                @foreach (var a in Model.Admins)
-                {
-                    <option value="@a.UserId">@a.UserName @(string.IsNullOrWhiteSpace(a.FullName) ? "" : $"({a.FullName})")</option>
-                }
-            </pems-select>
-        </pems-form-group>
+        @* SCRUM-1218: the library field; the choices are the administrators, the empty choice stays first so nobody is picked by default *@
+        <pems-field asp-for="TargetUserId" kind="FieldKind.Select" label="@Localizer["Administrator account"]"
+                    options="@adminChoices" />
         @if (!Model.Window.IsOpen)
         {
-            <pems-form-group css="mb-3">
-                <pems-label for="VendorToken">@Localizer["Vendor recovery token"]</pems-label>
-                <pems-textarea id="VendorToken" name="VendorToken" dir="ltr" rows="4" required spellcheck="false"></pems-textarea>
-            </pems-form-group>
+            <pems-field asp-for="VendorToken" kind="FieldKind.TextArea" label="@Localizer["Vendor recovery token"]" dir="ltr" rows="4" required="true" spellcheck="false" />
         }
         <pems-button tone="danger" type="submit">@Localizer["Reset account"]</pems-button>
     </pems-form>

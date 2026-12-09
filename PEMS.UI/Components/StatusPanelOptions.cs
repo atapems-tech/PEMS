@@ -25,4 +25,6 @@ public sealed record StatusPanelOptions : FrameOptions
     public TranslatableText HomeLabel { get; init; } = TranslatableText.Of(("en", "Home"), ("fa", "صفحه‌ی اصلی"));
     public TranslatableText CodeLabel { get; init; } = TranslatableText.Of(("en", "Code"), ("fa", "کد"));
     public TranslatableText RequestIdLabel { get; init; } = TranslatableText.Of(("en", "Reference"), ("fa", "شناسه‌ی پیگیری"));
+    /// <summary>The shared css setting: extra classes after the component's own.</summary>
+    public string? Css { get; init; }
 }

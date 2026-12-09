@@ -305,12 +305,13 @@
         "name": "horizonSaving",
         "type": "decimal",
         "title": {
-          "fa": "صرفه‌ی سه‌ساله",
-          "en": "Saving over 3 years"
+          "fa": "صرفه در افق (سال‌های تنظیمات)",
+          "en": "Saving over the horizon (years in settings)"
         },
         "precision": 18,
         "scale": 2,
-        "compute": "values.adjustedSaving * 3 - coalesce(values.investment, 0)"
+        "compute": "values.adjustedSaving * coalesce(settings.horizonYears, 3) - coalesce(values.investment, 0)",
+        "settings": "km-settings"
       },
       {
         "name": "savingScore",
@@ -319,7 +320,8 @@
           "fa": "امتیاز صرفه (SC-1)",
           "en": "Saving score (SC-1)"
         },
-        "compute": "values.adjustedSaving >= 50000 ? 32 : (values.adjustedSaving >= 20000 ? 24 : (values.adjustedSaving >= 5000 ? 16 : (values.adjustedSaving >= 1000 ? 8 : 0)))"
+        "compute": "values.adjustedSaving >= settings.savingTier4 ? settings.savingPoints4 : (values.adjustedSaving >= settings.savingTier3 ? settings.savingPoints3 : (values.adjustedSaving >= settings.savingTier2 ? settings.savingPoints2 : (values.adjustedSaving >= settings.savingTier1 ? settings.savingPoints1 : 0)))",
+        "settings": "km-settings"
       },
       {
         "name": "decision",

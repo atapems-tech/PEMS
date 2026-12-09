@@ -130,6 +130,25 @@
       "create": "Erm.Manage",
       "edit": "Erm.Manage",
       "delete": "Erm.Manage"
-    }
+    },
+    "reminders": [
+      {
+        "name": "overdue",
+        "when": "values.dueOn != null and diffDays(today(), values.dueOn) > 0 and values.actionState != 'DONE' and values.actionState != 'CANCELLED'",
+        "to": [
+          "doer",
+          "followUpOwner"
+        ],
+        "title": {
+          "fa": "اقدام ریسک با سررسید گذشته",
+          "en": "Overdue risk action"
+        },
+        "message": {
+          "fa": "سررسید اقدام ریسک {code} ({description}) در {dueOn} گذشته و انجام نشده است.",
+          "en": "The risk action {code} ({description}) was due on {dueOn} and is not done."
+        },
+        "url": "/p/erm-entry-details?id={entryId}"
+      }
+    ]
   }
 }

@@ -1,0 +1,99 @@
+{
+  "kind": "page",
+  "key": "erm-body-meeting",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جلسات ارکان",
+    "en": "Body meetings"
+  },
+  "description": {
+    "fa": "جلسات کمیته یا کارگروه ریسک (جلسه‌ی پلتفرم) با تصمیم‌های گرفته‌شده درباره‌ی ریسک.",
+    "en": "Meetings of a risk committee or working group (the platform Meeting) with the decisions taken for risk."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-body-meeting",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-body-meeting",
+      "url": "/d/erm-body-meeting-grid",
+      "idField": "id",
+      "viewsKey": "erm-body-meeting",
+      "columns": [
+        {
+          "key": "bodyName",
+          "header": {
+            "fa": "رکن",
+            "en": "Body"
+          },
+          "width": 140
+        },
+        {
+          "key": "meetingTitle",
+          "header": {
+            "fa": "جلسه",
+            "en": "Meeting"
+          },
+          "width": 140
+        },
+        {
+          "key": "decisions",
+          "header": {
+            "fa": "تصمیم‌های ریسک (انگلیسی)",
+            "en": "Risk decisions (English)"
+          },
+          "width": 140
+        },
+        {
+          "key": "followUp",
+          "header": {
+            "fa": "مرجع پیگیری",
+            "en": "Follow-up reference"
+          },
+          "width": 140
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-body-meeting-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-body-meeting-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-body-meeting-create",
+      "newLabel": {
+        "fa": "جدید: جلسات ارکان",
+        "en": "New: Body meetings"
+      }
+    }
+  }
+}

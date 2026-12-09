@@ -19,7 +19,7 @@
         {
           "id": "intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "navvis-user-intro",
             "blocks": [
               {
@@ -67,7 +67,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "navvis-user-filters",
             "resetUrl": "/p/navigation-visibility-user",
             "fields": [
@@ -96,7 +96,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "navigation-visibility-user",
             "url": "/d/navigation-visibility-user-rows?f.userId=eq:{{params.userId|url}}",
             "idField": "node",

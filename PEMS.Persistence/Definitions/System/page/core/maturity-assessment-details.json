@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "maturity-assessment-record",
             "fields": [
               {
@@ -91,7 +91,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -116,7 +116,7 @@
         {
           "id": "workflow",
           "component": "def:entity-workflow",
-          "options": {
+          "inputs": {
             "id": "maturity-assessment-workflow",
             "url": "/d/maturity-assessment-workflow?f.id={{params.id|url}}",
             "action": "/a/maturity-assessment-workflow-execute",
@@ -126,7 +126,7 @@
         {
           "id": "levels",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/maturity-row-grid?f.assessmentId={{params.id|url}}",
             "labelField": "subProcess",
             "series": [
@@ -157,9 +157,36 @@
           }
         },
         {
+          "id": "level-mix",
+          "component": "def:entity-chart",
+          "inputs": {
+            "url": "/d/maturity-row-level-mix?f.assessmentId={{params.id|url}}",
+            "labelField": "currentLevel",
+            "series": [
+              {
+                "field": "rows",
+                "name": {
+                  "en": "Sub-processes",
+                  "fa": "زیرفرآیندها"
+                }
+              }
+            ],
+            "kind": "donut",
+            "ariaLabel": {
+              "en": "Sub-processes of this assessment by current maturity level",
+              "fa": "زیرفرآیندهای این ارزیابی به تفکیک سطح بلوغ فعلی"
+            },
+            "emptyText": {
+              "en": "No data yet",
+              "fa": "هنوز داده‌ای نیست"
+            },
+            "sort": "currentLevel"
+          }
+        },
+        {
           "id": "maturity-row",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "maturity-row",
             "title": {
               "en": "Sub-processes",

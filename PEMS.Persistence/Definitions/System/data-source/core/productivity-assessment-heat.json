@@ -29,7 +29,13 @@
       ],
       "where": {
         "isActive": true
-      }
+      },
+      "lookups": [
+        {
+          "name": "criterionName",
+          "field": "criterion"
+        }
+      ]
     }
   }
 }

@@ -20,7 +20,7 @@
         {
           "id": "activities",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "فعالیت‌ها",
               "en": "Activities"
@@ -40,7 +40,7 @@
         {
           "id": "participants",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "شرکت‌کنندگان",
               "en": "Participants"
@@ -60,7 +60,7 @@
         {
           "id": "welfare-cost",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "هزینه‌ی فعالیت‌های رفاهی",
               "en": "Welfare activity cost"
@@ -80,7 +80,7 @@
         {
           "id": "registrations",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "ثبت‌نام‌ها",
               "en": "Registrations"
@@ -100,7 +100,7 @@
         {
           "id": "companions",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "همراهان خانواده",
               "en": "Family companions"
@@ -122,7 +122,7 @@
         {
           "id": "by-activity",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "by-activity",
             "title": {
               "fa": "فعالیت به تفکیک نوع",
@@ -132,7 +132,7 @@
             "idField": "activityId",
             "columns": [
               {
-                "key": "activityId",
+                "key": "activityName",
                 "header": {
                   "fa": "فعالیت",
                   "en": "Activity"
@@ -174,7 +174,7 @@
         {
           "id": "by-venue",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "by-venue",
             "title": {
               "fa": "فعالیت به تفکیک مکان",
@@ -184,7 +184,7 @@
             "idField": "venueId",
             "columns": [
               {
-                "key": "venueId",
+                "key": "venueName",
                 "header": {
                   "fa": "مکان",
                   "en": "Venue"
@@ -215,7 +215,7 @@
         {
           "id": "by-status",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "by-status",
             "title": {
               "fa": "فعالیت به تفکیک وضعیت",
@@ -249,7 +249,7 @@
         {
           "id": "by-discipline",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "by-discipline",
             "title": {
               "fa": "ثبت‌نام به تفکیک رشته",
@@ -259,7 +259,7 @@
             "idField": "disciplineId",
             "columns": [
               {
-                "key": "disciplineId",
+                "key": "disciplineName",
                 "header": {
                   "fa": "رشته",
                   "en": "Discipline"

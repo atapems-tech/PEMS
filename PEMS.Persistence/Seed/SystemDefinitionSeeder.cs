@@ -25,6 +25,9 @@ public static class SystemDefinitionSeeder
         log?.LogInformation("System definitions: {Created} created, {Upgraded} upgraded, {Unchanged} unchanged, {Kept} kept as customized, {Customer} owned by customers.", result.Created, result.Upgraded, result.Unchanged, result.KeptCustomized, result.CustomerOwned);
         foreach (var problem in result.Problems) log?.LogError("System definition not shipped: {Problem}", problem);
         if (!result.Ok) throw new InvalidOperationException("System definitions could not be shipped: " + string.Join("; ", result.Problems.Take(10)));
+        // SCRUM-1217: customised and customer definitions still written with one options list per rendered component get settings and inputs
+        var upgraded = await services.GetRequiredService<IDefinitionShipper>().UpgradeStoredAsync(ct);
+        if (upgraded > 0) log?.LogInformation("Definitions upgraded to settings and inputs: {Count} versions.", upgraded);
         services.GetService<ModuleSwitch>()?.Changed();   // SCRUM-1030: the module definitions may have changed; the appliers that follow read the switch again
         return result;
     }

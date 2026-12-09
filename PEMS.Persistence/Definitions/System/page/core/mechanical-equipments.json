@@ -19,7 +19,7 @@
         {
           "id": "k-total",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Total",
               "fa": "کل"
@@ -39,7 +39,7 @@
         {
           "id": "k-rotating",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Rotating",
               "fa": "دوار"
@@ -59,7 +59,7 @@
         {
           "id": "k-static",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Static",
               "fa": "ثابت"
@@ -79,7 +79,7 @@
         {
           "id": "k-unclassified",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Unclassified",
               "fa": "طبقه‌بندی‌نشده"
@@ -99,7 +99,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "mechanical-equipments",
             "url": "/d/mechanical-equipment-grid",
             "idField": "mechanicalEquipmentId",

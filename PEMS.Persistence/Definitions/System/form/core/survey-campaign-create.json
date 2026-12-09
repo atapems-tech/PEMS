@@ -1,0 +1,108 @@
+{
+  "kind": "form",
+  "key": "survey-campaign-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دوره‌ی نظرسنجی جدید",
+    "en": "New survey campaign"
+  },
+  "description": {
+    "fa": "دوره‌ی نظرسنجی جدید",
+    "en": "New survey campaign"
+  },
+  "payload": {
+    "id": "survey-campaign-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "دوره‌ی نظرسنجی جدید",
+      "en": "New survey campaign"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Submit"
+    },
+    "actionKey": "survey-campaign-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "questionnaireId",
+        "label": {
+          "fa": "پرسشنامه",
+          "en": "Questionnaire"
+        },
+        "kind": "select",
+        "optionsFrom": "survey-questionnaire-options",
+        "required": true,
+        "span": 2
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "period",
+        "label": {
+          "fa": "دوره (مثلاً ۱۴۰۵-فصل۱)",
+          "en": "Period (for example 1405-Q1)"
+        },
+        "kind": "text",
+        "maxLength": 30,
+        "required": true
+      },
+      {
+        "name": "audience",
+        "label": {
+          "fa": "مخاطبان (واحد، نقش یا فهرست)",
+          "en": "Audience (units, roles or list)"
+        },
+        "kind": "text",
+        "maxLength": 400
+      },
+      {
+        "name": "openDate",
+        "label": {
+          "fa": "شروع",
+          "en": "Opens"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "closeDate",
+        "label": {
+          "fa": "پایان",
+          "en": "Closes"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "textarea",
+        "maxLength": 1000,
+        "span": 2
+      }
+    ]
+  }
+}

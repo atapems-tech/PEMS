@@ -38,9 +38,9 @@
       },
       "size": {
         "enum": [
-          "small",
-          "medium",
-          "large"
+          "sm",
+          "md",
+          "lg"
         ]
       },
       "disabled": {
@@ -96,7 +96,7 @@
       "outline": {
         "type": "boolean"
       },
-      "cssClass": {
+      "css": {
         "type": [
           "string",
           "null"
@@ -107,6 +107,12 @@
           "bootstrap",
           "pems"
         ]
+      },
+      "variant": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "default": "default",
+        "x-pems-engine": true
       }
     },
     "required": [
@@ -128,5 +134,24 @@
       "fa": "ذخیره"
     },
     "tone": "primary"
-  }
+  },
+  "settings": [
+    "tone",
+    "size",
+    "type",
+    "opens",
+    "outline",
+    "css",
+    "skin",
+    "variant"
+  ],
+  "inputs": [
+    "label",
+    "disabled",
+    "name",
+    "value",
+    "href",
+    "rowKey",
+    "confirm"
+  ]
 }

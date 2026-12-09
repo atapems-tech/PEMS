@@ -20,7 +20,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "vdr-import-links",
             "blocks": [
               {
@@ -52,7 +52,7 @@
         {
           "id": "h-batches",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-batches",
             "blocks": [
               {
@@ -69,7 +69,7 @@
         {
           "id": "batches",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "vdr-import-batches",
             "url": "/d/vdr-import-batches",
             "idField": "id",

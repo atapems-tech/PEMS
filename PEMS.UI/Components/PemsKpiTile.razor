@@ -47,7 +47,7 @@ else
         {
             var css = string.IsNullOrEmpty(Options.Href) ? "kpi-card" : "kpi-card kpi-link text-decoration-none";
             if (Options.Compact) css += " kpi-card--compact";
-            return string.IsNullOrWhiteSpace(Options.CssClass) ? css : css + " " + Options.CssClass.Trim();
+            return string.IsNullOrWhiteSpace(Options.Css) ? css : css + " " + Options.Css.Trim();
         }
     }
     private string LabelText => Locale.Text(Options.Label);

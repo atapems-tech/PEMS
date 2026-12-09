@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "sr-filters",
             "resetUrl": "/p/store-requisitions",
             "fields": [
@@ -107,7 +107,7 @@
         {
           "id": "new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new",
             "blocks": [
               {
@@ -132,7 +132,11 @@
         {
           "id": "requisitions",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 560
+          },
+          "inputs": {
             "id": "requisitions",
             "url": "/d/store-requisitions-grid?f.status={{params.status|url}}",
             "idField": "storeRequisitionId",
@@ -220,9 +224,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 25,
-            "height": 560
+            ]
           }
         }
       ]

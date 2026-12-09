@@ -1,6 +1,6 @@
 # Robust DEC audit of main - 2026-12-03 (SCRUM-1038)
 
-Snapshot of `main` at `8049d174` against **Robust DEC** ([guideline 10 section 0](../../guidelines/10-module-development-pattern.md#0-robust-dec-the-one-pattern-owner-2026-12-03-scrum-1038)): Data -> Engines -> Components, ladder Use -> Extend -> Create, nothing hard-coded, code only in engines and the library, every text in fa and en.
+Snapshot of `main` at `8049d174` against **Robust DEC** ([guideline 10 section 0](../../guidelines/10-module-development-pattern.md#0-robust-flexible-dec-the-one-pattern-owner-2026-12-03-scrum-1038)): Data -> Engines -> Components, ladder Use -> Extend -> Create, nothing hard-coded, code only in engines and the library, every text in fa and en.
 
 Method: read-only. `git ls-tree` and `git grep` on `origin/main`, and the module guard's strict definition check (`tools/module-guard/guard.py`, `check_definitions` with content checks on) over every shipped definition. Nothing was built or run against a database (no SQL Server in this session). The counts are a picture of the code, not of a running installation.
 

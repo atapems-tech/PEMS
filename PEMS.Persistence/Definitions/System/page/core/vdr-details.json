@@ -19,7 +19,7 @@
         {
           "id": "breadcrumb",
           "component": "breadcrumb",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Breadcrumb",
               "fa": "مسیر صفحه"
@@ -57,7 +57,10 @@
         {
           "id": "hero",
           "component": "record-view",
-          "options": {
+          "settings": {
+            "variant": "minimal"
+          },
+          "inputs": {
             "id": "vdr-hero",
             "fields": [],
             "hero": {
@@ -96,8 +99,7 @@
                   }
                 }
               ]
-            },
-            "variant": "minimal"
+            }
           },
           "bindings": {
             "record": {
@@ -112,20 +114,24 @@
         {
           "id": "back",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "Back to the list",
               "fa": "بازگشت به فهرست"
             },
-            "tone": "neutral",
             "href": "/p/vdr"
           }
         },
         {
           "id": "stepper",
           "component": "stepper",
-          "options": {
-            "variant": "icons",
+          "settings": {
+            "variant": "icons"
+          },
+          "inputs": {
             "label": {
               "en": "Review stages",
               "fa": "مراحل بازبینی"
@@ -143,7 +149,10 @@
         {
           "id": "head",
           "component": "record-view",
-          "options": {
+          "settings": {
+            "variant": "minimal"
+          },
+          "inputs": {
             "id": "vdr-head",
             "fields": [
               {
@@ -215,8 +224,7 @@
                 },
                 "wide": true
               }
-            ],
-            "variant": "minimal"
+            ]
           },
           "bindings": {
             "record": {
@@ -239,13 +247,15 @@
         {
           "id": "actions",
           "component": "data-grid",
-          "options": {
-            "id": "vdr-actions",
+          "settings": {
             "variant": "toolbar",
+            "pageSize": 1,
+            "height": 110
+          },
+          "inputs": {
+            "id": "vdr-actions",
             "url": "/d/vdr-head?f.id={{params.id|url}}",
             "idField": "id",
-            "pageSize": 1,
-            "height": 110,
             "columns": [
               {
                 "key": "stage",
@@ -437,7 +447,7 @@
         {
           "id": "h-review",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-review",
             "blocks": [
               {
@@ -464,7 +474,7 @@
         {
           "id": "review",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "review",
             "url": "/d/vdr-review?f.id={{params.id|url}}",
             "idField": "id",
@@ -500,7 +510,7 @@
         {
           "id": "h-sub",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-sub",
             "blocks": [
               {
@@ -526,7 +536,7 @@
         {
           "id": "submissions",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "submissions",
             "url": "/d/vdr-submissions?f.id={{params.id|url}}",
             "idField": "id",
@@ -701,7 +711,7 @@
         {
           "id": "h-files",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-files",
             "blocks": [
               {
@@ -727,7 +737,7 @@
         {
           "id": "files",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "files",
             "url": "/d/vdr-files?f.id={{params.id|url}}",
             "idField": "id",
@@ -803,7 +813,7 @@
         {
           "id": "h-viewer",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-viewer",
             "blocks": [
               {
@@ -828,7 +838,7 @@
         {
           "id": "viewer",
           "component": "def:entity-file-preview",
-          "options": {
+          "inputs": {
             "id": "vdr-viewer",
             "url": "/d/vdr-preview?f.id={{params.id|url}}",
             "idField": "id",
@@ -849,7 +859,7 @@
         {
           "id": "h-comments",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-comments",
             "blocks": [
               {
@@ -875,7 +885,7 @@
         {
           "id": "comments",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "comments",
             "url": "/d/vdr-comments?f.id={{params.id|url}}",
             "idField": "id",
@@ -1037,7 +1047,7 @@
         {
           "id": "h-history",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-history",
             "blocks": [
               {
@@ -1063,7 +1073,7 @@
         {
           "id": "history",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "history",
             "url": "/d/vdr-history?f.id={{params.id|url}}",
             "idField": "id",
@@ -1132,7 +1142,7 @@
         {
           "id": "h-letters",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-letters",
             "blocks": [
               {
@@ -1158,7 +1168,7 @@
         {
           "id": "letters",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "letters",
             "url": "/d/vdr-letters?f.id={{params.id|url}}",
             "idField": "id",

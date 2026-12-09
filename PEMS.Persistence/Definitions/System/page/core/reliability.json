@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "rel-filters",
             "resetUrl": "/p/reliability",
             "fields": [
@@ -47,7 +47,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "links",
             "blocks": [
               {
@@ -128,7 +128,11 @@
         {
           "id": "fleet",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 420
+          },
+          "inputs": {
             "id": "fleet",
             "url": "/d/rel-fleet",
             "idField": "equipmentId",
@@ -243,9 +247,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 25,
-            "height": 420
+            ]
           },
           "tab": {
             "key": "fleet",
@@ -260,7 +262,11 @@
         {
           "id": "classes",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 320
+          },
+          "inputs": {
             "id": "classes",
             "url": "/d/rel-class-reliability",
             "idField": "equipmentClassId",
@@ -375,9 +381,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 320
+            ]
           },
           "tab": {
             "key": "class",
@@ -391,7 +395,11 @@
         {
           "id": "modes",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 20,
+            "height": 320
+          },
+          "inputs": {
             "id": "modes",
             "url": "/d/rel-failure-mode-pareto?f.from={{params.from|url}}&f.to={{params.to|url}}",
             "idField": "key",
@@ -431,9 +439,7 @@
                 "width": 120,
                 "type": "number"
               }
-            ],
-            "pageSize": 20,
-            "height": 320
+            ]
           },
           "tab": {
             "key": "pareto",
@@ -447,7 +453,11 @@
         {
           "id": "causes",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 20,
+            "height": 320
+          },
+          "inputs": {
             "id": "causes",
             "url": "/d/rel-failure-cause-pareto?f.from={{params.from|url}}&f.to={{params.to|url}}",
             "idField": "key",
@@ -487,9 +497,7 @@
                 "width": 120,
                 "type": "number"
               }
-            ],
-            "pageSize": 20,
-            "height": 320
+            ]
           },
           "tab": {
             "key": "pareto",
@@ -503,7 +511,11 @@
         {
           "id": "bad-actors",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 20,
+            "height": 320
+          },
+          "inputs": {
             "id": "bad-actors",
             "url": "/d/rel-bad-actors?f.from={{params.from|url}}&f.to={{params.to|url}}",
             "idField": "equipmentId",
@@ -602,9 +614,7 @@
                 },
                 "width": 180
               }
-            ],
-            "pageSize": 20,
-            "height": 320
+            ]
           },
           "tab": {
             "key": "bad-actors",
@@ -618,7 +628,11 @@
         {
           "id": "trend",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 24,
+            "height": 320
+          },
+          "inputs": {
             "id": "trend",
             "url": "/d/rel-monthly-trend?f.from={{params.from|url}}&f.to={{params.to|url}}",
             "idField": "periodLabel",
@@ -658,9 +672,7 @@
                 "width": 120,
                 "type": "number"
               }
-            ],
-            "pageSize": 24,
-            "height": 320
+            ]
           },
           "tab": {
             "key": "trend",

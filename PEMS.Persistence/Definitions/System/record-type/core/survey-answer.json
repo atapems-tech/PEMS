@@ -1,0 +1,227 @@
+{
+  "kind": "record-type",
+  "key": "survey-answer",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ پرسش‌ها",
+    "en": "Survey answers"
+  },
+  "description": {
+    "fa": "پاسخ پرسش‌ها",
+    "en": "Survey answers"
+  },
+  "payload": {
+    "titleField": "comment",
+    "fields": [
+      {
+        "name": "responseId",
+        "type": "lookup",
+        "required": true,
+        "target": "survey-response",
+        "title": {
+          "fa": "پاسخ",
+          "en": "Response"
+        }
+      },
+      {
+        "name": "campaignId",
+        "type": "lookup",
+        "target": "survey-campaign",
+        "title": {
+          "fa": "دوره",
+          "en": "Campaign"
+        }
+      },
+      {
+        "name": "questionnaireId",
+        "type": "lookup",
+        "target": "survey-questionnaire",
+        "title": {
+          "fa": "پرسشنامه",
+          "en": "Questionnaire"
+        }
+      },
+      {
+        "name": "questionId",
+        "type": "lookup",
+        "target": "survey-campaign-question",
+        "title": {
+          "fa": "پرسش",
+          "en": "Question"
+        }
+      },
+      {
+        "name": "itemOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      },
+      {
+        "name": "groupName",
+        "type": "text",
+        "maxLength": 100,
+        "title": {
+          "fa": "گروه",
+          "en": "Group"
+        }
+      },
+      {
+        "name": "groupNameFa",
+        "type": "text",
+        "maxLength": 100,
+        "title": {
+          "fa": "گروه فارسی",
+          "en": "Persian group"
+        }
+      },
+      {
+        "name": "kindId",
+        "type": "lookup",
+        "target": "survey-question-kind",
+        "title": {
+          "fa": "نوع",
+          "en": "Kind"
+        }
+      },
+      {
+        "name": "scaleMax",
+        "type": "number",
+        "title": {
+          "fa": "مقیاس (بیشترین امتیاز)",
+          "en": "Scale (highest score)"
+        }
+      },
+      {
+        "name": "weight",
+        "type": "decimal",
+        "precision": 6,
+        "scale": 2,
+        "title": {
+          "fa": "وزن",
+          "en": "Weight"
+        }
+      },
+      {
+        "name": "respondent",
+        "type": "user",
+        "default": "$user",
+        "title": {
+          "fa": "پاسخ‌دهنده",
+          "en": "Respondent"
+        }
+      },
+      {
+        "name": "rating",
+        "type": "number",
+        "min": 1,
+        "max": 10,
+        "title": {
+          "fa": "امتیاز",
+          "en": "Score"
+        }
+      },
+      {
+        "name": "comment",
+        "type": "text",
+        "maxLength": 2000,
+        "multiline": true,
+        "title": {
+          "fa": "پاسخ یا توضیح",
+          "en": "Answer or comment"
+        }
+      },
+      {
+        "name": "pct",
+        "type": "decimal",
+        "precision": 5,
+        "scale": 1,
+        "compute": "if(values.rating == null, null, round(values.rating * 100 / coalesce(values.scaleMax, 5), 1))",
+        "title": {
+          "fa": "درصد از بیشترین امتیاز",
+          "en": "Percent of the highest score"
+        }
+      },
+      {
+        "name": "weightedScore",
+        "type": "decimal",
+        "precision": 12,
+        "scale": 2,
+        "compute": "if(values.rating == null, null, round(values.rating * 100 / coalesce(values.scaleMax, 5), 1) * coalesce(values.weight, 1))",
+        "title": {
+          "fa": "درصد وزنی",
+          "en": "Weighted percent"
+        }
+      },
+      {
+        "name": "answeredWeight",
+        "type": "decimal",
+        "precision": 6,
+        "scale": 2,
+        "compute": "if(values.rating == null, null, coalesce(values.weight, 1))",
+        "title": {
+          "fa": "وزن پرسش پاسخ‌داده",
+          "en": "Weight of an answered question"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Survey.Respond",
+      "create": "Survey.Respond",
+      "edit": "Survey.Respond",
+      "delete": "Survey.Manage"
+    },
+    "rowAccess": [
+      {
+        "roles": [
+          "SystemAdmin",
+          "Admin",
+          "Survey.Manager",
+          "Survey.Analyst"
+        ]
+      },
+      {
+        "roles": [
+          "Survey.Respondent"
+        ],
+        "where": {
+          "respondent": "$user"
+        }
+      }
+    ],
+    "rules": [
+      {
+        "when": "values.rating != null && values.rating > coalesce(values.scaleMax, 5)",
+        "field": "rating",
+        "message": {
+          "fa": "امتیاز از مقیاس پرسش بیشتر است.",
+          "en": "The score is higher than the scale of the question."
+        }
+      },
+      {
+        "when": "values.rating != null && lookups.kind.recordKey == 'TEXT'",
+        "field": "rating",
+        "lookups": {
+          "kind": "kindId"
+        },
+        "message": {
+          "fa": "این پرسش با متن پاسخ داده می‌شود، بدون امتیاز.",
+          "en": "This question is answered in text, without a score."
+        }
+      },
+      {
+        "when": "diffDays(today(), lookups.campaign.openDate) < 0 || diffDays(lookups.campaign.closeDate, today()) < 0",
+        "field": "rating",
+        "lookups": {
+          "campaign": "campaignId"
+        },
+        "message": {
+          "fa": "دوره‌ی نظرسنجی امروز باز نیست.",
+          "en": "The campaign is not open today."
+        }
+      }
+    ]
+  }
+}

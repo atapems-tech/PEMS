@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "indicators-indicator-record",
             "fields": [
               {
@@ -119,7 +119,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -144,8 +144,8 @@
         {
           "id": "trend",
           "component": "def:entity-chart",
-          "options": {
-            "url": "/d/indicators-value-grid?f.indicatorId={{params.id|url}}",
+          "inputs": {
+            "url": "/d/indicators-value-trend?f.indicatorId={{params.id|url}}",
             "labelField": "period",
             "series": [
               {
@@ -171,7 +171,7 @@
         {
           "id": "indicators-value",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "indicators-value",
             "title": {
               "en": "Values",

@@ -20,12 +20,14 @@
         {
           "id": "back",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "Back to the list",
               "fa": "بازگشت به فهرست"
             },
-            "tone": "neutral",
             "href": "/p/strategy-list"
           }
         }
@@ -34,7 +36,7 @@
         {
           "id": "head",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "strategy-head",
             "fields": [
               {
@@ -202,12 +204,14 @@
         {
           "id": "actions",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 1,
+            "height": 90
+          },
+          "inputs": {
             "id": "strategy-actions",
             "url": "/d/strategy-head?f.id=eq:{{params.id|url}}",
             "idField": "id",
-            "pageSize": 1,
-            "height": 90,
             "columns": [
               {
                 "key": "status",
@@ -320,7 +324,7 @@
         {
           "id": "versions",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "strategy-versions",
             "url": "/d/strategy-versions?f.id={{params.id|url}}",
             "idField": "id",
@@ -380,7 +384,7 @@
         {
           "id": "assignments",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "strategy-assignments",
             "url": "/d/strategy-assignments?f.id={{params.id|url}}",
             "idField": "id",
@@ -521,7 +525,7 @@
         {
           "id": "plans",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "strategy-plans",
             "url": "/d/strategy-plans?f.id={{params.id|url}}",
             "idField": "id",
@@ -573,7 +577,7 @@
         {
           "id": "history",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "strategy-history",
             "url": "/d/strategy-history?f.id={{params.id|url}}",
             "idField": "id",

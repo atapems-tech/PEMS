@@ -48,6 +48,8 @@ internal static class EntityCatalogDefaults
             .ReadFields("VDR.View", "Name", "IsActive")
             // SCRUM-1130: the discipline choices of the DCC register-incoming form (B11; B5 agrees)
             .ReadFields("Correspondence.Create", "Name", "IsActive")
+            // SCRUM-1079 (B4 COR; B5 agrees): the discipline filter of the letters list (the LetterPage.Disciplines operation checked Correspondence.View)
+            .ReadFields("Correspondence.View", "Name", "IsActive")
             // SCRUM-1061 (B9): the discipline choices of the material item forms, read with MaterialItem.View
             .ReadFields("MaterialItem.View", "Name", "IsActive")
             // SCRUM-1063 (B9): the discipline choices of the material requisition forms, read with MaterialRequisition.Create
@@ -89,7 +91,9 @@ internal static class EntityCatalogDefaults
             .ReadFields("TableExtraction.View", "TagNumber")   // SCRUM-1132 (Robust DEC B11): the matched equipment tag of a table extraction row (TablePage.BatchRows checked TableExtraction.View)
             .ReadFields("CMFinding.View", "TagNumber")   // SCRUM-1083 (B8, coordinator approval, B6 closed): the equipment tag of the findings list, read with CMFinding.View as Finding.List did
             // SCRUM-1089 (B8, coordinator approval, B6 closed): the "Tag - Name" equipment choices of the RCM decision apply form, the class's equipment, read with RCMFMEA.View as RcmFmeaPage.EquipmentOptions checked
-            .ReadFields("RCMFMEA.View", "TagNumber", "Name", "IsActive", "EquipmentClassId"))
+            .ReadFields("RCMFMEA.View", "TagNumber", "Name", "IsActive", "EquipmentClassId")
+            // SCRUM-1086 (B8, coordinator approval): the equipment tag of the inspection fleet list, read with Inspection.View as Inspection.Fleet did
+            .ReadFields("Inspection.View", "TagNumber"))
         .Add<EngineeringDocument>("DocumentId", e => e.Read("EngineeringDocuments.View").Readable("ProjectId", "DisciplineId", "DocumentNo", "Title", "Status", "CommentStatus", "IsActive", "CreatedDate",
             "ModifiedDate", "ApprovedDate", "PlannedDate", "ActualDate")   // R6 (D-944-07): the Documents count of a project, read as the engineering documents list; B11 (SCRUM-1135): the fields the reports, executive and home figures of B3 read, with the Status/CommentStatus of the PendingApproval, Rejected and ReturnedWithComments rules
             // B5 PPL (SCRUM-1093, B11 OK): the Documents count of the disciplines grid, every document with a discipline as DisciplineMaster.List counted them for DisciplineMaster.View
@@ -118,7 +122,9 @@ internal static class EntityCatalogDefaults
             // SCRUM-1125 (B7; B5 agrees): the "First Last" of who changed a permit's status (PermitDetails.StatusHistory checked Permit.View)
             .ReadFields("Permit.View", "FirstName", "LastName")
             // SCRUM-1058 (B9; B5 agrees): the "First Last" of who posted an inventory transaction (the Inventory.Ledger operation checked MaterialItem.View)
-            .ReadFields("MaterialItem.View", "FirstName", "LastName"))
+            .ReadFields("MaterialItem.View", "FirstName", "LastName")
+            // SCRUM-1070 (B9; dec-sweep for B5 agrees): the requester choices of the part catalogue diagnosis page (PartCatalogueAdmin.EmployeeChoices checked PartCatalogue.Admin)
+            .ReadFields("PartCatalogue.Admin", "FirstName", "LastName", "PersonnelCode", "IsActive"))
         .Add<IdentityUserRole<int>>("RoleId", e => e.Roles(AdminRoles, null).Readable("UserId", "RoleId"))
         .Add<RolePermissionGrant>("RolePermissionGrantId", e => e.Roles(AdminRoles, null).Readable("RoleId", "IsActive"))
         // SCRUM-932: the module rows of the permission matrix (one per role and module), read only, for the configured-module count of the role list
@@ -158,7 +164,10 @@ internal static class EntityCatalogDefaults
             .ReadFields("WorkOrder.View", "MaterialCode", "Description", "IsStockItem", "IsActive"))
         // Vendors (SCRUM-763): create, edit and activate / deactivate are the generic entity actions (the qualification and the risk stay on the vendor services)
         .Add<Vendor>("VendorId", e => e.Read("Vendors.View").Create("Vendors.Create").Edit("Vendors.Edit")
-            .Readable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate").Writable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate")
+            .Readable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate",
+                // SCRUM-1051 (B10): the risk and qualification the vendor list and details show (read only; set by their operations)
+                "RiskLevel", "RiskScore", "RiskAssessedDate", "QualificationStatus", "QualificationCategory", "QualificationEffectiveDate", "QualificationExpiryDate", "QualificationEvidenceReference", "QualificationNotes")
+            .Writable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate")
             // SCRUM-1171: the vendor choices of the purchase order, IRN, procurement package and tender forms (B10)
             .ReadFields("PurchaseOrder.Create", "Name", "IsActive").ReadFields("IRN.Create", "Name", "IsActive").ReadFields("ProcurementPackage.Edit", "Name", "IsActive").ReadFields("Tender.Edit", "Name", "IsActive")
             // SCRUM-1056: the vendor names of the invited vendors on the tender details page, shown to Tender.View users before (parity, B10)
@@ -299,7 +308,12 @@ internal static class EntityCatalogDefaults
         // same right reads them here, and only what the finding copies is readable (the reading's point gives the equipment)
         .Add<ConditionReading>("ConditionReadingId", e => e.Read("CMFinding.Create").Readable("ConditionMonitoringPointId", "ReadingDate", "EvaluationStatus"))
         .Add<ConditionMonitoringPoint>("ConditionMonitoringPointId", e => e.Read("CMFinding.Create").Readable("EquipmentId"))
-        .Add<InspectionRecord>("InspectionRecordId", e => e.Read("CMFinding.Create").Readable("EquipmentId", "InspectionDate", "Condition", "Result"))
+        // SCRUM-1086 (B8, coordinator ruling): the inspection fleet list reads with Inspection.View (Inspection.Fleet's check); a finding creator keeps only the fields a finding copies
+        // (copyFrom accepts a field grant that covers the copied property)
+        .Add<InspectionRecord>("InspectionRecordId", e => e.Read("Inspection.View")
+            .Readable("EquipmentId", "InspectionType", "InspectionDate", "Inspector", "MeasurementValue", "MeasurementUnit", "LowerLimit", "UpperLimit", "NextInspectionDate", "Recommendation",
+                "Description", "Condition", "Result", "IsActive")
+            .ReadFields("CMFinding.Create", "EquipmentId", "InspectionDate", "Condition", "Result"))
         // Robust DEC B8 REL (SCRUM-1089): the functional requirements and failures of the RCM class page, with the permissions IRcmFmeaOperations / IRcmFmeaPagesOperations checked
         // (read RCMFMEA.View, create RCMFMEA.Edit); Writable is what CreateFunctionalRequirement and CreateFunctionalFailure wrote from the form
         .Add<FunctionalRequirement>("FunctionalRequirementId", e => e.Read("RCMFMEA.View").Create("RCMFMEA.Edit")
@@ -347,7 +361,9 @@ internal static class EntityCatalogDefaults
             .Readable("Code", "Name", "FunctionalLocationId", "EquipmentId", "Description", "IsActive", "CreatedDate").Writable("Code", "Name", "FunctionalLocationId", "EquipmentId", "Description"))
         // Letter templates (SCRUM-1068, Robust DEC B4): managing templates needs Correspondence.Approve, as the operations had it; the token check and the sample preview stay operations
         .Add<LetterTemplate>("LetterTemplateId", e => e.Read("Correspondence.Approve").Create("Correspondence.Approve").Edit("Correspondence.Approve")
-            .Readable("Name", "LetterType", "Subject", "Body", "Priority", "ConfidentialityLevel", "IsActive", "CreatedDate").Writable("Name", "LetterType", "Subject", "Body", "Priority", "ConfidentialityLevel", "IsActive"))
+            .Readable("Name", "LetterType", "Subject", "Body", "Priority", "ConfidentialityLevel", "IsActive", "CreatedDate").Writable("Name", "LetterType", "Subject", "Body", "Priority", "ConfidentialityLevel", "IsActive")
+            // SCRUM-1081 (B4 COR): the template choices of the letter compose form (the LetterCompose.Templates operation checked Correspondence.Create)
+            .ReadFields("Correspondence.Create", "Name", "IsActive"))
         // B9 WHS (Robust DEC, SCRUM-1058): stock per material and warehouse, and the inventory ledger, read only with MaterialItem.View, the permission the Inventory and MaterialItem read
         // operations check. The writes (receive, adjust, transfer, issue) stay on IMaterialStockService and IInventoryTransactionService: they post the ledger and the stock together
         .Add<MaterialStock>("MaterialStockId", e => e.Read("MaterialItem.View")
@@ -406,9 +422,12 @@ internal static class EntityCatalogDefaults
             .Readable("DocumentId", "RevisionNo", "Status", "IssuedDate", "IsActive")
             .ReadFields("EngineeringDocuments.Edit", "DocumentId", "RevisionNo", "Status", "IsActive"))   // SCRUM-1135: the revision choices of the document form (EngDocForm.Revisions checked Edit)
         .Add<VDRItem>("DocumentId", e => e.Read("VDR.View")
-            .Readable("ProjectId", "DisciplineId", "VendorId", "WorkflowStatus", "IsActive", "CreatedDate"))
+            .Readable("ProjectId", "DisciplineId", "VendorId", "WorkflowStatus", "IsActive", "CreatedDate", "PlannedFirstIssueDate")
+            // SCRUM-1051 (B10, B11 agrees): the VDR item and overdue counts of the vendor list and details, shown to Vendors.View users before (parity)
+            .ReadFields("Vendors.View", "VendorId", "WorkflowStatus", "PlannedFirstIssueDate"))
         .Add<VDRSubmission>("VDRSubmissionId", e => e.Read("VDR.View")
-            .Readable("VDRItemId", "RevisionNo", "VendorActualIssuedDate", "ReviewCategory", "CreatedDate"))
+            .Readable("VDRItemId", "RevisionNo", "VendorActualIssuedDate", "ReviewCategory", "CreatedDate")
+            .ReadFields("Vendors.View", "VDRItemId"))   // SCRUM-1051 (B10, B11 agrees): "never submitted" of the vendor's overdue VDR count
         .Add<DocumentAttachment>("AttachmentId", e => e.Read("OCRProcessing.View")
             .Readable("AIStatus", "IntakeStage", "IsActive", "FileName", "FileExtension", "UploadDate")
             .ReadFields("TableExtraction.View", "FileName", "FileExtension", "UploadDate", "AIStatus", "IsActive"))   // SCRUM-1132: the attachment list of table extraction (TablePage.Attachments checked TableExtraction.View)
@@ -445,7 +464,9 @@ internal static class EntityCatalogDefaults
             .ReadFields("PreProcurement.View", "MRNumber", "Description", "Status", "IsActive", "ProcurementPackageId")
             .ReadFields("ProcurementPackage.Edit", "MRNumber", "Description", "Status", "IsActive", "ProcurementPackageId")
             // B5 PPL (SCRUM-1105, B9 OK): the MR list of the discipline workspace (DisciplineWorkspace.Mrs checked DisciplineWorkspace.View)
-            .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "MRNumber", "Status"))
+            .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "MRNumber", "Status")
+            // SCRUM-1081 (B4 COR; B9 agrees): the requisition choices of the letter compose and register-incoming forms (LetterCompose.Requisitions checked Correspondence.Create)
+            .ReadFields("Correspondence.Create", "MRNumber", "CreatedDate"))
         // Robust DEC B4 COR, cartable (SCRUM-1075): a personal reminder and a personal routing rule belong to their owner (OwnerUserId): the owner alone reads, switches, completes and
         // deletes them, with no bypass, as the Cartable operations had it (they checked no permission: the signed-in user and the owner decide). The lists, add and save stay operations
         .Add<LetterReminder>("LetterReminderId", e => e.Owner("OwnerUserId").Readable("IsDone").Writable("IsDone"))
@@ -490,7 +511,8 @@ internal static class EntityCatalogDefaults
         // Robust DEC B10 PUR (SCRUM-1057): contracts, their notices to proceed and their documents, read only with Contracts.View, the permission the ContractPage list, head,
         // NTP and document operations checked; the fields those screens show and the reports read (B3). The lifecycle (review, approve, sign, NTP issue, terminate) stays on the operations
         .Add<Contract>("ContractId", e => e.Read("Contracts.View")
-            .Readable("ContractNo", "ProjectId", "VendorId", "ScopeOfWork", "ContractValue", "Currency", "StartDate", "EndDate", "Status", "RequiresInspection", "IsActive", "CreatedDate"))
+            .Readable("ContractNo", "ProjectId", "VendorId", "ScopeOfWork", "ContractValue", "Currency", "StartDate", "EndDate", "Status", "RequiresInspection", "IsActive", "CreatedDate")
+            .ReadFields("Vendors.View", "VendorId"))   // SCRUM-1051 (B10): the contract count of the vendor list and details, shown to Vendors.View users before (parity)
         .Add<ContractNTP>("ContractNTPId", e => e.Read("Contracts.View")
             .Readable("ContractId", "NTPNumber", "IssuedDate", "EffectiveStartDate", "Status"))
         .Add<ContractDocument>("DocumentId", e => e.Read("Contracts.View")
@@ -517,11 +539,12 @@ internal static class EntityCatalogDefaults
         // upload, commit and reject stay on the operations (they create materials, stock and inventory transactions)
         .Add<MrsImportBatch>("MrsImportBatchId", e => e.Read("MrsImport.View").Readable("SourceFileName", "SourceSheet", "Status", "TotalRows", "ImportDate"))
         .Add<MrsImportRow>("MrsImportRowId", e => e.Read("MrsImport.View")
-            .Readable("MrsImportBatchId", "RawMrsNo", "RawItemCode", "RawSupplier", "RawPoNo", "RawDescription", "RawUom", "RawQtyReceived", "RawQtyIssued", "RawInventory", "RawDateReceived",
+            .Readable("MrsImportRowId", "MrsImportBatchId", "RawMrsNo", "RawItemCode", "RawSupplier", "RawPoNo", "RawDescription", "RawUom", "RawQtyReceived", "RawQtyIssued", "RawInventory", "RawDateReceived",
                 "ResolvedWarehouseCode", "MatchStatus", "MatchedMaterialItemId", "ReviewStatus", "ErrorMessage"))
         // Robust DEC B9 WHS (SCRUM-1069): the reference lists of the part catalogue request form, read only and without a read permission, as the PcForm Sections, Families,
         // Currencies, StockGrades, PlanningMethods, TypeDesignations, TechnicalClasses, Manufacturers and Suppliers operations checked none; only the fields the choices read
-        .Add<PartCatalogueSection>("SectionId", e => e.Readable("Code", "SortOrder", "IsActive", "NameFa", "RequiresSparePartsReview", "RoutingNeedsConfirmation"))   // SCRUM-1070: the last three for the admin sections grid (its data source checks PartCatalogue.Admin)
+        .Add<PartCatalogueSection>("SectionId", e => e.Readable("Code", "SortOrder", "IsActive", "NameFa", "RequiresSparePartsReview", "RoutingNeedsConfirmation")   // SCRUM-1070: the last three for the admin sections grid (its data source checks PartCatalogue.Admin)
+            .Edit("PartCatalogue.Admin").Writable("RequiresSparePartsReview", "IsActive"))   // SCRUM-1070 slice 2: the admin "set section" (RoutingNeedsConfirmation is cleared by a transform)
         .Add<PartCatalogueProductFamily>("ProductFamilyId", e => e.Readable("Code", "Description", "IsActive"))
         .Add<PartCatalogueCurrency>("CurrencyId", e => e.Readable("Code", "SortOrder", "IsActive"))
         .Add<PartCatalogueStockGrade>("StockGradeId", e => e.Readable("Grade", "Description", "IsActive"))
@@ -530,9 +553,20 @@ internal static class EntityCatalogDefaults
         .Add<PartCatalogueTechnicalClass>("TechnicalClassId", e => e.Readable("Code", "Description", "IsActive"))
         .Add<PartCatalogueManufacturer>("ManufacturerId", e => e.Readable("Name", "IsLocal", "IsWrong", "IsActive"))
         .Add<PartCatalogueSupplier>("SupplierId", e => e.Readable("Name", "IsActive"))
+        // B2 PRD (Robust DEC, SCRUM-1072): production recipes, list and head with Production.View and create with Production.Create, the permissions the recipe operations checked
+        .Add<ProductionRecipe>("ProductionRecipeId", e => e.Read("Production.View").Create("Production.Create")
+            .Readable("Code", "Name", "ProductionProductId", "ProductCode", "ProductName", "VersionNumber", "ManufacturingMode", "BaseOutputQuantity", "BaseOutputUnit", "IsActive", "Notes")
+            .Writable("Code", "Name", "ProductionProductId", "ProductCode", "ProductName", "VersionNumber", "ManufacturingMode", "BaseOutputQuantity", "BaseOutputUnit", "Notes"))
         // Robust DEC B9 WHS (SCRUM-1070): the part catalogue admin grids and choices, read under PartCatalogue.Admin as the PartCatalogueAdmin operations checked
         .Add<PartCatalogueWorkflowStep>("WorkflowStepId", e => e.Read("PartCatalogue.Admin")
-            .Readable("StepKey", "StepOrder", "NameEn", "NameFa", "Kind", "ApproverSource", "ConditionKey", "IsActive", "NeedsConfirmation"))
+            .Readable("StepKey", "StepOrder", "NameEn", "NameFa", "Kind", "ApproverSource", "ConditionKey", "IsActive", "NeedsConfirmation")
+            .Edit("PartCatalogue.Admin").Writable("StepOrder", "IsActive", "ConditionKey"))
         .Add<PartCatalogueCommodityGroup>("CommodityGroupId", e => e.Read("PartCatalogue.Admin").Readable("Code", "Description", "IsActive"))
-        .Add<PartCatalogueCommodityGroupChild>("CommodityGroupChildId", e => e.Read("PartCatalogue.Admin").Readable("ParentGroupId", "ChildGroupId", "NeedsConfirmation"));
+        .Add<PartCatalogueCommodityGroupChild>("CommodityGroupChildId", e => e.Read("PartCatalogue.Admin").Create("PartCatalogue.Admin").Delete("PartCatalogue.Admin")
+            .Readable("ParentGroupId", "ChildGroupId", "NeedsConfirmation").Writable("ParentGroupId", "ChildGroupId"))
+        // Robust DEC B9 WHS (SCRUM-1070 slice 2): the section commodity group maps and the step approvers of the admin page, written under PartCatalogue.Admin as the PartCatalogueAdmin commands checked
+        .Add<PartCatalogueSectionCommodityGroup>("SectionCommodityGroupId", e => e.Read("PartCatalogue.Admin").Create("PartCatalogue.Admin").Delete("PartCatalogue.Admin")
+            .Readable("SectionId", "CommodityGroupId", "NeedsConfirmation").Writable("SectionId", "CommodityGroupId"))
+        .Add<PartCatalogueApproverAssignment>("ApproverAssignmentId", e => e.Read("PartCatalogue.Admin").Delete("PartCatalogue.Admin")
+            .Readable("StepKey", "EmployeeId", "IsActive").Writable("IsActive"));
 }

@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "pc-request-filters",
             "resetUrl": "/p/pc-requests",
             "fields": [
@@ -168,8 +168,8 @@
               {
                 "field": "sectionId",
                 "source": "/d/pc-request-sections-filter",
-                "valueField": "value",
-                "labelField": "label"
+                "valueField": "sectionId",
+                "labelField": "code"
               }
             ]
           }
@@ -177,7 +177,7 @@
         {
           "id": "new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new",
             "blocks": [
               {
@@ -202,7 +202,7 @@
         {
           "id": "k-total",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "All",
               "fa": "همه"
@@ -222,7 +222,7 @@
         {
           "id": "k-draft",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Draft",
               "fa": "پیش‌نویس"
@@ -242,13 +242,15 @@
         {
           "id": "k-appr",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning"
+          },
+          "inputs": {
             "label": {
               "en": "In approval",
               "fa": "در جریان تأیید"
             },
-            "icon": "bi-hourglass-split",
-            "tone": "warning"
+            "icon": "bi-hourglass-split"
           },
           "bindings": {
             "record": {
@@ -263,7 +265,7 @@
         {
           "id": "k-ret",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Returned",
               "fa": "بازگشتی"
@@ -283,13 +285,15 @@
         {
           "id": "k-done",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "success"
+          },
+          "inputs": {
             "label": {
               "en": "Completed",
               "fa": "تکمیل‌شده"
             },
-            "icon": "bi-check-circle",
-            "tone": "success"
+            "icon": "bi-check-circle"
           },
           "bindings": {
             "record": {
@@ -304,7 +308,7 @@
         {
           "id": "k-canc",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Cancelled",
               "fa": "لغوشده"
@@ -324,13 +328,15 @@
         {
           "id": "k-urg",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "danger"
+          },
+          "inputs": {
             "label": {
               "en": "Urgent",
               "fa": "فوری"
             },
-            "icon": "bi-exclamation-triangle",
-            "tone": "danger"
+            "icon": "bi-exclamation-triangle"
           },
           "bindings": {
             "record": {
@@ -345,13 +351,15 @@
         {
           "id": "k-me",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning"
+          },
+          "inputs": {
             "label": {
               "en": "Waiting for me",
               "fa": "در انتظار من"
             },
-            "icon": "bi-person-check",
-            "tone": "warning"
+            "icon": "bi-person-check"
           },
           "bindings": {
             "record": {
@@ -366,7 +374,11 @@
         {
           "id": "requests",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 560
+          },
+          "inputs": {
             "id": "requests",
             "url": "/d/pc-requests?f.search={{params.search|url}}&f.status={{params.status|url}}&f.requestType={{params.requestType|url}}&f.sectionId={{params.sectionId|url}}&f.view={{params.view|url}}&f.urgent={{params.urgent|url}}",
             "idField": "id",
@@ -501,9 +513,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 25,
-            "height": 560
+            ]
           }
         }
       ]

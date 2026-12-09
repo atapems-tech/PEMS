@@ -19,19 +19,21 @@
         {
           "id": "back",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "Back to the list",
               "fa": "بازگشت به فهرست"
             },
-            "tone": "neutral",
             "href": "/p/letters"
           }
         },
         {
           "id": "head",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "letter-head",
             "fields": [
               {
@@ -236,12 +238,14 @@
         {
           "id": "actions",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 1,
+            "height": 110
+          },
+          "inputs": {
             "id": "letter-actions",
             "url": "/d/letter-head-actions?f.id={{params.id|url}}",
             "idField": "id",
-            "pageSize": 1,
-            "height": 110,
             "columns": [
               {
                 "key": "status",
@@ -476,7 +480,7 @@
         {
           "id": "h-conversation",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-conversation",
             "blocks": [
               {
@@ -493,13 +497,15 @@
         {
           "id": "conversation",
           "component": "comments-thread",
-          "options": {
+          "settings": {
+            "collapsible": true
+          },
+          "inputs": {
             "id": "letter-conversation",
             "empty": {
               "en": "This letter has no replies or referrals yet.",
               "fa": "این نامه هنوز پاسخ یا ارجاعی ندارد."
-            },
-            "collapsible": true
+            }
           },
           "bindings": {
             "threadItems": {
@@ -520,7 +526,7 @@
         {
           "id": "h-recipients",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-recipients",
             "blocks": [
               {
@@ -537,7 +543,7 @@
         {
           "id": "recipients",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "recipients",
             "url": "/d/letter-recipients?f.id={{params.id|url}}",
             "idField": "id",
@@ -600,7 +606,7 @@
         {
           "id": "h-referrals",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-referrals",
             "blocks": [
               {
@@ -617,7 +623,7 @@
         {
           "id": "referrals",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "referrals",
             "url": "/d/letter-referrals?f.id={{params.id|url}}",
             "idField": "id",
@@ -742,7 +748,7 @@
         {
           "id": "h-attachments",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-attachments",
             "blocks": [
               {
@@ -759,7 +765,7 @@
         {
           "id": "attachments",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "attachments",
             "url": "/d/letter-attachments?f.id={{params.id|url}}",
             "idField": "id",
@@ -819,7 +825,7 @@
         {
           "id": "h-steps",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-steps",
             "blocks": [
               {
@@ -836,7 +842,7 @@
         {
           "id": "steps",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "steps",
             "url": "/d/letter-steps?f.id={{params.id|url}}",
             "idField": "id",
@@ -921,7 +927,7 @@
         {
           "id": "h-reviews",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-reviews",
             "blocks": [
               {
@@ -938,7 +944,7 @@
         {
           "id": "reviews",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "reviews",
             "url": "/d/letter-reviews?f.id={{params.id|url}}",
             "idField": "id",
@@ -982,7 +988,7 @@
         {
           "id": "h-tags",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-tags",
             "blocks": [
               {
@@ -999,7 +1005,7 @@
         {
           "id": "tags",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "tags",
             "url": "/d/letter-tags?f.id={{params.id|url}}",
             "idField": "id",
@@ -1041,7 +1047,7 @@
         {
           "id": "h-timeline",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-timeline",
             "blocks": [
               {
@@ -1058,7 +1064,7 @@
         {
           "id": "timeline-filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "letter-timeline-filters",
             "resetUrl": "/p/letter-details?id={{params.id|url}}",
             "fields": [
@@ -1068,7 +1074,7 @@
                   "en": "Letter",
                   "fa": "نامه"
                 },
-                "kind": "hidden",
+                "hidden": true,
                 "value": "{{params.id}}"
               },
               {
@@ -1134,7 +1140,7 @@
         {
           "id": "timeline",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "timeline",
             "url": "/d/letter-timeline?f.id={{params.id|url}}&f.role={{params.historyRole|url}}&f.order={{params.historyOrder|url}}",
             "idField": "id",

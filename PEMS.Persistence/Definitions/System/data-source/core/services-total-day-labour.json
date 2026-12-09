@@ -25,7 +25,10 @@
       ],
       "where": {
         "isActive": true
-      }
+      },
+      "filterable": [
+        "requestDate"
+      ]
     }
   }
 }

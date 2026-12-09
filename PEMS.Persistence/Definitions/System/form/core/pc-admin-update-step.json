@@ -25,7 +25,7 @@
     "columns": 1,
     "fields": [
       {
-        "name": "stepId",
+        "name": "id",
         "label": {
           "en": "Step id",
           "fa": "شناسه‌ی گام"
@@ -37,7 +37,8 @@
             "en": "This field is required.",
             "fa": "این فیلد الزامی است."
           }
-        }
+        },
+        "hidden": true
       },
       {
         "name": "order",

@@ -70,7 +70,7 @@ Owner decision 2026-12-02. The approach is called **Typed Baseline** (guideline 
 | ID | Change since baseline | PR | Verdict | Target |
 |---|---|---|---|---|
 | L-01 | Sidebar links re-pointed from controllers to `/p/*` definition pages. | batches | Keep | Functional; the active-link fix is 884. |
-| L-02 | Industrial login redesign (`_AuthLayout`, `auth.css`). | #480 | Owner: Keep (2026-12-03) | The owner said yes. Rule for every row: an improvement or an addition made since the baseline stays, translated into the current pattern; an anti-pattern is never kept. |
+| L-02 | Industrial login redesign (`_AuthLayout`, `auth.css`). | #480 | Owner: Keep (2026-12-03) | The owner said yes. Rule for every row: an improvement or an addition made since the baseline stays, translated into the current pattern; an anti-pattern is never kept. **Done in SCRUM-1013 (2026-12-09):** the login view and the auth layout are built from library components (`pems-field` icon/reveal, `pems-image`, `pems-card`, `pems-heading`, `pems-text`, `pems-link`, `pems-icon`, `pems-button`, `pems-form`, `pems-validation-summary`), no inline script, fa+en texts. |
 | L-03 | Per-view scripts deleted (letter compose, permission matrix, user permissions, ...). | batches | Screen audit | Their functions are audited per screen Task (845, 893), not here. |
 
 ## Follow-up issues

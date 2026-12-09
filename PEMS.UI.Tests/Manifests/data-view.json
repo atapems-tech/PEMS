@@ -445,17 +445,26 @@
       "lanes": {
         "type": "boolean"
       },
-      "pageClass": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
       "attributes": {
         "type": [
           "object",
           "null"
         ]
+      },
+      "variant": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "default": "default",
+        "x-pems-engine": true
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
       }
     },
     "required": [
@@ -564,5 +573,31 @@
         "fa": "{0}+ مورد دیگر"
       }
     }
-  }
+  },
+  "settings": [
+    "view",
+    "calendar",
+    "weekStart",
+    "span",
+    "pageSize",
+    "height",
+    "css",
+    "lanes",
+    "variant",
+    "size"
+  ],
+  "inputs": [
+    "id",
+    "url",
+    "fields",
+    "texts",
+    "groups",
+    "groupsUrl",
+    "allowedField",
+    "moveFields",
+    "itemUrl",
+    "moveUrl",
+    "flags",
+    "attributes"
+  ]
 }

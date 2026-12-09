@@ -274,7 +274,7 @@
         {
           "id": "storage-providers-intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "storage-providers-intro",
             "blocks": [
               {

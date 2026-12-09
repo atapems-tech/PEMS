@@ -19,9 +19,11 @@
         {
           "id": "nav",
           "component": "content-blocks",
-          "options": {
+          "settings": {
+            "variant": "strip"
+          },
+          "inputs": {
             "id": "nav",
-            "variant": "strip",
             "blocks": [
               {
                 "type": "link",
@@ -61,7 +63,7 @@
         {
           "id": "document-register-filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "document-register-filters",
             "resetUrl": "/p/document-register",
             "fields": [
@@ -126,7 +128,7 @@
         {
           "id": "exports",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "exports",
             "blocks": [
               {
@@ -143,7 +145,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "document-register",
             "url": "/d/document-register-list?f.project={{params.project|url}}&f.disciplines={{params.disciplines|url}}&f.status={{params.status|url}}&f.q={{params.q|url}}",
             "idField": "id",

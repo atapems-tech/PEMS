@@ -19,7 +19,7 @@
         {
           "id": "intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "intro",
             "blocks": [
               {
@@ -36,12 +36,14 @@
         {
           "id": "chat",
           "component": "chat-panel",
-          "options": {
+          "settings": {
+            "height": 520
+          },
+          "inputs": {
             "id": "chat",
             "historySource": "chat-history-grid",
             "askAction": "chat-ask",
-            "clearAction": "chat-clear",
-            "height": 520
+            "clearAction": "chat-clear"
           }
         }
       ]

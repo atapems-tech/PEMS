@@ -2,7 +2,7 @@
   "kind": "page",
   "key": "vendor-details",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "en": "Vendor",
     "fa": "فروشنده"
@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "vendor-record",
             "fields": [
               {
@@ -139,7 +139,7 @@
                 }
               },
               {
-                "key": "qualificationEffective",
+                "key": "qualificationEffectiveDate",
                 "label": {
                   "en": "Effective",
                   "fa": "شروع اعتبار"
@@ -147,7 +147,7 @@
                 "type": "date"
               },
               {
-                "key": "qualificationExpiry",
+                "key": "qualificationExpiryDate",
                 "label": {
                   "en": "Expires",
                   "fa": "انقضا"
@@ -155,7 +155,7 @@
                 "type": "date"
               },
               {
-                "key": "qualificationEvidence",
+                "key": "qualificationEvidenceReference",
                 "label": {
                   "en": "Evidence",
                   "fa": "مدرک"
@@ -259,7 +259,7 @@
         {
           "id": "history",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "qualification-history",
             "title": {
               "en": "Qualification history",

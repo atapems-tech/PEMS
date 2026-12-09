@@ -1,0 +1,33 @@
+{
+  "kind": "data-source",
+  "key": "survey-questionnaire-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست پرسشنامه‌ها",
+    "en": "Questionnaire list"
+  },
+  "description": {
+    "fa": "فهرست پرسشنامه‌ها",
+    "en": "Questionnaire list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "survey-questionnaire",
+      "fields": [
+        "title",
+        "titleFa",
+        "createdAtUtc"
+      ],
+      "search": [
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "title"
+      ]
+    }
+  }
+}

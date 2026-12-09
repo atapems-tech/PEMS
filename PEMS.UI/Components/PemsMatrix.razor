@@ -7,7 +7,7 @@
 }
 else
 {
-    <div class="@Join("pems-matrix", Heatmap ? "pems-matrix--heatmap" : null, Options.Css, Options.PageClass)" id="@Options.Id" data-pems-matrix="@(Heatmap ? "" : Options.ActionUrl ?? "")" @attributes="Options.Attributes">
+    <div class="@Join("pems-matrix", Heatmap ? "pems-matrix--heatmap" : null, Options.Css)" id="@Options.Id" data-pems-matrix="@(Heatmap ? "" : Options.ActionUrl ?? "")" @attributes="Options.Attributes">
         <div class="pems-matrix__scroll">
             <table class="table table-sm pems-matrix__table">
                 <thead>

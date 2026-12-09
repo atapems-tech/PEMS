@@ -1,0 +1,53 @@
+{
+  "kind": "data-source",
+  "key": "survey-answer-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های پاسخ",
+    "en": "Answer rows"
+  },
+  "description": {
+    "fa": "ردیف‌های پاسخ",
+    "en": "Answer rows"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "survey-answer",
+      "fields": [
+        "responseId",
+        "campaignId",
+        "itemOrder",
+        "questionId",
+        "groupName",
+        "groupNameFa",
+        "kindId",
+        "scaleMax",
+        "rating",
+        "pct",
+        "comment"
+      ],
+      "search": [
+        "comment",
+        "groupName"
+      ],
+      "sort": [
+        "itemOrder"
+      ],
+      "lookups": [
+        {
+          "name": "questionName",
+          "field": "questionId",
+          "label": "text"
+        },
+        {
+          "name": "kindName",
+          "field": "kindId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

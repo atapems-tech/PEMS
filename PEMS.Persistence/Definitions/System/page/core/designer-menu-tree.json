@@ -20,12 +20,14 @@
         {
           "id": "move",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
             "label": {
               "en": "Move under another item",
               "fa": "جابه‌جایی زیر آیتم دیگر"
             },
-            "tone": "primary",
             "href": "/f/designer-move-menu-item?ref={{params.ref|url}}"
           }
         }
@@ -34,7 +36,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "menu-tree-filters",
             "resetUrl": "/p/designer-menu-tree",
             "fields": [
@@ -62,12 +64,14 @@
         {
           "id": "tree",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 200,
+            "height": 420
+          },
+          "inputs": {
             "id": "menu-tree",
             "url": "/d/menu-tree-grid?f.ref=eq:{{params.ref|url}}&f.draft=eq:{{params.draft|url}}",
             "idField": "id",
-            "pageSize": 200,
-            "height": 420,
             "columns": [
               {
                 "key": "title",

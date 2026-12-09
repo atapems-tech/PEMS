@@ -7,7 +7,7 @@
 }
 else
 {
-    <figure class="@Join("pems-ld", Options.Css, Options.PageClass)" id="@Options.Id" @attributes="Options.Attributes">
+    <figure class="@Join("pems-ld", Options.Css)" id="@Options.Id" @attributes="Options.Attributes">
         <svg class="pems-ld__svg" viewBox="0 0 @LayeredDiagramLayout.N(LayeredDiagramLayout.Width) @LayeredDiagramLayout.N(Shown.Height)" role="img" aria-labelledby="@(Options.Id)-title" direction="@(Locale.IsRightToLeft ? "rtl" : "ltr")" preserveAspectRatio="xMidYMin meet">
             <title id="@(Options.Id)-title">@Title</title>
             <defs>

@@ -1,0 +1,17 @@
+{
+  "kind": "module",
+  "key": "survey",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نظرسنجی و پرسشنامه",
+    "en": "Surveys and questionnaires"
+  },
+  "description": {
+    "fa": "روشن یا خاموش بودن ماژول نظرسنجی در این نصب. با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «survey-» شروع می‌شود پنهان می‌شوند و چیزی حذف نمی‌شود.",
+    "en": "Whether the Surveys module is switched on in this installation. With enabled false every definition whose key starts with \"survey-\" is hidden; nothing is deleted."
+  },
+  "payload": {
+    "enabled": true
+  }
+}

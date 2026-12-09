@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-cycle-record",
             "fields": [
               {
@@ -56,14 +56,6 @@
                 "label": {
                   "fa": "سال پایان",
                   "en": "End year"
-                },
-                "type": "number"
-              },
-              {
-                "key": "swotAlpha",
-                "label": {
-                  "fa": "سهم اهمیت SWOT در وزن محاسبه‌شده (درصد)",
-                  "en": "Share of SWOT importance in the computed weight (%)"
                 },
                 "type": "number"
               },
@@ -174,7 +166,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -199,7 +191,7 @@
         {
           "id": "factor",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-cycle-factor",
             "title": {
               "fa": "عامل SWOT",
@@ -280,7 +272,7 @@
         {
           "id": "factor-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "factor-new",
             "blocks": [
               {

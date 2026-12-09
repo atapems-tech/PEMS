@@ -16,7 +16,7 @@
         {
           "id": "code",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "شماره",
               "en": "Number"
@@ -36,7 +36,7 @@
         {
           "id": "date",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "تاریخ ممیزی",
               "en": "Audit date"
@@ -56,7 +56,7 @@
         {
           "id": "score",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "امتیاز نتیجه",
               "en": "Result score"
@@ -76,7 +76,7 @@
         {
           "id": "h-findings",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-findings",
             "blocks": [
               {
@@ -93,24 +93,28 @@
         {
           "id": "new-finding",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
             "label": {
               "fa": "یافته‌ی جدید",
               "en": "New finding"
             },
-            "tone": "primary",
             "href": "/f/supply-audit-finding-create"
           }
         },
         {
           "id": "findings",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 360
+          },
+          "inputs": {
             "id": "supply-findings",
             "url": "/d/supply-audit-finding-grid?f.auditId={{params.id|url}}",
             "idField": "id",
-            "pageSize": 25,
-            "height": 360,
             "columns": [
               {
                 "key": "severityIdName",
@@ -152,7 +156,7 @@
         {
           "id": "back",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "back",
             "blocks": [
               {

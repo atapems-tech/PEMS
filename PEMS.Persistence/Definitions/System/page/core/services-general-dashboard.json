@@ -20,7 +20,7 @@
         {
           "id": "cleaning-pct",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "درصد انجام نظافت",
               "en": "Cleaning done %"
@@ -40,7 +40,7 @@
         {
           "id": "cleaning-done",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "روزهای انجام نظافت",
               "en": "Cleaning days done"
@@ -60,7 +60,7 @@
         {
           "id": "cleaning-items",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "اقلام-هفته‌ی نظافت",
               "en": "Cleaning item-weeks"
@@ -80,7 +80,7 @@
         {
           "id": "pantry-rating",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "میانگین امتیاز آبدارخانه (از ۴)",
               "en": "Pantry average rating (of 4)"
@@ -100,7 +100,7 @@
         {
           "id": "staff-evaluations",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "ارزیابی‌های نیروها",
               "en": "Staff evaluations"
@@ -120,7 +120,7 @@
         {
           "id": "day-labour",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "درخواست‌های روزمزد",
               "en": "Day-labour requests"
@@ -140,7 +140,7 @@
         {
           "id": "day-labour-amount",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "مبلغ روزمزد",
               "en": "Day-labour amount"
@@ -160,7 +160,7 @@
         {
           "id": "grounds-logs",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "گزارش‌های فضای سبز",
               "en": "Grounds logs"
@@ -182,7 +182,7 @@
         {
           "id": "cleaning-by-item",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "cleaning-by-item",
             "title": {
               "fa": "انجام نظافت به تفکیک مورد",
@@ -192,7 +192,7 @@
             "idField": "itemId",
             "columns": [
               {
-                "key": "itemId",
+                "key": "itemName",
                 "header": {
                   "fa": "مورد",
                   "en": "Item"
@@ -232,7 +232,7 @@
         {
           "id": "pantry-by-item",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "pantry-by-item",
             "title": {
               "fa": "امتیاز آبدارخانه به تفکیک مورد",
@@ -242,7 +242,7 @@
             "idField": "itemId",
             "columns": [
               {
-                "key": "itemId",
+                "key": "itemName",
                 "header": {
                   "fa": "مورد",
                   "en": "Item"
@@ -275,7 +275,7 @@
         {
           "id": "staff-by-criterion",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "staff-by-criterion",
             "title": {
               "fa": "ارزیابی نیروها به تفکیک معیار",
@@ -285,7 +285,7 @@
             "idField": "criterionId",
             "columns": [
               {
-                "key": "criterionId",
+                "key": "criterionName",
                 "header": {
                   "fa": "معیار",
                   "en": "Criterion"
@@ -316,7 +316,7 @@
         {
           "id": "labour-by-status",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "labour-by-status",
             "title": {
               "fa": "روزمزد به تفکیک وضعیت",
@@ -350,7 +350,7 @@
         {
           "id": "grounds-by-activity",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "grounds-by-activity",
             "title": {
               "fa": "فضای سبز به تفکیک فعالیت",
@@ -360,7 +360,7 @@
             "idField": "activityId",
             "columns": [
               {
-                "key": "activityId",
+                "key": "activityName",
                 "header": {
                   "fa": "فعالیت",
                   "en": "Activity"

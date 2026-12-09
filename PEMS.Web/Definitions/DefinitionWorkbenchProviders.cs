@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
@@ -251,8 +252,10 @@ public sealed class DefinitionTranslationsGridProvider(IServiceScopeFactory scop
 }
 
 /// <summary>
-/// The parts of one definition as rows for the designers (SCRUM-439, 604, 606, 607, 608): filter <c>ref</c> (appKey:kind:key) and <c>pointer</c> (a JSON Pointer to a list or an object, default /fields). The open draft is read when
-/// there is one, otherwise the published version. A list gives one row per item (<c>index</c>, <c>summary</c>, <c>json</c>), an object one row per property (<c>index</c> is the property name).
+/// The parts of one definition as rows for the designers (SCRUM-439, 604, 606, 607, 608) and the generic editor (SCRUM-1200): filter <c>ref</c> (appKey:kind:key) and <c>pointer</c> (a JSON Pointer to a list or an
+/// object, default /fields). The open draft is read when there is one, otherwise the published version. A list gives one row per item, an object one row per property (<c>index</c> is the property name).
+/// Columns: <c>rowId</c>, <c>index</c>, <c>summary</c>, <c>json</c> (SCRUM-439), and for the editor <c>path</c> (the pointer of the row), <c>type</c> (<see cref="DefinitionValueTypes"/>), <c>en</c> and <c>fa</c>
+/// (the two languages of a text, side by side), <c>problem</c> (the first finding of the kind's validator at or under the row), <c>openUrl</c> (an object or a list) and <c>editUrl</c> (the form for its type).
 /// </summary>
 public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
 {
@@ -264,43 +267,44 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
         var reference = WorkbenchRows.FilterValue(request, "ref");
         var pointer = WorkbenchRows.FilterValue(request, "pointer");
         if (pointer.Length == 0) pointer = "/fields";
-        var parts = reference.Split(':', 3);
-        if (parts.Length != 3) return ([], 0);
         using var scope = scopes.CreateScope();
-        var definitions = scope.ServiceProvider.GetRequiredService<IDefinitionService>();
-        var found = (await definitions.ListAsync(new DefinitionListQuery(parts[1], parts[0], parts[2], null, [], 1, 20), ct)).Items.FirstOrDefault(d => d.Kind == parts[1] && d.Key == parts[2] && d.AppKey == parts[0]);
-        if (found is null) return ([], 0);
-
-        string? payload = null;
-        var draft = await definitions.GetDraftAsync(found.Id, ct);
-        if (draft.Success) payload = draft.Value!.PayloadJson;
-        else if (found.PublishedVersion is { } v && (await definitions.GetVersionAsync(found.Id, v, ct)) is { Success: true } published) payload = published.Value!.PayloadJson;
-        if (payload is null) return ([], 0);
-
-        System.Text.Json.Nodes.JsonNode? node;
-        try { node = System.Text.Json.Nodes.JsonNode.Parse(payload); } catch (JsonException) { return ([], 0); }
-        foreach (var segment in pointer.TrimStart('/').Split('/', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Replace("~1", "/").Replace("~0", "~")))
-            node = node switch
-            {
-                System.Text.Json.Nodes.JsonObject o => o[segment],
-                System.Text.Json.Nodes.JsonArray a when int.TryParse(segment, out var i) && i >= 0 && i < a.Count => a[i],
-                _ => null
-            };
-        var rows = new List<object>();
-        if (node is System.Text.Json.Nodes.JsonArray array)
-            for (var i = 0; i < array.Count; i++) rows.Add(Row(i.ToString(), array[i], reference, pointer));
-        else if (node is System.Text.Json.Nodes.JsonObject obj)
-            foreach (var p in obj) rows.Add(Row(p.Key, p.Value, reference, pointer));
+        var (found, payload, _) = await DefinitionEditorPayload.LoadAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);
+        if (found is null || DefinitionEditorPayload.Parse(payload) is not { } root) return ([], 0);
+        var problems = DefinitionEditorProblems.Of(scope.ServiceProvider, found.Kind, payload!);
+        var rows = Rows(reference, pointer, JsonPointer.Resolve(root, pointer), problems);
         var page = Math.Max(1, request.Grid.Page);
         return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
     }
 
-    private static object Row(string index, System.Text.Json.Nodes.JsonNode? item, string reference, string pointer)
+    /// <summary>The rows of the node at <paramref name="pointer"/>: one per item of a list or property of an object; nothing for a single value.</summary>
+    public static List<object> Rows(string reference, string pointer, JsonNode? node, IReadOnlyList<DefinitionFieldError> problems)
     {
-        string summary = item is System.Text.Json.Nodes.JsonObject o
+        var rows = new List<object>();
+        if (node is JsonArray array)
+            for (var i = 0; i < array.Count; i++) rows.Add(Row(i.ToString(), array[i], reference, pointer, problems));
+        else if (node is JsonObject obj)
+            foreach (var p in obj) rows.Add(Row(p.Key, p.Value, reference, pointer, problems));
+        return rows;
+    }
+
+    private static object Row(string index, JsonNode? item, string reference, string pointer, IReadOnlyList<DefinitionFieldError> problems)
+    {
+        string summary = item is JsonObject o
             ? (o["name"] ?? o["key"] ?? o["id"] ?? o["component"] ?? o["title"])?.ToString() ?? ""
             : item?.ToString() ?? "";
-        return new Dictionary<string, object?> { ["rowId"] = reference + "|" + pointer + "|" + index, ["index"] = index, ["summary"] = summary, ["json"] = item?.ToJsonString() ?? "null" };
+        var path = JsonPointer.Append(pointer, index);
+        var type = DefinitionValueTypes.Of(item);
+        var texts = type == DefinitionValueTypes.Texts ? (JsonObject)item! : null;
+        var problem = problems.FirstOrDefault(p => p.Pointer == path || p.Pointer.StartsWith(path + "/", StringComparison.Ordinal));
+        return new Dictionary<string, object?>
+        {
+            ["rowId"] = reference + "|" + pointer + "|" + index, ["index"] = index, ["summary"] = summary, ["json"] = item?.ToJsonString() ?? "null",
+            ["path"] = path, ["type"] = type,
+            ["en"] = texts?["en"]?.GetValue<string>() ?? "", ["fa"] = texts?["fa"]?.GetValue<string>() ?? "",
+            ["problem"] = problem is null ? "" : (problem.Pointer == path ? problem.Message : $"{problem.Pointer}: {problem.Message}"),
+            ["openUrl"] = type is DefinitionValueTypes.Object or DefinitionValueTypes.List ? DefinitionEditorLinks.Open(reference, path) : "",
+            ["editUrl"] = DefinitionEditorLinks.Edit(reference, path, type, pointer)
+        };
     }
 }
 

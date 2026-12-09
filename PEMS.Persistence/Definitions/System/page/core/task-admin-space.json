@@ -20,7 +20,7 @@
         {
           "id": "head",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "task-admin-space-head",
             "fields": [
               {
@@ -73,12 +73,14 @@
         {
           "id": "tools",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 1,
+            "height": 90
+          },
+          "inputs": {
             "id": "task-admin-tools",
             "url": "/d/task-admin-space-head?f.id={{params.id|url}}",
             "idField": "id",
-            "pageSize": 1,
-            "height": 90,
             "columns": [
               {
                 "key": "name",
@@ -154,7 +156,7 @@
         {
           "id": "h-members",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-members",
             "blocks": [
               {
@@ -178,7 +180,7 @@
         {
           "id": "members",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "task-admin-members",
             "url": "/d/task-admin-members?f.id={{params.id|url}}",
             "idField": "id",
@@ -236,7 +238,7 @@
         {
           "id": "h-types",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-types",
             "blocks": [
               {
@@ -253,7 +255,7 @@
         {
           "id": "types",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "task-admin-types",
             "url": "/d/task-admin-types?f.id={{params.id|url}}",
             "idField": "id",
@@ -320,7 +322,7 @@
         {
           "id": "h-statuses",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-statuses",
             "blocks": [
               {
@@ -344,7 +346,7 @@
         {
           "id": "statuses",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "task-admin-statuses",
             "url": "/d/task-admin-statuses?f.id={{params.id|url}}",
             "idField": "id",
@@ -419,7 +421,7 @@
         {
           "id": "h-transitions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-transitions",
             "blocks": [
               {
@@ -443,9 +445,11 @@
         {
           "id": "transitions",
           "component": "matrix",
-          "options": {
+          "settings": {
+            "cellType": "select"
+          },
+          "inputs": {
             "id": "task-admin-transitions",
-            "cellType": "select",
             "actionUrl": "/a/tm-matrix-transition",
             "choices": [
               {

@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "permit-filters",
             "resetUrl": "/p/permits",
             "fields": [
@@ -119,7 +119,7 @@
         {
           "id": "new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new",
             "blocks": [
               {
@@ -144,7 +144,11 @@
         {
           "id": "permits",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 560
+          },
+          "inputs": {
             "id": "permits",
             "url": "/d/permit-list?f.status={{params.status|url}}&f.pendingMyApproval={{params.pendingMyApproval|url}}",
             "idField": "permitId",
@@ -291,9 +295,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 25,
-            "height": 560
+            ]
           }
         }
       ]

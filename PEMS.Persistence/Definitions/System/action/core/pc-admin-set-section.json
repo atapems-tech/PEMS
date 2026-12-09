@@ -13,17 +13,20 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.update",
     "parameters": {
-      "model": "PartCatalogueAdmin",
-      "action": "SetSection",
-      "args": {
-        "userRoles": "context:roles",
-        "employeeId": "context:employeeId",
-        "userId": "context:userId",
-        "sectionId": "field:sectionId",
-        "requiresSparePartsReview": "field:requiresSparePartsReview",
-        "isActive": "field:isActive"
+      "entity": "PartCatalogueSection",
+      "map": {
+        "requiresSparePartsReview": "RequiresSparePartsReview",
+        "isActive": "IsActive"
+      },
+      "transform": {
+        "RoutingNeedsConfirmation": [
+          {
+            "kind": "compute",
+            "expression": "false"
+          }
+        ]
       }
     },
     "success": {

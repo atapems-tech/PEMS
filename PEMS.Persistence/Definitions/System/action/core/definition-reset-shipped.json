@@ -1,0 +1,31 @@
+{
+  "kind": "action",
+  "key": "definition-reset-shipped",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Reset to the shipped version",
+    "fa": "بازگشت به نسخه عرضه‌شده"
+  },
+  "description": {
+    "en": "Reset to the shipped version",
+    "fa": "بازگشت به نسخه عرضه‌شده"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "success": {
+      "en": "The definition was reset to the shipped version.",
+      "fa": "تعریف به نسخه عرضه‌شده بازگشت."
+    },
+    "redirect": "/p/definition-editor?ref={id}&pointer=%2F",
+    "parameters": {
+      "model": "Definition",
+      "action": "ResetToShipped",
+      "args": {
+        "reference": "field:id",
+        "actor": "context:userName"
+      }
+    }
+  }
+}

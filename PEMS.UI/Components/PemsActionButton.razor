@@ -1,7 +1,7 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("action-button", Category = "actions", Icon = "bi-lightning")]
 @inject IPemsLocale Locale
-<form @attributes="Options.Attributes" action="@("/a/" + Options.Action)" method="post" class="@Join("pems-action-button", Options.Css, Options.PageClass)">
+<form @attributes="Options.Attributes" action="@("/a/" + Options.Action)" method="post" class="@Join("pems-action-button", Options.Css)">
     @if (Options.Antiforgery is not null) { <input type="hidden" name="@Options.Antiforgery.Name" value="@Options.Antiforgery.Token" /> }
     @if (!string.IsNullOrEmpty(Options.ReturnUrl)) { <input type="hidden" name="returnUrl" value="@Options.ReturnUrl" /> }
     @foreach (var v in Options.Values) { <input type="hidden" name="@v.Key" value="@v.Value" /> }

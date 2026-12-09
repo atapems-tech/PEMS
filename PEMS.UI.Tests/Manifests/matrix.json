@@ -225,17 +225,20 @@
           "null"
         ]
       },
-      "pageClass": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
       "attributes": {
         "type": [
           "object",
           "null"
         ]
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
       }
     },
     "required": [
@@ -287,5 +290,24 @@
     },
     "cellType": "number",
     "actionUrl": "/a/fmea-cell"
-  }
+  },
+  "settings": [
+    "cellType",
+    "css",
+    "variant",
+    "size"
+  ],
+  "inputs": [
+    "id",
+    "rows",
+    "columns",
+    "cells",
+    "choices",
+    "actionUrl",
+    "texts",
+    "bands",
+    "bandBy",
+    "cellUrl",
+    "attributes"
+  ]
 }

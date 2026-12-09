@@ -57,7 +57,7 @@
       {
         "id": "title",
         "component": "content-blocks",
-        "options": {
+        "inputs": {
           "id": "${id}-title",
           "blocks": [
             {
@@ -72,14 +72,16 @@
       {
         "id": "grid",
         "component": "data-grid",
-        "options": {
-          "id": "${id}",
-          "url": "${url}",
-          "idField": "${idField}",
-          "columns": "${columns}",
+        "settings": {
           "pageSize": "${pageSize}",
           "height": "${height}",
           "density": "${density}"
+        },
+        "inputs": {
+          "id": "${id}",
+          "url": "${url}",
+          "idField": "${idField}",
+          "columns": "${columns}"
         }
       }
     ]

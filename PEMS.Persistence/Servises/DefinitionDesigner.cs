@@ -62,7 +62,7 @@ public sealed class DefinitionDesigner(IDefinitionService definitions, IDefiniti
     public Task<(bool Success, string? Error)> RemoveRowAsync(string rowId, string actor)
     {
         var (reference, pointer, index, error) = SplitRow(rowId);
-        return error != null ? Task.FromResult((false, (string?)error)) : RemoveItemAsync(reference, pointer + "/" + index, actor);
+        return error != null ? Task.FromResult((false, (string?)error)) : RemoveItemAsync(reference, JsonPointer.Append(pointer, index), actor);
     }
 
     public Task<(bool Success, string? Error)> MoveRowAsync(string rowId, string direction, string actor)
@@ -98,6 +98,7 @@ public sealed class DefinitionDesigner(IDefinitionService definitions, IDefiniti
         var parsed = ParseJson(options, out var error);
         if (error != null) return Task.FromResult((false, (string?)error));
         instance["options"] = parsed;
+        PEMS.UI.Abstractions.ComponentSettings.Split(instance);   // SCRUM-1217: a rendered component is name + settings + inputs
         return AddItemAsync(reference, "/regions/" + Escape(region.Trim()), instance.ToJsonString(), actor);
     }
 
@@ -310,15 +311,19 @@ public sealed class DefinitionDesigner(IDefinitionService definitions, IDefiniti
             var (_, instance) = FindInstance(root, instanceId);
             if (instance is null) return $"The page has no component with the id '{instanceId}'.";
             if (string.IsNullOrWhiteSpace(option) || option.Contains('/')) return "The option is the name of one option of the component.";
-            var options = instance["options"] as JsonObject ?? new JsonObject();
-            if (string.IsNullOrWhiteSpace(valueJson)) options.Remove(option.Trim());
+            // SCRUM-1217: the option goes into its group, settings or inputs; an empty group is left out
+            var component = instance["component"] is JsonValue cv && cv.TryGetValue<string>(out var c) ? c : "";
+            var group = !component.StartsWith(PEMS.UI.Abstractions.ComponentSettings.DefinitionRefPrefix, StringComparison.Ordinal) && PEMS.UI.Abstractions.ComponentSettings.IsSetting(component, option.Trim())
+                ? PEMS.UI.Abstractions.ComponentSettings.SettingsKey : PEMS.UI.Abstractions.ComponentSettings.InputsKey;
+            if (instance[group] is not JsonObject values) { values = new JsonObject(); instance[group] = values; }
+            if (string.IsNullOrWhiteSpace(valueJson)) values.Remove(option.Trim());
             else
             {
                 var value = ParseJson(valueJson, out var error);
                 if (error != null) return "The value is JSON: text in quotes, a number, true or false, or an object.";
-                options[option.Trim()] = value;
+                values[option.Trim()] = value;
             }
-            instance["options"] = options;
+            if (values.Count == 0) instance.Remove(group);
             return null;
         });
 
@@ -335,6 +340,85 @@ public sealed class DefinitionDesigner(IDefinitionService definitions, IDefiniti
             target.Insert(Math.Clamp(position, 0, target.Count), instance);
             return null;
         });
+
+    // ---- SCRUM-1201: the generic definition editor
+
+    public async Task<List<DefinitionValueRow>> ValueAsync(string reference, string pointer)
+    {
+        var at = string.IsNullOrWhiteSpace(pointer) ? "/" : pointer.Trim();
+        var parts = (reference ?? "").Split(':', 3);
+        if (parts.Length != 3) return [];
+        var page = await definitions.ListAsync(new DefinitionListQuery(parts[1], parts[0], parts[2], null, [], 1, 20));
+        var found = page.Items.FirstOrDefault(d => d.Kind == parts[1] && d.Key == parts[2] && d.AppKey == parts[0]);
+        if (found is null) return [];
+        var draft = await definitions.GetDraftAsync(found.Id);
+        var payload = draft.Success ? draft.Value!.PayloadJson
+            : found.PublishedVersion is { } v && await definitions.GetVersionAsync(found.Id, v) is { Success: true } published ? published.Value!.PayloadJson : null;
+        JsonNode? root;
+        try { root = payload is null ? null : JsonNode.Parse(payload); }
+        catch (JsonException) { return []; }
+        if (root is null) return [];
+
+        var node = JsonPointer.Resolve(root, at);
+        var type = DefinitionValueTypes.Of(node);
+        var texts = type == DefinitionValueTypes.Texts ? (JsonObject)node! : null;
+        var text = node is JsonValue value ? (value.GetValueKind() == JsonValueKind.String ? value.GetValue<string>() : value.ToJsonString()) : "";
+        return [new DefinitionValueRow(reference!, at, JsonPointer.Parent(at), type, node?.ToJsonString() ?? "", text,
+            texts?["en"]?.GetValue<string>() ?? "", texts?["fa"]?.GetValue<string>() ?? "")];
+    }
+
+    public Task<(bool Success, string? Error)> SetScalarAsync(string reference, string pointer, string? value, string type, string actor)
+    {
+        var text = value ?? "";
+        JsonNode? node;
+        switch ((type ?? "").Trim())
+        {
+            case DefinitionValueTypes.Text:
+                node = JsonValue.Create(text);
+                break;
+            case DefinitionValueTypes.Number:
+                if (!decimal.TryParse(text.Trim(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var number))
+                    return Task.FromResult((false, (string?)$"'{text}' is not a number (use digits and a dot)."));
+                node = number == decimal.Truncate(number) && number >= long.MinValue && number <= long.MaxValue ? JsonValue.Create((long)number) : JsonValue.Create(number);
+                break;
+            case DefinitionValueTypes.YesNo:
+                var answer = text.Trim().ToLowerInvariant() switch { "true" or "yes" or "1" => (bool?)true, "false" or "no" or "0" => false, _ => null };
+                if (answer is null) return Task.FromResult((false, (string?)$"'{text}' is not yes or no (true or false)."));
+                node = JsonValue.Create(answer.Value);
+                break;
+            case DefinitionValueTypes.Empty:
+                return RemoveItemAsync(reference, pointer, actor);
+            default:
+                return Task.FromResult((false, (string?)"The type is text, number, yes-no or empty."));
+        }
+        return SetValueAsync(reference, pointer, node!.ToJsonString(), actor);
+    }
+
+    public Task<(bool Success, string? Error)> SetTextAsync(string reference, string pointer, string textEn, string textFa, string actor)
+    {
+        if (string.IsNullOrWhiteSpace(textEn) || string.IsNullOrWhiteSpace(textFa)) return Task.FromResult((false, (string?)"A text needs both English and Persian."));
+        return EditAsync(reference, actor, "Designer: text " + pointer, root =>
+        {
+            var (parent, last) = Locate(root, pointer, createMissing: true, out var error);
+            if (error != null) return error;
+            var current = parent switch
+            {
+                JsonObject o => o[last!],
+                JsonArray a when int.TryParse(last, out var i) && i >= 0 && i < a.Count => a[i],
+                _ => null
+            };
+            var text = current is JsonObject existing && DefinitionValueTypes.IsTexts(existing) ? existing : new JsonObject();
+            text["en"] = textEn.Trim();
+            text["fa"] = textFa.Trim();
+            if (ReferenceEquals(text, current)) return null;
+            switch (parent)
+            {
+                case JsonObject o: o[last!] = text; return null;
+                case JsonArray a when int.TryParse(last, out var i) && i >= 0 && i < a.Count: a[i] = text; return null;
+                default: return $"The pointer '{pointer}' does not point at a place that can be set.";
+            }
+        });
+    }
 
     // ------------------------------------------------------------------ the draft edit
 

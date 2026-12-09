@@ -27,6 +27,13 @@
           "fn": "sum",
           "field": "workers"
         }
+      ],
+      "lookups": [
+        {
+          "name": "activityName",
+          "field": "activityId",
+          "label": "title"
+        }
       ]
     }
   }

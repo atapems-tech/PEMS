@@ -60,6 +60,19 @@
       "create": "Knowledge.SuggestionReview",
       "edit": "Knowledge.SuggestionReview",
       "delete": "Knowledge.Admin"
-    }
+    },
+    "rules": [
+      {
+        "when": "values.score != null && lookups.criterion.maxScore != null && values.score > lookups.criterion.maxScore",
+        "field": "score",
+        "lookups": {
+          "criterion": "criterionId"
+        },
+        "message": {
+          "fa": "امتیاز از سقف امتیاز این معیار بیشتر است.",
+          "en": "The score is higher than the maximum score of this criterion."
+        }
+      }
+    ]
   }
 }

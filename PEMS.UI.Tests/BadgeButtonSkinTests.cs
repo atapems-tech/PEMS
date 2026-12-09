@@ -65,7 +65,7 @@ public sealed class BadgeButtonSkinTests
     [InlineData(Tone.Success, Size.Small, false, null, "btn btn-sm btn-success")]
     [InlineData(Tone.Warning, Size.Medium, false, null, "btn btn-warning")]
     public void The_button_classes_are_the_ones_the_pages_wrote(Tone tone, Size size, bool outline, string? css, string expected)
-        => Assert.Equal(expected, ButtonState.From(new ButtonOptions { Label = "Go", Tone = tone, Size = size, Outline = outline, CssClass = css }).Css);
+        => Assert.Equal(expected, ButtonState.From(new ButtonOptions { Label = "Go", Tone = tone, Size = size, Outline = outline, Css = css }).Css);
 
     [Fact]
     public void The_pems_button_skin_keeps_the_library_classes()
@@ -88,7 +88,7 @@ public sealed class ButtonTagHelperTests
     [Fact]
     public void A_button_keeps_its_attributes_and_content_and_gets_the_classes()
         => Assert.Equal("<button class=\"btn btn-sm btn-outline-secondary w-100\" type=\"submit\" id=\"go\"><i class=\"bi bi-x\"></i> Cancel</button>",
-            Run(new PemsButtonTagHelper(null!, UiTestRenderer.Instance) { Tone = "neutral", Size = "small", Outline = true, Css = "w-100" },
+            Run(new PemsButtonTagHelper(null!, UiTestRenderer.Instance) { Tone = "neutral", Size = "sm", Outline = true, Css = "w-100" },
                 [new("type", "submit"), new("id", "go")], "<i class=\"bi bi-x\"></i> Cancel"));
 
     [Fact]
@@ -126,12 +126,12 @@ public sealed class ButtonTagHelperTests
     [Fact]
     public void Tone_none_writes_only_the_size_and_the_classes_the_page_passes()
         => Assert.Equal("<button class=\"btn btn-sm btn-pems p-0\" type=\"submit\">Go</button>",
-            Run(new PemsButtonTagHelper(null!, UiTestRenderer.Instance) { Tone = "none", Size = "small", Css = "btn-pems p-0" }, [new("type", "submit")], "Go"));
+            Run(new PemsButtonTagHelper(null!, UiTestRenderer.Instance) { Tone = "none", Size = "sm", Css = "btn-pems p-0" }, [new("type", "submit")], "Go"));
 
     [Fact]
     public void A_label_can_look_like_a_button()
         => Assert.Equal("<label class=\"btn btn-sm btn-outline-secondary\" for=\"x\">All</label>",
-            Run(new PemsButtonTagHelper(null!, UiTestRenderer.Instance) { As = "label", Tone = "neutral", Size = "small", Outline = true }, [new("for", "x")], "All"));
+            Run(new PemsButtonTagHelper(null!, UiTestRenderer.Instance) { As = "label", Tone = "neutral", Size = "sm", Outline = true }, [new("for", "x")], "All"));
 
     [Theory]
     [InlineData(true, "<button class=\"btn btn-pems-solid\" disabled=\"disabled\">Go</button>")]

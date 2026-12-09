@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "productivity-assessment-record",
             "fields": [
               {
@@ -203,7 +203,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -228,7 +228,7 @@
         {
           "id": "workflow",
           "component": "def:entity-workflow",
-          "options": {
+          "inputs": {
             "id": "productivity-assessment-workflow",
             "url": "/d/productivity-assessment-workflow?f.id={{params.id|url}}",
             "action": "/a/productivity-assessment-workflow-execute",
@@ -238,7 +238,7 @@
         {
           "id": "productivity-finding",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "productivity-finding",
             "title": {
               "en": "Strengths and opportunities",

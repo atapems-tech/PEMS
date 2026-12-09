@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "criticality-assessment-filters",
             "resetUrl": "/p/criticality-assessments",
             "fields": [
@@ -87,7 +87,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "links",
             "blocks": [
               {
@@ -112,7 +112,11 @@
         {
           "id": "queue",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 50,
+            "height": 560
+          },
+          "inputs": {
             "id": "queue",
             "url": "/d/criticality-assessment-queue?f.status={{params.status|url}}&f.equipmentClass={{params.equipmentClass|url}}",
             "idField": "id",
@@ -204,9 +208,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 50,
-            "height": 560
+            ]
           }
         }
       ]

@@ -31,6 +31,10 @@
       "where": {
         "isActive": true
       },
+      "filterable": [
+        "periodYear",
+        "quarter"
+      ],
       "groupBy": [
         "unitId",
         "periodYear"

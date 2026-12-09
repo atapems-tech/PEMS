@@ -19,7 +19,7 @@
         {
           "id": "vendors",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "vendors",
             "url": "/d/vendors-grid",
             "idField": "vendorId",

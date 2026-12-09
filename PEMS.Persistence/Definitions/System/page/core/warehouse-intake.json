@@ -19,7 +19,7 @@
         {
           "id": "t-wo",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Work order",
               "fa": "دستور کار"
@@ -39,7 +39,7 @@
         {
           "id": "t-status",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Work order status",
               "fa": "وضعیت دستور کار"
@@ -59,7 +59,7 @@
         {
           "id": "t-state",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Intake state",
               "fa": "وضعیت دریافت"
@@ -79,13 +79,15 @@
         {
           "id": "t-open",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning"
+          },
+          "inputs": {
             "label": {
               "en": "Open lines",
               "fa": "اقلام باز"
             },
-            "icon": "bi-list-check",
-            "tone": "warning"
+            "icon": "bi-list-check"
           },
           "bindings": {
             "record": {
@@ -100,7 +102,7 @@
         {
           "id": "state",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "warehouse-intake-state",
             "fields": [
               {
@@ -153,7 +155,7 @@
         {
           "id": "hint",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "hint",
             "blocks": [
               {
@@ -169,7 +171,7 @@
         {
           "id": "go",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "go",
             "blocks": [
               {
@@ -194,7 +196,11 @@
         {
           "id": "lines",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 480
+          },
+          "inputs": {
             "id": "lines",
             "url": "/d/warehouse-intake-lines?f.id={{params.id|url}}",
             "idField": "workOrderMaterialId",
@@ -276,15 +282,13 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 25,
-            "height": 480
+            ]
           }
         },
         {
           "id": "after-lines",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "warehouse-intake-after",
             "fields": [],
             "notices": [

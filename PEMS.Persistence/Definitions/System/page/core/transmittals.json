@@ -19,9 +19,11 @@
         {
           "id": "nav",
           "component": "content-blocks",
-          "options": {
+          "settings": {
+            "variant": "strip"
+          },
+          "inputs": {
             "id": "nav",
-            "variant": "strip",
             "blocks": [
               {
                 "type": "link",
@@ -53,7 +55,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "transmittals",
             "url": "/d/transmittal-list",
             "idField": "id",

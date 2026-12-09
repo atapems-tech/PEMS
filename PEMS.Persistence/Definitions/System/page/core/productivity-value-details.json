@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "productivity-value-record",
             "fields": [
               {
@@ -77,7 +77,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -102,7 +102,7 @@
         {
           "id": "productivity-behaviour-code",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "productivity-behaviour-code",
             "title": {
               "en": "Behaviour codes",
@@ -141,7 +141,7 @@
         {
           "id": "productivity-adherence",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "productivity-adherence",
             "title": {
               "en": "Adherence",

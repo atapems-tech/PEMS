@@ -1,0 +1,41 @@
+{
+  "kind": "action",
+  "key": "survey-question-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش پرسش",
+    "en": "Edit a question"
+  },
+  "description": {
+    "fa": "ویرایش پرسش",
+    "en": "Edit a question"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "survey-question",
+      "map": {
+        "itemOrder": "itemOrder",
+        "kindId": "kindId",
+        "text": "text",
+        "textFa": "textFa",
+        "groupName": "groupName",
+        "groupNameFa": "groupNameFa",
+        "scaleMax": "scaleMax",
+        "weight": "weight"
+      },
+      "required": [
+        "text",
+        "kindId"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/survey-questionnaire",
+    "redirectBack": true
+  }
+}

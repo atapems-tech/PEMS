@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "sr-record",
             "fields": [
               {
@@ -101,7 +101,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -166,7 +166,7 @@
         {
           "id": "lines",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "lines",
             "title": {
               "en": "Lines",
@@ -256,7 +256,7 @@
         {
           "id": "history",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "history",
             "title": {
               "en": "Status history",

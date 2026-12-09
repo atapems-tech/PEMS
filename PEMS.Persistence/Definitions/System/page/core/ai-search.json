@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "ai-search-filters",
             "resetUrl": "/p/ai-search",
             "fields": [
@@ -84,7 +84,7 @@
         {
           "id": "intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "intro",
             "blocks": [
               {
@@ -101,7 +101,11 @@
         {
           "id": "results",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 20,
+            "height": 480
+          },
+          "inputs": {
             "id": "ai-search",
             "idField": "documentId",
             "columns": [
@@ -161,8 +165,6 @@
                 ]
               }
             ],
-            "pageSize": 20,
-            "height": 480,
             "url": "/d/ai-search-grid?q={{params.q|url}}&f.discipline={{params.discipline|url}}&f.documentType={{params.documentType|url}}&f.status={{params.status|url}}"
           }
         }

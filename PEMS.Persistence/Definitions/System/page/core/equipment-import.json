@@ -20,7 +20,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "equipment-import-links",
             "blocks": [
               {
@@ -45,7 +45,7 @@
         {
           "id": "batches",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "equipment-import-batches",
             "url": "/d/equipment-import-batches",
             "idField": "batchId",

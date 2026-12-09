@@ -19,7 +19,7 @@
         {
           "id": "k-orders",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Active orders",
               "fa": "سفارش‌های فعال"
@@ -39,7 +39,7 @@
         {
           "id": "k-released",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Released orders",
               "fa": "سفارش‌های Release"
@@ -59,13 +59,15 @@
         {
           "id": "k-runs",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "success"
+          },
+          "inputs": {
             "label": {
               "en": "Active runs",
               "fa": "اجراهای فعال"
             },
-            "icon": "bi-play-circle",
-            "tone": "success"
+            "icon": "bi-play-circle"
           },
           "bindings": {
             "record": {
@@ -80,13 +82,15 @@
         {
           "id": "k-held",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning"
+          },
+          "inputs": {
             "label": {
               "en": "Held runs",
               "fa": "اجراهای معلق"
             },
-            "icon": "bi-pause-circle",
-            "tone": "warning"
+            "icon": "bi-pause-circle"
           },
           "bindings": {
             "record": {
@@ -101,7 +105,7 @@
         {
           "id": "k-out",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Today's output",
               "fa": "خروجی امروز"
@@ -121,13 +125,15 @@
         {
           "id": "k-loss",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "danger"
+          },
+          "inputs": {
             "label": {
               "en": "Today's loss",
               "fa": "افت امروز"
             },
-            "icon": "bi-exclamation-triangle",
-            "tone": "danger"
+            "icon": "bi-exclamation-triangle"
           },
           "bindings": {
             "record": {
@@ -142,13 +148,15 @@
         {
           "id": "k-issues",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning"
+          },
+          "inputs": {
             "label": {
               "en": "Open reconciliation issues",
               "fa": "مغایرت‌های باز"
             },
-            "icon": "bi-journal-x",
-            "tone": "warning"
+            "icon": "bi-journal-x"
           },
           "bindings": {
             "record": {
@@ -163,7 +171,7 @@
         {
           "id": "nav",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "nav",
             "blocks": [
               {
@@ -228,7 +236,7 @@
         {
           "id": "h-orders",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-orders",
             "blocks": [
               {
@@ -245,7 +253,11 @@
         {
           "id": "orders",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 320
+          },
+          "inputs": {
             "id": "orders",
             "url": "/d/production-active-orders",
             "idField": "productionOrderId",
@@ -338,15 +350,13 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 10,
-            "height": 320
+            ]
           }
         },
         {
           "id": "h-batches",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-batches",
             "blocks": [
               {
@@ -363,7 +373,11 @@
         {
           "id": "batches",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 320
+          },
+          "inputs": {
             "id": "batches",
             "url": "/d/production-recent-batches",
             "idField": "productionBatchId",
@@ -448,15 +462,13 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 10,
-            "height": 320
+            ]
           }
         },
         {
           "id": "h-losses",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-losses",
             "blocks": [
               {
@@ -473,7 +485,11 @@
         {
           "id": "losses",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 320
+          },
+          "inputs": {
             "id": "losses",
             "url": "/d/production-recent-losses",
             "idField": "productionLossId",
@@ -528,9 +544,7 @@
                 },
                 "width": 260
               }
-            ],
-            "pageSize": 10,
-            "height": 320
+            ]
           }
         }
       ]

@@ -50,12 +50,6 @@ public interface ILetterPagesOperations
     [PEMS.Application.Common.PemsOperation("LetterPage", "MyReferrals", "Correspondence.View")]
     Task<List<LetterListRow>> MyReferralsAsync();
 
-    [PEMS.Application.Common.PemsOperation("LetterPage", "Projects", "Correspondence.View")]
-    Task<List<LetterChoice>> ProjectsAsync();
-
-    [PEMS.Application.Common.PemsOperation("LetterPage", "Disciplines", "Correspondence.View")]
-    Task<List<LetterChoice>> DisciplinesAsync();
-
     // ---- cartable report (SCRUM-828)
     [PEMS.Application.Common.PemsOperation("LetterPage", "Report", "Correspondence.View")]
     Task<List<LetterReportRow>> ReportAsync(string? from = null, string? to = null);

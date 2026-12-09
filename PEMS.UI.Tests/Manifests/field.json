@@ -689,6 +689,47 @@
               "source"
             ],
             "additionalProperties": false
+          },
+          "autoComplete": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "autoFocus": {
+            "type": "boolean"
+          },
+          "dir": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "spellCheck": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "rows": {
+            "type": [
+              "string",
+              "integer",
+              "null"
+            ],
+            "pattern": "^-?(?:0|[1-9]\\d*)$"
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reveal": {
+            "type": "boolean"
+          },
+          "labelHidden": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -719,6 +760,26 @@
         "items": {
           "type": "string"
         }
+      },
+      "variant": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "default": "default",
+        "x-pems-engine": true
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
+      },
+      "css": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_:/ -]{0,300}$",
+        "x-pems-engine": true
       }
     },
     "additionalProperties": false,
@@ -761,5 +822,16 @@
       }
     },
     "value": "PT-0001"
-  }
+  },
+  "settings": [
+    "variant",
+    "size",
+    "css"
+  ],
+  "inputs": [
+    "descriptor",
+    "error",
+    "value",
+    "values"
+  ]
 }

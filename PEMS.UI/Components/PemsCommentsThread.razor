@@ -3,12 +3,12 @@
 @inject IPemsLocale Locale
 @if (Options.Comments.Count == 0)
 {
-    <div @attributes="Options.Attributes" class="@Join("pems-thread pems-thread--empty text-muted", Options.Css, Options.PageClass)" id="@Options.Id">@Locale.Text(Options.Empty)</div>
+    <div @attributes="Options.Attributes" class="@Join("pems-thread pems-thread--empty text-muted", Options.Css)" id="@Options.Id">@Locale.Text(Options.Empty)</div>
 }
 else if (Options.Collapsible)
 {
     @* R2 of the Typed Baseline: the conversation folds message by message; the buttons are the generic open-all page action *@
-    <div @attributes="Options.Attributes" class="@Join("pems-thread-wrap", Options.Css, Options.PageClass)" id="@ThreadId">
+    <div @attributes="Options.Attributes" class="@Join("pems-thread-wrap", Options.Css)" id="@ThreadId">
         <div class="pems-thread__tools d-flex gap-2 mb-2 d-print-none">
             <button type="button" class="btn btn-sm btn-outline-secondary" data-pems-click="open-all" data-pems-target="@("#" + ThreadId + " details")" data-pems-open="true">@Locale.Text(Options.ExpandAll)</button>
             <button type="button" class="btn btn-sm btn-outline-secondary" data-pems-click="open-all" data-pems-target="@("#" + ThreadId + " details")" data-pems-open="false">@Locale.Text(Options.CollapseAll)</button>
@@ -20,7 +20,7 @@ else if (Options.Collapsible)
 }
 else
 {
-    <ul @attributes="Options.Attributes" class="@Join("pems-thread", Options.Css, Options.PageClass)" id="@Options.Id">
+    <ul @attributes="Options.Attributes" class="@Join("pems-thread", Options.Css)" id="@Options.Id">
         @foreach (var c in Options.Comments.OrderBy(x => x.When)) { @Comment(c, false) }
     </ul>
 }

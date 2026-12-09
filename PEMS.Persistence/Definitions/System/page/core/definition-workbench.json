@@ -115,6 +115,15 @@
               "method": "get"
             },
             {
+              "key": "edit",
+              "label": {
+                "en": "Edit",
+                "fa": "ویرایش"
+              },
+              "url": "/p/definition-editor?ref={id}&pointer=%2F",
+              "method": "get"
+            },
+            {
               "key": "validate",
               "label": {
                 "en": "Validate",
@@ -160,12 +169,14 @@
         {
           "id": "import",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "Import package",
               "fa": "ورود بسته"
             },
-            "tone": "neutral",
             "href": "/f/definition-import"
           }
         }

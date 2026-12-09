@@ -140,6 +140,13 @@ public sealed record DefinitionShipResult(int Created, int Upgraded, int Unchang
 public interface IDefinitionShipper
 {
     Task<DefinitionShipResult> ShipAsync(IReadOnlyList<ShippedDefinition> items, string actor, CancellationToken ct = default);
+
+    /// <summary>
+    /// SCRUM-1217 (guideline 10 section 0.4a): converts every stored definition version still written in the old one-list form (a rendered
+    /// component's <c>options</c>) to <c>settings</c> and <c>inputs</c>; the seeder runs it at every start and the migrator after a package, so
+    /// customised and customer definitions follow. Idempotent; returns how many versions changed.
+    /// </summary>
+    Task<int> UpgradeStoredAsync(CancellationToken ct = default);
 }
 
 /// <summary>One reason a product update cannot be applied to a customised form (SCRUM-515, 797): the form, the field, the code and the readable reason.</summary>

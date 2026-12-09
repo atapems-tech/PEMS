@@ -29,7 +29,7 @@ public sealed class PemsBadgeTagHelper(IPemsComponentRenderer renderer) : TagHel
             {
                 Label = "",
                 Tone = Tone.Equals("none", StringComparison.OrdinalIgnoreCase) ? null : Enum.Parse<Tone>(Tone, ignoreCase: true),
-                CssClass = Css,
+                Css = Css,
                 Attributes = output.Attributes.Count == 0 ? null : output.Attributes.ToDictionary(a => a.Name, a => (object)Raw(a.Value))
             },
             [nameof(PemsBadge.ChildContent)] = (RenderFragment)(b => b.AddMarkupContent(0, inner))

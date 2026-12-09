@@ -32,6 +32,16 @@
           "fn": "sum",
           "field": "cost"
         }
+      ],
+      "lookups": [
+        {
+          "name": "activityName",
+          "field": "activityId",
+          "label": "title"
+        }
+      ],
+      "filterable": [
+        "activityDate"
       ]
     }
   }

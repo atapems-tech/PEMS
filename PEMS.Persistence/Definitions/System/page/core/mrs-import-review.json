@@ -19,7 +19,7 @@
         {
           "id": "t-file",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "File",
               "fa": "فایل"
@@ -39,7 +39,7 @@
         {
           "id": "t-rows",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Rows",
               "fa": "ردیف‌ها"
@@ -59,13 +59,15 @@
         {
           "id": "t-new",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "success"
+          },
+          "inputs": {
             "label": {
               "en": "New",
               "fa": "جدید"
             },
-            "icon": "bi-plus-circle",
-            "tone": "success"
+            "icon": "bi-plus-circle"
           },
           "bindings": {
             "record": {
@@ -80,7 +82,7 @@
         {
           "id": "t-matched",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Matched",
               "fa": "منطبق"
@@ -100,13 +102,15 @@
         {
           "id": "t-dup",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning"
+          },
+          "inputs": {
             "label": {
               "en": "Duplicate in batch",
               "fa": "تکراری در دسته"
             },
-            "icon": "bi-files",
-            "tone": "warning"
+            "icon": "bi-files"
           },
           "bindings": {
             "record": {
@@ -121,13 +125,15 @@
         {
           "id": "t-invalid",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "danger"
+          },
+          "inputs": {
             "label": {
               "en": "Invalid",
               "fa": "نامعتبر"
             },
-            "icon": "bi-x-octagon",
-            "tone": "danger"
+            "icon": "bi-x-octagon"
           },
           "bindings": {
             "record": {
@@ -142,13 +148,15 @@
         {
           "id": "t-approved",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "success"
+          },
+          "inputs": {
             "label": {
               "en": "Approved",
               "fa": "تأییدشده"
             },
-            "icon": "bi-check-circle",
-            "tone": "success"
+            "icon": "bi-check-circle"
           },
           "bindings": {
             "record": {
@@ -163,7 +171,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "mrs-filters",
             "resetUrl": "/p/mrs-import-review?batchId={{params.batchId}}",
             "fields": [
@@ -221,7 +229,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -270,7 +278,12 @@
         {
           "id": "rows",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 50,
+            "height": 560,
+            "selectable": true
+          },
+          "inputs": {
             "id": "rows",
             "url": "/d/mrs-import-rows?f.mrsImportBatchId=eq:{{params.batchId|url}}&f.matchStatus={{params.matchStatus|url}}",
             "idField": "mrsImportRowId",
@@ -431,9 +444,6 @@
                 ]
               }
             ],
-            "pageSize": 50,
-            "height": 560,
-            "selectable": true,
             "bulkActions": [
               {
                 "key": "commit",

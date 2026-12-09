@@ -19,45 +19,65 @@
         {
           "id": "location-equipments-grid",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 460
+          },
+          "inputs": {
             "id": "location-equipments-grid",
             "url": "/d/equipment-by-location?f.functionalLocationId={{params.functionalLocationId|url}}",
             "idField": "equipmentId",
             "columns": [
               {
                 "key": "tagNumber",
-                "header": { "en": "Tag", "fa": "شماره تگ" },
+                "header": {
+                  "en": "Tag",
+                  "fa": "شماره تگ"
+                },
                 "width": 170,
                 "href": "/p/equipment-passport?id={id}"
               },
               {
                 "key": "name",
-                "header": { "en": "Name", "fa": "نام تجهیز" },
+                "header": {
+                  "en": "Name",
+                  "fa": "نام تجهیز"
+                },
                 "width": 240
               },
               {
                 "key": "equipmentType",
-                "header": { "en": "Type", "fa": "نوع" },
+                "header": {
+                  "en": "Type",
+                  "fa": "نوع"
+                },
                 "width": 130
               },
               {
                 "key": "disciplineName",
-                "header": { "en": "Discipline", "fa": "دیسیپلین" },
+                "header": {
+                  "en": "Discipline",
+                  "fa": "دیسیپلین"
+                },
                 "width": 150
               },
               {
                 "key": "pIDNumber",
-                "header": { "en": "P&ID", "fa": "P&ID" },
+                "header": {
+                  "en": "P&ID",
+                  "fa": "P&ID"
+                },
                 "width": 150
               },
               {
                 "key": "status",
-                "header": { "en": "Status", "fa": "وضعیت" },
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                },
                 "width": 100
               }
-            ],
-            "pageSize": 25,
-            "height": 460
+            ]
           }
         }
       ]

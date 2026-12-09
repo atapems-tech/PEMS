@@ -1,0 +1,147 @@
+{
+  "kind": "page",
+  "key": "km-bank-view",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "قلم بانک دانش",
+    "en": "Knowledge bank item"
+  },
+  "description": {
+    "fa": "نمای یک قلم بانک دانش؛ نتیجه‌ی جستجو هم همین صفحه را باز می‌کند.",
+    "en": "One knowledge bank item; a search hit opens this page."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "km-bank-view",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "inputs": {
+            "id": "km-bank-item-record",
+            "fields": [
+              {
+                "key": "code",
+                "label": {
+                  "fa": "کد",
+                  "en": "Code"
+                }
+              },
+              {
+                "key": "title",
+                "label": {
+                  "fa": "عنوان",
+                  "en": "Title"
+                }
+              },
+              {
+                "key": "categoryLabel",
+                "label": {
+                  "fa": "دسته‌ی دانش",
+                  "en": "Knowledge category"
+                }
+              },
+              {
+                "key": "itemKind",
+                "label": {
+                  "fa": "نوع",
+                  "en": "Kind"
+                }
+              },
+              {
+                "key": "unit",
+                "label": {
+                  "fa": "واحد",
+                  "en": "Unit"
+                }
+              },
+              {
+                "key": "itemDate",
+                "label": {
+                  "fa": "تاریخ",
+                  "en": "Date"
+                }
+              },
+              {
+                "key": "itemVersion",
+                "label": {
+                  "fa": "ویرایش",
+                  "en": "Version"
+                }
+              },
+              {
+                "key": "accessLevel",
+                "label": {
+                  "fa": "سطح دسترسی",
+                  "en": "Access level"
+                }
+              },
+              {
+                "key": "origin",
+                "label": {
+                  "fa": "منشأ (کد درس‌آموخته، مصاحبه یا پیشنهاد)",
+                  "en": "Origin (lesson, interview or suggestion code)"
+                }
+              },
+              {
+                "key": "keywords",
+                "label": {
+                  "fa": "کلیدواژه‌ها",
+                  "en": "Keywords"
+                }
+              },
+              {
+                "key": "nextReviewDate",
+                "label": {
+                  "fa": "بازنگری بعدی",
+                  "en": "Next review"
+                }
+              },
+              {
+                "key": "itemStatus",
+                "label": {
+                  "fa": "وضعیت",
+                  "en": "Status"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/km-bank-item-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "inputs": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/km-bank-item-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/km-bank",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

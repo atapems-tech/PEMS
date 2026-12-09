@@ -9,8 +9,6 @@ public sealed record ProductionRunHeadRow(int ProductionRunId, int ProductionOrd
     bool IsComparable, string ReconciliationNote, decimal TotalInput, decimal TotalOutput, decimal TotalLoss, decimal? Difference);
 public sealed record ProductionBatchRow(int ProductionBatchId, string BatchNumber, int ProductionOrderId, string OrderNumber, int ProductionRunId, string RunNumber, string Material, decimal Quantity, string Uom, DateTime ProducedDate, string QualityStatus,
     string QualityStatusReason, DateTime? QualityStatusChangedDate, string QualityStatusChangedBy, string Notes);
-public sealed record ProductionRecipeRow(int ProductionRecipeId, string Code, string Name, string ProductCode, string ProductName, int VersionNumber, string ManufacturingMode, decimal BaseOutputQuantity, string BaseOutputUnit, string Status, int ItemCount, bool IsActive);
-public sealed record ProductionRecipeHeadRow(int ProductionRecipeId, string Code, string Name, string ProductCode, string ProductName, int VersionNumber, string ManufacturingMode, decimal BaseOutputQuantity, string BaseOutputUnit, string Status, string Notes, bool IsActive, DateTime CreatedDate, string? CatalogProduct = null);
 public sealed record ProductionRunVarianceRow(string MaterialCode, string MaterialName, string Unit, decimal PlannedGrossQuantity, decimal ActualInputQuantity, decimal VarianceQuantity, decimal? VariancePercent, string Status);
 
 /// <summary>
@@ -37,12 +35,6 @@ public interface IProductionOperations
     [PEMS.Application.Common.PemsOperation("Production", "BatchHead", "Production.View")]
     Task<List<ProductionBatchRow>> BatchHeadAsync(int id);
 
-    [PEMS.Application.Common.PemsOperation("Production", "Recipes", "Production.View")]
-    Task<List<ProductionRecipeRow>> RecipesAsync(string? search = null, string? mode = null);
-
-    [PEMS.Application.Common.PemsOperation("Production", "RecipeHead", "Production.View")]
-    Task<List<ProductionRecipeHeadRow>> RecipeHeadAsync(int id);
-
     [PEMS.Application.Common.PemsOperation("Production", "RunVariance", "Production.View")]
     Task<List<ProductionRunVarianceRow>> RunVarianceAsync(int id);
 
@@ -58,8 +50,7 @@ public interface IProductionOperations
     [PEMS.Application.Common.PemsOperation("Production", "Oee", "Production.View")]
     Task<List<WorkCenterOeeRowDto>> OeeAsync(DateTime? from = null, DateTime? to = null, int? workCenterId = null);
 
-    [PEMS.Application.Common.PemsOperation("ProductionRecipe", "Create", "Production.Create")]
-    Task<(bool Success, string? Error, int? ProductionRecipeId)> CreateRecipeAsync(
-        string code, string name, string? productCode, string? productName, int? versionNumber,
-        string? manufacturingMode, decimal baseOutputQuantity, string? baseOutputUnit, string? notes, int? productionProductId = null);
+    /// <summary>Robust DEC B2 (SCRUM-1072): recipe create runs on entity.create; the one rule the entity layer cannot say stays here as its validation operation (SCRUM-774): a catalog product, when given, is active.</summary>
+    [PEMS.Application.Common.PemsOperation("ProductionRecipe", "ValidateCreate", "Production.Create")]
+    Task<(bool Success, string? Error)> ValidateRecipeCreateAsync(int? productionProductId = null);
 }

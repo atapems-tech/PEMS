@@ -48,7 +48,7 @@ public sealed class DataTableTests
     [Fact]
     public void A_table_without_kind_is_the_plain_bootstrap_table_when_enterprise_is_false()
     {
-        // SCRUM-570: <pems-table scale="small"> (no kind) wrote "table table-sm"; its data-table replacement must say enterprise="false", or it silently gains table-enterprise
+        // SCRUM-570: <pems-table size="sm"> (no kind) wrote "table table-sm"; its data-table replacement must say enterprise="false", or it silently gains table-enterprise
         var html = Run(new PemsDataTableTagHelper(UiTestRenderer.Instance) { Items = Array.Empty<Row>(), Columns = Columns, Dense = true, Enterprise = false, Css = "align-middle mb-0" });
         Assert.Contains("<table class=\"table table-sm align-middle mb-0\">", html);
         Assert.DoesNotContain("table-enterprise", html);
@@ -144,7 +144,7 @@ public sealed class DataTableTests
             .Add("Name", r => DataCell.Link("/x/" + r.Id, r.Name))
             .Add("State", r => r.Done ? DataCell.Span("text-success", DataCell.Icon("bi-check"), " ", "Yes") : DataCell.Span("text-muted", "No").WithTitle("t" + r.Id).WithTag("small"), dir: "ltr", titleFor: r => "row" + r.Id)
             .Add("Tag", r => DataCell.Badge("light", r.Name, "ms-1"))
-            .Add("Open", r => DataCell.ButtonLink("/d/" + r.Id, "primary", "small", true, null, "Open").WithAttr("title", "go"))
+            .Add("Open", r => DataCell.ButtonLink("/d/" + r.Id, "primary", Size.Small, true, null, "Open").WithAttr("title", "go"))
             .Add("Code", r => DataCell.Group(DataCell.Code(r.Id), " / ", r.Name)),
             r => r.Done ? "table-active" : null);
         var html = Run(new PemsDataTableTagHelper(UiTestRenderer.Instance) { Data = data });

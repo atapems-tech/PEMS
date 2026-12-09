@@ -9,11 +9,26 @@
   "options": {
     "type": "object",
     "properties": {
-      "cssClass": {
+      "css": {
         "type": [
           "string",
           "null"
         ]
+      },
+      "variant": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "default": "default",
+        "x-pems-engine": true
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
       }
     },
     "additionalProperties": false
@@ -33,6 +48,12 @@
     }
   ],
   "sample": {
-    "cssClass": "shadow-sm"
-  }
+    "css": "shadow-sm"
+  },
+  "settings": [
+    "css",
+    "variant",
+    "size"
+  ],
+  "inputs": []
 }

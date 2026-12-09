@@ -156,6 +156,13 @@
           "fa": "مسئول ورزش",
           "en": "Sport officer"
         }
+      },
+      {
+        "name": "Services.Requester",
+        "title": {
+          "fa": "درخواست‌کننده‌ی خدمات (فقط درخواست‌های خود)",
+          "en": "Services requester (own requests only)"
+        }
       }
     ],
     "grants": [
@@ -172,7 +179,8 @@
           "Services.GeneralServicesOfficer",
           "Services.GroundsOfficer",
           "Services.Security",
-          "Services.SportOfficer"
+          "Services.SportOfficer",
+          "Services.Requester"
         ]
       },
       {
@@ -188,7 +196,8 @@
           "Services.GeneralServicesOfficer",
           "Services.GroundsOfficer",
           "Services.Security",
-          "Services.SportOfficer"
+          "Services.SportOfficer",
+          "Services.Requester"
         ]
       },
       {

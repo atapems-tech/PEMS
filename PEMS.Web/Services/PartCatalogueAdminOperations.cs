@@ -1,9 +1,6 @@
-using System.Globalization;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
-using PEMS.Persistence.Context;
 using PEMS.Web.Areas.Warehouse.Models;
 using PEMS.Web.Resources;
 
@@ -11,7 +8,7 @@ namespace PEMS.Web.Services;
 
 /// <summary>SCRUM-658: what PartCatalogueAdminController showed and did, as operations over the Part Catalogue admin, lookup and settings services.</summary>
 public sealed class PartCatalogueAdminOperations(IPartCatalogueAdminService admin, IPartCatalogueLookupService lookups, IPartCatalogueSettingsService settings, IRoleModuleActionService actions,
-    IStringLocalizer<SharedResource> localizer, PEMSDbContext context) : IPartCatalogueAdminOperations
+    IStringLocalizer<SharedResource> localizer) : IPartCatalogueAdminOperations
 {
     private const long MaxImportBytes = 15L * 1024 * 1024;
 
@@ -71,14 +68,6 @@ public sealed class PartCatalogueAdminOperations(IPartCatalogueAdminService admi
         return lines;
     }
 
-    public async Task<List<ReportChoiceRow>> EmployeeChoicesAsync(List<string> userRoles, int? employeeId, int? userId)
-    {
-        await ActorAsync(userRoles, employeeId, userId);
-        // every active employee (the baseline picked the requester with a search over all of them)
-        var rows = await context.Employees.AsNoTracking().Where(e => e.IsActive).OrderBy(e => e.LastName).ThenBy(e => e.FirstName).Select(e => new { e.EmployeeId, e.FirstName, e.LastName, e.PersonnelCode }).ToListAsync();
-        return rows.Select(e => new ReportChoiceRow(e.EmployeeId.ToString(CultureInfo.InvariantCulture), string.IsNullOrEmpty(e.PersonnelCode) ? $"{e.FirstName} {e.LastName}" : $"{e.PersonnelCode} - {e.FirstName} {e.LastName}")).ToList();
-    }
-
     public async Task<object?> PreviewAsync(List<string> userRoles, int? employeeId, int? userId, string key, int requesterEmployeeId, int? commodityGroupId = null)
         => await admin.PreviewResolutionAsync(key, requesterEmployeeId, commodityGroupId, await ActorAsync(userRoles, employeeId, userId));
 
@@ -118,29 +107,8 @@ public sealed class PartCatalogueAdminOperations(IPartCatalogueAdminService admi
         return (true, null);
     }
 
-    public async Task<(bool Success, string? Error)> SetSectionAsync(List<string> userRoles, int? employeeId, int? userId, int sectionId, bool requiresSparePartsReview, bool isActive)
-        => Back(await admin.SetSectionAsync(sectionId, requiresSparePartsReview, isActive, await ActorAsync(userRoles, employeeId, userId)));
-
-    public async Task<(bool Success, string? Error)> AddSectionGroupAsync(List<string> userRoles, int? employeeId, int? userId, int sectionId, int commodityGroupId)
-        => Back(await admin.AddSectionGroupAsync(sectionId, commodityGroupId, await ActorAsync(userRoles, employeeId, userId)));
-
-    public async Task<(bool Success, string? Error)> RemoveSectionGroupAsync(List<string> userRoles, int? employeeId, int? userId, int mapId)
-        => Back(await admin.RemoveSectionGroupAsync(mapId, await ActorAsync(userRoles, employeeId, userId)));
-
-    public async Task<(bool Success, string? Error)> AddGroupChildAsync(List<string> userRoles, int? employeeId, int? userId, int parentGroupId, int childGroupId)
-        => Back(await admin.AddGroupChildAsync(parentGroupId, childGroupId, await ActorAsync(userRoles, employeeId, userId)));
-
-    public async Task<(bool Success, string? Error)> RemoveGroupChildAsync(List<string> userRoles, int? employeeId, int? userId, int mapId)
-        => Back(await admin.RemoveGroupChildAsync(mapId, await ActorAsync(userRoles, employeeId, userId)));
-
-    public async Task<(bool Success, string? Error)> UpdateStepAsync(List<string> userRoles, int? employeeId, int? userId, int stepId, int order, bool isActive, string conditionKey)
-        => Back(await admin.UpdateStepAsync(stepId, order, isActive, conditionKey, await ActorAsync(userRoles, employeeId, userId)));
-
     public async Task<(bool Success, string? Error)> AddApproverAsync(List<string> userRoles, int? employeeId, int? userId, string stepKey, int approverEmployeeId)
         => Back(await admin.AddApproverAsync(stepKey, approverEmployeeId, await ActorAsync(userRoles, employeeId, userId)));
-
-    public async Task<(bool Success, string? Error)> RemoveApproverAsync(List<string> userRoles, int? employeeId, int? userId, int assignmentId)
-        => Back(await admin.RemoveApproverAsync(assignmentId, await ActorAsync(userRoles, employeeId, userId)));
 
     public async Task<(bool Success, string? Error)> SaveResponsibilityAsync(List<string> userRoles, int? employeeId, int? userId, PcResponsibilityInput input)
         => Back(await admin.SaveResponsibilityAsync(input, await ActorAsync(userRoles, employeeId, userId)));

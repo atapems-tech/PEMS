@@ -62,6 +62,9 @@
           "fn": "sum",
           "field": "mealsTotal"
         }
+      ],
+      "filterable": [
+        "countId"
       ]
     }
   }

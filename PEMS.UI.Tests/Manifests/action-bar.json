@@ -43,9 +43,9 @@
             },
             "size": {
               "enum": [
-                "small",
-                "medium",
-                "large"
+                "sm",
+                "md",
+                "lg"
               ]
             },
             "disabled": {
@@ -101,7 +101,7 @@
             "outline": {
               "type": "boolean"
             },
-            "cssClass": {
+            "css": {
               "type": [
                 "string",
                 "null"
@@ -132,17 +132,26 @@
           "null"
         ]
       },
-      "pageClass": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
       "attributes": {
         "type": [
           "object",
           "null"
         ]
+      },
+      "variant": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "default": "default",
+        "x-pems-engine": true
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
       }
     },
     "additionalProperties": false
@@ -180,5 +189,16 @@
       }
     ],
     "sticky": true
-  }
+  },
+  "settings": [
+    "sticky",
+    "plain",
+    "css",
+    "variant",
+    "size"
+  ],
+  "inputs": [
+    "actions",
+    "attributes"
+  ]
 }

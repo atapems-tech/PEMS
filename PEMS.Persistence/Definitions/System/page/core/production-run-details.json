@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "production-run-record",
             "fields": [
               {
@@ -157,7 +157,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -238,7 +238,7 @@
         {
           "id": "inputs",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "inputs",
             "title": {
               "en": "Inputs",
@@ -334,7 +334,7 @@
         {
           "id": "outputs",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "outputs",
             "title": {
               "en": "Outputs",
@@ -447,7 +447,7 @@
         {
           "id": "losses",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "losses",
             "title": {
               "en": "Losses",
@@ -512,7 +512,7 @@
         {
           "id": "events",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "events",
             "title": {
               "en": "Events",
@@ -560,7 +560,7 @@
         {
           "id": "h-variance",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-variance",
             "blocks": [
               {
@@ -577,19 +577,79 @@
         {
           "id": "variance",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "variance",
             "url": "/d/production-run-variance?f.id={{params.id|url}}",
             "idField": "materialCode",
             "columns": [
-              { "key": "materialCode", "header": { "en": "Material", "fa": "کد ماده" }, "width": 130 },
-              { "key": "materialName", "header": { "en": "Name", "fa": "نام ماده" }, "width": 200 },
-              { "key": "unit", "header": { "en": "Unit", "fa": "واحد" }, "width": 70 },
-              { "key": "plannedGrossQuantity", "header": { "en": "Planned", "fa": "برنامه‌ریزی‌شده" }, "width": 120, "type": "number" },
-              { "key": "actualInputQuantity", "header": { "en": "Actual", "fa": "واقعی" }, "width": 120, "type": "number" },
-              { "key": "varianceQuantity", "header": { "en": "Variance", "fa": "اختلاف" }, "width": 110, "type": "number" },
-              { "key": "variancePercent", "header": { "en": "Var %", "fa": "درصد اختلاف" }, "width": 100, "type": "number" },
-              { "key": "status", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 }
+              {
+                "key": "materialCode",
+                "header": {
+                  "en": "Material",
+                  "fa": "کد ماده"
+                },
+                "width": 130
+              },
+              {
+                "key": "materialName",
+                "header": {
+                  "en": "Name",
+                  "fa": "نام ماده"
+                },
+                "width": 200
+              },
+              {
+                "key": "unit",
+                "header": {
+                  "en": "Unit",
+                  "fa": "واحد"
+                },
+                "width": 70
+              },
+              {
+                "key": "plannedGrossQuantity",
+                "header": {
+                  "en": "Planned",
+                  "fa": "برنامه‌ریزی‌شده"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "actualInputQuantity",
+                "header": {
+                  "en": "Actual",
+                  "fa": "واقعی"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "varianceQuantity",
+                "header": {
+                  "en": "Variance",
+                  "fa": "اختلاف"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "variancePercent",
+                "header": {
+                  "en": "Var %",
+                  "fa": "درصد اختلاف"
+                },
+                "width": 100,
+                "type": "number"
+              },
+              {
+                "key": "status",
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                },
+                "width": 110
+              }
             ]
           }
         }

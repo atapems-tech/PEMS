@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "eng-dash-filters",
             "resetUrl": "/p/engineering-dashboard",
             "fields": [
@@ -74,7 +74,7 @@
         {
           "id": "h-summary",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-summary",
             "blocks": [
               {
@@ -91,13 +91,15 @@
         {
           "id": "t-total",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-slate"
+          },
+          "inputs": {
             "label": {
               "en": "Total",
               "fa": "کل"
             },
-            "icon": "bi-file-earmark-text",
-            "iconClass": "bg-icon-slate"
+            "icon": "bi-file-earmark-text"
           },
           "bindings": {
             "record": {
@@ -112,14 +114,16 @@
         {
           "id": "t-approved",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "success",
+            "iconClass": "bg-icon-green"
+          },
+          "inputs": {
             "label": {
               "en": "Approved",
               "fa": "تأیید شده"
             },
-            "icon": "bi-check-circle",
-            "tone": "success",
-            "iconClass": "bg-icon-green"
+            "icon": "bi-check-circle"
           },
           "bindings": {
             "record": {
@@ -134,14 +138,16 @@
         {
           "id": "t-pending",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning",
+            "iconClass": "bg-icon-amber"
+          },
+          "inputs": {
             "label": {
               "en": "Pending review",
               "fa": "در انتظار بررسی"
             },
-            "icon": "bi-hourglass-split",
-            "tone": "warning",
-            "iconClass": "bg-icon-amber"
+            "icon": "bi-hourglass-split"
           },
           "bindings": {
             "record": {
@@ -156,14 +162,16 @@
         {
           "id": "t-rejected",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "danger",
+            "iconClass": "bg-icon-red"
+          },
+          "inputs": {
             "label": {
               "en": "Rejected",
               "fa": "ردشده"
             },
-            "icon": "bi-x-circle",
-            "tone": "danger",
-            "iconClass": "bg-icon-red"
+            "icon": "bi-x-circle"
           },
           "bindings": {
             "record": {
@@ -178,13 +186,15 @@
         {
           "id": "t-frozen",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-blue"
+          },
+          "inputs": {
             "label": {
               "en": "Frozen",
               "fa": "منجمد"
             },
-            "icon": "bi-snow",
-            "iconClass": "bg-icon-blue"
+            "icon": "bi-snow"
           },
           "bindings": {
             "record": {
@@ -199,14 +209,16 @@
         {
           "id": "t-overdue",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning",
+            "iconClass": "bg-icon-purple"
+          },
+          "inputs": {
             "label": {
               "en": "Delayed",
               "fa": "دارای تأخیر"
             },
-            "icon": "bi-exclamation-triangle",
-            "tone": "warning",
-            "iconClass": "bg-icon-purple"
+            "icon": "bi-exclamation-triangle"
           },
           "bindings": {
             "record": {
@@ -221,13 +233,15 @@
         {
           "id": "t-health",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-teal"
+          },
+          "inputs": {
             "label": {
               "en": "Engineering health (0-100)",
               "fa": "سلامت مهندسی (۰ تا ۱۰۰)"
             },
-            "icon": "bi-shield-check",
-            "iconClass": "bg-icon-teal"
+            "icon": "bi-shield-check"
           },
           "bindings": {
             "record": {
@@ -242,7 +256,7 @@
         {
           "id": "h-quality",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-quality",
             "blocks": [
               {
@@ -267,13 +281,15 @@
         {
           "id": "t-first-pass",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-teal"
+          },
+          "inputs": {
             "label": {
               "en": "First-pass approval rate",
               "fa": "نرخ تأیید در اولین بار"
             },
-            "icon": "bi-graph-up-arrow",
-            "iconClass": "bg-icon-teal"
+            "icon": "bi-graph-up-arrow"
           },
           "bindings": {
             "record": {
@@ -288,13 +304,15 @@
         {
           "id": "t-approved-rate",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-teal"
+          },
+          "inputs": {
             "label": {
               "en": "Approved rate",
               "fa": "نرخ تأیید"
             },
-            "icon": "bi-percent",
-            "iconClass": "bg-icon-teal"
+            "icon": "bi-percent"
           },
           "bindings": {
             "record": {
@@ -309,7 +327,7 @@
         {
           "id": "h-rejected",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-rejected",
             "blocks": [
               {
@@ -326,7 +344,11 @@
         {
           "id": "most-rejected",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 360
+          },
+          "inputs": {
             "id": "most-rejected",
             "url": "/d/eng-dash-most-rejected?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
             "idField": "documentId",
@@ -411,15 +433,13 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 10,
-            "height": 360
+            ]
           }
         },
         {
           "id": "h-revision",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-revision",
             "blocks": [
               {
@@ -444,7 +464,11 @@
         {
           "id": "revision-pressure",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 360
+          },
+          "inputs": {
             "id": "revision-pressure",
             "url": "/d/eng-dash-revision-pressure?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
             "idField": "documentId",
@@ -529,15 +553,13 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 10,
-            "height": 360
+            ]
           }
         },
         {
           "id": "mdr-link",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "mdr-link",
             "blocks": [
               {
@@ -554,7 +576,7 @@
         {
           "id": "h-attention",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-attention",
             "blocks": [
               {
@@ -571,7 +593,11 @@
         {
           "id": "attention",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 360
+          },
+          "inputs": {
             "id": "attention",
             "url": "/d/eng-dash-attention?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
             "idField": "documentId",
@@ -648,15 +674,13 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 10,
-            "height": 360
+            ]
           }
         },
         {
           "id": "h-risk",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-risk",
             "blocks": [
               {
@@ -673,7 +697,11 @@
         {
           "id": "discipline-risk",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 360
+          },
+          "inputs": {
             "id": "discipline-risk",
             "url": "/d/eng-dash-discipline-risk?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
             "idField": "discipline",
@@ -721,9 +749,7 @@
                 "width": 130,
                 "type": "number"
               }
-            ],
-            "pageSize": 10,
-            "height": 360
+            ]
           }
         }
       ]

@@ -19,7 +19,10 @@
         {
           "id": "report-nav",
           "component": "content-blocks",
-          "options": {
+          "settings": {
+            "variant": "buttons"
+          },
+          "inputs": {
             "id": "report-nav",
             "blocks": [
               {
@@ -78,14 +81,13 @@
                   "fa": "کاتالوگ قطعات"
                 }
               }
-            ],
-            "variant": "buttons"
+            ]
           }
         },
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "report-cmms-filters",
             "resetUrl": "/p/report-cmms",
             "fields": [
@@ -219,13 +221,15 @@
         {
           "id": "kpi-TotalWorkOrders",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-slate"
+          },
+          "inputs": {
             "label": {
               "en": "Total",
               "fa": "کل"
             },
-            "icon": "bi-clipboard-check",
-            "iconClass": "bg-icon-slate"
+            "icon": "bi-clipboard-check"
           },
           "bindings": {
             "record": {
@@ -246,13 +250,15 @@
         {
           "id": "kpi-OpenCount",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-red"
+          },
+          "inputs": {
             "label": {
               "en": "Open",
               "fa": "باز"
             },
-            "icon": "bi-exclamation-circle",
-            "iconClass": "bg-icon-red"
+            "icon": "bi-exclamation-circle"
           },
           "bindings": {
             "record": {
@@ -272,13 +278,15 @@
         {
           "id": "kpi-InProgressCount",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-amber"
+          },
+          "inputs": {
             "label": {
               "en": "In Progress",
               "fa": "در حال انجام"
             },
-            "icon": "bi-hourglass-split",
-            "iconClass": "bg-icon-amber"
+            "icon": "bi-hourglass-split"
           },
           "bindings": {
             "record": {
@@ -298,13 +306,15 @@
         {
           "id": "kpi-CompletedCount",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-green"
+          },
+          "inputs": {
             "label": {
               "en": "Completed",
               "fa": "تکمیل‌شده"
             },
-            "icon": "bi-check-circle",
-            "iconClass": "bg-icon-green"
+            "icon": "bi-check-circle"
           },
           "bindings": {
             "record": {
@@ -324,13 +334,15 @@
         {
           "id": "kpi-AvgCompletionDays",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-purple"
+          },
+          "inputs": {
             "label": {
               "en": "Avg. Completion (days)",
               "fa": "میانگین زمان تکمیل (روز)"
             },
-            "icon": "bi-stopwatch",
-            "iconClass": "bg-icon-purple"
+            "icon": "bi-stopwatch"
           },
           "bindings": {
             "record": {
@@ -350,13 +362,15 @@
         {
           "id": "kpi-TotalSpareCost",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-teal"
+          },
+          "inputs": {
             "label": {
               "en": "Spare Parts Cost",
               "fa": "هزینه قطعات یدکی"
             },
-            "icon": "bi-currency-dollar",
-            "iconClass": "bg-icon-teal"
+            "icon": "bi-currency-dollar"
           },
           "bindings": {
             "record": {
@@ -376,7 +390,7 @@
         {
           "id": "chart-volume-by-month",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/report-cmms-chart-volume-by-month?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -413,7 +427,7 @@
         {
           "id": "chart-by-priority",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/report-cmms-chart-by-priority?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -458,7 +472,7 @@
         {
           "id": "chart-by-type",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/report-cmms-chart-by-type?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -499,7 +513,11 @@
         {
           "id": "list-top-equipment",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 360
+          },
+          "inputs": {
             "id": "list-top-equipment",
             "url": "/d/report-cmms-top-equipment?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "idField": "name",
@@ -521,9 +539,7 @@
                 "type": "number",
                 "width": 120
               }
-            ],
-            "pageSize": 10,
-            "height": 360
+            ]
           },
           "col": {
             "lg": 6

@@ -83,6 +83,15 @@
           "type": "number"
         },
         {
+          "key": "swotAlpha",
+          "header": {
+            "fa": "سهم اهمیت SWOT در وزن محاسبه‌شده (درصد)",
+            "en": "Share of SWOT importance in the computed weight (%)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
           "key": "isActive",
           "header": {
             "fa": "فعال",

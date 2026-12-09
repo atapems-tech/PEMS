@@ -25,6 +25,8 @@
         "framework",
         "validity",
         "remark",
+        "lineCount",
+        "highCount",
         "isActive"
       ],
       "search": [

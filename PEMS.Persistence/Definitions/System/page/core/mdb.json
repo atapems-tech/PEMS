@@ -19,7 +19,7 @@
         {
           "id": "mdb-filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "mdb-filters",
             "resetUrl": "/p/mdb",
             "fields": [
@@ -63,7 +63,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "mdb",
             "url": "/d/mdb-list?f.projectId={{params.projectId|url}}&f.vendorId={{params.vendorId|url}}",
             "idField": "id",

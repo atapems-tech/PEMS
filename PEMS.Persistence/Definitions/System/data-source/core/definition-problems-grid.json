@@ -1,0 +1,20 @@
+{
+  "kind": "data-source",
+  "key": "definition-problems-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Problems of a definition",
+    "fa": "مشکلات یک تعریف"
+  },
+  "description": {
+    "en": "Every finding of the kind's validator for the draft of a definition, with the JSON pointer where it is",
+    "fa": "همه یافته‌های اعتبارسنج نوع برای پیش‌نویس یک تعریف، با اشاره‌گر JSON محل آن"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "definition-problems",
+    "permission": "Definitions.View",
+    "parameters": {}
+  }
+}

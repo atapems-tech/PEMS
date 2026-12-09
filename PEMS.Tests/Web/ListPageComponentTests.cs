@@ -104,23 +104,6 @@ public class ListPageComponentTests
         Assert.Contains("href=\"/Docs?Search=a\"", html);
     }
 
-    [Fact]
-    public async Task Filter_select_labels_the_select_offers_all_and_selects_the_current_value()
-    {
-        var items = new[] { new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem("Draft", "Draft"), new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem("Done <ok>", "Done") };
-        var html = await Run(new PemsListFilterSelectTagHelper(Renderer) { Id = "st", Name = "status", Label = "Status", Value = "Done", AllText = "All", Items = items },
-            "pems-list-filter-select");
-
-        Assert.Contains("<label class=\"lp-lbl\" for=\"st\">Status</label>", html);
-        Assert.Matches("<select class=\"form-select form-select-sm\" id=\"st\" name=\"status\">", html);
-        Assert.Contains("<option value=\"\">All</option>", html);
-        Assert.Contains("<option value=\"Draft\">Draft</option>", html);
-        Assert.Contains("<option selected=\"selected\" value=\"Done\">Done &lt;ok&gt;</option>", html);    // texts are encoded
-
-        var none = await Run(new PemsListFilterSelectTagHelper(Renderer) { Id = "st", Name = "status", Label = "Status", AllText = "All", Items = items }, "pems-list-filter-select");
-        Assert.Contains("<option selected=\"selected\" value=\"\">All</option>", none);
-    }
-
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

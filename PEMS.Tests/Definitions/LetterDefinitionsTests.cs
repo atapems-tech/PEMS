@@ -18,12 +18,12 @@ public sealed class LetterDefinitionsTests
         Assert.Equal(["letters-filters"], Ids(regions["filters"]));
         Assert.Equal(["exports"], Ids(regions["footer"]));
         var list = regions["content"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string?)x["id"] == "list");
-        Assert.True((bool?)list["options"]?["selectable"]);
-        Assert.Contains(list["options"]!["bulkActions"]!.AsArray(), b => (string?)b!["key"] == "archive");   // SCRUM-845: the baseline bulk actions (read, star, archive ...) come first
-        Assert.NotNull(list["options"]?["texts"]?["empty"]);
-        Assert.Contains("f.view=", (string?)list["options"]?["url"]);
+        Assert.True((bool?)list.Opts()?["selectable"]);
+        Assert.Contains(list.Opts()["bulkActions"]!.AsArray(), b => (string?)b!["key"] == "archive");   // SCRUM-845: the baseline bulk actions (read, star, archive ...) come first
+        Assert.NotNull(list.Opts()?["texts"]?["empty"]);
+        Assert.Contains("f.view=", (string?)list.Opts()?["url"]);
 
-        var links = regions["toolbar"]![0]!["options"]!["blocks"]!.AsArray().Select(x => (string?)x!["href"]).ToList();
+        var links = regions["toolbar"]![0]!.Opts()["blocks"]!.AsArray().Select(x => (string?)x!["href"]).ToList();
         Assert.Contains(links, x => x!.Contains("view=flat", StringComparison.Ordinal));
         Assert.Contains(links, x => x!.Contains("view=thread", StringComparison.Ordinal));
         Assert.DoesNotContain(links, x => x == "/p/letters?folder=Inbox");
@@ -32,7 +32,7 @@ public sealed class LetterDefinitionsTests
     [Fact]
     public void My_referrals_preserves_the_reference_column_contract()
     {
-        var list = ReadPage("letter-my-referrals")["payload"]!["regions"]!["content"]![0]!["options"]!.AsObject();
+        var list = ReadPage("letter-my-referrals")["payload"]!["regions"]!["content"]![0]!.Opts().AsObject();
         var columns = list["columns"]!.AsArray().Select(x => (string)x!["key"]!).ToArray();
         Assert.Equal(["type", "number", "subject", "date", "status", "_actions"], columns);
         Assert.NotNull(list["texts"]?["empty"]);
@@ -77,7 +77,7 @@ public sealed class LetterDefinitionsTests
         Assert.Equal("Save", (string?)preview["parameters"]?["action"]);
         Assert.Equal("/x/letter-pdf?id={result}", (string?)preview["redirect"]);
 
-        var templateList = ReadPage("letter-templates")["payload"]!["regions"]!["content"]![1]!["options"]!["columns"]!.AsArray()
+        var templateList = ReadPage("letter-templates")["payload"]!["regions"]!["content"]![1]!.Opts()["columns"]!.AsArray()
             .Select(x => x!.AsObject()).Single(x => (string?)x["key"] == "_actions");
         Assert.Contains(templateList["actions"]!.AsArray(), x => (string?)x!["url"] == "/f/letter-compose?templateId={id}");
     }
@@ -86,13 +86,13 @@ public sealed class LetterDefinitionsTests
     public void Details_restore_author_edit_and_registered_option_providers()
     {
         var actions = ReadPage("letter-details")["payload"]!["regions"]!["content"]!.AsArray()
-            .Select(x => x!.AsObject()).Single(x => (string?)x["id"] == "actions")["options"]!["columns"]![1]!["actions"]!.AsArray();
+            .Select(x => x!.AsObject()).Single(x => (string?)x["id"] == "actions").Opts()["columns"]![1]!["actions"]!.AsArray();
         var edit = actions.Single(x => (string?)x!["key"] == "edit")!;
         Assert.Equal("/f/letter-compose/{id}", (string?)edit["url"]);
         Assert.Equal("row.canEdit == true", (string?)edit["showWhen"]);
         var actionGrid = ReadPage("letter-details")["payload"]!["regions"]!["content"]!.AsArray()
             .Select(x => x!.AsObject()).Single(x => (string?)x["id"] == "actions");
-        Assert.StartsWith("/d/letter-head-actions", (string?)actionGrid["options"]?["url"]);
+        Assert.StartsWith("/d/letter-head-actions", (string?)actionGrid.Opts()?["url"]);
         Assert.Equal("Actions", (string?)ReadDefinition("data-source", "letter-head-actions")["payload"]?["parameters"]?["action"]);
 
         foreach (var (form, field, source) in new[]
@@ -108,6 +108,7 @@ public sealed class LetterDefinitionsTests
             Assert.Equal(source, optionSource);
             var provider = ReadDefinition("data-source", source)["payload"]!.AsObject();
             Assert.Equal("provider", (string?)provider["kind"]);
+            if ((string?)provider["provider"] == "entity-options") continue;   // SCRUM-1081: the department list runs on entity-options (its value is the key, its label a field)
             Assert.Equal("operation-options", (string?)provider["provider"]);
             Assert.Equal("value", (string?)provider["parameters"]?["value"]);
             Assert.Equal("label", (string?)provider["parameters"]?["label"]);
@@ -144,8 +145,8 @@ public sealed class LetterDefinitionsTests
         Assert.DoesNotContain(all, x => (string?)x["component"] == "data-grid");
         var charts = all.Where(x => (string?)x["component"] == "def:entity-chart").ToList();
         Assert.Equal(3, charts.Count);
-        Assert.All(charts, chart => Assert.NotNull(chart["options"]?["emptyText"]));
-        Assert.All(charts, chart => Assert.NotNull(chart["options"]?["series"]?[0]?["name"]?["fa"]));
+        Assert.All(charts, chart => Assert.NotNull(chart.Opts()?["emptyText"]));
+        Assert.All(charts, chart => Assert.NotNull(chart.Opts()?["series"]?[0]?["name"]?["fa"]));
 
         var slaSource = ReadDefinition("data-source", "letter-report-sla");
         Assert.Equal("context:culture", (string?)slaSource["payload"]?["parameters"]?["args"]?["culture"]);

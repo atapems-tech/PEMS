@@ -19,7 +19,7 @@
         {
           "id": "back",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "back",
             "blocks": [
               {
@@ -36,7 +36,7 @@
         {
           "id": "settings",
           "component": "side-panel-nav",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Cartable settings",
               "fa": "تنظیمات کارتابل"
@@ -91,7 +91,7 @@
         {
           "id": "new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new",
             "blocks": [
               {
@@ -108,12 +108,14 @@
         {
           "id": "groups",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 100,
+            "height": 520
+          },
+          "inputs": {
             "id": "groups",
             "url": "/d/cartable-group-list",
             "idField": "letterContactGroupId",
-            "pageSize": 100,
-            "height": 520,
             "columns": [
               {
                 "key": "name",

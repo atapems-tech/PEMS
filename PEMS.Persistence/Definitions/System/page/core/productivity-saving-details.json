@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "productivity-saving-record",
             "fields": [
               {
@@ -224,7 +224,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -249,7 +249,7 @@
         {
           "id": "workflow",
           "component": "def:entity-workflow",
-          "options": {
+          "inputs": {
             "id": "productivity-saving-workflow",
             "url": "/d/productivity-saving-workflow?f.id={{params.id|url}}",
             "action": "/a/productivity-saving-workflow-execute",

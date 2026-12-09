@@ -19,7 +19,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "links",
             "blocks": [
               {
@@ -36,7 +36,11 @@
         {
           "id": "totals",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 120
+          },
+          "inputs": {
             "id": "totals",
             "url": "/d/qc-kpi",
             "idField": "id",
@@ -59,15 +63,17 @@
                 "width": 200,
                 "type": "number"
               }
-            ],
-            "pageSize": 5,
-            "height": 120
+            ]
           }
         },
         {
           "id": "by-discipline",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 20,
+            "height": 300
+          },
+          "inputs": {
             "id": "by-discipline",
             "url": "/d/qc-kpi-by-discipline",
             "idField": "group",
@@ -116,15 +122,17 @@
                 "width": 200,
                 "type": "number"
               }
-            ],
-            "pageSize": 20,
-            "height": 300
+            ]
           }
         },
         {
           "id": "by-severity",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 20,
+            "height": 300
+          },
+          "inputs": {
             "id": "by-severity",
             "url": "/d/qc-kpi-by-severity",
             "idField": "group",
@@ -146,15 +154,17 @@
                 "width": 90,
                 "type": "number"
               }
-            ],
-            "pageSize": 20,
-            "height": 300
+            ]
           }
         },
         {
           "id": "by-month",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 20,
+            "height": 300
+          },
+          "inputs": {
             "id": "by-month",
             "url": "/d/qc-kpi-by-month",
             "idField": "group",
@@ -176,9 +186,7 @@
                 "width": 90,
                 "type": "number"
               }
-            ],
-            "pageSize": 20,
-            "height": 300
+            ]
           }
         }
       ]

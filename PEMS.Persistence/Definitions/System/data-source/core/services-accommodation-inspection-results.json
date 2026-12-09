@@ -27,6 +27,16 @@
           "fn": "share",
           "of": "items"
         }
+      ],
+      "lookups": [
+        {
+          "name": "resultName",
+          "field": "resultId",
+          "label": "title"
+        }
+      ],
+      "filterable": [
+        "inspectionId"
       ]
     }
   }

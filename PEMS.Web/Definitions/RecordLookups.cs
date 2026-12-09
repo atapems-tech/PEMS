@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
 using PEMS.Persistence.Context;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -10,7 +11,9 @@ namespace PEMS.Web.Definitions;
 /// The labels of lookup fields in read rows (SCRUM-34, SCRUM-1006; shared by the record grid and, SCRUM-1028, the record aggregate). A data source lists
 /// <c>"lookups": [ { "name": "categoryName", "field": "categoryId", "label": "title" } ]</c>: every row gets a column <c>name</c> with the <c>label</c> of the row
 /// its lookup field <c>field</c> points to. The target is a record type (read with its own rights; a row of it the user may not see gives no label, SCRUM-1005) or a
-/// platform entity of the catalog (<c>entity:Employee</c>, read with the entity's read rights). A value that is not a row id gives no label.
+/// platform entity of the catalog (<c>entity:Employee</c>, read with the entity's read rights). A value that is not a row id gives no label. SCRUM-1203: a lookup may also name a
+/// <c>choice</c> field (the title, or <c>label</c>, of the option row of its value list whose <c>code</c> is the value) or a <c>status</c> field (the stage name of its workflow); for these
+/// <c>label</c> is optional and a value without a label shows itself.
 /// </summary>
 public static class RecordLookups
 {
@@ -26,8 +29,48 @@ public static class RecordLookups
         if (parameters?["lookups"] is not { } node) return;
         if (node is not JsonArray lookups) { errors.Add(new("/lookups", "wrong-type", "Def_Err_Type", "lookups is a list.")); return; }
         for (var i = 0; i < lookups.Count; i++)
-            if (lookups[i] is not JsonObject l || string.IsNullOrWhiteSpace(EntityJson.Str(l["name"])) || !fields.Contains(EntityJson.Str(l["field"]) ?? "") || !Label.IsMatch(EntityJson.Str(l["label"]) ?? ""))
-                errors.Add(new($"/lookups/{i}", "wrong-lookup", "Def_Err_Type", $"A lookup is {{ name, field (a lookup field among the {among}), label (a field of the target, or a readable property of a platform entity) }}."));
+            // SCRUM-1203: label may be left out; a choice field then shows its option's title and a status field its stage name (a lookup field still needs it, checked when it runs)
+            if (lookups[i] is not JsonObject l || string.IsNullOrWhiteSpace(EntityJson.Str(l["name"])) || !fields.Contains(EntityJson.Str(l["field"]) ?? "")
+                || (l["label"] is { } lb && !Label.IsMatch(EntityJson.Str(lb) ?? "")))
+                errors.Add(new($"/lookups/{i}", "wrong-lookup", "Def_Err_Type", $"A lookup is {{ name, field (a lookup, choice or status field among the {among}), label (a field of the target, or a readable property of a platform entity; optional for a choice or status field) }}."));
+    }
+
+    /// <summary>SCRUM-1203: the shown text of a choice or status value: its label, or the value itself when none is known (a chart never loses a group).</summary>
+    public static object? Labelled(object? value, IReadOnlyDictionary<string, object?> labels)
+    {
+        if (value is null) return null;
+        var text = EntityJson.Show(value);
+        return text.Length == 0 ? null : labels.TryGetValue(text, out var label) && label is not null ? label : text;
+    }
+
+    /// <summary>SCRUM-1203: the stage names of a workflow definition by status value (the stage <c>key</c> and its <c>businessStatus</c>), in the reader's language; the end values
+    /// <c>completed</c> and <c>rejected</c> have engine texts. Pure, so it is tested without a database.</summary>
+    public static Dictionary<string, object?> StageLabels(string? workflowPayloadJson, bool persian)
+    {
+        string End(params (string Language, string? Text)[] texts) => TranslatableText.Of(texts).Resolve(CultureInfo.GetCultureInfo(persian ? "fa" : "en"));
+        var labels = new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["completed"] = End(("en", "Completed"), ("fa", "تکمیل‌شده")),
+            ["rejected"] = End(("en", "Rejected"), ("fa", "ردشده")),
+        };
+        if (workflowPayloadJson is null || JsonNode.Parse(workflowPayloadJson) is not JsonObject payload || payload["stages"] is not JsonArray stages) return labels;
+        foreach (var s in stages.OfType<JsonObject>())
+        {
+            var name = persian && EntityJson.Str(s["nameFa"]) is { Length: > 0 } fa ? fa : EntityJson.Str(s["name"]);
+            if (string.IsNullOrWhiteSpace(name)) continue;
+            foreach (var k in new[] { EntityJson.Str(s["key"]), EntityJson.Str(s["businessStatus"]) })
+                if (!string.IsNullOrWhiteSpace(k)) labels[k] = name;
+        }
+        return labels;
+    }
+
+    /// <summary>SCRUM-1203: the list name a value list keeps in the shared option record type: the one <c>list</c> value all its shipped rows carry, or null when the record type
+    /// holds this list alone (its rows carry none, or several). Pure, so it is tested without a database.</summary>
+    public static string? ListName(string? referencePayloadJson)
+    {
+        if (referencePayloadJson is null || JsonNode.Parse(referencePayloadJson) is not JsonObject payload || payload["rows"] is not JsonArray rows) return null;
+        var names = rows.OfType<JsonObject>().Select(r => EntityJson.Str((r["values"] as JsonObject)?["list"])).Distinct().ToList();
+        return names is [{ Length: > 0 } one] ? one : null;
     }
 
     /// <summary>The row id a read value holds: a whole number, also as text (a group value of an aggregate); otherwise null.</summary>
@@ -51,7 +94,16 @@ public static class RecordLookups
             var column = EntityJson.Str(l["name"])!;
             var source = type.Field(EntityJson.Str(l["field"]));
             var label = EntityJson.Str(l["label"]) ?? "";
-            if (source?.Type != "lookup") throw new GridQueryException($"The lookup '{column}' is not set up.");
+            if (source is { Type: "choice" or "status" })
+            {
+                // SCRUM-1203: a choice shows the title of its option row, a status the name of its workflow stage, in the reader's language
+                var texts = source.Type == "choice"
+                    ? await ChoiceLabelsAsync(services, db, source, label, rows.Select(r => r.GetValueOrDefault(source.Name)).Where(v => v is not null).Select(v => EntityJson.Show(v)).Where(v => v.Length > 0).Distinct(StringComparer.Ordinal).Take(MaxIds).ToList(), roles, culture, ct)
+                    : StageLabels(source.Workflow is null ? null : (await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("workflow", source.Workflow, "core", ct))?.PayloadJson, IsPersian(culture));
+                foreach (var row in rows) row[column] = Labelled(row.GetValueOrDefault(source.Name), texts);
+                continue;
+            }
+            if (source?.Type != "lookup" || label.Length == 0) throw new GridQueryException($"The lookup '{column}' is not set up.");
             var ids = rows.Select(r => Id(r.GetValueOrDefault(source.Name))).OfType<int>().Distinct().Take(MaxIds).ToList();
             Dictionary<int, object?>? labels;
             if (RecordEntityLookups.EntityName(source.Target) is { } entityName)
@@ -65,6 +117,35 @@ public static class RecordLookups
             }
             foreach (var row in rows) row[column] = labels is not null && Id(row.GetValueOrDefault(source.Name)) is { } id ? labels.GetValueOrDefault(id) : null;
         }
+    }
+
+    private static bool IsPersian(string? culture) => culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>SCRUM-1203: the labels of choice values. The field's value list (a reference-data definition) names the option record type; the option whose <c>code</c> is the value
+    /// gives its <paramref name="label"/> field (by default the title field, the Persian twin for a Persian reader). A record type shared by several lists is narrowed by its <c>list</c> field.
+    /// Inactive options still label old values; a reader without the read right of the options gets the values themselves.</summary>
+    private static async Task<Dictionary<string, object?>> ChoiceLabelsAsync(IServiceProvider services, PEMSDbContext db, RecordField source, string label, IReadOnlyList<string> values,
+        IReadOnlyCollection<string> roles, string culture, CancellationToken ct)
+    {
+        var labels = new Dictionary<string, object?>(StringComparer.Ordinal);
+        if (values.Count == 0 || source.List is null) return labels;
+        var list = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("reference-data", source.List, "core", ct);
+        if (list is null || JsonNode.Parse(list.PayloadJson) is not JsonObject payload) return labels;
+        var options = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(payload["recordType"]), ct);
+        if (options is null || options.Field("code") is null) return labels;
+        var shown = label.Length > 0 ? label : options.TitleField ?? "code";
+        if (RecordFields.Of(options, shown) is null) throw new GridQueryException($"'{shown}' is not a field of {options.Key}.");
+        if (!await RecordAccess.CanReadAsync(services, options, roles, ct)) return labels;
+        var p = values.Cast<object?>().ToList();
+        var where = $"{RecordSql.Column(options, "code")} IN ({string.Join(", ", values.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)))})";
+        if (options.Field("list") is not null && ListName(list.PayloadJson) is { } name)
+        {
+            p.Add(name);
+            where += $" AND {RecordSql.Column(options, "list")} = @p{(p.Count - 1).ToString(CultureInfo.InvariantCulture)}";
+        }
+        var found = await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Column(options, "code")}, {RecordFields.Shown(options, shown, culture)} FROM {RecordSql.Quoted(options.Key)} WHERE {where} ORDER BY [IsActive] DESC, [Id];", p, ["code", "label"], ct);
+        foreach (var f in found) labels.TryAdd(EntityJson.Show(f["code"]), RecordValues.Shown(f["label"]));
+        return labels;
     }
 
     private static async Task<Dictionary<int, object?>> LabelsAsync(PEMSDbContext db, RecordType target, string label, IReadOnlyList<int> ids, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)

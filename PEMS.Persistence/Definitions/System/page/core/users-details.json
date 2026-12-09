@@ -19,24 +19,28 @@
         {
           "id": "back",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "Back to the list",
               "fa": "بازگشت به فهرست"
             },
-            "tone": "neutral",
             "href": "/p/users"
           }
         },
         {
           "id": "edit",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
             "label": {
               "en": "Edit",
               "fa": "ویرایش"
             },
-            "tone": "primary",
             "href": "/f/users-edit/{{params.id}}"
           }
         }
@@ -45,7 +49,7 @@
         {
           "id": "user",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "user",
             "fields": [
               {
@@ -115,7 +119,7 @@
         {
           "id": "user-organization",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "user-organization",
             "fields": [
               {
@@ -169,7 +173,7 @@
         {
           "id": "user-roles",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "user-roles",
             "fields": [
               {
@@ -202,7 +206,7 @@
         {
           "id": "roles-note",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "roles-note",
             "blocks": [
               {
@@ -235,7 +239,7 @@
         {
           "id": "assignments-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "assignments-title",
             "blocks": [
               {
@@ -261,7 +265,7 @@
         {
           "id": "assignments",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "assignments",
             "url": "/d/authorization-user-assignments-grid?f.userId=eq:{{params.id|url}}",
             "idField": "roleName",
@@ -353,7 +357,7 @@
         {
           "id": "access-links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "access-links",
             "blocks": [
               {
@@ -387,7 +391,7 @@
         {
           "id": "access-note",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "access-note",
             "blocks": [
               {
@@ -413,7 +417,7 @@
         {
           "id": "effective-permissions-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "effective-permissions-title",
             "blocks": [
               {
@@ -439,7 +443,7 @@
         {
           "id": "effective-permissions",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "effective-permissions",
             "url": "/d/authorization-effective-user-grid?f.userId=eq:{{params.id|url}}",
             "idField": "resourceName",
@@ -501,7 +505,7 @@
         {
           "id": "simulator-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "simulator-title",
             "blocks": [
               {
@@ -534,7 +538,7 @@
         {
           "id": "simulator-filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "user-simulator",
             "resetUrl": "/p/users-details?id={{params.id|url}}",
             "submit": {
@@ -548,7 +552,7 @@
                   "en": "User",
                   "fa": "کاربر"
                 },
-                "kind": "hidden",
+                "hidden": true,
                 "value": "{{params.id}}"
               },
               {
@@ -593,12 +597,14 @@
         {
           "id": "simulator",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 160
+          },
+          "inputs": {
             "id": "user-simulator-result",
             "url": "/d/authorization-simulate-grid?f.userId=eq:{{params.id|url}}&f.resourceName={{params.resourceName|url}}&f.actionName={{params.actionName|url}}&f.resourceId={{params.resourceId|url}}",
             "idField": "resourceName",
-            "pageSize": 10,
-            "height": 160,
             "columns": [
               {
                 "key": "allowed",
@@ -661,7 +667,7 @@
         {
           "id": "sod-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "sod-title",
             "blocks": [
               {
@@ -687,7 +693,7 @@
         {
           "id": "sod",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "sod",
             "url": "/d/users-sod-rows?f.id=eq:{{params.id|url}}",
             "idField": "permissionA",
@@ -740,7 +746,7 @@
         {
           "id": "navigation-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "navigation-title",
             "blocks": [
               {
@@ -766,7 +772,7 @@
         {
           "id": "navigation",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "navigation",
             "url": "/d/navigation-visibility-user-rows?f.userId=eq:{{params.id|url}}",
             "idField": "node",
@@ -832,7 +838,7 @@
         {
           "id": "audit",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "audit",
             "url": "/d/users-audit-rows?f.userId=eq:{{params.id|url}}",
             "idField": "timestamp",

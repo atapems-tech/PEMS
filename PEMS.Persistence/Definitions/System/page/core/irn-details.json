@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "irn-record",
             "fields": [
               {
@@ -94,7 +94,10 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "settings": {
+            "variant": "buttons"
+          },
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -169,14 +172,13 @@
                   "fa": "بازگشت به فهرست"
                 }
               }
-            ],
-            "variant": "buttons"
+            ]
           }
         },
         {
           "id": "irnLines",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "irnLines",
             "title": {
               "en": "Lines",
@@ -290,7 +292,7 @@
         {
           "id": "irnPoLines",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "irnPoLines",
             "title": {
               "en": "Order lines",
@@ -445,7 +447,7 @@
         {
           "id": "irnDispositions",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "irnDispositions",
             "title": {
               "en": "Dispositions",
@@ -501,7 +503,7 @@
         {
           "id": "irnHistory",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "irnHistory",
             "title": {
               "en": "Status history",

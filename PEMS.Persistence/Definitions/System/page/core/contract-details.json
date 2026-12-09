@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "contract-record",
             "fields": [
               {
@@ -311,7 +311,7 @@
         {
           "id": "reviews",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "reviews",
             "title": {
               "en": "Discipline reviews",
@@ -376,7 +376,7 @@
         {
           "id": "revisions",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "revisions",
             "title": {
               "en": "Revisions",
@@ -480,7 +480,7 @@
         {
           "id": "documents",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "documents",
             "title": {
               "en": "Documents",
@@ -544,7 +544,7 @@
         {
           "id": "ntps",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "ntps",
             "title": {
               "en": "NTPs",
@@ -593,7 +593,7 @@
         {
           "id": "kickoffs",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "kickoffs",
             "title": {
               "en": "Kick-off meetings",
@@ -655,7 +655,7 @@
         {
           "id": "itps",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "itps",
             "title": {
               "en": "Linked ITPs",

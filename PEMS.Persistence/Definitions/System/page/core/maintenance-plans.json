@@ -19,7 +19,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -44,7 +44,11 @@
         {
           "id": "plans",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 560
+          },
+          "inputs": {
             "id": "plans",
             "url": "/d/maintenance-plan-list",
             "idField": "maintenancePlanId",
@@ -195,9 +199,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 25,
-            "height": 560
+            ]
           }
         }
       ]

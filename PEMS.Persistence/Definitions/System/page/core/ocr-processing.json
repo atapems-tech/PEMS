@@ -19,7 +19,7 @@
         {
           "id": "k-pending",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Pending",
               "fa": "در انتظار"
@@ -39,13 +39,15 @@
         {
           "id": "k-processing",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "info"
+          },
+          "inputs": {
             "label": {
               "en": "Processing",
               "fa": "در حال پردازش"
             },
-            "icon": "bi-arrow-repeat",
-            "tone": "info"
+            "icon": "bi-arrow-repeat"
           },
           "bindings": {
             "record": {
@@ -60,13 +62,15 @@
         {
           "id": "k-completed",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "success"
+          },
+          "inputs": {
             "label": {
               "en": "Completed",
               "fa": "تکمیل‌شده"
             },
-            "icon": "bi-check-circle",
-            "tone": "success"
+            "icon": "bi-check-circle"
           },
           "bindings": {
             "record": {
@@ -81,13 +85,15 @@
         {
           "id": "k-failed",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "danger"
+          },
+          "inputs": {
             "label": {
               "en": "Failed",
               "fa": "ناموفق"
             },
-            "icon": "bi-x-circle",
-            "tone": "danger"
+            "icon": "bi-x-circle"
           },
           "bindings": {
             "record": {
@@ -102,7 +108,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "ocr-filters",
             "resetUrl": "/p/ocr-processing",
             "fields": [
@@ -151,7 +157,11 @@
         {
           "id": "attachments",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 520
+          },
+          "inputs": {
             "id": "attachments",
             "url": "/d/ocr-queue?f.status={{params.status|url}}",
             "idField": "attachmentId",
@@ -246,9 +256,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 25,
-            "height": 520
+            ]
           }
         }
       ]

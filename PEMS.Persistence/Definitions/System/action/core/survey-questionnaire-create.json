@@ -1,0 +1,35 @@
+{
+  "kind": "action",
+  "key": "survey-questionnaire-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: پرسشنامه",
+    "en": "Create: questionnaire"
+  },
+  "description": {
+    "fa": "ثبت: پرسشنامه",
+    "en": "Create: questionnaire"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "survey-questionnaire",
+      "map": {
+        "title": "title",
+        "titleFa": "titleFa",
+        "description": "description",
+        "descriptionFa": "descriptionFa"
+      },
+      "required": [
+        "title"
+      ]
+    },
+    "success": {
+      "fa": "ثبت شد. پرسش‌ها را از «پرسش‌ها و روند» اضافه کنید.",
+      "en": "Saved. Add the questions from Questions and trend."
+    },
+    "redirect": "/p/survey-questionnaire"
+  }
+}

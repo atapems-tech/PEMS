@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "km-lesson-record",
             "fields": [
               {
@@ -141,7 +141,7 @@
         {
           "id": "workflow",
           "component": "def:entity-workflow",
-          "options": {
+          "inputs": {
             "id": "km-lesson-workflow",
             "url": "/d/km-lesson-workflow?f.id={{params.id|url}}",
             "action": "/a/km-lesson-workflow-execute",
@@ -151,7 +151,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -184,7 +184,7 @@
         {
           "id": "km-lesson-score",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "km-lesson-score",
             "title": {
               "fa": "امتیاز خبرگان",

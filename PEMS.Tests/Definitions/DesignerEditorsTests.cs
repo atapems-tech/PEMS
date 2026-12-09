@@ -123,9 +123,9 @@ public sealed class DesignerEditorsTests
         var (designer, service, id) = await WorldWithPageAsync();
         Assert.True((await designer.SetInstanceOptionAsync("core:page:t.page", "two", "tone", "\"danger\"", User)).Success);
         var page = await DraftAsync(service, id);
-        Assert.Equal("danger", (string)page["regions"]!["main"]![1]!["options"]!["tone"]!);
+        Assert.Equal("danger", (string)page["regions"]!["main"]![1]!["settings"]!["tone"]!);   // SCRUM-1217: tone is a setting
         Assert.True((await designer.SetInstanceOptionAsync("core:page:t.page", "two", "tone", "", User)).Success);
-        Assert.False(((JsonObject)(await DraftAsync(service, id))["regions"]!["main"]![1]!["options"]!).ContainsKey("tone"));
+        Assert.Null((await DraftAsync(service, id))["regions"]!["main"]![1]!["settings"]?["tone"]);
         Assert.Contains("no component with the id", (await designer.SetInstanceOptionAsync("core:page:t.page", "nope", "tone", "1", User)).Error);
         Assert.Contains("JSON", (await designer.SetInstanceOptionAsync("core:page:t.page", "one", "tone", "{bad", User)).Error);
     }
