@@ -157,7 +157,7 @@ else
     }
     else
     {
-        <label class="pems-field__label" for="@state.Id">
+        <label class="@(Descriptor.LabelHidden ? "pems-field__label visually-hidden" : "pems-field__label")" for="@state.Id">
             @label
             @if (Descriptor.Required)
             {
@@ -201,10 +201,25 @@ else
                        aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)" />
                 break;
             default:
-                <input type="@InputType" id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" value="@(Descriptor.Kind == FieldKind.Password ? null : Value)"
-                       inputmode="@(Descriptor.InputMode ?? (Descriptor.Kind == FieldKind.Money ? "decimal" : (Descriptor.Mask is not null && FieldMask.IsAllDigits(Descriptor.Mask) ? "numeric" : null)))" data-pems-mask="@Descriptor.Mask" dir="@(Descriptor.Dir ?? (Descriptor.Kind == FieldKind.Money || Descriptor.Mask is not null ? "ltr" : null))" autocomplete="@(Descriptor.AutoComplete ?? (Descriptor.Kind == FieldKind.Password ? "new-password" : null))" autofocus="@Descriptor.AutoFocus" spellcheck="@SpellCheckAttr" data-pems-tags="@(Descriptor.Kind == FieldKind.Tags ? "," : null)" data-pems-watch="@watchAttr"
-                       maxlength="@Descriptor.MaxLength" step="@Descriptor.Step" placeholder="@placeholderAttr" required="@Descriptor.Required" readonly="@Descriptor.ReadOnly"
-                       aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)" />
+                @* SCRUM-1013: an icon or a show/hide button sits inside the input; neither: the input alone, the output is unchanged *@
+                if (HasAffix)
+                {
+                    <div class="@AffixCss">
+                        @DefaultInput(state, placeholderAttr, watchAttr)
+                        @if (!string.IsNullOrWhiteSpace(Descriptor.Icon))
+                        {
+                            <i class="bi @Descriptor.Icon pems-field__icon" aria-hidden="true"></i>
+                        }
+                        @if (HasReveal)
+                        {
+                            <button type="button" class="pems-field__reveal" data-pems-reveal="@state.Id" aria-controls="@state.Id" aria-pressed="false" aria-label="@Locale.Text(RevealText)"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                        }
+                    </div>
+                }
+                else
+                {
+                    @DefaultInput(state, placeholderAttr, watchAttr)
+                }
                 break;
         }
     }
@@ -286,6 +301,18 @@ else
             };
         }
     }
+
+    /// <summary>The default input (text, number, date, time, password, money, tags); a method so the icon and show/hide wrapper reuse it.</summary>
+    private RenderFragment DefaultInput(FieldState state, string? placeholderAttr, string? watchAttr) =>
+        @<input type="@InputType" id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" value="@(Descriptor.Kind == FieldKind.Password ? null : Value)"
+               inputmode="@(Descriptor.InputMode ?? (Descriptor.Kind == FieldKind.Money ? "decimal" : (Descriptor.Mask is not null && FieldMask.IsAllDigits(Descriptor.Mask) ? "numeric" : null)))" data-pems-mask="@Descriptor.Mask" dir="@(Descriptor.Dir ?? (Descriptor.Kind == FieldKind.Money || Descriptor.Mask is not null ? "ltr" : null))" autocomplete="@(Descriptor.AutoComplete ?? (Descriptor.Kind == FieldKind.Password ? "new-password" : null))" autofocus="@Descriptor.AutoFocus" spellcheck="@SpellCheckAttr" data-pems-tags="@(Descriptor.Kind == FieldKind.Tags ? "," : null)" data-pems-watch="@watchAttr"
+               maxlength="@Descriptor.MaxLength" step="@Descriptor.Step" placeholder="@placeholderAttr" required="@Descriptor.Required" readonly="@Descriptor.ReadOnly"
+               aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)" />;
+
+    private bool HasReveal => Descriptor.Reveal && Descriptor.Kind == FieldKind.Password;
+    private bool HasAffix => !string.IsNullOrWhiteSpace(Descriptor.Icon) || HasReveal;
+    private string AffixCss => "pems-field__control" + (string.IsNullOrWhiteSpace(Descriptor.Icon) ? "" : " pems-field__control--icon") + (HasReveal ? " pems-field__control--reveal" : "");
+    private static readonly TranslatableText RevealText = TranslatableText.Of(("en", "Show or hide the password"), ("fa", "نمایش یا پنهان کردن رمز عبور"));
 
     /// <summary>SCRUM-1218: only an explicit false is written (spellcheck="false"); null keeps the browser default and the output unchanged.</summary>
     private string? SpellCheckAttr => Descriptor.SpellCheck is false ? "false" : null;
