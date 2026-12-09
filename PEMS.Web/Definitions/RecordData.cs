@@ -209,11 +209,46 @@ internal static class RecordFields
 /// Grid rows of a record type: <c>{ "kind": "grid", "provider": "record", "parameters": { "recordType": "tool-loans-loan", "fields": ["code", "toolName", "dueDate", "isActive"], "search": ["code", "toolName"],
 /// "sort": ["-dueDate"], "where": { "borrower": "$user" }, "lookups": [ { "name": "categoryName", "field": "categoryId", "label": "title" } ] } }</c>. <c>id</c> is always returned. A lookup adds the label of
 /// the row a lookup field points to (read with the target's own rights).
+/// SCRUM-1034: <c>"tree": { "parent": "parentId", "label": "title" }</c> reads a hierarchy (a lookup of the type to itself) in tree order: children after their parent, siblings in the
+/// grid's sort, each row with <c>depth</c> and <c>treeLabel</c> (the label indented by its depth); a row whose parent is filtered out stands at the top level. At most <see cref="MaxTreeRows"/> rows.
 /// </summary>
 public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
 {
     public string Key => "record";
     public IReadOnlyCollection<string>? AllowedRoles => null;
+    public const int MaxTreeRows = 2000;
+    private const int MaxTreeDepth = 12;
+
+    /// <summary>SCRUM-1034: the rows in tree order with their depth: children after their parent, siblings in the order given; a row whose parent is not among the rows (filtered out or
+    /// empty) is at the top level; rows caught in a loop of parents follow at the top level. Pure.</summary>
+    public static IReadOnlyList<(Dictionary<string, object?> Row, int Depth)> Walk(IReadOnlyList<Dictionary<string, object?>> rows, string parent)
+    {
+        static string? KeyOf(object? v) => v is null or DBNull ? null : Convert.ToString(v, CultureInfo.InvariantCulture);
+        var ids = rows.Select(r => KeyOf(r.GetValueOrDefault("id"))).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var children = rows.GroupBy(r => KeyOf(r.GetValueOrDefault(parent)) is { } p && ids.Contains(p) ? p : "", StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
+        var result = new List<(Dictionary<string, object?> Row, int Depth)>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        void Add(string key, int depth)
+        {
+            if (depth > MaxTreeDepth || !children.TryGetValue(key, out var list)) return;
+            foreach (var row in list)
+            {
+                if (!seen.Add(KeyOf(row.GetValueOrDefault("id")) ?? "")) continue;
+                result.Add((row, depth));
+                Add(KeyOf(row.GetValueOrDefault("id")) ?? "", depth + 1);
+            }
+        }
+        Add("", 0);
+        foreach (var row in rows)
+        {
+            var id = KeyOf(row.GetValueOrDefault("id")) ?? "";
+            if (!seen.Add(id)) continue;
+            result.Add((row, 0));
+            Add(id, 1);
+        }
+        return result;
+    }
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
@@ -229,6 +264,13 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             if (parameters?[k] is { } vl && (EntityJson.Str(vl) is not { } vn || !(fields.Contains(vn) || vn == "id"))) errors.Add(new("/" + k, "not-exposed", "Def_Err_NotReadable", $"{k} names one of the fields."));
         if (parameters?["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
         RecordLookups.Check(parameters, fields, "fields", errors);
+        if (parameters?["tree"] is { } tree)   // SCRUM-1034
+        {
+            if (tree is not JsonObject t || EntityJson.Str(t["parent"]) is not { } tp || !fields.Contains(tp))
+                errors.Add(new("/tree/parent", "not-exposed", "Def_Err_NotReadable", "tree names its parent lookup (parent), one of the fields."));
+            else if (t["label"] is { } tl && (EntityJson.Str(tl) is not { } tln || !fields.Contains(tln)))
+                errors.Add(new("/tree/label", "not-exposed", "Def_Err_NotReadable", "The label of a tree is one of the fields."));
+        }
         return errors;
     }
 
@@ -260,10 +302,31 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
 
         var from = $" FROM {RecordSql.Quoted(type.Key)}{filter.Sql}";
         var total = Convert.ToInt32(await RecordDb.ScalarAsync(db, "SELECT COUNT(*)" + from + ";", parameters, ct), CultureInfo.InvariantCulture);
-        var paged = new List<object?>(parameters) { (request.Grid.Page - 1) * request.Grid.PageSize, request.Grid.PageSize };
-        var sql = $"SELECT {string.Join(", ", fields.Select(n => RecordFields.Shown(type, n, request.Culture)))}{from} ORDER BY {string.Join(", ", order)} OFFSET @p{paged.Count - 2} ROWS FETCH NEXT @p{paged.Count - 1} ROWS ONLY;";
-        var rows = await RecordDb.RowsAsync(db, sql, paged, fields, ct);
-        foreach (var row in rows) foreach (var k in row.Keys.ToList()) row[k] = RecordValues.Shown(row[k]);
+        List<Dictionary<string, object?>> rows;
+        if (JsonNode.Parse(request.Parameters.GetValueOrDefault("tree") ?? "null") is JsonObject tree && EntityJson.Str(tree["parent"]) is { } parent && fields.Contains(parent))
+        {
+            // SCRUM-1034: the whole hierarchy in tree order (at most MaxTreeRows), then the page of it
+            var label = EntityJson.Str(tree["label"]) is { } l && fields.Contains(l) ? l : type.TitleField is { } tf && fields.Contains(tf) ? tf : "id";
+            var all = new List<object?>(parameters) { MaxTreeRows };
+            var allSql = $"SELECT TOP (@p{all.Count - 1}) {string.Join(", ", fields.Select(n => RecordFields.Shown(type, n, request.Culture)))}{from} ORDER BY {string.Join(", ", order)};";
+            var read = await RecordDb.RowsAsync(db, allSql, all, fields, ct);
+            foreach (var row in read) foreach (var k in row.Keys.ToList()) row[k] = RecordValues.Shown(row[k]);
+            var walked = Walk(read, parent);
+            foreach (var (row, depth) in walked)
+            {
+                row["depth"] = depth;
+                row["treeLabel"] = new string('\u00A0', depth * 4) + Convert.ToString(row.GetValueOrDefault(label), CultureInfo.InvariantCulture);
+            }
+            total = Math.Min(total, walked.Count);
+            rows = walked.Select(w => w.Row).Skip((request.Grid.Page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList();
+        }
+        else
+        {
+            var paged = new List<object?>(parameters) { (request.Grid.Page - 1) * request.Grid.PageSize, request.Grid.PageSize };
+            var sql = $"SELECT {string.Join(", ", fields.Select(n => RecordFields.Shown(type, n, request.Culture)))}{from} ORDER BY {string.Join(", ", order)} OFFSET @p{paged.Count - 2} ROWS FETCH NEXT @p{paged.Count - 1} ROWS ONLY;";
+            rows = await RecordDb.RowsAsync(db, sql, paged, fields, ct);
+            foreach (var row in rows) foreach (var k in row.Keys.ToList()) row[k] = RecordValues.Shown(row[k]);
+        }
 
         await RecordLookups.ApplyAsync(scope.ServiceProvider, db, type, rows, request.Parameters.GetValueOrDefault("lookups"), request.Roles, request.UserName, request.Culture, ct);
         // SCRUM-1009: the option shape of a dependent select (GET /d/{key}?f.{arg}=value answers items[].value and items[].label)
@@ -581,6 +644,7 @@ public static class RecordSchemaApplier
         foreach (var k in new[] { "value", "label", "field", "order" }) if (EntityJson.Str(parameters[k]) is { } n) names.Add(n);
         names.AddRange(RecordAggregateProvider.GroupNames(parameters["groupBy"]));   // SCRUM-1009: one or two group fields
         names.AddRange(EntityJson.Names(parameters["filterable"]));   // SCRUM-1204
+        if (parameters["tree"] is JsonObject tree) foreach (var k in new[] { "parent", "label" }) if (EntityJson.Str(tree[k]) is { } n) names.Add(n);   // SCRUM-1034
         if (parameters["map"] is JsonObject map) names.AddRange(map.Select(m => EntityJson.Str(m.Value) ?? ""));
         foreach (var o in new[] { "defaults", "where" }) if (parameters[o] is JsonObject obj) names.AddRange(obj.Select(x => x.Key));
         if (parameters["unique"] is JsonArray unique) foreach (var u in unique.OfType<JsonObject>()) names.AddRange(EntityJson.Names(u["fields"]));
