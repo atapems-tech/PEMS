@@ -88,7 +88,7 @@ public sealed class RouteDefinitionKind : IDefinitionKind
     }
 
     /// <summary>The rows of a route definition: the list of <c>routes</c>, or the definition itself when it is a single route.</summary>
-    internal static IEnumerable<JsonObject> Rows(JsonObject root)
+    public static IEnumerable<JsonObject> Rows(JsonObject root)
         => root["routes"] is JsonArray rows ? rows.OfType<JsonObject>() : new[] { root };
 
     /// <summary>Why a pattern is refused; null when it is a plain relative route template.</summary>
