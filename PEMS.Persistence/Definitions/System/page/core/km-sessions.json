@@ -1,0 +1,150 @@
+{
+  "kind": "page",
+  "key": "km-sessions",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جلسه‌های تسهیم دانش",
+    "en": "Knowledge-sharing sessions"
+  },
+  "description": {
+    "fa": "جلسه‌های تسهیم دانش (مدیریت دانش)، هر یک روی یک جلسه‌ی موجود.",
+    "en": "Knowledge-sharing sessions (knowledge management), each over an existing meeting."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "km-sessions",
+    "template": "entity-list",
+    "args": {
+      "id": "km-sessions",
+      "url": "/d/km-session-grid",
+      "idField": "id",
+      "viewsKey": "km-sessions",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 130
+        },
+        {
+          "key": "meetingTitle",
+          "header": {
+            "fa": "جلسه",
+            "en": "Meeting"
+          },
+          "width": 220
+        },
+        {
+          "key": "topic",
+          "header": {
+            "fa": "موضوع",
+            "en": "Topic"
+          },
+          "width": 240
+        },
+        {
+          "key": "presenter",
+          "header": {
+            "fa": "ارائه‌دهنده",
+            "en": "Presenter"
+          },
+          "width": 150
+        },
+        {
+          "key": "categoryLabel",
+          "header": {
+            "fa": "دسته‌ی دانش",
+            "en": "Knowledge category"
+          },
+          "width": 180
+        },
+        {
+          "key": "unit",
+          "header": {
+            "fa": "واحد",
+            "en": "Unit"
+          },
+          "width": 140
+        },
+        {
+          "key": "attendeeCount",
+          "header": {
+            "fa": "تعداد شرکت‌کنندگان",
+            "en": "Attendees"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "feedbackScore",
+          "header": {
+            "fa": "رضایت (۱ تا ۵)",
+            "en": "Feedback (1-5)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "followUpOwner",
+          "header": {
+            "fa": "مسئول پیگیری",
+            "en": "Follow-up owner"
+          },
+          "width": 150
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/km-session-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/km-session-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/km-session-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}
