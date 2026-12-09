@@ -124,6 +124,148 @@
         "fa": "درخواست آژانس جدید",
         "en": "New taxi request"
       }
+    },
+    "details": {
+      "title": {
+        "fa": "درخواست آژانس: مسیرها",
+        "en": "Taxi request: route legs"
+      },
+      "description": {
+        "fa": "درخواست آژانس: مسیرها",
+        "en": "Taxi request: route legs"
+      },
+      "payload": {
+        "layout": "detail-page",
+        "route": "services-taxi-request-details",
+        "permission": "Services.View",
+        "regions": {
+          "content": [
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/services-taxi-leg?taxiRequestId={{params.id}}",
+                    "text": {
+                      "fa": "افزودن مسیر",
+                      "en": "Add a route leg"
+                    }
+                  },
+                  {
+                    "type": "link",
+                    "href": "/p/services-taxi-request",
+                    "text": {
+                      "fa": "بازگشت به فهرست",
+                      "en": "Back to the list"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "legs",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "legs",
+                "title": {
+                  "fa": "مسیرها",
+                  "en": "Route legs"
+                },
+                "url": "/d/services-taxi-leg-grid?f.taxiRequestId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  {
+                    "key": "legName",
+                    "header": {
+                      "fa": "مسیر",
+                      "en": "Leg"
+                    },
+                    "width": 110
+                  },
+                  {
+                    "key": "origin",
+                    "header": {
+                      "fa": "مبدأ",
+                      "en": "Origin"
+                    },
+                    "width": 180
+                  },
+                  {
+                    "key": "destination",
+                    "header": {
+                      "fa": "مقصد",
+                      "en": "Destination"
+                    },
+                    "width": 180
+                  },
+                  {
+                    "key": "timeFrom",
+                    "header": {
+                      "fa": "از",
+                      "en": "From"
+                    },
+                    "width": 80
+                  },
+                  {
+                    "key": "timeTo",
+                    "header": {
+                      "fa": "تا",
+                      "en": "To"
+                    },
+                    "width": 80
+                  },
+                  {
+                    "key": "note",
+                    "header": {
+                      "fa": "توضیح",
+                      "en": "Note"
+                    },
+                    "width": 200
+                  },
+                  {
+                    "key": "_actions",
+                    "header": {
+                      "fa": "عملیات",
+                      "en": "Actions"
+                    },
+                    "type": "actions",
+                    "width": 180,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      {
+                        "key": "edit",
+                        "label": {
+                          "fa": "ویرایش",
+                          "en": "Edit"
+                        },
+                        "url": "/f/services-taxi-leg/{id}",
+                        "method": "get"
+                      },
+                      {
+                        "key": "delete",
+                        "label": {
+                          "fa": "حذف",
+                          "en": "Delete"
+                        },
+                        "url": "/a/services-taxi-leg-delete",
+                        "method": "post",
+                        "confirm": {
+                          "fa": "این مسیر حذف شود؟",
+                          "en": "Delete this leg?"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
     }
   }
 }

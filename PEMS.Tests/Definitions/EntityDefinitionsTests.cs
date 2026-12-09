@@ -1517,6 +1517,128 @@ public sealed class EntityDefinitionsTests
         .Add<Crew>("CrewId", e => e.Read("Crews.View").Readable("Code", "Name", "IsActive").ReadFields("Crews.Pick", "Name"))
         .Add<CrewMember>("CrewMemberId", e => e.Read("Members.View").Readable("CrewId", "EmployeeId", "IsActive").ReadFields("Members.Pick", "CrewId", "EmployeeId").ReadFields("Members.Few", "EmployeeId"));
 
+    // SCRUM-1155: a referenced row must exist (and be active), a fallback only when empty, a tree parent check, and a lookup label read under the grid's permission
+    private static readonly EntityCatalog Trees = new EntityCatalog()
+        .Add<Discipline>("DisciplineId", e => e.Read("Disc").Readable("Code", "Name", "IsActive"))
+        .Add<MaintenanceGroup>("MaintenanceGroupId", e => e.Read("Groups").Create("Groups").Edit("Groups")
+            .Readable("Code", "Name", "DisciplineId", "ParentMaintenanceGroupId", "Description").Writable("Code", "Name", "DisciplineId", "ParentMaintenanceGroupId", "Description"));
+
+    private const string GroupWrite = """
+        { "entity": "MaintenanceGroup", "map": { "code": "Code", "name": "Name", "discipline": "DisciplineId", "parent": "ParentMaintenanceGroupId", "description": "Description" },
+          "exists": [{ "field": "DisciplineId", "entity": "Discipline", "active": "IsActive", "message": { "en": "Pick an active discipline.", "fa": "یک رشته‌ی فعال انتخاب کنید." } }],
+          "fallbacks": { "Description": "No description" }, "tree": { "parent": "ParentMaintenanceGroupId" } }
+        """;
+
+    private static string SeedGroups()
+    {
+        var db = "groups-" + Guid.NewGuid();
+        using var ctx = PemsDbContextFactory.CreateInMemory(db);
+        ctx.Disciplines.AddRange(new Discipline { DisciplineId = 1, Code = "MECH", Name = "Mechanical", IsActive = true }, new Discipline { DisciplineId = 2, Code = "OLD", Name = "Old", IsActive = false });
+        ctx.MaintenanceGroups.AddRange(new MaintenanceGroup { MaintenanceGroupId = 10, Code = "R", Name = "Root", DisciplineId = 1 },
+            new MaintenanceGroup { MaintenanceGroupId = 11, Code = "C", Name = "Child", DisciplineId = 1, ParentMaintenanceGroupId = 10 },
+            new MaintenanceGroup { MaintenanceGroupId = 12, Code = "G", Name = "Grandchild", DisciplineId = 1, ParentMaintenanceGroupId = 11 });
+        ctx.SaveChanges();
+        return db;
+    }
+
+    [Fact]
+    public async Task Entity_writes_check_the_referenced_row_the_tree_and_fill_a_fallback_only_when_empty()
+    {
+        var db = SeedGroups();
+        var scopes = Share(_ => true, db);
+        var create = new EntityCreateAction(scopes, Trees);
+        var update = new EntityUpdateAction(scopes, Trees);
+        Assert.Empty(create.ValidateParameters(JsonNode.Parse(GroupWrite)!.AsObject()));
+
+        var inactive = await create.ExecuteAsync(Act(GroupWrite, "x", ["Admin"], ("code", "N"), ("name", "New"), ("discipline", "2")), CancellationToken.None);
+        Assert.Equal("Pick an active discipline.", inactive.FieldErrors!["discipline"].Resolve(new CultureInfo("en")));
+        var missing = await create.ExecuteAsync(Act(GroupWrite, "x", ["Admin"], ("code", "N"), ("name", "New"), ("discipline", "9")), CancellationToken.None);
+        Assert.True(missing.FieldErrors!.ContainsKey("discipline"));
+        var noParent = await create.ExecuteAsync(Act(GroupWrite, "x", ["Admin"], ("code", "N"), ("name", "New"), ("discipline", "1"), ("parent", "99")), CancellationToken.None);
+        Assert.True(noParent.FieldErrors!.ContainsKey("parent"));
+        var made = await create.ExecuteAsync(Act(GroupWrite, "x", ["Admin"], ("code", "N"), ("name", "New"), ("discipline", "1"), ("parent", "12"), ("description", "")), CancellationToken.None);
+        Assert.True(made.Ok);
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+        {
+            Assert.Equal("No description", ctx.MaintenanceGroups.Single(g => g.Code == "N").Description);   // empty: the fallback
+        }
+        var kept = await create.ExecuteAsync(Act(GroupWrite, "x", ["Admin"], ("code", "K"), ("name", "Kept"), ("discipline", "1"), ("description", "Mine")), CancellationToken.None);
+        Assert.True(kept.Ok);
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db)) Assert.Equal("Mine", ctx.MaintenanceGroups.Single(g => g.Code == "K").Description);   // given: kept
+
+        (string, string?)[] Root(string parent) => [("id", "10"), ("code", "R"), ("name", "Root"), ("discipline", "1"), ("parent", parent)];
+        Assert.True((await update.ExecuteAsync(Act(GroupWrite, "x", ["Admin"], Root("10")), CancellationToken.None)).FieldErrors!.ContainsKey("parent"));   // its own parent
+        Assert.True((await update.ExecuteAsync(Act(GroupWrite, "x", ["Admin"], Root("12")), CancellationToken.None)).FieldErrors!.ContainsKey("parent"));   // under its grandchild
+        Assert.True((await update.ExecuteAsync(Act(GroupWrite, "x", ["Admin"], ("id", "12"), ("code", "G"), ("name", "Grandchild"), ("discipline", "1"), ("parent", "10")), CancellationToken.None)).Ok);   // a real move
+
+        string[] Codes(string json) => new EntityCreateAction(null!, Trees).ValidateParameters(JsonNode.Parse(json)!.AsObject()).Select(e => e.Pointer + " " + e.Code).ToArray();
+        const string map = "\"map\": { \"code\": \"Code\" }";
+        Assert.Equal(["/exists/0/entity unknown-entity"], Codes($$"""{ "entity": "MaintenanceGroup", {{map}}, "exists": [{ "field": "DisciplineId", "entity": "Nope" }] }"""));
+        Assert.Equal(["/exists/0/field unknown-field"], Codes($$"""{ "entity": "MaintenanceGroup", {{map}}, "exists": [{ "field": "Code", "entity": "Discipline" }] }"""));
+        Assert.Equal(["/exists/0/active unknown-field"], Codes($$"""{ "entity": "MaintenanceGroup", {{map}}, "exists": [{ "field": "DisciplineId", "entity": "Discipline", "active": "Name" }] }"""));
+        Assert.Equal(["/fallbacks/IsActive not-writable"], Codes($$"""{ "entity": "MaintenanceGroup", {{map}}, "fallbacks": { "IsActive": true } }"""));
+        Assert.Equal(["/tree/parent unknown-field"], Codes($$"""{ "entity": "MaintenanceGroup", {{map}}, "tree": { "parent": "DisciplineId" } }"""));
+    }
+
+    [Fact]
+    public async Task A_grid_lookup_can_read_its_label_under_the_grid_permission()
+    {
+        var db = SeedGroups();
+        async Task<object?> Discipline(string lookup)
+            => ((Dictionary<string, object?>)(await new EntityGridProvider(Share(p => p != "Disc", db), Trees).QueryAsync(new GridDataRequest(GridRequest.FromQuery([]), "en", ["x"], "x",
+                new Dictionary<string, string?> { ["entity"] = "MaintenanceGroup", ["fields"] = """["Name","DisciplineId"]""", ["search"] = "[]", ["sort"] = """["Name"]""", ["lookups"] = lookup }), CancellationToken.None)).Items[0])["discipline"];
+        Assert.Null(await Discipline("""[{ "name": "discipline", "entity": "Discipline", "foreignKey": "DisciplineId", "label": "Name" }]"""));                          // the reader may not read disciplines
+        Assert.Equal("Mechanical", await Discipline("""[{ "name": "discipline", "entity": "Discipline", "foreignKey": "DisciplineId", "label": "Name", "labelAccess": "grid" }]"""));
+        Assert.Equal(["/lookups/0/labelAccess wrong-type"], new EntityGridProvider(null!, Trees).ValidateParameters(JsonNode.Parse(
+            """{ "entity": "MaintenanceGroup", "fields": ["Name","DisciplineId"], "lookups": [{ "name": "d", "entity": "Discipline", "foreignKey": "DisciplineId", "label": "Name", "labelAccess": "all" }] }""")!.AsObject())
+            .Select(e => e.Pointer + " " + e.Code));
+    }
+
+    // SCRUM-1153: a column that joins the related child rows of each row into one text (the active members of each crew with their names)
+    private static readonly EntityCatalog JoinCatalog = new EntityCatalog()
+        .Add<Crew>("CrewId", e => e.Read("Crews.View").Readable("Code", "Name", "IsActive"))
+        .Add<CrewMember>("CrewMemberId", e => e.Read("Members.View").Readable("CrewId", "EmployeeId", "IsActive").ReadFields("Members.Few", "EmployeeId"))
+        .Add<Employee>("EmployeeId", e => e.Read("People.View").Readable("FirstName", "LastName"));
+
+    private const string MembersJoin = """
+        [{ "name": "members", "entity": "CrewMember", "foreignKey": "CrewId", "where": { "IsActive": true }, "sort": "-EmployeeId", "text": "{employee} #{EmployeeId}",
+           "lookups": [{ "name": "employee", "entity": "Employee", "foreignKey": "EmployeeId", "label": "{FirstName} {LastName}" }] }]
+        """;
+
+    [Fact]
+    public async Task A_grid_join_lists_the_child_rows_of_each_row_in_one_text()
+    {
+        var (scopes, db) = Setup();
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+        {
+            ctx.Crews.AddRange(new Crew { CrewId = 1, Code = "C1", Name = "One", IsActive = true }, new Crew { CrewId = 2, Code = "C2", Name = "Two", IsActive = true });
+            ctx.CrewMembers.AddRange(new CrewMember { CrewMemberId = 1, CrewId = 1, EmployeeId = 7, RoleId = 1 }, new CrewMember { CrewMemberId = 3, CrewId = 1, EmployeeId = 9, RoleId = 1 },
+                new CrewMember { CrewMemberId = 4, CrewId = 1, EmployeeId = 8, RoleId = 1, IsActive = false });
+            ctx.Employees.AddRange(new Employee { EmployeeId = 7, FirstName = "Ana", LastName = "Rossi", IsActive = true }, new Employee { EmployeeId = 8, FirstName = "Bo", LastName = "Lee", IsActive = true },
+                new Employee { EmployeeId = 9, FirstName = "Cy", LastName = "Doe", IsActive = true });
+            ctx.SaveChanges();
+        }
+        async Task<object?[]> Members(Func<string?, bool> allow, string joins)
+            => (await new EntityGridProvider(Share(allow, db), JoinCatalog).QueryAsync(new GridDataRequest(GridRequest.FromQuery([]), "en", ["x"], "x",
+                new Dictionary<string, string?> { ["entity"] = "Crew", ["fields"] = """["Name"]""", ["search"] = "[]", ["sort"] = """["Name"]""", ["joins"] = joins }), CancellationToken.None)).Items
+                .Cast<Dictionary<string, object?>>().Select(r => r["members"]).ToArray();
+
+        Assert.Equal(["Cy Doe #9, Ana Rossi #7", null], await Members(_ => true, MembersJoin));                     // the where drops the inactive member; a crew with no member is empty
+        Assert.Equal(["Cy Doe #9"], (await Members(_ => true, MembersJoin.Replace("\"sort\"", "\"limit\": 1, \"separator\": \" / \", \"sort\""))).Take(1));
+        Assert.Equal(["Ana Rossi #7 / Cy Doe #9"], (await Members(_ => true, MembersJoin.Replace("\"sort\": \"-EmployeeId\", ", "\"separator\": \" / \", "))).Take(1));   // no sort: the child key
+        Assert.Equal([null, null], await Members(p => p != "Members.View", MembersJoin));    // only a narrow grant on the child (no CrewId): the column is empty
+        Assert.Equal([null, null], await Members(p => p != "People.View", MembersJoin));     // a looked-up entity the reader may not read: the column is empty
+
+        string[] Codes(string joins) => new EntityGridProvider(null!, JoinCatalog).ValidateParameters(JsonNode.Parse($$"""{ "entity": "Crew", "fields": ["Name"], "joins": {{joins}} }""")!.AsObject())
+            .Select(e => e.Pointer + " " + e.Code).ToArray();
+        Assert.Empty(Codes(MembersJoin));
+        Assert.Equal(["/joins/0/entity unknown-entity"], Codes("""[{ "name": "m", "entity": "Nope", "foreignKey": "CrewId", "text": "EmployeeId" }]"""));
+        Assert.Equal(["/joins/0/foreignKey not-readable"], Codes("""[{ "name": "m", "entity": "CrewMember", "foreignKey": "RoleId", "text": "EmployeeId" }]"""));
+        Assert.Equal(["/joins/0/text not-readable"], Codes("""[{ "name": "m", "entity": "CrewMember", "foreignKey": "CrewId", "text": "{RoleId} {who}" }]"""));
+        Assert.Equal(["/joins/0/lookups/0/label not-readable"], Codes(MembersJoin.Replace("{FirstName} {LastName}", "{Salary}")));
+        Assert.Equal(["/joins/0/limit out-of-range"], Codes(MembersJoin.Replace("\"sort\"", "\"limit\": 0, \"sort\"")));
+    }
+
     // SCRUM-1190: a default sort through a reference (crew members by crew name)
     [Fact]
     public async Task A_grid_sorts_by_a_field_of_a_referenced_row_and_refuses_it_under_a_grant()

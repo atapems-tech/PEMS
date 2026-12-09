@@ -1008,6 +1008,12 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 // SCRUM-1051 (B10): the where of a count has the grammar of the grid where (operators, "none", "$now", "$user.*", a path, "$expr"); no "param:" (a count has no request to bind it from)
                 if (c["where"] is JsonObject where) errors.AddRange(EntityFilters.Validate(related, where, $"/counts/{i}/where", catalog));
             }
+        // SCRUM-1153: a column that joins the related child rows of each row into one text
+        if (parameters["joins"] is { } joinsNode)
+        {
+            if (joinsNode is not JsonArray joins) errors.Add(new("/joins", "wrong-type", "Def_Err_Type", "joins is a list of { name, entity, foreignKey, where, sort, text, lookups, separator, limit }."));
+            else for (var i = 0; i < joins.Count; i++) errors.AddRange(ValidateJoin(joins[i], $"/joins/{i}"));
+        }
         if (parameters["lookups"] is JsonArray lookups)
             for (var i = 0; i < lookups.Count; i++)
             {
@@ -1020,6 +1026,8 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 var label = EntityJson.Str(l["label"]);
                 if (!EntityLabel.IsWellFormed(label) || EntityLabel.Fields(label).Any(f => !target.Readable.Contains(f)))
                     errors.Add(new($"/lookups/{i}/label", "not-readable", "Def_Err_NotReadable", $"'{label}' is not a readable property of {target.Name} or a template of readable properties ({{Code}} - {{Name}})."));
+                if (l["labelAccess"] is { } access && EntityJson.Str(access) != "grid")   // SCRUM-1155
+                    errors.Add(new($"/lookups/{i}/labelAccess", "wrong-type", "Def_Err_Type", "labelAccess is \"grid\": the label is read under the grid's permission."));
                 if (l["labelFallback"] is JsonNode lf && (EntityJson.Str(lf) is not { } fallback || !target.Readable.Contains(fallback)))
                     errors.Add(new($"/lookups/{i}/labelFallback", "not-readable", "Def_Err_NotReadable", $"labelFallback must be a readable property of {target.Name}."));
             }
@@ -1105,20 +1113,23 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 var map = await (Task<Dictionary<string, int>>)cm.Invoke(null, [db, keys, EntityJson.Str(c["foreignKey"])!, countWhere, relatedVisible, related, catalog, relatedReadable, countUser ??= SignedInUser.From(scope.ServiceProvider, request.UserName), ct])!;
                 foreach (var row in items) row[EntityJson.Str(c["name"])!] = map.GetValueOrDefault(EntityJson.Show(row[keyName]));
             }
+        await Joins(scope.ServiceProvider, db, entity, request, items, ct);   // SCRUM-1153
         // lookups: the label of a related row (a department name for a department id), one query per lookup for the ids of this page
         if (JsonNode.Parse(request.Parameters.GetValueOrDefault("lookups") ?? "[]") is JsonArray lookups && lookups.Count > 0 && items.Count > 0)
             foreach (var l in lookups.OfType<JsonObject>())
             {
                 var target = catalog.Get(EntityJson.Str(l["entity"]))!;
                 var column = EntityJson.Str(l["name"])!;
-                var targetReadable = await EntityAccess.ReadableAsync(scope.ServiceProvider, target, request.Roles, ct);   // SCRUM-1171: the label under the target's rights (a grant may cover it)
+                // SCRUM-1155: "labelAccess": "grid" reads only the label of the referenced rows under the grid's permission (the reader may read this list, not the related entity)
+                var underGrid = EntityJson.Str(l["labelAccess"]) == "grid";
+                var targetReadable = underGrid ? target.Readable : await EntityAccess.ReadableAsync(scope.ServiceProvider, target, request.Roles, ct);   // SCRUM-1171: the label under the target's rights (a grant may cover it)
                 var label = EntityJson.Str(l["label"]) ?? ""; var fallback = EntityJson.Str(l["labelFallback"]);
                 // SCRUM-1054: every property the label reads (a template's placeholders and the fallback) under the target's rights
                 if (targetReadable is null || !EntityAccess.Covers(targetReadable, target, EntityLabel.Fields(label).Append(fallback ?? "").Where(f => f.Length > 0).DefaultIfEmpty(""))) { foreach (var row in items) row[column] = null; continue; }
                 var fkName = EntityCatalog.Camel(EntityJson.Str(l["foreignKey"])!);
                 var ids = items.Select(r => r.GetValueOrDefault(fkName)).Where(v => v is not null).Distinct().ToList();
                 var lm = typeof(EntityGridProvider).GetMethod(nameof(LabelsOf), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(target.ClrType);
-                var targetVisible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, target, request.Roles, request.UserName, ct, catalog: catalog);
+                var targetVisible = underGrid ? null : await EntityRows.VisibleAsync(scope.ServiceProvider, db, target, request.Roles, request.UserName, ct, catalog: catalog);
                 var labels = await (Task<Dictionary<string, string>>)lm.Invoke(null, [db, ids!, target.KeyProperty, label, fallback, targetVisible, ct])!;
                 foreach (var row in items) row[column] = row.GetValueOrDefault(fkName) is { } v ? labels.GetValueOrDefault(EntityJson.Show(v)) : null;
             }
@@ -1331,8 +1342,123 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
     /// The number of related rows per key of the page, under the count's fixed <paramref name="where"/>: a plain value is equality, as before; SCRUM-1051 (B10) the other forms (operators, "none",
     /// "$now", "$user.*", a path, "$expr") go through <see cref="EntityFilters.Predicate{T}"/> over the user's readable set of the related entity, exactly as the grid where does.
     /// </summary>
-    private static async Task<Dictionary<string, int>> Counts<T>(PEMSDbContext db, List<object> keys, string foreignKey, JsonObject? where, LambdaExpression? visible,
-        EntityRegistration related, EntityCatalog catalog, IReadOnlySet<string> readable, SignedInUser user, CancellationToken ct) where T : class
+    /// <summary>
+    /// SCRUM-1153: one entry of <c>joins</c>: <c>{ "name": "members", "entity": "CrewMember", "foreignKey": "CrewId", "where": { "IsActive": true }, "sort": "-EmployeeId",
+    /// "text": "{employee} ({role})", "lookups": [{ "name": "employee", "entity": "Employee", "foreignKey": "EmployeeId", "label": "{FirstName} {LastName}" }], "separator": ", ", "limit": 20 }</c>.
+    /// The text is a readable property of the child or a template over its readable properties and the names of its own lookups.
+    /// </summary>
+    private IEnumerable<DefinitionFieldError> ValidateJoin(JsonNode? node, string at)
+    {
+        if (node is not JsonObject j) { yield return new(at, "wrong-type", "Def_Err_Type", "A join is an object."); yield break; }
+        if (string.IsNullOrWhiteSpace(EntityJson.Str(j["name"]))) yield return new($"{at}/name", "required", "Def_Err_Required", "A join needs a name (the column key).");
+        var child = catalog.Get(EntityJson.Str(j["entity"]));
+        if (child is null) { yield return new($"{at}/entity", "unknown-entity", "Def_Err_UnknownEntity", "The child entity is not registered."); yield break; }
+        var fk = EntityJson.Str(j["foreignKey"]);
+        if (fk is null || !child.Readable.Contains(fk)) yield return new($"{at}/foreignKey", "not-readable", "Def_Err_NotReadable", $"'{fk}' is not a readable property of {child.Name}.");
+        if (j["where"] is JsonObject where) foreach (var e in EntityFilters.Validate(child, where, $"{at}/where", catalog)) yield return e;
+        if (j["sort"] is { } sort && (EntityJson.Str(sort) is not { Length: > 0 } sortText || !child.Readable.Contains(sortText.TrimStart('-')) || child.ClrType.GetProperty(sortText.TrimStart('-')) is null))
+            yield return new($"{at}/sort", "not-readable", "Def_Err_NotReadable", $"sort is a readable property of {child.Name}, with - for descending.");
+        if (j["separator"] is { } separator && EntityJson.Str(separator) is null) yield return new($"{at}/separator", "wrong-type", "Def_Err_Type", "separator is a text.");
+        if (j["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var cap) && cap is >= 1 and <= MaxJoined))
+            yield return new($"{at}/limit", "out-of-range", "Def_Err_Range", $"limit is a whole number from 1 to {MaxJoined}.");
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        if (j["lookups"] is { } lookupsNode)
+        {
+            if (lookupsNode is not JsonArray lookups) { yield return new($"{at}/lookups", "wrong-type", "Def_Err_Type", "lookups is a list."); yield break; }
+            for (var k = 0; k < lookups.Count; k++)
+            {
+                var la = $"{at}/lookups/{k}";
+                if (lookups[k] is not JsonObject l) { yield return new(la, "wrong-type", "Def_Err_Type", "A lookup is an object."); continue; }
+                if (EntityJson.Str(l["name"]) is not { Length: > 0 } name) yield return new($"{la}/name", "required", "Def_Err_Required", "A lookup needs a name (its token in the text).");
+                else names.Add(name);
+                var target = catalog.Get(EntityJson.Str(l["entity"]));
+                if (target is null) { yield return new($"{la}/entity", "unknown-entity", "Def_Err_UnknownEntity", "The looked-up entity is not registered."); continue; }
+                if (EntityJson.Str(l["foreignKey"]) is not { } lfk || !child.Readable.Contains(lfk)) yield return new($"{la}/foreignKey", "not-readable", "Def_Err_NotReadable", $"The foreign key is a readable property of {child.Name}.");
+                var label = EntityJson.Str(l["label"]);
+                if (!EntityLabel.IsWellFormed(label) || EntityLabel.Fields(label).Any(f => !target.Readable.Contains(f)))
+                    yield return new($"{la}/label", "not-readable", "Def_Err_NotReadable", $"'{label}' is not a readable property of {target.Name} or a template of readable properties.");
+            }
+        }
+        var text = EntityJson.Str(j["text"]);
+        if (!EntityLabel.IsWellFormed(text) || EntityLabel.Fields(text).Any(f => !names.Contains(f) && !child.Readable.Contains(f)))
+            yield return new($"{at}/text", "not-readable", "Def_Err_NotReadable", $"text is a readable property of {child.Name} or a template of its readable properties and lookup names.");
+    }
+
+    /// <summary>SCRUM-1153: the most child rows one joined cell lists.</summary>
+    public const int MaxJoined = 100;
+
+    /// <summary>SCRUM-1153: fills the joins of this page, one query per join (and one per lookup of a join) for all the page's rows; a join the reader may not read is null.</summary>
+    private async Task Joins(IServiceProvider services, PEMSDbContext db, EntityRegistration entity, GridDataRequest request, List<Dictionary<string, object?>> items, CancellationToken ct)
+    {
+        if (JsonNode.Parse(request.Parameters.GetValueOrDefault("joins") ?? "[]") is not JsonArray joins || joins.Count == 0 || items.Count == 0) return;
+        SignedInUser? user = null;
+        foreach (var j in joins.OfType<JsonObject>())
+        {
+            var column = EntityJson.Str(j["name"])!;
+            var child = catalog.Get(EntityJson.Str(j["entity"]))!;
+            var fk = EntityJson.Str(j["foreignKey"])!;
+            var where = j["where"] as JsonObject;
+            var sort = EntityJson.Str(j["sort"]);
+            var text = EntityJson.Str(j["text"])!;
+            var lookups = (j["lookups"] as JsonArray ?? new JsonArray()).OfType<JsonObject>()
+                .Select(l => (Name: EntityJson.Str(l["name"])!, Target: catalog.Get(EntityJson.Str(l["entity"]))!, ForeignKey: EntityJson.Str(l["foreignKey"])!, Label: EntityJson.Str(l["label"])!)).ToList();
+            var childFields = EntityLabel.Fields(text).Where(f => lookups.All(l => l.Name != f)).ToList();
+            var used = childFields.Concat(lookups.Select(l => l.ForeignKey)).Append(fk).Concat(sort is null ? Array.Empty<string>() : new[] { sort.TrimStart('-') })
+                .Concat(where?.Where(w => w.Key != EntityFilters.ComputedKey && !IsNavigation(w.Key, w.Value)).Select(w => w.Key) ?? []).Distinct().ToList();
+            var childReadable = await EntityAccess.ReadableAsync(services, child, request.Roles, ct);   // as counts: under the child's rights, a grant included
+            var allowed = childReadable is not null && EntityAccess.Covers(childReadable, child, used)
+                && (ReferenceEquals(childReadable, child.Readable) || where is null || await CountNavigationsReadableAsync(services, child, childReadable, where, request.Roles, ct));
+            var labels = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
+            List<Dictionary<string, object?>> rows = [];
+            if (allowed)
+            {
+                var keyName = EntityCatalog.Camel(entity.KeyProperty);
+                var visible = await EntityRows.VisibleAsync(services, db, child, request.Roles, request.UserName, ct, catalog: catalog);
+                var cm = typeof(EntityGridProvider).GetMethod(nameof(Children), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(child.ClrType);
+                rows = await (Task<List<Dictionary<string, object?>>>)cm.Invoke(null, [db, items.Select(r => r[keyName]!).ToList(), fk, where, visible, child, catalog, childReadable!,
+                    user ??= SignedInUser.From(services, request.UserName), sort, used, ct])!;
+                foreach (var l in lookups)
+                {
+                    var targetReadable = await EntityAccess.ReadableAsync(services, l.Target, request.Roles, ct);
+                    if (targetReadable is null || !EntityAccess.Covers(targetReadable, l.Target, EntityLabel.Fields(l.Label))) { allowed = false; break; }
+                    var ids = rows.Select(r => r.GetValueOrDefault(l.ForeignKey)).Where(v => v is not null).Distinct().ToList();
+                    var lm = typeof(EntityGridProvider).GetMethod(nameof(LabelsOf), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(l.Target.ClrType);
+                    var targetVisible = await EntityRows.VisibleAsync(services, db, l.Target, request.Roles, request.UserName, ct, catalog: catalog);
+                    labels[l.Name] = await (Task<Dictionary<string, string>>)lm.Invoke(null, [db, ids!, l.Target.KeyProperty, l.Label, null, targetVisible, ct])!;
+                }
+            }
+            if (!allowed) { foreach (var row in items) row[column] = null; continue; }
+            var separator = EntityJson.Str(j["separator"]) ?? ", ";
+            var limit = j["limit"] is JsonValue lv && lv.TryGetValue<int>(out var cap) ? cap : MaxJoined;
+            var byParent = rows.GroupBy(r => EntityJson.Show(r[fk])).ToDictionary(g => g.Key, g => g.Take(limit).Select(r => EntityLabel.Format(text, f =>
+                lookups.Any(l => l.Name == f) ? (r.GetValueOrDefault(lookups.First(l => l.Name == f).ForeignKey) is { } id ? labels[f].GetValueOrDefault(EntityJson.Show(id)) : null)
+                : r.GetValueOrDefault(f) is { } v ? EntityJson.Show(v) : null)).Where(t => t.Length > 0).ToList());
+            var parentKey = EntityCatalog.Camel(entity.KeyProperty);
+            foreach (var row in items)
+                row[column] = byParent.TryGetValue(EntityJson.Show(row[parentKey]), out var texts) && texts.Count > 0 ? string.Join(separator, texts) : null;
+        }
+    }
+
+    /// <summary>SCRUM-1153: the child rows of the given parents that pass the join's where, in its sort (then the child key), as the named properties.</summary>
+    private static async Task<List<Dictionary<string, object?>>> Children<T>(PEMSDbContext db, List<object> keys, string foreignKey, JsonObject? where, LambdaExpression? visible,
+        EntityRegistration related, EntityCatalog catalog, IReadOnlySet<string> readable, SignedInUser user, string? sort, IReadOnlyList<string> properties, CancellationToken ct) where T : class
+    {
+        var (filter, _) = ChildFilter<T>(keys, foreignKey, where, related, catalog, readable, user);
+        IQueryable<T> query = EntityRows.Of<T>(db, visible).Where(filter);
+        var x = Expression.Parameter(typeof(T), "x");
+        var first = Expression.Lambda(Expression.Property(x, string.IsNullOrEmpty(sort) ? related.KeyProperty : sort.TrimStart('-')), x);
+        query = query.Provider.CreateQuery<T>(Expression.Call(typeof(Queryable), sort?.StartsWith('-') == true ? nameof(Queryable.OrderByDescending) : nameof(Queryable.OrderBy), [typeof(T), first.ReturnType], query.Expression, Expression.Quote(first)));
+        var then = Expression.Lambda(Expression.Property(x, related.KeyProperty), x);
+        query = query.Provider.CreateQuery<T>(Expression.Call(typeof(Queryable), nameof(Queryable.ThenBy), [typeof(T), then.ReturnType], query.Expression, Expression.Quote(then)));
+        var props = properties.Select(p => typeof(T).GetProperty(p)!).ToList();
+        return (await query.ToListAsync(ct)).Select(r => props.ToDictionary(p => p.Name, p => p.GetValue(r), StringComparer.Ordinal)).ToList();
+    }
+
+    /// <summary>
+    /// The rows of <typeparamref name="T"/> whose <paramref name="foreignKey"/> is one of <paramref name="keys"/> and that pass the where (shared by counts and joins); <c>Member</c> is the foreign key.
+    /// </summary>
+    private static (Expression<Func<T, bool>> Filter, Expression<Func<T, object>> Member) ChildFilter<T>(List<object> keys, string foreignKey, JsonObject? where,
+        EntityRegistration related, EntityCatalog catalog, IReadOnlySet<string> readable, SignedInUser user) where T : class
     {
         var x = Expression.Parameter(typeof(T), "x");
         var fk = typeof(T).GetProperty(foreignKey)!;
@@ -1358,7 +1484,14 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
             if (EntityFilters.Predicate<T>(related, filters.Except(navigations).ToList(), catalog, readable) is { } filtered)
                 predicate = Expression.AndAlso(predicate, EntityFilters.Inline(filtered, x));
         }
-        var rows = await EntityRows.Of<T>(db, visible).Where(Expression.Lambda<Func<T, bool>>(predicate, x)).Select(Expression.Lambda<Func<T, object>>(Expression.Convert(member, typeof(object)), x)).ToListAsync(ct);
+        return (Expression.Lambda<Func<T, bool>>(predicate, x), Expression.Lambda<Func<T, object>>(Expression.Convert(member, typeof(object)), x));
+    }
+
+    private static async Task<Dictionary<string, int>> Counts<T>(PEMSDbContext db, List<object> keys, string foreignKey, JsonObject? where, LambdaExpression? visible,
+        EntityRegistration related, EntityCatalog catalog, IReadOnlySet<string> readable, SignedInUser user, CancellationToken ct) where T : class
+    {
+        var (filter, member) = ChildFilter<T>(keys, foreignKey, where, related, catalog, readable, user);   // SCRUM-1153: shared with joins
+        var rows = await EntityRows.Of<T>(db, visible).Where(filter).Select(member).ToListAsync(ct);
         return rows.GroupBy(r => EntityJson.Show(r)).ToDictionary(g => g.Key, g => g.Count());
     }
 }
@@ -1619,12 +1752,132 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
                 DataSourceDefinitionKind.CheckLabel(u["message"], $"/unique/{i}/message", errors);
             }
         errors.AddRange(EntityJson.CheckDeny(parameters["deny"], entity));
+        errors.AddRange(CheckWriteRules(parameters, entity, catalog));   // SCRUM-1155: exists, fallbacks, tree
         if (parameters["validate"] is { } validate)
         {
             if (validate is not JsonObject v || string.IsNullOrWhiteSpace(EntityJson.Str(v["model"])) || string.IsNullOrWhiteSpace(EntityJson.Str(v["action"])))
                 errors.Add(new("/validate", "wrong-validate", "Def_Err_Type", "validate is an object { model, action, args }: a service operation that runs before the write."));
         }
         return errors;
+    }
+
+    /// <summary>
+    /// SCRUM-1155: the write rules of <c>entity.create</c> and <c>entity.update</c>:
+    /// <c>"exists": [{ "field": "MaintenanceGroupId", "entity": "MaintenanceGroup", "active": "IsActive", "message": { "en": ..., "fa": ... } }]</c> (the referenced row must exist, and be active);
+    /// <c>"fallbacks": { "EffectiveFrom": "$today", "Description": "-" }</c> (set only when the value is empty after the form; also <c>"$now"</c> and the user values of <c>defaults</c>);
+    /// <c>"tree": { "parent": "ParentMaintenanceGroupId" }</c> (the parent exists, is not the row itself and not one of its descendants).
+    /// </summary>
+    private static IEnumerable<DefinitionFieldError> CheckWriteRules(JsonObject parameters, EntityRegistration entity, EntityCatalog catalog)
+    {
+        if (parameters["exists"] is { } existsNode)
+        {
+            if (existsNode is not JsonArray exists) yield return new("/exists", "wrong-type", "Def_Err_Type", "exists is a list of { field, entity, active, message }.");
+            else for (var i = 0; i < exists.Count; i++)
+            {
+                if (exists[i] is not JsonObject e) { yield return new($"/exists/{i}", "wrong-type", "Def_Err_Type", "An exists rule is an object { field, entity, active, message }."); continue; }
+                var target = catalog.Get(EntityJson.Str(e["entity"]));
+                if (target is null) { yield return new($"/exists/{i}/entity", "unknown-entity", "Def_Err_UnknownEntity", "The referenced entity is not registered."); continue; }
+                var key = target.ClrType.GetProperty(target.KeyProperty)!;
+                if (EntityJson.Str(e["field"]) is not { } field || entity.ClrType.GetProperty(field) is not { } fp || (Nullable.GetUnderlyingType(fp.PropertyType) ?? fp.PropertyType) != (Nullable.GetUnderlyingType(key.PropertyType) ?? key.PropertyType))
+                    yield return new($"/exists/{i}/field", "unknown-field", "Def_Err_UnknownField", $"field is a property of {entity.Name} of the type of {target.Name}'s key.");
+                if (e["active"] is { } active && (EntityJson.Str(active) is not { } activeName || target.ClrType.GetProperty(activeName)?.PropertyType != typeof(bool)))
+                    yield return new($"/exists/{i}/active", "unknown-field", "Def_Err_UnknownField", $"active is a yes/no property of {target.Name}.");
+                var labelErrors = new List<DefinitionFieldError>();
+                DataSourceDefinitionKind.CheckLabel(e["message"], $"/exists/{i}/message", labelErrors);
+                foreach (var le in labelErrors) yield return le;
+            }
+        }
+        if (parameters["fallbacks"] is { } fallbacksNode)
+        {
+            if (fallbacksNode is not JsonObject fallbacks) yield return new("/fallbacks", "wrong-type", "Def_Err_Type", "fallbacks is an object { property: value }.");
+            else foreach (var (name, v) in fallbacks)
+            {
+                var pi = entity.ClrType.GetProperty(name);
+                if (pi is null || !entity.Writable.Contains(name) || !EntityJson.Supported(pi.PropertyType)) yield return new("/fallbacks/" + name, "not-writable", "Def_Err_NotWritable", $"'{name}' is not a writable property of {entity.Name}.");
+                else if (!(IsClock(v) && (Nullable.GetUnderlyingType(pi.PropertyType) ?? pi.PropertyType) == typeof(DateTime)) && !FitsValue(pi, v))
+                    yield return new("/fallbacks/" + name, "wrong-type", "Def_Err_Type", $"The fallback of '{name}' does not fit its type.");
+            }
+        }
+        if (parameters["tree"] is { } treeNode)
+        {
+            var key = entity.ClrType.GetProperty(entity.KeyProperty)!;
+            if (treeNode is not JsonObject tree || EntityJson.Str(tree["parent"]) is not { } parent || entity.ClrType.GetProperty(parent) is not { } pp
+                || Nullable.GetUnderlyingType(pp.PropertyType) != (Nullable.GetUnderlyingType(key.PropertyType) ?? key.PropertyType))
+                yield return new("/tree/parent", "unknown-field", "Def_Err_UnknownField", $"tree is {{ parent }}: a nullable property of {entity.Name} holding the key of its parent row.");
+        }
+    }
+
+    private static bool IsClock(JsonNode? v) => EntityJson.Str(v) is "$now" or "$today";
+
+    /// <summary>SCRUM-1155: sets each fallback whose property is empty (null or blank text) after the form.</summary>
+    protected static void ApplyFallbacks(EntityRegistration entity, JsonObject p, object row, SignedInUser? user)
+    {
+        if (p["fallbacks"] is not JsonObject fallbacks) return;
+        foreach (var (name, v) in fallbacks)
+        {
+            var pi = entity.ClrType.GetProperty(name)!;
+            if (pi.GetValue(row) is not (null or "") && !(pi.GetValue(row) is string text && string.IsNullOrWhiteSpace(text))) continue;
+            if (IsClock(v)) pi.SetValue(row, EntityJson.Str(v) == "$now" ? DateTime.Now : DateTime.Today);
+            else SetDefault(pi, row, v, user);
+        }
+    }
+
+    /// <summary>SCRUM-1155: the exists and tree rules over the row about to be written; null = they pass.</summary>
+    protected static async Task<ActionOutcome?> CheckReferencesAsync(PEMSDbContext db, EntityRegistration entity, JsonObject p, object row, EntityCatalog catalog, CancellationToken ct)
+    {
+        var map = p["map"] as JsonObject ?? new JsonObject();
+        string FieldOf(string property) => map.FirstOrDefault(m => EntityJson.Str(m.Value) == property).Key ?? property;
+        foreach (var e in (p["exists"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+        {
+            var property = EntityJson.Str(e["field"])!;
+            if (entity.ClrType.GetProperty(property)!.GetValue(row) is not { } value) continue;   // empty: for required to refuse
+            var target = catalog.Get(EntityJson.Str(e["entity"]))!;
+            var found = await (Task<bool>)typeof(EntityWriteAction).GetMethod(nameof(KeyExistsAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(target.ClrType)
+                .Invoke(null, [db, target.KeyProperty, value, EntityJson.Str(e["active"]), ct])!;
+            if (!found) return ActionOutcome.Refused(FieldOf(property), e["message"]?.Deserialize<TranslatableText>(PemsJson.Options)
+                ?? Msg("The selected item does not exist or is inactive.", "مورد انتخاب‌شده وجود ندارد یا غیرفعال است."));
+        }
+        if (p["tree"] is JsonObject tree)
+        {
+            var parentProperty = EntityJson.Str(tree["parent"])!;
+            var parent = entity.ClrType.GetProperty(parentProperty)!.GetValue(row);
+            if (parent is null) return null;
+            var self = entity.ClrType.GetProperty(entity.KeyProperty)!.GetValue(row);
+            var isNew = self is null || EntityJson.Show(self) == "0";
+            var field = FieldOf(parentProperty);
+            if (!isNew && EntityJson.Show(parent) == EntityJson.Show(self)) return ActionOutcome.Refused(field, Msg("A row cannot be its own parent.", "یک ردیف نمی‌تواند والد خودش باشد."));
+            var walk = typeof(EntityWriteAction).GetMethod(nameof(ParentOfAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
+            var current = parent;
+            for (var depth = 0; current is not null && depth < 100; depth++)
+            {
+                var (found, next) = await (Task<(bool, object?)>)walk.Invoke(null, [db, entity.KeyProperty, parentProperty, current, ct])!;
+                if (!found) return depth == 0 ? ActionOutcome.Refused(field, Msg("The parent does not exist.", "والد وجود ندارد.")) : null;
+                if (!isNew && next is not null && EntityJson.Show(next) == EntityJson.Show(self))
+                    return ActionOutcome.Refused(field, Msg("A row cannot move under its own descendant.", "یک ردیف نمی‌تواند زیر یکی از زیرمجموعه‌های خودش برود."));
+                current = next;
+            }
+        }
+        return null;
+    }
+
+    private static async Task<bool> KeyExistsAsync<T>(PEMSDbContext db, string keyProperty, object value, string? active, CancellationToken ct) where T : class
+    {
+        var x = Expression.Parameter(typeof(T), "x");
+        var key = typeof(T).GetProperty(keyProperty)!;
+        Expression body = Expression.Equal(Expression.Property(x, key), Expression.Constant(System.Convert.ChangeType(value, Nullable.GetUnderlyingType(key.PropertyType) ?? key.PropertyType, CultureInfo.InvariantCulture), key.PropertyType));
+        if (active is not null) body = Expression.AndAlso(body, Expression.Equal(Expression.Property(x, active), Expression.Constant(true)));
+        return await db.Set<T>().AnyAsync(Expression.Lambda<Func<T, bool>>(body, x), ct);   // over every row, as unique: existence is a fact for everyone
+    }
+
+    /// <summary>SCRUM-1155: whether the row with this key exists, and its parent key.</summary>
+    private static async Task<(bool, object?)> ParentOfAsync<T>(PEMSDbContext db, string keyProperty, string parentProperty, object key, CancellationToken ct) where T : class
+    {
+        var x = Expression.Parameter(typeof(T), "x");
+        var kp = typeof(T).GetProperty(keyProperty)!;
+        var match = Expression.Lambda<Func<T, bool>>(Expression.Equal(Expression.Property(x, kp),
+            Expression.Constant(System.Convert.ChangeType(key, Nullable.GetUnderlyingType(kp.PropertyType) ?? kp.PropertyType, CultureInfo.InvariantCulture), kp.PropertyType)), x);
+        var parents = await db.Set<T>().AsNoTracking().Where(match).Select(Expression.Lambda<Func<T, object?>>(Expression.Convert(Expression.Property(x, parentProperty), typeof(object)), x)).Take(1).ToListAsync(ct);
+        return parents.Count == 0 ? (false, null) : (true, parents[0]);
     }
 
     /// <summary>SCRUM-774: runs the named operation with the values of the form before the row is written; null = it passed (or none is named).</summary>
@@ -2105,9 +2358,11 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
         if (applied is not null) return applied;
         if (p["defaults"] is JsonObject defaults)
             foreach (var (name, v) in defaults) SetDefault(entity.ClrType.GetProperty(name)!, row, v, user);
+        ApplyFallbacks(entity, p, row, user);   // SCRUM-1155
         if (await StampAsync(db, entity, row, invocation, ct) is { } unowned) return unowned;
         var denied = EntityJson.Denied(p["deny"], entity, null, invocation.Values, invocation.UserName, invocation.Roles);
         if (denied is not null) return ActionOutcome.Refused(denied);
+        if (await CheckReferencesAsync(db, entity, p, row, Catalog, ct) is { } badReference) return badReference;   // SCRUM-1155
         var unique = await CheckUniqueAsync(db, entity, p, row, ct);
         if (unique is not null) return unique;
         var validated = await ValidateWithOperationAsync(p, invocation, ct);
@@ -2297,6 +2552,8 @@ public sealed class EntityUpdateAction(IServiceScopeFactory scopes, EntityCatalo
         if (applied is not null) { db.Entry(row).State = EntityState.Unchanged; return applied; }
         // SCRUM-1154: a stamped owner stays unless the user holds the bypass permission
         if (owners.Any(o => !Equals(o.Value, o.Property.GetValue(row))) && !await BypassesAsync(entity, invocation, ct)) { db.Entry(row).Reload(); return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.")); }
+        ApplyFallbacks(entity, p, row, UserOf(p, invocation));   // SCRUM-1155
+        if (await CheckReferencesAsync(db, entity, p, row, Catalog, ct) is { } badReference) { db.Entry(row).Reload(); return badReference; }
         var unique = await CheckUniqueAsync(db, entity, p, row, ct);
         if (unique is not null) { db.Entry(row).Reload(); return unique; }
         var validated = await ValidateWithOperationAsync(p, invocation, ct);

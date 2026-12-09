@@ -613,6 +613,42 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         try { var n = JsonNode.Parse(json); return n is JsonObject or JsonValue; } catch (JsonException) { return false; }
     }
 
+    public async Task<int> RetireSupersededAsync(IReadOnlyList<ShippedDefinition> package, string actor, CancellationToken ct = default)
+    {
+        var shipped = package.Select(p => (p.Kind, p.AppKey, p.Key)).ToHashSet();
+        var retired = 0;
+        var touched = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var kind in _kinds.Values)
+        {
+            if (!package.Any(p => p.Kind == kind.Key)) continue;   // a package without this kind says nothing about what of it is no longer shipped
+            var candidates = await _db.Definitions.Include(d => d.PublishedVersion)
+                .Where(d => d.Kind == kind.Key && d.Origin == DefinitionOrigin.System && !d.IsCustomized && d.PublishedVersionId != null).ToListAsync(ct);
+            foreach (var def in candidates)
+            {
+                if (shipped.Contains((def.Kind, def.AppKey, def.Key)) || def.PublishedVersion is not { } published) continue;
+                if (!kind.SupersededByConvention(def.Key, published.PayloadJson)) continue;
+                var now = DateTime.UtcNow;
+                published.Status = DefinitionStatus.Retired;          // the rows stay (history, a roll-back); the engine now derives the definition
+                published.RetiredAtUtc = now;
+                def.PublishedVersion = null;
+                def.PublishedVersionId = null;
+                Touch(def, def.Revision);
+                touched.Add(def.Kind);
+                retired++;
+            }
+            if (touched.Contains(kind.Key))
+            {
+                var stamp = await _db.DefinitionStamps.FirstOrDefaultAsync(s => s.Kind == kind.Key, ct);
+                if (stamp == null) _db.DefinitionStamps.Add(new DefinitionStamp { Kind = kind.Key, Value = 1 });
+                else { _db.Entry(stamp).Property(s => s.Value).OriginalValue = stamp.Value; stamp.Value++; }
+                await _db.SaveChangesAsync(ct);
+            }
+            _db.ChangeTracker.Clear();
+        }
+        foreach (var kind in touched) _store.Evict(kind);
+        return retired;
+    }
+
     public async Task<int> UpgradeStoredAsync(CancellationToken ct = default)
     {
         var versions = await _db.DefinitionVersions.Where(v => v.PayloadJson.Contains("\"options\":")).ToListAsync(ct);
@@ -629,7 +665,41 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
             changed++;
         }
         if (changed > 0) await _db.SaveChangesAsync(ct);
-        return changed + await RetireMergedFormKeysAsync(ct);
+        return changed + await RetireMergedFormKeysAsync(ct) + await RetireHeldDetailsPagesAsync(ct);
+    }
+
+    /// <summary>
+    /// SCRUM-1241: a shipped list page now holds its details page as a block (<see cref="PageDetails"/>). The old System page {key}-details that nobody customized stops
+    /// being published (the versions are kept), so /p/{key}-details is served from the block; a customized or customer page keeps its key and wins.
+    /// </summary>
+    private async Task<int> RetireHeldDetailsPagesAsync(CancellationToken ct)
+    {
+        var withBlock = await _db.Definitions.AsNoTracking()
+            .Where(d => d.Kind == "page" && d.PublishedVersion != null && d.PublishedVersion.PayloadJson.Contains("\"" + PageDetails.Property + "\":"))
+            .Select(d => new { d.AppKey, d.Key, d.PublishedVersion!.PayloadJson }).ToListAsync(ct);
+        var held = withBlock.Where(p => PageDetails.BlockOf(p.PayloadJson) is not null).Select(p => (p.AppKey, Key: p.Key + PageDetails.Suffix)).ToHashSet();
+        if (held.Count == 0) return 0;
+        var names = held.Select(k => k.Key).ToList();
+        var candidates = await _db.Definitions.Include(d => d.PublishedVersion)
+            .Where(d => d.Kind == "page" && d.Origin == DefinitionOrigin.System && !d.IsCustomized && d.PublishedVersionId != null && names.Contains(d.Key)).ToListAsync(ct);
+        var retired = 0;
+        var now = DateTime.UtcNow;
+        foreach (var def in candidates.Where(d => held.Contains((d.AppKey, d.Key))))
+        {
+            def.PublishedVersion!.Status = DefinitionStatus.Retired;
+            def.PublishedVersion.RetiredAtUtc = now;
+            def.PublishedVersion = null;
+            def.PublishedVersionId = null;
+            Touch(def, def.Revision);
+            retired++;
+        }
+        if (retired == 0) return 0;
+        var stamp = await _db.DefinitionStamps.FirstOrDefaultAsync(s => s.Kind == "page", ct);   // the other instances read the page store again
+        if (stamp == null) _db.DefinitionStamps.Add(new DefinitionStamp { Kind = "page", Value = 1 });
+        else { _db.Entry(stamp).Property(s => s.Value).OriginalValue = stamp.Value; stamp.Value++; }
+        await _db.SaveChangesAsync(ct);
+        _store.Evict("page");
+        return retired;
     }
 
     /// <summary>

@@ -65,6 +65,34 @@ public sealed class ReferenceDataApplierTests
         await Assert.ThrowsAsync<InvalidOperationException>(() => new ReferenceDataApplier(db).ApplyAsync(payload, new ReferenceListBinding<LetterTemplate>("letter-template", null, MatchBy: ["Priority"])));   // not a value of the list
     }
 
+    // SCRUM-1192: a value that names another table's row by its code
+    private static ReferenceListBinding<MaintenanceGroup> Groups => new("maintenance-group", nameof(MaintenanceGroup.Code), nameof(MaintenanceGroup.IsActive),
+        Lookups: [new ReferenceLookup("disciplineId", typeof(Discipline), nameof(Discipline.Code), nameof(Discipline.DisciplineId))]);
+
+    private static string GroupRows(params (string Code, string Discipline)[] rows)
+        => "{ \"list\": \"maintenance-group\", \"owner\": \"platform\", \"rows\": [" + string.Join(",", rows.Select(r => $"{{ \"key\": \"{r.Code}\", \"values\": {{ \"name\": \"Group {r.Code}\", \"disciplineId\": \"{r.Discipline}\", \"isActive\": true }} }}")) + "] }";
+
+    [Fact]
+    public async Task A_value_naming_a_row_by_its_code_is_written_as_its_key_and_an_unknown_code_skips_the_row()
+    {
+        var db = Db();
+        db.Disciplines.AddRange(new Discipline { DisciplineId = 3, Code = "MECH", Name = "Mechanical" }, new Discipline { DisciplineId = 4, Code = "ELEC", Name = "Electrical" });
+        await db.SaveChangesAsync();
+
+        var first = await new ReferenceDataApplier(db).ApplyAsync(GroupRows(("G1", "mech"), ("G2", "ELEC"), ("G3", "NOPE")), Groups);
+        Assert.Equal(2, first.Inserted);
+        Assert.Equal(["G3: disciplineId 'NOPE'"], first.Unresolved);                       // skipped and reported, never written with a null key
+        Assert.Equal(3, (await db.MaintenanceGroups.SingleAsync(g => g.Code == "G1")).DisciplineId);   // the code, in any case, is the discipline's key
+        Assert.False(await db.MaintenanceGroups.AnyAsync(g => g.Code == "G3"));
+
+        var again = await new ReferenceDataApplier(db).ApplyAsync(GroupRows(("G1", "MECH"), ("G2", "GONE")), Groups);
+        Assert.Equal((0, 0, 0), (again.Inserted, again.Updated, again.Retired));              // G2 now names a missing code: left as it is, not retired
+        Assert.Equal(["G2: disciplineId 'GONE'"], again.Unresolved);
+        Assert.True((await db.MaintenanceGroups.SingleAsync(g => g.Code == "G2")).IsActive);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => new ReferenceDataApplier(db).ApplyAsync(GroupRows(("G1", "MECH")),
+            Groups with { Lookups = [new ReferenceLookup("parentId", typeof(Discipline), "Code", "DisciplineId")] }));   // not a value of the list
+    }
+
     [Fact]
     public async Task The_letter_templates_are_the_seven_of_the_old_seeder()
     {

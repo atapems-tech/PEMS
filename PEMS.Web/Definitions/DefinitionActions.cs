@@ -167,9 +167,11 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "An action is an object.")];
         foreach (var p in root) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of an action."));
-        if (DataSourceDefinitionKind.Str(root["kind"]) != "handler") errors.Add(new("/kind", "unknown-kind", "Def_Err_Kind", "kind is handler."));
+        var kind = DataSourceDefinitionKind.Str(root["kind"]);
         var handler = DataSourceDefinitionKind.Str(root["handler"]);
-        if (string.IsNullOrEmpty(handler)) errors.Add(new("/handler", "required", "Def_Err_Required", "An action needs a handler key."));
+        if (kind == ActionConventions.Kind) ValidateOverride(root, errors);   // SCRUM-1236: only what differs from the conventional action of the key
+        else if (kind != "handler") errors.Add(new("/kind", "unknown-kind", "Def_Err_Kind", "kind is handler, or convention for the standard action of a record type."));
+        else if (string.IsNullOrEmpty(handler)) errors.Add(new("/handler", "required", "Def_Err_Required", "An action needs a handler key."));
         else if (!_handlers.TryGetValue(handler, out var registered)) errors.Add(new("/handler", "unknown-handler", "Def_Err_UnknownHandler", $"'{handler}' is not a registered action handler."));
         else
         {
@@ -195,28 +197,54 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
     }
 
     public IReadOnlyList<DefinitionRef> References(string payloadJson) => [];
+
+    /// <summary>
+    /// SCRUM-1236: an override of a conventional action names no handler (the key's verb names it) and no record type (the key names it); its parameters are checked as the record handlers check
+    /// theirs (names, required, defaults, unique, deny, deactivate, field), with no map required. That the key is conventional and its record type exists is checked when it runs.
+    /// </summary>
+    private void ValidateOverride(JsonObject root, List<DefinitionFieldError> errors)
+    {
+        if (root.ContainsKey("handler")) errors.Add(new("/handler", "unknown-property", "Def_Err_UnknownProperty", "An action of kind convention takes its handler from the verb of its key."));
+        if (root["parameters"] is null) return;
+        if (root["parameters"] is not JsonObject parameters) { errors.Add(new("/parameters", "wrong-type", "Def_Err_Type", "parameters is an object.")); return; }
+        if (parameters.ContainsKey("recordType")) errors.Add(new("/parameters/recordType", "unknown-property", "Def_Err_UnknownProperty", "An action of kind convention takes its record type from its key."));
+        if (!_handlers.TryGetValue("record.delete", out var check)) return;   // the record handlers are not registered (a test host): only the shape above
+        var copy = (JsonObject)parameters.DeepClone();
+        copy["recordType"] = "convention";   // any valid key: the base check needs one; the real one is the key's
+        errors.AddRange(check.ValidateParameters(copy).Select(e => e with { Pointer = "/parameters" + e.Pointer }));
+        if (parameters["field"] is { } f && !System.Text.RegularExpressions.Regex.IsMatch(DataSourceDefinitionKind.Str(f) ?? "", "^[a-zA-Z][a-zA-Z0-9]*$"))
+            errors.Add(new("/parameters/field", "invalid-name", "Def_Err_Key", "field is a bool field (isActive when omitted)."));
+    }
+
+    /// <summary>SCRUM-1236: the shipper may retire a System action that is no longer shipped when the convention of its key says the same (a record action of the key's verb and record type).</summary>
+    public bool SupersededByConvention(string key, string payloadJson)
+        => JsonNode.Parse(payloadJson) is JsonObject root && ActionConventions.IsRecordActionOfKey(key, root);
 }
 
 /// <summary>
 /// Runs a stored action: resolve the definition, authorize (the definition's permission and the handler's roles), confirm with a security key when the definition declares <c>stepUp</c> (SCRUM-595),
 /// run the handler, return what to tell the user and where to go. A redirect may use <c>{name}</c>: a value the handler returned (SCRUM-594), else a value of the request.
 /// </summary>
-public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IActionHandler> handlers, IStepUpVerifier? stepUp = null)
+public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IActionHandler> handlers, IStepUpVerifier? stepUp = null, ActionConventions? conventions = null)
 {
     private readonly Dictionary<string, IActionHandler> _handlers = handlers.ToDictionary(h => h.Key, StringComparer.Ordinal);
+    private readonly ActionConventions _conventions = conventions ?? new ActionConventions(store);
+
+    /// <summary>SCRUM-1236: the action of a key as it runs: the stored one, or the conventional one of a record type with the stored override merged over it; null when there is none.</summary>
+    public async Task<JsonObject?> ResolveAsync(string key, string appKey = "core", CancellationToken ct = default)
+    {
+        var published = await store.GetPublishedAsync("action", key, appKey, ct);
+        return await _conventions.ResolveAsync(key, published is null ? null : JsonNode.Parse(published.PayloadJson) as JsonObject, appKey, ct);
+    }
 
     /// <summary>The <c>parameters</c> of a published action (null when there is none): an edit form uses them to know which row to load and how its fields map to the row.</summary>
     public async Task<JsonObject?> ParametersAsync(string key, string appKey = "core", CancellationToken ct = default)
-    {
-        var published = await store.GetPublishedAsync("action", key, appKey, ct);
-        return published is null ? null : (JsonNode.Parse(published.PayloadJson) as JsonObject)?["parameters"] as JsonObject;
-    }
+        => (await ResolveAsync(key, appKey, ct))?["parameters"] as JsonObject;
 
     public async Task<ActionResult> RunAsync(string key, ActionInvocation invocation, string appKey = "core", CancellationToken ct = default)
     {
-        var published = await store.GetPublishedAsync("action", key, appKey, ct);
-        if (published is null) return new ActionResult(ActionStatus.NotFound, null, null, null);
-        var root = (JsonObject)JsonNode.Parse(published.PayloadJson)!;
+        var root = await ResolveAsync(key, appKey, ct);
+        if (root is null) return new ActionResult(ActionStatus.NotFound, null, null, null);
         var handlerKey = DataSourceDefinitionKind.Str(root["handler"]);
         if (handlerKey is null || !_handlers.TryGetValue(handlerKey, out var handler)) return new ActionResult(ActionStatus.NotFound, null, null, null);
 

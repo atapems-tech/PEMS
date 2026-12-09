@@ -14,6 +14,10 @@ public class DefinitionGuardTests
         return Path.Combine(dir!.FullName, "PEMS.Persistence", "Definitions", "System");
     }
 
+    /// <summary>The page keys, with the details pages the list pages hold (SCRUM-1241: <c>{key}-details</c> is served from the details block of page <c>{key}</c>).</summary>
+    private static HashSet<string> PageKeys(List<(string Kind, string Key, string Text)> all)
+        => all.Where(x => x.Kind == "page").SelectMany(x => System.Text.Json.Nodes.JsonNode.Parse(x.Text)?["payload"]?["details"] is System.Text.Json.Nodes.JsonObject ? new[] { x.Key, x.Key + "-details" } : new[] { x.Key }).ToHashSet();
+
     private static List<(string Kind, string Key, string Text)> All()
     {
         var list = new List<(string, string, string)>();
@@ -59,7 +63,7 @@ public class DefinitionGuardTests
     [Fact]
     public void Every_menu_entry_that_opens_a_definition_page_points_to_a_page_that_exists_and_keeps_its_gate()
     {
-        var pages = All().Where(x => x.Kind == "page").Select(x => x.Key).ToHashSet();
+        var pages = PageKeys(All());
         var broken = new List<string>();
         foreach (var item in PEMS.Web.Navigation.NavigationMenuDefaults.All.Where(i => i.ExternalPath != null && i.ExternalPath.StartsWith("/p/", StringComparison.Ordinal)))
         {
@@ -78,7 +82,7 @@ public class DefinitionGuardTests
         var all = All();
         var keys = new Dictionary<string, HashSet<string>>
         {
-            ["/p/"] = all.Where(x => x.Kind == "page").Select(x => x.Key).ToHashSet(),
+            ["/p/"] = PageKeys(all),
             ["/f/"] = all.Where(x => x.Kind == "form").Select(x => x.Key).ToHashSet(),
             ["/a/"] = all.Where(x => x.Kind == "action").Select(x => x.Key).ToHashSet(),
             ["/d/"] = all.Where(x => x.Kind == "data-source").Select(x => x.Key).ToHashSet()

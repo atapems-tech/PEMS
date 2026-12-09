@@ -120,6 +120,124 @@
         "fa": "عضو نهاد جدید",
         "en": "New body member"
       }
+    },
+    "details": {
+      "title": {
+        "fa": "جزئیات عضو نهاد",
+        "en": "Body member: details"
+      },
+      "description": {
+        "fa": "رکورد با جدول‌های زیرمجموعه.",
+        "en": "Record with its child tables."
+      },
+      "payload": {
+        "layout": "detail-page",
+        "route": "corp-strategy-body-member-details",
+        "regions": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "corp-strategy-body-member-record",
+                "fields": [
+                  {
+                    "key": "bodyName",
+                    "label": {
+                      "fa": "نهاد",
+                      "en": "Body"
+                    }
+                  },
+                  {
+                    "key": "post",
+                    "label": {
+                      "fa": "سمت (انگلیسی)",
+                      "en": "Post (English)"
+                    }
+                  },
+                  {
+                    "key": "postFa",
+                    "label": {
+                      "fa": "سمت (فارسی)",
+                      "en": "Post (Persian)"
+                    }
+                  },
+                  {
+                    "key": "bodyRole",
+                    "label": {
+                      "fa": "نقش (انگلیسی)",
+                      "en": "Role (English)"
+                    }
+                  },
+                  {
+                    "key": "bodyRoleFa",
+                    "label": {
+                      "fa": "نقش (فارسی)",
+                      "en": "Role (Persian)"
+                    }
+                  },
+                  {
+                    "key": "basis",
+                    "label": {
+                      "fa": "مبنای عضویت (انگلیسی)",
+                      "en": "Basis of membership (English)"
+                    },
+                    "wide": true
+                  },
+                  {
+                    "key": "basisFa",
+                    "label": {
+                      "fa": "مبنای عضویت (فارسی)",
+                      "en": "Basis of membership (Persian)"
+                    },
+                    "wide": true
+                  },
+                  {
+                    "key": "isActive",
+                    "label": {
+                      "fa": "فعال",
+                      "en": "Active"
+                    },
+                    "type": "bool"
+                  }
+                ]
+              },
+              "bindings": {
+                "record": {
+                  "source": "/d/corp-strategy-body-member-grid",
+                  "idField": "id",
+                  "id": "{{params.id}}"
+                }
+              }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-body-member/{{params.id}}",
+                    "text": {
+                      "fa": "ویرایش",
+                      "en": "Edit"
+                    }
+                  },
+                  {
+                    "type": "link",
+                    "href": "/p/corp-strategy-body-member",
+                    "text": {
+                      "fa": "بازگشت به فهرست",
+                      "en": "Back to the list"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
     }
   }
 }

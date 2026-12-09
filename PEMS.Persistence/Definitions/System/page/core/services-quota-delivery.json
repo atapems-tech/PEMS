@@ -115,6 +115,185 @@
         "fa": "تحویل سهمیه‌ی جدید",
         "en": "New quota delivery"
       }
+    },
+    "details": {
+      "title": {
+        "fa": "تحویل سهمیه‌ی ماهانه: ردیف‌ها و جمع",
+        "en": "Monthly quota delivery: rows and totals"
+      },
+      "description": {
+        "fa": "تحویل سهمیه‌ی ماهانه: ردیف‌ها و جمع",
+        "en": "Monthly quota delivery: rows and totals"
+      },
+      "payload": {
+        "layout": "detail-page",
+        "route": "services-quota-delivery-details",
+        "permission": "Services.View",
+        "regions": {
+          "content": [
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/services-quota-delivery-line?deliveryId={{params.id}}",
+                    "text": {
+                      "fa": "افزودن ردیف",
+                      "en": "Add a row"
+                    }
+                  },
+                  {
+                    "type": "link",
+                    "href": "/p/services-quota-delivery",
+                    "text": {
+                      "fa": "بازگشت به فهرست",
+                      "en": "Back to the list"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "totals",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "totals",
+                "title": {
+                  "fa": "جمع",
+                  "en": "Totals"
+                },
+                "url": "/d/services-quota-delivery-totals?f.deliveryId={{params.id|url}}",
+                "idField": "confirmed",
+                "columns": [
+                  {
+                    "key": "confirmed",
+                    "header": {
+                      "fa": "تأیید تحویل‌گیرنده",
+                      "en": "Confirmed by the receiver"
+                    },
+                    "width": 180,
+                    "type": "bool"
+                  },
+                  {
+                    "key": "items",
+                    "header": {
+                      "fa": "اقلام",
+                      "en": "Items"
+                    },
+                    "width": 90,
+                    "type": "number"
+                  },
+                  {
+                    "key": "quantity",
+                    "header": {
+                      "fa": "تعداد",
+                      "en": "Quantity"
+                    },
+                    "width": 100,
+                    "type": "number"
+                  },
+                  {
+                    "key": "share",
+                    "header": {
+                      "fa": "سهم از اقلام (۰ تا ۱)",
+                      "en": "Share of items (0 to 1)"
+                    },
+                    "width": 150,
+                    "type": "number"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "rows",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "rows",
+                "title": {
+                  "fa": "ردیف‌ها",
+                  "en": "Rows"
+                },
+                "url": "/d/services-quota-delivery-line-grid?f.deliveryId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  {
+                    "key": "itemName",
+                    "header": {
+                      "fa": "قلم",
+                      "en": "Item"
+                    },
+                    "width": 220
+                  },
+                  {
+                    "key": "quantity",
+                    "header": {
+                      "fa": "تعداد",
+                      "en": "Quantity"
+                    },
+                    "width": 100,
+                    "type": "number"
+                  },
+                  {
+                    "key": "confirmed",
+                    "header": {
+                      "fa": "تأیید",
+                      "en": "Confirmed"
+                    },
+                    "width": 100,
+                    "type": "bool"
+                  },
+                  {
+                    "key": "note",
+                    "header": {
+                      "fa": "توضیح",
+                      "en": "Note"
+                    },
+                    "width": 240
+                  },
+                  {
+                    "key": "_actions",
+                    "header": {
+                      "fa": "عملیات",
+                      "en": "Actions"
+                    },
+                    "type": "actions",
+                    "width": 180,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      {
+                        "key": "edit",
+                        "label": {
+                          "fa": "ویرایش",
+                          "en": "Edit"
+                        },
+                        "url": "/f/services-quota-delivery-line/{id}",
+                        "method": "get"
+                      },
+                      {
+                        "key": "delete",
+                        "label": {
+                          "fa": "حذف",
+                          "en": "Delete"
+                        },
+                        "url": "/a/services-quota-delivery-line-delete",
+                        "method": "post",
+                        "confirm": {
+                          "fa": "این ردیف حذف شود؟",
+                          "en": "Delete this row?"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
     }
   }
 }

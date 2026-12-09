@@ -47,6 +47,7 @@ public static class ShippedRouteTable
                     var payload = doc["payload"]!.ToJsonString();
                     return new PublishedDefinition(kind, (string)doc["key"]!, "core", 1, payload, payload.GetHashCode().ToString());
                 }).ToList();
+                if (kind == "page") list = PageDetails.WithDerived(list);   // SCRUM-1241: the details pages the list pages hold, as the runtime store serves them
                 return _byKind[kind] = list;
             }
         }

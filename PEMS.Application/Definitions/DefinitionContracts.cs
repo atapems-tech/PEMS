@@ -20,6 +20,11 @@ public interface IDefinitionKind
     IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits);
     /// <summary>The definitions and components the payload points to (written to DefinitionReferences).</summary>
     IReadOnlyList<DefinitionRef> References(string payloadJson);
+    /// <summary>
+    /// SCRUM-1236: true when the engine derives the same definition from a convention, so a System row whose file the product no longer ships may be retired (only when nobody customized it).
+    /// The default: never.
+    /// </summary>
+    bool SupersededByConvention(string key, string payloadJson) => false;
 }
 
 public sealed record DefinitionRef(string ToKind, string ToKey, string Role);
@@ -147,6 +152,13 @@ public interface IDefinitionShipper
     /// customised and customer definitions follow. Idempotent; returns how many versions changed.
     /// </summary>
     Task<int> UpgradeStoredAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// SCRUM-1236: after the whole System package has shipped, retires the published version of every System definition that is not in <paramref name="package"/>, that nobody customized, and that
+    /// its kind derives from a convention (<see cref="IDefinitionKind.SupersededByConvention"/>). A customized row stays published (it still wins over the convention); a customer's row is never
+    /// touched. Only for the full package (the seeder): a partial package (a feed) does not say what the product no longer ships. Returns how many were retired.
+    /// </summary>
+    Task<int> RetireSupersededAsync(IReadOnlyList<ShippedDefinition> package, string actor, CancellationToken ct = default) => Task.FromResult(0);
 }
 
 /// <summary>One reason a product update cannot be applied to a customised form (SCRUM-515, 797): the form, the field, the code and the readable reason.</summary>

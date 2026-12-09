@@ -41,6 +41,8 @@ public static class DefinitionKindExtensions
         // SCRUM-1030: the on/off switch of a module (module/core/{module}.json)
         services.AddSingleton<IDefinitionKind, ModuleDefinitionKind>();
         services.AddScoped<RouteTable>();
+        // SCRUM-1236: the standard actions of a record type come from the record type and its form
+        services.AddScoped<ActionConventions>();
         // posted values of a stored form are cleaned before use: rich-text HTML sanitized, undeclared names dropped (SCRUM-59)
         services.AddScoped<FormValueSanitizer>();
         return services;
@@ -143,7 +145,7 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
 /// </summary>
 public sealed class PageDefinitionKind : IDefinitionKind
 {
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "layout", "regions", "route", "permission", "template", "args", "public" };
+    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "layout", "regions", "route", "permission", "template", "args", "public", PEMS.Application.Definitions.PageDetails.Property };
     /// <summary>The variables an expression of a page can read: the signed-in user, the request (culture, route values), the hydrated values of the page and the current item.</summary>
     internal static readonly string[] PageExpressionRoots = ["user", "request", "values", "item", "params"];
 
@@ -172,6 +174,7 @@ public sealed class PageDefinitionKind : IDefinitionKind
         var errors = new List<DefinitionFieldError>();
         var root = (JsonObject)JsonNode.Parse(payloadJson)!;
         foreach (var p in root) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a page."));
+        if (root[PEMS.Application.Definitions.PageDetails.Property] is { } detailsNode) ValidateDetails(detailsNode, limits, errors);   // SCRUM-1241: the details page this list page holds
         if (root["layout"] is not JsonValue lv || lv.GetValueKind() != JsonValueKind.String || string.IsNullOrWhiteSpace((string?)lv))
             errors.Add(new("/layout", "required", "Def_Err_Required", "A page needs a layout key."));
         if (root["route"] is { } route && !(route is JsonValue rv && rv.GetValueKind() == JsonValueKind.String)) errors.Add(new("/route", "wrong-type", "Def_Err_Type", "The route must be text."));
@@ -349,7 +352,15 @@ public sealed class PageDefinitionKind : IDefinitionKind
                                 }
                                 else errors.Add(new(at + "/bindings/record/showWhen", "wrong-type", "Def_Err_Type", "showWhen is an expression (text) over record."));
                             }
-                            foreach (var extra in rec.Select(x => x.Key).Where(k => k is not ("source" or "idField" or "id" or "map" or "first" or "showWhen"))) errors.Add(new(at + "/bindings/record/" + extra, "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of a record binding."));
+                            // SCRUM-1185: "empty" sets inputs when the source has no row (a fa/en text, or a plain value), e.g. { "value": { "en": "No employee is linked.", "fa": ... } }
+                            if (rec["empty"] is { } emptyNode)
+                            {
+                                if (emptyNode is not JsonObject emptyInputs || emptyInputs.Count == 0) errors.Add(new(at + "/bindings/record/empty", "wrong-type", "Def_Err_Type", "empty is an object: input name -> a fa/en text or a value, used when there is no row."));
+                                else foreach (var (inputName, inputValue) in emptyInputs)
+                                    if (inputValue is JsonObject) DataSourceDefinitionKind.CheckLabel(inputValue, at + "/bindings/record/empty/" + inputName, errors);
+                                    else if (inputValue is not JsonValue) errors.Add(new(at + "/bindings/record/empty/" + inputName, "wrong-type", "Def_Err_Type", "An empty input is a fa/en text or a value."));
+                            }
+                            foreach (var extra in rec.Select(x => x.Key).Where(k => k is not ("source" or "idField" or "id" or "map" or "first" or "showWhen" or "empty"))) errors.Add(new(at + "/bindings/record/" + extra, "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of a record binding."));
                         }
                 }
 
@@ -373,6 +384,20 @@ public sealed class PageDefinitionKind : IDefinitionKind
         return errors;
     }
 
+    /// <summary>SCRUM-1241: <c>details</c> is <c>{ title, description, payload }</c>; the payload is checked as a page of its own (it may not hold details again).</summary>
+    private void ValidateDetails(JsonNode node, DefinitionLimits limits, List<DefinitionFieldError> errors)
+    {
+        const string at = "/details";
+        if (node is not JsonObject block) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "details is an object: { title, description, payload }.")); return; }
+        foreach (var p in block) if (p.Key is not ("title" or "description" or "payload")) errors.Add(new(at + "/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of details."));
+        foreach (var name in new[] { "title", "description" })
+            if (block[name] is { } text && !(text is JsonObject to && to.Count > 0 && to.All(x => x.Value is JsonValue xv && xv.GetValueKind() == JsonValueKind.String)))
+                errors.Add(new(at + "/" + name, "wrong-type", "Def_Err_Type", name + " is a text: { \"en\": ..., \"fa\": ... }."));
+        if (block["payload"] is not JsonObject payload) { errors.Add(new(at + "/payload", "required", "Def_Err_Required", "details needs the payload of the details page.")); return; }
+        if (payload.ContainsKey(PEMS.Application.Definitions.PageDetails.Property)) { errors.Add(new(at + "/payload/details", "overlap", "Def_Err_Overlap", "A details page cannot hold details again.")); return; }
+        foreach (var e in Validate(payload.ToJsonString(), limits)) errors.Add(e with { Pointer = at + "/payload" + e.Pointer });
+    }
+
     private static IEnumerable<string> Strings(JsonNode? node) => node switch
     {
         JsonValue v when v.GetValueKind() == JsonValueKind.String => [(string)v!],
@@ -388,6 +413,8 @@ public sealed class PageDefinitionKind : IDefinitionKind
     {
         var refs = new List<DefinitionRef>();
         var root = (JsonObject)JsonNode.Parse(payloadJson)!;
+        if (root[PEMS.Application.Definitions.PageDetails.Property] is JsonObject details && details["payload"] is JsonObject detailsPayload && !detailsPayload.ContainsKey(PEMS.Application.Definitions.PageDetails.Property))
+            refs.AddRange(ReferencesOf(detailsPayload.ToJsonString()));   // SCRUM-1241: what the held details page uses
         if (root["layout"] is JsonValue layoutKey && layoutKey.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)layoutKey)) refs.Add(new DefinitionRef("layout", (string)layoutKey!, "frames"));
         if (root["template"] is JsonValue tpl && tpl.GetValueKind() == JsonValueKind.String) refs.Add(new DefinitionRef("component-definition", (string)tpl!, "templates"));
         // the /d/{key} urls in the arguments of a template are bindings too (the template puts them into a grid)

@@ -59,13 +59,19 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
     private async Task<Definition?> LoadAsync(int id, CancellationToken ct)
         => await db.Definitions.AsNoTracking().Include(d => d.Versions).FirstOrDefaultAsync(d => d.DefinitionId == id, ct);
 
-    /// <summary>A published definition of that kind and key. SCRUM-1230: a reference-data list may also be an inner list of a published bundle (a record type's choice field names the list's own key).</summary>
+    /// <summary>A published definition of that kind and key (SCRUM-1241: or a details page its list page holds). SCRUM-1230: a reference-data list may also be an inner list of a published bundle (a record type's choice field names the list's own key).</summary>
     private async Task<bool> PublishedAsync(string kind, string key, CancellationToken ct)
     {
         if (await db.Definitions.AsNoTracking().AnyAsync(d => d.Kind == kind && d.Key == key && d.PublishedVersionId != null, ct)) return true;
         // SCRUM-1235: a {recordType}-options data source with no row is derived from the published record type
         if (DerivedDataSources.RecordTypeOf(kind, key) is { } recordType)
             return await db.Definitions.AsNoTracking().AnyAsync(d => d.Kind == DerivedDataSources.RecordTypeKind && d.Key == recordType && d.PublishedVersionId != null, ct);
+        // SCRUM-1241: a details page may be held by its list page (the details block of page {key} without -details)
+        if (kind == "page" && PageDetails.TryListKey(key, out var listKey))
+        {
+            var list = await db.Definitions.AsNoTracking().Where(d => d.Kind == kind && d.Key == listKey && d.PublishedVersionId != null).Select(d => d.PublishedVersion!.PayloadJson).FirstOrDefaultAsync(ct);
+            return list is not null && PageDetails.BlockOf(list) is not null;
+        }
         if (kind != "reference-data") return false;
         var bundles = await db.Definitions.AsNoTracking().Where(d => d.Kind == kind && d.PublishedVersionId != null).Select(d => new { d.Key, d.PublishedVersion!.PayloadJson }).ToListAsync(ct);
         return bundles.Any(b => ReferenceDataKind.IsBundle(b.PayloadJson) && ReferenceDataKind.Lists(b.Key, b.PayloadJson).Any(l => l.Key == key));
