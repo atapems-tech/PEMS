@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
 using PEMS.Application.Grids;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
@@ -325,13 +326,16 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
 /// "measures": [ { "name": "loans", "fn": "count" }, { "name": "items", "fn": "sum", "field": "quantity" } ], "where": { "isActive": true }, "maxRows": 50000 } }</c>. Same grouping, sorting and paging as
 /// <see cref="EntityAggregateProvider"/>. SCRUM-1009: <c>groupBy</c> may be a list of two fields (a likelihood by impact matrix in one read); a measure <c>{ "fn": "share", "of": "loans" }</c> is
 /// a measure's part of its total over all groups (0 to 1) and <c>{ "fn": "ratio", "of": "weighted", "by": "weights" }</c> one measure divided by another (a weighted average); both name earlier
-/// measures and give null when they would divide by zero. Without <c>groupBy</c> the result is one row of totals (a KPI strip over the whole record type). SCRUM-1204: <c>"filterable": ["parentId"]</c>
+/// measures and give null when they would divide by zero. SCRUM-1209: <c>{ "name": "score", "fn": "expr", "expr": "measures.weight * measures.rating" }</c> works out an expression (ADR-0015) per group
+/// over <c>measures</c> (the group's values and the measures before it) and, with <c>"settings": "x-settings"</c>, <c>settings</c> (the newest active row of that record type, as in a computed
+/// field, SCRUM-1027); null when it does not work out or the settings row is missing. Without <c>groupBy</c> the result is one row of totals (a KPI strip over the whole record type). SCRUM-1204: <c>"filterable": ["parentId"]</c>
 /// lets the page filter those fields (<c>/d/x?f.parentId=7</c>, the operators of the record grid); other request filters are refused, and without it none is applied.
 /// </summary>
 public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGridDataProvider
 {
     private static readonly HashSet<string> Functions = new(StringComparer.Ordinal) { "count", "sum", "avg", "min", "max" };
-    private static readonly HashSet<string> Derived = new(StringComparer.Ordinal) { "share", "ratio" };
+    private static readonly HashSet<string> Derived = new(StringComparer.Ordinal) { "share", "ratio", "expr" };
+    private static readonly IReadOnlyCollection<string> ExprRoots = ["measures", "settings"];   // SCRUM-1209
     public string Key => "record-aggregate";
 
     /// <summary>The group fields: one name, or a list of one or two (JSON text in the request).</summary>
@@ -345,10 +349,11 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
     public static IReadOnlyList<string> GroupNames(string? text) => text is null ? Array.Empty<string>() : GroupNames(JsonValue.Create(text));
 
     /// <summary>A measure worked out from other measures after the grouping: share of the total of <c>Of</c>, or <c>Of</c> divided by <c>By</c>.</summary>
-    public sealed record DerivedMeasure(string Name, string Function, string Of, string? By);
+    public sealed record DerivedMeasure(string Name, string Function, string Of, string? By, string? Expr = null, string? Settings = null);
 
     /// <summary>Groups the rows (the group values first, then the measured values) by one or two fields and adds the derived measures. Pure, so it is tested without a database.</summary>
-    public static List<Dictionary<string, object?>> Compute(IEnumerable<object?[]> rows, IReadOnlyList<string> groups, IReadOnlyList<AggregateMeasure> measures, IReadOnlyList<DerivedMeasure> derived)
+    public static List<Dictionary<string, object?>> Compute(IEnumerable<object?[]> rows, IReadOnlyList<string> groups, IReadOnlyList<AggregateMeasure> measures, IReadOnlyList<DerivedMeasure> derived,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? settings = null)
     {
         List<Dictionary<string, object?>> result;
         if (groups.Count == 0)
@@ -382,7 +387,33 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         }
         foreach (var d in derived)
         {
-            if (d.Function == "share")
+            if (d.Function == "expr")   // SCRUM-1209: an expression over the group's values, the measures before it and a settings row
+            {
+                IReadOnlyDictionary<string, object?>? settingsRow = null;
+                var missing = d.Settings is { } settingsKey && (settings is null || !settings.TryGetValue(settingsKey, out settingsRow));
+                var compiled = !missing && ExpressionCompiler.TryCompile(d.Expr ?? "", out var c, out _, ExprRoots) ? c : null;
+                var shownSettings = settingsRow is null ? new Dictionary<string, object?>() : RecordRules.Shown(settingsRow);
+                foreach (var r in result)
+                {
+                    object? value = null;
+                    if (compiled is not null)
+                        try
+                        {
+                            value = compiled.Evaluate(new ExpressionContext(new Dictionary<string, object?>
+                                { ["measures"] = new Dictionary<string, object?>(r, StringComparer.Ordinal), ["settings"] = shownSettings }, DateTime.Today)) switch
+                            {
+                                double n when double.IsFinite(n) => Math.Round((decimal)n, 6),
+                                bool b => b,
+                                string t => t,
+                                _ => null,
+                            };
+                        }
+                        catch (ExpressionException) { value = null; }
+                        catch (OverflowException) { value = null; }
+                    r[d.Name] = value;
+                }
+            }
+            else if (d.Function == "share")
             {
                 var total = result.Sum(r => Num(r.GetValueOrDefault(d.Of)) ?? 0m);
                 foreach (var r in result) r[d.Name] = total == 0m || Num(r.GetValueOrDefault(d.Of)) is not { } part ? null : (object?)Math.Round(part / total, 6);
@@ -423,13 +454,21 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
             var name = EntityJson.Str(m["name"]);
             if (name is null || string.IsNullOrWhiteSpace(name) || !names.Add(name)) errors.Add(new($"/measures/{i}/name", "duplicate", "Def_Err_Duplicate", "A measure has a name of its own (the column key)."));
             var fn = EntityJson.Str(m["fn"]);
+            if (fn == "expr")   // SCRUM-1209
+            {
+                if (EntityJson.Str(m["expr"]) is not { } source || !ExpressionCompiler.TryCompile(source, out _, out _, ExprRoots))
+                    errors.Add(new($"/measures/{i}/expr", "invalid-expression", "Def_Err_Type", "expr is an expression over measures (the group values and the measures before it) and settings."));
+                if (m["settings"] is { } st && (EntityJson.Str(st) is not { } sk || !RecordSql.TypeKey.IsMatch(sk)))
+                    errors.Add(new($"/measures/{i}/settings", "invalid-name", "Def_Err_Key", "settings names the record type whose newest active row the expression reads."));
+                continue;
+            }
             if (fn is not null && Derived.Contains(fn))
             {
                 if (EntityJson.Str(m["of"]) is not { } of || !measured.Contains(of)) errors.Add(new($"/measures/{i}/of", "unknown-measure", "Def_Err_Type", $"{fn} names an earlier count, sum, avg, min or max measure (of)."));
                 if (fn == "ratio" && (EntityJson.Str(m["by"]) is not { } by || !measured.Contains(by))) errors.Add(new($"/measures/{i}/by", "unknown-measure", "Def_Err_Type", "ratio divides by an earlier count, sum, avg, min or max measure (by)."));
                 continue;
             }
-            if (fn is null || !Functions.Contains(fn)) errors.Add(new($"/measures/{i}/fn", "unknown-function", "Def_Err_Type", "fn is count, sum, avg, min, max, share or ratio."));
+            if (fn is null || !Functions.Contains(fn)) errors.Add(new($"/measures/{i}/fn", "unknown-function", "Def_Err_Type", "fn is count, sum, avg, min, max, share, ratio or expr."));
             else if (fn != "count" && !RecordSql.FieldName.IsMatch(EntityJson.Str(m["field"]) ?? "")) errors.Add(new($"/measures/{i}/field", "required", "Def_Err_Required", $"{fn} reads a number field (field)."));
             else if (name is not null) measured.Add(name);
         }
@@ -449,7 +488,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         if (groups.Count > 2) throw new GridQueryException("groupBy names at most two fields");
         var allNodes = (JsonNode.Parse(request.Parameters.GetValueOrDefault("measures") ?? "[]") as JsonArray ?? []).OfType<JsonObject>().ToList();
         var measureNodes = allNodes.Where(m => !Derived.Contains(EntityJson.Str(m["fn"]) ?? "")).ToList();
-        var derived = allNodes.Where(m => Derived.Contains(EntityJson.Str(m["fn"]) ?? "")).Select(m => new DerivedMeasure(EntityJson.Str(m["name"])!, EntityJson.Str(m["fn"])!, EntityJson.Str(m["of"]) ?? "", EntityJson.Str(m["by"]))).ToList();
+        var derived = allNodes.Where(m => Derived.Contains(EntityJson.Str(m["fn"]) ?? "")).Select(m => new DerivedMeasure(EntityJson.Str(m["name"])!, EntityJson.Str(m["fn"])!, EntityJson.Str(m["of"]) ?? "", EntityJson.Str(m["by"]), EntityJson.Str(m["expr"]), EntityJson.Str(m["settings"]))).ToList();
         var valueFields = measureNodes.Where(m => EntityJson.Str(m["fn"]) != "count").Select(m => EntityJson.Str(m["field"])!).Distinct(StringComparer.Ordinal).ToList();
         if (RecordFields.Unknown(type, groups.Concat(valueFields)) is { } unknown) throw new GridQueryException($"'{unknown}' is not a field of {type.Key}.");
         if (valueFields.FirstOrDefault(v => RecordFields.Of(type, v)!.Type is not ("number" or "decimal")) is { } notNumber) throw new GridQueryException($"'{notNumber}' is not a number field.");
@@ -469,7 +508,9 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         var sql = $"SELECT TOP (@p0) {string.Join(", ", columns.Select(c => RecordSql.Column(type, c)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};";
         var names = columns.Select((c, i) => "c" + i.ToString(CultureInfo.InvariantCulture)).ToList();
         var rows = await RecordDb.RowsAsync(db, sql, parameters, names, ct);
-        var grouped = Compute(rows.Select(r => names.Select(n => RecordValues.Shown(r[n])).ToArray()), groups, measures, derived);
+        var settingsKeys = derived.Select(d => d.Settings).OfType<string>().Distinct(StringComparer.Ordinal).ToList();   // SCRUM-1209
+        var settings = settingsKeys.Count == 0 ? null : await RecordRules.SettingsAsync(scope.ServiceProvider, db, settingsKeys, ct);
+        var grouped = Compute(rows.Select(r => names.Select(n => RecordValues.Shown(r[n])).ToArray()), groups, measures, derived, settings);
         // SCRUM-1028: a group by a lookup field gets the label of the row it points to (lookups name group fields)
         await RecordLookups.ApplyAsync(scope.ServiceProvider, db, type, grouped, request.Parameters.GetValueOrDefault("lookups"), request.Roles, request.UserName, request.Culture, ct);
         return EntityAggregateProvider.Shape(grouped, request.Grid);

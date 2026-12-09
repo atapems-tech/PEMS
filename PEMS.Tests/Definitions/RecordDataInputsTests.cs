@@ -106,4 +106,29 @@ public sealed class RecordDataInputsTests
         Assert.Empty(grid.ValidateParameters(Json("""{ "recordType": "stage", "fields": ["title"], "value": "id", "label": "title" }""")));
         Assert.Contains(grid.ValidateParameters(Json("""{ "recordType": "stage", "fields": ["code"], "value": "code", "label": "title" }""")), e => e.Pointer == "/label");
     }
+
+    [Fact]
+    public void An_expr_measure_works_out_an_expression_over_the_groups_values_and_earlier_measures()   // SCRUM-1209
+    {
+        Assert.Empty(Aggregate("""{ "recordType": "kpi", "groupBy": "p", "measures": [ { "name": "w", "fn": "sum", "field": "weight" }, { "name": "r", "fn": "avg", "field": "rating" },
+            { "name": "score", "fn": "expr", "expr": "round(measures.w * measures.r, 2)" } ] }"""));
+        Assert.Contains(Aggregate("""{ "recordType": "kpi", "groupBy": "p", "measures": [ { "name": "n", "fn": "count" }, { "name": "x", "fn": "expr" } ] }"""), e => e.Pointer == "/measures/1/expr");
+        Assert.Contains(Aggregate("""{ "recordType": "kpi", "groupBy": "p", "measures": [ { "name": "n", "fn": "count" }, { "name": "x", "fn": "expr", "expr": "values.n * (" } ] }"""), e => e.Pointer == "/measures/1/expr");
+
+        object?[] Row(string p, decimal? w, decimal? r) => [p, w, r];
+        var rows = new[] { Row("a", 0.2m, 3m), Row("a", 0.1m, 3m), Row("b", null, 4m) };
+        var measures = new[] { new AggregateMeasure("w", "sum", 1), new AggregateMeasure("r", "avg", 2) };
+        var derived = new[] { new RecordAggregateProvider.DerivedMeasure("score", "expr", "", null, "round(measures.w * measures.r, 2)"),
+            new RecordAggregateProvider.DerivedMeasure("broken", "expr", "", null, "measures.w * (") };
+        var result = RecordAggregateProvider.Compute(rows, ["p"], measures, derived);
+
+        var a = result.Single(x => Equals(x["p"], "a"));
+        Assert.Equal(0.9m, a["score"]);
+        Assert.Null(a["broken"]);
+
+        var alpha = new[] { new RecordAggregateProvider.DerivedMeasure("mix", "expr", "", null, "settings.alpha / 100 * measures.w", "x-settings") };
+        var settings = new Dictionary<string, IReadOnlyDictionary<string, object?>>(StringComparer.Ordinal) { ["x-settings"] = new Dictionary<string, object?> { ["alpha"] = 50m } };
+        Assert.Equal(0.15m, RecordAggregateProvider.Compute(rows, ["p"], measures, alpha, settings).Single(x => Equals(x["p"], "a"))["mix"]);
+        Assert.Null(RecordAggregateProvider.Compute(rows, ["p"], measures, alpha).Single(x => Equals(x["p"], "a"))["mix"]);   // no settings row: empty
+    }
 }
