@@ -105,6 +105,19 @@
       "create": "Services.Request",
       "edit": "Services.Sport",
       "delete": "Services.Sport"
+    },
+    "rowAccess": {
+      "default": "all",
+      "rules": [
+        {
+          "roles": [
+            "Services.Requester"
+          ],
+          "where": {
+            "registeredBy": "$user"
+          }
+        }
+      ]
     }
   }
 }

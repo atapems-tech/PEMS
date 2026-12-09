@@ -29,6 +29,9 @@
           "field": "resultId",
           "label": "title"
         }
+      ],
+      "filterable": [
+        "flightDate"
       ]
     }
   }

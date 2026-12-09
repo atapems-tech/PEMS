@@ -39,6 +39,9 @@
           "field": "activityId",
           "label": "title"
         }
+      ],
+      "filterable": [
+        "activityDate"
       ]
     }
   }

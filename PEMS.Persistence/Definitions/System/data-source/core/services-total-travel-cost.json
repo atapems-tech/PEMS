@@ -26,7 +26,10 @@
       ],
       "where": {
         "isActive": true
-      }
+      },
+      "filterable": [
+        "tripDate"
+      ]
     }
   }
 }
