@@ -140,6 +140,15 @@
           "filterable": false,
           "actions": [
             {
+              "key": "view",
+              "label": {
+                "fa": "باز کردن",
+                "en": "Open"
+              },
+              "url": "/p/km-bank-view?id={id}",
+              "method": "get"
+            },
+            {
               "key": "edit",
               "label": {
                 "fa": "ویرایش",
