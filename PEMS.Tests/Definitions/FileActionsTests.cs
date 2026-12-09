@@ -6,6 +6,10 @@ using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
 using PEMS.Application.Interfaces;
 using PEMS.Application.Uploads;
+using PEMS.Domain.Entities;
+using PEMS.Persistence.Context;
+using PEMS.Persistence.Identity;
+using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -79,6 +83,73 @@ public sealed class FileActionsTests
     private static UploadedFile File(string field, string name, int bytes) => new(field, name, "application/pdf", bytes, () => new MemoryStream(new byte[bytes]));
 
     private const string UploadJson = """{ "field": "attachment", "profile": "pdf", "folder": "vdr/comments", "required": true }""";
+
+    // ---- 1173: image.save (an upload or a drawn PNG into the protected image store, its URL on the user's own row)
+
+    private sealed class Images : IProtectedImageStore
+    {
+        public List<(string Folder, string Name, int Length)> Saved { get; } = [];
+        public Task<string> SaveAsync(string folder, string originalFileName, Stream content)
+        {
+            Saved.Add((folder, originalFileName, (int)content.Length));
+            return Task.FromResult($"/Files/Image/{folder}/{Saved.Count}{Path.GetExtension(originalFileName)}");
+        }
+        public Task<(Stream Content, string ContentType)?> OpenAsync(string folder, string name) => Task.FromResult<(Stream, string)?>(null);
+    }
+
+    private static readonly byte[] Png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D, 0x49, 0x48, 0x44, 0x52, 1, 2, 3, 4];
+
+    private const string PhotoJson = """{ "field": "file", "folder": "profile-photos", "row": { "entity": "Employee", "property": "PhotoPath", "owner": "EmployeeId", "user": "employee" } }""";
+    private const string SignatureJson = """{ "field": "signatureDataUrl", "source": "drawn", "folder": "signatures", "row": { "entity": "Employee", "property": "SignaturePath", "owner": "EmployeeId" } }""";
+
+    [Fact]
+    public async Task Image_save_stores_an_upload_or_a_drawn_png_and_writes_its_url_on_the_user_s_own_row_only()
+    {
+        var db = "images-" + Guid.NewGuid();
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+        {
+            ctx.Employees.AddRange(new Employee { EmployeeId = 11, FirstName = "Ana", LastName = "One", IsActive = true }, new Employee { EmployeeId = 12, FirstName = "Ben", LastName = "Two", IsActive = true });
+            ctx.Users.AddRange(new ApplicationUser { Id = 1, UserName = "ana", FullName = "Ana", EmployeeId = 11 }, new ApplicationUser { Id = 2, UserName = "nobody", FullName = "No Employee" });
+            ctx.SaveChanges();
+        }
+        var images = new Images();
+        var scopes = new ServiceCollection().AddScoped(_ => PemsDbContextFactory.CreateInMemory(db)).AddSingleton<IProtectedImageStore>(images).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>();
+        var guard = new Guard();
+        var action = new ImageSaveAction(guard, scopes, EntityCatalog.Default());
+        ActionInvocation Run(string json, string user, IReadOnlyList<UploadedFile>? files = null, params (string, string?)[] values)
+            => new(values.ToDictionary(v => v.Item1, v => v.Item2, StringComparer.Ordinal), "en", ["Viewer"], user, P(json), null, null, files);
+        UploadedFile Photo(int bytes) => new("file", "me.png", "image/png", bytes, () => new MemoryStream(Png));
+
+        var photo = await action.ExecuteAsync(Run(PhotoJson, "ana", [Photo(Png.Length)], ("id", "12")), default);   // an id in the input is ignored
+        Assert.True(photo.Ok);
+        Assert.Equal(UploadProfile.Image, guard.Calls.Single().Profile);
+        var drawn = await action.ExecuteAsync(Run(SignatureJson, "ana", null, ("signatureDataUrl", "data:image/png;base64," + Convert.ToBase64String(Png))), default);
+        Assert.True(drawn.Ok);
+        Assert.Equal([("profile-photos", "me.png", Png.Length), ("signatures", "signature.png", Png.Length)], images.Saved);
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+        {
+            Assert.Equal("/Files/Image/profile-photos/1.png", ctx.Employees.Single(e => e.EmployeeId == 11).PhotoPath);
+            Assert.Equal("/Files/Image/signatures/2.png", ctx.Employees.Single(e => e.EmployeeId == 11).SignaturePath);
+            Assert.Null(ctx.Employees.Single(e => e.EmployeeId == 12).PhotoPath);
+        }
+
+        Assert.False((await action.ExecuteAsync(Run(PhotoJson, "nobody", [Photo(Png.Length)]), default)).Ok);   // no employee: refused
+        Assert.True((await action.ExecuteAsync(Run(SignatureJson, "ana", null, ("signatureDataUrl", "data:image/png;base64," + Convert.ToBase64String("GIF89a-not-png!!!"u8.ToArray()))), default)).FieldErrors!.ContainsKey("signatureDataUrl"));
+        Assert.True((await action.ExecuteAsync(Run(SignatureJson, "ana", null, ("signatureDataUrl", "data:image/png;base64,***")), default)).FieldErrors!.ContainsKey("signatureDataUrl"));
+        Assert.True((await action.ExecuteAsync(Run(PhotoJson, "ana"), default)).FieldErrors!.ContainsKey("file"));
+        var refusing = new ImageSaveAction(new Guard(UploadCheckResult.Reject(UploadErrors.ContentMismatch, "me.png")), scopes, EntityCatalog.Default());
+        Assert.True((await refusing.ExecuteAsync(Run(PhotoJson, "ana", [Photo(Png.Length)]), default)).FieldErrors!.ContainsKey("file"));
+        Assert.Equal(2, images.Saved.Count);
+
+        string[] Codes(string json) => action.ValidateParameters(P(json)).Select(e => e.Pointer).ToArray();
+        Assert.Empty(Codes(PhotoJson));
+        Assert.Empty(Codes(SignatureJson));
+        Assert.Equal(["/folder"], Codes("""{ "field": "file", "folder": "vdr", "row": { "entity": "Employee", "property": "PhotoPath", "owner": "EmployeeId" } }"""));
+        Assert.Equal(["/row/property"], Codes("""{ "field": "file", "folder": "signatures", "row": { "entity": "Employee", "property": "EmployeeId", "owner": "EmployeeId" } }"""));
+        Assert.Equal(["/row/owner"], Codes("""{ "field": "file", "folder": "signatures", "row": { "entity": "Employee", "property": "PhotoPath", "owner": "FirstName" } }"""));
+        Assert.Equal(["/source", "/row/user"], Codes("""{ "field": "file", "source": "camera", "folder": "signatures", "row": { "entity": "Employee", "property": "PhotoPath", "owner": "EmployeeId", "user": "boss" } }"""));
+        Assert.Equal(["/row/entity"], Codes("""{ "field": "file", "folder": "signatures", "row": { "entity": "Nope", "property": "PhotoPath", "owner": "EmployeeId" } }"""));
+    }
 
     // ---- 596: file.upload
 

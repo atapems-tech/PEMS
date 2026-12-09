@@ -1,12 +1,15 @@
 using System.Globalization;
+using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using ClosedXML.Excel;
+using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Application.Uploads;
+using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -103,6 +106,120 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
         {
             ["key"] = key, ["fileName"] = name, ["size"] = file.Length.ToString(CultureInfo.InvariantCulture), ["contentType"] = UploadPolicy.ContentTypeFor(name),
         });
+    }
+}
+
+/// <summary>
+/// SCRUM-1173: <c>image.save</c>: an uploaded image, or a drawn signature sent as a PNG data URL, stored in the protected image store, and its URL written to a property of the
+/// user's own row. Parameters:
+/// <list type="bullet">
+/// <item><c>field</c>: the form field (a file, or the data URL for <c>"source": "drawn"</c>);</item>
+/// <item><c>source</c>: <c>"file"</c> (default; the upload guard with the image profile) or <c>"drawn"</c> (only PNG bytes);</item>
+/// <item><c>folder</c>: a protected folder (profile-photos, signatures, letter-images);</item>
+/// <item><c>row</c>: <c>{ "entity": "Employee", "property": "PhotoPath", "owner": "EmployeeId", "user": "employee" }</c>. The row is the one whose <c>owner</c> equals the
+/// signed-in user's employee id (or user id), never an id from the input. Only the stored URL is written, to a text property that is not the key or the owner;</item>
+/// <item><c>maxFileMb</c> (1-50, default 10); <c>noRow</c>: the fa/en message when the user has no such row.</item>
+/// </list>
+/// Returns <c>url</c>.
+/// </summary>
+public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory scopes, EntityCatalog catalog) : IActionHandler
+{
+    public const string HandlerKey = "image.save";
+    private const string PngPrefix = "data:image/png;base64,";
+    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "field", "source", "folder", "row", "maxFileMb", "noRow" };
+    private static readonly HashSet<string> Folders = new(StringComparer.Ordinal) { ProtectedImageStore.ProfilePhotos, ProtectedImageStore.Signatures, ProtectedImageStore.LetterImages };
+    private static readonly Regex FieldName = new("^[A-Za-z][A-Za-z0-9_.-]{0,60}$", RegexOptions.Compiled);
+
+    public string Key => HandlerKey;
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    private static TranslatableText Text(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
+
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        var errors = new List<DefinitionFieldError>();
+        foreach (var p in parameters ?? []) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a setting of image.save."));
+        if (EntityJson.Str(parameters?["field"]) is not { } field || !FieldName.IsMatch(field)) errors.Add(new("/field", "required", "Def_Err_Required", "field is the form field the image comes in."));
+        if (parameters?["source"] is { } source && EntityJson.Str(source) is not ("file" or "drawn")) errors.Add(new("/source", "wrong-type", "Def_Err_Type", "source is file or drawn."));
+        if (EntityJson.Str(parameters?["folder"]) is not { } folder || !Folders.Contains(folder)) errors.Add(new("/folder", "invalid-folder", "Def_Err_Type", $"folder is one of: {string.Join(", ", Folders)}."));
+        if (parameters?["maxFileMb"] is { } max && !(max is JsonValue v && v.TryGetValue<int>(out var mb) && mb is >= 1 and <= 50)) errors.Add(new("/maxFileMb", "range", "Def_Err_Range", "maxFileMb is a whole number from 1 to 50."));
+        if (parameters?["noRow"] is { } noRow) DataSourceDefinitionKind.CheckLabel(noRow, "/noRow", errors);
+        if (parameters?["row"] is not JsonObject row) { errors.Add(new("/row", "required", "Def_Err_Required", "row is { entity, property, owner, user }: the user's own row and the property the URL is written to.")); return errors; }
+        var entity = catalog.Get(EntityJson.Str(row["entity"]));
+        if (entity is null) { errors.Add(new("/row/entity", "unknown-entity", "Def_Err_UnknownEntity", "The entity is not registered.")); return errors; }
+        var owner = EntityJson.Str(row["owner"]);
+        var ownerType = owner is null ? null : entity.ClrType.GetProperty(owner)?.PropertyType;
+        if (ownerType is null || (Nullable.GetUnderlyingType(ownerType) ?? ownerType) != typeof(int)) errors.Add(new("/row/owner", "unknown-field", "Def_Err_UnknownField", $"owner is a whole-number property of {entity.Name} holding the user's id."));
+        if (row["user"] is { } user && EntityJson.Str(user) is not ("employee" or "user")) errors.Add(new("/row/user", "wrong-type", "Def_Err_Type", "user is employee or user."));
+        var property = EntityJson.Str(row["property"]);
+        if (property is null || property == entity.KeyProperty || property == owner || entity.ClrType.GetProperty(property)?.PropertyType != typeof(string) || entity.ClrType.GetProperty(property)!.SetMethod is null)
+            errors.Add(new("/row/property", "unknown-field", "Def_Err_UnknownField", $"property is a text property of {entity.Name}, not its key or owner."));
+        return errors;
+    }
+
+    public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        var p = invocation.Parameters;
+        if (ValidateParameters(p).Count > 0) return ActionOutcome.Refused(Text("The action is not set up.", "کنش درست تنظیم نشده است."));
+        var field = EntityJson.Str(p!["field"])!;
+        var folder = EntityJson.Str(p["folder"])!;
+        var row = (JsonObject)p["row"]!;
+        var entity = catalog.Get(EntityJson.Str(row["entity"]))!;
+        var drawn = EntityJson.Str(p["source"]) == "drawn";
+
+        using var scope = ActionScope.Open(scopes);
+        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        var user = await EntityUser.OfAsync(db, invocation.UserName, ct);
+        var id = user.Of(EntityJson.Str(row["user"]) == "user" ? EntityUserKey.UserId : EntityUserKey.EmployeeId);
+        var target = id is null ? null : await (Task<object?>)typeof(ImageSaveAction).GetMethod(nameof(OwnRowAsync), BindingFlags.NonPublic | BindingFlags.Static)!
+            .MakeGenericMethod(entity.ClrType).Invoke(null, [db, EntityJson.Str(row["owner"])!, id.Value, ct])!;
+        if (target is null)
+            return ActionOutcome.Refused(p["noRow"]?.Deserialize<TranslatableText>(PemsJson.Options)
+                ?? Text("No record of yours was found to save the image on.", "رکوردی از شما برای ذخیره‌ی تصویر یافت نشد."));
+
+        byte[] bytes;
+        string name;
+        if (drawn)
+        {
+            var value = invocation.Values.GetValueOrDefault(field);
+            var bad = Text("The drawing is empty or not valid; draw it again.", "امضا خالی است یا معتبر نیست؛ دوباره امضا کنید.");
+            if (string.IsNullOrWhiteSpace(value) || !value.StartsWith(PngPrefix, StringComparison.Ordinal)) return ActionOutcome.Refused(field, bad);
+            try { bytes = System.Convert.FromBase64String(value[PngPrefix.Length..]); }
+            catch (FormatException) { return ActionOutcome.Refused(field, bad); }
+            // SCRUM-202: a drawn image is not a form file, so it is checked here with the same allow-list (PNG bytes)
+            if (bytes.Length == 0 || !UploadPolicy.SignatureMatches(".png", bytes.AsSpan(0, Math.Min(bytes.Length, UploadPolicy.HeadLength)))) return ActionOutcome.Refused(field, bad);
+            name = "signature.png";
+        }
+        else
+        {
+            var file = invocation.Files?.FirstOrDefault(f => f.Field == field);
+            if (file is null || file.Length == 0) return ActionOutcome.Refused(field, Text("Choose an image.", "یک تصویر انتخاب کنید."));
+            var limitMb = p["maxFileMb"] is JsonValue mv && mv.TryGetValue<int>(out var mb) ? mb : 10;
+            if (file.Length > limitMb * 1024L * 1024L) return ActionOutcome.Refused(field, Text($"The image is larger than {limitMb} MB.", $"حجم تصویر بیش از {limitMb} مگابایت است."));
+            var check = await guard.CheckAsync(UploadProfile.Image, file.FileName, file.ContentType, file.Length, file.Open, ct);
+            if (!check.Ok) return ActionOutcome.Refused(field, Text("This image type is not supported or its content does not match.", "نوع این تصویر پشتیبانی نمی‌شود یا محتوای آن مطابقت ندارد."));
+            await using var stream = file.Open();
+            using var copy = new MemoryStream();
+            await stream.CopyToAsync(copy, ct);
+            bytes = copy.ToArray();
+            name = check.FileName ?? UploadPolicy.SafeFileName(file.FileName);
+        }
+
+        var images = scope.ServiceProvider.GetRequiredService<IProtectedImageStore>();
+        using var content = new MemoryStream(bytes);
+        var url = await images.SaveAsync(folder, name, content);
+        entity.ClrType.GetProperty(EntityJson.Str(row["property"])!)!.SetValue(target, url);
+        await db.SaveChangesAsync(ct);
+        return ActionOutcome.Done(returned: new Dictionary<string, string?> { ["url"] = url });
+    }
+
+    /// <summary>The row whose owner property is the user's id (tracked, to be written).</summary>
+    private static async Task<object?> OwnRowAsync<T>(PEMSDbContext db, string owner, int id, CancellationToken ct) where T : class
+    {
+        var x = System.Linq.Expressions.Expression.Parameter(typeof(T), "x");
+        var member = System.Linq.Expressions.Expression.Property(x, owner);
+        var body = System.Linq.Expressions.Expression.Equal(member, System.Linq.Expressions.Expression.Constant(id, member.Type));
+        return await db.Set<T>().Where(System.Linq.Expressions.Expression.Lambda<Func<T, bool>>(body, x)).Take(2).SingleOrDefaultAsync(ct);
     }
 }
 
