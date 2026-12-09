@@ -145,8 +145,10 @@ public sealed record DataGridOptions : FrameOptions
     /// <summary>Height of the scroll area in pixels.</summary>
     public int Height { get; init; } = 480;
     public string Density { get; init; } = "comfortable";
-    /// <summary>Typed Baseline (owner decision 2026-12-02; SCRUM-1024: variant): the general look a screen chooses for this grid; the script maps it in <c>VARIANTS</c> (<c>minimal</c>: the SCRUM-846 look, icon toolbar, filter row behind a button, page filters and the count strip docked into the grid; <c>collapsible</c>: a docked one-row strip starts hidden behind the Summary button; <c>toolbar</c>: a one-row action bar fits its container and its menus open over the content; <c>facets</c>: a one-row strip whose counts look clickable) and the CSS scopes by <c>[data-pems-variant]</c>. Null or <c>default</c> keeps the baseline grid (SCRUM-937).</summary>
+    /// <summary>Typed Baseline (owner decision 2026-12-02; SCRUM-1024: variant): the general look a screen chooses for this grid; the script maps it in <c>VARIANTS</c> (<c>minimal</c>: the SCRUM-846 look, icon toolbar, filter row behind a button, page filters and the count strip docked into the grid; <c>embedded</c>: compact child/dashboard widget with filter row behind a button and slim footer; <c>collapsible</c>: a docked one-row strip starts hidden behind the Summary button; <c>toolbar</c>: a one-row action bar fits its container and its menus open over the content; <c>facets</c>: a one-row strip whose counts look clickable) and the CSS scopes by <c>[data-pems-variant]</c>. Null or <c>default</c> keeps the baseline grid (SCRUM-937).</summary>
     public string? Variant { get; init; }
+    /// <summary>Typed Baseline shared size (<c>sm</c>, <c>md</c> or <c>lg</c>; null keeps default <c>md</c>).</summary>
+    public string? Size { get; init; }
     public bool Selectable { get; init; }
     public IReadOnlyList<GridBulkAction> BulkActions { get; init; } = [];
     public string? ExportUrl { get; init; }
