@@ -73,7 +73,7 @@
         {
           "id": "tip",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "tip",
             "blocks": [
               {

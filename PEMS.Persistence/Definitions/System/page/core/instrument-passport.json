@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "instrument-record",
             "fields": [
               {
@@ -335,7 +335,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -400,7 +400,7 @@
         {
           "id": "calibrations",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "calibrations",
             "title": {
               "en": "Calibration history",
@@ -497,7 +497,7 @@
         {
           "id": "alarms",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "alarms",
             "title": {
               "en": "Alarms",
@@ -599,7 +599,7 @@
         {
           "id": "cause-effects",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "cause-effects",
             "title": {
               "en": "Cause and effect",
@@ -680,7 +680,7 @@
         {
           "id": "control-loop",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "control-loop",
             "title": {
               "en": "Control loop",
@@ -735,7 +735,7 @@
         {
           "id": "io-points",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "io-points",
             "title": {
               "en": "IO points",

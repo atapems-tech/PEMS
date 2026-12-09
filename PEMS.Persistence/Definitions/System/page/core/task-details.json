@@ -20,7 +20,10 @@
         {
           "id": "head",
           "component": "record-view",
-          "options": {
+          "settings": {
+            "variant": "minimal"
+          },
+          "inputs": {
             "id": "task-head",
             "fields": [
               {
@@ -181,8 +184,7 @@
                 },
                 "wide": true
               }
-            ],
-            "variant": "minimal"
+            ]
           },
           "bindings": {
             "record": {
@@ -195,12 +197,14 @@
         {
           "id": "tools",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 1,
+            "height": 110
+          },
+          "inputs": {
             "id": "task-tools",
             "url": "/d/task-head?f.id={{params.id|url}}",
             "idField": "id",
-            "pageSize": 1,
-            "height": 110,
             "columns": [
               {
                 "key": "key",
@@ -341,7 +345,7 @@
         {
           "id": "h-subtasks",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-subtasks",
             "blocks": [
               {
@@ -366,7 +370,7 @@
         {
           "id": "task-subtasks",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "task-subtasks",
             "url": "/d/task-subtasks?f.id={{params.id|url}}",
             "idField": "id",
@@ -472,7 +476,7 @@
         {
           "id": "h-links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-links",
             "blocks": [
               {
@@ -496,7 +500,7 @@
         {
           "id": "task-links",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "task-links",
             "url": "/d/task-links?f.id={{params.id|url}}",
             "idField": "id",
@@ -580,7 +584,7 @@
         {
           "id": "h-comments",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-comments",
             "blocks": [
               {
@@ -604,7 +608,7 @@
         {
           "id": "task-comments",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "task-comments",
             "url": "/d/task-comments?f.id={{params.id|url}}",
             "idField": "id",
@@ -671,7 +675,7 @@
         {
           "id": "h-history",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-history",
             "blocks": [
               {
@@ -695,7 +699,7 @@
         {
           "id": "task-history",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "task-history",
             "url": "/d/task-history?f.id={{params.id|url}}",
             "idField": "id",
@@ -748,36 +752,42 @@
         {
           "id": "back",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "Back to tasks",
               "fa": "بازگشت به فهرست"
             },
-            "tone": "neutral",
             "href": "/p/task-all-work"
           }
         },
         {
           "id": "change-status",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
             "label": {
               "en": "Change status",
               "fa": "تغییر وضعیت"
             },
-            "tone": "primary",
             "href": "/f/task-update-status?taskItemId={{params.id|url}}"
           }
         },
         {
           "id": "add-subtask",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "Add subtask",
               "fa": "افزودن زیروظیفه"
             },
-            "tone": "neutral",
             "href": "/f/tm-create-subtask?parentId={{params.id|url}}"
           }
         }

@@ -252,9 +252,11 @@ public class DefinitionServiceTests
     }
 
     [Theory]
-    [InlineData("""{"layout":"l","regions":{"main":[{"id":"a","component":"nope","options":{}}]}}""", "/regions/main/0/component", "unknown-component")]
-    [InlineData("""{"layout":"l","regions":{"main":[{"id":"a","component":"button","options":{"label":{"en":"x"},"bogus":1}}]}}""", "/regions/main/0/options/bogus", "unknown-property")]
-    [InlineData("""{"layout":"l","regions":{"main":[{"id":"a","component":"button","options":{"label":{"en":"x"}}},{"id":"a","component":"button","options":{"label":{"en":"x"}}}]}}""", "/regions/main/1/id", "duplicate")]
+    [InlineData("""{"layout":"l","regions":{"main":[{"id":"a","component":"nope","inputs":{}}]}}""", "/regions/main/0/component", "unknown-component")]
+    [InlineData("""{"layout":"l","regions":{"main":[{"id":"a","component":"button","inputs":{"label":{"en":"x"},"bogus":1}}]}}""", "/regions/main/0/inputs/bogus", "unknown-property")]
+    [InlineData("""{"layout":"l","regions":{"main":[{"id":"a","component":"button","inputs":{"label":{"en":"x"}}},{"id":"a","component":"button","inputs":{"label":{"en":"x"}}}]}}""", "/regions/main/1/id", "duplicate")]
+    [InlineData("""{"layout":"l","regions":{"main":[{"id":"a","component":"button","settings":{"label":{"en":"x","fa":"x"}}}]}}""", "/regions/main/0/settings/label", "wrong-group")]   // SCRUM-1217
+    [InlineData("""{"layout":"l","regions":{"main":[{"id":"a","component":"button","options":{"label":{"en":"x","fa":"x"}}}]}}""", "/regions/main/0/options", "unknown-property")]   // SCRUM-1217: no options list any more
     [InlineData("""{"regions":{"main":[]}}""", "/layout", "required")]
     [InlineData("""{"layout":"l"}""", "/regions", "required")]
     [InlineData("""{"layout":"l","regions":{"main":[]},"script":"x"}""", "/script", "unknown-property")]

@@ -109,7 +109,10 @@
         {
           "id": "usages",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "selectable": false
+          },
+          "inputs": {
             "id": "definition-usages",
             "url": "/d/definition-usages-grid?f.ref=eq:{{params.id|url}}",
             "idField": "ref",
@@ -139,7 +142,6 @@
                 "width": 140
               }
             ],
-            "selectable": false,
             "texts": {
               "search": {
                 "en": "Search",
@@ -221,24 +223,28 @@
         {
           "id": "edit",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
             "label": {
               "en": "Edit",
               "fa": "ویرایش"
             },
-            "tone": "primary",
             "href": "/p/definition-editor?ref={{params.id|url}}&pointer=%2F"
           }
         },
         {
           "id": "history",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "History and export",
               "fa": "تاریخچه و خروجی"
             },
-            "tone": "neutral",
             "href": "/p/definition-history?ref={{params.id|url}}"
           }
         }

@@ -137,5 +137,20 @@
       "en": "Text",
       "fa": "متن"
     }
-  }
+  },
+  "settings": [
+    "skin",
+    "size",
+    "frame",
+    "dialogCssClass",
+    "css",
+    "variant"
+  ],
+  "inputs": [
+    "id",
+    "title",
+    "closeLabel",
+    "body",
+    "attributes"
+  ]
 }

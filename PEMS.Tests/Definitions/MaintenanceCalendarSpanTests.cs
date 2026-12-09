@@ -17,9 +17,9 @@ public sealed class MaintenanceCalendarSpanTests
     public void The_calendar_takes_its_span_from_the_address_and_the_page_links_Day_Week_and_Month()
     {
         var content = Page()["payload"]!["regions"]!["content"]!.AsArray();
-        var month = content.First(r => (string?)r!["id"] == "month")!["options"]!;
+        var month = content.First(r => (string?)r!["id"] == "month")!.Opts();
         Assert.Equal("{{params.span}}", (string?)month["span"]);   // empty or unknown: the month, as before
-        var links = content.First(r => (string?)r!["id"] == "links")!["options"]!["blocks"]!.AsArray().Select(b => (string?)b!["href"]).ToList();
+        var links = content.First(r => (string?)r!["id"] == "links")!.Opts()["blocks"]!.AsArray().Select(b => (string?)b!["href"]).ToList();
         Assert.Contains("/p/maintenance-calendar?span=day", links);
         Assert.Contains("/p/maintenance-calendar?span=week", links);
         Assert.Contains("/p/maintenance-calendar", links);

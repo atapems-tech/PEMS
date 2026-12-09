@@ -20,7 +20,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "task-manager-links",
             "blocks": [
               {
@@ -60,12 +60,14 @@
         {
           "id": "head",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 1,
+            "height": 90
+          },
+          "inputs": {
             "id": "task-manager-head",
             "url": "/d/task-manager-head",
             "idField": "id",
-            "pageSize": 1,
-            "height": 90,
             "columns": [
               {
                 "key": "notice",
@@ -106,7 +108,7 @@
         {
           "id": "spaces",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "task-manager-spaces",
             "url": "/d/task-manager-spaces",
             "idField": "id",

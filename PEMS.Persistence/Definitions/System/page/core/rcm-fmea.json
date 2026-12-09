@@ -20,7 +20,7 @@
         {
           "id": "intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "intro",
             "blocks": [
               {
@@ -36,12 +36,14 @@
         {
           "id": "figures",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 1,
+            "height": 90
+          },
+          "inputs": {
             "id": "rcm-figures",
             "url": "/d/rcm-fmea-summary",
             "idField": "classesWithEquipment",
-            "pageSize": 1,
-            "height": 90,
             "columns": [
               {
                 "key": "classesWithEquipment",
@@ -112,7 +114,7 @@
         {
           "id": "classes",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "rcm-fmea-classes",
             "url": "/d/rcm-fmea-classes",
             "idField": "equipmentClassId",

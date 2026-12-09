@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "bulk-filters",
             "resetUrl": "/p/barcode-bulk",
             "fields": [
@@ -74,7 +74,7 @@
         {
           "id": "go",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "go",
             "blocks": [
               {
@@ -99,7 +99,12 @@
         {
           "id": "candidates",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 50,
+            "height": 480,
+            "selectable": true
+          },
+          "inputs": {
             "id": "candidates",
             "url": "/d/barcode-candidates?f.disciplineId={{params.disciplineId|url}}&f.equipmentType={{params.equipmentType|url}}&f.tagSearch={{params.tagSearch|url}}",
             "idField": "equipmentId",
@@ -147,9 +152,6 @@
                 "type": "bool"
               }
             ],
-            "pageSize": 50,
-            "height": 480,
-            "selectable": true,
             "bulkActions": [
               {
                 "key": "generate",

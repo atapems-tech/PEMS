@@ -19,7 +19,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "links",
             "blocks": [
               {
@@ -100,7 +100,11 @@
         {
           "id": "quality",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 150
+          },
+          "inputs": {
             "id": "quality",
             "url": "/d/rel-data-quality",
             "idField": "totalActiveEquipment",
@@ -321,9 +325,7 @@
                 "width": 140,
                 "type": "number"
               }
-            ],
-            "pageSize": 5,
-            "height": 150
+            ]
           }
         }
       ]

@@ -19,7 +19,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "links",
             "blocks": [
               {
@@ -44,20 +44,26 @@
         {
           "id": "reset",
           "component": "action-button",
-          "options": {
+          "settings": {
+            "tone": "danger"
+          },
+          "inputs": {
             "action": "dashboard-reset",
             "label": {
               "en": "Reset to default",
               "fa": "بازگشت به پیش‌فرض"
             },
-            "tone": "danger",
             "icon": "bi-arrow-counterclockwise"
           }
         },
         {
           "id": "layout",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 50,
+            "height": 460
+          },
+          "inputs": {
             "id": "dashboard-layout",
             "url": "/d/dashboard-layout-grid",
             "idField": "widgetKey",
@@ -95,9 +101,7 @@
                 },
                 "width": 120
               }
-            ],
-            "pageSize": 50,
-            "height": 460
+            ]
           }
         }
       ]

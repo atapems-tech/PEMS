@@ -19,7 +19,7 @@
         {
           "id": "performance-notes",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "performance-notes",
             "blocks": [
               {

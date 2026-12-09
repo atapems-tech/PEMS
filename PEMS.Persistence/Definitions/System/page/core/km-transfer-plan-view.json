@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "km-transfer-plan-record",
             "fields": [
               {
@@ -70,7 +70,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -103,7 +103,7 @@
         {
           "id": "km-transfer-step",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "km-transfer-step",
             "title": {
               "fa": "گام‌های انتقال",

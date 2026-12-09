@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "km-suggestion-record",
             "fields": [
               {
@@ -268,7 +268,7 @@
         {
           "id": "workflow",
           "component": "def:entity-workflow",
-          "options": {
+          "inputs": {
             "id": "km-suggestion-workflow",
             "url": "/d/km-suggestion-workflow?f.id={{params.id|url}}",
             "action": "/a/km-suggestion-workflow-execute",
@@ -278,7 +278,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -311,7 +311,7 @@
         {
           "id": "km-suggestion-score",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "km-suggestion-score",
             "title": {
               "fa": "امتیاز معیارها",

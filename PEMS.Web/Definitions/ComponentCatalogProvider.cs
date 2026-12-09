@@ -22,6 +22,8 @@ public sealed class ComponentCatalogGridProvider(ComponentManifestCatalog catalo
             ["nameKey"] = m.NameKey,
             ["parameters"] = string.Join(", ", m.Parameters.Select(p => p.Name + (p.Required ? "*" : ""))),
             ["sample"] = m.Sample?.ToJsonString(),
+            ["settings"] = string.Join(", ", m.Settings),   // SCRUM-1217: the two groups of a rendered component
+            ["inputs"] = string.Join(", ", m.Inputs),
             ["options"] = m.Options.ToJsonString()
         }).ToList();
 

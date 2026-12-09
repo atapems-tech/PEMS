@@ -19,7 +19,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "organization-positions-links",
             "blocks": [
               {
@@ -60,7 +60,7 @@
         {
           "id": "note",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "organization-positions-note",
             "blocks": [
               {
@@ -76,7 +76,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "organization-positions",
             "url": "/d/organization-positions-rows",
             "idField": "positionId",
@@ -256,13 +256,15 @@
         {
           "id": "tree",
           "component": "data-view",
-          "options": {
+          "settings": {
+            "view": "tree",
+            "pageSize": 500,
+            "height": 560
+          },
+          "inputs": {
             "id": "organization-positions-tree",
             "url": "/d/organization-positions-rows",
-            "view": "tree",
             "itemUrl": "/f/organization-position-edit/{id}",
-            "pageSize": 500,
-            "height": 560,
             "fields": {
               "id": "positionId",
               "parent": "parentPositionId",

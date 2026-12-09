@@ -20,12 +20,14 @@
         {
           "id": "back",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "Back to the list",
               "fa": "بازگشت به فهرست"
             },
-            "tone": "neutral",
             "href": "/p/work-orders"
           }
         }
@@ -34,7 +36,7 @@
         {
           "id": "stepper",
           "component": "stepper",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Work order stages",
               "fa": "مراحل دستورکار"
@@ -51,7 +53,7 @@
         {
           "id": "head",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "work-order-head",
             "fields": [
               {
@@ -230,13 +232,15 @@
         {
           "id": "actions",
           "component": "data-grid",
-          "options": {
-            "id": "work-order-actions",
+          "settings": {
             "variant": "toolbar",
+            "pageSize": 1,
+            "height": 110
+          },
+          "inputs": {
+            "id": "work-order-actions",
             "url": "/d/work-order-head?f.id={{params.id|url}}",
             "idField": "id",
-            "pageSize": 1,
-            "height": 110,
             "columns": [
               {
                 "key": "status",
@@ -438,7 +442,7 @@
         {
           "id": "h-actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-actions",
             "blocks": [
               {
@@ -455,7 +459,7 @@
         {
           "id": "workflow-actions",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "workflow-actions",
             "url": "/d/work-order-workflow-actions?f.id={{params.id|url}}",
             "idField": "id",
@@ -522,7 +526,7 @@
         {
           "id": "h-workflow-history",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-workflow-history",
             "blocks": [
               {
@@ -539,7 +543,7 @@
         {
           "id": "workflow-history",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "workflow-history",
             "url": "/d/work-order-workflow-history?f.id={{params.id|url}}",
             "idField": "id",
@@ -599,7 +603,7 @@
         {
           "id": "h-status-history",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-status-history",
             "blocks": [
               {
@@ -616,7 +620,7 @@
         {
           "id": "status-history",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "status-history",
             "url": "/d/work-order-status-history?f.id={{params.id|url}}",
             "idField": "id",
@@ -668,7 +672,7 @@
         {
           "id": "h-review",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-review",
             "blocks": [
               {
@@ -685,7 +689,7 @@
         {
           "id": "review",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "review",
             "url": "/d/work-order-review?f.id={{params.id|url}}",
             "idField": "id",
@@ -735,7 +739,7 @@
         {
           "id": "findings",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "findings",
             "url": "/d/work-order-findings?f.workOrderId=eq:{{params.id|url}}",
             "idField": "workOrderDisciplineFindingId",
@@ -804,7 +808,7 @@
         {
           "id": "h-labor",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-labor",
             "blocks": [
               {
@@ -821,7 +825,7 @@
         {
           "id": "labor",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "labor",
             "url": "/d/work-order-labor?f.workOrderId=eq:{{params.id|url}}",
             "idField": "workOrderLaborId",
@@ -892,7 +896,7 @@
         {
           "id": "h-spares",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-spares",
             "blocks": [
               {
@@ -909,7 +913,7 @@
         {
           "id": "spares",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "spares",
             "url": "/d/work-order-spares?f.id={{params.id|url}}",
             "idField": "id",
@@ -996,7 +1000,7 @@
         {
           "id": "h-tasks",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-tasks",
             "blocks": [
               {
@@ -1013,7 +1017,7 @@
         {
           "id": "tasks",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "tasks",
             "url": "/d/work-order-tasks?f.id={{params.id|url}}",
             "idField": "id",
@@ -1108,7 +1112,7 @@
         {
           "id": "h-skills",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-skills",
             "blocks": [
               {
@@ -1125,7 +1129,7 @@
         {
           "id": "skills",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "skills",
             "url": "/d/work-order-skills?f.id={{params.id|url}}",
             "idField": "id",
@@ -1185,7 +1189,7 @@
         {
           "id": "h-materials",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-materials",
             "blocks": [
               {
@@ -1202,7 +1206,7 @@
         {
           "id": "materials",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "materials",
             "url": "/d/work-order-materials?f.id={{params.id|url}}",
             "idField": "id",
@@ -1288,7 +1292,7 @@
         {
           "id": "h-intake",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-intake",
             "blocks": [
               {
@@ -1305,7 +1309,7 @@
         {
           "id": "intake",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "intake",
             "url": "/d/work-order-intake?f.id={{params.id|url}}",
             "idField": "id",
@@ -1357,7 +1361,7 @@
         {
           "id": "h-crew",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-crew",
             "blocks": [
               {
@@ -1374,7 +1378,7 @@
         {
           "id": "crews",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "crews",
             "url": "/d/work-order-crews?f.id={{params.id|url}}",
             "idField": "id",

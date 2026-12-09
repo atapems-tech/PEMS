@@ -134,5 +134,24 @@
       "fa": "ذخیره"
     },
     "tone": "primary"
-  }
+  },
+  "settings": [
+    "tone",
+    "size",
+    "type",
+    "opens",
+    "outline",
+    "css",
+    "skin",
+    "variant"
+  ],
+  "inputs": [
+    "label",
+    "disabled",
+    "name",
+    "value",
+    "href",
+    "rowKey",
+    "confirm"
+  ]
 }

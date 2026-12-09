@@ -19,9 +19,11 @@
         {
           "id": "back",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": "Back to the list",
-            "tone": "neutral",
             "href": "/p/work-requests"
           }
         }
@@ -30,7 +32,7 @@
         {
           "id": "head",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "head",
             "fields": [
               {
@@ -237,7 +239,7 @@
         {
           "id": "actions",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "actions",
             "url": "/d/work-request-head?f.id=eq:{{params.id|url}}",
             "idField": "id",
@@ -342,7 +344,7 @@
         {
           "id": "stages",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "stages",
             "url": "/d/work-request-stages?f.id=eq:{{params.id|url}}",
             "idField": "id",
@@ -394,7 +396,7 @@
         {
           "id": "workflow-actions",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "workflow-actions",
             "url": "/d/work-request-workflow-actions?f.id=eq:{{params.id|url}}",
             "idField": "actionType",
@@ -469,7 +471,7 @@
         {
           "id": "workflow-history",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "workflow-history",
             "url": "/d/work-request-workflow-history?f.id=eq:{{params.id|url}}",
             "idField": "id",
@@ -541,7 +543,7 @@
         {
           "id": "status-history",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "status-history",
             "url": "/d/work-request-status-history?f.id=eq:{{params.id|url}}",
             "idField": "id",

@@ -62,7 +62,7 @@
         {
           "id": "growth-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "growth-title",
             "blocks": [
               {
@@ -79,12 +79,14 @@
         {
           "id": "growth",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 24,
+            "height": 260
+          },
+          "inputs": {
             "id": "definition-growth",
             "url": "/d/definition-growth-grid",
             "idField": "month",
-            "pageSize": 24,
-            "height": 260,
             "columns": [
               {
                 "key": "month",
@@ -118,7 +120,7 @@
         {
           "id": "health-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "health-title",
             "blocks": [
               {
@@ -135,12 +137,14 @@
         {
           "id": "health",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 20,
+            "height": 320
+          },
+          "inputs": {
             "id": "definition-health",
             "url": "/d/definition-health-grid",
             "idField": "metric",
-            "pageSize": 20,
-            "height": 320,
             "columns": [
               {
                 "key": "metric",

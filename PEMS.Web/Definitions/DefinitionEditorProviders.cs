@@ -129,14 +129,15 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes, Co
         var node = payload;
         for (var i = 0; i < segments.Count; i++)
         {
-            if (segments[i] == "options" && node is JsonObject instance && instance["component"] is JsonValue c && c.GetValueKind() == JsonValueKind.String
+            if (segments[i] is PEMS.UI.Abstractions.ComponentSettings.SettingsKey or PEMS.UI.Abstractions.ComponentSettings.InputsKey && node is JsonObject instance && instance["component"] is JsonValue c && c.GetValueKind() == JsonValueKind.String
                 && c.GetValue<string>() is { Length: > 0 } key && !ComponentTemplate.IsDefinitionRef(key))
             {
                 ComponentManifest manifest;
                 try { manifest = catalog.Get(key); }
                 catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { return null; }
                 var rest = JsonPointer.Of(segments.Skip(i + 1));
-                return (DefinitionSchemas.FromSchema(manifest.Options, rest), instance["options"], rest);
+                // SCRUM-1217: the settings and the inputs are two groups, each with the part of the manifest schema it holds
+                return (DefinitionSchemas.FromSchema(ManifestGroups.Of(manifest, segments[i]), rest), instance[segments[i]], rest);
             }
             node = JsonPointer.Resolve(node, JsonPointer.Of([segments[i]]));
         }
@@ -228,4 +229,19 @@ public sealed class DefinitionUpstreamGridProvider(IServiceScopeFactory scopes) 
             ["basedOnShippedVersion"] = upstream.BasedOnShippedVersion, ["publishedVersion"] = upstream.PublishedVersion, ["truncated"] = upstream.Truncated,
             ["openUrl"] = DefinitionEditorLinks.Open(reference, JsonPointer.Parent(DefinitionEditorProblems.Normalize(d.Pointer)))
         }).ToList();
+}
+
+/// <summary>SCRUM-1217: the part of a component's options schema one group (settings or inputs) of a rendered component holds.</summary>
+internal static class ManifestGroups
+{
+    public static JsonNode Of(ComponentManifest manifest, string group)
+    {
+        var names = (group == PEMS.UI.Abstractions.ComponentSettings.SettingsKey ? manifest.Settings : manifest.Inputs).ToHashSet(StringComparer.Ordinal);
+        var schema = (JsonObject)manifest.Options.DeepClone();
+        if (schema["properties"] is JsonObject properties)
+            foreach (var name in properties.Select(p => p.Key).Where(n => !names.Contains(n)).ToList()) properties.Remove(name);
+        if (schema["required"] is JsonArray required)
+            foreach (var r in required.Where(r => r is null || !names.Contains((string)r!)).ToList()) required.Remove(r);
+        return schema;
+    }
 }

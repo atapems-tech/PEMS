@@ -64,5 +64,15 @@
   "sample": {
     "size": "sm",
     "tone": "neutral"
-  }
+  },
+  "settings": [
+    "grow",
+    "size",
+    "tone",
+    "css",
+    "variant"
+  ],
+  "inputs": [
+    "attributes"
+  ]
 }

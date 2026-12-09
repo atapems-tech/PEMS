@@ -297,7 +297,7 @@ public sealed class DefinitionCutoverTests
     private static readonly CultureInfo Fa = new("fa");
 
     private static string Alert(string id, string en, string fa)
-        => "{\"id\":\"" + id + "\",\"component\":\"alert\",\"options\":{\"title\":{\"en\":\"" + en + "\",\"fa\":\"" + fa + "\"},\"tone\":\"info\"}}";
+        => "{\"id\":\"" + id + "\",\"component\":\"alert\",\"settings\":{\"tone\":\"info\"},\"inputs\":{\"title\":{\"en\":\"" + en + "\",\"fa\":\"" + fa + "\"}}}";
 
     [Fact]
     public async Task The_page_renderer_writes_the_same_page_from_the_database_as_from_the_files()

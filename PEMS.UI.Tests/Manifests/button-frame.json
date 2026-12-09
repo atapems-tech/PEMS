@@ -69,5 +69,18 @@
   "sample": {
     "tone": "primary",
     "size": "sm"
-  }
+  },
+  "settings": [
+    "tone",
+    "size",
+    "outline",
+    "css",
+    "as",
+    "plain",
+    "variant"
+  ],
+  "inputs": [
+    "disabled",
+    "attributes"
+  ]
 }

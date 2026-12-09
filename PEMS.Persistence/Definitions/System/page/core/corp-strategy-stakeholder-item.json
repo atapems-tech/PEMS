@@ -20,13 +20,15 @@
         {
           "id": "export",
           "component": "action-button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "action": "corp-strategy-stakeholder-item-export",
             "label": {
               "fa": "خروجی اکسل",
               "en": "Excel export"
             },
-            "tone": "neutral",
             "icon": "bi-download"
           }
         }

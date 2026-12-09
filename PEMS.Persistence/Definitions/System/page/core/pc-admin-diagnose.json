@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "pc-admin-diagnose-filters",
             "resetUrl": "/p/pc-admin-diagnose",
             "submit": {
@@ -89,11 +89,13 @@
         {
           "id": "lines",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 50
+          },
+          "inputs": {
             "id": "pc-admin-diagnose-lines",
             "url": "/d/pc-admin-preview-lines?key={{params.key|url}}&requesterEmployeeId={{params.requesterEmployeeId|url}}&commodityGroupId={{params.commodityGroupId|url}}",
             "idField": "name",
-            "pageSize": 50,
             "columns": [
               {
                 "key": "kind",
@@ -138,7 +140,7 @@
         {
           "id": "back",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "back",
             "blocks": [
               {

@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-stakeholder-record",
             "fields": [
               {
@@ -80,7 +80,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -105,7 +105,7 @@
         {
           "id": "stakeholder-item",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-stakeholder-stakeholder-item",
             "title": {
               "fa": "مورد ذی‌نفع",
@@ -153,7 +153,7 @@
         {
           "id": "stakeholder-item-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "stakeholder-item-new",
             "blocks": [
               {
@@ -170,7 +170,7 @@
         {
           "id": "stakeholder-review",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-stakeholder-stakeholder-review",
             "title": {
               "fa": "پایش ذی‌نفع",
@@ -220,7 +220,7 @@
         {
           "id": "stakeholder-review-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "stakeholder-review-new",
             "blocks": [
               {

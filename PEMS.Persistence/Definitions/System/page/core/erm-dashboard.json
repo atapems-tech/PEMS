@@ -19,7 +19,7 @@
         {
           "id": "risks",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "ریسک‌ها و فرصت‌های فعال",
               "en": "Active risks and opportunities"
@@ -39,7 +39,7 @@
         {
           "id": "high",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "ریسک‌های سطح بالا",
               "en": "High risks"
@@ -59,7 +59,7 @@
         {
           "id": "avg-rpn",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "میانگین عدد اولویت",
               "en": "Average RPN"
@@ -79,7 +79,7 @@
         {
           "id": "actions",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "اقدام‌های در جریان",
               "en": "Actions in progress"
@@ -99,7 +99,7 @@
         {
           "id": "progress",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "میانگین پیشرفت اقدام‌های در جریان",
               "en": "Average progress of open actions"
@@ -119,7 +119,7 @@
         {
           "id": "events",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "رخدادها",
               "en": "Events"
@@ -139,7 +139,7 @@
         {
           "id": "loss",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "جمع زیان",
               "en": "Total loss"
@@ -161,7 +161,7 @@
         {
           "id": "heat-risk-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "heat-risk-title",
             "blocks": [
               {
@@ -178,7 +178,7 @@
         {
           "id": "heat-risk",
           "component": "def:entity-matrix",
-          "options": {
+          "inputs": {
             "id": "heat-risk",
             "url": "/d/erm-matrix",
             "rowField": "severity",
@@ -251,7 +251,7 @@
         {
           "id": "heat-opportunity-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "heat-opportunity-title",
             "blocks": [
               {
@@ -268,7 +268,7 @@
         {
           "id": "heat-opportunity",
           "component": "def:entity-matrix",
-          "options": {
+          "inputs": {
             "id": "heat-opportunity",
             "url": "/d/erm-matrix-opportunity",
             "rowField": "severity",
@@ -341,7 +341,7 @@
         {
           "id": "by-level",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "by-level",
             "title": {
               "fa": "ریسک‌ها به تفکیک سطح",
@@ -382,7 +382,7 @@
         {
           "id": "by-type",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "by-type",
             "title": {
               "fa": "ریسک‌ها و فرصت‌ها",
@@ -425,7 +425,7 @@
         {
           "id": "by-strategy",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "by-strategy",
             "title": {
               "fa": "ریسک‌ها به تفکیک راهبرد تیمار",
@@ -466,7 +466,7 @@
         {
           "id": "actions-by-state",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "actions-by-state",
             "title": {
               "fa": "اقدام‌های تیمار به تفکیک وضعیت",
@@ -507,7 +507,7 @@
         {
           "id": "by-unit",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "by-unit",
             "title": {
               "fa": "ریسک‌ها به تفکیک واحد",
@@ -548,7 +548,7 @@
         {
           "id": "actions-by-unit",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "actions-by-unit",
             "title": {
               "fa": "اقدام‌های تیمار به تفکیک واحد",
@@ -589,7 +589,7 @@
         {
           "id": "events-by-risk",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "events-by-risk",
             "title": {
               "fa": "رخدادها و زیان‌ها به تفکیک ریسک",
@@ -632,33 +632,37 @@
         {
           "id": "export-entry",
           "component": "action-button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "action": "erm-entry-export",
             "label": {
               "fa": "خروجی: ثبت ریسک‌ها",
               "en": "Export: Risk register"
             },
-            "tone": "neutral",
             "icon": "bi-download"
           }
         },
         {
           "id": "export-action",
           "component": "action-button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "action": "erm-action-export",
             "label": {
               "fa": "خروجی: اقدام‌های تیمار",
               "en": "Export: Treatment actions"
             },
-            "tone": "neutral",
             "icon": "bi-download"
           }
         },
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "links",
             "blocks": [
               {

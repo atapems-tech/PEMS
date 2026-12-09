@@ -19,7 +19,7 @@
         {
           "id": "swot-s",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-swot-s",
             "title": {
               "fa": "نقاط قوت (S)",
@@ -92,7 +92,7 @@
         {
           "id": "swot-w",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-swot-w",
             "title": {
               "fa": "نقاط ضعف (W)",
@@ -165,7 +165,7 @@
         {
           "id": "swot-o",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-swot-o",
             "title": {
               "fa": "فرصت‌ها (O)",
@@ -238,7 +238,7 @@
         {
           "id": "swot-t",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-swot-t",
             "title": {
               "fa": "تهدیدها (T)",

@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-action-record",
             "fields": [
               {
@@ -164,7 +164,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -189,7 +189,7 @@
         {
           "id": "action-step",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-action-action-step",
             "title": {
               "fa": "گام اقدام",
@@ -256,7 +256,7 @@
         {
           "id": "action-step-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "action-step-new",
             "blocks": [
               {
@@ -273,7 +273,7 @@
         {
           "id": "action-cost",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-action-action-cost",
             "title": {
               "fa": "هزینه‌ی اقدام",
@@ -305,7 +305,7 @@
         {
           "id": "action-cost-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "action-cost-new",
             "blocks": [
               {
@@ -322,7 +322,7 @@
         {
           "id": "action-component",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-action-action-component",
             "title": {
               "fa": "جزء اقدام",
@@ -345,7 +345,7 @@
         {
           "id": "action-component-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "action-component-new",
             "blocks": [
               {

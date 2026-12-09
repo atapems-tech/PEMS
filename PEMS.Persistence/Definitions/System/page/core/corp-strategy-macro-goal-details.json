@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-macro-goal-record",
             "fields": [
               {
@@ -87,7 +87,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -112,7 +112,7 @@
         {
           "id": "macro-strategy",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-macro-goal-macro-strategy",
             "title": {
               "fa": "استراتژی کلان",
@@ -183,7 +183,7 @@
         {
           "id": "macro-strategy-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "macro-strategy-new",
             "blocks": [
               {
@@ -200,7 +200,7 @@
         {
           "id": "macro-strategy-goal",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-macro-goal-macro-strategy-goal",
             "title": {
               "fa": "پیوند استراتژی و هدف کلان",
@@ -223,7 +223,7 @@
         {
           "id": "macro-strategy-goal-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "macro-strategy-goal-new",
             "blocks": [
               {
@@ -240,7 +240,7 @@
         {
           "id": "objective-goal",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-macro-goal-objective-goal",
             "title": {
               "fa": "پیوند هدف راهبردی و هدف کلان",
@@ -263,7 +263,7 @@
         {
           "id": "objective-goal-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "objective-goal-new",
             "blocks": [
               {

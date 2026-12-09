@@ -26,7 +26,7 @@ public sealed class DefinitionEditorPageTests
     public void The_page_shows_the_parts_the_schema_the_problems_and_the_shipped_difference()
     {
         var sources = Instances().Where(i => (string)i["component"]! == "data-grid")
-            .Select(i => ((string)i["options"]!["url"]!).Split('?')[0].Replace("/d/", "")).ToList();
+            .Select(i => ((string)i.Opts()["url"]!).Split('?')[0].Replace("/d/", "")).ToList();
         Assert.Equal(new[] { "definition-payload-grid", "definition-schema-grid", "definition-problems-grid", "definition-upstream-grid" }, sources);
         Assert.All(sources, s => Assert.True(Exists("data-source", s), s));
     }
@@ -55,8 +55,8 @@ public sealed class DefinitionEditorPageTests
     public void The_buttons_run_actions_and_open_forms_that_exist()
     {
         foreach (var i in Instances().Where(i => (string)i["component"]! == "action-button"))
-            Assert.True(Exists("action", (string)i["options"]!["action"]!), (string)i["options"]!["action"]!);
-        foreach (var href in Instances().Where(i => (string)i["component"]! == "button").Select(i => (string)i["options"]!["href"]!).Where(h => h.StartsWith("/f/")))
+            Assert.True(Exists("action", (string)i.Opts()["action"]!), (string)i.Opts()["action"]!);
+        foreach (var href in Instances().Where(i => (string)i["component"]! == "button").Select(i => (string)i.Opts()["href"]!).Where(h => h.StartsWith("/f/")))
             Assert.True(Exists("form", href[3..].Split('?')[0]), href);
         foreach (var form in new[] { "definition-edit-json", "designer-set-text", "designer-set-scalar", "designer-set-value" })
             Assert.Equal(form, (string)Read("form", form)["payload"]!["actionKey"]!);

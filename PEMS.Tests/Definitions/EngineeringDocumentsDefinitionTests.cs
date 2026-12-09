@@ -11,7 +11,7 @@ public sealed class EngineeringDocumentsDefinitionTests
         var root = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
         var content = root["payload"]!["regions"]!["content"]!.AsArray();
         var list = content.First(x => (string?)x!["id"] == "list")!.AsObject();
-        var options = list["options"]!.AsObject();
+        var options = list.Opts().AsObject();
         var columns = options["columns"]!.AsArray().Select(x => x!.AsObject()).ToList();
 
         Assert.Equal("def:entity-list", (string?)list["component"]);
@@ -30,7 +30,7 @@ public sealed class EngineeringDocumentsDefinitionTests
         Assert.Contains(columns, c => (string?)c["key"] == "_actions");
         Assert.DoesNotContain(columns, c => c["header"] is null);
 
-        var nav = content.First(x => (string?)x!["id"] == "nav")!["options"]!["blocks"]!.AsArray();
+        var nav = content.First(x => (string?)x!["id"] == "nav")!.Opts()["blocks"]!.AsArray();
         Assert.Contains(nav, x => (string?)x!["href"] == "/p/eng-docs");
     }
 

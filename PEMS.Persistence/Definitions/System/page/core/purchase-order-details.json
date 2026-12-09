@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "po-record",
             "fields": [
               {
@@ -293,7 +293,7 @@
         {
           "id": "lines",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "lines",
             "title": {
               "en": "Lines",
@@ -433,7 +433,7 @@
         {
           "id": "receiving",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "receiving",
             "title": {
               "en": "Receiving",

@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "vendor-record",
             "fields": [
               {
@@ -259,7 +259,7 @@
         {
           "id": "history",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "qualification-history",
             "title": {
               "en": "Qualification history",

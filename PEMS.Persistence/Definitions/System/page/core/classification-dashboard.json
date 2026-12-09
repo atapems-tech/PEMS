@@ -19,7 +19,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "links",
             "blocks": [
               {
@@ -44,7 +44,11 @@
         {
           "id": "summary",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 120
+          },
+          "inputs": {
             "id": "summary",
             "url": "/d/classification-summary",
             "idField": "totalActiveEquipment",
@@ -94,15 +98,17 @@
                 "width": 150,
                 "type": "number"
               }
-            ],
-            "pageSize": 5,
-            "height": 120
+            ]
           }
         },
         {
           "id": "breakdown",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 50,
+            "height": 520
+          },
+          "inputs": {
             "id": "breakdown",
             "url": "/d/classification-breakdown",
             "idField": "key",
@@ -132,9 +138,7 @@
                 "width": 100,
                 "type": "number"
               }
-            ],
-            "pageSize": 50,
-            "height": 520
+            ]
           }
         }
       ]

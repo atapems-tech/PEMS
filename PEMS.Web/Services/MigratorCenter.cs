@@ -92,6 +92,8 @@ public sealed class MigratorCenter(IConfiguration configuration, PEMSDbContext d
                     break;
                 }
             }
+            var converted = await shipper.UpgradeStoredAsync();   // SCRUM-1217: customer definitions get settings and inputs
+            if (converted > 0) summary += $" {converted} definition versions converted to settings and inputs.";
             return await RecordAsync(hash, manifest, actor, backup, true, summary);
         }
         catch (Exception e)

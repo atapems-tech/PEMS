@@ -19,7 +19,7 @@
         {
           "id": "mrqs",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "mrqs",
             "url": "/d/mrq-grid",
             "idField": "mrqId",

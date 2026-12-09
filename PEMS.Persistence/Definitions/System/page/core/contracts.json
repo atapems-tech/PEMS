@@ -19,7 +19,7 @@
         {
           "id": "contracts",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "contracts",
             "url": "/d/contract-list",
             "idField": "contractId",

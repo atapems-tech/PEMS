@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "relationship-filters",
             "resetUrl": "/p/relationship-explorer",
             "fields": [
@@ -100,7 +100,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "relationship-links",
             "blocks": [
               {
@@ -125,7 +125,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "relationship-record",
             "fields": [
               {
@@ -170,7 +170,7 @@
         {
           "id": "pid",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "pid",
             "title": {
               "en": "P&ID",
@@ -223,7 +223,7 @@
         {
           "id": "suggested",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "suggested",
             "title": {
               "en": "Suggested links (unconfirmed)",
@@ -288,7 +288,7 @@
         {
           "id": "documents",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "documents",
             "title": {
               "en": "Engineering documents",
@@ -393,7 +393,7 @@
         {
           "id": "vendor-documents",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "vendor-documents",
             "title": {
               "en": "Vendor documents (VDR)",
@@ -498,7 +498,7 @@
         {
           "id": "equipment",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "equipment",
             "title": {
               "en": "Related equipment",
@@ -603,7 +603,7 @@
         {
           "id": "vendors",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "vendors",
             "title": {
               "en": "Vendors",
@@ -708,7 +708,7 @@
         {
           "id": "contracts",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "contracts",
             "title": {
               "en": "Contracts",
@@ -813,7 +813,7 @@
         {
           "id": "packages",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "packages",
             "title": {
               "en": "Procurement packages",
@@ -918,7 +918,7 @@
         {
           "id": "purchase-orders",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "purchase-orders",
             "title": {
               "en": "Purchase orders",
@@ -1001,7 +1001,7 @@
         {
           "id": "tenders",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "tenders",
             "title": {
               "en": "Tenders",
@@ -1106,7 +1106,7 @@
         {
           "id": "bids",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "bids",
             "title": {
               "en": "Bids",
@@ -1189,7 +1189,7 @@
         {
           "id": "ntps",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "ntps",
             "title": {
               "en": "Notice to proceed (NTP)",
@@ -1272,7 +1272,7 @@
         {
           "id": "kickoffs",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "kickoffs",
             "title": {
               "en": "Kick-off meetings",
@@ -1377,7 +1377,7 @@
         {
           "id": "itps",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "itps",
             "title": {
               "en": "Inspection / ITP",
@@ -1482,7 +1482,7 @@
         {
           "id": "mrs",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "mrs",
             "title": {
               "en": "Material requisitions",
@@ -1587,7 +1587,7 @@
         {
           "id": "quotations",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "quotations",
             "title": {
               "en": "Quotations (MRQ)",
@@ -1670,7 +1670,7 @@
         {
           "id": "work-orders",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "work-orders",
             "title": {
               "en": "Maintenance / work orders",
@@ -1753,7 +1753,7 @@
         {
           "id": "ncrs",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "ncrs",
             "title": {
               "en": "NCR",
@@ -1858,7 +1858,7 @@
         {
           "id": "mocs",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "mocs",
             "title": {
               "en": "MOC",
@@ -1963,7 +1963,7 @@
         {
           "id": "tqs",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "tqs",
             "title": {
               "en": "TQ / TSR / RFI",

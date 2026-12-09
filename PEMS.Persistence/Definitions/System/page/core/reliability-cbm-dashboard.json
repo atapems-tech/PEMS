@@ -19,7 +19,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "links",
             "blocks": [
               {
@@ -100,7 +100,11 @@
         {
           "id": "summary",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 130
+          },
+          "inputs": {
             "id": "summary",
             "url": "/d/rel-cbm-dashboard",
             "idField": "totalActivePoints",
@@ -213,15 +217,17 @@
                 "width": 110,
                 "type": "number"
               }
-            ],
-            "pageSize": 5,
-            "height": 130
+            ]
           }
         },
         {
           "id": "attention",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 320
+          },
+          "inputs": {
             "id": "attention",
             "url": "/d/rel-cbm-attention",
             "idField": "tag",
@@ -267,15 +273,17 @@
                 "width": 120,
                 "type": "date"
               }
-            ],
-            "pageSize": 25,
-            "height": 320
+            ]
           }
         },
         {
           "id": "overdue",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 320
+          },
+          "inputs": {
             "id": "overdue",
             "url": "/d/rel-cbm-overdue",
             "idField": "tag",
@@ -322,9 +330,7 @@
                 "width": 110,
                 "type": "number"
               }
-            ],
-            "pageSize": 25,
-            "height": 320
+            ]
           }
         }
       ]

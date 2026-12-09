@@ -20,12 +20,14 @@
         {
           "id": "files",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 560
+          },
+          "inputs": {
             "id": "ai-files",
             "url": "/d/ai-extraction-files",
             "idField": "attachmentId",
-            "pageSize": 25,
-            "height": 560,
             "columns": [
               {
                 "key": "fileName",

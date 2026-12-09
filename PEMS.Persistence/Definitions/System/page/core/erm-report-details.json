@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "erm-report-record",
             "fields": [
               {
@@ -107,7 +107,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -132,7 +132,7 @@
         {
           "id": "report-line",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "erm-report-report-line",
             "title": {
               "fa": "عکس فوری ثبت ریسک در گزارش",
@@ -212,7 +212,7 @@
         {
           "id": "report-line-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "report-line-new",
             "blocks": [
               {

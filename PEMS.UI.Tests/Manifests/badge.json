@@ -59,6 +59,15 @@
         "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
         "default": "default",
         "x-pems-engine": true
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
       }
     },
     "required": [
@@ -86,5 +95,16 @@
       "fa": "فعال"
     },
     "tone": "success"
-  }
+  },
+  "settings": [
+    "tone",
+    "css",
+    "skin",
+    "variant",
+    "size"
+  ],
+  "inputs": [
+    "label",
+    "attributes"
+  ]
 }

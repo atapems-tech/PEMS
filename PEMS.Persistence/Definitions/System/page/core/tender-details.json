@@ -19,9 +19,11 @@
         {
           "id": "back",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": "Back to the list",
-            "tone": "neutral",
             "href": "/p/tenders"
           }
         }
@@ -30,7 +32,7 @@
         {
           "id": "head",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "head",
             "fields": [
               {
@@ -214,7 +216,7 @@
         {
           "id": "vendors",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "vendors",
             "url": "/d/tender-vendors?f.tenderId=eq:{{params.id|url}}",
             "idField": "tenderInvitedVendorId",
@@ -250,7 +252,7 @@
         {
           "id": "invitation-log",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "invitation-log",
             "url": "/d/tender-invitation-log?f.id=eq:{{params.id|url}}",
             "idField": "id",
@@ -371,7 +373,7 @@
         {
           "id": "bids",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "bids",
             "url": "/d/tender-bids?f.id=eq:{{params.id|url}}",
             "idField": "id",
@@ -521,7 +523,7 @@
         {
           "id": "clarifications",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "clarifications",
             "url": "/d/tender-clarifications?f.id=eq:{{params.id|url}}",
             "idField": "id",

@@ -19,7 +19,10 @@
         {
           "id": "report-nav",
           "component": "content-blocks",
-          "options": {
+          "settings": {
+            "variant": "buttons"
+          },
+          "inputs": {
             "id": "report-nav",
             "blocks": [
               {
@@ -78,14 +81,13 @@
                   "fa": "کاتالوگ قطعات"
                 }
               }
-            ],
-            "variant": "buttons"
+            ]
           }
         },
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "report-vdr-filters",
             "resetUrl": "/p/report-vdr",
             "fields": [
@@ -147,13 +149,15 @@
         {
           "id": "kpi-TotalItems",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-slate"
+          },
+          "inputs": {
             "label": {
               "en": "Total Items",
               "fa": "کل اقلام"
             },
-            "icon": "bi-journal-check",
-            "iconClass": "bg-icon-slate"
+            "icon": "bi-journal-check"
           },
           "bindings": {
             "record": {
@@ -174,13 +178,15 @@
         {
           "id": "kpi-ClosedCount",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-green"
+          },
+          "inputs": {
             "label": {
               "en": "Closed",
               "fa": "بسته"
             },
-            "icon": "bi-check-circle",
-            "iconClass": "bg-icon-green"
+            "icon": "bi-check-circle"
           },
           "bindings": {
             "record": {
@@ -200,13 +206,15 @@
         {
           "id": "kpi-UnderReviewCount",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-blue"
+          },
+          "inputs": {
             "label": {
               "en": "Under Review",
               "fa": "در حال بازبینی"
             },
-            "icon": "bi-eye",
-            "iconClass": "bg-icon-blue"
+            "icon": "bi-eye"
           },
           "bindings": {
             "record": {
@@ -226,13 +234,15 @@
         {
           "id": "kpi-PendingResubmissionCount",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-amber"
+          },
+          "inputs": {
             "label": {
               "en": "Pending Resubmission",
               "fa": "در انتظار ارسال مجدد"
             },
-            "icon": "bi-arrow-repeat",
-            "iconClass": "bg-icon-amber"
+            "icon": "bi-arrow-repeat"
           },
           "bindings": {
             "record": {
@@ -252,13 +262,15 @@
         {
           "id": "kpi-OverdueCount",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-red"
+          },
+          "inputs": {
             "label": {
               "en": "Overdue",
               "fa": "معوق"
             },
-            "icon": "bi-exclamation-triangle",
-            "iconClass": "bg-icon-red"
+            "icon": "bi-exclamation-triangle"
           },
           "bindings": {
             "record": {
@@ -278,13 +290,15 @@
         {
           "id": "kpi-TotalSubmissions",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-purple"
+          },
+          "inputs": {
             "label": {
               "en": "Total Submissions",
               "fa": "کل ارسال‌ها"
             },
-            "icon": "bi-send",
-            "iconClass": "bg-icon-purple"
+            "icon": "bi-send"
           },
           "bindings": {
             "record": {
@@ -304,7 +318,7 @@
         {
           "id": "chart-submissions-by-month",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/report-vdr-chart-submissions-by-month?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -341,7 +355,7 @@
         {
           "id": "chart-by-workflow-status",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/report-vdr-chart-by-workflow-status?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -380,7 +394,11 @@
         {
           "id": "list-top-vendors",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 360
+          },
+          "inputs": {
             "id": "list-top-vendors",
             "url": "/d/report-vdr-top-vendors?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "idField": "name",
@@ -402,9 +420,7 @@
                 "type": "number",
                 "width": 120
               }
-            ],
-            "pageSize": 10,
-            "height": 360
+            ]
           },
           "col": {
             "lg": 6
@@ -419,7 +435,7 @@
         {
           "id": "chart-by-review-category",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/report-vdr-chart-by-review-category?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [

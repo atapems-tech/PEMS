@@ -19,7 +19,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "links",
             "blocks": [
               {
@@ -68,7 +68,11 @@
         {
           "id": "counts",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 120
+          },
+          "inputs": {
             "id": "counts",
             "url": "/d/qc-summary",
             "idField": "openNcrCount",
@@ -91,15 +95,17 @@
                 "width": 140,
                 "type": "number"
               }
-            ],
-            "pageSize": 5,
-            "height": 120
+            ]
           }
         },
         {
           "id": "recent-itps",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 320
+          },
+          "inputs": {
             "id": "recent-itps",
             "url": "/d/qc-recent-itps",
             "idField": "id",
@@ -184,15 +190,17 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 10,
-            "height": 320
+            ]
           }
         },
         {
           "id": "recent-ncrs",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 320
+          },
+          "inputs": {
             "id": "recent-ncrs",
             "url": "/d/qc-recent-ncrs",
             "idField": "id",
@@ -285,9 +293,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 10,
-            "height": 320
+            ]
           }
         }
       ]

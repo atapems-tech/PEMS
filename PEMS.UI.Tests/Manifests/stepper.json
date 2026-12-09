@@ -82,6 +82,20 @@
           "string",
           "null"
         ]
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
+      },
+      "css": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_:/ -]{0,300}$",
+        "x-pems-engine": true
       }
     },
     "required": [
@@ -125,5 +139,15 @@
         }
       }
     ]
-  }
+  },
+  "settings": [
+    "variant",
+    "orientation",
+    "size",
+    "css"
+  ],
+  "inputs": [
+    "label",
+    "steps"
+  ]
 }

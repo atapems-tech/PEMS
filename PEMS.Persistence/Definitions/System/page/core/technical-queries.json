@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "tq-filters",
             "resetUrl": "/p/technical-queries",
             "fields": [
@@ -120,7 +120,7 @@
         {
           "id": "new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new",
             "blocks": [
               {
@@ -137,7 +137,7 @@
         {
           "id": "k-total",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Total",
               "fa": "کل"
@@ -157,13 +157,15 @@
         {
           "id": "k-open",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning"
+          },
+          "inputs": {
             "label": {
               "en": "Open",
               "fa": "باز"
             },
-            "icon": "bi-hourglass-split",
-            "tone": "warning"
+            "icon": "bi-hourglass-split"
           },
           "bindings": {
             "record": {
@@ -178,13 +180,15 @@
         {
           "id": "k-overdue",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "danger"
+          },
+          "inputs": {
             "label": {
               "en": "Overdue",
               "fa": "دیرکرد"
             },
-            "icon": "bi-clock-history",
-            "tone": "danger"
+            "icon": "bi-clock-history"
           },
           "bindings": {
             "record": {
@@ -199,7 +203,11 @@
         {
           "id": "queries",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 520
+          },
+          "inputs": {
             "id": "queries",
             "url": "/d/tq-list?f.queryType={{params.queryType|url}}&f.status={{params.status|url}}&f.projectId={{params.projectId|url}}",
             "idField": "technicalQueryId",
@@ -292,9 +300,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 25,
-            "height": 520
+            ]
           }
         }
       ]

@@ -19,19 +19,21 @@
         {
           "id": "back",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "Back",
               "fa": "بازگشت"
             },
-            "tone": "neutral",
             "href": "/p/table-extraction"
           }
         },
         {
           "id": "head",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "table-extraction-batch",
             "fields": [
               {
@@ -125,7 +127,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "table-extraction-review",
             "url": "/d/table-extraction-batch-rows?f.batchId={{params.batchId|url}}",
             "idField": "tableExtractionRowId",

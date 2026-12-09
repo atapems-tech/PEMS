@@ -13,46 +13,83 @@
   },
   "payload": {
     "parameters": {
-      "id": { "type": "string", "required": true },
-      "url": { "type": "string", "required": true, "description": "The record-workflow data source with the record id: /d/{key}?f.id={{params.id|url}}" },
-      "action": { "type": "string", "description": "The workflow.execute action the buttons post to: /a/{key}. Without it the buttons are not shown." },
-      "history": { "type": "boolean", "default": true, "description": "Show the history" }
+      "id": {
+        "type": "string",
+        "required": true
+      },
+      "url": {
+        "type": "string",
+        "required": true,
+        "description": "The record-workflow data source with the record id: /d/{key}?f.id={{params.id|url}}"
+      },
+      "action": {
+        "type": "string",
+        "description": "The workflow.execute action the buttons post to: /a/{key}. Without it the buttons are not shown."
+      },
+      "history": {
+        "type": "boolean",
+        "default": true,
+        "description": "Show the history"
+      }
     },
     "instances": [
       {
         "id": "stages",
         "component": "stepper",
-        "options": {
-          "label": { "en": "Stages", "fa": "مراحل" }
+        "inputs": {
+          "label": {
+            "en": "Stages",
+            "fa": "مراحل"
+          }
         },
         "bindings": {
-          "steps": { "source": "${url}&f.part=stages", "labelField": "label", "stateField": "state" }
+          "steps": {
+            "source": "${url}&f.part=stages",
+            "labelField": "label",
+            "stateField": "state"
+          }
         }
       },
       {
         "if": "${action}",
         "id": "actions",
         "component": "workflow-action-bar",
-        "options": {
+        "inputs": {
           "action": "${action}",
-          "commentLabel": { "en": "Comment", "fa": "توضیح" },
-          "commentHint": { "en": "Required to reject, return, hold or cancel", "fa": "برای رد، برگشت، توقف یا لغو لازم است" },
-          "none": { "en": "No action is waiting for you on this record.", "fa": "اقدامی در این رکورد منتظر شما نیست." }
+          "commentLabel": {
+            "en": "Comment",
+            "fa": "توضیح"
+          },
+          "commentHint": {
+            "en": "Required to reject, return, hold or cancel",
+            "fa": "برای رد، برگشت، توقف یا لغو لازم است"
+          },
+          "none": {
+            "en": "No action is waiting for you on this record.",
+            "fa": "اقدامی در این رکورد منتظر شما نیست."
+          }
         },
         "bindings": {
-          "workflowActions": { "source": "${url}&f.part=actions" }
+          "workflowActions": {
+            "source": "${url}&f.part=actions"
+          }
         }
       },
       {
         "if": "${history}",
         "id": "history",
         "component": "workflow-history",
-        "options": {
+        "inputs": {
           "id": "${id}-history",
-          "empty": { "en": "No history yet", "fa": "هنوز تاریخچه‌ای نیست" }
+          "empty": {
+            "en": "No history yet",
+            "fa": "هنوز تاریخچه‌ای نیست"
+          }
         },
         "bindings": {
-          "workflowHistory": { "source": "${url}&f.part=history" }
+          "workflowHistory": {
+            "source": "${url}&f.part=history"
+          }
         }
       }
     ]

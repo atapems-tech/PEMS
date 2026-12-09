@@ -20,7 +20,7 @@
         {
           "id": "title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "title",
             "blocks": [
               {
@@ -45,7 +45,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "links",
             "blocks": [
               {
@@ -62,7 +62,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "kpi-executive-filters",
             "resetUrl": "/p/kpi-executive",
             "fields": [
@@ -90,7 +90,7 @@
         {
           "id": "h-tiles",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-tiles",
             "blocks": [
               {
@@ -107,9 +107,11 @@
         {
           "id": "overview",
           "component": "kpi-tile",
-          "options": {
-            "label": "-",
+          "settings": {
             "compact": true
+          },
+          "inputs": {
+            "label": "-"
           },
           "col": {
             "sm": 6,
@@ -133,7 +135,7 @@
         {
           "id": "h-section-cost",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-section-cost",
             "blocks": [
               {
@@ -159,7 +161,7 @@
         {
           "id": "tiles-cost",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": "-"
           },
           "col": {
@@ -184,7 +186,7 @@
         {
           "id": "h-section-maintenance",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-section-maintenance",
             "blocks": [
               {
@@ -210,7 +212,7 @@
         {
           "id": "tiles-maintenance",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": "-"
           },
           "col": {
@@ -235,7 +237,7 @@
         {
           "id": "h-section-reliability",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-section-reliability",
             "blocks": [
               {
@@ -261,7 +263,7 @@
         {
           "id": "tiles-reliability",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": "-"
           },
           "col": {
@@ -286,7 +288,7 @@
         {
           "id": "h-section-equipment",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-section-equipment",
             "blocks": [
               {
@@ -312,7 +314,7 @@
         {
           "id": "tiles-equipment",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": "-"
           },
           "col": {
@@ -337,7 +339,7 @@
         {
           "id": "h-section-inventory",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-section-inventory",
             "blocks": [
               {
@@ -363,7 +365,7 @@
         {
           "id": "tiles-inventory",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": "-"
           },
           "col": {
@@ -388,7 +390,7 @@
         {
           "id": "h-section-production",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-section-production",
             "blocks": [
               {
@@ -414,7 +416,7 @@
         {
           "id": "tiles-production",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": "-"
           },
           "col": {
@@ -439,7 +441,7 @@
         {
           "id": "h-section-documents",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-section-documents",
             "blocks": [
               {
@@ -465,7 +467,7 @@
         {
           "id": "tiles-documents",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": "-"
           },
           "col": {
@@ -490,7 +492,7 @@
         {
           "id": "h-equipment-by-status",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-equipment-by-status",
             "blocks": [
               {
@@ -507,7 +509,7 @@
         {
           "id": "chart-equipment-by-status",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/kpi-chart-equipment-by-status?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -529,7 +531,7 @@
         {
           "id": "h-top-cost",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-top-cost",
             "blocks": [
               {
@@ -546,7 +548,7 @@
         {
           "id": "chart-top-equipment-by-cost",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/kpi-chart-top-equipment-by-cost?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -568,7 +570,11 @@
         {
           "id": "kpi-breakdown",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 50,
+            "height": 300
+          },
+          "inputs": {
             "id": "kpi-breakdown",
             "url": "/d/kpi-breakdown-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "idField": "name",
@@ -597,15 +603,13 @@
                 },
                 "width": 200
               }
-            ],
-            "pageSize": 50,
-            "height": 300
+            ]
           }
         },
         {
           "id": "not-tracked",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "not-tracked",
             "blocks": [
               {
@@ -671,7 +675,7 @@
         {
           "id": "targets-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "targets-title",
             "blocks": [
               {
@@ -704,7 +708,11 @@
         {
           "id": "kpi-targets",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 50,
+            "height": 460
+          },
+          "inputs": {
             "id": "kpi-targets",
             "url": "/d/kpi-targets-grid",
             "idField": "key",
@@ -765,9 +773,7 @@
                 },
                 "width": 100
               }
-            ],
-            "pageSize": 50,
-            "height": 460
+            ]
           }
         }
       ]

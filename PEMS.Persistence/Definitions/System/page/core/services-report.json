@@ -20,7 +20,7 @@
         {
           "id": "period",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "services-report-period",
             "resetUrl": "/p/services-report",
             "fields": [
@@ -48,7 +48,7 @@
         {
           "id": "period-note",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "period-note",
             "blocks": [
               {
@@ -66,7 +66,7 @@
         {
           "id": "vehicle-requests",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "درخواست‌های خودرو",
               "en": "Vehicle requests"
@@ -86,7 +86,7 @@
         {
           "id": "travel-cost",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "هزینه‌ی ایاب‌وذهاب",
               "en": "Travel cost"
@@ -106,7 +106,7 @@
         {
           "id": "cleaning-pct",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "درصد انجام نظافت",
               "en": "Cleaning done %"
@@ -126,7 +126,7 @@
         {
           "id": "pantry-rating",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "میانگین آبدارخانه (از ۴)",
               "en": "Pantry average (of 4)"
@@ -146,7 +146,7 @@
         {
           "id": "day-labour",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "درخواست‌های روزمزد",
               "en": "Day-labour requests"
@@ -166,7 +166,7 @@
         {
           "id": "welfare-cost",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "هزینه‌ی فعالیت‌های رفاهی",
               "en": "Welfare activity cost"
@@ -188,7 +188,7 @@
         {
           "id": "kitchen-conformity",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "kitchen-conformity",
             "title": {
               "fa": "انطباق بازرسی آشپزخانه",
@@ -229,7 +229,7 @@
         {
           "id": "accommodation-conformity",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "accommodation-conformity",
             "title": {
               "fa": "انطباق بازرسی اسکان",
@@ -270,7 +270,7 @@
         {
           "id": "meals-by-unit",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "meals-by-unit",
             "title": {
               "fa": "وعده‌ها به تفکیک واحد",
@@ -313,7 +313,7 @@
         {
           "id": "quota-by-item",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "quota-by-item",
             "title": {
               "fa": "سهمیه‌ی تحویلی به تفکیک قلم",
@@ -354,7 +354,7 @@
         {
           "id": "staff-by-criterion",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "staff-by-criterion",
             "title": {
               "fa": "ارزیابی نیروها به تفکیک معیار",
@@ -395,7 +395,7 @@
         {
           "id": "labour-by-status",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "labour-by-status",
             "title": {
               "fa": "روزمزد به تفکیک وضعیت",
@@ -429,7 +429,7 @@
         {
           "id": "sport-by-activity",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "sport-by-activity",
             "title": {
               "fa": "فعالیت ورزشی به تفکیک نوع",
@@ -479,7 +479,7 @@
         {
           "id": "flights-by-result",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "flights-by-result",
             "title": {
               "fa": "پروازها به تفکیک نتیجه",

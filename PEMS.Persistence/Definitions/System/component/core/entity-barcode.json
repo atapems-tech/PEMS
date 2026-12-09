@@ -26,7 +26,7 @@
       {
         "id": "barcode",
         "component": "file-preview",
-        "options": {
+        "inputs": {
           "id": "${id}",
           "src": "/Barcode/Svg/{{params.id|url}}",
           "title": "${title}"

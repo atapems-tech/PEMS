@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "document-workflow-filters",
             "resetUrl": "/p/document-workflow",
             "fields": [
@@ -75,7 +75,7 @@
         {
           "id": "queue-heading",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "queue-heading",
             "blocks": [
               {
@@ -92,7 +92,11 @@
         {
           "id": "pending",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 460
+          },
+          "inputs": {
             "id": "pending",
             "url": "/d/document-pending?f.status={{params.status|url}}",
             "idField": "documentId",
@@ -204,15 +208,13 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 25,
-            "height": 460
+            ]
           }
         },
         {
           "id": "history-heading",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "history-heading",
             "blocks": [
               {
@@ -229,7 +231,11 @@
         {
           "id": "history",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 30,
+            "height": 420
+          },
+          "inputs": {
             "id": "history",
             "url": "/d/document-history",
             "idField": "workflowId",
@@ -291,9 +297,7 @@
                 "width": 150,
                 "type": "datetime"
               }
-            ],
-            "pageSize": 30,
-            "height": 420
+            ]
           }
         }
       ]

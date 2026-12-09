@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "productivity-program-record",
             "fields": [
               {
@@ -112,7 +112,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -137,7 +137,7 @@
         {
           "id": "workflow",
           "component": "def:entity-workflow",
-          "options": {
+          "inputs": {
             "id": "productivity-program-workflow",
             "url": "/d/productivity-program-workflow?f.id={{params.id|url}}",
             "action": "/a/productivity-program-workflow-execute",
@@ -147,7 +147,7 @@
         {
           "id": "productivity-program-step",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "productivity-program-step",
             "title": {
               "en": "Kotter steps",
@@ -202,7 +202,7 @@
         {
           "id": "productivity-program-indicator",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "productivity-program-indicator",
             "title": {
               "en": "Indicators",
@@ -249,7 +249,7 @@
         {
           "id": "adkar",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/productivity-readiness-grid?f.programId={{params.id|url}}",
             "labelField": "code",
             "series": [
@@ -304,7 +304,7 @@
         {
           "id": "productivity-readiness",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "productivity-readiness",
             "title": {
               "en": "Readiness",

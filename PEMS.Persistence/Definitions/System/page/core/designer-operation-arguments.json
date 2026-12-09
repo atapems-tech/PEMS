@@ -20,7 +20,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "operation-arguments-filters",
             "resetUrl": "/p/designer-operation-arguments",
             "fields": [
@@ -39,7 +39,7 @@
         {
           "id": "args-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "args-title",
             "blocks": [
               {
@@ -56,12 +56,14 @@
         {
           "id": "args",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 50,
+            "height": 300
+          },
+          "inputs": {
             "id": "operation-arguments",
             "url": "/d/operation-arguments-grid?f.ref=eq:{{params.ref|url}}",
             "idField": "argument",
-            "pageSize": 50,
-            "height": 300,
             "columns": [
               {
                 "key": "argument",

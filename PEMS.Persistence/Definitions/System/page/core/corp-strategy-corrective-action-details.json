@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-corrective-action-record",
             "fields": [
               {
@@ -179,7 +179,7 @@
         {
           "id": "workflow",
           "component": "def:entity-workflow",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-corrective-action-workflow",
             "url": "/d/corp-strategy-corrective-action-workflow?f.id={{params.id|url}}",
             "action": "/a/corp-strategy-corrective-action-workflow-execute",
@@ -189,7 +189,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {

@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "erm-entry-record",
             "fields": [
               {
@@ -173,7 +173,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -198,7 +198,7 @@
         {
           "id": "assessment",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "erm-entry-assessment",
             "title": {
               "fa": "ارزیابی‌ها",
@@ -265,7 +265,7 @@
         {
           "id": "assessment-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "assessment-new",
             "blocks": [
               {
@@ -282,7 +282,7 @@
         {
           "id": "control",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "erm-entry-control",
             "title": {
               "fa": "کنترل‌های موجود",
@@ -331,7 +331,7 @@
         {
           "id": "control-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "control-new",
             "blocks": [
               {
@@ -348,7 +348,7 @@
         {
           "id": "action",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "erm-entry-action",
             "title": {
               "fa": "اقدام‌های تیمار",
@@ -413,7 +413,7 @@
         {
           "id": "action-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "action-new",
             "blocks": [
               {
@@ -430,7 +430,7 @@
         {
           "id": "kri",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "erm-entry-kri",
             "title": {
               "fa": "شاخص‌های کلیدی ریسک",
@@ -538,7 +538,7 @@
         {
           "id": "kri-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "kri-new",
             "blocks": [
               {
@@ -555,7 +555,7 @@
         {
           "id": "event",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "erm-entry-event",
             "title": {
               "fa": "رخدادها و زیان‌ها",
@@ -612,7 +612,7 @@
         {
           "id": "event-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "event-new",
             "blocks": [
               {

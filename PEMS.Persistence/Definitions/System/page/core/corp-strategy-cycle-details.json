@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-cycle-record",
             "fields": [
               {
@@ -166,7 +166,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -191,7 +191,7 @@
         {
           "id": "factor",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-cycle-factor",
             "title": {
               "fa": "عامل SWOT",
@@ -272,7 +272,7 @@
         {
           "id": "factor-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "factor-new",
             "blocks": [
               {

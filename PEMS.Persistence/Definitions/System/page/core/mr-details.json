@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "mr-record",
             "fields": [
               {
@@ -147,7 +147,7 @@
         {
           "id": "items",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "items",
             "title": {
               "en": "Items",
@@ -204,7 +204,7 @@
         {
           "id": "quotations",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "quotations",
             "title": {
               "en": "Quotations (MRQ)",
@@ -315,7 +315,7 @@
         {
           "id": "letters",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "letters",
             "title": {
               "en": "Related correspondence",

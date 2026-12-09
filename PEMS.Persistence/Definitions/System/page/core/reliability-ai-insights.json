@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "ai-filters",
             "resetUrl": "/p/reliability-ai-insights",
             "fields": [
@@ -61,20 +61,22 @@
         {
           "id": "generate",
           "component": "action-button",
-          "options": {
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
             "action": "reliability-ai-insights-generate",
             "label": {
               "en": "Generate insights",
               "fa": "تولید بینش"
             },
-            "tone": "primary",
             "icon": "bi-stars"
           }
         },
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "links",
             "blocks": [
               {
@@ -155,7 +157,11 @@
         {
           "id": "insights",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 50,
+            "height": 520
+          },
+          "inputs": {
             "id": "insights",
             "url": "/d/rel-ai-insights?f.status={{params.status|url}}",
             "idField": "aiReliabilityInsightId",
@@ -308,9 +314,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 50,
-            "height": 520
+            ]
           }
         }
       ]

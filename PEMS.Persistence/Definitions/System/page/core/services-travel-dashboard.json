@@ -20,7 +20,7 @@
         {
           "id": "vehicle-requests",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "درخواست‌های خودرو",
               "en": "Vehicle requests"
@@ -40,7 +40,7 @@
         {
           "id": "taxi-requests",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "درخواست‌های آژانس",
               "en": "Taxi requests"
@@ -60,7 +60,7 @@
         {
           "id": "flights",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "پروازهای ثبت‌شده",
               "en": "Flights registered"
@@ -80,7 +80,7 @@
         {
           "id": "shuttle",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "سرویس‌ها",
               "en": "Shuttle runs"
@@ -100,7 +100,7 @@
         {
           "id": "shuttle-delay",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "تأخیر سرویس (دقیقه)",
               "en": "Shuttle delay (minutes)"
@@ -120,7 +120,7 @@
         {
           "id": "travel-cost",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "هزینه‌ی ایاب‌وذهاب",
               "en": "Travel cost"
@@ -142,7 +142,7 @@
         {
           "id": "by-type",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "by-type",
             "title": {
               "fa": "درخواست خودرو به تفکیک نوع",
@@ -174,7 +174,7 @@
         {
           "id": "by-answer",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "by-answer",
             "title": {
               "fa": "درخواست خودرو به تفکیک پاسخ",
@@ -208,7 +208,7 @@
         {
           "id": "flights-by-result",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "flights-by-result",
             "title": {
               "fa": "پروازها به تفکیک نتیجه",
@@ -240,7 +240,7 @@
         {
           "id": "cost-by-nature",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "cost-by-nature",
             "title": {
               "fa": "هزینه‌ی سفر به تفکیک ماهیت",
@@ -283,7 +283,7 @@
         {
           "id": "shuttle-by-route",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "shuttle-by-route",
             "title": {
               "fa": "سرویس به تفکیک مسیر",

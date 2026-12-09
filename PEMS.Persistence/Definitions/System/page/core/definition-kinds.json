@@ -89,7 +89,7 @@
         {
           "id": "size",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/definition-kinds-grid",
             "labelField": "kind",
             "series": [

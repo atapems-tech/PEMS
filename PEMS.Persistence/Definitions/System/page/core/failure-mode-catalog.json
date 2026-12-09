@@ -20,7 +20,7 @@
         {
           "id": "intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "intro",
             "blocks": [
               {
@@ -36,7 +36,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "failure-mode-filters",
             "resetUrl": "/p/failure-mode-catalog",
             "fields": [
@@ -74,7 +74,7 @@
         {
           "id": "catalog",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "failure-mode-catalog",
             "url": "/d/failure-mode-grid?f.classId={{params.classId|url}}&f.q={{params.q|url}}",
             "idField": "failureModeId",

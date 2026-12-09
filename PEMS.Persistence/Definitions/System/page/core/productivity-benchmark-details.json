@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "productivity-benchmark-record",
             "fields": [
               {
@@ -112,7 +112,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -137,7 +137,7 @@
         {
           "id": "workflow",
           "component": "def:entity-workflow",
-          "options": {
+          "inputs": {
             "id": "productivity-benchmark-workflow",
             "url": "/d/productivity-benchmark-workflow?f.id={{params.id|url}}",
             "action": "/a/productivity-benchmark-workflow-execute",

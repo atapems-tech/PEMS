@@ -19,7 +19,7 @@
         {
           "id": "k-total",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Total",
               "fa": "کل"
@@ -39,13 +39,15 @@
         {
           "id": "k-active",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "success"
+          },
+          "inputs": {
             "label": {
               "en": "Active",
               "fa": "فعال"
             },
-            "icon": "bi-check-circle",
-            "tone": "success"
+            "icon": "bi-check-circle"
           },
           "bindings": {
             "record": {
@@ -60,7 +62,7 @@
         {
           "id": "k-inactive",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Inactive",
               "fa": "غیرفعال"
@@ -80,7 +82,7 @@
         {
           "id": "k-disciplines",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Discipline",
               "fa": "دیسیپلین"
@@ -101,7 +103,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "equipments",
             "url": "/d/equipment-grid",
             "idField": "equipmentId",

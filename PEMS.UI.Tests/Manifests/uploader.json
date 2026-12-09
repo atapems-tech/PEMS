@@ -171,5 +171,20 @@
     "required": true,
     "size": "sm",
     "maxMb": 25
-  }
+  },
+  "settings": [
+    "accept",
+    "multiple",
+    "size",
+    "maxMb",
+    "css",
+    "variant"
+  ],
+  "inputs": [
+    "name",
+    "id",
+    "required",
+    "texts",
+    "attributes"
+  ]
 }

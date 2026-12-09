@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "km-interview-record",
             "fields": [
               {
@@ -92,7 +92,7 @@
         {
           "id": "workflow",
           "component": "def:entity-workflow",
-          "options": {
+          "inputs": {
             "id": "km-interview-workflow",
             "url": "/d/km-interview-workflow?f.id={{params.id|url}}",
             "action": "/a/km-interview-workflow-execute",
@@ -102,7 +102,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -135,7 +135,7 @@
         {
           "id": "km-interview-answer",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "km-interview-answer",
             "title": {
               "fa": "پرسش‌ها و پاسخ‌ها",

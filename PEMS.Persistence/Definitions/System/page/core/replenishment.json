@@ -19,7 +19,7 @@
         {
           "id": "note",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "note",
             "blocks": [
               {
@@ -35,7 +35,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "replenishment-filters",
             "resetUrl": "/p/replenishment",
             "fields": [
@@ -115,20 +115,22 @@
         {
           "id": "run",
           "component": "action-button",
-          "options": {
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
             "action": "replenishment-run",
             "label": {
               "en": "Run the calculation",
               "fa": "اجرای محاسبه"
             },
-            "tone": "primary",
             "icon": "bi-calculator"
           }
         },
         {
           "id": "t-run",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Last run",
               "fa": "آخرین اجرا"
@@ -148,7 +150,7 @@
         {
           "id": "t-run-status",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Run status",
               "fa": "وضعیت اجرا"
@@ -168,7 +170,7 @@
         {
           "id": "t-run-evaluated",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Evaluated",
               "fa": "بررسی‌شده"
@@ -188,13 +190,15 @@
         {
           "id": "t-run-created",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "success"
+          },
+          "inputs": {
             "label": {
               "en": "New",
               "fa": "جدید"
             },
-            "icon": "bi-plus-circle",
-            "tone": "success"
+            "icon": "bi-plus-circle"
           },
           "bindings": {
             "record": {
@@ -209,7 +213,7 @@
         {
           "id": "t-run-updated",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Updated",
               "fa": "به‌روز"
@@ -229,7 +233,7 @@
         {
           "id": "t-run-closed",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Closed",
               "fa": "بسته‌شده"
@@ -249,13 +253,15 @@
         {
           "id": "t-run-nd",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning"
+          },
+          "inputs": {
             "label": {
               "en": "Not definitive",
               "fa": "غیرقطعی"
             },
-            "icon": "bi-exclamation-triangle",
-            "tone": "warning"
+            "icon": "bi-exclamation-triangle"
           },
           "bindings": {
             "record": {
@@ -270,7 +276,7 @@
         {
           "id": "fresh",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "fresh",
             "blocks": [
               {
@@ -286,7 +292,7 @@
         {
           "id": "h-attribution",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-attribution",
             "blocks": [
               {
@@ -303,7 +309,11 @@
         {
           "id": "attribution",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 200
+          },
+          "inputs": {
             "id": "attribution",
             "url": "/d/replenishment-notes-attribution",
             "idField": "text",
@@ -316,15 +326,13 @@
                 },
                 "width": 700
               }
-            ],
-            "pageSize": 5,
-            "height": 200
+            ]
           }
         },
         {
           "id": "h-notrec",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-notrec",
             "blocks": [
               {
@@ -341,7 +349,11 @@
         {
           "id": "not-recommended",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 200
+          },
+          "inputs": {
             "id": "not-recommended",
             "url": "/d/replenishment-notes-other",
             "idField": "text",
@@ -354,15 +366,17 @@
                 },
                 "width": 700
               }
-            ],
-            "pageSize": 5,
-            "height": 200
+            ]
           }
         },
         {
           "id": "recommendations",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 520
+          },
+          "inputs": {
             "id": "recommendations",
             "url": "/d/replenishment-list?f.q={{params.q|url}}&f.status={{params.status|url}}&f.definitiveOnly={{params.definitiveOnly|url}}",
             "idField": "id",
@@ -467,8 +481,6 @@
                 ]
               }
             ],
-            "pageSize": 25,
-            "height": 520,
             "texts": {
               "empty": {
                 "en": "No recommendations.",

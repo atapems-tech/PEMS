@@ -19,7 +19,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "organization-issues-links",
             "blocks": [
               {
@@ -52,7 +52,7 @@
         {
           "id": "intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "organization-issues-intro",
             "blocks": [
               {
@@ -68,7 +68,7 @@
         {
           "id": "h-readiness",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-readiness",
             "blocks": [
               {
@@ -85,7 +85,7 @@
         {
           "id": "k-active-positions",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Active positions",
               "fa": "سمت‌های فعال"
@@ -104,7 +104,7 @@
         {
           "id": "k-with-parent",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Positions with a parent position",
               "fa": "سمت‌های دارای سمت مافوق"
@@ -123,7 +123,7 @@
         {
           "id": "k-roots",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Root positions (no parent)",
               "fa": "سمت‌های ریشه (بدون مافوق)"
@@ -142,13 +142,15 @@
         {
           "id": "k-vacant",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning"
+          },
+          "inputs": {
             "label": {
               "en": "Vacant active positions",
               "fa": "سمت‌های فعال بدون دارنده"
             },
-            "icon": "bi-person-dash",
-            "tone": "warning"
+            "icon": "bi-person-dash"
           },
           "bindings": {
             "record": {
@@ -163,13 +165,15 @@
         {
           "id": "k-no-dept",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning"
+          },
+          "inputs": {
             "label": {
               "en": "Active positions without department",
               "fa": "سمت‌های فعال بدون دپارتمان"
             },
-            "icon": "bi-building-x",
-            "tone": "warning"
+            "icon": "bi-building-x"
           },
           "bindings": {
             "record": {
@@ -184,7 +188,7 @@
         {
           "id": "k-employees",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Active employees",
               "fa": "کارمندان فعال"
@@ -203,7 +207,7 @@
         {
           "id": "k-with-primary",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Active employees with an effective primary position",
               "fa": "کارمندان فعال دارای سمت اصلی مؤثر"
@@ -222,13 +226,15 @@
         {
           "id": "k-no-code",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning"
+          },
+          "inputs": {
             "label": {
               "en": "Active employees without a personnel code",
               "fa": "کارمندان فعال بدون کد پرسنلی"
             },
-            "icon": "bi-person-x",
-            "tone": "warning"
+            "icon": "bi-person-x"
           },
           "bindings": {
             "record": {
@@ -243,13 +249,15 @@
         {
           "id": "k-users-no-primary",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning"
+          },
+          "inputs": {
             "label": {
               "en": "Active users without an effective primary position",
               "fa": "کاربران فعال بدون سمت اصلی مؤثر"
             },
-            "icon": "bi-person-x",
-            "tone": "warning"
+            "icon": "bi-person-x"
           },
           "bindings": {
             "record": {
@@ -264,7 +272,7 @@
         {
           "id": "issues",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "organization-issues",
             "url": "/d/organization-issues-rows",
             "idField": "code",
@@ -307,7 +315,7 @@
         {
           "id": "blocked",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "blocked",
             "title": {
               "en": "Requests waiting for organization resolution",
@@ -363,7 +371,7 @@
         {
           "id": "consistency",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "consistency",
             "title": {
               "en": "Employee / Position consistency",
@@ -418,7 +426,7 @@
         {
           "id": "legacy",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "legacy",
             "title": {
               "en": "Legacy Employee.PositionId vs active primary assignment",

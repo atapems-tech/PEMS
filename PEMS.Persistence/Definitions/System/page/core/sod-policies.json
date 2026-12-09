@@ -166,7 +166,7 @@
         {
           "id": "sod-policies-intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "sod-policies-intro",
             "blocks": [
               {

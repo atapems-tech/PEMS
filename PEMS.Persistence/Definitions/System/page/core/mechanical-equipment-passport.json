@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "mechanical-equipment-record",
             "fields": [
               {
@@ -129,7 +129,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -178,7 +178,7 @@
         {
           "id": "rotating",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "rotating",
             "title": {
               "en": "Rotating equipment",
@@ -265,7 +265,7 @@
         {
           "id": "static",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "static",
             "title": {
               "en": "Static equipment",

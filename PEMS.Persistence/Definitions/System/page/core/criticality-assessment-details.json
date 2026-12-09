@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "criticality-assessment-record",
             "fields": [
               {
@@ -108,7 +108,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -165,7 +165,7 @@
         {
           "id": "scores",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "criticality-assessment-scores",
             "fields": [
               {
@@ -233,7 +233,7 @@
         {
           "id": "evidence",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "evidence",
             "title": {
               "en": "Evidence",
@@ -306,7 +306,7 @@
         {
           "id": "history",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "history",
             "title": {
               "en": "History (earlier versions are never deleted, only superseded)",

@@ -20,7 +20,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "dw-filters",
             "resetUrl": "/p/discipline-workspaces",
             "fields": [
@@ -66,7 +66,7 @@
         {
           "id": "t-title",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Workspace",
               "fa": "فضای کاری"
@@ -86,7 +86,7 @@
         {
           "id": "t-documents",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Documents",
               "fa": "مدارک"
@@ -106,13 +106,15 @@
         {
           "id": "t-pending",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning"
+          },
+          "inputs": {
             "label": {
               "en": "Pending",
               "fa": "در انتظار"
             },
-            "icon": "bi-hourglass-split",
-            "tone": "warning"
+            "icon": "bi-hourglass-split"
           },
           "bindings": {
             "record": {
@@ -127,13 +129,15 @@
         {
           "id": "t-equipment",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "success"
+          },
+          "inputs": {
             "label": {
               "en": "Equipment",
               "fa": "تجهیزات"
             },
-            "icon": "bi-gear",
-            "tone": "success"
+            "icon": "bi-gear"
           },
           "bindings": {
             "record": {
@@ -148,7 +152,7 @@
         {
           "id": "t-vdr",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "VDR items",
               "fa": "اقلام VDR"
@@ -168,7 +172,7 @@
         {
           "id": "t-open-tasks",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Open tasks",
               "fa": "وظایف باز"
@@ -188,13 +192,15 @@
         {
           "id": "t-overdue",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "danger"
+          },
+          "inputs": {
             "label": {
               "en": "Overdue tasks",
               "fa": "وظایف معوق"
             },
-            "icon": "bi-exclamation-triangle",
-            "tone": "danger"
+            "icon": "bi-exclamation-triangle"
           },
           "bindings": {
             "record": {
@@ -209,7 +215,7 @@
         {
           "id": "h-tasks",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-tasks",
             "blocks": [
               {
@@ -226,7 +232,7 @@
         {
           "id": "add-task",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "add-task",
             "blocks": [
               {
@@ -243,7 +249,11 @@
         {
           "id": "tasks",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 320
+          },
+          "inputs": {
             "id": "tasks",
             "idField": "disciplineTaskId",
             "columns": [
@@ -345,15 +355,13 @@
                 ]
               }
             ],
-            "pageSize": 10,
-            "height": 320,
             "url": "/d/dw-tasks?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
           }
         },
         {
           "id": "h-docs",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-docs",
             "blocks": [
               {
@@ -370,7 +378,11 @@
         {
           "id": "documents",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 320
+          },
+          "inputs": {
             "id": "documents",
             "idField": "documentId",
             "columns": [
@@ -421,15 +433,13 @@
                 ]
               }
             ],
-            "pageSize": 10,
-            "height": 320,
             "url": "/d/dw-documents?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
           }
         },
         {
           "id": "h-equipment",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-equipment",
             "blocks": [
               {
@@ -446,7 +456,11 @@
         {
           "id": "equipment",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 320
+          },
+          "inputs": {
             "id": "equipment",
             "idField": "equipmentId",
             "columns": [
@@ -489,15 +503,13 @@
                 ]
               }
             ],
-            "pageSize": 10,
-            "height": 320,
             "url": "/d/dw-equipment?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
           }
         },
         {
           "id": "h-vdr",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-vdr",
             "blocks": [
               {
@@ -514,7 +526,11 @@
         {
           "id": "vdr",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 320
+          },
+          "inputs": {
             "id": "vdr",
             "idField": "vdrItemId",
             "columns": [
@@ -565,15 +581,13 @@
                 ]
               }
             ],
-            "pageSize": 10,
-            "height": 320,
             "url": "/d/dw-vdr-items?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}"
           }
         },
         {
           "id": "h-mr",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-mr",
             "blocks": [
               {
@@ -590,7 +604,11 @@
         {
           "id": "mrs",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 320
+          },
+          "inputs": {
             "id": "mrs",
             "idField": "mrNumber",
             "columns": [
@@ -611,8 +629,6 @@
                 "width": 140
               }
             ],
-            "pageSize": 10,
-            "height": 320,
             "url": "/d/dw-mrs?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
           }
         }

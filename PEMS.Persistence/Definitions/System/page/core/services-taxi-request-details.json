@@ -20,7 +20,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -45,7 +45,7 @@
         {
           "id": "legs",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "legs",
             "title": {
               "fa": "مسیرها",

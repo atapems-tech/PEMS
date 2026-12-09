@@ -60,5 +60,14 @@
   "sample": {
     "kind": "enterprise",
     "size": "sm"
-  }
+  },
+  "settings": [
+    "kind",
+    "size",
+    "css",
+    "variant"
+  ],
+  "inputs": [
+    "attributes"
+  ]
 }

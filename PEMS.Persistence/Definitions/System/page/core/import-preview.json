@@ -19,7 +19,7 @@
         {
           "id": "intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "import-preview-intro",
             "blocks": [
               {
@@ -43,7 +43,7 @@
         {
           "id": "stage",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Stage",
               "fa": "مرحله"
@@ -63,7 +63,7 @@
         {
           "id": "read",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Rows read",
               "fa": "ردیف‌های خوانده‌شده"
@@ -83,13 +83,15 @@
         {
           "id": "accepted",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "success"
+          },
+          "inputs": {
             "label": {
               "en": "Accepted",
               "fa": "پذیرفته‌شده"
             },
-            "icon": "bi-check2-circle",
-            "tone": "success"
+            "icon": "bi-check2-circle"
           },
           "bindings": {
             "record": {
@@ -104,13 +106,15 @@
         {
           "id": "rejected",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "danger"
+          },
+          "inputs": {
             "label": {
               "en": "Rejected",
               "fa": "ردشده"
             },
-            "icon": "bi-x-octagon",
-            "tone": "danger"
+            "icon": "bi-x-octagon"
           },
           "bindings": {
             "record": {
@@ -125,7 +129,7 @@
         {
           "id": "detail",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Changes",
               "fa": "تغییرات"
@@ -145,12 +149,14 @@
         {
           "id": "head",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 1,
+            "height": 90
+          },
+          "inputs": {
             "id": "import-preview-head",
             "url": "/d/import-preview-summary?token={{params.token|url}}",
             "idField": "token",
-            "pageSize": 1,
-            "height": 90,
             "columns": [
               {
                 "key": "kind",
@@ -209,7 +215,7 @@
         {
           "id": "rows",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "import-preview-rows",
             "url": "/d/import-preview-rows?token={{params.token|url}}",
             "idField": "rowNumber",
@@ -253,7 +259,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "import-preview-links",
             "blocks": [
               {

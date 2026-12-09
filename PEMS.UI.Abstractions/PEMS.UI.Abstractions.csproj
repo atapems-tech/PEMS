@@ -8,4 +8,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- SCRUM-1217: which options are settings and which are inputs; also read by tools/definitions/split_settings_inputs.py -->
+    <EmbeddedResource Include="component-settings.json" LogicalName="PEMS.UI.Abstractions.component-settings.json" />
+  </ItemGroup>
+
 </Project>

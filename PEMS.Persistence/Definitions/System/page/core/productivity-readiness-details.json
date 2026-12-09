@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "productivity-readiness-record",
             "fields": [
               {
@@ -126,7 +126,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -151,7 +151,7 @@
         {
           "id": "productivity-readiness-action",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "productivity-readiness-action",
             "title": {
               "en": "Actions",

@@ -19,31 +19,35 @@
         {
           "id": "back",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "Back to the letter",
               "fa": "بازگشت به نامه"
             },
-            "tone": "neutral",
             "href": "/p/letter-details?id={{params.id|url}}"
           }
         },
         {
           "id": "csv",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
             "label": {
               "en": "Export CSV",
               "fa": "خروجی CSV"
             },
-            "tone": "primary",
             "href": "/x/letter-compliance-csv?id={{params.id|url}}"
           }
         },
         {
           "id": "head",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "letter-history-head",
             "fields": [
               {
@@ -81,7 +85,7 @@
         {
           "id": "h-viewed",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-viewed",
             "blocks": [
               {
@@ -98,7 +102,7 @@
         {
           "id": "viewed",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "viewed",
             "url": "/d/letter-history-viewed?f.id={{params.id|url}}",
             "idField": "id",
@@ -144,7 +148,7 @@
         {
           "id": "h-versions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-versions",
             "blocks": [
               {
@@ -161,7 +165,7 @@
         {
           "id": "versions",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "versions",
             "url": "/d/letter-history-versions?f.id={{params.id|url}}",
             "idField": "id",
@@ -214,7 +218,7 @@
         {
           "id": "h-audit",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-audit",
             "blocks": [
               {
@@ -231,7 +235,7 @@
         {
           "id": "audit",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "audit",
             "url": "/d/letter-history-audit?f.id={{params.id|url}}",
             "idField": "id",

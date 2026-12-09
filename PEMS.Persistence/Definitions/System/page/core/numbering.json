@@ -19,7 +19,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "numbering-links",
             "blocks": [
               {
@@ -36,7 +36,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "numbering",
             "url": "/d/numbering-schemes-rows",
             "idField": "documentType",

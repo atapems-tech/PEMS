@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "package-record",
             "fields": [
               {
@@ -208,7 +208,7 @@
         {
           "id": "stages",
           "component": "stepper",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Package stages",
               "fa": "مراحل پکیج"
@@ -225,7 +225,7 @@
         {
           "id": "pkgTenders",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "pkgTenders",
             "title": {
               "en": "Tenders, awards and contracts",
@@ -290,7 +290,7 @@
         {
           "id": "pkgMrs",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "pkgMrs",
             "title": {
               "en": "Material requisitions",
@@ -360,7 +360,7 @@
         {
           "id": "pkgMrqs",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "pkgMrqs",
             "title": {
               "en": "Quotations (MRQ)",
@@ -424,7 +424,7 @@
         {
           "id": "pkgComms",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "pkgComms",
             "title": {
               "en": "Clarifications and communications",
@@ -535,7 +535,7 @@
         {
           "id": "pkgApprovals",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "pkgApprovals",
             "title": {
               "en": "Approval history",

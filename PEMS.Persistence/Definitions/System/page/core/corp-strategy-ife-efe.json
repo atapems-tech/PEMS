@@ -19,7 +19,7 @@
         {
           "id": "ife",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "امتیاز IFE",
               "en": "IFE score"
@@ -39,7 +39,7 @@
         {
           "id": "efe",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "امتیاز EFE",
               "en": "EFE score"
@@ -61,7 +61,7 @@
         {
           "id": "ife-factors",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-ife-factors",
             "title": {
               "fa": "عوامل داخلی (IFE)",
@@ -120,7 +120,7 @@
         {
           "id": "efe-factors",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-efe-factors",
             "title": {
               "fa": "عوامل خارجی (EFE)",
@@ -181,7 +181,7 @@
         {
           "id": "ie-guide",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "ie-guide",
             "blocks": [
               {

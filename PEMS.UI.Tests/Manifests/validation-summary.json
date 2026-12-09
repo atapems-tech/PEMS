@@ -26,6 +26,15 @@
         "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
         "default": "default",
         "x-pems-engine": true
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
       }
     },
     "additionalProperties": false
@@ -46,5 +55,13 @@
   ],
   "sample": {
     "css": "py-2 px-3 small"
-  }
+  },
+  "settings": [
+    "css",
+    "variant",
+    "size"
+  ],
+  "inputs": [
+    "attributes"
+  ]
 }

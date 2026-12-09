@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-objective-record",
             "fields": [
               {
@@ -146,7 +146,7 @@
         {
           "id": "workflow",
           "component": "def:entity-workflow",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-objective-workflow",
             "url": "/d/corp-strategy-objective-workflow?f.id={{params.id|url}}",
             "action": "/a/corp-strategy-objective-workflow-execute",
@@ -156,7 +156,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -181,7 +181,7 @@
         {
           "id": "objective-goal",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-objective-objective-goal",
             "title": {
               "fa": "پیوند هدف راهبردی و هدف کلان",
@@ -204,7 +204,7 @@
         {
           "id": "objective-goal-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "objective-goal-new",
             "blocks": [
               {
@@ -221,7 +221,7 @@
         {
           "id": "objective-strategy",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-objective-objective-strategy",
             "title": {
               "fa": "پیوند هدف راهبردی و استراتژی کلان",
@@ -244,7 +244,7 @@
         {
           "id": "objective-strategy-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "objective-strategy-new",
             "blocks": [
               {
@@ -261,7 +261,7 @@
         {
           "id": "objective-target",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-objective-objective-target",
             "title": {
               "fa": "هدف سالانه",
@@ -294,7 +294,7 @@
         {
           "id": "objective-target-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "objective-target-new",
             "blocks": [
               {
@@ -311,7 +311,7 @@
         {
           "id": "unit-importance",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-objective-unit-importance",
             "title": {
               "fa": "اهمیت هدف از دید واحد",
@@ -351,7 +351,7 @@
         {
           "id": "unit-importance-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "unit-importance-new",
             "blocks": [
               {
@@ -368,7 +368,7 @@
         {
           "id": "map-link-fromObjectiveId",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-objective-map-link-fromObjectiveId",
             "title": {
               "fa": "پیوند نقشه‌ی استراتژی (از هدف)",
@@ -391,7 +391,7 @@
         {
           "id": "map-link-fromObjectiveId-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "map-link-fromObjectiveId-new",
             "blocks": [
               {
@@ -408,7 +408,7 @@
         {
           "id": "map-link-toObjectiveId",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-objective-map-link-toObjectiveId",
             "title": {
               "fa": "پیوند نقشه‌ی استراتژی (به هدف)",
@@ -431,7 +431,7 @@
         {
           "id": "map-link-toObjectiveId-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "map-link-toObjectiveId-new",
             "blocks": [
               {
@@ -448,7 +448,7 @@
         {
           "id": "measurement",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-objective-measurement",
             "title": {
               "fa": "مقدار شاخص",
@@ -515,7 +515,7 @@
         {
           "id": "measurement-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "measurement-new",
             "blocks": [
               {
@@ -532,7 +532,7 @@
         {
           "id": "corrective-action",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-objective-corrective-action",
             "title": {
               "fa": "اقدام اصلاحی",
@@ -596,7 +596,7 @@
         {
           "id": "corrective-action-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "corrective-action-new",
             "blocks": [
               {

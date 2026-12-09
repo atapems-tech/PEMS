@@ -19,7 +19,7 @@
         {
           "id": "t-message",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Account",
               "fa": "حساب کاربری"
@@ -39,7 +39,7 @@
         {
           "id": "t-name",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Employee",
               "fa": "کارمند"
@@ -59,7 +59,7 @@
         {
           "id": "t-position",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Position",
               "fa": "سمت"
@@ -79,7 +79,7 @@
         {
           "id": "t-code",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Personnel code",
               "fa": "کد پرسنلی"
@@ -99,7 +99,7 @@
         {
           "id": "h-photo",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-photo",
             "blocks": [
               {
@@ -116,13 +116,15 @@
         {
           "id": "photo",
           "component": "image",
-          "options": {
+          "settings": {
+            "css": "rounded-circle",
+            "size": 150
+          },
+          "inputs": {
             "alt": {
               "en": "Profile photo",
               "fa": "عکس پروفایل"
             },
-            "css": "rounded-circle",
-            "size": 150,
             "empty": {
               "en": "No photo yet.",
               "fa": "هنوز عکسی ثبت نشده."
@@ -141,7 +143,7 @@
         {
           "id": "photo-link",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "photo-link",
             "blocks": [
               {
@@ -158,7 +160,7 @@
         {
           "id": "h-signature",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-signature",
             "blocks": [
               {
@@ -175,7 +177,7 @@
         {
           "id": "signature",
           "component": "signature-pad",
-          "options": {
+          "inputs": {
             "id": "signature",
             "action": "profile-signature-save",
             "field": "signatureDataUrl",

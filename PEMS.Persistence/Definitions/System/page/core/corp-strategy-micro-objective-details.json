@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-micro-objective-record",
             "fields": [
               {
@@ -130,7 +130,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -155,7 +155,7 @@
         {
           "id": "action",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-micro-objective-action",
             "title": {
               "fa": "اقدام",
@@ -229,7 +229,7 @@
         {
           "id": "action-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "action-new",
             "blocks": [
               {
@@ -246,7 +246,7 @@
         {
           "id": "measurement",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-micro-objective-measurement",
             "title": {
               "fa": "مقدار شاخص",
@@ -321,7 +321,7 @@
         {
           "id": "measurement-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "measurement-new",
             "blocks": [
               {
@@ -338,7 +338,7 @@
         {
           "id": "corrective-action",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-micro-objective-corrective-action",
             "title": {
               "fa": "اقدام اصلاحی",
@@ -410,7 +410,7 @@
         {
           "id": "corrective-action-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "corrective-action-new",
             "blocks": [
               {

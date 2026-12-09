@@ -120,9 +120,9 @@ public sealed class RecordViewTests : IDisposable
         Assert.Single(_rows.Requests);                                   // only the first request read; no id, no read
     }
 
-    private const string ChartPage = "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"c\",\"component\":\"def:entity-chart\",\"options\":{\"url\":\"/d/things-grid\",\"labelField\":\"code\"," +
+    private const string ChartPage = "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"c\",\"component\":\"def:entity-chart\",\"inputs\":{\"url\":\"/d/things-grid\",\"labelField\":\"code\"," +
                                     "\"series\":[{\"field\":\"thingId\"}],\"ariaLabel\":\"Chart\"}}]}}";
-    private const string MatrixPage = "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"m\",\"component\":\"def:entity-matrix\",\"options\":{\"id\":\"fmea\",\"url\":\"/d/things-grid\"," +
+    private const string MatrixPage = "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"m\",\"component\":\"def:entity-matrix\",\"inputs\":{\"id\":\"fmea\",\"url\":\"/d/things-grid\"," +
                                       "\"rowField\":\"code\",\"columnField\":\"name\",\"valueField\":\"thingId\"}}]}}";
 
     // one rule for every part that reads a data source (record view, chart, matrix): no permission, no row, the part is hidden and a problem says why
@@ -154,12 +154,12 @@ public sealed class RecordViewTests : IDisposable
     [Fact]
     public void The_binding_is_validated_and_tracked_as_a_reference_to_its_data_source()
     {
-        const string page = "{\"layout\":\"detail-page\",\"regions\":{\"content\":[{\"id\":\"r\",\"component\":\"record-view\",\"options\":{\"fields\":[]}," +
+        const string page = "{\"layout\":\"detail-page\",\"regions\":{\"content\":[{\"id\":\"r\",\"component\":\"record-view\",\"inputs\":{\"fields\":[]}," +
                             "\"bindings\":{\"record\":{\"source\":\"/d/things-grid\",\"idField\":\"thingId\",\"id\":\"{{params.id}}\"}}}]}}";
         Assert.Empty(_pageKind.Validate(page, new DefinitionLimits()));
         Assert.Contains(_pageKind.References(page), r => r is { ToKind: "data-source", ToKey: "things-grid" });
 
-        const string bad = "{\"layout\":\"detail-page\",\"regions\":{\"content\":[{\"id\":\"r\",\"component\":\"record-view\",\"options\":{\"fields\":[]},\"bindings\":{\"record\":{\"source\":\"http://x/y\"},\"other\":{}}}]}}";
+        const string bad = "{\"layout\":\"detail-page\",\"regions\":{\"content\":[{\"id\":\"r\",\"component\":\"record-view\",\"inputs\":{\"fields\":[]},\"bindings\":{\"record\":{\"source\":\"http://x/y\"},\"other\":{}}}]}}";
         var errors = _pageKind.Validate(bad, new DefinitionLimits());
         Assert.Contains(errors, e => e.Pointer.EndsWith("/bindings/record/source"));
         Assert.Contains(errors, e => e.Pointer.EndsWith("/bindings/record/idField"));
@@ -169,7 +169,7 @@ public sealed class RecordViewTests : IDisposable
     [Fact]
     public async Task Request_values_can_be_put_into_any_option_text_and_an_unknown_one_is_empty()
     {
-        var page = Page("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"a\",\"component\":\"alert\",\"options\":{\"title\":{\"en\":\"Item {{params.id}} / {{params.missing}} / {{params.id|url}}\",\"fa\":\"x\"},\"tone\":\"info\"}}]}}");
+        var page = Page("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"a\",\"component\":\"alert\",\"settings\":{\"tone\":\"info\"},\"inputs\":{\"title\":{\"en\":\"Item {{params.id}} / {{params.missing}} / {{params.id|url}}\",\"fa\":\"x\"}}}]}}");
         var result = await _renderer.RenderAsync(page, Request("a b"), En);
         Assert.Empty(result.Problems);
         Assert.Contains("Item a b /  / a%20b", result.Html);
@@ -178,13 +178,13 @@ public sealed class RecordViewTests : IDisposable
     [Fact]
     public async Task A_binding_with_a_map_feeds_named_options_from_row_properties_so_any_component_can_show_a_value()
     {
-        var page = Page("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"b\",\"component\":\"badge\",\"options\":{\"label\":\"x\"}," +
+        var page = Page("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"b\",\"component\":\"badge\",\"inputs\":{\"label\":\"x\"}," +
                         "\"bindings\":{\"record\":{\"source\":\"/d/things-grid\",\"idField\":\"thingId\",\"id\":\"{{params.id}}\",\"map\":{\"label\":\"code\"}}}}]}}");
         var result = await _renderer.RenderAsync(page, Request("7"), En);
         Assert.Empty(result.Problems);
         Assert.Contains("T-7", result.Html);
         Assert.Empty(_pageKind.Validate(page.Payload.ToJsonString(), new DefinitionLimits()));
-        Assert.Contains(_pageKind.Validate("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"b\",\"component\":\"badge\",\"options\":{\"label\":\"x\"},\"bindings\":{\"record\":{\"source\":\"/d/a\",\"idField\":\"i\",\"id\":\"1\",\"map\":{\"label\":1},\"zzz\":1}}}]}}", new DefinitionLimits()), e => e.Pointer.EndsWith("/map"));
+        Assert.Contains(_pageKind.Validate("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"b\",\"component\":\"badge\",\"inputs\":{\"label\":\"x\"},\"bindings\":{\"record\":{\"source\":\"/d/a\",\"idField\":\"i\",\"id\":\"1\",\"map\":{\"label\":1},\"zzz\":1}}}]}}", new DefinitionLimits()), e => e.Pointer.EndsWith("/map"));
     }
 
     private void Ship(string key) => _store["component/" + key] = ShippedComponents.Payload(key);
@@ -227,7 +227,7 @@ public sealed class RecordViewTests : IDisposable
     public async Task The_entity_chart_draws_the_rows_of_a_data_source()
     {
         Ship("entity-chart");
-        var page = Page("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"c\",\"component\":\"def:entity-chart\",\"options\":{\"url\":\"/d/things-grid\",\"labelField\":\"code\"," +
+        var page = Page("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"c\",\"component\":\"def:entity-chart\",\"inputs\":{\"url\":\"/d/things-grid\",\"labelField\":\"code\"," +
                         "\"series\":[{\"field\":\"thingId\",\"name\":{\"en\":\"Things\",\"fa\":\"چیزها\"}}],\"ariaLabel\":{\"en\":\"Things chart\",\"fa\":\"نمودار\"}}}]}}");
         // the fake source answers only for thingId=7: ask for the row through a sort-less read; the chart reads page 1 and gets nothing, so it shows the empty chart without a problem
         var open = await _renderer.RenderAsync(page, Request(null), En);
@@ -241,7 +241,7 @@ public sealed class RecordViewTests : IDisposable
     public async Task Each_repeats_a_part_per_row_with_mapped_options_and_url_encoded_templates()
     {
         // SCRUM-944 (R6, R3): one KPI tile or chip per row of a data source, with a link built from the row
-        var page = Page("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"tiles\",\"component\":\"kpi-tile\",\"options\":{\"label\":\"-\"}," +
+        var page = Page("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"tiles\",\"component\":\"kpi-tile\",\"inputs\":{\"label\":\"-\"}," +
                         "\"bindings\":{\"each\":{\"source\":\"/d/things-grid\",\"top\":4,\"map\":{\"label\":\"code\",\"value\":\"thingId\",\"href\":\"/p/things?f.code={code}\",\"sub\":\"{code} ({thingId})\"}}}}]}}");
         Assert.Empty(_pageKind.Validate(page.Payload.ToJsonString(), new DefinitionLimits()));
         var result = await _renderer.RenderAsync(page, Request(null), En);
@@ -257,7 +257,7 @@ public sealed class RecordViewTests : IDisposable
     public async Task Each_with_a_col_puts_every_row_in_its_own_column_and_card()
     {
         // R6 (D-944-09): the executive KPI tiles were a grid, one column per tile
-        var page = Page("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"tiles\",\"component\":\"kpi-tile\",\"options\":{\"label\":\"-\"},\"col\":{\"md\":3},\"card\":{\"title\":\"Tile\"}," +
+        var page = Page("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"tiles\",\"component\":\"kpi-tile\",\"inputs\":{\"label\":\"-\"},\"col\":{\"md\":3},\"card\":{\"title\":\"Tile\"}," +
                         "\"bindings\":{\"each\":{\"source\":\"/d/things-grid\",\"map\":{\"label\":\"code\",\"value\":\"thingId\"}}}}]}}");
         Assert.Empty(_pageKind.Validate(page.Payload.ToJsonString(), new DefinitionLimits()));
         var result = await _renderer.RenderAsync(page, Request(null), En);
@@ -273,7 +273,7 @@ public sealed class RecordViewTests : IDisposable
     public async Task ShowWhen_without_a_map_shows_a_part_that_takes_no_values_and_gives_it_no_row()
     {
         // R6: the My Work "no SLA" notice is a content block shown by its record, not fed by it
-        string Part(string when) => "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"n\",\"component\":\"content-blocks\",\"options\":{\"blocks\":[{\"type\":\"alert\",\"text\":\"No SLA\"}]}," +
+        string Part(string when) => "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"n\",\"component\":\"content-blocks\",\"inputs\":{\"blocks\":[{\"type\":\"alert\",\"text\":\"No SLA\"}]}," +
             "\"bindings\":{\"record\":{\"source\":\"/d/things-grid\",\"first\":true,\"showWhen\":" + System.Text.Json.JsonSerializer.Serialize(when) + "}}}]}}";
         var shown = await _renderer.RenderAsync(Page(Part("record.isActive")), Request(null), En);
         Assert.Empty(shown.Problems);
@@ -287,7 +287,7 @@ public sealed class RecordViewTests : IDisposable
     public async Task ShowWhen_hides_a_record_part_by_its_record_and_templates_in_map_build_links_from_it()
     {
         // SCRUM-944 (R6 D-944-06, D-945-01; R3): the baseline hid a card when its record said so, and linked a button to the record
-        string Part(string when) => "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"a\",\"component\":\"button\",\"options\":{\"label\":\"Open\"}," +
+        string Part(string when) => "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"a\",\"component\":\"button\",\"inputs\":{\"label\":\"Open\"}," +
             "\"bindings\":{\"record\":{\"source\":\"/d/things-grid\",\"first\":true,\"showWhen\":" + System.Text.Json.JsonSerializer.Serialize(when) + ",\"map\":{\"href\":\"/p/thing-details?id={thingId}\"}}}}]}}";
         var shown = await _renderer.RenderAsync(Page(Part("record.thingId > 5 && record.isActive")), Request(null), En);
         Assert.Empty(shown.Problems);
@@ -304,7 +304,7 @@ public sealed class RecordViewTests : IDisposable
     {
         // SCRUM-944 (R6): the baseline report charts used BkChartSpec's monthly labels, priority colours, the donut caption and gauges
         Ship("entity-chart");
-        string Chart(string args) => "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"c\",\"component\":\"def:entity-chart\",\"options\":{\"url\":\"/d/things-grid\",\"ariaLabel\":\"Chart\"," + args + "}}]}}";
+        string Chart(string args) => "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"c\",\"component\":\"def:entity-chart\",\"inputs\":{\"url\":\"/d/things-grid\",\"ariaLabel\":\"Chart\"," + args + "}}]}}";
         var gauge = await _renderer.RenderAsync(Page(Chart("\"kind\":\"gauge\",\"valueField\":\"thingId\",\"unit\":\"%\",\"decimals\":1,\"centerLabel\":{\"en\":\"Compliance\",\"fa\":\"انطباق\"}")), Request(null), En);
         Assert.Empty(gauge.Problems);
         var g = System.Net.WebUtility.HtmlDecode(gauge.Html);
@@ -315,7 +315,7 @@ public sealed class RecordViewTests : IDisposable
         var d = System.Net.WebUtility.HtmlDecode(donut.Html);
         Assert.Contains("\"monthly\":true", d); Assert.Contains("var(--pems-chart-negative", d); Assert.Contains("\"centerLabel\":\"Total\"", d);
 
-        string Bound(string chart) => "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"c\",\"component\":\"chart\",\"options\":{},\"bindings\":{\"chart\":" + chart + "}}]}}";
+        string Bound(string chart) => "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"c\",\"component\":\"chart\",\"inputs\":{},\"bindings\":{\"chart\":" + chart + "}}]}}";
         Assert.Contains(_pageKind.Validate(Bound("{\"source\":\"/d/a\",\"kind\":\"gauge\"}"), new DefinitionLimits()), e => e.Pointer.EndsWith("/valueField"));
         Assert.Contains(_pageKind.Validate(Bound("{\"source\":\"/d/a\",\"labelField\":\"l\",\"series\":[{\"field\":\"n\"}],\"colors\":{\"Low\":\"red\"}}"), new DefinitionLimits()), e => e.Pointer.EndsWith("/colors"));
     }
@@ -324,7 +324,7 @@ public sealed class RecordViewTests : IDisposable
     public async Task The_entity_matrix_builds_cells_from_the_source_and_posts_edits_only_with_an_action()
     {
         Ship("entity-matrix");
-        string Matrix(string extra) => "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"m\",\"component\":\"def:entity-matrix\",\"options\":{\"id\":\"fmea\",\"url\":\"/d/things-grid\",\"rowField\":\"code\",\"columnField\":\"name\",\"valueField\":\"thingId\",\"idField\":\"thingId\"" + extra + "}}]}}";
+        string Matrix(string extra) => "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"m\",\"component\":\"def:entity-matrix\",\"inputs\":{\"id\":\"fmea\",\"url\":\"/d/things-grid\",\"rowField\":\"code\",\"columnField\":\"name\",\"valueField\":\"thingId\",\"idField\":\"thingId\"" + extra + "}}]}}";
         var editable = await _renderer.RenderAsync(Page(Matrix(",\"actionUrl\":\"/a/fmea-cell\",\"cellType\":\"number\"")), Request(null), En);
         Assert.Empty(editable.Problems);
         Assert.Contains("data-pems-matrix=\"/a/fmea-cell\"", editable.Html);
@@ -351,7 +351,7 @@ public sealed class RecordViewTests : IDisposable
     public async Task The_layered_diagram_takes_its_boxes_from_a_source_and_encodes_their_labels()   // SCRUM-1010
     {
         Ship("entity-layered-diagram");
-        var page = Page("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"d\",\"component\":\"def:entity-layered-diagram\",\"options\":{\"id\":\"map\"," +
+        var page = Page("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"d\",\"component\":\"def:entity-layered-diagram\",\"inputs\":{\"id\":\"map\"," +
             "\"layers\":[{\"key\":\"T-7\",\"title\":{\"en\":\"Things\",\"fa\":\"چیزها\"}}],\"url\":\"/d/things-grid\",\"idField\":\"thingId\",\"layerField\":\"code\",\"labelField\":\"name\"," +
             "\"nodeUrl\":\"/p/thing-details?id={thingId}\"}}]}}");
         var result = await _renderer.RenderAsync(page, Request(null), En);
@@ -362,7 +362,7 @@ public sealed class RecordViewTests : IDisposable
         Assert.Contains("/p/thing-details?id=7", System.Net.WebUtility.HtmlDecode(result.Html));
     }
 
-    private const string WorkflowPage = "{\"layout\":\"detail-page\",\"regions\":{\"content\":[{\"id\":\"w\",\"component\":\"def:entity-workflow\",\"options\":{\"id\":\"wf\"," +
+    private const string WorkflowPage = "{\"layout\":\"detail-page\",\"regions\":{\"content\":[{\"id\":\"w\",\"component\":\"def:entity-workflow\",\"inputs\":{\"id\":\"wf\"," +
         "\"url\":\"/d/thing-workflow?f.id={{params.id|url}}\",\"action\":\"/a/thing-workflow-execute\"}}]}}";
 
     [Fact]

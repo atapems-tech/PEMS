@@ -19,7 +19,10 @@
         {
           "id": "report-nav",
           "component": "content-blocks",
-          "options": {
+          "settings": {
+            "variant": "buttons"
+          },
+          "inputs": {
             "id": "report-nav",
             "blocks": [
               {
@@ -78,14 +81,13 @@
                   "fa": "کاتالوگ قطعات"
                 }
               }
-            ],
-            "variant": "buttons"
+            ]
           }
         },
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "report-procurement-filters",
             "resetUrl": "/p/report-procurement",
             "fields": [
@@ -147,13 +149,15 @@
         {
           "id": "kpi-TotalPackages",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-slate"
+          },
+          "inputs": {
             "label": {
               "en": "Packages",
               "fa": "بسته‌ها"
             },
-            "icon": "bi-folder2-open",
-            "iconClass": "bg-icon-slate"
+            "icon": "bi-folder2-open"
           },
           "bindings": {
             "record": {
@@ -174,13 +178,15 @@
         {
           "id": "kpi-TotalMRs",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-blue"
+          },
+          "inputs": {
             "label": {
               "en": "MRs",
               "fa": "MRها"
             },
-            "icon": "bi-cart-check",
-            "iconClass": "bg-icon-blue"
+            "icon": "bi-cart-check"
           },
           "bindings": {
             "record": {
@@ -200,13 +206,15 @@
         {
           "id": "kpi-TotalMRQs",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-purple"
+          },
+          "inputs": {
             "label": {
               "en": "MRQs",
               "fa": "MRQها"
             },
-            "icon": "bi-file-earmark-spreadsheet",
-            "iconClass": "bg-icon-purple"
+            "icon": "bi-file-earmark-spreadsheet"
           },
           "bindings": {
             "record": {
@@ -226,13 +234,15 @@
         {
           "id": "kpi-OpenCount",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-amber"
+          },
+          "inputs": {
             "label": {
               "en": "Open",
               "fa": "باز"
             },
-            "icon": "bi-hourglass-split",
-            "iconClass": "bg-icon-amber"
+            "icon": "bi-hourglass-split"
           },
           "bindings": {
             "record": {
@@ -252,13 +262,15 @@
         {
           "id": "kpi-ClosedCount",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-green"
+          },
+          "inputs": {
             "label": {
               "en": "Closed",
               "fa": "بسته"
             },
-            "icon": "bi-check-circle",
-            "iconClass": "bg-icon-green"
+            "icon": "bi-check-circle"
           },
           "bindings": {
             "record": {
@@ -278,13 +290,15 @@
         {
           "id": "kpi-TotalTenders",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-blue"
+          },
+          "inputs": {
             "label": {
               "en": "Tenders",
               "fa": "مناقصه‌ها"
             },
-            "icon": "bi-clipboard-check",
-            "iconClass": "bg-icon-blue"
+            "icon": "bi-clipboard-check"
           },
           "bindings": {
             "record": {
@@ -305,13 +319,15 @@
         {
           "id": "kpi-TotalBids",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-purple"
+          },
+          "inputs": {
             "label": {
               "en": "Bids",
               "fa": "پیشنهادها"
             },
-            "icon": "bi-cash-coin",
-            "iconClass": "bg-icon-purple"
+            "icon": "bi-cash-coin"
           },
           "bindings": {
             "record": {
@@ -331,13 +347,15 @@
         {
           "id": "kpi-TotalContracts",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-slate"
+          },
+          "inputs": {
             "label": {
               "en": "Contracts",
               "fa": "قراردادها"
             },
-            "icon": "bi-file-earmark-ruled",
-            "iconClass": "bg-icon-slate"
+            "icon": "bi-file-earmark-ruled"
           },
           "bindings": {
             "record": {
@@ -357,13 +375,15 @@
         {
           "id": "kpi-TotalPurchaseOrders",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-amber"
+          },
+          "inputs": {
             "label": {
               "en": "Purchase Orders",
               "fa": "سفارش‌های خرید"
             },
-            "icon": "bi-receipt",
-            "iconClass": "bg-icon-amber"
+            "icon": "bi-receipt"
           },
           "bindings": {
             "record": {
@@ -383,13 +403,15 @@
         {
           "id": "kpi-TotalNTPsIssued",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-green"
+          },
+          "inputs": {
             "label": {
               "en": "Notice to Proceed (NTP)",
               "fa": "ابلاغ شروع کار (NTP)"
             },
-            "icon": "bi-flag",
-            "iconClass": "bg-icon-green"
+            "icon": "bi-flag"
           },
           "bindings": {
             "record": {
@@ -409,7 +431,7 @@
         {
           "id": "chart-volume-by-month",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/report-procurement-chart-volume-by-month?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -446,7 +468,7 @@
         {
           "id": "chart-by-status",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/report-procurement-chart-by-status?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -485,7 +507,7 @@
         {
           "id": "chart-by-discipline",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/report-procurement-chart-by-discipline?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -526,7 +548,11 @@
         {
           "id": "list-top-vendors",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 360
+          },
+          "inputs": {
             "id": "list-top-vendors",
             "url": "/d/report-procurement-chart-by-vendor?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "idField": "name",
@@ -548,9 +574,7 @@
                 "type": "number",
                 "width": 120
               }
-            ],
-            "pageSize": 10,
-            "height": 360
+            ]
           },
           "col": {
             "lg": 6
@@ -565,7 +589,7 @@
         {
           "id": "pipeline-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "pipeline-title",
             "blocks": [
               {
@@ -582,7 +606,11 @@
         {
           "id": "report-procurement-pipeline",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 50,
+            "height": 520
+          },
+          "inputs": {
             "id": "report-procurement-pipeline",
             "url": "/d/report-procurement-pipeline-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "idField": "packageNumber",
@@ -691,9 +719,7 @@
                 },
                 "width": 110
               }
-            ],
-            "pageSize": 50,
-            "height": 520
+            ]
           }
         }
       ]

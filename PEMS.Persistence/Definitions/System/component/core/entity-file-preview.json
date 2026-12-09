@@ -52,7 +52,7 @@
       {
         "id": "file",
         "component": "file-preview",
-        "options": {
+        "inputs": {
           "id": "${id}",
           "annotationsUrl": "${annotationsUrl}",
           "saveUrl": "${saveUrl}",

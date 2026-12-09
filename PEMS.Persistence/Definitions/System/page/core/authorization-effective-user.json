@@ -19,7 +19,7 @@
         {
           "id": "intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "authorization-effective-user-intro",
             "blocks": [
               {
@@ -59,7 +59,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "effective-user-filters",
             "resetUrl": "/p/authorization-effective-user",
             "fields": [
@@ -88,7 +88,7 @@
         {
           "id": "roles",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "effective-user-roles",
             "title": {
               "en": "Roles and scope",
@@ -125,7 +125,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "authorization-effective-user",
             "url": "/d/authorization-effective-user-grid?f.userId=eq:{{params.userId|url}}",
             "idField": "resourceName",

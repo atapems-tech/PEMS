@@ -19,7 +19,7 @@
         {
           "id": "hero",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "transmittal-hero",
             "fields": [],
             "hero": {
@@ -55,25 +55,29 @@
         {
           "id": "back",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "Back to the list",
               "fa": "بازگشت به فهرست"
             },
-            "tone": "neutral",
             "href": "/p/transmittals"
           }
         },
         {
           "id": "actions",
           "component": "data-grid",
-          "options": {
-            "id": "transmittal-actions",
+          "settings": {
             "variant": "toolbar",
+            "pageSize": 1,
+            "height": 110
+          },
+          "inputs": {
+            "id": "transmittal-actions",
             "url": "/d/transmittal-head?f.id={{params.id|url}}",
             "idField": "id",
-            "pageSize": 1,
-            "height": 110,
             "columns": [
               {
                 "key": "status",
@@ -146,7 +150,7 @@
         {
           "id": "head",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "transmittal-head",
             "fields": [
               {
@@ -270,7 +274,7 @@
         {
           "id": "h-recipients",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-recipients",
             "blocks": [
               {
@@ -287,7 +291,7 @@
         {
           "id": "recipients",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "recipients",
             "url": "/d/transmittal-recipients?f.id={{params.id|url}}",
             "idField": "id",
@@ -361,7 +365,7 @@
         {
           "id": "h-items",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-items",
             "blocks": [
               {
@@ -378,7 +382,7 @@
         {
           "id": "items",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "items",
             "url": "/d/transmittal-items?f.id={{params.id|url}}",
             "idField": "id",

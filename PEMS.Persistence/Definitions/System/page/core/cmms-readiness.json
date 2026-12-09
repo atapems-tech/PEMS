@@ -20,7 +20,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "links",
             "blocks": [
               {
@@ -53,7 +53,7 @@
         {
           "id": "total",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Total active equipment",
               "fa": "کل تجهیزات فعال"
@@ -73,7 +73,7 @@
         {
           "id": "classified",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Classified",
               "fa": "طبقه‌بندی‌شده"
@@ -93,13 +93,15 @@
         {
           "id": "unclassified",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning"
+          },
+          "inputs": {
             "label": {
               "en": "Unclassified",
               "fa": "طبقه‌بندی‌نشده"
             },
-            "icon": "bi-question-diamond",
-            "tone": "warning"
+            "icon": "bi-question-diamond"
           },
           "bindings": {
             "record": {
@@ -114,7 +116,7 @@
         {
           "id": "criticality",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Criticality ready",
               "fa": "آماده از نظر بحرانیت"
@@ -134,7 +136,7 @@
         {
           "id": "strategy",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Strategy ready",
               "fa": "آماده از نظر راهبرد"
@@ -154,7 +156,7 @@
         {
           "id": "pm",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "PM plan ready",
               "fa": "آماده از نظر برنامه PM"
@@ -174,7 +176,7 @@
         {
           "id": "jobplan",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Job plan ready",
               "fa": "آماده از نظر طرح کار"
@@ -194,7 +196,7 @@
         {
           "id": "safety",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Safety ready",
               "fa": "آماده از نظر ایمنی"
@@ -214,13 +216,15 @@
         {
           "id": "execution",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "success"
+          },
+          "inputs": {
             "label": {
               "en": "Execution ready",
               "fa": "آماده اجرا"
             },
-            "icon": "bi-check2-circle",
-            "tone": "success"
+            "icon": "bi-check2-circle"
           },
           "bindings": {
             "record": {
@@ -235,7 +239,7 @@
         {
           "id": "classes-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "classes-title",
             "blocks": [
               {
@@ -252,7 +256,11 @@
         {
           "id": "classes",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 20,
+            "height": 420
+          },
+          "inputs": {
             "id": "classes",
             "url": "/d/cmms-readiness-classes",
             "idField": "equipmentClassId",
@@ -326,9 +334,7 @@
                 },
                 "width": 420
               }
-            ],
-            "pageSize": 20,
-            "height": 420
+            ]
           }
         }
       ]

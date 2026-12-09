@@ -20,7 +20,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "task-admin-links",
             "blocks": [
               {
@@ -44,7 +44,7 @@
         {
           "id": "spaces",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "task-admin-spaces",
             "url": "/d/task-admin-spaces",
             "idField": "id",

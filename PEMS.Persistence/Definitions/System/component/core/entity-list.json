@@ -195,7 +195,7 @@
           "id": "filters",
           "if": "${filters}",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "${id}-filters",
             "fields": "${filters}",
             "resetUrl": "${filtersResetUrl}"
@@ -204,24 +204,27 @@
         {
           "id": "grid",
           "component": "data-grid",
-          "options": {
-            "id": "${id}",
-            "url": "${url}",
-            "idField": "${idField}",
+          "settings": {
             "selectable": "${selectable}",
-            "columns": "${columns}",
-            "texts": "${texts}",
-            "viewsKey": "${viewsKey}", "settings": "${settings}",
-            "exportUrl": "${exportUrl}",
             "density": "${density}",
             "pageSize": "${pageSize}",
             "rowHeight": "${rowHeight}",
             "height": "${height}",
+            "variant": "${variant}",
+            "fit": "${fit}"
+          },
+          "inputs": {
+            "id": "${id}",
+            "url": "${url}",
+            "idField": "${idField}",
+            "columns": "${columns}",
+            "texts": "${texts}",
+            "viewsKey": "${viewsKey}",
+            "settings": "${settings}",
+            "exportUrl": "${exportUrl}",
             "bulkActions": "${bulkActions}",
             "emphasisField": "${emphasisField}",
             "keys": "${keys}",
-            "variant": "${variant}",
-            "fit": "${fit}",
             "facets": "${facets}",
             "dockLinks": "${dockLinks}"
           }
@@ -232,9 +235,11 @@
           "id": "new",
           "if": "${newUrl}",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
             "label": "${newLabel}",
-            "tone": "primary",
             "href": "${newUrl}"
           }
         }

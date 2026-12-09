@@ -19,7 +19,7 @@
         {
           "id": "nav",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "nav",
             "blocks": [
               {
@@ -44,12 +44,14 @@
         {
           "id": "letter-dashboard",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 1,
+            "height": 90
+          },
+          "inputs": {
             "id": "letter-dashboard",
             "url": "/d/letter-dashboard",
             "idField": "id",
-            "pageSize": 1,
-            "height": 90,
             "columns": [
               {
                 "key": "totalActive",
@@ -183,7 +185,7 @@
         {
           "id": "scope-note",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "scope-note",
             "blocks": [
               {
@@ -199,7 +201,7 @@
         {
           "id": "h-status",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-status",
             "blocks": [
               {
@@ -216,7 +218,7 @@
         {
           "id": "status",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "status",
             "url": "/d/letter-dashboard-status",
             "idField": "id",
@@ -244,7 +246,7 @@
         {
           "id": "h-type",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-type",
             "blocks": [
               {
@@ -261,7 +263,7 @@
         {
           "id": "type",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "type",
             "url": "/d/letter-dashboard-type",
             "idField": "id",
@@ -289,7 +291,7 @@
         {
           "id": "h-priority",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-priority",
             "blocks": [
               {
@@ -306,7 +308,7 @@
         {
           "id": "priority",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "priority",
             "url": "/d/letter-dashboard-priority",
             "idField": "id",
@@ -335,7 +337,7 @@
         {
           "id": "h-aging",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-aging",
             "blocks": [
               {
@@ -359,7 +361,7 @@
         {
           "id": "aging",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "aging",
             "url": "/d/letter-dashboard-aging",
             "idField": "id",
@@ -387,7 +389,7 @@
         {
           "id": "h-attention",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-attention",
             "blocks": [
               {
@@ -404,7 +406,7 @@
         {
           "id": "attention",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "attention",
             "url": "/d/letter-attention",
             "idField": "id",

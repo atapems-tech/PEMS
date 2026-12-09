@@ -55,10 +55,12 @@
         {
           "id": "commit",
           "component": "action-button",
-          "options": {
+          "settings": {
+            "tone": "success"
+          },
+          "inputs": {
             "action": "${commitAction}",
             "label": "${commitLabel}",
-            "tone": "success",
             "confirm": "${commitConfirm}",
             "values": {
               "session": "{{params.id}}"
@@ -69,10 +71,12 @@
           "id": "cancel",
           "if": "${cancelAction}",
           "component": "action-button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "action": "${cancelAction}",
             "label": "${cancelLabel}",
-            "tone": "neutral",
             "values": {
               "session": "{{params.id}}"
             }
@@ -83,12 +87,14 @@
         {
           "id": "staged",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "selectable": false
+          },
+          "inputs": {
             "id": "${id}",
             "url": "${url}?f.session=eq:{{params.id|url}}",
             "idField": "${idField}",
-            "columns": "${columns}",
-            "selectable": false
+            "columns": "${columns}"
           }
         }
       ]

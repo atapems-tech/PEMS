@@ -19,7 +19,7 @@
         {
           "id": "intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "intro",
             "blocks": [
               {
@@ -36,7 +36,7 @@
         {
           "id": "strategy-bulk-filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "strategy-bulk-filters",
             "resetUrl": "/p/strategy-bulk-assign",
             "fields": [
@@ -166,7 +166,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "strategy-bulk-assign",
             "url": "/d/strategy-candidates?f.strategyId={{params.strategyId|url}}&f.classId={{params.classId|url}}&f.disciplineId={{params.disciplineId|url}}&f.equipmentType={{params.equipmentType|url}}&f.plant={{params.plant|url}}&f.area={{params.area|url}}&f.unit={{params.unit|url}}&f.tagSearch={{params.tagSearch|url}}&f.tagList={{params.tagList|url}}",
             "idField": "id",
