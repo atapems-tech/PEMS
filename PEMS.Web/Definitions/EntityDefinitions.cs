@@ -595,6 +595,38 @@ public static class EntityRows
 }
 
 /// <summary>
+/// SCRUM-1194: reads the values a fixed where names through another entity (<see cref="EntityFilters.IsLookup"/>): the <c>property</c> of the row of <c>entity</c> whose key is <c>key</c>, with
+/// that entity's own read right (or a read grant that covers the key and the property) and its row scope. No right, no row or an empty value gives none, and the where then reads no row.
+/// </summary>
+internal static class EntityLookups
+{
+    public static Task<JsonObject?> ResolveAsync(JsonObject where, IServiceProvider services, IReadOnlyCollection<string> roles, string? userName, EntityCatalog catalog, CancellationToken ct)
+        => EntityFilters.ResolveLookupsAsync(where, (entityName, key, property) => ReadAsync(services, roles, userName, catalog, entityName, key, property, ct));
+
+    private static async Task<string?> ReadAsync(IServiceProvider services, IReadOnlyCollection<string> roles, string? userName, EntityCatalog catalog, string entityName, string key, string property, CancellationToken ct)
+    {
+        var entity = catalog.Get(entityName);
+        if (entity is null || !entity.Readable.Contains(property)) return null;
+        var readable = await EntityAccess.ReadableAsync(services, entity, roles, ct);
+        if (readable is null || !EntityAccess.Covers(readable, entity, [entity.KeyProperty, property])) return null;
+        var id = EntityJson.Convert(entity.ClrType.GetProperty(entity.KeyProperty)!.PropertyType, key);
+        if (id is null or EntityJson.NotConvertible) return null;
+        var db = services.GetRequiredService<PEMSDbContext>();
+        var visible = await EntityRows.VisibleAsync(services, db, entity, roles, userName, ct, catalog: catalog);
+        var value = await (Task<object?>)typeof(EntityLookups).GetMethod(nameof(Read), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType)
+            .Invoke(null, [db, entity.KeyProperty, id, property, visible, ct])!;
+        return value is null || value is string { Length: 0 } ? null : EntityJson.Show(value);
+    }
+
+    private static async Task<object?> Read<T>(PEMSDbContext db, string keyProperty, object id, string property, LambdaExpression? visible, CancellationToken ct) where T : class
+    {
+        var x = Expression.Parameter(typeof(T), "x");
+        var select = Expression.Lambda<Func<T, object?>>(Expression.Convert(Expression.Property(x, property), typeof(object)), x);
+        return await EntityRows.Of<T>(db, visible).Where(EntityJson.KeyEquals<T>(keyProperty, id)).Select(select).FirstOrDefaultAsync(ct);
+    }
+}
+
+/// <summary>
 /// SCRUM-1054 (E2): the label of a row, one formatter for entity-options, grid lookups and the grid's <c>labels</c> columns. A label is a property name (<c>"Name"</c>, as before) or a
 /// template with <c>{Property}</c> placeholders (<c>"{Code} - {Name}"</c>, <c>"{FirstName} {LastName}"</c>). An empty placeholder drops itself and the literal text that joins it to its
 /// neighbour, so <c>"{Code} - {Name}"</c> without a code reads <c>"Name"</c>; the text before the first and after the last placeholder stays only when that placeholder is shown. A label reads only the
@@ -896,6 +928,13 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
             whereJson = bound.ToJsonString();
             grid = grid with { Filters = given.Where(f => !(f.Op is "eq" or "" && consumed.Contains(f.Field))).ToList() };
         }
+        // SCRUM-1194: a value read through another entity (after the parameters, so its key is bound); none reads no row
+        if (JsonNode.Parse(whereJson ?? "{}") is JsonObject lookupWhere && EntityFilters.HasLookup(lookupWhere))
+        {
+            var resolved = await EntityLookups.ResolveAsync(lookupWhere, scope.ServiceProvider, request.Roles, request.UserName, catalog, ct);
+            if (resolved is null) return (Array.Empty<object>(), 0);
+            whereJson = resolved.ToJsonString();
+        }
         var method = typeof(EntityGridProvider).GetMethod(nameof(Query), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
         var computed = (JsonNode.Parse(request.Parameters.GetValueOrDefault("computed") ?? "[]") as JsonArray ?? []).OfType<JsonObject>()
             .Select(c => (Name: EntityJson.Str(c["name"]) ?? "", Expression: EntityJson.Str(c["expression"]) ?? "", Sortable: c["sortable"] is JsonValue sv && sv.TryGetValue<bool>(out var sb) && sb))
@@ -999,7 +1038,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
     {
         var names = fields.Concat(search).ToList();
         if (JsonNode.Parse(parameters.GetValueOrDefault("where") ?? "{}") is JsonObject where)
-            names.AddRange(where.Select(w => w.Key).Where(k => k != EntityFilters.ComputedKey && !k.Contains('.')));
+            names.AddRange(EntityFilters.EntryNames(where).Where(k => k != EntityFilters.ComputedKey && !k.Contains('.')));   // SCRUM-1194: an OR group's entries
         if (apply.Length > 0 && JsonNode.Parse(parameters.GetValueOrDefault("presets") ?? "{}") is JsonObject presets)
             foreach (var name in apply)
                 if (presets[name] is JsonObject preset) names.AddRange([EntityJson.Str(preset["left"]) ?? "", EntityJson.Str(preset["right"]) ?? ""]);
@@ -1215,11 +1254,12 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         var where = JsonNode.Parse(p.GetValueOrDefault("where") ?? "{}") as JsonObject;
         // SCRUM-1191 (E1): a parameter of the where comes from the request's query (the form field's optionsArgs, as operation-options reads param:); a missing one gives no option
         if (EntityFilters.HasParam(where) && (where = EntityFilters.BindParams(where, name => request.Query?.GetValueOrDefault(name))) is null) return [];
+        if (EntityFilters.HasLookup(where) && (where = await EntityLookups.ResolveAsync(where!, scope.ServiceProvider, request.Roles, request.UserName, catalog, ct)) is null) return [];   // SCRUM-1194
         var orderBy = OrderBy(p.GetValueOrDefault("orderBy"));
         var limit = int.TryParse(p.GetValueOrDefault("limit"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var cap) && cap is >= 1 and <= MaxRows ? cap : DefaultRows;
         // SCRUM-1054: every property read (value, the label's placeholders and fallback, active, a plain where, the order) must be covered; a path and a computed where are held by EntityFilters
         IEnumerable<string?> used = [p.GetValueOrDefault("value"), .. EntityLabel.Fields(label).Where(f => !EntityLabel.IsRelated(f)), .. related.Select(r => r.Reference!.Value.Key), p.GetValueOrDefault("labelFallback"), p.GetValueOrDefault("active"),
-            .. (where?.Select(w => w.Key) ?? []).Where(k => k != EntityFilters.ComputedKey && !k.Contains('.')), .. orderBy.Select(o => o.TrimStart('-'))];
+            .. EntityFilters.EntryNames(where).Where(k => k != EntityFilters.ComputedKey && !k.Contains('.')), .. orderBy.Select(o => o.TrimStart('-'))];
         if (readable is null || !EntityAccess.Covers(readable, entity, used.OfType<string>().Where(u => u.Length > 0))) return [];
         var shown = new Dictionary<string, (PropertyInfo Navigation, PropertyInfo Property)>(StringComparer.Ordinal);
         foreach (var (field, reference) in related)

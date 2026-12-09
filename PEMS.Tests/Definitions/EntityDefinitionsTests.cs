@@ -1481,6 +1481,36 @@ public sealed class EntityDefinitionsTests
     }
 
     [Fact]
+    public async Task A_where_value_read_through_another_entity_follows_that_entity_s_rights_and_reads_nothing_without_a_row()   // SCRUM-1194
+    {
+        const string crewOfMember = """{ "CrewId": { "eq": { "entity": "CrewMember", "key": "param:member", "property": "CrewId" } } }""";
+        async Task<string[]> Crews(IServiceScopeFactory scopes, string where, Dictionary<string, string?>? query)
+            => (await new EntityOptionsProvider(scopes, Related).LoadAsync(new DataSourceRequest("en", ["x"], "x",
+                new Dictionary<string, string?> { ["entity"] = "Crew", ["value"] = "CrewId", ["label"] = "Name", ["where"] = where }, query), CancellationToken.None))
+                .Select(o => o.Label.Resolve(new CultureInfo("en"))).ToArray();
+        var (scopes, db) = Setup(); SeedStockAndCrews(db);
+        Assert.Equal(["Two"], await Crews(scopes, crewOfMember, new() { ["member"] = "2" }));
+        Assert.Equal(["One"], await Crews(scopes, crewOfMember, new() { ["member"] = "1" }));
+        Assert.Equal(["Two"], await Crews(scopes, crewOfMember.Replace("\"eq\"", "\"ne\""), new() { ["member"] = "1" }));
+        Assert.Empty(await Crews(scopes, crewOfMember, new() { ["member"] = "99" }));   // no such row
+        Assert.Empty(await Crews(scopes, crewOfMember, null));                         // no key
+        // the member is read with its own rights: a read grant that covers its crew is enough; one that does not, or none, reads nothing
+        var (pick, pickDb) = Setup(permission => permission is not "Members.View"); SeedStockAndCrews(pickDb);
+        Assert.Equal(["Two"], await Crews(pick, crewOfMember, new() { ["member"] = "2" }));
+        var (few, fewDb) = Setup(permission => permission is not ("Members.View" or "Members.Pick")); SeedStockAndCrews(fewDb);
+        Assert.Empty(await Crews(few, crewOfMember, new() { ["member"] = "2" }));
+        var (none, noneDb) = Setup(permission => permission is not ("Members.View" or "Members.Pick" or "Members.Few")); SeedStockAndCrews(noneDb);
+        Assert.Empty(await Crews(none, crewOfMember, new() { ["member"] = "2" }));
+        // a grid takes the key from the url filter of its name, as any parameter; an OR group joins its branches
+        var grid = new EntityGridProvider(scopes, Stocked);
+        const string sameEmployee = """{ "EmployeeId": { "eq": { "entity": "CrewMember", "key": "param:m", "property": "EmployeeId" } } }""";
+        Assert.Equal(new[] { 2 }, await ParamIds(grid, sameEmployee, ("f.m", "eq:2")));
+        Assert.Empty(await ParamIds(grid, sameEmployee, ("f.m", "eq:99")));
+        Assert.Equal(new[] { 1, 2 }, await ParamIds(grid, """{ "$or": [ { "CrewId": "param:c" }, { "EmployeeId": 8 } ] }""", ("f.c", "eq:1")));
+        Assert.Equal(new[] { 1 }, await ParamIds(grid, """{ "$or": [ { "CrewId": "param:c" }, { "EmployeeId": 9 } ] }""", ("f.c", "eq:1")));
+    }
+
+    [Fact]
     public void A_parameter_is_accepted_in_a_grid_or_options_where_only()
     {
         var crewMember = Stocked.Get("CrewMember")!;
