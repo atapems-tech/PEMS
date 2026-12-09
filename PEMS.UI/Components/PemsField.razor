@@ -168,6 +168,7 @@ else
         {
             case FieldKind.TextArea:
                 <textarea id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" maxlength="@Descriptor.MaxLength" data-pems-item-rows="@itemRowsAttr" data-pems-watch="@watchAttr"
+                          rows="@Descriptor.Rows" dir="@Descriptor.Dir" autocomplete="@Descriptor.AutoComplete" autofocus="@Descriptor.AutoFocus" spellcheck="@SpellCheckAttr"
                           placeholder="@placeholderAttr" required="@Descriptor.Required" readonly="@Descriptor.ReadOnly"
                           aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)">@Value</textarea>
                 break;
@@ -179,6 +180,7 @@ else
                 break;
             case FieldKind.Select:
                 <select id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" required="@Descriptor.Required" data-pems-select-source="@Descriptor.SearchSource" data-pems-select="@(!string.IsNullOrEmpty(Descriptor.DependsOn) ? "off" : Descriptor.Searchable ? "" : null)" data-pems-depends-on="@Descriptor.DependsOn" data-pems-depends-source="@Descriptor.DependsSource" data-pems-depends-arg="@Descriptor.DependsArg" data-pems-reload="@(Descriptor.Reload ? "" : null)" data-pems-watch="@watchAttr"
+                        autocomplete="@Descriptor.AutoComplete" autofocus="@Descriptor.AutoFocus"
                         disabled="@Descriptor.ReadOnly" aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)">
                     @if (!Descriptor.Required && (Descriptor.Options ?? []).All(x => !string.IsNullOrEmpty(x.Value)))
                     {
@@ -200,7 +202,7 @@ else
                 break;
             default:
                 <input type="@InputType" id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" value="@(Descriptor.Kind == FieldKind.Password ? null : Value)"
-                       inputmode="@(Descriptor.InputMode ?? (Descriptor.Kind == FieldKind.Money ? "decimal" : (Descriptor.Mask is not null && FieldMask.IsAllDigits(Descriptor.Mask) ? "numeric" : null)))" data-pems-mask="@Descriptor.Mask" dir="@(Descriptor.Kind == FieldKind.Money || Descriptor.Mask is not null ? "ltr" : null)" autocomplete="@(Descriptor.Kind == FieldKind.Password ? "new-password" : null)" data-pems-tags="@(Descriptor.Kind == FieldKind.Tags ? "," : null)" data-pems-watch="@watchAttr"
+                       inputmode="@(Descriptor.InputMode ?? (Descriptor.Kind == FieldKind.Money ? "decimal" : (Descriptor.Mask is not null && FieldMask.IsAllDigits(Descriptor.Mask) ? "numeric" : null)))" data-pems-mask="@Descriptor.Mask" dir="@(Descriptor.Dir ?? (Descriptor.Kind == FieldKind.Money || Descriptor.Mask is not null ? "ltr" : null))" autocomplete="@(Descriptor.AutoComplete ?? (Descriptor.Kind == FieldKind.Password ? "new-password" : null))" autofocus="@Descriptor.AutoFocus" spellcheck="@SpellCheckAttr" data-pems-tags="@(Descriptor.Kind == FieldKind.Tags ? "," : null)" data-pems-watch="@watchAttr"
                        maxlength="@Descriptor.MaxLength" step="@Descriptor.Step" placeholder="@placeholderAttr" required="@Descriptor.Required" readonly="@Descriptor.ReadOnly"
                        aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)" />
                 break;
@@ -284,6 +286,9 @@ else
             };
         }
     }
+
+    /// <summary>SCRUM-1218: only an explicit false is written (spellcheck="false"); null keeps the browser default and the output unchanged.</summary>
+    private string? SpellCheckAttr => Descriptor.SpellCheck is false ? "false" : null;
 
     private string InputType => Descriptor.Kind switch
     {

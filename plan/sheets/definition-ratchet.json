@@ -18,7 +18,6 @@
     "PEMS.Web/Views/PageHost/Index.cshtml",
     "PEMS.Web/Views/RecoveryCodes/Codes.cshtml",
     "PEMS.Web/Views/RecoveryCodes/Index.cshtml",
-    "PEMS.Web/Views/Shared/Components/DocumentNumberField/Default.cshtml",
     "PEMS.Web/Views/Shared/Error.cshtml",
     "PEMS.Web/Views/Shared/_AuthLayout.cshtml",
     "PEMS.Web/Views/Shared/_Layout.cshtml",

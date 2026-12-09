@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
@@ -18,6 +19,18 @@ public sealed class PemsFieldTagHelper(IPemsComponentRenderer renderer) : TagHel
     [HtmlAttributeName("asp-for")] public ModelExpression For { get; set; } = default!;
     [HtmlAttributeName("kind")] public FieldKind? Kind { get; set; }
     [HtmlAttributeName("help")] public string? Help { get; set; }
+    /// <summary>SCRUM-1218: the label the view writes (already localised); null uses the model's display name.</summary>
+    [HtmlAttributeName("label")] public string? Label { get; set; }
+    [HtmlAttributeName("placeholder")] public string? Placeholder { get; set; }
+    [HtmlAttributeName("autocomplete")] public string? AutoComplete { get; set; }
+    [HtmlAttributeName("autofocus")] public bool AutoFocus { get; set; }
+    [HtmlAttributeName("dir")] public string? Dir { get; set; }
+    [HtmlAttributeName("spellcheck")] public bool? SpellCheck { get; set; }
+    [HtmlAttributeName("rows")] public int? Rows { get; set; }
+    /// <summary>SCRUM-1218: true makes the field required although the model does not say so (a value the action checks itself).</summary>
+    [HtmlAttributeName("required")] public bool? Required { get; set; }
+    /// <summary>SCRUM-1218: the choices of a select (the view builds them from its model; the labels are already localised).</summary>
+    [HtmlAttributeName("options")] public IReadOnlyList<FieldOption>? Options { get; set; }
 
     [ViewContext, HtmlAttributeNotBound] public ViewContext ViewContext { get; set; } = default!;
 
@@ -26,14 +39,31 @@ public sealed class PemsFieldTagHelper(IPemsComponentRenderer renderer) : TagHel
         var meta = For.Metadata;
         var name = ViewContext.ViewData.TemplateInfo.GetFullHtmlFieldName(For.Name);
         var kind = Kind ?? InferKind(meta.ModelType, meta.DataTypeName);
+        var rules = meta.ValidatorMetadata;
+        var length = rules.OfType<StringLengthAttribute>().FirstOrDefault();
+        var range = rules.OfType<RangeAttribute>().FirstOrDefault();
         var descriptor = new FieldDescriptor
         {
             Name = name,
-            Label = TranslatableText.Literal(meta.DisplayName ?? meta.PropertyName ?? For.Name),
+            Label = TranslatableText.Literal(Text(Label) ?? meta.DisplayName ?? meta.PropertyName ?? For.Name),
             Kind = kind,
-            Required = meta.IsRequired,
+            Required = Required ?? meta.IsRequired,
             ReadOnly = meta.IsReadOnly,
-            HelpText = TranslatableText.Literal(Help)
+            HelpText = TranslatableText.Literal(Help),
+            // SCRUM-1218: the model's validation attributes become the same descriptor rules a form definition writes
+            MaxLength = length?.MaximumLength ?? rules.OfType<MaxLengthAttribute>().FirstOrDefault()?.Length,
+            MinLength = length is { MinimumLength: > 0 } ? length.MinimumLength : rules.OfType<MinLengthAttribute>().FirstOrDefault()?.Length,
+            Pattern = rules.OfType<RegularExpressionAttribute>().FirstOrDefault()?.Pattern,
+            Min = range is null ? null : Convert.ToDecimal(range.Minimum, System.Globalization.CultureInfo.InvariantCulture),
+            Max = range is null ? null : Convert.ToDecimal(range.Maximum, System.Globalization.CultureInfo.InvariantCulture),
+            InputMode = meta.DataTypeName == "EmailAddress" || rules.OfType<EmailAddressAttribute>().Any() ? "email" : null,
+            Placeholder = string.IsNullOrEmpty(Placeholder) ? null : TranslatableText.Literal(Text(Placeholder)),
+            AutoComplete = AutoComplete,
+            AutoFocus = AutoFocus,
+            Dir = Dir,
+            SpellCheck = SpellCheck,
+            Rows = Rows,
+            Options = Options
         };
 
         TranslatableText? error = null;
@@ -56,6 +86,9 @@ public sealed class PemsFieldTagHelper(IPemsComponentRenderer renderer) : TagHel
         output.TagMode = TagMode.StartTagAndEndTag;
         output.Content.SetHtmlContent(html);
     }
+
+    /// <summary>A text the view wrote with <c>@Localizer[...]</c> reaches a string attribute HTML-encoded; the component encodes it once itself.</summary>
+    private static string? Text(string? value) => string.IsNullOrEmpty(value) ? null : System.Net.WebUtility.HtmlDecode(value);
 
     /// <summary>Values go through the invariant formats HTML inputs require (a date input only accepts yyyy-MM-dd).</summary>
     private static string? FormatValue(object? model, FieldKind kind) => model switch

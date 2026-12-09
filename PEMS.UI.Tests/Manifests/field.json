@@ -689,6 +689,35 @@
               "source"
             ],
             "additionalProperties": false
+          },
+          "autoComplete": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "autoFocus": {
+            "type": "boolean"
+          },
+          "dir": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "spellCheck": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "rows": {
+            "type": [
+              "string",
+              "integer",
+              "null"
+            ],
+            "pattern": "^-?(?:0|[1-9]\\d*)$"
           }
         },
         "required": [
