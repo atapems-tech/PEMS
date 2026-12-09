@@ -20,7 +20,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "avl-import-links",
             "blocks": [
               {
@@ -45,7 +45,11 @@
         {
           "id": "batches",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 540
+          },
+          "inputs": {
             "id": "avl-import-batches",
             "url": "/d/avl-import-batches-grid",
             "idField": "id",
@@ -53,57 +57,87 @@
             "columns": [
               {
                 "key": "fileName",
-                "header": { "fa": "نام فایل", "en": "File" },
+                "header": {
+                  "fa": "نام فایل",
+                  "en": "File"
+                },
                 "width": 220
               },
               {
                 "key": "mappingVersion",
-                "header": { "fa": "نسخه‌ی نگاشت", "en": "Mapping" },
+                "header": {
+                  "fa": "نسخه‌ی نگاشت",
+                  "en": "Mapping"
+                },
                 "width": 130
               },
               {
                 "key": "status",
-                "header": { "fa": "وضعیت", "en": "Status" },
+                "header": {
+                  "fa": "وضعیت",
+                  "en": "Status"
+                },
                 "width": 110
               },
               {
                 "key": "totalRows",
-                "header": { "fa": "کل", "en": "Total" },
+                "header": {
+                  "fa": "کل",
+                  "en": "Total"
+                },
                 "width": 80,
                 "type": "number"
               },
               {
                 "key": "validRows",
-                "header": { "fa": "معتبر", "en": "Valid" },
+                "header": {
+                  "fa": "معتبر",
+                  "en": "Valid"
+                },
                 "width": 80,
                 "type": "number"
               },
               {
                 "key": "invalidRows",
-                "header": { "fa": "نامعتبر", "en": "Invalid" },
+                "header": {
+                  "fa": "نامعتبر",
+                  "en": "Invalid"
+                },
                 "width": 85,
                 "type": "number"
               },
               {
                 "key": "duplicateRows",
-                "header": { "fa": "تکراری", "en": "Duplicates" },
+                "header": {
+                  "fa": "تکراری",
+                  "en": "Duplicates"
+                },
                 "width": 85,
                 "type": "number"
               },
               {
                 "key": "committedRows",
-                "header": { "fa": "ثبت‌شده", "en": "Committed" },
+                "header": {
+                  "fa": "ثبت‌شده",
+                  "en": "Committed"
+                },
                 "width": 90,
                 "type": "number"
               },
               {
                 "key": "fileSha256",
-                "header": { "fa": "هش SHA-256", "en": "SHA-256" },
+                "header": {
+                  "fa": "هش SHA-256",
+                  "en": "SHA-256"
+                },
                 "width": 150
               },
               {
                 "key": "_actions",
-                "header": { "fa": "عملیات", "en": "Actions" },
+                "header": {
+                  "fa": "عملیات",
+                  "en": "Actions"
+                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -111,15 +145,16 @@
                 "actions": [
                   {
                     "key": "review",
-                    "label": { "fa": "بازبینی", "en": "Review" },
+                    "label": {
+                      "fa": "بازبینی",
+                      "en": "Review"
+                    },
                     "url": "/p/avl-import-review?batchId={id}",
                     "method": "get"
                   }
                 ]
               }
-            ],
-            "pageSize": 25,
-            "height": 540
+            ]
           }
         }
       ]

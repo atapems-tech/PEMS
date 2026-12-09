@@ -20,7 +20,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "avl-version-links",
             "blocks": [
               {
@@ -53,7 +53,11 @@
         {
           "id": "versions",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 540
+          },
+          "inputs": {
             "id": "avl-versions",
             "url": "/d/avl-versions-grid",
             "idField": "id",
@@ -61,49 +65,76 @@
             "columns": [
               {
                 "key": "code",
-                "header": { "fa": "کد نسخه", "en": "Code" },
+                "header": {
+                  "fa": "کد نسخه",
+                  "en": "Code"
+                },
                 "width": 130
               },
               {
                 "key": "authority",
-                "header": { "fa": "مرجع صادرکننده", "en": "Authority" },
+                "header": {
+                  "fa": "مرجع صادرکننده",
+                  "en": "Authority"
+                },
                 "width": 140
               },
               {
                 "key": "listType",
-                "header": { "fa": "نوع فهرست", "en": "List type" },
+                "header": {
+                  "fa": "نوع فهرست",
+                  "en": "List type"
+                },
                 "width": 200
               },
               {
                 "key": "edition",
-                "header": { "fa": "ویرایش / نسخه", "en": "Edition" },
+                "header": {
+                  "fa": "ویرایش / نسخه",
+                  "en": "Edition"
+                },
                 "width": 130
               },
               {
                 "key": "effectiveDate",
-                "header": { "fa": "تاریخ انتشار", "en": "Effective date" },
+                "header": {
+                  "fa": "تاریخ انتشار",
+                  "en": "Effective date"
+                },
                 "width": 120,
                 "type": "date"
               },
               {
                 "key": "status",
-                "header": { "fa": "وضعیت", "en": "Status" },
+                "header": {
+                  "fa": "وضعیت",
+                  "en": "Status"
+                },
                 "width": 110
               },
               {
                 "key": "entryCount",
-                "header": { "fa": "تعداد ردیف", "en": "Entries" },
+                "header": {
+                  "fa": "تعداد ردیف",
+                  "en": "Entries"
+                },
                 "width": 100,
                 "type": "number"
               },
               {
                 "key": "sourceSha256",
-                "header": { "fa": "هش SHA-256", "en": "SHA-256" },
+                "header": {
+                  "fa": "هش SHA-256",
+                  "en": "SHA-256"
+                },
                 "width": 160
               },
               {
                 "key": "_actions",
-                "header": { "fa": "عملیات", "en": "Actions" },
+                "header": {
+                  "fa": "عملیات",
+                  "en": "Actions"
+                },
                 "type": "actions",
                 "width": 170,
                 "sortable": false,
@@ -111,21 +142,25 @@
                 "actions": [
                   {
                     "key": "entries",
-                    "label": { "fa": "ردیف‌ها", "en": "Entries" },
+                    "label": {
+                      "fa": "ردیف‌ها",
+                      "en": "Entries"
+                    },
                     "url": "/p/avl?listVersionId={id}",
                     "method": "get"
                   },
                   {
                     "key": "edit",
-                    "label": { "fa": "ویرایش", "en": "Edit" },
+                    "label": {
+                      "fa": "ویرایش",
+                      "en": "Edit"
+                    },
                     "url": "/f/avl-version-edit/{id}",
                     "method": "get"
                   }
                 ]
               }
-            ],
-            "pageSize": 25,
-            "height": 540
+            ]
           }
         }
       ]
