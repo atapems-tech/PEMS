@@ -64,6 +64,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1005: the row access rules (null = the table-wide read and write roles only); see <see cref="RecordRowAccess"/>.</summary>
     public IReadOnlyList<RowAccessRule>? RowAccess { get; init; }
 
+    /// <summary>SCRUM-1032: a role that no row access rule names sees every row ("default": "all"); false = it sees none.</summary>
+    public bool RowAccessDefaultAll { get; init; }
+
     /// <summary>SCRUM-1007: the save rules over values, settings and counts (null = none); see <see cref="RecordRules"/>.</summary>
     public IReadOnlyList<RecordRule>? Rules { get; init; }
 
@@ -201,7 +204,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         var roles = root["roles"] as JsonObject;
         IReadOnlyCollection<string>? Roles(string k) => roles?[k] is JsonArray a ? a.Select(EntityJson.Str).OfType<string>().ToList() : null;
         return new RecordType(key, fields, EntityJson.Str(root["titleField"]), EntityJson.Str(perms?["read"]), EntityJson.Str(perms?["create"]), EntityJson.Str(perms?["edit"]), EntityJson.Str(perms?["delete"]), Roles("read"), Roles("write"))
-            { RowAccess = RecordRowAccess.Parse(root["rowAccess"]), Rules = RecordRules.Parse(root["rules"]), Search = RecordSearch.Parse(root["search"], EntityJson.Str(root["titleField"])) };
+            { RowAccess = RecordRowAccess.Parse(root["rowAccess"]), RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]), Rules = RecordRules.Parse(root["rules"]), Search = RecordSearch.Parse(root["search"], EntityJson.Str(root["titleField"])) };
     }
 
     private static bool? Bool(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) ? b : null;
