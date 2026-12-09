@@ -136,7 +136,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         if (result.Resolved.Hydrated.TryGetValue(FormOptionsHydrator.ProblemsKey, out var p) && p is IEnumerable<string> problems)
             foreach (var problem in problems) log.LogWarning("Form definition {Key}: {Problem}", key, problem);
         // SCRUM-1225: a form with modes has one title per mode (the payload's, after the mode was applied); the definition's own title names the form in the store
-        var title = result.Resolved.Hydrated.ContainsKey(FormModes.Property) ? form.Title.Resolve(CultureInfo.CurrentUICulture) : PageRenderer.TitleOf(result.Resolved.Source.TitleJson, CultureInfo.CurrentUICulture);
+        var title = result.Resolved.Hydrated.ContainsKey(FormModes.Property) ? (form.PageTitle ?? form.Title).Resolve(CultureInfo.CurrentUICulture) : PageRenderer.TitleOf(result.Resolved.Source.TitleJson, CultureInfo.CurrentUICulture);
         return new Loaded(null, form with { Id = key, Action = Url.Action(nameof(Submit), new { key, id })! + Request.QueryString.Value }, context, options, title);
     }
 
