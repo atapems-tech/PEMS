@@ -1,7 +1,7 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("signature-pad", Category = "input", Icon = "bi-pen")]
 @inject IPemsLocale Locale
-<div @attributes="Options.Attributes" class="@Join("pems-signature", Options.PageClass)" id="@Options.Id" data-pems-signature="" data-action="@("/a/" + Options.Action)" data-field="@Options.Field" data-empty="@Locale.Text(Options.EmptyText)" data-saved="@Locale.Text(Options.SavedText)" data-error="@Locale.Text(Options.ErrorText)">
+<div @attributes="Options.Attributes" class="@Join("pems-signature", Options.Css)" id="@Options.Id" data-pems-signature="" data-action="@("/a/" + Options.Action)" data-field="@Options.Field" data-empty="@Locale.Text(Options.EmptyText)" data-saved="@Locale.Text(Options.SavedText)" data-error="@Locale.Text(Options.ErrorText)">
     @if (Options.Hint is not null) { <p class="text-muted small">@Locale.Text(Options.Hint)</p> }
     @if (HasCurrent) { <div class="mb-3"><div class="text-muted small mb-1">@(Options.CurrentLabel is null ? "" : Locale.Text(Options.CurrentLabel))</div><img class="pems-signature-view" src="@Options.CurrentUrl" alt="" /></div> }
     <canvas class="pems-signature-pad" width="@Options.Width" height="@Options.Height" data-pems-signature-canvas=""></canvas>

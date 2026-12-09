@@ -9,7 +9,7 @@
 
     private string Css => With(Options.Skin == ComponentSkin.Bootstrap
         ? (Options.Tone is { } t ? "badge " + BootstrapColor(t) : "badge")
-        : (Options.Tone is { } p ? "pems-badge pems-badge--" + p.ToString().ToLowerInvariant() : "pems-badge"), Options.CssClass);
+        : (Options.Tone is { } p ? "pems-badge pems-badge--" + p.ToString().ToLowerInvariant() : "pems-badge"), Options.Css);
     private static string With(string css, string? extra) => string.IsNullOrWhiteSpace(extra) ? css : css + " " + extra.Trim();
     private static string BootstrapColor(Tone tone) => tone switch
     {

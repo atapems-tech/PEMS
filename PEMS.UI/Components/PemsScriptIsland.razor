@@ -3,7 +3,7 @@
 @using System.Text.Json
 @inject IPemsLocale Locale
 @foreach (var style in Paths(Options.Styles, ".css")) { <link rel="stylesheet" href="@style" /> }
-<div @attributes="Options.Attributes" id="@Options.Id" class="@Join(Options.Css, Options.PageClass)" aria-live="polite">
+<div @attributes="Options.Attributes" id="@Options.Id" class="@Join(Options.Css)" aria-live="polite">
     @if (Options.Note is not null) { <div class="text-muted small p-3">@Locale.Text(Options.Note)</div> }
 </div>
 <script type="application/json" id="@Options.BootId">@((MarkupString)Boot())</script>

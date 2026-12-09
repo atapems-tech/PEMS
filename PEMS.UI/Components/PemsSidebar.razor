@@ -1,7 +1,7 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("sidebar", Category = "navigation", Icon = "bi-layout-sidebar-inset")]
 @* B12 (SCRUM-1142): the product sidebar; the markup of the former _DynamicSidebarMenu.cshtml. pems-sidebar.js turns the chevrons, opens a section with Enter or Space and gives every entry its title for the icon rail. *@
-<nav class="@Join("pems-sidebar", Options.PageClass)" id="@Options.Id" data-dynamic-sidebar="true" @attributes="Attributes">
+<nav class="@Join("pems-sidebar", Options.Css)" id="@Options.Id" data-dynamic-sidebar="true" @attributes="Attributes">
     @foreach (var node in Options.Items)
     {
         @Node(node)

@@ -445,12 +445,6 @@
       "lanes": {
         "type": "boolean"
       },
-      "pageClass": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
       "attributes": {
         "type": [
           "object",

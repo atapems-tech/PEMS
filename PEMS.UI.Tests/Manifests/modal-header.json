@@ -49,12 +49,6 @@
           "null"
         ]
       },
-      "pageClass": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
       "attributes": {
         "type": [
           "object",

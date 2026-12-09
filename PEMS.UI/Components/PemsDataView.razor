@@ -2,7 +2,7 @@
 @attribute [PEMS.UI.Rendering.PemsComponent("data-view", Category = "data", Icon = "bi-kanban")]
 @using System.Text.Json
 @inject IPemsLocale Locale
-<div @attributes="Options.Attributes" class="@Join("pems-view", "pems-view--" + Options.View, Options.Css, Options.PageClass)" id="@Options.Id" data-pems-view="" data-config="@Config()"></div>
+<div @attributes="Options.Attributes" class="@Join("pems-view", "pems-view--" + Options.View, Options.Css)" id="@Options.Id" data-pems-view="" data-config="@Config()"></div>
 @code {
     [Parameter, EditorRequired] public DataViewOptions Options { get; set; } = default!;
 

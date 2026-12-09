@@ -9,7 +9,7 @@
 }
 else
 {
-    <div class="@Join("pems-content-blocks", Options.Css, Options.PageClass)" id="@Options.Id" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" @attributes="Options.Attributes">
+    <div class="@Join("pems-content-blocks", Options.Css)" id="@Options.Id" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" @attributes="Options.Attributes">
         @foreach (var (block, bi) in Indexed())
         {
             @switch (block.Type)

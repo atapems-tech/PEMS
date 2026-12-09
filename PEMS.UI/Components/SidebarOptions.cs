@@ -39,4 +39,6 @@ public sealed record SidebarOptions : FrameOptions
 
     /// <summary>The id of a section's collapsible body: <c>sec-</c> and the key with every character that is not a letter or digit as <c>-</c>.</summary>
     public static string SectionId(string key) => "sec-" + new string(key.Select(c => char.IsLetterOrDigit(c) ? c : '-').ToArray());
+    /// <summary>The shared css setting: extra classes after the component's own.</summary>
+    public string? Css { get; init; }
 }

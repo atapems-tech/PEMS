@@ -36,7 +36,7 @@ public sealed class PemsButtonTagHelper(IHtmlGenerator generator, IPemsComponent
         if (HasRouting) base.Process(context, output);
         var (css, attrs) = ListRender.Page(output);
         await ListRender.Replace<PemsButtonFrame>(renderer, output,
-            new ButtonFrameOptions { Tone = Tone, Size = ComponentSize.Parse(Size), Outline = Outline, Css = Css, Disabled = Disabled, As = As, Plain = Plain, PageClass = css, Attributes = attrs }, await ListRender.Inner(output));
+            new ButtonFrameOptions { Tone = Tone, Size = ComponentSize.Parse(Size), Outline = Outline, Css = ListRender.Fold(Css, css), Disabled = Disabled, As = As, Plain = Plain, Attributes = attrs }, await ListRender.Inner(output));
     }
 
     private bool HasRouting =>

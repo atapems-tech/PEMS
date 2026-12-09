@@ -4,5 +4,5 @@
 @code {
     [Parameter, EditorRequired] public ListGroupOptions Options { get; set; } = default!;
     [Parameter] public RenderFragment? ChildContent { get; set; }
-    private string Css => "list-group" + (Options.Flush ? " list-group-flush" : "") + (string.IsNullOrWhiteSpace(Options.CssClass) ? "" : " " + Options.CssClass.Trim());
+    private string Css => "list-group" + (Options.Flush ? " list-group-flush" : "") + (string.IsNullOrWhiteSpace(Options.Css) ? "" : " " + Options.Css.Trim());
 }

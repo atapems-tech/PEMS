@@ -44,7 +44,7 @@
           "null"
         ]
       },
-      "cssClass": {
+      "css": {
         "type": [
           "string",
           "null"

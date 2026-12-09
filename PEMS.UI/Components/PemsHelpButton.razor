@@ -26,7 +26,7 @@
             return new ButtonFrameOptions
             {
                 Tone = "neutral", Size = Size.Small, Outline = true,
-                Css = string.IsNullOrWhiteSpace(Options.PageClass) ? "pems-contextual-help-btn" : "pems-contextual-help-btn " + Options.PageClass.Trim(),
+                Css = string.IsNullOrWhiteSpace(Options.Css) ? "pems-contextual-help-btn" : "pems-contextual-help-btn " + Options.Css.Trim(),
                 Attributes = attrs
             };
         }

@@ -46,7 +46,7 @@ public sealed class PemsRelatedListTagHelper(IPemsComponentRenderer renderer) : 
         var options = new RelatedListOptions
         {
             Id = Id, HeadingId = (string.IsNullOrEmpty(Id) ? "rel" + context.UniqueId : Id) + "Title", Icon = Icon, Title = Title, Count = Count,
-            Empty = Empty, EmptyText = EmptyText, CssClass = css, Attributes = attrs
+            Empty = Empty, EmptyText = EmptyText, Css = css, Attributes = attrs
         };
         await ListRender.Replace<PemsRelatedList>(renderer, output, options, await ListRender.Inner(output));
     }

@@ -27,7 +27,7 @@ public sealed class ControlTagHelperTests
     [InlineData(ControlKind.Select, Size.Small, "w-auto", "form-select form-select-sm w-auto")]
     [InlineData(ControlKind.Check, Size.Small, "me-1", "form-check-input me-1")]
     public void Control_classes_are_the_ones_the_pages_wrote(ControlKind kind, Size size, string? css, string expected)
-        => Assert.Equal(expected, ControlState.Css(new ControlOptions { Kind = kind, Size = size, CssClass = css }));
+        => Assert.Equal(expected, ControlState.Css(new ControlOptions { Kind = kind, Size = size, Css = css }));
 
     [Fact]
     public void An_input_keeps_its_attributes_and_gets_the_classes_first()

@@ -12,5 +12,5 @@ else
     [Parameter, EditorRequired] public NavLinkOptions Options { get; set; } = default!;
     [Parameter] public RenderFragment? ChildContent { get; set; }
     private string Css => string.Join(" ", new[] { "nav-link", Options.Sub ? "nav-subitem" : null, Options.Active ? "active" : null, Options.Css }.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
-    private RenderFragment Link => FrameMarkup.Element("a", Css, Options.PageClass, Options.Attributes, ChildContent);
+    private RenderFragment Link => FrameMarkup.Element("a", Css, Options.Attributes, ChildContent);
 }

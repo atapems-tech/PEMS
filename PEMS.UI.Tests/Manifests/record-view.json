@@ -473,12 +473,6 @@
           "$ref": "#/properties/hero/properties/chips/items"
         }
       },
-      "pageClass": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
       "attributes": {
         "type": [
           "object",

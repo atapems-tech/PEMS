@@ -71,4 +71,6 @@ public sealed record SideLinkOptions : FrameOptions
     public int? Count { get; init; }
     /// <summary>Extra classes on the count (<c>ct-count--alert</c>).</summary>
     public string? Hot { get; init; }
+    /// <summary>The shared css setting: extra classes after the component's own.</summary>
+    public string? Css { get; init; }
 }

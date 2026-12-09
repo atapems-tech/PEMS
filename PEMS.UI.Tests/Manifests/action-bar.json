@@ -101,7 +101,7 @@
             "outline": {
               "type": "boolean"
             },
-            "cssClass": {
+            "css": {
               "type": [
                 "string",
                 "null"
@@ -127,12 +127,6 @@
         "type": "boolean"
       },
       "css": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "pageClass": {
         "type": [
           "string",
           "null"

@@ -102,7 +102,7 @@
                 b.OpenComponent<PemsBadge>(9);
                 b.AddAttribute(10, nameof(PemsBadge.Options), new BadgeOptions
                 {
-                    Label = TranslatableText.Literal(g.Text), CssClass = g.Css,
+                    Label = TranslatableText.Literal(g.Text), Css = g.Css,
                     Tone = string.IsNullOrWhiteSpace(g.Tone) ? Components.Tone.Neutral : g.Tone.Equals("none", StringComparison.OrdinalIgnoreCase) ? null : Enum.Parse<Tone>(g.Tone, true)
                 });
                 b.CloseComponent();

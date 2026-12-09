@@ -1,6 +1,6 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("modal-header", Category = "overlays", Icon = "bi-card-heading")]
-@FrameMarkup.Element("div", string.IsNullOrWhiteSpace(Options.Css) ? "modal-header" : "modal-header " + Options.Css.Trim(), Options.PageClass, Options.Attributes, Inner)
+@FrameMarkup.Element("div", string.IsNullOrWhiteSpace(Options.Css) ? "modal-header" : "modal-header " + Options.Css.Trim(), Options.Attributes, Inner)
 @code {
     [Parameter, EditorRequired] public ModalHeaderOptions Options { get; set; } = default!;
     [Parameter] public RenderFragment? ChildContent { get; set; }

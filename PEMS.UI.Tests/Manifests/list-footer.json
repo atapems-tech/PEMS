@@ -9,7 +9,7 @@
   "options": {
     "type": "object",
     "properties": {
-      "cssClass": {
+      "css": {
         "type": [
           "string",
           "null"

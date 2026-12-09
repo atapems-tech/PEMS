@@ -1,6 +1,6 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("check-row", Category = "forms", Icon = "bi-check-square")]
-@FrameMarkup.Element("div", Css, Options.PageClass, Options.Attributes, ChildContent)
+@FrameMarkup.Element("div", Css, Options.Attributes, ChildContent)
 @code {
     [Parameter, EditorRequired] public CheckRowOptions Options { get; set; } = default!;
     [Parameter] public RenderFragment? ChildContent { get; set; }

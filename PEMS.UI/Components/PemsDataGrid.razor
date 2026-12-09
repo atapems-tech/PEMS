@@ -2,7 +2,7 @@
 @attribute [PEMS.UI.Rendering.PemsComponent("data-grid", Category = "data", Icon = "bi-grid-3x3-gap")]
 @using System.Text.Json
 @inject IPemsLocale Locale
-<div @attributes="Options.Attributes" class="@Join("pems-grid", Options.Css, Options.PageClass)" id="@Options.Id" data-pems-grid="" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" data-config="@Config()"></div>
+<div @attributes="Options.Attributes" class="@Join("pems-grid", Options.Css)" id="@Options.Id" data-pems-grid="" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" data-config="@Config()"></div>
 @code {
     [Parameter, EditorRequired] public DataGridOptions Options { get; set; } = default!;
 

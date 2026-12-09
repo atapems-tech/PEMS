@@ -18,7 +18,7 @@
       "label": {
         "type": "string"
       },
-      "cssClass": {
+      "css": {
         "type": [
           "string",
           "null"
