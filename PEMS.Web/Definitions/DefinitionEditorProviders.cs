@@ -143,3 +143,55 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes, Co
         return null;
     }
 }
+
+/// <summary>Every finding of the kind's validator for a payload (SCRUM-1200), with its JSON Pointer; a kind that is not registered or a validator that fails answers one finding at the root.</summary>
+public static class DefinitionEditorProblems
+{
+    public static IReadOnlyList<DefinitionFieldError> Of(IServiceProvider services, string kind, string payload)
+    {
+        var validator = services.GetServices<IDefinitionKind>().FirstOrDefault(k => k.Key == kind);
+        if (validator is null) return [new DefinitionFieldError("/", "unknown-kind", "Def_Err_UnknownKind", $"The kind '{kind}' is not registered.")];
+        try { return validator.Validate(payload, services.GetService<DefinitionLimits>() ?? new DefinitionLimits()); }
+        catch (Exception e) when (e is JsonException or InvalidOperationException or ArgumentException or FormatException)
+        {
+            return [new DefinitionFieldError("/", "invalid", "Def_Err_Invalid", e.Message)];
+        }
+    }
+
+    /// <summary>A pointer of a finding as the editor shows it: an empty pointer is the root.</summary>
+    public static string Normalize(string pointer) => string.IsNullOrEmpty(pointer) ? "/" : pointer;
+}
+
+/// <summary>
+/// Every problem of one definition by pointer (SCRUM-1200), filter <c>ref</c> (appKey:kind:key): the findings of the kind's validator for the open draft (otherwise the published version). Rows: rowId, pointer,
+/// code, message, openUrl (the editor at the part that holds the problem) and editUrl (the form for the value at the pointer).
+/// </summary>
+public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
+{
+    public string Key => "definition-problems";
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
+    {
+        var reference = WorkbenchRows.FilterValue(request, "ref");
+        using var scope = scopes.CreateScope();
+        var (found, payload, _) = await DefinitionEditorPayload.LoadAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);
+        if (found is null || payload is null) return ([], 0);
+        var rows = Rows(reference, DefinitionEditorPayload.Parse(payload), DefinitionEditorProblems.Of(scope.ServiceProvider, found.Kind, payload));
+        var page = Math.Max(1, request.Grid.Page);
+        return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
+    }
+
+    public static List<object> Rows(string reference, JsonNode? root, IReadOnlyList<DefinitionFieldError> problems)
+        => problems.Select((p, i) =>
+        {
+            var pointer = DefinitionEditorProblems.Normalize(p.Pointer);
+            var parent = JsonPointer.Parent(pointer);
+            return (object)new Dictionary<string, object?>
+            {
+                ["rowId"] = reference + "|" + i, ["pointer"] = pointer, ["code"] = p.Code, ["message"] = p.Message,
+                ["openUrl"] = DefinitionEditorLinks.Open(reference, parent),
+                ["editUrl"] = pointer == "/" ? "" : DefinitionEditorLinks.Edit(reference, pointer, DefinitionValueTypes.Of(JsonPointer.Resolve(root, pointer)), parent)
+            };
+        }).ToList();
+}
