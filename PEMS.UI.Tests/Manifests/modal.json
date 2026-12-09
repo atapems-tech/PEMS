@@ -62,10 +62,10 @@
       },
       "size": {
         "enum": [
-          "small",
-          "medium",
-          "large",
-          "extraLarge"
+          "sm",
+          "md",
+          "lg",
+          "xl"
         ]
       },
       "frame": {

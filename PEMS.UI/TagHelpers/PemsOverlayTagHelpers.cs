@@ -48,7 +48,7 @@ internal static class OverlayTagHelper
 }
 
 /// <summary>
-/// MVC facade for the modal frame: <c>&lt;pems-modal id="x" size="large" tabindex="-1"&gt;&lt;form&gt;header, body, footer&lt;/form&gt;&lt;/pems-modal&gt;</c> writes
+/// MVC facade for the modal frame: <c>&lt;pems-modal id="x" size="lg" tabindex="-1"&gt;&lt;form&gt;header, body, footer&lt;/form&gt;&lt;/pems-modal&gt;</c> writes
 /// <c>modal fade</c>, the dialog (<c>modal-dialog modal-lg</c>) and <c>modal-content</c> around the page's own markup; id, tabindex, aria-* and data-* stay on the modal.
 /// </summary>
 [HtmlTargetElement("pems-modal")]
@@ -56,7 +56,7 @@ internal static class OverlayTagHelper
 public sealed class PemsModalTagHelper(IPemsComponentRenderer renderer) : TagHelper
 {
     /// <summary>small, medium (default), large or extralarge.</summary>
-    [HtmlAttributeName("size")] public string Size { get; set; } = "medium";
+    [HtmlAttributeName("size")] public string? Size { get; set; }
     /// <summary>Extra classes on the dialog (modal-dialog-scrollable, modal-dialog-centered).</summary>
     [HtmlAttributeName("dialog-css")] public string? DialogCss { get; set; }
     [HtmlAttributeName("css")] public string? Css { get; set; }
@@ -69,7 +69,7 @@ public sealed class PemsModalTagHelper(IPemsComponentRenderer renderer) : TagHel
         {
             [nameof(PemsModal.Options)] = new ModalOptions
             {
-                Id = id, Title = "", CloseLabel = "", Frame = true, Size = Enum.Parse<OverlaySize>(Size, ignoreCase: true),
+                Id = id, Title = "", CloseLabel = "", Frame = true, Size = ComponentSize.ParseOverlay(Size),
                 DialogCssClass = DialogCss, CssClass = Css, Attributes = rest
             },
             [nameof(PemsModal.ChildContent)] = BlockTagHelper.Markup(inner)

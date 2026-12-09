@@ -38,9 +38,9 @@
       },
       "size": {
         "enum": [
-          "small",
-          "medium",
-          "large"
+          "sm",
+          "md",
+          "lg"
         ]
       },
       "disabled": {

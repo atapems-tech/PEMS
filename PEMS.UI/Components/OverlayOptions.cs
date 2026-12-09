@@ -10,7 +10,14 @@ public enum ComponentSkin { Bootstrap, Pems }
 
 public enum AlertTone { Info, Success, Warning, Danger, Primary, Secondary, Light, None }
 
-public enum OverlaySize { Small, Medium, Large, ExtraLarge }
+/// <summary>The size setting of a modal (SCRUM-1217): <c>sm</c>, <c>md</c>, <c>lg</c>, <c>xl</c> in JSON and attributes.</summary>
+public enum OverlaySize
+{
+    [System.Text.Json.Serialization.JsonStringEnumMemberName(ComponentSize.Sm)] Small,
+    [System.Text.Json.Serialization.JsonStringEnumMemberName(ComponentSize.Md)] Medium,
+    [System.Text.Json.Serialization.JsonStringEnumMemberName(ComponentSize.Lg)] Large,
+    [System.Text.Json.Serialization.JsonStringEnumMemberName(ComponentSize.Xl)] ExtraLarge
+}
 
 public enum DrawerSide { End, Start }
 

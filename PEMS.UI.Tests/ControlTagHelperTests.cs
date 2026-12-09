@@ -32,7 +32,7 @@ public sealed class ControlTagHelperTests
     [Fact]
     public void An_input_keeps_its_attributes_and_gets_the_classes_first()
         => Assert.Equal("<input class=\"form-control form-control-sm\" required=\"required\" placeholder=\"Tag\" name=\"tag\" type=\"number\" value=\"3\" />",
-            Run(new PemsInputTagHelper(null!, UiTestRenderer.Instance) { Scale = "small", Name = "tag", InputTypeName = "number", Value = "3" }, "pems-input",
+            Run(new PemsInputTagHelper(null!, UiTestRenderer.Instance) { Size = "sm", Name = "tag", InputTypeName = "number", Value = "3" }, "pems-input",
                 [new("required", "required"), new("placeholder", "Tag")]));
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class ControlTagHelperTests
     [Fact]
     public void A_select_keeps_its_options_and_attributes()
         => Assert.Equal("<select class=\"form-select form-select-sm\" multiple=\"multiple\" name=\"s\"><option>a</option></select>",
-            Run(new PemsSelectTagHelper(null!, UiTestRenderer.Instance) { Scale = "small", Name = "s" }, "pems-select", [new("multiple", "multiple")], "<option>a</option>"));
+            Run(new PemsSelectTagHelper(null!, UiTestRenderer.Instance) { Size = "sm", Name = "s" }, "pems-select", [new("multiple", "multiple")], "<option>a</option>"));
 
     [Fact]
     public void A_textarea_keeps_its_text_and_attributes()
@@ -119,7 +119,7 @@ public sealed class ControlTagHelperTests
     [Fact]
     public void A_table_keeps_its_attributes_and_rows()
         => Assert.Equal("<table class=\"table table-enterprise table-sm mb-0\" id=\"permTable\"><tbody><tr><td>x</td></tr></tbody></table>",
-            Run(new PemsTableFrameTagHelper(UiTestRenderer.Instance) { Kind = "enterprise", Scale = "small", Css = "mb-0" }, "pems-table", [new("id", "permTable")], "<tbody><tr><td>x</td></tr></tbody>"));
+            Run(new PemsTableFrameTagHelper(UiTestRenderer.Instance) { Kind = "enterprise", Size = "sm", Css = "mb-0" }, "pems-table", [new("id", "permTable")], "<tbody><tr><td>x</td></tr></tbody>"));
 
     [Theory]
     [InlineData(true, false, null, "list-group-item list-group-item-action")]

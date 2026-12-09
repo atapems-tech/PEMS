@@ -197,14 +197,14 @@ public sealed class PemsListGroupTagHelper(IPemsComponentRenderer renderer) : Ta
     }
 }
 
-/// <summary>MVC facade for <see cref="PemsSpinner"/>: <c>&lt;pems-spinner size="small" tone="neutral"&gt;&lt;/pems-spinner&gt;</c>.</summary>
+/// <summary>MVC facade for <see cref="PemsSpinner"/>: <c>&lt;pems-spinner size="sm" tone="neutral"&gt;&lt;/pems-spinner&gt;</c>.</summary>
 [HtmlTargetElement("pems-spinner")]
 [PemsFacade(UiKeys.Spinner)]
 public sealed class PemsSpinnerTagHelper(IPemsComponentRenderer renderer) : TagHelper
 {
     [HtmlAttributeName("grow")] public bool Grow { get; set; }
     /// <summary>small, medium or large.</summary>
-    [HtmlAttributeName("size")] public string Size { get; set; } = "medium";
+    [HtmlAttributeName("size")] public string? Size { get; set; }
     [HtmlAttributeName("tone")] public string? Tone { get; set; }
     [HtmlAttributeName("css")] public string? Css { get; set; }
 
@@ -214,7 +214,7 @@ public sealed class PemsSpinnerTagHelper(IPemsComponentRenderer renderer) : TagH
         {
             [nameof(PemsSpinner.Options)] = new SpinnerOptions
             {
-                Grow = Grow, Size = Enum.Parse<Size>(Size, ignoreCase: true), Tone = BlockTagHelper.ParseTone(Tone), CssClass = Css,
+                Grow = Grow, Size = ComponentSize.Parse(Size), Tone = BlockTagHelper.ParseTone(Tone), CssClass = Css,
                 Attributes = OverlayTagHelper.All(output)
             }
         }));

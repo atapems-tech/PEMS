@@ -13,7 +13,11 @@
         "type": "string"
       },
       "size": {
-        "type": "string"
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ]
       },
       "outline": {
         "type": "boolean"
@@ -70,6 +74,6 @@
   ],
   "sample": {
     "tone": "primary",
-    "size": "small"
+    "size": "sm"
   }
 }

@@ -4,7 +4,7 @@
 @inject IPemsLocale Locale
 <div class="@Join("pems-upload", Options.Css)" data-pems-upload="" data-config="@Config()">
     <input @attributes="Options.Attributes" type="file" id="@Options.Id" name="@Options.Name" accept="@(string.IsNullOrWhiteSpace(Options.Accept) ? null : Options.Accept)" multiple="@Options.Multiple" required="@Options.Required"
-           class="@Join("form-control", Options.Scale == "small" ? "form-control-sm" : null, Options.PageClass)" />
+           class="@Join("form-control", ComponentSize.Class("form-control", Options.Size), Options.PageClass)" />
 </div>
 @code {
     [Parameter, EditorRequired] public UploaderOptions Options { get; set; } = default!;

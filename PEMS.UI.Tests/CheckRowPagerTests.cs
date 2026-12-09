@@ -46,7 +46,7 @@ public sealed class CheckRowPagerTests
     [Fact]
     public void A_pager_writes_a_link_per_page_and_marks_the_current_one()
     {
-        var html = Run(new PemsPagerTagHelper(UiTestRenderer.Instance) { Current = 2, Total = 3, Href = "/r?page={page}", Scale = "small", Css = "mb-0" }, "pems-pager", [new("class", "mt-2")]);
+        var html = Run(new PemsPagerTagHelper(UiTestRenderer.Instance) { Current = 2, Total = 3, Href = "/r?page={page}", Size = "sm", Css = "mb-0" }, "pems-pager", [new("class", "mt-2")]);
         Assert.Contains("<nav class=\"mt-2\">", html);
         Assert.Contains("<ul class=\"pagination pagination-sm mb-0\">", html);
         Assert.Contains("<li class=\"page-item\"><a class=\"page-link\" href=\"/r?page=1\">1</a></li>", html);
@@ -66,7 +66,7 @@ public sealed class CheckRowPagerTests
     public void A_plain_table_writes_only_the_page_class()
     {
         Assert.Equal("<table class=\"ct-table\">r</table>", Run(new PemsTableFrameTagHelper(UiTestRenderer.Instance) { Kind = "plain", Css = "ct-table" }, "pems-table", [], "r"));
-        Assert.Equal("<table class=\"table table-sm\">r</table>", Run(new PemsTableFrameTagHelper(UiTestRenderer.Instance) { Scale = "small" }, "pems-table", [], "r"));
+        Assert.Equal("<table class=\"table table-sm\">r</table>", Run(new PemsTableFrameTagHelper(UiTestRenderer.Instance) { Size = "sm" }, "pems-table", [], "r"));
     }
 
     [Fact]

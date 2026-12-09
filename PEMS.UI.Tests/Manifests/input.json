@@ -12,10 +12,11 @@
       "kind": {
         "type": "string"
       },
-      "scale": {
-        "type": [
-          "string",
-          "null"
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
         ]
       },
       "css": {
@@ -54,6 +55,6 @@
     }
   ],
   "sample": {
-    "scale": "small"
+    "size": "sm"
   }
 }

@@ -4,7 +4,13 @@ namespace PEMS.UI.Components;
 
 public enum Tone { Neutral, Primary, Danger, Success, Warning, Info, Light, Dark }
 
-public enum Size { Small, Medium, Large }
+/// <summary>The shared size setting (SCRUM-1217): written <c>sm</c>, <c>md</c>, <c>lg</c> in JSON and attributes; see <see cref="ComponentSize"/>.</summary>
+public enum Size
+{
+    [System.Text.Json.Serialization.JsonStringEnumMemberName(ComponentSize.Sm)] Small,
+    [System.Text.Json.Serialization.JsonStringEnumMemberName(ComponentSize.Md)] Medium,
+    [System.Text.Json.Serialization.JsonStringEnumMemberName(ComponentSize.Lg)] Large
+}
 
 /// <summary>Inputs of <see cref="PemsButton"/>. Immutable named properties (object initializer); callers use <c>with</c> to vary it. The label is an input, never a default in the component.</summary>
 public sealed record ButtonOptions

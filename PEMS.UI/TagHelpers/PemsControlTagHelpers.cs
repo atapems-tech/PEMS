@@ -9,10 +9,10 @@ namespace PEMS.UI.TagHelpers;
 /// <summary>Shared by the three control facades: the classes in front of the tag, and the bound attributes put back when the built-in helper did not run.</summary>
 internal static class ControlTagHelper
 {
-    public static ControlOptions Options(ControlKind kind, string? scale, string? css) => new()
+    public static ControlOptions Options(ControlKind kind, string? size, string? css) => new()
     {
         Kind = kind,
-        Size = scale?.ToLowerInvariant() switch { "small" => Size.Small, "large" => Size.Large, _ => Size.Medium },
+        Size = ComponentSize.Parse(size),
         CssClass = css
     };
 
@@ -34,7 +34,7 @@ internal static class ControlTagHelper
 }
 
 /// <summary>
-/// MVC facade for the bare input classes: <c>&lt;pems-input name="qty" type="number" scale="small" css="w-auto" /&gt;</c> becomes an <c>input</c> with
+/// MVC facade for the bare input classes: <c>&lt;pems-input name="qty" type="number" size="sm" css="w-auto" /&gt;</c> becomes an <c>input</c> with
 /// <c>form-control form-control-sm w-auto</c> (<c>kind="check"</c>: <c>form-check-input</c>). It keeps every other attribute the page wrote.
 /// With <c>asp-for</c> it derives from the built-in input helper, so model binding, ids, values and validation attributes are the same as before;
 /// the registered <c>input</c> component writes the element.
@@ -45,8 +45,8 @@ public sealed class PemsInputTagHelper(IHtmlGenerator generator, IPemsComponentR
 {
     /// <summary>text (default) or check.</summary>
     [HtmlAttributeName("kind")] public string Kind { get; set; } = "text";
-    /// <summary>small or large; empty for the default size.</summary>
-    [HtmlAttributeName("scale")] public string? Scale { get; set; }
+    /// <summary>The shared size setting: sm, md (default) or lg.</summary>
+    [HtmlAttributeName("size")] public string? Size { get; set; }
     [HtmlAttributeName("css")] public string? Css { get; set; }
     /// <summary>The state attributes a page decides with a condition (<c>checked="@x"</c>): written as the attribute when true, left out when false (a plain bool attribute value would print checked="False").</summary>
     [HtmlAttributeName("checked")] public bool Checked { get; set; }
@@ -63,16 +63,16 @@ public sealed class PemsInputTagHelper(IHtmlGenerator generator, IPemsComponentR
         if (ReadOnly) output.Attributes.SetAttribute("readonly", "readonly");
         if (Required) output.Attributes.SetAttribute("required", "required");
         var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsInput>(renderer, output, new InputOptions { Kind = Kind, Scale = Scale, Css = Css, PageClass = css, Attributes = attrs });
+        await ListRender.Replace<PemsInput>(renderer, output, new InputOptions { Kind = Kind, Size = ComponentSize.Parse(Size), Css = Css, PageClass = css, Attributes = attrs });
     }
 }
 
-/// <summary>MVC facade for the bare select classes: <c>&lt;pems-select name="status" scale="small"&gt;options&lt;/pems-select&gt;</c>; <c>asp-for</c> and <c>asp-items</c> work as on a select.</summary>
+/// <summary>MVC facade for the bare select classes: <c>&lt;pems-select name="status" size="sm"&gt;options&lt;/pems-select&gt;</c>; <c>asp-for</c> and <c>asp-items</c> work as on a select.</summary>
 [HtmlTargetElement("pems-select")]
 [PemsFacade(UiKeys.Select)]
 public sealed class PemsSelectTagHelper(IHtmlGenerator generator, IPemsComponentRenderer renderer) : SelectTagHelper(generator)
 {
-    [HtmlAttributeName("scale")] public string? Scale { get; set; }
+    [HtmlAttributeName("size")] public string? Size { get; set; }
     [HtmlAttributeName("css")] public string? Css { get; set; }
     /// <summary>Written as the attribute when true, left out when false (a plain bool attribute value would print disabled="False").</summary>
     [HtmlAttributeName("disabled")] public bool Disabled { get; set; }
@@ -83,7 +83,7 @@ public sealed class PemsSelectTagHelper(IHtmlGenerator generator, IPemsComponent
         else ControlTagHelper.Restore(output, ("name", Name));
         if (Disabled) output.Attributes.SetAttribute("disabled", "disabled");
         var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsSelect>(renderer, output, new SelectOptions { Scale = Scale, Css = Css, PageClass = css, Attributes = attrs }, await ListRender.InnerAfterFramework(output));
+        await ListRender.Replace<PemsSelect>(renderer, output, new SelectOptions { Size = ComponentSize.Parse(Size), Css = Css, PageClass = css, Attributes = attrs }, await ListRender.InnerAfterFramework(output));
     }
 }
 
@@ -92,7 +92,7 @@ public sealed class PemsSelectTagHelper(IHtmlGenerator generator, IPemsComponent
 [PemsFacade(UiKeys.Textarea)]
 public sealed class PemsTextAreaTagHelper(IHtmlGenerator generator, IPemsComponentRenderer renderer) : TextAreaTagHelper(generator)
 {
-    [HtmlAttributeName("scale")] public string? Scale { get; set; }
+    [HtmlAttributeName("size")] public string? Size { get; set; }
     [HtmlAttributeName("css")] public string? Css { get; set; }
 
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
@@ -100,7 +100,7 @@ public sealed class PemsTextAreaTagHelper(IHtmlGenerator generator, IPemsCompone
         if (For is not null) base.Process(context, output);
         else ControlTagHelper.Restore(output, ("name", Name));
         var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsTextarea>(renderer, output, new TextareaOptions { Scale = Scale, Css = Css, PageClass = css, Attributes = attrs }, await ListRender.InnerAfterFramework(output));
+        await ListRender.Replace<PemsTextarea>(renderer, output, new TextareaOptions { Size = ComponentSize.Parse(Size), Css = Css, PageClass = css, Attributes = attrs }, await ListRender.InnerAfterFramework(output));
     }
 }
 
