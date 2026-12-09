@@ -16,9 +16,7 @@
     "route": "km-critical-map",
     "template": "entity-list",
     "args": {
-      "id": "km-critical-map",
       "url": "/d/km-critical-item-grid",
-      "idField": "id",
       "viewsKey": "km-critical-map",
       "columns": [
         {

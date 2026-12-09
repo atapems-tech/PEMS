@@ -16,9 +16,7 @@
     "route": "productivity-evidence-questions",
     "template": "entity-list",
     "args": {
-      "id": "productivity-evidence-questions",
       "url": "/d/productivity-evidence-question-grid",
-      "idField": "id",
       "viewsKey": "productivity-evidence-questions",
       "columns": [
         {

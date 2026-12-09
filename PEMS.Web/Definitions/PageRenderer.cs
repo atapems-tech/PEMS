@@ -44,7 +44,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         var layoutRoot = (JsonObject)JsonNode.Parse(layout.PayloadJson)!["root"]!;
         var known = new HashSet<string>(StringComparer.Ordinal);
         CollectRegions(layoutRoot, known);
-        var regions = await ResolveRegionsAsync(root, page.Source.AppKey, problems, ct);
+        var regions = await ResolveRegionsAsync(root, page.Source.AppKey, problems, ct, page.Source.Key);
         foreach (var name in regions.Select(r => r.Key).Where(n => !known.Contains(n)))
             problems.Add($"The page fills the region \"{name}\", which the layout \"{layoutKey}\" does not have.");
 
@@ -190,7 +190,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
     }
 
     /// <summary>The regions of the page: those of its template (a component definition, SCRUM-589) with the template's arguments, then the page's own regions added after them.</summary>
-    private async Task<JsonObject> ResolveRegionsAsync(JsonObject root, string appKey, List<string> problems, CancellationToken ct)
+    private async Task<JsonObject> ResolveRegionsAsync(JsonObject root, string appKey, List<string> problems, CancellationToken ct, string? pageKey = null)
     {
         var regions = new JsonObject();
         if (root["template"] is JsonValue tv && tv.GetValueKind() == JsonValueKind.String)
@@ -201,7 +201,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             else
                 try
                 {
-                    foreach (var (name, list) in ComponentTemplate.ExpandRegions((JsonObject)JsonNode.Parse(definition.PayloadJson)!, root["args"] as JsonObject))
+                    foreach (var (name, list) in ComponentTemplate.ExpandRegions((JsonObject)JsonNode.Parse(definition.PayloadJson)!, root["args"] as JsonObject, pageKey))   // SCRUM-1242: ${page} defaults take the page key
                         regions[name] = list?.DeepClone();
                 }
                 catch (ComponentTemplateException ex) { problems.Add($"The template \"{key}\": {ex.Message}"); }

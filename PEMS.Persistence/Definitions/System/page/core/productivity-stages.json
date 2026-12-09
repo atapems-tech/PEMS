@@ -16,9 +16,7 @@
     "route": "productivity-stages",
     "template": "entity-list",
     "args": {
-      "id": "productivity-stages",
       "url": "/d/productivity-stage-grid",
-      "idField": "id",
       "viewsKey": "productivity-stages",
       "columns": [
         {

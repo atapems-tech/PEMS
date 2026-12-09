@@ -16,9 +16,7 @@
     "route": "survey-questionnaire",
     "template": "entity-list",
     "args": {
-      "id": "survey-questionnaire",
       "url": "/d/survey-questionnaire-grid",
-      "idField": "id",
       "viewsKey": "survey-questionnaire",
       "columns": [
         {

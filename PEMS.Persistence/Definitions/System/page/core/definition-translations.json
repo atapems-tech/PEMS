@@ -17,7 +17,6 @@
     "permission": "Definitions.View",
     "template": "entity-list",
     "args": {
-      "id": "definition-translations",
       "url": "/d/definition-translations-grid",
       "idField": "ref",
       "columns": [

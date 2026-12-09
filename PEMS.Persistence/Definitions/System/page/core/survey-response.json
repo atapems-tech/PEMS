@@ -16,9 +16,7 @@
     "route": "survey-response",
     "template": "entity-list",
     "args": {
-      "id": "survey-response",
       "url": "/d/survey-response-grid",
-      "idField": "id",
       "viewsKey": "survey-response",
       "columns": [
         {

@@ -16,7 +16,6 @@
     "route": "numbering-vdr",
     "template": "entity-list",
     "args": {
-      "id": "numbering-vdr",
       "url": "/d/numbering-vdr-rows",
       "idField": "vdrItemId",
       "columns": [

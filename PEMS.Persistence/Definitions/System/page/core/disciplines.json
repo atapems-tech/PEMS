@@ -16,7 +16,6 @@
     "route": "disciplines",
     "template": "entity-list",
     "args": {
-      "id": "disciplines",
       "url": "/d/disciplines-grid",
       "idField": "disciplineId",
       "viewsKey": "disciplines",

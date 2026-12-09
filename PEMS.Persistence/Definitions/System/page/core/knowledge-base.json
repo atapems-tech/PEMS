@@ -16,7 +16,6 @@
     "route": "knowledge-base",
     "template": "entity-list",
     "args": {
-      "id": "knowledge-base",
       "url": "/d/knowledge-base-grid",
       "idField": "sourceId",
       "columns": [

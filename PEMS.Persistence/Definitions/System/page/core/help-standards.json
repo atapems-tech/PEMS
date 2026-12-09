@@ -16,7 +16,6 @@
     "route": "help-standards",
     "template": "entity-list",
     "args": {
-      "id": "help-standards",
       "url": "/d/help-standards-rows",
       "idField": "helpStandardReferenceId",
       "columns": [

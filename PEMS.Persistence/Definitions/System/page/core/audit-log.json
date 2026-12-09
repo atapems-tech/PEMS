@@ -16,7 +16,6 @@
     "route": "audit-log",
     "template": "entity-list",
     "args": {
-      "id": "audit-log",
       "url": "/d/audit-log-grid",
       "idField": "auditLogId",
       "viewsKey": "audit-log",

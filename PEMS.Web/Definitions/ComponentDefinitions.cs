@@ -152,8 +152,14 @@ public static class ComponentTemplate
         _ => true
     };
 
-    /// <summary>Resolves the arguments against the declared parameters: required ones must be present and fit their type, the others take their default.</summary>
-    public static Dictionary<string, JsonNode?> Bind(JsonObject definition, JsonObject? args)
+    /// <summary>The page key in a parameter default (SCRUM-1242): <c>"default": "${page}"</c> takes the key of the page that uses the template.</summary>
+    public const string PageToken = "${page}";
+
+    /// <summary>
+    /// Resolves the arguments against the declared parameters: required ones must be present and fit their type, the others take their default.
+    /// SCRUM-1242: a text default may name <see cref="PageToken"/>; it is the key of the page (<paramref name="pageKey"/>), and with no page the default is not there.
+    /// </summary>
+    public static Dictionary<string, JsonNode?> Bind(JsonObject definition, JsonObject? args, string? pageKey = null)
     {
         var bound = new Dictionary<string, JsonNode?>(StringComparer.Ordinal);
         var declared = definition["parameters"] as JsonObject ?? new JsonObject();
@@ -171,6 +177,8 @@ public static class ComponentTemplate
             var type = (string?)(spec as JsonObject)?["type"] ?? "any";
             JsonNode? value = args is not null && args.ContainsKey(name) ? args[name] : null;
             if (value is null) value = (spec as JsonObject)?["default"];
+            if (value is JsonValue dv && dv.GetValueKind() == JsonValueKind.String && ((string)dv!).Contains(PageToken, StringComparison.Ordinal) && !(args is not null && args.ContainsKey(name)))
+                value = pageKey is null ? null : JsonValue.Create(((string)dv!).Replace(PageToken, pageKey, StringComparison.Ordinal));
             if (value is null)
             {
                 if ((spec as JsonObject)?["required"] is JsonValue rv && rv.GetValueKind() == JsonValueKind.True) throw new ComponentTemplateException($"The parameter '{name}' is required.");
@@ -260,9 +268,9 @@ public static class ComponentTemplate
     }
 
     /// <summary>The regions of a page template for the arguments.</summary>
-    public static JsonObject ExpandRegions(JsonObject definition, JsonObject? args)
+    public static JsonObject ExpandRegions(JsonObject definition, JsonObject? args, string? pageKey = null)
     {
-        var values = Bind(definition, args);
+        var values = Bind(definition, args, pageKey);
         return (JsonObject?)Substitute(definition["regions"] ?? new JsonObject(), values) ?? new JsonObject();
     }
 

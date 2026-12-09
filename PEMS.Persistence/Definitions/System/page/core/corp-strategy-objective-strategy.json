@@ -16,9 +16,7 @@
     "route": "corp-strategy-objective-strategy",
     "template": "entity-list",
     "args": {
-      "id": "corp-strategy-objective-strategy",
       "url": "/d/corp-strategy-objective-strategy-grid",
-      "idField": "id",
       "viewsKey": "corp-strategy-objective-strategy",
       "columns": [
         {

@@ -16,9 +16,7 @@
     "route": "productivity-program-steps",
     "template": "entity-list",
     "args": {
-      "id": "productivity-program-steps",
       "url": "/d/productivity-program-step-grid",
-      "idField": "id",
       "viewsKey": "productivity-program-steps",
       "columns": [
         {

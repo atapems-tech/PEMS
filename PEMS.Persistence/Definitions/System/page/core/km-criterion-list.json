@@ -16,9 +16,7 @@
     "route": "km-criterion-list",
     "template": "entity-list",
     "args": {
-      "id": "km-criterion-list",
       "url": "/d/km-criterion-grid",
-      "idField": "id",
       "viewsKey": "km-criterion-list",
       "columns": [
         {

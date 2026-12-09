@@ -16,9 +16,7 @@
     "route": "productivity-award-decisions",
     "template": "entity-list",
     "args": {
-      "id": "productivity-award-decisions",
       "url": "/d/productivity-award-decision-grid",
-      "idField": "id",
       "viewsKey": "productivity-award-decisions",
       "columns": [
         {

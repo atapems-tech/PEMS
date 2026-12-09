@@ -16,9 +16,7 @@
     "route": "erm-audit",
     "template": "entity-list",
     "args": {
-      "id": "erm-audit",
       "url": "/d/erm-audit-grid",
-      "idField": "id",
       "viewsKey": "erm-audit",
       "columns": [
         {

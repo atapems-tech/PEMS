@@ -16,9 +16,7 @@
     "route": "km-rejection-reason-list",
     "template": "entity-list",
     "args": {
-      "id": "km-rejection-reason-list",
       "url": "/d/km-rejection-reason-grid",
-      "idField": "id",
       "viewsKey": "km-rejection-reason-list",
       "columns": [
         {

@@ -16,9 +16,7 @@
     "route": "qc-ncrs",
     "template": "entity-list",
     "args": {
-      "id": "qc-ncrs",
       "url": "/d/qc-ncr-list",
-      "idField": "id",
       "viewsKey": "qc-ncrs",
       "columns": [
         {

@@ -16,9 +16,7 @@
     "route": "km-my-suggestions",
     "template": "entity-list",
     "args": {
-      "id": "km-my-suggestions",
       "url": "/d/km-my-suggestions-grid",
-      "idField": "id",
       "viewsKey": "km-my-suggestions",
       "newUrl": "/f/km-suggestion",
       "newLabel": {

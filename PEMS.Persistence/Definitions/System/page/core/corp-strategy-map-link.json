@@ -16,9 +16,7 @@
     "route": "corp-strategy-map-link",
     "template": "entity-list",
     "args": {
-      "id": "corp-strategy-map-link",
       "url": "/d/corp-strategy-map-link-grid",
-      "idField": "id",
       "viewsKey": "corp-strategy-map-link",
       "columns": [
         {

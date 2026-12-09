@@ -16,9 +16,7 @@
     "route": "corp-strategy-factor",
     "template": "entity-list",
     "args": {
-      "id": "corp-strategy-factor",
       "url": "/d/corp-strategy-factor-grid",
-      "idField": "id",
       "viewsKey": "corp-strategy-factor",
       "columns": [
         {

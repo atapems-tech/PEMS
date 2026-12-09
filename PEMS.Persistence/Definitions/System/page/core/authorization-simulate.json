@@ -16,7 +16,6 @@
     "route": "authorization-simulate",
     "template": "entity-list",
     "args": {
-      "id": "authorization-simulate",
       "url": "/d/authorization-simulate-grid",
       "idField": "userId",
       "columns": [

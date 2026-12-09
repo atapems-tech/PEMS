@@ -16,9 +16,7 @@
     "route": "maturity-criteria",
     "template": "entity-list",
     "args": {
-      "id": "maturity-criteria",
       "url": "/d/maturity-criterion-grid",
-      "idField": "id",
       "viewsKey": "maturity-criteria",
       "columns": [
         {

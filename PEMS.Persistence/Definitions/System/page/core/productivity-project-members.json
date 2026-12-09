@@ -16,9 +16,7 @@
     "route": "productivity-project-members",
     "template": "entity-list",
     "args": {
-      "id": "productivity-project-members",
       "url": "/d/productivity-project-member-grid",
-      "idField": "id",
       "viewsKey": "productivity-project-members",
       "columns": [
         {

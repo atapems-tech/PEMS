@@ -16,9 +16,7 @@
     "route": "corp-strategy-survey-response",
     "template": "entity-list",
     "args": {
-      "id": "corp-strategy-survey-response",
       "url": "/d/corp-strategy-survey-response-grid",
-      "idField": "id",
       "viewsKey": "corp-strategy-survey-response",
       "columns": [
         {

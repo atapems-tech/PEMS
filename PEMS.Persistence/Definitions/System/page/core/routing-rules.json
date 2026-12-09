@@ -16,7 +16,6 @@
     "route": "routing-rules",
     "template": "entity-list",
     "args": {
-      "id": "routing-rules",
       "url": "/d/routing-rules-grid",
       "idField": "routingRuleId",
       "viewsKey": "routing-rules",

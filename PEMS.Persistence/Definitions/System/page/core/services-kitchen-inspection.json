@@ -16,9 +16,7 @@
     "route": "services-kitchen-inspection",
     "template": "entity-list",
     "args": {
-      "id": "services-kitchen-inspection",
       "url": "/d/services-kitchen-inspection-grid",
-      "idField": "id",
       "viewsKey": "services-kitchen-inspection",
       "columns": [
         {

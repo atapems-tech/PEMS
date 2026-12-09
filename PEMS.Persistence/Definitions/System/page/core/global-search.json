@@ -16,7 +16,6 @@
     "route": "global-search",
     "template": "entity-list",
     "args": {
-      "id": "global-search",
       "url": "/d/global-search-grid?q={{params.q}}",
       "idField": "url",
       "columns": [

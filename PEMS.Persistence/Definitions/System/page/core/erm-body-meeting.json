@@ -16,9 +16,7 @@
     "route": "erm-body-meeting",
     "template": "entity-list",
     "args": {
-      "id": "erm-body-meeting",
       "url": "/d/erm-body-meeting-grid",
-      "idField": "id",
       "viewsKey": "erm-body-meeting",
       "columns": [
         {

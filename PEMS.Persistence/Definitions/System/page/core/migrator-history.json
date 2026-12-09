@@ -17,9 +17,7 @@
     "permission": "Definitions.Create",
     "template": "entity-list",
     "args": {
-      "id": "migrator-history",
       "url": "/d/migrator-history-grid",
-      "idField": "id",
       "newUrl": "/f/migrator-run",
       "newLabel": {
         "en": "Run a package",

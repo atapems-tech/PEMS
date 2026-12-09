@@ -16,9 +16,7 @@
     "route": "corp-strategy-cycle",
     "template": "entity-list",
     "args": {
-      "id": "corp-strategy-cycle",
       "url": "/d/corp-strategy-cycle-grid",
-      "idField": "id",
       "viewsKey": "corp-strategy-cycle",
       "columns": [
         {

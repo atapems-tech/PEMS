@@ -16,7 +16,6 @@
     "route": "organization-blocked",
     "template": "entity-list",
     "args": {
-      "id": "organization-blocked",
       "url": "/d/organization-blocked-rows",
       "idField": "requestId",
       "columns": [

@@ -16,9 +16,7 @@
     "route": "functional-locations",
     "template": "entity-list",
     "args": {
-      "id": "functional-locations",
       "url": "/d/functional-location-grid",
-      "idField": "id",
       "viewsKey": "functional-locations",
       "columns": [
         {

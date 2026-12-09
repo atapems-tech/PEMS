@@ -16,7 +16,6 @@
     "route": "database-update-pending",
     "template": "entity-list",
     "args": {
-      "id": "database-update-pending",
       "url": "/d/database-update-pending",
       "idField": "value",
       "columns": [

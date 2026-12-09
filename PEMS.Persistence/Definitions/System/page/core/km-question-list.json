@@ -16,9 +16,7 @@
     "route": "km-question-list",
     "template": "entity-list",
     "args": {
-      "id": "km-question-list",
       "url": "/d/km-question-grid",
-      "idField": "id",
       "viewsKey": "km-question-list",
       "columns": [
         {

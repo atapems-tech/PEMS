@@ -16,9 +16,7 @@
     "route": "corp-strategy-micro-objective",
     "template": "entity-list",
     "args": {
-      "id": "corp-strategy-micro-objective",
       "url": "/d/corp-strategy-micro-objective-grid",
-      "idField": "id",
       "viewsKey": "corp-strategy-micro-objective",
       "columns": [
         {

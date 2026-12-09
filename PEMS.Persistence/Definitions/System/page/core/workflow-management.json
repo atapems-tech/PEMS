@@ -16,7 +16,6 @@
     "route": "workflow-management",
     "template": "entity-list",
     "args": {
-      "id": "workflow-management",
       "url": "/d/workflow-definitions-rows",
       "idField": "definitionId",
       "columns": [

@@ -16,9 +16,7 @@
     "route": "maturity-assessments",
     "template": "entity-list",
     "args": {
-      "id": "maturity-assessments",
       "url": "/d/maturity-assessment-grid",
-      "idField": "id",
       "viewsKey": "maturity-assessments",
       "columns": [
         {

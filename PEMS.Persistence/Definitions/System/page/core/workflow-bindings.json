@@ -16,7 +16,6 @@
     "route": "workflow-bindings",
     "template": "entity-list",
     "args": {
-      "id": "workflow-bindings",
       "url": "/d/workflow-bindings-rows",
       "idField": "bindingId",
       "columns": [

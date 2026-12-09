@@ -16,9 +16,7 @@
     "route": "services-person-group",
     "template": "entity-list",
     "args": {
-      "id": "services-person-group",
       "url": "/d/services-person-group-grid",
-      "idField": "id",
       "viewsKey": "services-person-group",
       "columns": [
         {

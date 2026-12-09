@@ -16,7 +16,6 @@
     "route": "departments",
     "template": "entity-list",
     "args": {
-      "id": "departments",
       "url": "/d/departments-grid",
       "idField": "departmentId",
       "viewsKey": "departments",

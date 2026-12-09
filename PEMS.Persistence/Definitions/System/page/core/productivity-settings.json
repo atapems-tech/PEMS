@@ -16,9 +16,7 @@
     "route": "productivity-settings",
     "template": "entity-list",
     "args": {
-      "id": "productivity-settings",
       "url": "/d/productivity-settings-grid",
-      "idField": "id",
       "viewsKey": "productivity-settings",
       "columns": [
         {

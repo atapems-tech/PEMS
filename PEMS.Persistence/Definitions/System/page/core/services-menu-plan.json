@@ -16,9 +16,7 @@
     "route": "services-menu-plan",
     "template": "entity-list",
     "args": {
-      "id": "services-menu-plan",
       "url": "/d/services-menu-plan-grid",
-      "idField": "id",
       "viewsKey": "services-menu-plan",
       "columns": [
         {

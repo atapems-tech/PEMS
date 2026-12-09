@@ -16,9 +16,7 @@
     "route": "organization-readiness",
     "template": "entity-list",
     "args": {
-      "id": "organization-readiness",
       "url": "/d/organization-readiness-rows",
-      "idField": "id",
       "columns": [
         {
           "key": "activePositions",

@@ -16,9 +16,7 @@
     "route": "corp-strategy-action",
     "template": "entity-list",
     "args": {
-      "id": "corp-strategy-action",
       "url": "/d/corp-strategy-action-grid",
-      "idField": "id",
       "viewsKey": "corp-strategy-action",
       "columns": [
         {

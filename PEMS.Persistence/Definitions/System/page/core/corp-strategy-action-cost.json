@@ -16,9 +16,7 @@
     "route": "corp-strategy-action-cost",
     "template": "entity-list",
     "args": {
-      "id": "corp-strategy-action-cost",
       "url": "/d/corp-strategy-action-cost-grid",
-      "idField": "id",
       "viewsKey": "corp-strategy-action-cost",
       "columns": [
         {

@@ -16,7 +16,6 @@
     "route": "help-admin",
     "template": "entity-list",
     "args": {
-      "id": "help-admin",
       "url": "/d/help-articles-rows",
       "idField": "helpArticleId",
       "columns": [

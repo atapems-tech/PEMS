@@ -16,9 +16,7 @@
     "route": "productivity-redesigns",
     "template": "entity-list",
     "args": {
-      "id": "productivity-redesigns",
       "url": "/d/productivity-redesign-grid",
-      "idField": "id",
       "viewsKey": "productivity-redesigns",
       "columns": [
         {

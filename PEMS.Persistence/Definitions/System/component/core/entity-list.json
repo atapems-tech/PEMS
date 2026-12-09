@@ -16,7 +16,8 @@
       "id": {
         "type": "string",
         "required": true,
-        "description": "The id of the grid (also its saved views and column choices)"
+        "default": "${page}",
+        "description": "The id of the grid (also its saved views and column choices); the key of the page when not given"
       },
       "url": {
         "type": "string",
@@ -26,7 +27,8 @@
       "idField": {
         "type": "string",
         "required": true,
-        "description": "The row property that holds the record id"
+        "default": "id",
+        "description": "The row property that holds the record id; id when not given"
       },
       "columns": {
         "type": "array",

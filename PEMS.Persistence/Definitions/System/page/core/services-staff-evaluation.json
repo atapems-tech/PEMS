@@ -16,9 +16,7 @@
     "route": "services-staff-evaluation",
     "template": "entity-list",
     "args": {
-      "id": "services-staff-evaluation",
       "url": "/d/services-staff-evaluation-grid",
-      "idField": "id",
       "viewsKey": "services-staff-evaluation",
       "columns": [
         {

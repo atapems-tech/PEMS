@@ -16,9 +16,7 @@
     "route": "license",
     "template": "entity-list",
     "args": {
-      "id": "license",
       "url": "/d/license-status",
-      "idField": "id",
       "columns": [
         {
           "key": "state",

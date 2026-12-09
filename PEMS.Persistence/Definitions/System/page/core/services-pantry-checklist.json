@@ -16,9 +16,7 @@
     "route": "services-pantry-checklist",
     "template": "entity-list",
     "args": {
-      "id": "services-pantry-checklist",
       "url": "/d/services-pantry-checklist-grid",
-      "idField": "id",
       "viewsKey": "services-pantry-checklist",
       "columns": [
         {

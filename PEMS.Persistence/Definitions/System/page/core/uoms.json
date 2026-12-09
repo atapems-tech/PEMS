@@ -16,7 +16,6 @@
     "route": "uoms",
     "template": "entity-list",
     "args": {
-      "id": "uoms",
       "url": "/d/uoms-grid",
       "idField": "materialUOMId",
       "viewsKey": "uoms",

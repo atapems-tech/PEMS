@@ -16,9 +16,7 @@
     "route": "km-interviews",
     "template": "entity-list",
     "args": {
-      "id": "km-interviews",
       "url": "/d/km-interview-grid",
-      "idField": "id",
       "viewsKey": "km-interviews",
       "columns": [
         {

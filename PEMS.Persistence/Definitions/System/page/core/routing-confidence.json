@@ -16,7 +16,6 @@
     "route": "routing-confidence",
     "template": "entity-list",
     "args": {
-      "id": "routing-confidence",
       "url": "/d/routing-confidence-grid",
       "idField": "aIConfidenceSettingsId",
       "viewsKey": "routing-confidence",

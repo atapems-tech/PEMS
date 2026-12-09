@@ -17,7 +17,6 @@
     "permission": "WorkOrder.View",
     "template": "entity-list",
     "args": {
-      "id": "maintenance-backlog",
       "url": "/d/maintenance-backlog-grid",
       "idField": "workOrderId",
       "columns": [

@@ -17,7 +17,6 @@
     "permission": "Definitions.View",
     "template": "entity-list",
     "args": {
-      "id": "definition-grants",
       "url": "/d/definition-grants-grid",
       "idField": "DefinitionGrantId",
       "newUrl": "/f/definition-grant-create",

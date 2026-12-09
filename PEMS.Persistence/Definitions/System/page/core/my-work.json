@@ -16,7 +16,6 @@
     "route": "my-work",
     "template": "entity-list",
     "args": {
-      "id": "my-work",
       "url": "/d/my-work-grid?f.isPersonal={{params.isPersonal|url}}&f.isOverdue={{params.isOverdue|url}}&f.module={{params.module|url}}",
       "idField": "workflowInstanceStageId",
       "columns": [

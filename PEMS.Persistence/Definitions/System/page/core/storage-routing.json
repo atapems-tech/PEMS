@@ -16,7 +16,6 @@
     "route": "storage-routing",
     "template": "entity-list",
     "args": {
-      "id": "storage-routing",
       "url": "/d/storage-routing-grid",
       "idField": "storageRouteId",
       "viewsKey": "storage-routing",

@@ -16,7 +16,6 @@
     "route": "storage-locations",
     "template": "entity-list",
     "args": {
-      "id": "storage-locations",
       "url": "/d/storage-locations-grid",
       "idField": "storageLocationId",
       "viewsKey": "storage-locations",

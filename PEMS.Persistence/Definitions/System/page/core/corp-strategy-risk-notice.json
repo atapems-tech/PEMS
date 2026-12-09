@@ -16,9 +16,7 @@
     "route": "corp-strategy-risk-notice",
     "template": "entity-list",
     "args": {
-      "id": "corp-strategy-risk-notice",
       "url": "/d/corp-strategy-risk-notice-grid",
-      "idField": "id",
       "viewsKey": "corp-strategy-risk-notice",
       "columns": [
         {
