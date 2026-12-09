@@ -28,7 +28,8 @@
           "en": "Package"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "titleFa",
@@ -37,7 +38,8 @@
           "fa": "بسته (فارسی)",
           "en": "Package (fa)"
         },
-        "maxLength": 200
+        "maxLength": 200,
+        "searchable": true
       },
       {
         "name": "purchaseModelId",
@@ -121,7 +123,8 @@
           "fa": "واحد درخواست‌کننده",
           "en": "Requesting unit"
         },
-        "maxLength": 150
+        "maxLength": 150,
+        "searchable": true
       },
       {
         "name": "stateId",
@@ -138,6 +141,10 @@
       "create": "Supply.Plan",
       "edit": "Supply.Plan",
       "delete": "Supply.Plan"
+    },
+    "listPage": "/p/supply-plan-packages",
+    "defaults": {
+      "owner": "$user"
     }
   }
 }

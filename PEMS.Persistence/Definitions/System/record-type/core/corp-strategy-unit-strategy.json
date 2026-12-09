@@ -23,7 +23,9 @@
         },
         "maxLength": 20,
         "required": true,
-        "unique": true
+        "unique": true,
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "unitCode",
@@ -32,7 +34,8 @@
           "fa": "کد واحد",
           "en": "Unit code"
         },
-        "maxLength": 30
+        "maxLength": 30,
+        "searchable": true
       },
       {
         "name": "unitId",
@@ -116,7 +119,8 @@
           "en": "Title (English)"
         },
         "maxLength": 400,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "titleFa",
@@ -126,7 +130,8 @@
           "en": "Title (Persian)"
         },
         "maxLength": 400,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "status",
@@ -166,6 +171,17 @@
           }
         }
       ]
-    }
+    },
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "fa": "این کد قبلاً ثبت شده است.",
+          "en": "This code already exists."
+        }
+      }
+    ]
   }
 }

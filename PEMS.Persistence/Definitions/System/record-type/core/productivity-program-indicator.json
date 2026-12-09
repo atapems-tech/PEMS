@@ -22,7 +22,8 @@
           "fa": "برنامه"
         },
         "required": true,
-        "target": "productivity-program"
+        "target": "productivity-program",
+        "sortable": "desc"
       },
       {
         "name": "indicatorName",
@@ -32,7 +33,8 @@
           "fa": "شاخص"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "baseline",
@@ -71,7 +73,8 @@
           "en": "Strategic action or goal",
           "fa": "اقدام یا هدف استراتژیک"
         },
-        "maxLength": 100
+        "maxLength": 100,
+        "searchable": true
       }
     ],
     "permissions": {
@@ -79,6 +82,7 @@
       "create": "Productivity.Edit",
       "edit": "Productivity.Edit",
       "delete": "Productivity.Approve"
-    }
+    },
+    "listPage": "/p/productivity-program-indicators"
   }
 }

@@ -69,7 +69,8 @@
         "title": {
           "fa": "ترتیب در فهرست",
           "en": "Order in the list"
-        }
+        },
+        "sortable": "asc"
       }
     ],
     "permissions": {
@@ -87,6 +88,7 @@
           "en": "The score is higher than the weight of the criterion."
         }
       }
-    ]
+    ],
+    "listPage": "/p/services-staff-evaluation"
   }
 }

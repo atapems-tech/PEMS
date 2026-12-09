@@ -23,7 +23,9 @@
         },
         "maxLength": 30,
         "unique": true,
-        "numbering": "KH-{jyyyy}-{seq:3}"
+        "numbering": "KH-{jyyyy}-{seq:3}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "unit",
@@ -33,7 +35,8 @@
           "en": "Unit"
         },
         "maxLength": 120,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "unitFa",
@@ -98,6 +101,19 @@
       "create": "Knowledge.Create",
       "edit": "Knowledge.Edit",
       "delete": "Knowledge.Admin"
-    }
+    },
+    "listPage": "/p/km-rounds",
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "fa": "این کد قبلاً ثبت شده است.",
+          "en": "This code already exists."
+        },
+        "ignoreEmpty": true
+      }
+    ]
   }
 }

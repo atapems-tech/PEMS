@@ -21,7 +21,8 @@
           "fa": "ترتیب",
           "en": "Order"
         },
-        "min": 0
+        "min": 0,
+        "sortable": "asc"
       },
       {
         "name": "area",
@@ -31,7 +32,8 @@
           "en": "Area (English)"
         },
         "maxLength": 100,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "areaFa",
@@ -41,7 +43,8 @@
           "en": "Area (Persian)"
         },
         "maxLength": 100,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "question",
@@ -51,7 +54,8 @@
           "en": "Question (English)"
         },
         "maxLength": 500,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "questionFa",
@@ -70,7 +74,8 @@
           "fa": "راهنمای امتیاز (انگلیسی)",
           "en": "Scoring guide (English)"
         },
-        "maxLength": 300
+        "maxLength": 300,
+        "searchable": true
       },
       {
         "name": "guideFa",

@@ -22,7 +22,9 @@
           "fa": "شماره"
         },
         "maxLength": 30,
-        "numbering": "BM-{seq:3}"
+        "numbering": "BM-{seq:3}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "visitDate",
@@ -40,7 +42,8 @@
           "fa": "شریک هم‌طرازی"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "benchmarkType",
@@ -60,7 +63,8 @@
           "fa": "موضوع"
         },
         "maxLength": 300,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "criterion",
@@ -78,7 +82,8 @@
           "en": "Team",
           "fa": "اعضای هیئت"
         },
-        "maxLength": 500
+        "maxLength": 500,
+        "searchable": true
       },
       {
         "name": "plan",
@@ -122,6 +127,7 @@
       "create": "Productivity.Edit",
       "edit": "Productivity.Edit",
       "delete": "Productivity.Approve"
-    }
+    },
+    "listPage": "/p/productivity-benchmarks"
   }
 }

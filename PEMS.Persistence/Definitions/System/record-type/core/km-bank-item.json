@@ -23,7 +23,9 @@
         },
         "maxLength": 30,
         "unique": true,
-        "numbering": "KB-{seq:3}"
+        "numbering": "KB-{seq:3}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "title",
@@ -33,7 +35,8 @@
           "en": "Title"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "titleFa",
@@ -83,7 +86,8 @@
           "en": "Unit"
         },
         "maxLength": 120,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "unitFa",
@@ -239,6 +243,19 @@
         "fa": "بانک دانش",
         "en": "Knowledge bank"
       }
-    }
+    },
+    "listPage": "/p/km-bank",
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "fa": "این کد قبلاً ثبت شده است.",
+          "en": "This code already exists."
+        },
+        "ignoreEmpty": true
+      }
+    ]
   }
 }

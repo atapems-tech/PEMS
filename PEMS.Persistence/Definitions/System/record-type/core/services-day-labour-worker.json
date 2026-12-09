@@ -32,7 +32,8 @@
         },
         "type": "text",
         "maxLength": 100,
-        "required": true
+        "required": true,
+        "sortable": "asc"
       },
       {
         "name": "daysWorked",
@@ -90,6 +91,7 @@
       "create": "Services.Request",
       "edit": "Services.General",
       "delete": "Services.General"
-    }
+    },
+    "listPage": "/p/services-day-labour-request"
   }
 }

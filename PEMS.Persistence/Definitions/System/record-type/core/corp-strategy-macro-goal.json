@@ -23,7 +23,9 @@
         },
         "maxLength": 10,
         "required": true,
-        "unique": true
+        "unique": true,
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "perspective",
@@ -43,7 +45,8 @@
           "en": "Title (English)"
         },
         "maxLength": 400,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "titleFa",
@@ -53,7 +56,8 @@
           "en": "Title (Persian)"
         },
         "maxLength": 400,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "startYear",
@@ -77,6 +81,17 @@
       "create": "CorpStrategy.Edit",
       "edit": "CorpStrategy.Edit",
       "delete": "CorpStrategy.Edit"
-    }
+    },
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "fa": "این کد قبلاً ثبت شده است.",
+          "en": "This code already exists."
+        }
+      }
+    ]
   }
 }

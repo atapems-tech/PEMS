@@ -22,7 +22,8 @@
           "en": "Interview"
         },
         "required": true,
-        "target": "km-interview"
+        "target": "km-interview",
+        "sortable": "asc"
       },
       {
         "name": "questionId",
@@ -50,6 +51,7 @@
       "create": "Knowledge.Edit",
       "edit": "Knowledge.Edit",
       "delete": "Knowledge.Admin"
-    }
+    },
+    "listPage": "/p/km-interviews"
   }
 }

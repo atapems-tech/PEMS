@@ -19,7 +19,9 @@
         },
         "maxLength": 30,
         "unique": true,
-        "numbering": "RT-{jyyyy}-{seq:4}"
+        "numbering": "RT-{jyyyy}-{seq:4}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "requestReference",
@@ -29,7 +31,8 @@
           "en": "Request number"
         },
         "maxLength": 60,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "subject",
@@ -39,7 +42,8 @@
           "en": "Subject"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "purchaseModelId",
@@ -123,6 +127,10 @@
       "create": "Supply.Route",
       "edit": "Supply.Route",
       "delete": "Supply.Approve"
+    },
+    "listPage": "/p/supply-routes",
+    "defaults": {
+      "buyer": "$user"
     }
   }
 }

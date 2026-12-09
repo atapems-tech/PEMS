@@ -32,7 +32,8 @@
         "title": {
           "fa": "مسیر",
           "en": "Leg"
-        }
+        },
+        "sortable": "asc"
       },
       {
         "name": "origin",
@@ -87,6 +88,7 @@
       "create": "Services.Request",
       "edit": "Services.Request",
       "delete": "Services.Request"
-    }
+    },
+    "listPage": "/p/services-taxi-request"
   }
 }

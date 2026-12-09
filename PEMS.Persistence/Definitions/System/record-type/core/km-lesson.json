@@ -23,7 +23,9 @@
         },
         "maxLength": 30,
         "unique": true,
-        "numbering": "LL-{seq:4}"
+        "numbering": "LL-{seq:4}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "subject",
@@ -33,7 +35,8 @@
           "en": "Subject (5 to 7 words)"
         },
         "maxLength": 120,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "subjectFa",
@@ -201,7 +204,8 @@
           "en": "Unit"
         },
         "maxLength": 120,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "unitFa",
@@ -236,6 +240,19 @@
       "create": "Knowledge.Create",
       "edit": "Knowledge.Edit",
       "delete": "Knowledge.Admin"
-    }
+    },
+    "listPage": "/p/km-lessons",
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "fa": "این کد قبلاً ثبت شده است.",
+          "en": "This code already exists."
+        },
+        "ignoreEmpty": true
+      }
+    ]
   }
 }

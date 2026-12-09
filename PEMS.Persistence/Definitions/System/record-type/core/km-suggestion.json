@@ -23,7 +23,9 @@
         },
         "maxLength": 30,
         "unique": true,
-        "numbering": "SG-{jyyyy}-{seq:4}"
+        "numbering": "SG-{jyyyy}-{seq:4}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "kind",
@@ -90,7 +92,8 @@
           "en": "Unit"
         },
         "maxLength": 120,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "unitFa",
@@ -110,7 +113,8 @@
           "en": "Title"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "titleFa",
@@ -418,6 +422,19 @@
       "create": "Knowledge.SuggestionCreate",
       "edit": "Knowledge.SuggestionReview",
       "delete": "Knowledge.Admin"
-    }
+    },
+    "listPage": "/p/km-suggestions",
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "fa": "این کد قبلاً ثبت شده است.",
+          "en": "This code already exists."
+        },
+        "ignoreEmpty": true
+      }
+    ]
   }
 }

@@ -23,7 +23,9 @@
         },
         "maxLength": 30,
         "required": true,
-        "unique": true
+        "unique": true,
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "process",
@@ -33,7 +35,8 @@
           "fa": "فرآیند"
         },
         "maxLength": 100,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "name",
@@ -43,7 +46,8 @@
           "fa": "شاخص"
         },
         "maxLength": 300,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "nameFa",
@@ -52,7 +56,8 @@
           "en": "Indicator (Persian)",
           "fa": "شاخص (فارسی)"
         },
-        "maxLength": 300
+        "maxLength": 300,
+        "searchable": true
       },
       {
         "name": "formula",
@@ -133,6 +138,18 @@
       "create": "Indicators.Edit",
       "edit": "Indicators.Edit",
       "delete": "Indicators.Approve"
-    }
+    },
+    "listPage": "/p/indicators-indicators",
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "en": "This code already exists.",
+          "fa": "این کد قبلاً ثبت شده است."
+        }
+      }
+    ]
   }
 }

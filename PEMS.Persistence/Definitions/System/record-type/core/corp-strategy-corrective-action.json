@@ -23,7 +23,9 @@
         },
         "maxLength": 20,
         "unique": true,
-        "numbering": "CA-{jyyyy}-{seq:3}"
+        "numbering": "CA-{jyyyy}-{seq:3}",
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "level",
@@ -69,7 +71,8 @@
           "fa": "کد واحد",
           "en": "Unit code"
         },
-        "maxLength": 30
+        "maxLength": 30,
+        "searchable": true
       },
       {
         "name": "unitId",
@@ -214,6 +217,17 @@
           }
         }
       ]
-    }
+    },
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "fa": "این کد قبلاً ثبت شده است.",
+          "en": "This code already exists."
+        }
+      }
+    ]
   }
 }

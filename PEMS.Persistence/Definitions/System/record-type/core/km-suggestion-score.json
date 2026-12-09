@@ -22,7 +22,8 @@
           "en": "Suggestion"
         },
         "required": true,
-        "target": "km-suggestion"
+        "target": "km-suggestion",
+        "sortable": "asc"
       },
       {
         "name": "criterionId",
@@ -73,6 +74,7 @@
           "en": "The score is higher than the maximum score of this criterion."
         }
       }
-    ]
+    ],
+    "listPage": "/p/km-suggestions"
   }
 }

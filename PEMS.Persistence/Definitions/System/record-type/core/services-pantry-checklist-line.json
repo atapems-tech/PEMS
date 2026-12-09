@@ -68,7 +68,8 @@
         "title": {
           "fa": "ترتیب در فهرست",
           "en": "Order in the list"
-        }
+        },
+        "sortable": "asc"
       }
     ],
     "permissions": {
@@ -76,6 +77,7 @@
       "create": "Services.General",
       "edit": "Services.General",
       "delete": "Services.Manage"
-    }
+    },
+    "listPage": "/p/services-pantry-checklist"
   }
 }

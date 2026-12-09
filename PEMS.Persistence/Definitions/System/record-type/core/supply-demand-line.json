@@ -28,7 +28,8 @@
           "en": "Unit"
         },
         "maxLength": 150,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "item",
@@ -38,7 +39,8 @@
           "en": "Item or service"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "quantity",
@@ -58,7 +60,8 @@
           "fa": "واحد سنجش",
           "en": "Unit of measure"
         },
-        "maxLength": 30
+        "maxLength": 30,
+        "searchable": true
       },
       {
         "name": "needDate",
@@ -105,6 +108,7 @@
       "create": "Supply.Plan",
       "edit": "Supply.Plan",
       "delete": "Supply.Plan"
-    }
+    },
+    "listPage": "/p/supply-demand"
   }
 }

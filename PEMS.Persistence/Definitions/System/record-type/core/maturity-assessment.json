@@ -22,7 +22,9 @@
           "fa": "شماره"
         },
         "maxLength": 30,
-        "numbering": "MA-{jyyyy}-{seq:2}"
+        "numbering": "MA-{jyyyy}-{seq:2}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "process",
@@ -32,7 +34,8 @@
           "fa": "فرآیند"
         },
         "maxLength": 100,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "period",
@@ -42,7 +45,8 @@
           "fa": "دوره"
         },
         "maxLength": 20,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "assessDate",
@@ -106,6 +110,10 @@
       "create": "Maturity.Edit",
       "edit": "Maturity.Edit",
       "delete": "Maturity.Approve"
+    },
+    "listPage": "/p/maturity-assessments",
+    "defaults": {
+      "assessor": "$user"
     }
   }
 }

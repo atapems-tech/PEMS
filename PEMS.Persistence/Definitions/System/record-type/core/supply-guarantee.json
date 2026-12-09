@@ -19,7 +19,9 @@
         },
         "maxLength": 30,
         "unique": true,
-        "numbering": "GR-{jyyyy}-{seq:4}"
+        "numbering": "GR-{jyyyy}-{seq:4}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "typeId",
@@ -65,7 +67,8 @@
           "en": "Issuer"
         },
         "maxLength": 150,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "guaranteeNumber",
@@ -75,7 +78,8 @@
           "en": "Guarantee number"
         },
         "maxLength": 60,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "amount",
@@ -139,6 +143,7 @@
       "create": "Supply.Guarantee",
       "edit": "Supply.Guarantee",
       "delete": "Supply.Guarantee"
-    }
+    },
+    "listPage": "/p/supply-guarantees"
   }
 }

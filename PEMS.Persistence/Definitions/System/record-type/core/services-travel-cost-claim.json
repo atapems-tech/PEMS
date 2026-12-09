@@ -23,7 +23,8 @@
         "title": {
           "fa": "شماره",
           "en": "Number"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "claimDate",
@@ -32,7 +33,8 @@
         "title": {
           "fa": "تاریخ",
           "en": "Claim date"
-        }
+        },
+        "sortable": "desc"
       },
       {
         "name": "unit",
@@ -42,7 +44,8 @@
         "title": {
           "fa": "واحد",
           "en": "Unit"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "travelKindId",
@@ -61,7 +64,8 @@
         "title": {
           "fa": "دریافت‌کننده",
           "en": "Payee"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "requester",
@@ -109,6 +113,10 @@
           }
         }
       ]
+    },
+    "defaults": {
+      "claimDate": "$now",
+      "requester": "$user"
     }
   }
 }

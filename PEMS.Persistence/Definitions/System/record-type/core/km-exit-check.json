@@ -23,7 +23,9 @@
         },
         "maxLength": 30,
         "required": true,
-        "unique": true
+        "unique": true,
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "title",
@@ -33,7 +35,8 @@
           "en": "Title"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "titleFa",
@@ -59,6 +62,19 @@
       "create": "Knowledge.Admin",
       "edit": "Knowledge.Admin",
       "delete": "Knowledge.Admin"
-    }
+    },
+    "listPage": "/p/km-exit-check-list",
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "fa": "این کد قبلاً ثبت شده است.",
+          "en": "This code already exists."
+        },
+        "ignoreEmpty": true
+      }
+    ]
   }
 }

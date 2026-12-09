@@ -23,7 +23,8 @@
         },
         "maxLength": 30,
         "numbering": "TX-{jyyyy}-{seq:4}",
-        "unique": true
+        "unique": true,
+        "searchable": true
       },
       {
         "name": "requestDate",
@@ -32,7 +33,8 @@
           "fa": "تاریخ درخواست",
           "en": "Request date"
         },
-        "default": "$now"
+        "default": "$now",
+        "sortable": "desc"
       },
       {
         "name": "forPerson",
@@ -42,7 +44,8 @@
           "en": "For person"
         },
         "maxLength": 100,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "unit",
@@ -52,7 +55,8 @@
           "en": "Unit"
         },
         "maxLength": 100,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "requester",
@@ -81,7 +85,8 @@
           "en": "Outbound destination"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "outAt",
@@ -155,6 +160,10 @@
           }
         }
       ]
+    },
+    "defaults": {
+      "requestDate": "$now",
+      "requester": "$user"
     }
   }
 }

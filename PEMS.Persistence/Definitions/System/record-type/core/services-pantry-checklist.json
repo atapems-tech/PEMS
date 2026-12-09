@@ -22,7 +22,9 @@
         },
         "type": "text",
         "maxLength": 7,
-        "required": true
+        "required": true,
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "staffName",
@@ -32,7 +34,8 @@
         },
         "type": "text",
         "maxLength": 100,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "pantry",
@@ -42,7 +45,8 @@
         },
         "type": "text",
         "maxLength": 150,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "officer",
@@ -68,6 +72,9 @@
       "create": "Services.General",
       "edit": "Services.General",
       "delete": "Services.Manage"
+    },
+    "defaults": {
+      "officer": "$user"
     }
   }
 }

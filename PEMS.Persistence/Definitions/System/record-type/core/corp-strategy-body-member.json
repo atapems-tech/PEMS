@@ -22,7 +22,9 @@
           "en": "Body"
         },
         "target": "corp-strategy-governance-body",
-        "required": true
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "post",

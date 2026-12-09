@@ -22,7 +22,8 @@
         },
         "type": "text",
         "maxLength": 30,
-        "numbering": "SP-{jyyyy}-{seq:4}"
+        "numbering": "SP-{jyyyy}-{seq:4}",
+        "searchable": true
       },
       {
         "name": "activityDate",
@@ -31,7 +32,8 @@
           "en": "Date"
         },
         "type": "date",
-        "required": true
+        "required": true,
+        "sortable": "desc"
       },
       {
         "name": "activityId",
@@ -68,7 +70,8 @@
           "en": "Occasion"
         },
         "type": "text",
-        "maxLength": 150
+        "maxLength": 150,
+        "searchable": true
       },
       {
         "name": "plannedParticipants",
@@ -143,6 +146,9 @@
       "create": "Services.Sport",
       "edit": "Services.Sport",
       "delete": "Services.Manage"
+    },
+    "defaults": {
+      "officer": "$user"
     }
   }
 }

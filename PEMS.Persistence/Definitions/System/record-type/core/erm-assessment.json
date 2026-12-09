@@ -22,7 +22,8 @@
           "fa": "ریسک",
           "en": "Risk"
         },
-        "required": true
+        "required": true,
+        "sortable": "asc"
       },
       {
         "name": "assessedOn",

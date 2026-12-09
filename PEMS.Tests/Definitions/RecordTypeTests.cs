@@ -175,5 +175,35 @@ public sealed class RecordTypeTests
         Assert.Contains("record-type", File.ReadAllLines(Path.Combine(dir!.FullName, "tools", "module-guard", "kinds.txt")));
     }
 
+    [Fact]
+    public void ListPage_grid_hints_unique_rules_and_defaults_are_read_and_checked()   // SCRUM-1233
+    {
+        var payload = Obj(Sample);
+        payload["listPage"] = "/p/tool-loans";
+        payload["unique"] = new JsonArray(Obj("""{ "fields": ["toolName", "dueDate"], "message": { "fa": "تکراری است.", "en": "Already there." }, "ignoreEmpty": true }"""));
+        payload["defaults"] = Obj("""{ "returned": false }""");
+        payload["fields"]![1]!["searchable"] = true;
+        payload["fields"]![4]!["sortable"] = "desc";
+        Assert.Empty(Check(payload.ToJsonString()));
+        var type = RecordTypeKind.Parse("tool-loans-loan", payload.ToJsonString());
+        Assert.Equal("/p/tool-loans", type.ListPage);
+        Assert.Single(type.UniqueRules!);
+        Assert.True(type.Defaults!.ContainsKey("returned"));
+        Assert.True(type.Field("toolName")!.Searchable);
+        Assert.Equal("desc", type.Field("dueDate")!.Sortable);
+        Assert.Null(RecordTypeKind.Parse("x", Sample).ListPage);
+
+        payload["listPage"] = "//elsewhere";
+        payload["unique"] = new JsonArray(Obj("""{ "fields": ["nope"] }"""));
+        payload["defaults"] = Obj("""{ "nope": 1 }""");
+        payload["fields"]![0]!["sortable"] = "up";
+        var errors = Check(payload.ToJsonString());
+        Assert.Contains(errors, e => e.Pointer == "/listPage");
+        Assert.Contains(errors, e => e.Pointer == "/unique/0/fields");
+        Assert.Contains(errors, e => e.Pointer == "/defaults");
+        Assert.Contains(errors, e => e.Pointer == "/fields/0/sortable");
+        Assert.Contains(errors, e => e.Pointer == "/fields" && e.Code == "duplicate");
+    }
+
     private static JsonObject Obj(string json) => (JsonObject)JsonNode.Parse(json)!;
 }
