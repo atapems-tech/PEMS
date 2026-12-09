@@ -19,7 +19,9 @@
         },
         "maxLength": 30,
         "required": true,
-        "unique": true
+        "unique": true,
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "title",
@@ -29,7 +31,8 @@
           "en": "Title"
         },
         "maxLength": 100,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "titleFa",
@@ -38,7 +41,8 @@
           "fa": "عنوان فارسی",
           "en": "Persian title"
         },
-        "maxLength": 100
+        "maxLength": 100,
+        "searchable": true
       },
       {
         "name": "phase",
@@ -96,6 +100,7 @@
       "create": "Supply.Admin",
       "edit": "Supply.Admin",
       "delete": "Supply.Admin"
-    }
+    },
+    "listPage": "/p/supply-progress-steps"
   }
 }

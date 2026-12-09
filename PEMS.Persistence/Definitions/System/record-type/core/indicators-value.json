@@ -22,7 +22,8 @@
           "fa": "شاخص"
         },
         "required": true,
-        "target": "indicators-indicator"
+        "target": "indicators-indicator",
+        "sortable": "desc"
       },
       {
         "name": "period",
@@ -32,7 +33,8 @@
           "fa": "دوره"
         },
         "maxLength": 20,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "value",
@@ -60,7 +62,8 @@
           "en": "Note",
           "fa": "توضیح"
         },
-        "maxLength": 500
+        "maxLength": 500,
+        "searchable": true
       }
     ],
     "permissions": {
@@ -68,6 +71,10 @@
       "create": "Indicators.Edit",
       "edit": "Indicators.Edit",
       "delete": "Indicators.Approve"
+    },
+    "listPage": "/p/indicators-values",
+    "defaults": {
+      "enteredBy": "$user"
     }
   }
 }

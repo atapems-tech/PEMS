@@ -88,4 +88,29 @@ public sealed class ReferenceDataTests
         Assert.Equal(["name"], plan.ChangedFields);
         Assert.Equal(ReferenceDataSync.Fingerprint(new Dictionary<string, string?> { ["x"] = "1", ["y"] = "2" }), ReferenceDataSync.Fingerprint(new Dictionary<string, string?> { ["y"] = "2", ["x"] = "1" }));
     }
+
+    [Fact]
+    public void A_bundle_holds_lists_under_their_own_keys_and_each_list_is_checked_as_a_list()
+    {
+        // SCRUM-1230: the lists of one module in one definition; an inner key is the list's own key (its ListKey), so the rows and their stored state stay the same
+        const string Bundle = """
+            { "lists": [
+                { "key": "unit-rows", "list": "unit", "owner": "platform", "rows": [ { "key": "kg", "values": { "name": "Kilogram", "nameFa": "کیلوگرم" } } ] },
+                { "key": "shape-rows", "list": "shape", "recordType": "demo-shape", "owner": "application", "sample": true, "rows": [ { "key": "box", "values": { "name": "Box" } } ] } ] }
+            """;
+        Assert.Empty(Kind.Validate(Bundle, new DefinitionLimits()));
+        Assert.True(ReferenceDataKind.IsBundle(Bundle));
+        Assert.False(ReferenceDataKind.IsBundle(List));
+        var lists = ReferenceDataKind.Lists("demo-reference-data", Bundle);
+        Assert.Equal(["unit-rows", "shape-rows"], lists.Select(l => l.Key));
+        Assert.Equal(("demo-shape", true), ReferenceDataKind.Target(lists[1].PayloadJson));
+        Assert.Equal(["kg:platform"], ReferenceDataKind.Rows(lists[0].PayloadJson).Select(r => $"{r.Key}:{r.Owner}"));
+        Assert.Equal([("unit-old", List)], ReferenceDataKind.Lists("unit-old", List));
+
+        var bad = Kind.Validate("""{ "lists": [ { "key": "a", "list": "a", "owner": "platform", "rows": [ { "key": "x", "values": { "n": 1 } } ] }, { "key": "a", "list": "b", "owner": "nobody", "rows": [ { "key": "y", "values": { "n": 1 } } ] } ], "extra": 1 }""", new DefinitionLimits());
+        Assert.Contains(bad, e => e.Pointer == "/lists/1/key" && e.Code == "duplicate");
+        Assert.Contains(bad, e => e.Pointer == "/lists/1/owner");
+        Assert.Contains(bad, e => e.Pointer == "/extra");
+        Assert.Contains(Kind.Validate("""{ "lists": [] }""", new DefinitionLimits()), e => e.Pointer == "/lists");
+    }
 }

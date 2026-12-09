@@ -22,7 +22,8 @@
           "fa": "رکن",
           "en": "Body"
         },
-        "required": true
+        "required": true,
+        "sortable": "asc"
       },
       {
         "name": "meetingId",
@@ -41,7 +42,8 @@
           "fa": "تصمیم‌های ریسک (انگلیسی)",
           "en": "Risk decisions (English)"
         },
-        "multiline": true
+        "multiline": true,
+        "searchable": true
       },
       {
         "name": "decisionsFa",
@@ -50,7 +52,8 @@
           "fa": "تصمیم‌های ریسک (فارسی)",
           "en": "Risk decisions (Persian)"
         },
-        "multiline": true
+        "multiline": true,
+        "searchable": true
       },
       {
         "name": "followUp",
@@ -59,7 +62,8 @@
         "title": {
           "fa": "مرجع پیگیری",
           "en": "Follow-up reference"
-        }
+        },
+        "searchable": true
       }
     ],
     "permissions": {

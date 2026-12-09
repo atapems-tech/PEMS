@@ -19,7 +19,9 @@
         },
         "maxLength": 30,
         "unique": true,
-        "numbering": "BL-{jyyyy}-{seq:4}"
+        "numbering": "BL-{jyyyy}-{seq:4}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "vendorId",
@@ -80,6 +82,7 @@
       "create": "Supply.Suppliers",
       "edit": "Supply.Suppliers",
       "delete": "Supply.Suppliers"
-    }
+    },
+    "listPage": "/p/supply-blocked-suppliers"
   }
 }

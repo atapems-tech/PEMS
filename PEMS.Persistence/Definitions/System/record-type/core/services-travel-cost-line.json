@@ -31,7 +31,8 @@
         "title": {
           "fa": "تاریخ",
           "en": "Date"
-        }
+        },
+        "sortable": "asc"
       },
       {
         "name": "person",
@@ -41,7 +42,8 @@
         "title": {
           "fa": "شخص",
           "en": "Person"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "origin",
@@ -51,7 +53,8 @@
         "title": {
           "fa": "مبدأ",
           "en": "Origin"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "destination",
@@ -61,7 +64,8 @@
         "title": {
           "fa": "مقصد",
           "en": "Destination"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "natureId",
@@ -100,6 +104,7 @@
       "create": "Services.Request",
       "edit": "Services.Request",
       "delete": "Services.Request"
-    }
+    },
+    "listPage": "/p/services-travel-cost-claim"
   }
 }

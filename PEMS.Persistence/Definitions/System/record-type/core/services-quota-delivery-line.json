@@ -32,7 +32,8 @@
         },
         "type": "lookup",
         "target": "services-quota-item",
-        "required": true
+        "required": true,
+        "sortable": "asc"
       },
       {
         "name": "quantity",
@@ -68,6 +69,7 @@
       "create": "Services.Accommodation",
       "edit": "Services.Request",
       "delete": "Services.Accommodation"
-    }
+    },
+    "listPage": "/p/services-quota-delivery"
   }
 }

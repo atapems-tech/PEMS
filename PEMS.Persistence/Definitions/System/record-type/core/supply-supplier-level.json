@@ -80,6 +80,10 @@
       "create": "Supply.Suppliers",
       "edit": "Supply.Suppliers",
       "delete": "Supply.Suppliers"
+    },
+    "listPage": "/p/supply-supplier-levels",
+    "defaults": {
+      "decidedBy": "$user"
     }
   }
 }

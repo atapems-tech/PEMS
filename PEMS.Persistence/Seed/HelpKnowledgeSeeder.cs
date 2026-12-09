@@ -7,7 +7,7 @@ namespace PEMS.Persistence.Seed;
 
 /// <summary>
 /// SCRUM-1139 (Robust DEC B13): the engineering knowledge layer (17 concepts, 4 discipline guides, 8 standard articles, their categories and links) ships as
-/// help-article definitions (help-article/core/help-concept-*, help-discipline-*, help-standard-*), which HelpArticleApplier writes at start, before this seeder.
+/// help-article definitions (help-article/core/help-concepts, help-disciplines, help-standards: one bundle per category since SCRUM-1232), which HelpArticleApplier writes at start, before this seeder.
 /// What stays here is the record behind each standard article (HelpStandardReference: identifier, issuing organization, edition, official address, module,
 /// applicability, verification and implementation status, evidence), because a definition may not carry an external address; where it goes is the open
 /// decision SCRUM-1141. Idempotent: a record is added only when its standard article exists and has none, keyed by identifier.

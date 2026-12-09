@@ -22,7 +22,9 @@
           "en": "Area (English)"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "areaFa",
@@ -32,7 +34,8 @@
           "en": "Area (Persian)"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "level",
@@ -51,7 +54,8 @@
           "fa": "بیانیه (انگلیسی)",
           "en": "Statement (English)"
         },
-        "multiline": true
+        "multiline": true,
+        "searchable": true
       },
       {
         "name": "statementFa",
@@ -69,7 +73,8 @@
           "fa": "شاخص پذیرش (انگلیسی)",
           "en": "Acceptance indicator (English)"
         },
-        "maxLength": 400
+        "maxLength": 400,
+        "searchable": true
       },
       {
         "name": "indicatorFa",

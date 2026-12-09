@@ -21,7 +21,8 @@
           "en": "Date"
         },
         "type": "date",
-        "required": true
+        "required": true,
+        "sortable": "asc"
       },
       {
         "name": "mealId",
@@ -41,7 +42,8 @@
         },
         "type": "text",
         "maxLength": 300,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "approvalId",
@@ -59,7 +61,8 @@
           "en": "Note"
         },
         "type": "text",
-        "maxLength": 400
+        "maxLength": 400,
+        "searchable": true
       },
       {
         "name": "preparedBy",
@@ -76,6 +79,9 @@
       "create": "Services.Catering",
       "edit": "Services.Catering",
       "delete": "Services.Manage"
+    },
+    "defaults": {
+      "preparedBy": "$user"
     }
   }
 }

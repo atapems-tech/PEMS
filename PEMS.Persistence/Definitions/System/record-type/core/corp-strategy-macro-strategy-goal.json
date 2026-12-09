@@ -22,7 +22,9 @@
           "en": "Macro strategy"
         },
         "target": "corp-strategy-macro-strategy",
-        "required": true
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "macroGoalId",

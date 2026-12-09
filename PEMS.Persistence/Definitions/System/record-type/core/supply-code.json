@@ -18,7 +18,8 @@
           "en": "List"
         },
         "maxLength": 40,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "code",
@@ -28,7 +29,9 @@
           "en": "Code"
         },
         "maxLength": 30,
-        "required": true
+        "required": true,
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "title",
@@ -38,7 +41,8 @@
           "en": "Title"
         },
         "maxLength": 150,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "titleFa",
@@ -63,6 +67,7 @@
       "create": "Supply.Admin",
       "edit": "Supply.Admin",
       "delete": "Supply.Admin"
-    }
+    },
+    "listPage": "/p/supply-codes"
   }
 }

@@ -81,10 +81,6 @@ public sealed class RoutingRulesDefinitionsTests
     [InlineData("Admin/RoutingRules/SetRule")]
     public void The_address_of_the_deleted_controller_still_reaches_the_page(string oldAddress)
     {
-        var payload = (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "route", "core", "admin-routing-rules.json")))!["payload"]!;
-        Assert.Empty(new RouteDefinitionKind().Validate(payload.ToJsonString(), new DefinitionLimits()));
-        Assert.True(new Microsoft.AspNetCore.Routing.Template.TemplateMatcher(Microsoft.AspNetCore.Routing.Template.TemplateParser.Parse((string)payload["pattern"]!), new Microsoft.AspNetCore.Routing.RouteValueDictionary())
-            .TryMatch("/" + oldAddress, new Microsoft.AspNetCore.Routing.RouteValueDictionary()));
-        Assert.Equal("/p/routing-rules", (string)payload["target"]!);
+        Assert.Equal("/p/routing-rules", ShippedRouteTable.Resolve(oldAddress));   // SCRUM-1231
     }
 }

@@ -21,7 +21,8 @@
           "fa": "تاریخ ثبت",
           "en": "Register date"
         },
-        "default": "$now"
+        "default": "$now",
+        "sortable": "desc"
       },
       {
         "name": "person",
@@ -31,7 +32,8 @@
           "en": "Person"
         },
         "maxLength": 100,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "personGroupId",
@@ -61,7 +63,8 @@
           "en": "Route"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "flightDate",
@@ -99,7 +102,8 @@
           "en": "Quota year"
         },
         "maxLength": 20,
-        "compute": "text(jalaliYear(values.flightDate))"
+        "compute": "text(jalaliYear(values.flightDate))",
+        "searchable": true
       },
       {
         "name": "notes",
@@ -167,6 +171,9 @@
           "en": "This person has used the flight quota of the year: approving one more flight is not allowed."
         }
       }
-    ]
+    ],
+    "defaults": {
+      "registerDate": "$now"
+    }
   }
 }

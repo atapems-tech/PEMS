@@ -1,0 +1,118 @@
+{
+  "kind": "help-article",
+  "key": "help-general",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "General",
+    "fa": "عمومی"
+  },
+  "payload": {
+    "category": "general",
+    "categoryTitle": {
+      "en": "General",
+      "fa": "عمومی"
+    },
+    "categoryIcon": "bi-info-circle",
+    "categoryOrder": 0,
+    "articles": [
+      {
+        "code": "welcome-to-pems",
+        "type": "Module",
+        "order": 0,
+        "title": {
+          "fa": "به PEMS خوش آمدید",
+          "en": "Welcome to PEMS"
+        },
+        "summary": {
+          "fa": "PEMS چیست و این سامانه‌ی راهنما چگونه سازمان‌دهی شده است.",
+          "en": "What PEMS is and how this Help system is organized."
+        },
+        "body": {
+          "fa": "<p>PEMS (سامانه‌ی مدیریت مهندسی پروژه) یک بستر یکپارچه برای کنترل مدارک مهندسی، CMMS (نگهداری و تعمیرات) و عملیات سازمانی پروژه‌های نفت و گاز/پتروشیمی است. این سامانه بازبینی و تایید مدارک مهندسی، مدیریت تجهیزات و نگهداری‌وتعمیرات، پایش عملیات/تولید و مدیریت سامانه (کاربران، نقش‌ها، مجوزها) را در یک سیستم واحد با ردگیری کامل رویدادها (Audit Trail) گرد هم می‌آورد.</p><p>این مرکز راهنما بر اساس ماژول (مهندسی، CMMS، عملیات، مدیریت سامانه) و نوع محتوا (معرفی ماژول، راهنمای صفحه، توضیح فیلد، راهنمای گردش‌کار، رفع اشکال) سازمان‌دهی شده است. هر مقاله به هر دو زبان انگلیسی و فارسی موجود است.</p><p><strong>نکته:</strong> راهنما توضیح می‌دهد سامانه چگونه کار می‌کند و نقش شما چه اختیاراتی دارد - اما خودش هرگز دسترسی اعطا نمی‌کند. آنچه واقعاً می‌بینید و می‌توانید انجام دهید همیشه توسط سیستم واقعی مجوزها تعیین می‌شود، نه این محتوای راهنما.</p>",
+          "en": "<p>PEMS (Project Engineering Management System) is an integrated platform for engineering document control, CMMS (maintenance) and enterprise operations for oil &amp; gas / petrochemical projects. It brings together engineering document review and approval, equipment and maintenance management, production/operations tracking, and administration (users, roles, permissions) in one system with a consistent audit trail.</p><p>This Help Center is organized by module (Engineering, CMMS, Operations, Administration) and by content type: module overviews, page guides, field explanations, workflow guides and troubleshooting articles. Every article exists in both English and Persian.</p><p><strong>Note:</strong> Help explains how PEMS works and what your role can do - it never grants access by itself. What you can actually see and do is always enforced by the real permission system, not by this Help content.</p>"
+        },
+        "keywords": {
+          "fa": "خوش آمدید,پمز,معرفی,راهنما",
+          "en": "welcome,pems,introduction,help"
+        },
+        "related": [
+          "getting-started"
+        ]
+      },
+      {
+        "code": "getting-started",
+        "type": "Module",
+        "order": 1,
+        "title": {
+          "fa": "شروع کار: پیمایش اصلی",
+          "en": "Getting Started: Main Navigation"
+        },
+        "summary": {
+          "fa": "منوی کناری، نوار بالا، جستجو و مرکز راهنما چگونه در کنار هم کار می‌کنند.",
+          "en": "How the sidebar, top bar, search and Help Center fit together."
+        },
+        "body": {
+          "fa": "<p>منوی کناری (سمت چپ/راست بسته به جهت) صفحات را در بخش‌های جمع‌شونده بر اساس ماژول گروه‌بندی می‌کند - مهندسی، CMMS، عملیات، مدیریت سامانه و غیره؛ این‌که کدام بخش‌ها را می‌بینید به نقش شما بستگی دارد. نوار بالا (همیشه قابل‌مشاهده) شامل این‌هاست: کادر جستجوی سراسری، تعویض پوسته، تعویض زبان (انگلیسی/فارسی)، اعلان‌ها، آیکون راهنما و منوی کاربر شما.</p><p>تعویض زبان (آیکون زبان در نوار بالا) هم متن رابط کاربری و هم جهت صفحه را تغییر می‌دهد: انگلیسی از چپ‌به‌راست و فارسی از راست‌به‌چپ نمایش داده می‌شود. تاریخ‌ها و مقادیر عددی عمداً در هر دو زبان به همان قالب باقی می‌مانند، تا رکوردها صرف‌نظر از زبان نمایش، یکسان و قابل‌مقایسه بمانند.</p>",
+          "en": "<p>The sidebar (left) groups pages into collapsible sections by module - Engineering, CMMS, Operations, Administration and so on; which sections you see depends on your role. The top bar (always visible) has: a global search box, a theme switcher, a language switcher (English/Persian), notifications, the Help icon, and your user menu.</p><p>Switching language (topbar language icon) changes both the interface text and the page direction: English renders left-to-right, Persian renders right-to-left. Dates and numeric values stay in the same format in both languages by design, so records remain consistent regardless of which language you're viewing them in.</p>"
+        },
+        "keywords": {
+          "fa": "پیمایش,منو,نوار بالا,شروع کار",
+          "en": "navigation,sidebar,topbar,getting started"
+        },
+        "related": [
+          "welcome-to-pems",
+          "help-center-usage"
+        ]
+      },
+      {
+        "code": "help-center-usage",
+        "type": "Module",
+        "order": 2,
+        "title": {
+          "fa": "استفاده از مرکز راهنما",
+          "en": "Using the Help Center"
+        },
+        "summary": {
+          "fa": "چگونه مقالات را مرور/جستجو کنید و هنگام کار راهنمای زمینه‌ای بگیرید.",
+          "en": "How to browse, search, and get contextual help while you work."
+        },
+        "body": {
+          "fa": "<p>مرکز راهنمای کامل را از آیکون راهنما در نوار بالا باز کنید. می‌توانید مقالات را بر اساس ماژول/دسته مرور کنید، یا با کلیدواژه به انگلیسی یا فارسی جستجو کنید - جستجو به یک زبان همچنان می‌تواند مقاله‌ای را که عمدتاً به زبان دیگر نوشته شده نشان دهد، اگر اصطلاح جستجو با آن مطابقت داشته باشد.</p><p>در صفحات پشتیبانی‌شده، دکمه‌ی راهنمای زمینه‌ای یک پنل کوتاه مخصوص همان صفحه باز می‌کند - این صفحه برای چیست، فیلدهای مهم، اقدامات موجود و مقالات مرتبط - بدون این‌که کار جاری‌تان را ترک کنید. اگر دستیار هوش مصنوعی فعال باشد، می‌توانید درباره‌ی همان مقاله‌ی باز‌شده سوال بپرسید؛ پاسخ فقط از محتوای واقعی همان مقاله ساخته می‌شود و اگر چیزی هنوز مستند نشده، سیستم صریحاً همین را می‌گوید، نه این‌که حدس بزند.</p>",
+          "en": "<p>Open the full Help Center from the topbar Help icon. You can browse articles by module/category, or search by keyword in either English or Persian - searching in one language can still surface an article written primarily for the other language if the term matches.</p><p>On supported pages, a contextual Help button opens a short panel specific to that page - what it's for, key fields, available actions and related articles - without leaving your current task. Where the AI assistant is available, you can also ask a follow-up question about the open article; the answer is generated only from that article's actual content, and the system will say so explicitly if something isn't documented yet rather than guessing.</p>"
+        },
+        "keywords": {
+          "fa": "مرکز راهنما,جستجو,راهنمای زمینه‌ای,پرسش از هوش مصنوعی",
+          "en": "help center,search,contextual help,ask ai"
+        },
+        "related": [
+          "welcome-to-pems"
+        ]
+      },
+      {
+        "code": "ui-conventions",
+        "type": "Module",
+        "order": 3,
+        "title": {
+          "fa": "چیدمان صفحه‌ها و قراردادهای نمایش وضعیت",
+          "en": "Screen layout and status conventions"
+        },
+        "summary": {
+          "fa": "چگونه صفحه‌ها، جستجو، فیلترها، وضعیت‌ها و دکمه‌های عملیات در همه‌ی PEMS یکسان چیده شده‌اند.",
+          "en": "How pages, search, filters, statuses and action buttons are laid out consistently across PEMS."
+        },
+        "body": {
+          "fa": "<p>همه‌ی صفحه‌های PEMS چیدمان یکسانی دارند. عنوان صفحه در یک ردیف فشرده در بالا قرار دارد (نام ماژول کنارش) و بالای آن مسیر یا آدرس فنی نمایش داده نمی‌شود - برای جابه‌جایی بین ماژول‌ها از نوار کناری استفاده کنید. نوار کناری فقط آیکون نشان می‌دهد، با رفتن ماوس روی آن باز می‌شود و با دور شدن ماوس بسته می‌شود.</p><p>هر فهرست یک کادر جستجو دارد؛ معیارهای بیشتر پشت دکمه‌ی «فیلترها» هستند و پس از اعمال به‌شکل چیپ‌های قابل‌حذف دیده می‌شوند. هر صفحه یک عملیات اصلی (پُر) دارد؛ عملیات فرعی به‌صورت خط‌دار و عملیات مخرب مانند حذف جدا شده و تأیید می‌خواهند.</p><p>وضعیت همیشه با آیکون + متن + رنگ نشان داده می‌شود و هرگز فقط رنگ نیست: سبز با تیک یعنی تأییدشده/تکمیل‌شده/فعال، قرمز با ضربدر یعنی ردشده/بحرانی/عقب‌افتاده، کهربایی با مثلث یعنی نیازمند توجه/متوقف، آبی یعنی در جریان یا اطلاع‌رسانی، خاکستری یعنی پیش‌نویس/غیرفعال/لغوشده. یک وضعیت در همه‌ی ماژول‌ها یکسان دیده می‌شود. شناسه‌هایی مانند شماره‌ی تگ، شماره‌ی مدرک، ویرایش و تاریخ همیشه چپ‌به‌راست خوانده می‌شوند، حتی در صفحه‌های فارسی.</p>",
+          "en": "<p>Every PEMS page follows the same layout. The page title sits in one compact row at the top (with the module name beside it); there is no address bar-style path above it - use the sidebar to move between modules. The sidebar shows icons only and slides open when you move the mouse over it, and closes when you move away.</p><p>Lists have one search box; extra criteria live behind the Filters button and appear as removable chips once applied. Each page has one main (filled) action; secondary actions are outlined, and destructive actions such as Delete are separated and ask for confirmation.</p><p>A status is always shown as icon + text + colour - never colour alone: green with a check means approved/completed/active, red with a cross means rejected/critical/overdue, amber with a triangle means attention/on hold, blue means in progress or informational, grey means draft/inactive/cancelled. The same status looks the same in every module. Identifiers such as tag numbers, document numbers, revisions and dates always read left-to-right, even on Persian pages.</p>"
+        },
+        "keywords": {
+          "fa": "چیدمان,وضعیت,رنگ,جستجو,فیلتر,نوار کناری",
+          "en": "layout,status,colors,search,filters,sidebar,rtl"
+        },
+        "related": [
+          "help-center-usage"
+        ]
+      }
+    ]
+  }
+}

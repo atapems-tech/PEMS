@@ -22,7 +22,8 @@
         },
         "type": "text",
         "maxLength": 30,
-        "numbering": "DL-{jyyyy}-{seq:4}"
+        "numbering": "DL-{jyyyy}-{seq:4}",
+        "searchable": true
       },
       {
         "name": "requestDate",
@@ -32,7 +33,8 @@
         },
         "type": "date",
         "default": "$now",
-        "required": true
+        "required": true,
+        "sortable": "desc"
       },
       {
         "name": "unit",
@@ -42,7 +44,8 @@
         },
         "type": "text",
         "maxLength": 100,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "workerCount",
@@ -99,7 +102,8 @@
         },
         "type": "text",
         "multiline": true,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "requester",
@@ -138,6 +142,10 @@
           }
         }
       ]
+    },
+    "defaults": {
+      "requestDate": "$now",
+      "requester": "$user"
     }
   }
 }

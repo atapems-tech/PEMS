@@ -22,7 +22,9 @@
           "en": "Action"
         },
         "target": "corp-strategy-action",
-        "required": true
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "costType",

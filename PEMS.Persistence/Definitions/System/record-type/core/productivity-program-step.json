@@ -22,7 +22,8 @@
           "fa": "برنامه"
         },
         "required": true,
-        "target": "productivity-program"
+        "target": "productivity-program",
+        "sortable": "desc"
       },
       {
         "name": "kotterStep",
@@ -42,7 +43,8 @@
           "fa": "فعالیت"
         },
         "maxLength": 300,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "owner",
@@ -67,7 +69,8 @@
           "en": "Output",
           "fa": "خروجی"
         },
-        "maxLength": 300
+        "maxLength": 300,
+        "searchable": true
       },
       {
         "name": "stepStatus",
@@ -84,6 +87,7 @@
       "create": "Productivity.Edit",
       "edit": "Productivity.Edit",
       "delete": "Productivity.Approve"
-    }
+    },
+    "listPage": "/p/productivity-program-steps"
   }
 }

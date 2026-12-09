@@ -32,7 +32,8 @@
         "title": {
           "fa": "عنوان",
           "en": "Title"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "titleFa",
@@ -41,7 +42,8 @@
         "title": {
           "fa": "عنوان فارسی",
           "en": "Persian title"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "period",
@@ -51,7 +53,8 @@
         "title": {
           "fa": "دوره",
           "en": "Period"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "audience",
@@ -60,7 +63,8 @@
         "title": {
           "fa": "مخاطبان (واحد، نقش یا فهرست)",
           "en": "Audience (units, roles or list)"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "openDate",
@@ -69,7 +73,8 @@
         "title": {
           "fa": "شروع",
           "en": "Opens"
-        }
+        },
+        "sortable": "desc"
       },
       {
         "name": "closeDate",

@@ -22,7 +22,8 @@
         },
         "type": "text",
         "maxLength": 30,
-        "numbering": "SE-{jyyyy}-{seq:4}"
+        "numbering": "SE-{jyyyy}-{seq:4}",
+        "searchable": true
       },
       {
         "name": "period",
@@ -32,7 +33,9 @@
         },
         "type": "text",
         "maxLength": 7,
-        "required": true
+        "required": true,
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "staffName",
@@ -42,7 +45,8 @@
         },
         "type": "text",
         "maxLength": 100,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "positionId",
@@ -87,6 +91,9 @@
       "create": "Services.General",
       "edit": "Services.General",
       "delete": "Services.Manage"
+    },
+    "defaults": {
+      "evaluator": "$user"
     }
   }
 }

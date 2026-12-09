@@ -22,7 +22,9 @@
           "fa": "عنوان"
         },
         "maxLength": 100,
-        "required": true
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "titleFa",

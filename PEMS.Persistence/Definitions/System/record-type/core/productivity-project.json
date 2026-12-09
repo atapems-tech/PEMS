@@ -22,7 +22,9 @@
           "fa": "شماره"
         },
         "maxLength": 30,
-        "numbering": "BP-{seq:3}"
+        "numbering": "BP-{seq:3}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "projectTitle",
@@ -32,7 +34,8 @@
           "fa": "عنوان"
         },
         "maxLength": 300,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "unit",
@@ -42,7 +45,8 @@
           "fa": "واحد"
         },
         "maxLength": 100,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "leader",
@@ -88,7 +92,8 @@
           "fa": "مسئله و هدف"
         },
         "multiline": true,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "scope",
@@ -241,6 +246,10 @@
       "create": "Productivity.Edit",
       "edit": "Productivity.Edit",
       "delete": "Productivity.Approve"
+    },
+    "listPage": "/p/productivity-projects",
+    "defaults": {
+      "leader": "$user"
     }
   }
 }

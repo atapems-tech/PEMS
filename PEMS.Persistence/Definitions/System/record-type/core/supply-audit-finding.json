@@ -80,6 +80,7 @@
       "create": "Supply.Suppliers",
       "edit": "Supply.Suppliers",
       "delete": "Supply.Suppliers"
-    }
+    },
+    "listPage": "/p/supply-audit-findings"
   }
 }

@@ -22,7 +22,8 @@
           "en": "Lesson learned"
         },
         "required": true,
-        "target": "km-lesson"
+        "target": "km-lesson",
+        "sortable": "asc"
       },
       {
         "name": "score",
@@ -50,6 +51,7 @@
       "create": "Knowledge.Review",
       "edit": "Knowledge.Review",
       "delete": "Knowledge.Admin"
-    }
+    },
+    "listPage": "/p/km-lesson-review"
   }
 }

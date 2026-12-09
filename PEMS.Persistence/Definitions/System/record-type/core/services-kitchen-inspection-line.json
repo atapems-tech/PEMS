@@ -58,7 +58,8 @@
         "title": {
           "fa": "ترتیب در فهرست",
           "en": "Order in the list"
-        }
+        },
+        "sortable": "asc"
       }
     ],
     "permissions": {
@@ -66,6 +67,7 @@
       "create": "Services.Catering",
       "edit": "Services.Catering",
       "delete": "Services.Manage"
-    }
+    },
+    "listPage": "/p/services-kitchen-inspection"
   }
 }

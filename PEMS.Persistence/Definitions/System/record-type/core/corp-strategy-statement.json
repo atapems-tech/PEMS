@@ -21,7 +21,9 @@
           "fa": "کد واحد",
           "en": "Unit code"
         },
-        "maxLength": 30
+        "maxLength": 30,
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "unitId",

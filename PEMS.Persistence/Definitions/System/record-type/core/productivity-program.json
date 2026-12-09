@@ -22,7 +22,9 @@
           "fa": "شماره"
         },
         "maxLength": 30,
-        "numbering": "TP-{seq:2}"
+        "numbering": "TP-{seq:2}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "programTitle",
@@ -32,7 +34,8 @@
           "fa": "عنوان"
         },
         "maxLength": 300,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "owner",
@@ -50,7 +53,8 @@
           "en": "Members",
           "fa": "همکاران"
         },
-        "maxLength": 500
+        "maxLength": 500,
+        "searchable": true
       },
       {
         "name": "programType",
@@ -86,7 +90,8 @@
           "fa": "ضرورت و هدف (گام ۱ تا ۳)"
         },
         "multiline": true,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "risks",
@@ -124,6 +129,7 @@
       "create": "Productivity.Edit",
       "edit": "Productivity.Edit",
       "delete": "Productivity.Approve"
-    }
+    },
+    "listPage": "/p/productivity-programs"
   }
 }

@@ -2254,6 +2254,160 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
     }
 }
 
+/// <summary>
+/// SCRUM-1152: <c>entity.createMany</c> inserts one row of <c>entity</c> per matching row of one or more source entities, in one save (inside the transaction of <c>action.steps</c>, so a later
+/// step such as the parent's status change commits or rolls back with it):
+/// <c>{ "entity": "HandoverItem", "sources": [ { "entity": "WorkPermit", "where": { "Status": "Open" }, "sort": "-PermitNumber", "limit": 50, "map": { "HandoverId": { "input": "id" },
+/// "ItemType": { "value": "Permit" }, "ReferenceId": { "from": "WorkPermitId" }, "Description": { "template": "{PermitNumber} - {Title}" } } } ], "defaults": { ... }, "limit": 500 }</c>.
+/// A map value is a readable property of the source row (<c>from</c>), a constant (<c>value</c>), a value of the invocation (<c>input</c>: a posted value or one an earlier step passed in,
+/// such as the parent's id) or a template over the source row's readable fields (<c>template</c>). The where is the grammar of the entity grid (<see cref="EntityFilters"/>). The caller needs
+/// Create on the entity and the full read of every source; only the source rows the caller may see under its row scope are copied. More rows than <c>limit</c> (default and at most 1000)
+/// refuse the whole step. Returns <c>count</c>.
+/// </summary>
+public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCatalog catalog) : EntityWriteAction(scopes, catalog, "entity.createMany"), IStepResultKeys
+{
+    public const int MaxRows = 1000, MaxSources = 10;
+    private static readonly string[] NotHere = ["map", "required", "transform", "unique", "deny", "validate", "copyFrom", "rows", "redirect"];
+    private static readonly string[] Kinds = ["from", "value", "input", "template"];
+
+    protected override string? PermissionOf(EntityRegistration e) => e.CreatePermission;
+    protected override bool NeedsMap => false;
+
+    public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => ["count"];
+
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        var errors = base.ValidateParameters(parameters).ToList();
+        var child = Catalog.Get(EntityJson.Str(parameters?["entity"]));
+        if (child is null) return errors;
+        foreach (var name in NotHere)
+            if (parameters![name] is not null) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of entity.createMany (each source has its own map)."));
+        if (parameters!["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var cap) && cap is >= 1 and <= MaxRows))
+            errors.Add(new("/limit", "out-of-range", "Def_Err_Range", $"limit is a whole number from 1 to {MaxRows}."));
+        if (parameters["sources"] is not JsonArray { Count: >= 1 and <= MaxSources } sources)
+        {
+            errors.Add(new("/sources", "required", "Def_Err_Required", $"sources lists 1 to {MaxSources} sources {{ entity, where, sort, limit, map }}."));
+            return errors;
+        }
+        for (var i = 0; i < sources.Count; i++)
+        {
+            var at = $"/sources/{i}";
+            if (sources[i] is not JsonObject source) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A source is an object { entity, where, sort, limit, map }.")); continue; }
+            var from = Catalog.Get(EntityJson.Str(source["entity"]));
+            if (from is null) { errors.Add(new($"{at}/entity", "unknown-entity", "Def_Err_UnknownEntity", "The source entity is not registered.")); continue; }
+            foreach (var p in source) if (p.Key is not ("entity" or "where" or "sort" or "limit" or "map")) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a source."));
+            if (source["where"] is { } where)
+            {
+                if (where is JsonObject w) errors.AddRange(EntityFilters.Validate(from, w, $"{at}/where", Catalog));
+                else errors.Add(new($"{at}/where", "wrong-type", "Def_Err_Type", "where is an object, as in the entity grid."));
+            }
+            if (source["sort"] is { } sort && (EntityJson.Str(sort) is not { Length: > 0 } sortText || !from.Readable.Contains(sortText.TrimStart('-')) || from.ClrType.GetProperty(sortText.TrimStart('-')) is null))
+                errors.Add(new($"{at}/sort", "not-readable", "Def_Err_NotReadable", $"sort is a readable property of {from.Name}, with - for descending."));
+            if (source["limit"] is { } sl && !(sl is JsonValue slv && slv.TryGetValue<int>(out var sourceCap) && sourceCap is >= 1 and <= MaxRows))
+                errors.Add(new($"{at}/limit", "out-of-range", "Def_Err_Range", $"limit is a whole number from 1 to {MaxRows}."));
+            if (source["map"] is not JsonObject { Count: > 0 } map) { errors.Add(new($"{at}/map", "required", "Def_Err_Required", "map is required: property of the new row to its value.")); continue; }
+            foreach (var (prop, spec) in map)
+            {
+                var pi = child.ClrType.GetProperty(prop);
+                if (!child.Writable.Contains(prop) || pi is null || !EntityJson.Supported(pi.PropertyType))
+                    errors.Add(new($"{at}/map/{prop}", "not-writable", "Def_Err_NotWritable", $"'{prop}' is not a writable property of {child.Name}."));
+                if (spec is not JsonObject s || s.Count != 1 || !Kinds.Contains(s.First().Key))
+                {
+                    errors.Add(new($"{at}/map/{prop}", "wrong-type", "Def_Err_Type", "A map value is one of { from }, { value }, { input } or { template }."));
+                    continue;
+                }
+                var (kind, node) = s.First();
+                var text = EntityJson.Str(node);
+                var bad = kind switch
+                {
+                    "from" => text is null || !from.Readable.Contains(text) || from.ClrType.GetProperty(text) is not { } fp || !EntityJson.Supported(fp.PropertyType),
+                    "value" => node is not (null or JsonValue),
+                    "input" => string.IsNullOrWhiteSpace(text),
+                    _ => !EntityLabel.IsWellFormed(text) || EntityLabel.Fields(text).Any(f => !from.Readable.Contains(f)),
+                };
+                if (bad) errors.Add(new($"{at}/map/{prop}/{kind}", "not-readable", "Def_Err_NotReadable", kind switch
+                {
+                    "from" => $"from is a readable property of {from.Name}.",
+                    "value" => "value is a text, a number, true, false or null.",
+                    "input" => "input is the name of a value of the action (a posted value or one an earlier step passed in).",
+                    _ => $"template names readable properties of {from.Name} ({{Code}} - {{Name}}).",
+                }));
+            }
+        }
+        return errors;
+    }
+
+    protected override async Task<ActionOutcome> RunAsync(PEMSDbContext db, EntityRegistration entity, JsonObject p, ActionInvocation invocation, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(Scopes);
+        var services = scope.ServiceProvider;
+        var user = SignedInUser.From(services, invocation.UserName);
+        var cap = p["limit"] is JsonValue lv && lv.TryGetValue<int>(out var l) ? l : MaxRows;
+        var created = new List<object>();
+        foreach (var source in (p["sources"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+        {
+            var from = Catalog.Get(EntityJson.Str(source["entity"]));
+            if (from is null || source["map"] is not JsonObject map) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+            if (!await EntityAccess.CanReadAsync(services, from, invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+            var visible = await EntityRows.VisibleAsync(services, db, from, invocation.Roles, invocation.UserName, ct, catalog: Catalog);
+            var take = Math.Min(source["limit"] is JsonValue slv && slv.TryGetValue<int>(out var sl) ? sl : int.MaxValue, cap - created.Count + 1);   // one more than room left tells "too many"
+            List<object> rows;
+            try
+            {
+                rows = await (Task<List<object>>)typeof(EntityCreateManyAction).GetMethod(nameof(ReadAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(from.ClrType)
+                    .Invoke(null, [db, from, visible, EntityFilters.FromWhere(source["where"] as JsonObject, user), EntityJson.Str(source["sort"]), take, Catalog, ct])!;
+            }
+            catch (GridQueryException) { return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است.")); }
+            foreach (var sourceRow in rows)
+            {
+                if (created.Count == cap) return ActionOutcome.Refused(Msg($"More than {cap} rows would be created.", $"بیش از {cap} ردیف ساخته می‌شود."));
+                var row = Activator.CreateInstance(entity.ClrType)!;
+                foreach (var (prop, spec) in map)
+                {
+                    var pi = entity.ClrType.GetProperty(prop)!;
+                    var value = EntityJson.Convert(pi.PropertyType, Value((JsonObject)spec!, from, sourceRow, invocation));
+                    if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(Msg("The value is not valid.", "مقدار معتبر نیست."));
+                    EntityJson.SetValue(pi, row, value);
+                }
+                if (p["defaults"] is JsonObject defaults)
+                    foreach (var (name, v) in defaults) SetDefault(entity.ClrType.GetProperty(name)!, row, v, user);
+                if (await StampAsync(db, entity, row, invocation, ct) is { } unowned) return unowned;
+                entity.BeforeCreate?.Invoke(row);
+                created.Add(row);
+            }
+        }
+        foreach (var row in created) db.Add(row);
+        if (created.Count > 0) await db.SaveChangesAsync(ct);
+        return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["count"] = created.Count.ToString(CultureInfo.InvariantCulture) });
+    }
+
+    /// <summary>The text of one map value for one source row; null stays null.</summary>
+    private static string? Value(JsonObject spec, EntityRegistration from, object sourceRow, ActionInvocation invocation)
+    {
+        var (kind, node) = spec.First();
+        string? Field(string name) => from.ClrType.GetProperty(name)?.GetValue(sourceRow) is { } v ? EntityJson.Show(v) : null;
+        return kind switch
+        {
+            "from" => Field(EntityJson.Str(node)!),
+            "value" => node is null ? null : node is JsonValue jv && jv.GetValueKind() == JsonValueKind.String ? (string?)jv : node.ToJsonString(),
+            "input" => invocation.Values.GetValueOrDefault(EntityJson.Str(node)!),
+            _ => EntityLabel.Format(EntityJson.Str(node)!, Field),
+        };
+    }
+
+    /// <summary>The source rows the caller may see that pass the where, in the given order (the key when none), at most <paramref name="take"/>.</summary>
+    private static async Task<List<object>> ReadAsync<T>(PEMSDbContext db, EntityRegistration entity, LambdaExpression? visible, IReadOnlyList<GridFilter> filters, string? sort, int take,
+        EntityCatalog catalog, CancellationToken ct) where T : class
+    {
+        var query = EntityFilters.Apply(EntityRows.Of<T>(db, visible), entity, filters, catalog);
+        var x = Expression.Parameter(typeof(T), "x");
+        var by = Expression.Lambda(Expression.Property(x, string.IsNullOrEmpty(sort) ? entity.KeyProperty : sort.TrimStart('-')), x);
+        var method = sort?.StartsWith('-') == true ? nameof(Queryable.OrderByDescending) : nameof(Queryable.OrderBy);
+        query = query.Provider.CreateQuery<T>(Expression.Call(typeof(Queryable), method, [typeof(T), by.ReturnType], query.Expression, Expression.Quote(by)));
+        return (await query.Take(take).ToListAsync(ct)).Cast<object>().ToList();
+    }
+}
+
 public sealed class EntityUpdateAction(IServiceScopeFactory scopes, EntityCatalog catalog) : EntityWriteAction(scopes, catalog, "entity.update"), IStepResultKeys
 {
     protected override string? PermissionOf(EntityRegistration e) => e.EditPermission;

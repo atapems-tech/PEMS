@@ -19,7 +19,9 @@
         },
         "maxLength": 30,
         "unique": true,
-        "numbering": "AP-{jyyyy}-{seq:4}"
+        "numbering": "AP-{jyyyy}-{seq:4}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "planYear",
@@ -40,7 +42,8 @@
           "en": "Title"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "titleFa",
@@ -49,7 +52,8 @@
           "fa": "عنوان فارسی",
           "en": "Persian title"
         },
-        "maxLength": 200
+        "maxLength": 200,
+        "searchable": true
       },
       {
         "name": "basis",
@@ -75,6 +79,7 @@
       "create": "Supply.Plan",
       "edit": "Supply.Plan",
       "delete": "Supply.Approve"
-    }
+    },
+    "listPage": "/p/supply-annual-plans"
   }
 }

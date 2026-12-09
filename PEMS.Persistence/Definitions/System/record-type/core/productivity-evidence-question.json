@@ -23,7 +23,9 @@
         },
         "maxLength": 10,
         "required": true,
-        "unique": true
+        "unique": true,
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "criterion",
@@ -43,7 +45,8 @@
           "fa": "پرسش"
         },
         "maxLength": 500,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "questionFa",
@@ -52,7 +55,8 @@
           "en": "Question (Persian)",
           "fa": "پرسش (فارسی)"
         },
-        "maxLength": 500
+        "maxLength": 500,
+        "searchable": true
       },
       {
         "name": "evidenceState",
@@ -70,7 +74,8 @@
           "en": "Evidence reference",
           "fa": "ارجاع شاهد"
         },
-        "maxLength": 300
+        "maxLength": 300,
+        "searchable": true
       }
     ],
     "permissions": {
@@ -78,6 +83,18 @@
       "create": "Productivity.Edit",
       "edit": "Productivity.Edit",
       "delete": "Productivity.Approve"
-    }
+    },
+    "listPage": "/p/productivity-evidence-questions",
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "en": "This code already exists.",
+          "fa": "این کد قبلاً ثبت شده است."
+        }
+      }
+    ]
   }
 }

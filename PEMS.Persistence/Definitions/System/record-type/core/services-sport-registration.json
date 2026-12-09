@@ -32,7 +32,8 @@
         },
         "type": "text",
         "maxLength": 100,
-        "required": true
+        "required": true,
+        "sortable": "asc"
       },
       {
         "name": "unit",
@@ -118,6 +119,10 @@
           }
         }
       ]
+    },
+    "listPage": "/p/services-sport-activity-plan",
+    "defaults": {
+      "registeredBy": "$user"
     }
   }
 }

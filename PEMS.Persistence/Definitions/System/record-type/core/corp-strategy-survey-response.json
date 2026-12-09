@@ -22,7 +22,9 @@
           "en": "SWOT factor"
         },
         "target": "corp-strategy-factor",
-        "required": true
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "respondentGroup",

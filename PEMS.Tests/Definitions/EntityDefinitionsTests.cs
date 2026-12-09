@@ -1712,6 +1712,82 @@ public sealed class EntityDefinitionsTests
         Assert.Equal(new[] { 1 }, await ParamIds(grid, """{ "$or": [ { "CrewId": "param:c" }, { "EmployeeId": 9 } ] }""", ("f.c", "eq:1")));
     }
 
+    // SCRUM-1152: entity.createMany, one new row per matching row of several sources
+    private static readonly EntityCatalog Many = new EntityCatalog()
+        .Add<LetterTemplate>("LetterTemplateId", e => e.Read("Templates").Create("Templates").Readable("Name", "LetterType", "Subject", "Priority").Writable("Name", "LetterType", "Subject", "Priority"))
+        .Add<MaterialUOM>("MaterialUOMId", e => e.Read("Units").Readable("MaterialUOMId", "Code", "Name", "IsActive"))
+        .Add<QCDiscipline>("QCDisciplineId", e => e.Read("Disciplines").Readable("QCDisciplineId", "Code", "Name", "IsActive"));
+
+    private const string CollectOpen = """
+        { "entity": "LetterTemplate", "defaults": { "Priority": "High" }, "sources": [
+          { "entity": "MaterialUOM", "where": { "IsActive": true }, "sort": "-Code",
+            "map": { "Name": { "template": "{Code} - {Name}" }, "LetterType": { "value": "Unit" }, "Subject": { "input": "subject" } } },
+          { "entity": "QCDiscipline", "where": { "IsActive": true },
+            "map": { "Name": { "from": "Name" }, "LetterType": { "value": "Discipline" }, "Subject": { "input": "subject" } } } ] }
+        """;
+
+    [Fact]
+    public async Task Create_many_inserts_one_row_per_matching_row_of_each_source_in_one_save()
+    {
+        var (scopes, db) = Setup();
+        SeedUnits(db);   // KG and M active, OLD inactive
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+        {
+            ctx.QCDisciplines.AddRange(new QCDiscipline { Code = "CIV", Name = "Civil", IsActive = true }, new QCDiscipline { Code = "OLD", Name = "Retired", IsActive = false });
+            ctx.SaveChanges();
+        }
+        var action = new EntityCreateManyAction(scopes, Many);
+        Assert.Empty(action.ValidateParameters(JsonNode.Parse(CollectOpen)!.AsObject()));
+
+        var done = await action.ExecuteAsync(Act(CollectOpen, "x", ["Staff"], ("subject", "Handover 12")), CancellationToken.None);
+        Assert.True(done.Ok);
+        Assert.Equal("3", done.Returned!["count"]);
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+        {
+            var rows = ctx.LetterTemplates.OrderBy(t => t.LetterTemplateId).Select(t => new { t.Name, t.LetterType, t.Subject, t.Priority }).ToList();
+            Assert.Equal(["M - Metre|Unit", "KG - Kilogram|Unit", "Civil|Discipline"], rows.Select(r => r.Name + "|" + r.LetterType));   // in the source order, -Code; the inactive rows are not copied
+            Assert.All(rows, r => Assert.Equal(("Handover 12", "High"), (r.Subject, r.Priority)));   // input and defaults
+        }
+
+        // an empty source adds nothing and is no error
+        const string none = """{ "entity": "LetterTemplate", "sources": [ { "entity": "QCDiscipline", "where": { "Code": "NONE" }, "map": { "Name": { "from": "Name" }, "Subject": { "value": "x" } } } ] }""";
+        var empty = await action.ExecuteAsync(Act(none, "x", ["Staff"]), CancellationToken.None);
+        Assert.True(empty.Ok);
+        Assert.Equal("0", empty.Returned!["count"]);
+
+        // more rows than the limit refuse the whole step
+        var capped = await action.ExecuteAsync(Act(CollectOpen.Replace("\"defaults\"", "\"limit\": 2, \"defaults\""), "x", ["Staff"], ("subject", "s")), CancellationToken.None);
+        Assert.False(capped.Ok);
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db)) Assert.Equal(3, ctx.LetterTemplates.Count());
+    }
+
+    [Fact]
+    public async Task Create_many_needs_the_read_of_every_source_and_writes_nothing_without_it()
+    {
+        var (scopes, db) = Setup(p => p != "Disciplines");
+        SeedUnits(db);
+        var denied = await new EntityCreateManyAction(scopes, Many).ExecuteAsync(Act(CollectOpen, "x", ["Staff"], ("subject", "s")), CancellationToken.None);
+        Assert.False(denied.Ok);
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db)) Assert.Equal(0, ctx.LetterTemplates.Count());   // the first source's rows were not saved either
+        var (noCreate, _) = Setup(p => p != "Templates");
+        Assert.False((await new EntityCreateManyAction(noCreate, Many).ExecuteAsync(Act(CollectOpen, "x", ["Staff"], ("subject", "s")), CancellationToken.None)).Ok);
+    }
+
+    [Fact]
+    public void Create_many_checks_its_sources_and_map_at_load()
+    {
+        string[] Codes(string json) => new EntityCreateManyAction(null!, Many).ValidateParameters(JsonNode.Parse(json)!.AsObject()).Select(e => e.Pointer + " " + e.Code).ToArray();
+        Assert.Equal(["/sources required"], Codes("""{ "entity": "LetterTemplate" }"""));
+        Assert.Equal(["/map unknown-property"], Codes("""{ "entity": "LetterTemplate", "map": { "a": "Name" }, "sources": [ { "entity": "MaterialUOM", "map": { "Name": { "from": "Code" } } } ] }"""));
+        Assert.Equal(["/sources/0/entity unknown-entity"], Codes("""{ "entity": "LetterTemplate", "sources": [ { "entity": "Nope", "map": { "Name": { "from": "Code" } } } ] }"""));
+        Assert.Equal(["/sources/0/map/Body not-writable"], Codes("""{ "entity": "LetterTemplate", "sources": [ { "entity": "MaterialUOM", "map": { "Body": { "value": "x" } } } ] }"""));
+        Assert.Equal(["/sources/0/map/Name/from not-readable"], Codes("""{ "entity": "LetterTemplate", "sources": [ { "entity": "MaterialUOM", "map": { "Name": { "from": "Description" } } } ] }"""));
+        Assert.Equal(["/sources/0/map/Name/template not-readable"], Codes("""{ "entity": "LetterTemplate", "sources": [ { "entity": "MaterialUOM", "map": { "Name": { "template": "{Code} {Description}" } } } ] }"""));
+        Assert.Equal(["/sources/0/map/Name wrong-type"], Codes("""{ "entity": "LetterTemplate", "sources": [ { "entity": "MaterialUOM", "map": { "Name": { "from": "Code", "value": "x" } } } ] }"""));
+        Assert.Equal(["/sources/0/sort not-readable"], Codes("""{ "entity": "LetterTemplate", "sources": [ { "entity": "MaterialUOM", "sort": "-Description", "map": { "Name": { "from": "Code" } } } ] }"""));
+        Assert.Equal(["/limit out-of-range"], Codes("""{ "entity": "LetterTemplate", "limit": 5000, "sources": [ { "entity": "MaterialUOM", "map": { "Name": { "from": "Code" } } } ] }"""));
+    }
+
     // SCRUM-1146: a template preview: the {{tokens}} of text fields filled from the definition's values
     private static readonly EntityCatalog Templates = new EntityCatalog().Add<LetterTemplate>("LetterTemplateId", e => e.Readable("Name", "LetterType", "Subject", "Body", "Priority"));
     private const string TemplateValues = """{ "fields": ["Subject", "Body"], "html": ["Body"], "values": { "ParentSubject": "A & B", "UserName": { "en": "Sample <User>", "fa": "کاربر نمونه" }, "Date": "$today", "LetterType": { "field": "LetterType", "default": "Outgoing" } } }""";

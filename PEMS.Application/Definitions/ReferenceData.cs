@@ -31,25 +31,77 @@ public sealed class ReferenceDataKind : IDefinitionKind
 
     public string Key => "reference-data";
 
+    /// <summary>SCRUM-1230: a definition is one list, or a bundle <c>{ "lists": [ { "key": "...", "list": ..., "rows": [...] } ] }</c> holding the lists of one module. Each inner key is the list's own key
+    /// (the key its rows are remembered under in ReferenceDataRowStates and the key a record type's choice field names), so bundling changes no stored state.</summary>
+    public static bool IsBundle(string payloadJson) => JsonNode.Parse(payloadJson) is JsonObject root && root.ContainsKey("lists");
+
+    /// <summary>SCRUM-1230: the lists of a definition as (key, single-list payload). A single-list definition gives one entry with <paramref name="definitionKey"/>.</summary>
+    public static IReadOnlyList<(string Key, string PayloadJson)> Lists(string definitionKey, string payloadJson)
+    {
+        if (JsonNode.Parse(payloadJson) is not JsonObject root) return [];
+        if (root["lists"] is not JsonArray lists) return [(definitionKey, payloadJson)];
+        var result = new List<(string, string)>();
+        foreach (var item in lists.OfType<JsonObject>())
+        {
+            if (Str(item["key"]) is not { } key) continue;
+            var single = new JsonObject();
+            foreach (var p in item) if (p.Key != "key") single[p.Key] = p.Value?.DeepClone();
+            result.Add((key, single.ToJsonString()));
+        }
+        return result;
+    }
+
+    /// <summary>SCRUM-1230: the single-list payload with this key among published definitions: the definition of that key, else the inner list of a bundle.</summary>
+    public static async Task<string?> FindAsync(IDefinitionStore store, string key, string appKey = "core", CancellationToken ct = default)
+    {
+        if (await store.GetPublishedAsync("reference-data", key, appKey, ct) is { } own && !IsBundle(own.PayloadJson)) return own.PayloadJson;
+        foreach (var d in await store.ListPublishedAsync("reference-data", appKey, ct))
+            if (IsBundle(d.PayloadJson) && Lists(d.Key, d.PayloadJson).FirstOrDefault(l => l.Key == key) is { PayloadJson: { } found }) return found;
+        return null;
+    }
+
     public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
     {
-        var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A reference data list is an object.")];
-        foreach (var p in root) if (p.Key is not ("$schema" or "list" or "owner" or "rows" or "recordType" or "sample")) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a reference data list."));
-        // SCRUM-1001 (ADR-0017): the rows of a list may go to a record type of a module (no catalog line), and a list may be synthetic sample data (applied only where samples are switched on)
-        if (root["recordType"] is { } rt && (Str(rt) is not { } recordType || !RecordTypeKey.IsMatch(recordType) || recordType.Length > 100)) errors.Add(new("/recordType", "invalid-key", "Def_Err_Key", "recordType is the key of a record type (small letters, digits and -)."));
-        if (root["sample"] is { } sample && !(sample is JsonValue sv && sv.TryGetValue<bool>(out _))) errors.Add(new("/sample", "wrong-type", "Def_Err_Type", "sample is true or false."));
-        if (root["sample"] is JsonValue sf && sf.TryGetValue<bool>(out var isSample) && isSample && root["recordType"] is null) errors.Add(new("/sample", "needs-record-type", "Def_Err_Type", "Sample rows go to a record type (recordType)."));
+        if (!root.ContainsKey("lists")) return ValidateList(root, "");
+        var errors = new List<DefinitionFieldError>();
+        foreach (var p in root) if (p.Key is not ("$schema" or "lists")) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a reference data bundle."));
+        if (root["lists"] is not JsonArray lists || lists.Count == 0) { errors.Add(new("/lists", "required", "Def_Err_Required", "A bundle holds at least one list.")); return errors; }
+        var keys = new HashSet<string>(StringComparer.Ordinal);
+        var total = 0;
+        for (var i = 0; i < lists.Count; i++)
+        {
+            var at = $"/lists/{i}";
+            if (lists[i] is not JsonObject item) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A list is an object.")); continue; }
+            if (Str(item["key"]) is not { } key || !RecordTypeKey.IsMatch(key) || key.Length > 100) errors.Add(new($"{at}/key", "invalid-key", "Def_Err_Key", "key is the key of the list (small letters, digits and -)."));
+            else if (!keys.Add(key)) errors.Add(new($"{at}/key", "duplicate", "Def_Err_Duplicate", $"The list key '{key}' is used twice."));
+            var single = new JsonObject();
+            foreach (var p in item) if (p.Key != "key") single[p.Key] = p.Value?.DeepClone();
+            total += (single["rows"] as JsonArray)?.Count ?? 0;
+            errors.AddRange(ValidateList(single, at));
+        }
+        if (total > MaxRows) errors.Add(new("/lists", "too-many", "Def_Err_Range", $"A bundle has at most {MaxRows} rows."));
+        return errors;
+    }
 
-        if (Str(root["list"]) is not { } list || !KeyShape.IsMatch(list) || list.Length > 80) errors.Add(new("/list", "invalid-key", "Def_Err_Key", "list is the key of the list (letters, digits and . _ -)."));
-        if (!DataOwners.IsOwner(Str(root["owner"]))) errors.Add(new("/owner", "unknown-owner", "Def_Err_Type", "owner is platform or application."));
-        if (root["rows"] is not JsonArray rows || rows.Count == 0) { errors.Add(new("/rows", "required", "Def_Err_Required", "A list ships at least one row.")); return errors; }
-        if (rows.Count > MaxRows) errors.Add(new("/rows", "too-many", "Def_Err_Range", $"A list definition has at most {MaxRows} rows."));
+    private static List<DefinitionFieldError> ValidateList(JsonObject root, string prefix)
+    {
+        var errors = new List<DefinitionFieldError>();
+        foreach (var p in root) if (p.Key is not ("$schema" or "list" or "owner" or "rows" or "recordType" or "sample")) errors.Add(new(prefix + "/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a reference data list."));
+        // SCRUM-1001 (ADR-0017): the rows of a list may go to a record type of a module (no catalog line), and a list may be synthetic sample data (applied only where samples are switched on)
+        if (root["recordType"] is { } rt && (Str(rt) is not { } recordType || !RecordTypeKey.IsMatch(recordType) || recordType.Length > 100)) errors.Add(new(prefix + "/recordType", "invalid-key", "Def_Err_Key", "recordType is the key of a record type (small letters, digits and -)."));
+        if (root["sample"] is { } sample && !(sample is JsonValue sv && sv.TryGetValue<bool>(out _))) errors.Add(new(prefix + "/sample", "wrong-type", "Def_Err_Type", "sample is true or false."));
+        if (root["sample"] is JsonValue sf && sf.TryGetValue<bool>(out var isSample) && isSample && root["recordType"] is null) errors.Add(new(prefix + "/sample", "needs-record-type", "Def_Err_Type", "Sample rows go to a record type (recordType)."));
+
+        if (Str(root["list"]) is not { } list || !KeyShape.IsMatch(list) || list.Length > 80) errors.Add(new(prefix + "/list", "invalid-key", "Def_Err_Key", "list is the key of the list (letters, digits and . _ -)."));
+        if (!DataOwners.IsOwner(Str(root["owner"]))) errors.Add(new(prefix + "/owner", "unknown-owner", "Def_Err_Type", "owner is platform or application."));
+        if (root["rows"] is not JsonArray rows || rows.Count == 0) { errors.Add(new(prefix + "/rows", "required", "Def_Err_Required", "A list ships at least one row.")); return errors; }
+        if (rows.Count > MaxRows) errors.Add(new(prefix + "/rows", "too-many", "Def_Err_Range", $"A list definition has at most {MaxRows} rows."));
 
         var keys = new HashSet<string>(StringComparer.Ordinal);
         for (var i = 0; i < rows.Count; i++)
         {
-            var at = $"/rows/{i}";
+            var at = $"{prefix}/rows/{i}";
             if (rows[i] is not JsonObject row) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A row is an object.")); continue; }
             foreach (var p in row) if (p.Key is not ("key" or "owner" or "values")) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a row."));
             if (Str(row["key"]) is not { } key || !KeyShape.IsMatch(key) || key.Length > 80) errors.Add(new($"{at}/key", "invalid-key", "Def_Err_Key", "A row has a stable key (letters, digits and . _ -)."));

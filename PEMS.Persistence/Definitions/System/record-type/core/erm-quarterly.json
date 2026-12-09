@@ -22,7 +22,9 @@
           "fa": "فصل (مثلا ۱۴۰۴-۱)",
           "en": "Quarter (e.g. 1404-Q1)"
         },
-        "required": true
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "unitId",
@@ -49,7 +51,8 @@
         "title": {
           "fa": "ریسک‌های بالا",
           "en": "High risks"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "openActions",
@@ -58,7 +61,8 @@
         "title": {
           "fa": "اقدام‌های باز",
           "en": "Open actions"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "notes",

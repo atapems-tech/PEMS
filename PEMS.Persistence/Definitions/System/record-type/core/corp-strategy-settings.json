@@ -22,7 +22,9 @@
           "en": "Title (English)"
         },
         "maxLength": 400,
-        "required": true
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "titleFa",
@@ -32,7 +34,8 @@
           "en": "Title (Persian)"
         },
         "maxLength": 400,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "mandatoryTotal",

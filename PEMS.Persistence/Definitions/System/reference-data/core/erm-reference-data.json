@@ -1,0 +1,1931 @@
+{
+  "kind": "reference-data",
+  "key": "erm-reference-data",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "داده‌های مرجع مدیریت ریسک سازمانی",
+    "en": "Enterprise risk management reference data"
+  },
+  "description": {
+    "fa": "فهرست‌های مقادیر و ردیف‌های نمونه این ماژول؛ هر فهرست کلید خود را نگه می‌دارد",
+    "en": "The value lists and sample rows of this module; each list keeps its own key"
+  },
+  "payload": {
+    "lists": [
+      {
+        "key": "erm-action-state",
+        "list": "erm-action-state",
+        "recordType": "erm-action-state",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "PLANNED",
+            "values": {
+              "code": "PLANNED",
+              "title": "Planned",
+              "titleFa": "برنامه‌ریزی‌شده",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "IN_PROGRESS",
+            "values": {
+              "code": "IN_PROGRESS",
+              "title": "In progress",
+              "titleFa": "در جریان",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "DONE",
+            "values": {
+              "code": "DONE",
+              "title": "Done",
+              "titleFa": "انجام‌شده",
+              "displayOrder": 30
+            }
+          },
+          {
+            "key": "CANCELLED",
+            "values": {
+              "code": "CANCELLED",
+              "title": "Cancelled",
+              "titleFa": "لغوشده",
+              "displayOrder": 40
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-appetite-level",
+        "list": "erm-appetite-level",
+        "recordType": "erm-appetite-level",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "AVERSE",
+            "values": {
+              "code": "AVERSE",
+              "title": "Very low (risk-averse)",
+              "titleFa": "بسیار پایین (ریسک‌گریز)",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "LOW",
+            "values": {
+              "code": "LOW",
+              "title": "Low",
+              "titleFa": "پایین",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "MODERATE",
+            "values": {
+              "code": "MODERATE",
+              "title": "Moderate",
+              "titleFa": "متوسط",
+              "displayOrder": 30
+            }
+          },
+          {
+            "key": "HIGH",
+            "values": {
+              "code": "HIGH",
+              "title": "High",
+              "titleFa": "بالا",
+              "displayOrder": 40
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-assessment-kind",
+        "list": "erm-assessment-kind",
+        "recordType": "erm-assessment-kind",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "INHERENT",
+            "values": {
+              "code": "INHERENT",
+              "title": "Inherent",
+              "titleFa": "ذاتی",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "RESIDUAL",
+            "values": {
+              "code": "RESIDUAL",
+              "title": "Residual",
+              "titleFa": "باقیمانده",
+              "displayOrder": 20
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-audit-kind",
+        "list": "erm-audit-kind",
+        "recordType": "erm-audit-kind",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "UNIT",
+            "values": {
+              "code": "UNIT",
+              "title": "Unit audit",
+              "titleFa": "ممیزی واحد",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "PROCESS",
+            "values": {
+              "code": "PROCESS",
+              "title": "Process audit",
+              "titleFa": "ممیزی فرآیند",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "EXTERNAL",
+            "values": {
+              "code": "EXTERNAL",
+              "title": "External ISO 31000 audit",
+              "titleFa": "ممیزی بیرونی ISO 31000",
+              "displayOrder": 30
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-audit-result",
+        "list": "erm-audit-result",
+        "recordType": "erm-audit-result",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "VERY_GOOD",
+            "values": {
+              "code": "VERY_GOOD",
+              "title": "Very good (90-100)",
+              "titleFa": "بسیار خوب (۹۰ تا ۱۰۰)",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "GOOD",
+            "values": {
+              "code": "GOOD",
+              "title": "Good (80-89)",
+              "titleFa": "خوب (۸۰ تا ۸۹)",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "ACCEPTABLE",
+            "values": {
+              "code": "ACCEPTABLE",
+              "title": "Acceptable (70-79)",
+              "titleFa": "قابل قبول (۷۰ تا ۷۹)",
+              "displayOrder": 30
+            }
+          },
+          {
+            "key": "WEAK",
+            "values": {
+              "code": "WEAK",
+              "title": "Weak (60-69)",
+              "titleFa": "ضعیف (۶۰ تا ۶۹)",
+              "displayOrder": 40
+            }
+          },
+          {
+            "key": "INEFFECTIVE",
+            "values": {
+              "code": "INEFFECTIVE",
+              "title": "Ineffective (below 60)",
+              "titleFa": "غیراثربخش (کمتر از ۶۰)",
+              "displayOrder": 50
+            }
+          },
+          {
+            "key": "IMMEDIATE",
+            "values": {
+              "code": "IMMEDIATE",
+              "title": "Immediate action needed",
+              "titleFa": "نیازمند اقدام فوری",
+              "displayOrder": 60
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-checklist",
+        "list": "erm-checklist",
+        "recordType": "erm-checklist-item",
+        "owner": "application",
+        "rows": [
+          {
+            "key": "CHK-01",
+            "values": {
+              "sortOrder": 10,
+              "area": "Leadership",
+              "areaFa": "رهبری",
+              "question": "The risk policy is approved, communicated and reviewed on schedule.",
+              "questionFa": "خط‌مشی ریسک تصویب، ابلاغ و طبق برنامه بازنگری شده است.",
+              "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+              "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+            }
+          },
+          {
+            "key": "CHK-02",
+            "values": {
+              "sortOrder": 20,
+              "area": "Integration",
+              "areaFa": "یکپارچگی",
+              "question": "Risks are considered in the plans and decisions of the unit.",
+              "questionFa": "ریسک‌ها در برنامه‌ها و تصمیم‌های واحد در نظر گرفته می‌شوند.",
+              "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+              "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+            }
+          },
+          {
+            "key": "CHK-03",
+            "values": {
+              "sortOrder": 30,
+              "area": "Roles",
+              "areaFa": "نقش‌ها",
+              "question": "Every registered risk has a named owner.",
+              "questionFa": "هر ریسک ثبت‌شده مالک مشخص دارد.",
+              "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+              "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+            }
+          },
+          {
+            "key": "CHK-04",
+            "values": {
+              "sortOrder": 40,
+              "area": "Context and criteria",
+              "areaFa": "زمینه و معیارها",
+              "question": "Internal and external context and risk criteria are documented and current.",
+              "questionFa": "زمینه‌ی درونی و بیرونی و معیارهای ریسک مستند و به‌روز است.",
+              "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+              "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+            }
+          },
+          {
+            "key": "CHK-05",
+            "values": {
+              "sortOrder": 50,
+              "area": "Identification",
+              "areaFa": "شناسایی",
+              "question": "The register of the unit is complete and was reviewed in the period.",
+              "questionFa": "ثبت ریسک واحد کامل است و در دوره بازنگری شده است.",
+              "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+              "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+            }
+          },
+          {
+            "key": "CHK-06",
+            "values": {
+              "sortOrder": 60,
+              "area": "Analysis",
+              "areaFa": "تحلیل",
+              "question": "Severity and probability are scored with the approved scales and supported by evidence.",
+              "questionFa": "شدت و احتمال با مقیاس‌های مصوب و با پشتوانه‌ی شواهد امتیازدهی شده‌اند.",
+              "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+              "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+            }
+          },
+          {
+            "key": "CHK-07",
+            "values": {
+              "sortOrder": 70,
+              "area": "Evaluation",
+              "areaFa": "ارزیابی",
+              "question": "Risks above the appetite are escalated to the committee.",
+              "questionFa": "ریسک‌های فراتر از اشتها به کمیته ارجاع می‌شوند.",
+              "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+              "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+            }
+          },
+          {
+            "key": "CHK-08",
+            "values": {
+              "sortOrder": 80,
+              "area": "Treatment",
+              "areaFa": "تیمار",
+              "question": "Every high risk has an approved treatment plan with owners and dates.",
+              "questionFa": "هر ریسک بالا برنامه‌ی تیمار مصوب با مسئول و تاریخ دارد.",
+              "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+              "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+            }
+          },
+          {
+            "key": "CHK-09",
+            "values": {
+              "sortOrder": 90,
+              "area": "Treatment follow-up",
+              "areaFa": "پیگیری تیمار",
+              "question": "Treatment actions are done on time and the residual risk is reassessed.",
+              "questionFa": "اقدام‌های تیمار در موعد انجام و ریسک باقیمانده دوباره ارزیابی می‌شود.",
+              "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+              "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+            }
+          },
+          {
+            "key": "CHK-10",
+            "values": {
+              "sortOrder": 100,
+              "area": "Monitoring",
+              "areaFa": "پایش",
+              "question": "Key risk indicators are measured on schedule and breaches are reported.",
+              "questionFa": "شاخص‌های کلیدی ریسک طبق برنامه اندازه‌گیری و نقض حدود گزارش می‌شود.",
+              "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+              "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+            }
+          },
+          {
+            "key": "CHK-11",
+            "values": {
+              "sortOrder": 110,
+              "area": "Events and lessons",
+              "areaFa": "رخدادها و درس‌ها",
+              "question": "Risk events and losses are recorded and analysed for lessons.",
+              "questionFa": "رخدادها و زیان‌ها ثبت و برای درس‌آموخته تحلیل می‌شوند.",
+              "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+              "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+            }
+          },
+          {
+            "key": "CHK-12",
+            "values": {
+              "sortOrder": 120,
+              "area": "Reporting",
+              "areaFa": "گزارش‌دهی",
+              "question": "Periodic risk reports reach the committee on time.",
+              "questionFa": "گزارش‌های دوره‌ای ریسک به‌موقع به کمیته می‌رسد.",
+              "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+              "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+            }
+          },
+          {
+            "key": "CHK-13",
+            "values": {
+              "sortOrder": 130,
+              "area": "Records",
+              "areaFa": "سوابق",
+              "question": "Risk records are kept, traceable and protected.",
+              "questionFa": "سوابق ریسک نگهداری، قابل ردیابی و محافظت‌شده است.",
+              "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+              "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+            }
+          },
+          {
+            "key": "CHK-14",
+            "values": {
+              "sortOrder": 140,
+              "area": "Improvement",
+              "areaFa": "بهبود",
+              "question": "Findings of earlier audits are closed by their deadlines.",
+              "questionFa": "یافته‌های ممیزی‌های قبلی در مهلت خود بسته شده‌اند.",
+              "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+              "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-control-type",
+        "list": "erm-control-type",
+        "recordType": "erm-control-type",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "PREVENTIVE",
+            "values": {
+              "code": "PREVENTIVE",
+              "title": "Preventive",
+              "titleFa": "پیشگیرانه",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "DETECTIVE",
+            "values": {
+              "code": "DETECTIVE",
+              "title": "Detective",
+              "titleFa": "کشف‌کننده",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "CORRECTIVE",
+            "values": {
+              "code": "CORRECTIVE",
+              "title": "Corrective",
+              "titleFa": "اصلاحی",
+              "displayOrder": 30
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-criteria-default",
+        "list": "erm-criteria-default",
+        "recordType": "erm-criteria",
+        "owner": "application",
+        "rows": [
+          {
+            "key": "ERM-CRIT-DEFAULT",
+            "values": {
+              "title": "Default criteria (5 x 5)",
+              "titleFa": "معیارهای پیش‌فرض (۵ در ۵)",
+              "mediumFrom": 6,
+              "highFrom": 10
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-declaration-result",
+        "list": "erm-declaration-result",
+        "recordType": "erm-declaration-result",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "MANDATORY",
+            "values": {
+              "code": "MANDATORY",
+              "title": "Mandatory",
+              "titleFa": "اعلام الزامی",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "WATCH",
+            "values": {
+              "code": "WATCH",
+              "title": "Watch",
+              "titleFa": "تحت نظر",
+              "displayOrder": 20
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-dimension",
+        "list": "erm-dimension",
+        "recordType": "erm-dimension",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "GOVERNANCE",
+            "values": {
+              "code": "GOVERNANCE",
+              "title": "Governance and policy",
+              "titleFa": "حاکمیت و سیاست‌گذاری",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "TECHNOLOGY",
+            "values": {
+              "code": "TECHNOLOGY",
+              "title": "Technology",
+              "titleFa": "فناوری",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "PEOPLE",
+            "values": {
+              "code": "PEOPLE",
+              "title": "People",
+              "titleFa": "منابع انسانی",
+              "displayOrder": 30
+            }
+          },
+          {
+            "key": "PROCESS",
+            "values": {
+              "code": "PROCESS",
+              "title": "Model and process",
+              "titleFa": "مدل و فرآیند",
+              "displayOrder": 40
+            }
+          },
+          {
+            "key": "DATA",
+            "values": {
+              "code": "DATA",
+              "title": "Valid data",
+              "titleFa": "داده‌ی معتبر",
+              "displayOrder": 50
+            }
+          },
+          {
+            "key": "REPORTING",
+            "values": {
+              "code": "REPORTING",
+              "title": "Management reporting",
+              "titleFa": "گزارش‌های مدیریتی",
+              "displayOrder": 60
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-direction",
+        "list": "erm-direction",
+        "recordType": "erm-direction",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "UP_BAD",
+            "values": {
+              "code": "UP_BAD",
+              "title": "Increase is bad",
+              "titleFa": "افزایش نامطلوب",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "UP_GOOD",
+            "values": {
+              "code": "UP_GOOD",
+              "title": "Increase is good",
+              "titleFa": "افزایش مطلوب",
+              "displayOrder": 20
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-entry-type",
+        "list": "erm-entry-type",
+        "recordType": "erm-entry-type",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "RISK",
+            "values": {
+              "code": "RISK",
+              "title": "Risk",
+              "titleFa": "ریسک",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "OPPORTUNITY",
+            "values": {
+              "code": "OPPORTUNITY",
+              "title": "Opportunity",
+              "titleFa": "فرصت",
+              "displayOrder": 20
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-finding-class",
+        "list": "erm-finding-class",
+        "recordType": "erm-finding-class",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "CRITICAL",
+            "values": {
+              "code": "CRITICAL",
+              "title": "Critical (7 days)",
+              "titleFa": "بحرانی (۷ روز)",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "MAJOR",
+            "values": {
+              "code": "MAJOR",
+              "title": "Major (30 days)",
+              "titleFa": "عمده (۳۰ روز)",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "MINOR",
+            "values": {
+              "code": "MINOR",
+              "title": "Minor (60 days)",
+              "titleFa": "جزئی (۶۰ روز)",
+              "displayOrder": 30
+            }
+          },
+          {
+            "key": "OFI",
+            "values": {
+              "code": "OFI",
+              "title": "Opportunity for improvement",
+              "titleFa": "فرصت بهبود",
+              "displayOrder": 40
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-kri-state",
+        "list": "erm-kri-state",
+        "recordType": "erm-kri-state",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "NO_DATA",
+            "values": {
+              "code": "NO_DATA",
+              "title": "No data",
+              "titleFa": "بدون داده",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "NORMAL",
+            "values": {
+              "code": "NORMAL",
+              "title": "Normal",
+              "titleFa": "عادی",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "WARNING",
+            "values": {
+              "code": "WARNING",
+              "title": "Warning",
+              "titleFa": "هشدار",
+              "displayOrder": 30
+            }
+          },
+          {
+            "key": "TOLERANCE",
+            "values": {
+              "code": "TOLERANCE",
+              "title": "Over tolerance",
+              "titleFa": "فراتر از حد تحمل",
+              "displayOrder": 40
+            }
+          },
+          {
+            "key": "BREACH",
+            "values": {
+              "code": "BREACH",
+              "title": "Breach",
+              "titleFa": "نقض",
+              "displayOrder": 50
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-level",
+        "list": "erm-level",
+        "recordType": "erm-level",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "LOW",
+            "values": {
+              "code": "LOW",
+              "title": "Low",
+              "titleFa": "پایین",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "MEDIUM",
+            "values": {
+              "code": "MEDIUM",
+              "title": "Medium",
+              "titleFa": "متوسط",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "HIGH",
+            "values": {
+              "code": "HIGH",
+              "title": "High",
+              "titleFa": "بالا",
+              "displayOrder": 30
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-maturity-criteria",
+        "list": "erm-maturity-criteria",
+        "recordType": "maturity-criterion",
+        "owner": "application",
+        "rows": [
+          {
+            "key": "ERM-MC-1-1",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "1 Governance and policy",
+              "level": 1,
+              "criterion": "No written risk policy; risk is handled case by case by individual managers.",
+              "criterionFa": "خط‌مشی مکتوب ریسک وجود ندارد؛ ریسک موردی و به سلیقه‌ی مدیران مدیریت می‌شود."
+            }
+          },
+          {
+            "key": "ERM-MC-1-2",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "1 Governance and policy",
+              "level": 2,
+              "criterion": "A risk policy and roles are drafted; a risk committee is named but meets irregularly.",
+              "criterionFa": "خط‌مشی و نقش‌های ریسک تدوین شده؛ کمیته‌ی ریسک تعیین شده اما نامنظم تشکیل می‌شود."
+            }
+          },
+          {
+            "key": "ERM-MC-1-3",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "1 Governance and policy",
+              "level": 3,
+              "criterion": "Policy, appetite and committee charter are approved and communicated; the committee meets as planned.",
+              "criterionFa": "خط‌مشی، اشتهای ریسک و منشور کمیته تصویب و ابلاغ شده؛ کمیته طبق برنامه تشکیل می‌شود."
+            }
+          },
+          {
+            "key": "ERM-MC-1-4",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "1 Governance and policy",
+              "level": 4,
+              "criterion": "Top management reviews the risk profile and appetite yearly; decisions refer to risk information.",
+              "criterionFa": "مدیریت ارشد پروفایل و اشتهای ریسک را سالانه بازنگری می‌کند؛ تصمیم‌ها به اطلاعات ریسک ارجاع دارند."
+            }
+          },
+          {
+            "key": "ERM-MC-1-5",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "1 Governance and policy",
+              "level": 5,
+              "criterion": "Risk governance is part of strategy and performance management and is improved from reviews and comparison.",
+              "criterionFa": "حاکمیت ریسک جزئی از مدیریت استراتژی و عملکرد است و با بازنگری و مقایسه‌ی بیرونی بهبود می‌یابد."
+            }
+          },
+          {
+            "key": "ERM-MC-2-1",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "2 Technology",
+              "level": 1,
+              "criterion": "Risks are kept in scattered files, if at all.",
+              "criterionFa": "ریسک‌ها، اگر ثبت شوند، در فایل‌های پراکنده نگهداری می‌شوند."
+            }
+          },
+          {
+            "key": "ERM-MC-2-2",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "2 Technology",
+              "level": 2,
+              "criterion": "A shared register exists but is updated by hand and has no workflow.",
+              "criterionFa": "ثبت مشترک وجود دارد اما دستی به‌روز می‌شود و گردش کار ندارد."
+            }
+          },
+          {
+            "key": "ERM-MC-2-3",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "2 Technology",
+              "level": 3,
+              "criterion": "Register, assessments, actions and indicators are kept in one system with workflow and access rights.",
+              "criterionFa": "ثبت، ارزیابی، اقدام و شاخص در یک سامانه با گردش کار و سطح دسترسی نگهداری می‌شوند."
+            }
+          },
+          {
+            "key": "ERM-MC-2-4",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "2 Technology",
+              "level": 4,
+              "criterion": "The system gives dashboards, reminders and links to audit, incidents and performance data.",
+              "criterionFa": "سامانه داشبورد، یادآوری و پیوند به ممیزی، رخداد و داده‌های عملکرد دارد."
+            }
+          },
+          {
+            "key": "ERM-MC-2-5",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "2 Technology",
+              "level": 5,
+              "criterion": "Indicators are fed automatically from source systems and early warnings are raised from limits.",
+              "criterionFa": "شاخص‌ها خودکار از سامانه‌های مبدأ تغذیه می‌شوند و هشدار زودهنگام از حدود صادر می‌شود."
+            }
+          },
+          {
+            "key": "ERM-MC-3-1",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "3 People",
+              "level": 1,
+              "criterion": "Risk management is seen as the job of one person or unit.",
+              "criterionFa": "مدیریت ریسک کار یک نفر یا یک واحد تلقی می‌شود."
+            }
+          },
+          {
+            "key": "ERM-MC-3-2",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "3 People",
+              "level": 2,
+              "criterion": "Risk owners are named; first awareness training is given.",
+              "criterionFa": "مالکان ریسک تعیین شده‌اند؛ آموزش آگاهی اولیه برگزار شده است."
+            }
+          },
+          {
+            "key": "ERM-MC-3-3",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "3 People",
+              "level": 3,
+              "criterion": "Owners, experts and auditors are trained for their role; responsibilities are in job descriptions.",
+              "criterionFa": "مالکان، کارشناسان و ممیزان برای نقش خود آموزش دیده‌اند؛ مسئولیت‌ها در شرح شغل آمده است."
+            }
+          },
+          {
+            "key": "ERM-MC-3-4",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "3 People",
+              "level": 4,
+              "criterion": "Risk performance is part of the appraisal of managers; a network of risk champions works in the units.",
+              "criterionFa": "عملکرد ریسک در ارزیابی مدیران لحاظ می‌شود؛ شبکه‌ای از رابطان ریسک در واحدها فعال است."
+            }
+          },
+          {
+            "key": "ERM-MC-3-5",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "3 People",
+              "level": 5,
+              "criterion": "Open reporting of risks and events is the norm; lessons are shared across the organisation.",
+              "criterionFa": "گزارش‌دهی آزاد ریسک و رخداد هنجار است؛ درس‌آموخته‌ها در سراسر سازمان به اشتراک گذاشته می‌شود."
+            }
+          },
+          {
+            "key": "ERM-MC-4-1",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "4 Model and process",
+              "level": 1,
+              "criterion": "There is no common method for identifying and scoring risks.",
+              "criterionFa": "روش مشترکی برای شناسایی و امتیازدهی ریسک وجود ندارد."
+            }
+          },
+          {
+            "key": "ERM-MC-4-2",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "4 Model and process",
+              "level": 2,
+              "criterion": "A procedure with scales and a register form is approved; it is applied in some units.",
+              "criterionFa": "روش اجرایی با مقیاس‌ها و فرم ثبت تصویب شده و در برخی واحدها اجرا می‌شود."
+            }
+          },
+          {
+            "key": "ERM-MC-4-3",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "4 Model and process",
+              "level": 3,
+              "criterion": "Identification, assessment, treatment and monitoring run in all units with the same criteria.",
+              "criterionFa": "شناسایی، ارزیابی، تیمار و پایش در همه‌ی واحدها با معیارهای یکسان اجرا می‌شود."
+            }
+          },
+          {
+            "key": "ERM-MC-4-4",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "4 Model and process",
+              "level": 4,
+              "criterion": "Residual risk and treatment effect are measured; the process is audited and corrected.",
+              "criterionFa": "ریسک باقیمانده و اثر تیمار اندازه‌گیری می‌شود؛ فرآیند ممیزی و اصلاح می‌شود."
+            }
+          },
+          {
+            "key": "ERM-MC-4-5",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "4 Model and process",
+              "level": 5,
+              "criterion": "The method is refined from audits, events and external benchmarks; opportunities are managed as well as threats.",
+              "criterionFa": "روش بر پایه‌ی ممیزی، رخدادها و مقایسه‌ی بیرونی بهبود می‌یابد؛ فرصت‌ها نیز همانند تهدیدها مدیریت می‌شوند."
+            }
+          },
+          {
+            "key": "ERM-MC-5-1",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "5 Valid data",
+              "level": 1,
+              "criterion": "Risk data is incomplete and not checked.",
+              "criterionFa": "داده‌ی ریسک ناقص است و کنترل نمی‌شود."
+            }
+          },
+          {
+            "key": "ERM-MC-5-2",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "5 Valid data",
+              "level": 2,
+              "criterion": "Main fields of the register are filled; events and losses are recorded now and then.",
+              "criterionFa": "فیلدهای اصلی ثبت پر می‌شود؛ رخدادها و زیان‌ها گاه‌گاه ثبت می‌شوند."
+            }
+          },
+          {
+            "key": "ERM-MC-5-3",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "5 Valid data",
+              "level": 3,
+              "criterion": "Data has owners and review dates; events, losses and indicator values are recorded regularly.",
+              "criterionFa": "داده‌ها مالک و تاریخ بازنگری دارند؛ رخداد، زیان و مقدار شاخص‌ها به‌طور منظم ثبت می‌شود."
+            }
+          },
+          {
+            "key": "ERM-MC-5-4",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "5 Valid data",
+              "level": 4,
+              "criterion": "Data quality is checked periodically; history allows trend analysis.",
+              "criterionFa": "کیفیت داده به‌طور دوره‌ای بررسی می‌شود؛ سوابق امکان تحلیل روند را می‌دهد."
+            }
+          },
+          {
+            "key": "ERM-MC-5-5",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "5 Valid data",
+              "level": 5,
+              "criterion": "Risk data is integrated with operational and financial data and used for quantitative analysis.",
+              "criterionFa": "داده‌ی ریسک با داده‌های عملیاتی و مالی یکپارچه است و برای تحلیل کمی به کار می‌رود."
+            }
+          },
+          {
+            "key": "ERM-MC-6-1",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "6 Management reporting",
+              "level": 1,
+              "criterion": "No regular risk report.",
+              "criterionFa": "گزارش منظم ریسک وجود ندارد."
+            }
+          },
+          {
+            "key": "ERM-MC-6-2",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "6 Management reporting",
+              "level": 2,
+              "criterion": "A list of risks is reported to management on request.",
+              "criterionFa": "فهرست ریسک‌ها در صورت درخواست به مدیریت گزارش می‌شود."
+            }
+          },
+          {
+            "key": "ERM-MC-6-3",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "6 Management reporting",
+              "level": 3,
+              "criterion": "A monthly report and a yearly risk profile go to the committee on schedule.",
+              "criterionFa": "گزارش ماهانه و پروفایل سالانه‌ی ریسک طبق برنامه به کمیته ارائه می‌شود."
+            }
+          },
+          {
+            "key": "ERM-MC-6-4",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "6 Management reporting",
+              "level": 4,
+              "criterion": "Reports show trends, indicator limits and treatment status and lead to decisions that are followed up.",
+              "criterionFa": "گزارش‌ها روند، حدود شاخص‌ها و وضعیت تیمار را نشان می‌دهند و به تصمیم‌های پیگیری‌شده منجر می‌شوند."
+            }
+          },
+          {
+            "key": "ERM-MC-6-5",
+            "values": {
+              "process": "Enterprise risk management",
+              "subProcess": "6 Management reporting",
+              "level": 5,
+              "criterion": "Forward-looking reports with scenarios support strategy and investment decisions.",
+              "criterionFa": "گزارش‌های آینده‌نگر با سناریو از تصمیم‌های استراتژی و سرمایه‌گذاری پشتیبانی می‌کنند."
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-origin",
+        "list": "erm-origin",
+        "recordType": "erm-origin",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "TECHNICAL",
+            "values": {
+              "code": "TECHNICAL",
+              "title": "Technical",
+              "titleFa": "فنی",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "MANAGERIAL",
+            "values": {
+              "code": "MANAGERIAL",
+              "title": "Managerial and organizational",
+              "titleFa": "مدیریتی و سازمانی",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "LEGAL",
+            "values": {
+              "code": "LEGAL",
+              "title": "Legal",
+              "titleFa": "قانونی",
+              "displayOrder": 30
+            }
+          },
+          {
+            "key": "ENVIRONMENTAL",
+            "values": {
+              "code": "ENVIRONMENTAL",
+              "title": "Environmental",
+              "titleFa": "زیست‌محیطی",
+              "displayOrder": 40
+            }
+          },
+          {
+            "key": "HUMAN",
+            "values": {
+              "code": "HUMAN",
+              "title": "Human",
+              "titleFa": "انسانی",
+              "displayOrder": 50
+            }
+          },
+          {
+            "key": "EXTERNAL",
+            "values": {
+              "code": "EXTERNAL",
+              "title": "External",
+              "titleFa": "بیرونی",
+              "displayOrder": 60
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-period",
+        "list": "erm-period",
+        "recordType": "erm-period",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "MONTHLY",
+            "values": {
+              "code": "MONTHLY",
+              "title": "Monthly",
+              "titleFa": "ماهانه",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "QUARTERLY",
+            "values": {
+              "code": "QUARTERLY",
+              "title": "Quarterly",
+              "titleFa": "فصلی",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "YEARLY",
+            "values": {
+              "code": "YEARLY",
+              "title": "Yearly",
+              "titleFa": "سالانه",
+              "displayOrder": 30
+            }
+          },
+          {
+            "key": "EVENT",
+            "values": {
+              "code": "EVENT",
+              "title": "Event-driven",
+              "titleFa": "رخدادمحور",
+              "displayOrder": 40
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-report-validity",
+        "list": "erm-report-validity",
+        "recordType": "erm-report-validity",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "CURRENT",
+            "values": {
+              "code": "CURRENT",
+              "title": "Current",
+              "titleFa": "جاری",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "NEEDS_REVIEW",
+            "values": {
+              "code": "NEEDS_REVIEW",
+              "title": "Needs review",
+              "titleFa": "نیازمند بازبینی",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "SUPERSEDED",
+            "values": {
+              "code": "SUPERSEDED",
+              "title": "Superseded",
+              "titleFa": "جایگزین‌شده",
+              "displayOrder": 30
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-risk-indicators",
+        "list": "erm-risk-indicators",
+        "recordType": "indicators-indicator",
+        "owner": "application",
+        "rows": [
+          {
+            "key": "ERM-IND-01",
+            "values": {
+              "code": "ERM-01",
+              "process": "Enterprise risk management",
+              "name": "High risks with an approved treatment plan (%)",
+              "nameFa": "درصد ریسک‌های بالا دارای برنامه‌ی تیمار مصوب",
+              "formula": "High risks with an approved treatment plan / all high risks x 100",
+              "uom": "%",
+              "direction": "DIRECTION__UP",
+              "period": "PERIOD__QUARTER",
+              "source": "SOURCE__PROPOSED",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "ERM-IND-02",
+            "values": {
+              "code": "ERM-02",
+              "process": "Enterprise risk management",
+              "name": "Treatment actions done on time (%)",
+              "nameFa": "درصد اقدام‌های تیمار انجام‌شده در موعد",
+              "formula": "Actions done by their due date / actions due in the period x 100",
+              "uom": "%",
+              "direction": "DIRECTION__UP",
+              "period": "PERIOD__QUARTER",
+              "source": "SOURCE__PROPOSED",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "ERM-IND-03",
+            "values": {
+              "code": "ERM-03",
+              "process": "Enterprise risk management",
+              "name": "Specialist quarterly reports received on time (%)",
+              "nameFa": "درصد گزارش‌های فصلی مالکان تخصصی دریافتی در موعد",
+              "formula": "Reports received by the deadline / reports due x 100",
+              "uom": "%",
+              "direction": "DIRECTION__UP",
+              "period": "PERIOD__QUARTER",
+              "source": "SOURCE__PROPOSED",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "ERM-IND-04",
+            "values": {
+              "code": "ERM-04",
+              "process": "Enterprise risk management",
+              "name": "Committee and working-group meetings held as planned (%)",
+              "nameFa": "درصد جلسات کمیته و کارگروه‌های برگزارشده طبق برنامه",
+              "formula": "Meetings held / meetings planned x 100",
+              "uom": "%",
+              "direction": "DIRECTION__UP",
+              "period": "PERIOD__YEAR",
+              "source": "SOURCE__PROPOSED",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "ERM-IND-05",
+            "values": {
+              "code": "ERM-05",
+              "process": "Enterprise risk management",
+              "name": "Risks reviewed in the year (%)",
+              "nameFa": "درصد ریسک‌های بازنگری‌شده در سال",
+              "formula": "Active risks reviewed in the year / all active risks x 100",
+              "uom": "%",
+              "direction": "DIRECTION__UP",
+              "period": "PERIOD__YEAR",
+              "source": "SOURCE__PROPOSED",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "ERM-IND-06",
+            "values": {
+              "code": "ERM-06",
+              "process": "Enterprise risk management",
+              "name": "Risk management maturity level",
+              "nameFa": "سطح بلوغ مدیریت ریسک",
+              "formula": "Average level over the six dimensions of the yearly maturity assessment",
+              "uom": "level",
+              "direction": "DIRECTION__UP",
+              "period": "PERIOD__YEAR",
+              "source": "SOURCE__PROPOSED",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "ERM-IND-07",
+            "values": {
+              "code": "ERM-07",
+              "process": "Enterprise risk management",
+              "name": "Declared programmes assessed and announced on time (%)",
+              "nameFa": "درصد برنامه‌های اعلام‌شده‌ی ارزیابی و اعلام‌شده در مهلت",
+              "formula": "Programmes assessed and announced by the deadline / programmes declared x 100",
+              "uom": "%",
+              "direction": "DIRECTION__UP",
+              "period": "PERIOD__QUARTER",
+              "source": "SOURCE__PROPOSED",
+              "approval": "APPROVAL__DRAFT"
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-sample-1-appetite",
+        "list": "erm-sample-1-appetite",
+        "recordType": "erm-appetite",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "APP-01",
+            "values": {
+              "level": "AVERSE",
+              "area": "Health and safety",
+              "areaFa": "سلامت و ایمنی",
+              "indicator": "Zero serious injury",
+              "indicatorFa": "صفر آسیب جدی"
+            }
+          },
+          {
+            "key": "APP-02",
+            "values": {
+              "level": "MODERATE",
+              "area": "Financial",
+              "areaFa": "مالی",
+              "indicator": "Cash covers at least 3 months of cost",
+              "indicatorFa": "نقدینگی دست‌کم برای ۳ ماه هزینه"
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-sample-1-body",
+        "list": "erm-sample-1-body",
+        "recordType": "erm-body",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "BD-01",
+            "values": {
+              "code": "BD-01",
+              "meetingsPerYear": 3,
+              "title": "Risk committee",
+              "titleFa": "کمیته‌ی ریسک"
+            }
+          },
+          {
+            "key": "BD-02",
+            "values": {
+              "code": "BD-02",
+              "meetingsPerYear": 6,
+              "title": "Strategic risk working group",
+              "titleFa": "کارگروه ریسک‌های راهبردی"
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-sample-1-criteria",
+        "list": "erm-sample-1-criteria",
+        "recordType": "erm-criteria",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "CRIT-V1",
+            "values": {
+              "title": "Criteria version 1",
+              "titleFa": "معیارهای نسخه‌ی ۱",
+              "mediumFrom": 6,
+              "highFrom": 10
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-sample-1-unit",
+        "list": "erm-sample-1-unit",
+        "recordType": "erm-unit",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "PRD",
+            "values": {
+              "code": "PRD",
+              "title": "Production",
+              "titleFa": "تولید",
+              "category": "Operations",
+              "categoryFa": "عملیات"
+            }
+          },
+          {
+            "key": "MNT",
+            "values": {
+              "code": "MNT",
+              "title": "Maintenance",
+              "titleFa": "نگهداری و تعمیرات",
+              "category": "Technical and assets",
+              "categoryFa": "فنی و دارایی"
+            }
+          },
+          {
+            "key": "FIN",
+            "values": {
+              "code": "FIN",
+              "title": "Finance",
+              "titleFa": "مالی",
+              "category": "Financial and reporting",
+              "categoryFa": "مالی و گزارشگری"
+            }
+          },
+          {
+            "key": "ITS",
+            "values": {
+              "code": "ITS",
+              "title": "Information technology",
+              "titleFa": "فناوری اطلاعات",
+              "category": "Information and cyber",
+              "categoryFa": "اطلاعات و سایبری"
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-sample-2-rbs",
+        "list": "erm-sample-2-rbs",
+        "recordType": "erm-rbs",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "RBS-1",
+            "values": {
+              "code": "RBS-1",
+              "level": 1,
+              "title": "Compliance",
+              "titleFa": "تطبیق"
+            }
+          },
+          {
+            "key": "RBS-2",
+            "values": {
+              "code": "RBS-2",
+              "level": 1,
+              "title": "Financial",
+              "titleFa": "مالی"
+            }
+          },
+          {
+            "key": "RBS-3",
+            "values": {
+              "code": "RBS-3",
+              "level": 1,
+              "title": "Operational",
+              "titleFa": "عملیاتی"
+            }
+          },
+          {
+            "key": "RBS-4",
+            "values": {
+              "code": "RBS-4",
+              "level": 1,
+              "title": "Strategic",
+              "titleFa": "راهبردی"
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-sample-3-rbs-child",
+        "list": "erm-sample-3-rbs-child",
+        "recordType": "erm-rbs",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "RBS-1-01",
+            "values": {
+              "code": "RBS-1-01",
+              "level": 2,
+              "parentId": "RBS-1",
+              "title": "Ethics standards",
+              "titleFa": "استانداردهای اخلاقی"
+            }
+          },
+          {
+            "key": "RBS-2-01",
+            "values": {
+              "code": "RBS-2-01",
+              "level": 2,
+              "parentId": "RBS-2",
+              "title": "Liquidity",
+              "titleFa": "نقدینگی"
+            }
+          },
+          {
+            "key": "RBS-3-01",
+            "values": {
+              "code": "RBS-3-01",
+              "level": 2,
+              "parentId": "RBS-3",
+              "title": "Assets and equipment",
+              "titleFa": "دارایی‌ها و تجهیزات"
+            }
+          },
+          {
+            "key": "RBS-4-01",
+            "values": {
+              "code": "RBS-4-01",
+              "level": 2,
+              "parentId": "RBS-4",
+              "title": "Market and demand",
+              "titleFa": "بازار و تقاضا"
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-sample-4-entry",
+        "list": "erm-sample-4-entry",
+        "recordType": "erm-entry",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "PRD-001",
+            "values": {
+              "code": "PRD-001",
+              "unitId": "PRD",
+              "entryType": "RISK",
+              "origin": "TECHNICAL",
+              "identifiedOn": "2025-01-10",
+              "strategy": "REDUCE",
+              "rbsId": "RBS-3-01",
+              "severity": 4,
+              "probability": 3,
+              "description": "Unplanned stop of a key line",
+              "descriptionFa": "توقف برنامه‌ریزی‌نشده‌ی یک خط کلیدی",
+              "cause": "Ageing equipment",
+              "causeFa": "فرسودگی تجهیزات",
+              "consequence": "Lost output",
+              "consequenceFa": "کاهش تولید"
+            }
+          },
+          {
+            "key": "FIN-001",
+            "values": {
+              "code": "FIN-001",
+              "unitId": "FIN",
+              "entryType": "RISK",
+              "origin": "EXTERNAL",
+              "identifiedOn": "2025-01-10",
+              "strategy": "TRANSFER",
+              "rbsId": "RBS-2-01",
+              "severity": 3,
+              "probability": 3,
+              "description": "Late customer payments",
+              "descriptionFa": "تأخیر در وصول مطالبات",
+              "cause": "Market slowdown",
+              "causeFa": "رکود بازار",
+              "consequence": "Cash shortage",
+              "consequenceFa": "کمبود نقدینگی"
+            }
+          },
+          {
+            "key": "ITS-001",
+            "values": {
+              "code": "ITS-001",
+              "unitId": "ITS",
+              "entryType": "RISK",
+              "origin": "TECHNICAL",
+              "identifiedOn": "2025-01-10",
+              "strategy": "REDUCE",
+              "rbsId": "RBS-3-01",
+              "severity": 5,
+              "probability": 2,
+              "description": "Loss of a central server",
+              "descriptionFa": "از کار افتادن سرور مرکزی",
+              "cause": "No tested backup",
+              "causeFa": "نبود پشتیبان آزموده",
+              "consequence": "Service outage",
+              "consequenceFa": "قطع خدمت"
+            }
+          },
+          {
+            "key": "MNT-001",
+            "values": {
+              "code": "MNT-001",
+              "unitId": "MNT",
+              "entryType": "OPPORTUNITY",
+              "origin": "MANAGERIAL",
+              "identifiedOn": "2025-01-10",
+              "strategy": "EXPLOIT",
+              "rbsId": "RBS-3-01",
+              "severity": 3,
+              "probability": 4,
+              "description": "Condition monitoring on pumps",
+              "descriptionFa": "پایش وضعیت پمپ‌ها",
+              "cause": "New sensors available",
+              "causeFa": "در دسترس بودن حسگرهای تازه",
+              "consequence": "Fewer failures",
+              "consequenceFa": "خرابی کمتر"
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-sample-5-action",
+        "list": "erm-sample-5-action",
+        "recordType": "erm-action",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "ACT-DEMO-001",
+            "values": {
+              "code": "ACT-DEMO-001",
+              "entryId": "PRD-001",
+              "startOn": "2025-02-01",
+              "dueOn": "2025-08-01",
+              "progress": 100,
+              "actionState": "DONE",
+              "description": "Replace worn gearbox",
+              "descriptionFa": "تعویض گیربکس فرسوده"
+            }
+          },
+          {
+            "key": "ACT-DEMO-002",
+            "values": {
+              "code": "ACT-DEMO-002",
+              "entryId": "ITS-001",
+              "startOn": "2025-04-01",
+              "dueOn": "2025-07-01",
+              "progress": 40,
+              "actionState": "IN_PROGRESS",
+              "description": "Test restore every quarter",
+              "descriptionFa": "آزمون بازیابی هر فصل"
+            }
+          },
+          {
+            "key": "ACT-DEMO-003",
+            "values": {
+              "code": "ACT-DEMO-003",
+              "entryId": "FIN-001",
+              "startOn": "2025-03-01",
+              "dueOn": "2025-07-01",
+              "progress": 0,
+              "actionState": "PLANNED",
+              "description": "Credit insurance for large customers",
+              "descriptionFa": "بیمه‌ی اعتباری مشتریان بزرگ"
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-sample-5-assessment",
+        "list": "erm-sample-5-assessment",
+        "recordType": "erm-assessment",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "ASM-001",
+            "values": {
+              "entryId": "PRD-001",
+              "assessedOn": "2025-01-15",
+              "kind": "INHERENT",
+              "severity": 4,
+              "probability": 3
+            }
+          },
+          {
+            "key": "ASM-002",
+            "values": {
+              "entryId": "PRD-001",
+              "assessedOn": "2025-07-15",
+              "kind": "RESIDUAL",
+              "severity": 4,
+              "probability": 2
+            }
+          },
+          {
+            "key": "ASM-003",
+            "values": {
+              "entryId": "FIN-001",
+              "assessedOn": "2025-02-01",
+              "kind": "INHERENT",
+              "severity": 3,
+              "probability": 3
+            }
+          },
+          {
+            "key": "ASM-004",
+            "values": {
+              "entryId": "ITS-001",
+              "assessedOn": "2025-03-10",
+              "kind": "INHERENT",
+              "severity": 5,
+              "probability": 2
+            }
+          },
+          {
+            "key": "ASM-005",
+            "values": {
+              "entryId": "MNT-001",
+              "assessedOn": "2025-04-05",
+              "kind": "INHERENT",
+              "severity": 3,
+              "probability": 4
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-sample-5-audit",
+        "list": "erm-sample-5-audit",
+        "recordType": "erm-audit",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "AUD-001",
+            "values": {
+              "code": "AUD-001",
+              "auditKind": "UNIT",
+              "unitId": "PRD",
+              "criteria": "Risk process checklist (demo)",
+              "score": 75
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-sample-5-control",
+        "list": "erm-sample-5-control",
+        "recordType": "erm-control",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "CTL-001",
+            "values": {
+              "entryId": "PRD-001",
+              "controlType": "PREVENTIVE",
+              "effectiveness": 3,
+              "description": "Preventive maintenance plan",
+              "descriptionFa": "برنامه‌ی نگهداری پیشگیرانه"
+            }
+          },
+          {
+            "key": "CTL-002",
+            "values": {
+              "entryId": "ITS-001",
+              "controlType": "CORRECTIVE",
+              "effectiveness": 2,
+              "description": "Daily backup",
+              "descriptionFa": "پشتیبان‌گیری روزانه"
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-sample-5-event",
+        "list": "erm-sample-5-event",
+        "recordType": "erm-event",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "EVT-001",
+            "values": {
+              "code": "EVT-001",
+              "occurredOn": "2025-02-20",
+              "entryId": "PRD-001",
+              "loss": 1000,
+              "description": "Line stopped for 6 hours",
+              "descriptionFa": "توقف خط به مدت ۶ ساعت",
+              "lesson": "Keep a spare gearbox",
+              "lessonFa": "نگهداری گیربکس یدکی"
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-sample-5-kri",
+        "list": "erm-sample-5-kri",
+        "recordType": "erm-kri",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "KRI-01",
+            "values": {
+              "code": "KRI-01",
+              "unitId": "PRD",
+              "period": "MONTHLY",
+              "direction": "UP_BAD",
+              "target": 10,
+              "warning": 11,
+              "tolerance": 12.5,
+              "breach": 15,
+              "entryId": "PRD-001",
+              "title": "Unplanned downtime hours",
+              "titleFa": "ساعات توقف برنامه‌ریزی‌نشده"
+            }
+          },
+          {
+            "key": "KRI-02",
+            "values": {
+              "code": "KRI-02",
+              "unitId": "FIN",
+              "period": "QUARTERLY",
+              "direction": "UP_BAD",
+              "target": 5,
+              "warning": 5.5,
+              "tolerance": 6.25,
+              "breach": 8,
+              "entryId": "FIN-001",
+              "title": "Overdue receivables share",
+              "titleFa": "سهم مطالبات معوق"
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-sample-6-finding",
+        "list": "erm-sample-6-finding",
+        "recordType": "erm-finding",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "FND-001",
+            "values": {
+              "auditId": "AUD-001",
+              "findingClass": "MAJOR",
+              "text": "Two actions overdue without follow-up",
+              "textFa": "دو اقدام بدون پیگیری سررسیدگذشته"
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-sample-6-kri-value",
+        "list": "erm-sample-6-kri-value",
+        "recordType": "erm-kri-value",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "KRI-01-2025-01",
+            "values": {
+              "kriId": "KRI-01",
+              "period": "2025-01",
+              "value": 9.0,
+              "verified": true
+            }
+          },
+          {
+            "key": "KRI-01-2025-02",
+            "values": {
+              "kriId": "KRI-01",
+              "period": "2025-02",
+              "value": 13.0,
+              "verified": true
+            }
+          },
+          {
+            "key": "KRI-02-2025-Q1",
+            "values": {
+              "kriId": "KRI-02",
+              "period": "2025-Q1",
+              "value": 4.8,
+              "verified": true
+            }
+          }
+        ]
+      },
+      {
+        "key": "erm-strategy",
+        "list": "erm-strategy",
+        "recordType": "erm-strategy",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "ACCEPT",
+            "values": {
+              "code": "ACCEPT",
+              "title": "Accept",
+              "titleFa": "پذیرش",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "TRANSFER",
+            "values": {
+              "code": "TRANSFER",
+              "title": "Transfer or share",
+              "titleFa": "انتقال یا مشارکت",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "AVOID",
+            "values": {
+              "code": "AVOID",
+              "title": "Avoid or eliminate",
+              "titleFa": "اجتناب یا حذف",
+              "displayOrder": 30
+            }
+          },
+          {
+            "key": "REDUCE",
+            "values": {
+              "code": "REDUCE",
+              "title": "Reduce",
+              "titleFa": "کاهش",
+              "displayOrder": 40
+            }
+          },
+          {
+            "key": "EXPLOIT",
+            "values": {
+              "code": "EXPLOIT",
+              "title": "Exploit (opportunity)",
+              "titleFa": "بهره‌برداری (فرصت)",
+              "displayOrder": 50
+            }
+          },
+          {
+            "key": "ENHANCE",
+            "values": {
+              "code": "ENHANCE",
+              "title": "Enhance (opportunity)",
+              "titleFa": "افزایش (فرصت)",
+              "displayOrder": 60
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

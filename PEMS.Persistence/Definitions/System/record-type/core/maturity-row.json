@@ -22,7 +22,8 @@
           "fa": "ارزیابی"
         },
         "required": true,
-        "target": "maturity-assessment"
+        "target": "maturity-assessment",
+        "sortable": "desc"
       },
       {
         "name": "subProcess",
@@ -32,7 +33,8 @@
           "fa": "زیرفرآیند"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "currentLevel",
@@ -52,7 +54,8 @@
           "en": "Evidence (document, record, indicator)",
           "fa": "شواهد (سند، سابقه، شاخص)"
         },
-        "multiline": true
+        "multiline": true,
+        "searchable": true
       },
       {
         "name": "targetLevel",
@@ -71,7 +74,8 @@
           "en": "Action to rise",
           "fa": "اقدام ارتقا"
         },
-        "multiline": true
+        "multiline": true,
+        "searchable": true
       }
     ],
     "permissions": {
@@ -79,6 +83,7 @@
       "create": "Maturity.Edit",
       "edit": "Maturity.Edit",
       "delete": "Maturity.Approve"
-    }
+    },
+    "listPage": "/p/maturity-rows"
   }
 }

@@ -1,0 +1,858 @@
+{
+  "kind": "route",
+  "key": "legacy-redirects",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Old addresses",
+    "fa": "نشانی‌های قدیمی"
+  },
+  "description": {
+    "en": "Old addresses that do not follow the naming rule, each redirected to its screen. Addresses that follow the rule (Name, Name/Index, Name/Details/{id}, Name/Create, Name/Edit/{id}) are worked out from the page and form names.",
+    "fa": "نشانی‌های قدیمی که از قاعدهٔ نام‌گذاری پیروی نمی‌کنند، هر کدام به صفحهٔ خود هدایت می‌شود. نشانی‌های تابع قاعده (Name، Name/Index، Name/Details/{id}، Name/Create، Name/Edit/{id}) از نام صفحه‌ها و فرم‌ها به دست می‌آیند."
+  },
+  "payload": {
+    "routes": [
+      {
+        "pattern": "Admin/AuditLog/{*rest}",
+        "target": "/p/audit-log"
+      },
+      {
+        "pattern": "Admin/AuthorizationAudit/{*rest}",
+        "target": "/p/authorization-audit"
+      },
+      {
+        "pattern": "Admin/Authorization/EffectiveRole/{*rest}",
+        "target": "/p/authorization-effective-role"
+      },
+      {
+        "pattern": "Admin/Authorization/EffectiveUser/{*rest}",
+        "target": "/p/authorization-effective-user"
+      },
+      {
+        "pattern": "Admin/Authorization/Simulate/{*rest}",
+        "target": "/p/authorization-simulate"
+      },
+      {
+        "pattern": "Admin/ContractApprovalAuthority/{*rest}",
+        "target": "/p/contract-approval-authority"
+      },
+      {
+        "pattern": "Admin/Help/{*rest}",
+        "target": "/p/help-admin"
+      },
+      {
+        "pattern": "Admin/Help/History/{*rest}",
+        "target": "/p/help-history"
+      },
+      {
+        "pattern": "Admin/Help/StandardMatrix/{*rest}",
+        "target": "/p/help-standards"
+      },
+      {
+        "pattern": "Admin/NavigationMenu/{*rest}",
+        "target": "/p/navigation-menu"
+      },
+      {
+        "pattern": "Admin/NavigationVisibility/{*rest}",
+        "target": "/p/navigation-visibility"
+      },
+      {
+        "pattern": "Admin/Numbering/{*rest}",
+        "target": "/p/numbering"
+      },
+      {
+        "pattern": "Admin/Organization/{*rest}",
+        "target": "/p/organization-positions"
+      },
+      {
+        "pattern": "Admin/Organization/Chart/{*rest}",
+        "target": "/p/organization-chart"
+      },
+      {
+        "pattern": "Admin/Organization/Diagnostics/{*rest}",
+        "target": "/p/organization-issues"
+      },
+      {
+        "pattern": "Admin/OrganizationImport/{*rest}",
+        "target": "/p/organization-import"
+      },
+      {
+        "pattern": "Admin/Organization/Positions/{*rest}",
+        "target": "/p/organization-positions"
+      },
+      {
+        "pattern": "Admin/PermissionMatrix/{*rest}",
+        "target": "/p/permission-matrix"
+      },
+      {
+        "pattern": "Admin/PurchaseOrderAuthority/{*rest}",
+        "target": "/p/po-authority"
+      },
+      {
+        "pattern": "Admin/Roles/{*rest}",
+        "target": "/p/roles"
+      },
+      {
+        "pattern": "Admin/RoutingRules/{*rest}",
+        "target": "/p/routing-rules"
+      },
+      {
+        "pattern": "Admin/SecurityEvents/{*rest}",
+        "target": "/p/security-events"
+      },
+      {
+        "pattern": "Admin/StorageProviders/{*rest}",
+        "target": "/p/storage-providers"
+      },
+      {
+        "pattern": "Admin/StorageRouting/{*rest}",
+        "target": "/p/storage-routing"
+      },
+      {
+        "pattern": "Admin/Users/{*rest}",
+        "target": "/p/users"
+      },
+      {
+        "pattern": "Admin/WorkflowManagement/BindingImpact/{*rest}",
+        "target": "/p/workflow-binding-impact"
+      },
+      {
+        "pattern": "Admin/WorkflowManagement/Bindings/{*rest}",
+        "target": "/p/workflow-bindings"
+      },
+      {
+        "pattern": "Admin/WorkflowManagement/Designer/{*rest}",
+        "target": "/p/workflow-designer"
+      },
+      {
+        "pattern": "Admin/WorkflowManagement/Details/{*rest}",
+        "target": "/p/workflow-details"
+      },
+      {
+        "pattern": "Admin/WorkflowManagement/{*rest}",
+        "target": "/p/workflow-management"
+      },
+      {
+        "pattern": "AIExtraction/Review",
+        "target": "/p/ai-extraction-review"
+      },
+      {
+        "pattern": "Barcode/BulkGenerate",
+        "target": "/p/barcode-bulk"
+      },
+      {
+        "pattern": "Barcode/LabelPdf/{id}",
+        "target": "/x/barcode-label-pdf?id={id}"
+      },
+      {
+        "pattern": "Barcode/BulkLabelSheet",
+        "target": "/x/barcode-label-sheet"
+      },
+      {
+        "pattern": "Barcode/Png/{id}",
+        "target": "/x/barcode-png?id={id}"
+      },
+      {
+        "pattern": "Barcode/ResolveJson",
+        "target": "/x/barcode-resolve-json"
+      },
+      {
+        "pattern": "Barcode/Resolve",
+        "target": "/p/barcode-scan"
+      },
+      {
+        "pattern": "Barcode/Svg/{id}",
+        "target": "/x/barcode-svg?id={id}"
+      },
+      {
+        "pattern": "Barcode/Verify",
+        "target": "/p/barcode-verify"
+      },
+      {
+        "pattern": "MaintenanceCalendar/MyWork",
+        "target": "/p/calendar-my-work"
+      },
+      {
+        "pattern": "CmmsOperations/Backlog",
+        "target": "/p/maintenance-backlog"
+      },
+      {
+        "pattern": "CmmsReadiness/ClassDetail/{*rest}",
+        "target": "/p/cmms-readiness-equipment"
+      },
+      {
+        "pattern": "CriticalityAssessment/Dashboard",
+        "target": "/p/criticality-assessment-dashboard"
+      },
+      {
+        "pattern": "DCC/RegisterIncoming",
+        "target": "/f/dcc-register-incoming"
+      },
+      {
+        "pattern": "Discipline/Details/{id}",
+        "target": "/p/discipline-workspace?id={id}"
+      },
+      {
+        "pattern": "Discipline",
+        "target": "/p/discipline-workspaces"
+      },
+      {
+        "pattern": "DocumentRegister/ExportExcel",
+        "target": "/x/document-register-export"
+      },
+      {
+        "pattern": "DocumentRegister/Open/{id}",
+        "target": "/x/document-open?id={id}"
+      },
+      {
+        "pattern": "DocumentUpload",
+        "target": "/f/document-upload"
+      },
+      {
+        "pattern": "DocumentUpload/Index",
+        "target": "/f/document-upload"
+      },
+      {
+        "pattern": "EquipmentFunctionalLocationAssignment",
+        "target": "/p/efla"
+      },
+      {
+        "pattern": "EquipmentFunctionalLocationAssignment/Index",
+        "target": "/p/efla"
+      },
+      {
+        "pattern": "EquipmentFunctionalLocationAssignment/Review",
+        "target": "/p/efla-review"
+      },
+      {
+        "pattern": "EquipmentFunctionalLocationAssignment/Upload",
+        "target": "/p/efla"
+      },
+      {
+        "pattern": "EngineeringDocuments/Create",
+        "target": "/f/eng-doc-create"
+      },
+      {
+        "pattern": "EngineeringDocuments/Details/{id}",
+        "target": "/p/eng-doc-details?id={id}"
+      },
+      {
+        "pattern": "EngineeringDocuments/DownloadAttachment/{id}",
+        "target": "/Files/Download/{id}"
+      },
+      {
+        "pattern": "EngineeringDocuments/Edit/{id}",
+        "target": "/f/eng-doc-edit?id={id}"
+      },
+      {
+        "pattern": "EngineeringDocuments/UploadAttachment/{id}",
+        "target": "/f/eng-doc-upload-attachment?documentId={id}"
+      },
+      {
+        "pattern": "EngineeringDocuments",
+        "target": "/p/eng-docs"
+      },
+      {
+        "pattern": "EngineeringDocuments/Export",
+        "target": "/x/eng-docs-export"
+      },
+      {
+        "pattern": "EngineeringDocuments/Index",
+        "target": "/p/eng-docs"
+      },
+      {
+        "pattern": "EngineeringDocumentIntelligence",
+        "target": "/p/eng-intel"
+      },
+      {
+        "pattern": "EngineeringDocumentIntelligence/Index",
+        "target": "/p/eng-intel"
+      },
+      {
+        "pattern": "EngineeringDocumentIntelligence/Review/{id}",
+        "target": "/p/eng-intel-review?id={id}"
+      },
+      {
+        "pattern": "EquipmentClassification/Coverage",
+        "target": "/p/classification-coverage"
+      },
+      {
+        "pattern": "EquipmentClassification/Index",
+        "target": "/p/classification-dashboard"
+      },
+      {
+        "pattern": "EquipmentClassification/ReviewQueue",
+        "target": "/p/classification-review-queue"
+      },
+      {
+        "pattern": "EquipmentClassification",
+        "target": "/p/classification-dashboard"
+      },
+      {
+        "pattern": "Equipment/Details/{id}",
+        "target": "/p/equipment-passport?id={id}"
+      },
+      {
+        "pattern": "EquipmentImport/Review",
+        "target": "/p/equipment-import-review"
+      },
+      {
+        "pattern": "EquipmentImport/ScanPdfForm",
+        "target": "/f/equipment-scan-pdf"
+      },
+      {
+        "pattern": "FailureModeCatalog/Edit",
+        "target": "/f/failure-mode"
+      },
+      {
+        "pattern": "FailureModeCatalog/Edit/{id}",
+        "target": "/f/failure-mode?formMode=edit&failureModeId={id}"
+      },
+      {
+        "pattern": "FunctionalLocationImport",
+        "target": "/p/fl-import"
+      },
+      {
+        "pattern": "FunctionalLocationImport/Index",
+        "target": "/p/fl-import"
+      },
+      {
+        "pattern": "FunctionalLocationImport/Review",
+        "target": "/p/fl-import-review"
+      },
+      {
+        "pattern": "FunctionalLocationImport/Upload",
+        "target": "/p/fl-import"
+      },
+      {
+        "pattern": "Help/Article",
+        "target": "/p/help-article-view"
+      },
+      {
+        "pattern": "Help/Article/{code}",
+        "target": "/p/help-article-view?code={code}"
+      },
+      {
+        "pattern": "Help/Category/{id}",
+        "target": "/p/help?categoryId={id}"
+      },
+      {
+        "pattern": "MaintenanceHistoryImport",
+        "target": "/p/history-import"
+      },
+      {
+        "pattern": "MaintenanceHistoryImport/Index",
+        "target": "/p/history-import"
+      },
+      {
+        "pattern": "MaintenanceHistoryImport/Review",
+        "target": "/p/history-import-review"
+      },
+      {
+        "pattern": "Home/Error",
+        "target": "/p/status-page"
+      },
+      {
+        "pattern": "Instrument/Passport/{id}",
+        "target": "/p/instrument-passport?id={id}"
+      },
+      {
+        "pattern": "Intake/Review/{id}",
+        "target": "/p/intake-review?id={id}"
+      },
+      {
+        "pattern": "Warehouse/InventoryTransaction/{*rest}",
+        "target": "/p/inventory-ledger"
+      },
+      {
+        "pattern": "Warehouse/IrnReceipt/Details/{id}",
+        "target": "/p/irn-details?id={id}"
+      },
+      {
+        "pattern": "Warehouse/IrnReceipt/Osd/{id}",
+        "target": "/p/irn-osd?id={id}"
+      },
+      {
+        "pattern": "Kpi/Executive",
+        "target": "/p/kpi-executive"
+      },
+      {
+        "pattern": "LetterCartable/Report",
+        "target": "/p/letter-cartable-report"
+      },
+      {
+        "pattern": "LetterCompose/ComplianceExport",
+        "target": "/x/letter-compliance-csv"
+      },
+      {
+        "pattern": "LetterCompose/Compose",
+        "target": "/f/letter-compose"
+      },
+      {
+        "pattern": "Letter/Create",
+        "target": "/f/letter-register-incoming"
+      },
+      {
+        "pattern": "Letter/Dashboard",
+        "target": "/p/letter-dashboard"
+      },
+      {
+        "pattern": "Letter/ExportPdf/{id}",
+        "target": "/x/letter-pdf?id={id}"
+      },
+      {
+        "pattern": "LetterCompose/History/{id}",
+        "target": "/p/letter-history?id={id}"
+      },
+      {
+        "pattern": "Letter/MyReferrals",
+        "target": "/p/letter-my-referrals"
+      },
+      {
+        "pattern": "Letter/Reply/{id}",
+        "target": "/f/letter-compose?replyTo={id}"
+      },
+      {
+        "pattern": "LetterTemplate/Edit",
+        "target": "/f/letter-template"
+      },
+      {
+        "pattern": "LetterTemplate/Preview/{id}",
+        "target": "/p/letter-template-preview?id={id}"
+      },
+      {
+        "pattern": "Letter/Export",
+        "target": "/x/letter-export"
+      },
+      {
+        "pattern": "MaintenancePlan/Create",
+        "target": "/p/maintenance-plan-assignments"
+      },
+      {
+        "pattern": "MaintenanceStrategy/Coverage",
+        "target": "/p/strategy-coverage"
+      },
+      {
+        "pattern": "MaintenanceStrategy/Details/{id}",
+        "target": "/p/strategy-details?id={id}"
+      },
+      {
+        "pattern": "MaintenanceStrategy/ExportUncovered",
+        "target": "/x/strategy-uncovered-csv"
+      },
+      {
+        "pattern": "MaintenanceStrategy/FailureModes",
+        "target": "/x/strategy-failure-modes"
+      },
+      {
+        "pattern": "MaintenanceStrategy",
+        "target": "/p/strategy-list"
+      },
+      {
+        "pattern": "MaintenanceStrategy/Index",
+        "target": "/p/strategy-list"
+      },
+      {
+        "pattern": "MaintenanceStrategy/Tag",
+        "target": "/p/strategy-tag"
+      },
+      {
+        "pattern": "Warehouse/MaterialItem/Details/{id}",
+        "target": "/p/material-item-details?id={id}"
+      },
+      {
+        "pattern": "Warehouse/MaterialItem/{*rest}",
+        "target": "/p/material-items"
+      },
+      {
+        "pattern": "MDRImport/Review",
+        "target": "/p/mdr-import-review"
+      },
+      {
+        "pattern": "MechanicalEquipment/Passport/{id}",
+        "target": "/p/mechanical-equipment-passport?id={id}"
+      },
+      {
+        "pattern": "MOC/Raise",
+        "target": "/f/moc-raise"
+      },
+      {
+        "pattern": "MaterialRequisition/Create",
+        "target": "/f/mr-create"
+      },
+      {
+        "pattern": "MaterialRequisition/Details/{id}",
+        "target": "/p/mr-details?id={id}"
+      },
+      {
+        "pattern": "MaterialRequisition/Quotations",
+        "target": "/p/mr-quotations"
+      },
+      {
+        "pattern": "Warehouse/MrsImport/Review",
+        "target": "/p/mrs-import-review"
+      },
+      {
+        "pattern": "Notification/Open",
+        "target": "/x/notification-open"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueAdmin",
+        "target": "/p/pc-admin"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueAdmin/CommodityGroups",
+        "target": "/x/pc-admin-commodity-groups"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueAdmin/Employees",
+        "target": "/x/pc-admin-employees"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueAdmin/Index",
+        "target": "/p/pc-admin"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueAdmin/Preview",
+        "target": "/x/pc-admin-preview"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueLookup/CheckManufacturer",
+        "target": "/x/pc-check-manufacturer"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueDedup/DuplicateCandidates",
+        "target": "/x/pc-duplicate-candidates"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueLookup/Equipment",
+        "target": "/x/pc-equipment"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueDedup/ExistingParts",
+        "target": "/x/pc-existing-parts"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueLookup/Group1",
+        "target": "/x/pc-group1"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueLookup/Group2",
+        "target": "/x/pc-group2"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueLookup/Manufacturers",
+        "target": "/x/pc-manufacturers"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueReport",
+        "target": "/p/pc-report"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueReport/ExportXlsx",
+        "target": "/x/pc-report-export"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueReport/Index",
+        "target": "/p/pc-report"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueRequest/Details/{id}",
+        "target": "/p/pc-request-details?id={id}"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueRequest/Download",
+        "target": "/x/pc-request-attachment"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueRequest/Edit",
+        "target": "/f/pc-request-edit"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueRequest/Edit/{id}",
+        "target": "/f/pc-request-edit?id={id}"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueRequest/ExportPdf/{id}",
+        "target": "/x/pc-request-pdf?id={id}"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueRequest/ExportXlsx/{id}",
+        "target": "/x/pc-request-xlsx?id={id}"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueRequest",
+        "target": "/p/pc-requests"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueRequest/Index",
+        "target": "/p/pc-requests"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueLookup/ResolveTechnicalClass",
+        "target": "/x/pc-resolve-technical-class"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueLookup/Suppliers",
+        "target": "/x/pc-suppliers"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueLookup/TechnicalClass",
+        "target": "/x/pc-technical-class"
+      },
+      {
+        "pattern": "Warehouse/PartCatalogueLookup/TechnicalClasses",
+        "target": "/x/pc-technical-classes"
+      },
+      {
+        "pattern": "ProductionRun/BatchDetails/{id}",
+        "target": "/p/production-batch-details?id={id}"
+      },
+      {
+        "pattern": "Production/Dashboard",
+        "target": "/p/production-dashboard"
+      },
+      {
+        "pattern": "Production",
+        "target": "/p/production-dashboard"
+      },
+      {
+        "pattern": "Projects/{*rest}",
+        "target": "/p/projects"
+      },
+      {
+        "pattern": "PurchaseOrder/Create",
+        "target": "/f/po-create"
+      },
+      {
+        "pattern": "QC/ItpCreate",
+        "target": "/f/qc-itp-create"
+      },
+      {
+        "pattern": "QC/ItpDetails/{id}",
+        "target": "/p/qc-itp-details?id={id}"
+      },
+      {
+        "pattern": "QC/ItpIndex",
+        "target": "/p/qc-itps"
+      },
+      {
+        "pattern": "QC/Kpi",
+        "target": "/p/qc-kpi"
+      },
+      {
+        "pattern": "QC/NcrCreate",
+        "target": "/f/qc-ncr-create"
+      },
+      {
+        "pattern": "QC/NcrDetails/{id}",
+        "target": "/p/qc-ncr-details?id={id}"
+      },
+      {
+        "pattern": "QC/NcrIndex",
+        "target": "/p/qc-ncrs"
+      },
+      {
+        "pattern": "RcmFmea/ClassDetail/{id}",
+        "target": "/p/rcm-fmea-class?id={id}"
+      },
+      {
+        "pattern": "ConditionReadingImport",
+        "target": "/p/reading-import"
+      },
+      {
+        "pattern": "ConditionReadingImport/Index",
+        "target": "/p/reading-import"
+      },
+      {
+        "pattern": "ConditionReadingImport/Review",
+        "target": "/p/reading-import-review"
+      },
+      {
+        "pattern": "Relationship/BulkSuggestions",
+        "target": "/f/relationship-bulk-confirm"
+      },
+      {
+        "pattern": "Relationship/Contract/{id}",
+        "target": "/p/relationship-explorer?kind=contract&id={id}"
+      },
+      {
+        "pattern": "Relationship/Document/{id}",
+        "target": "/p/relationship-explorer?kind=document&id={id}"
+      },
+      {
+        "pattern": "Relationship/Equipment/{id}",
+        "target": "/p/relationship-explorer?kind=equipment&id={id}"
+      },
+      {
+        "pattern": "Relationship/GapReport",
+        "target": "/p/relationship-gap-report"
+      },
+      {
+        "pattern": "Relationship/Index",
+        "target": "/p/relationship-explorer"
+      },
+      {
+        "pattern": "Relationship/ProcurementPackage/{id}",
+        "target": "/p/relationship-explorer?kind=package&id={id}"
+      },
+      {
+        "pattern": "Relationship",
+        "target": "/p/relationship-explorer"
+      },
+      {
+        "pattern": "Relationship/Search",
+        "target": "/p/relationship-explorer?kind=search"
+      },
+      {
+        "pattern": "Relationship/Vendor/{id}",
+        "target": "/p/relationship-explorer?kind=vendor&id={id}"
+      },
+      {
+        "pattern": "Reliability/AiInsights",
+        "target": "/p/reliability-ai-insights"
+      },
+      {
+        "pattern": "Reliability/CBMDashboard",
+        "target": "/p/reliability-cbm-dashboard"
+      },
+      {
+        "pattern": "Reliability/ClassDetail/{id}",
+        "target": "/p/reliability-class?id={id}"
+      },
+      {
+        "pattern": "Reliability/ClassIntelligence/{id}",
+        "target": "/p/reliability-class-intelligence?id={id}"
+      },
+      {
+        "pattern": "Reliability/ConditionMonitoring",
+        "target": "/p/reliability-condition-monitoring"
+      },
+      {
+        "pattern": "Reliability/Dashboard",
+        "target": "/p/reliability-dashboard"
+      },
+      {
+        "pattern": "Reliability/DataQuality",
+        "target": "/p/reliability-data-quality"
+      },
+      {
+        "pattern": "Reliability/Details/{id}",
+        "target": "/p/reliability-equipment?id={id}"
+      },
+      {
+        "pattern": "Reliability/EquipmentProfile/{id}",
+        "target": "/p/reliability-equipment-profile?id={id}"
+      },
+      {
+        "pattern": "Reliability/Intelligence",
+        "target": "/p/reliability-intelligence"
+      },
+      {
+        "pattern": "Reliability/PredictiveMaintenance",
+        "target": "/p/reliability-predictive"
+      },
+      {
+        "pattern": "Reliability/Ram/{id}",
+        "target": "/p/reliability-ram?id={id}"
+      },
+      {
+        "pattern": "Reliability/RcmFeedback",
+        "target": "/p/reliability-rcm-feedback"
+      },
+      {
+        "pattern": "Reliability/Trend",
+        "target": "/p/reliability-trend"
+      },
+      {
+        "pattern": "Report",
+        "target": "/p/report-correspondence"
+      },
+      {
+        "pattern": "Report/Cmms",
+        "target": "/p/report-cmms"
+      },
+      {
+        "pattern": "Report/Engineering",
+        "target": "/p/report-engineering"
+      },
+      {
+        "pattern": "Report/Operations",
+        "target": "/p/report-operations"
+      },
+      {
+        "pattern": "Report/Procurement",
+        "target": "/p/report-procurement"
+      },
+      {
+        "pattern": "Report/Vdr",
+        "target": "/p/report-vdr"
+      },
+      {
+        "pattern": "MaintenanceStrategy/BulkCreate",
+        "target": "/p/strategy-bulk-assign"
+      },
+      {
+        "pattern": "MaintenanceStrategy/Create",
+        "target": "/f/strategy"
+      },
+      {
+        "pattern": "MaintenanceStrategy/Edit/{id}",
+        "target": "/f/strategy?formMode=edit&id={id}"
+      },
+      {
+        "pattern": "TableExtraction/Review",
+        "target": "/p/table-extraction-review"
+      },
+      {
+        "pattern": "Tag/{*rest}",
+        "target": "/p/tags"
+      },
+      {
+        "pattern": "Task",
+        "target": "/p/task-actions"
+      },
+      {
+        "pattern": "Task/Index",
+        "target": "/p/task-actions"
+      },
+      {
+        "pattern": "TaskManager/Admin",
+        "target": "/p/task-admin"
+      },
+      {
+        "pattern": "TaskManager/AdminSpace/{id}",
+        "target": "/p/task-admin-space?id={id}"
+      },
+      {
+        "pattern": "TaskManager/AllWork",
+        "target": "/p/task-all-work"
+      },
+      {
+        "pattern": "TaskManager/Space",
+        "target": "/p/task-backlog"
+      },
+      {
+        "pattern": "Team/OrganizationChart",
+        "target": "/p/team-org-chart"
+      },
+      {
+        "pattern": "TechnicalQuery/Raise",
+        "target": "/f/tq-raise"
+      },
+      {
+        "pattern": "VDR/Export",
+        "target": "/x/vdr-export"
+      },
+      {
+        "pattern": "VDRImport/Review",
+        "target": "/p/vdr-import-review"
+      },
+      {
+        "pattern": "Warehouse/WarehouseIntake/Details/{id}",
+        "target": "/p/warehouse-intake?id={id}"
+      }
+    ]
+  }
+}

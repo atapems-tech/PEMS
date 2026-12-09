@@ -19,7 +19,9 @@
         },
         "maxLength": 30,
         "unique": true,
-        "numbering": "EX-{jyyyy}-{seq:4}"
+        "numbering": "EX-{jyyyy}-{seq:4}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "purchaseOrderId",
@@ -164,6 +166,10 @@
       "create": "Supply.Expedite",
       "edit": "Supply.Expedite",
       "delete": "Supply.Expedite"
+    },
+    "listPage": "/p/supply-expediting",
+    "defaults": {
+      "expeditor": "$user"
     }
   }
 }

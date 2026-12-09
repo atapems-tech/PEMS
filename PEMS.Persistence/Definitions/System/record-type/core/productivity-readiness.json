@@ -22,7 +22,9 @@
           "fa": "شماره"
         },
         "maxLength": 30,
-        "numbering": "RD-{seq:2}"
+        "numbering": "RD-{seq:2}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "programId",
@@ -49,7 +51,8 @@
           "en": "Affected units",
           "fa": "واحدهای متأثر"
         },
-        "maxLength": 500
+        "maxLength": 500,
+        "searchable": true
       },
       {
         "name": "people",
@@ -130,7 +133,8 @@
           "en": "Evidence",
           "fa": "شواهد"
         },
-        "multiline": true
+        "multiline": true,
+        "searchable": true
       },
       {
         "name": "mainGap",

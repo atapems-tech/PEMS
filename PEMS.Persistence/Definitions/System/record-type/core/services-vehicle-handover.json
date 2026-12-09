@@ -32,7 +32,8 @@
           "en": "Vehicle"
         },
         "maxLength": 100,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "modelYear",
@@ -52,7 +53,8 @@
           "en": "Plate"
         },
         "maxLength": 20,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "odometerKm",
@@ -72,7 +74,8 @@
           "en": "Receiver"
         },
         "maxLength": 100,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "handoverAt",
@@ -82,7 +85,8 @@
           "en": "Date and time"
         },
         "default": "$now",
-        "required": true
+        "required": true,
+        "sortable": "desc"
       },
       {
         "name": "vehicleRequest",
@@ -91,7 +95,8 @@
           "fa": "شماره‌ی درخواست خودرو",
           "en": "Vehicle request number"
         },
-        "maxLength": 30
+        "maxLength": 30,
+        "searchable": true
       }
     ],
     "permissions": {

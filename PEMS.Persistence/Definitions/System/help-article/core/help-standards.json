@@ -1,0 +1,217 @@
+{
+  "kind": "help-article",
+  "key": "help-standards",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Standards Reference",
+    "fa": "مرجع استانداردها"
+  },
+  "payload": {
+    "category": "standards",
+    "categoryTitle": {
+      "en": "Standards Reference",
+      "fa": "مرجع استانداردها"
+    },
+    "categoryIcon": "bi-award",
+    "categoryOrder": 7,
+    "articles": [
+      {
+        "code": "standard-iso-14224",
+        "type": "StandardReference",
+        "order": 0,
+        "title": {
+          "fa": "ISO 14224 — داده‌ی قابلیت‌اطمینان و نگهداری تجهیزات",
+          "en": "ISO 14224 — Reliability and Maintenance Data for Equipment"
+        },
+        "summary": {
+          "fa": "یک روش‌شناسی و تاکسونومیِ استاندارد برای جمع‌آوری داده‌ی قابلیت‌اطمینان و نگهداری در طول چرخه‌ی عمر تجهیزات در صنایع نفت، پتروشیمی و گاز طبیعی تعریف می‌کند.",
+          "en": "Defines a standard methodology and taxonomy for collecting reliability and maintenance data across the equipment lifecycle in the petroleum, petrochemical and natural gas industries."
+        },
+        "body": {
+          "fa": "<p><strong>چیست:</strong> ISO 14224 («صنایع نفت، پتروشیمی و گاز طبیعی — جمع‌آوری و تبادل داده‌ی قابلیت‌اطمینان و نگهداری تجهیزات») یک ساختار داده و واژگان مشترک - کلاس‌های تجهیز، حالات خرابی، علل خرابی، و تاکسونومیِ آیتم‌های قابل‌نگهداری - تعریف می‌کند.</p><p><strong>چرا اهمیت دارد:</strong> بدون یک تاکسونومیِ مشترک، داده‌ی خرابیِ جمع‌آوری‌شده توسط تیم‌ها یا سیستم‌های مختلف قابل‌تجمیع یا مقایسه‌ی معنادار نیست.</p><p><strong>ارتباط با PEMS:</strong> مستندات خودِ پروژه‌ی PEMS (CLAUDE.md) صریحاً بیان می‌کند فیلدهای ISO 14224 دستور کار (FailureModeCode، FailureCauseCode، RootCause) «هم‌راستا با ISO 14224» هستند - این یک نیتِ طراحیِ مستندشده است، نه ادعای انطباق تاییدشده.</p><p><strong>پوشش فعلی PEMS:</strong> یک تاکسونومیِ حالت‌خرابی/علت/مکانیزم/اثر وجود دارد و توسط کدگذاری خرابیِ دستور کار و تحلیل FMEA استفاده می‌شود.</p><p><strong>خارج از محدوده‌ی فعلی PEMS:</strong> انطباق کاملِ تاکسونومیِ کلاس تجهیزِ ISO 14224 و فرمت رسمیِ تبادل داده‌ی قابلیت‌اطمینان مستقلاً در برابر متن منتشرشده‌ی استاندارد تایید نشده.</p>",
+          "en": "<p><strong>What it is:</strong> ISO 14224 (\"Petroleum, petrochemical and natural gas industries — Collection and exchange of reliability and maintenance data for equipment\") defines a common data structure and terminology - equipment classes, failure modes, failure causes, and maintainable-item taxonomy - so reliability/maintenance data can be collected consistently and compared across organizations.</p><p><strong>Why it matters:</strong> without a common taxonomy, failure data collected by different teams or systems can't be meaningfully aggregated or benchmarked.</p><p><strong>PEMS relevance:</strong> PEMS's own project documentation (CLAUDE.md) explicitly states its WorkOrder ISO 14224 fields (FailureModeCode, FailureCauseCode, RootCause) are \"aligned with ISO 14224\" - this is a documented design intent, not a certified compliance claim.</p><p><strong>Current PEMS coverage:</strong> a failure-mode/cause/mechanism/effect taxonomy exists and is used by WorkOrder failure coding and FMEA analysis.</p><p><strong>Outside current PEMS scope:</strong> full ISO 14224 equipment-class taxonomy conformance and formal reliability-data-exchange format have not been independently verified against the published standard.</p>"
+        },
+        "keywords": {
+          "fa": "iso 14224,داده قابلیت اطمینان,تاکسونومی خرابی",
+          "en": "iso 14224,reliability data,maintenance data,failure taxonomy"
+        },
+        "related": [
+          "concept-criticality",
+          "rcm-fmea-overview"
+        ]
+      },
+      {
+        "code": "standard-sae-ja1011",
+        "type": "StandardReference",
+        "order": 1,
+        "title": {
+          "fa": "SAE JA1011 — معیارهای ارزیابیِ فرآیندهای RCM",
+          "en": "SAE JA1011 — Evaluation Criteria for Reliability-Centered Maintenance (RCM) Processes"
+        },
+        "summary": {
+          "fa": "حداقل معیارهایی که یک فرآیند باید برآورده کند تا بتوان آن را درست RCM نامید تعریف می‌کند.",
+          "en": "Defines the minimum criteria a process must satisfy before it can properly be called RCM."
+        },
+        "body": {
+          "fa": "<p><strong>چیست:</strong> SAE JA1011 («معیارهای ارزیابی برای فرآیندهای نگهداری متمرکز بر قابلیت‌اطمینان (RCM)») هفت پرسشی که یک فرآیند RCM باید برای هر دارایی پاسخ دهد (کارکردها، خرابی‌های کارکردی، حالات خرابی، اثرات خرابی، پیامدهای خرابی، وظایف پیشگیرانه، اقدامات پیش‌فرض) را مشخص می‌کند.</p><p><strong>چرا اهمیت دارد:</strong> «RCM» در صنعت برای فرآیندهای متفاوت زیادی به‌طور سست استفاده می‌شود؛ JA1011 نقطه‌ی مرجعِ این‌که چه چیزی واقعاً واجد شرایط است.</p><p><strong>ارتباط با PEMS:</strong> ساختار ماژول RCM پی‌ام‌اس (نیاز کارکردی → خرابی کارکردی → FMEA → تصمیم RCM) مفهوماً همان توالی پرسشیِ JA1011 را دنبال می‌کند.</p><p><strong>پوشش فعلی PEMS:</strong> مدل داده‌ی نیاز-کارکردی/خرابی-کارکردی/تصمیم وجود دارد و برای ساخت تحلیل‌ها و تصمیمات RCM استفاده می‌شود.</p><p><strong>خارج از محدوده‌ی فعلی PEMS:</strong> PEMS رسماً در برابر معیارهای مشخصِ ارزیابیِ JA1011 ممیزی نشده - شباهت ساختاری یک نگاشت مفهومی است، نه گواهی.</p>",
+          "en": "<p><strong>What it is:</strong> SAE JA1011 (\"Evaluation Criteria for Reliability-Centered Maintenance (RCM) Processes\") sets out the seven questions an RCM process must answer for each asset (functions, functional failures, failure modes, failure effects, failure consequences, proactive tasks, default actions) and the criteria a process must meet to be validly called RCM.</p><p><strong>Why it matters:</strong> \"RCM\" is used loosely in industry for many different processes; JA1011 is the reference point for what genuinely qualifies.</p><p><strong>PEMS relevance:</strong> PEMS's RCM module structure (Functional Requirement → Functional Failure → FMEA → RCM Decision) conceptually follows the same question sequence JA1011 describes.</p><p><strong>Current PEMS coverage:</strong> the functional-requirement/functional-failure/decision data model exists and is used to build RCM analyses and decisions.</p><p><strong>Outside current PEMS scope:</strong> PEMS has not been formally audited against JA1011's specific evaluation criteria - the structural similarity is a conceptual mapping, not a certification.</p>"
+        },
+        "keywords": {
+          "fa": "sae ja1011,معیار ارزیابی rcm",
+          "en": "sae ja1011,rcm evaluation criteria,reliability centered maintenance"
+        },
+        "related": [
+          "concept-rcm",
+          "rcm-fmea-overview"
+        ]
+      },
+      {
+        "code": "standard-sae-ja1012",
+        "type": "StandardReference",
+        "order": 2,
+        "title": {
+          "fa": "SAE JA1012 — راهنمای استاندارد RCM",
+          "en": "SAE JA1012 — A Guide to the Reliability-Centered Maintenance (RCM) Standard"
+        },
+        "summary": {
+          "fa": "راهنمای توضیحیِ همراهِ SAE JA1011 - هر معیار ارزیابی را بسط و روشن می‌کند.",
+          "en": "The companion explanatory guide to SAE JA1011 - amplifies and clarifies each evaluation criterion."
+        },
+        "body": {
+          "fa": "<p><strong>چیست:</strong> SAE JA1012 («راهنمایی برای استاندارد نگهداری متمرکز بر قابلیت‌اطمینان (RCM)») سند همراهِ JA1011 است: هر معیار JA1011 را به زبان ساده توضیح و روشن می‌کند.</p><p><strong>چرا اهمیت دارد:</strong> JA1011 به‌تنهایی موجز است؛ JA1012 راهنمای عملی‌ای است که اکثر متخصصان واقعاً برای اعمال درست آن استفاده می‌کنند.</p><p><strong>ارتباط با PEMS:</strong> این‌جا در کنار JA1011 برای کامل‌بودن ذکر شده - راهنمای توضیحی است، نه مجموعه‌ای جدا از الزامات.</p><p><strong>پوشش فعلی PEMS / خارج از محدوده:</strong> در این افزایش مستقلاً در برابر پیاده‌سازی RCM پی‌ام‌اس ارزیابی نشده - فقط مرجع ذکر شده.</p>",
+          "en": "<p><strong>What it is:</strong> SAE JA1012 (\"A Guide to the Reliability-Centered Maintenance (RCM) Standard\") is the companion document to JA1011: it explains and clarifies each of JA1011's criteria in plain language and addresses additional issues involved in applying RCM successfully.</p><p><strong>Why it matters:</strong> JA1011 alone is terse; JA1012 is the practical guide most practitioners actually use to apply it correctly.</p><p><strong>PEMS relevance:</strong> referenced here alongside JA1011 for completeness - it is explanatory guidance, not a separate set of requirements.</p><p><strong>Current PEMS coverage / outside scope:</strong> not independently assessed against PEMS's RCM implementation in this increment - listed as Reference Only.</p>"
+        },
+        "keywords": {
+          "fa": "sae ja1012,راهنمای rcm",
+          "en": "sae ja1012,rcm guide"
+        },
+        "related": [
+          "standard-sae-ja1011"
+        ]
+      },
+      {
+        "code": "standard-iso-55001",
+        "type": "StandardReference",
+        "order": 3,
+        "title": {
+          "fa": "ISO 55001 — مدیریت دارایی، سیستم‌های مدیریت — الزامات",
+          "en": "ISO 55001 — Asset Management, Management Systems — Requirements"
+        },
+        "summary": {
+          "fa": "الزامات یک سیستم مدیریت دارایی در سطح کل سازمان را مشخص می‌کند - فراتر از هر ماژول منفردِ PEMS.",
+          "en": "Specifies requirements for an organization-wide asset management system - broader than any single PEMS module."
+        },
+        "body": {
+          "fa": "<p><strong>چیست:</strong> ISO 55001 («مدیریت دارایی — سیستم‌های مدیریت — الزامات»، بخشی از خانواده‌ی ISO 55000 در کنار 55000 و 55002) الزامات ایجاد، اجرا، نگهداری و بهبود یک سیستم مدیریت دارایی در سطح کل سازمان را مشخص می‌کند.</p><p><strong>چرا اهمیت دارد:</strong> مدیریت دارایی را به‌عنوان یک سیستم کل‌سازمانی (سیاست، اهداف، ریسک، تخصیص منابع) قاب می‌کند، نه صرفاً یک ابزار نگهداری.</p><p><strong>ارتباط با PEMS:</strong> مدل داده‌ی تجهیز/بحرانی‌بودن/استراتژی نگهداری PEMS از تفکر سبک-مدیریت-دارایی (اولویت‌بندی ریسک‌محور) پشتیبانی می‌کند، اما ISO 55001 یک سیستم مدیریتیِ کل‌سازمانی نیاز دارد که فراتر از چیزی است که یک نرم‌افزار به‌تنهایی می‌تواند فراهم کند.</p><p><strong>پوشش فعلی PEMS:</strong> رجیستر تجهیز، اولویت‌بندیِ بحرانی‌بودن‌محور، و داده‌ی برنامه‌ریزی نگهداری وجود دارد.</p><p><strong>خارج از محدوده‌ی فعلی PEMS:</strong> خودِ سیستم مدیریت داراییِ سازمانی خارج از چیزی است که هر نرم‌افزاری می‌تواند فراهم کند - PEMS یک سیستم مدیریتیِ ISO 55001 نیست و چنین ادعایی هم نمی‌کند.</p>",
+          "en": "<p><strong>What it is:</strong> ISO 55001 (\"Asset management — Management systems — Requirements\", part of the ISO 55000 family alongside 55000 and 55002) specifies requirements for establishing, implementing, maintaining and improving an organization-wide asset management system.</p><p><strong>Why it matters:</strong> it frames asset management as a whole-organization system (policy, objectives, risk, resourcing), not just a maintenance tool.</p><p><strong>PEMS relevance:</strong> PEMS's Equipment/Criticality/Maintenance Strategy data model supports asset-management-style thinking (risk-based prioritization), but ISO 55001 requires an organization-wide management system, which is far broader than what any single application can implement.</p><p><strong>Current PEMS coverage:</strong> equipment register, criticality-based prioritization, and maintenance planning data exist.</p><p><strong>Outside current PEMS scope:</strong> the organizational asset management system itself (policy, strategic asset management plan, leadership commitment) is outside what any software system can provide - PEMS is not, and does not claim to be, an ISO 55001 management system.</p>"
+        },
+        "keywords": {
+          "fa": "iso 55001,iso 55000,مدیریت دارایی",
+          "en": "iso 55001,iso 55000,asset management"
+        },
+        "related": [
+          "concept-criticality"
+        ]
+      },
+      {
+        "code": "standard-iso-9001",
+        "type": "StandardReference",
+        "order": 4,
+        "title": {
+          "fa": "ISO 9001 — سیستم‌های مدیریت کیفیت — الزامات",
+          "en": "ISO 9001 — Quality Management Systems — Requirements"
+        },
+        "summary": {
+          "fa": "پرکاربردترین استاندارد مدیریت کیفیت در جهان - مستقیماً در کدِ تایید NCR پی‌ام‌اس ارجاع داده شده.",
+          "en": "The globally-used quality management system standard - directly cited in PEMS's own NCR approval code."
+        },
+        "body": {
+          "fa": "<p><strong>چیست:</strong> ISO 9001 («سیستم‌های مدیریت کیفیت — الزامات») پرکاربردترین استاندارد مدیریت کیفیت در جهان است. بند ۸.۷ کنترل خروجی‌های نامنطبق را پوشش می‌دهد.</p><p><strong>چرا اهمیت دارد:</strong> رایج‌ترین نقطه‌ی مرجعِ مدیریت کیفیتِ بیرونی در سازمان‌های مهندسی/تولیدی است.</p><p><strong>ارتباط با PEMS:</strong> به‌طور منحصربه‌فرد در میان استانداردهای این مجموعه‌ی اولیه، خودِ کد منبع PEMS این استاندارد را با شماره‌ی بند صریحاً ارجاع می‌دهد - کامنت کدِ دروازه‌ی تایید مستقل NCR بحرانی می‌گوید «طبق ISO 9001 بند ۸.۷» وجود دارد.</p><p><strong>پوشش فعلی PEMS:</strong> گردش‌کار Disposition/تایید بحرانیِ NCR و مکانیزم نقطه‌ی توقف ITP رویه‌هایی هم‌راستا با نیت بند ۸.۷ پیاده‌سازی می‌کنند.</p><p><strong>خارج از محدوده‌ی فعلی PEMS:</strong> این یک تاثیر طراحیِ مستندشده روی یک گردش‌کار است، نه یک سیستم مدیریت کیفیتِ تاییدشده برای کل سازمان - PEMS ادعای گواهی ISO 9001 ندارد.</p>",
+          "en": "<p><strong>What it is:</strong> ISO 9001 (\"Quality management systems — Requirements\") is the world's most widely used quality management standard, specifying requirements an organization must meet to consistently provide products/services that satisfy customer and regulatory requirements. Clause 8.7 covers control of nonconforming outputs.</p><p><strong>Why it matters:</strong> it is the most common external quality-management reference point across engineering/manufacturing organizations.</p><p><strong>PEMS relevance:</strong> uniquely among the standards in this initial set, PEMS's own source code explicitly cites this standard by clause number - the NCR Critical-severity independent-approval gate's code comment states it exists \"per ISO 9001 §8.7\".</p><p><strong>Current PEMS coverage:</strong> the NCR disposition/Critical-approval workflow and ITP hold-point mechanism implement practices consistent with §8.7's intent.</p><p><strong>Outside current PEMS scope:</strong> this is a documented design influence on one workflow, not a certified quality management system covering the whole organization - PEMS does not claim ISO 9001 certification.</p>"
+        },
+        "keywords": {
+          "fa": "iso 9001,مدیریت کیفیت,ncr,بند ۸.۷",
+          "en": "iso 9001,quality management,ncr,clause 8.7"
+        },
+        "related": [
+          "concept-ncr",
+          "discipline-quality"
+        ]
+      },
+      {
+        "code": "standard-api-510",
+        "type": "StandardReference",
+        "order": 5,
+        "title": {
+          "fa": "API 510 — آیین‌نامه‌ی بازرسی مخازن تحت فشار",
+          "en": "API 510 — Pressure Vessel Inspection Code"
+        },
+        "summary": {
+          "fa": "آیین‌نامه‌ی صنعتیِ بازرسی مخازن تحت فشار در حال سرویس - ماژول بازرسی PEMS عمومی است، نه مخصوص مخزن.",
+          "en": "The industry code for in-service pressure vessel inspection - PEMS's Inspection module is generic, not vessel-specific."
+        },
+        "body": {
+          "fa": "<p><strong>چیست:</strong> API 510 («آیین‌نامه‌ی بازرسی مخازن تحت فشار: بازرسی در حال سرویس، رتبه‌بندی، تعمیر و اصلاح») بازرسی، رتبه‌بندی، تعمیر و اصلاح مخازن تحت فشار در حال سرویس و دستگاه‌های تخلیه‌ی فشار آن‌ها را پوشش می‌دهد.</p><p><strong>چرا اهمیت دارد:</strong> مرجع استاندارد فاصله‌ی بازرسی/روش‌شناسی برای مخازن تحت فشار در صنعت نفت و گاز و پتروشیمی است.</p><p><strong>ارتباط با PEMS:</strong> PEMS یک ماژول بازرسیِ عمومی دارد که می‌تواند از بازرسی ناموفق درخواست کار بسازد، اما مفاهیم مخصوصِ API 510 مثل محاسبه‌ی عمر باقی‌مانده یا فاصله‌ی بازرسیِ بر پایه‌ی نرخ خوردگی را کدگذاری نمی‌کند.</p><p><strong>پوشش فعلی PEMS:</strong> ثبت بازرسیِ عمومی و تولید درخواست کارِ پیگیری.</p><p><strong>خارج از محدوده‌ی فعلی PEMS:</strong> محاسبه‌ی فاصله‌ی بازرسیِ مخصوص API 510، روش‌شناسیِ عمر باقی‌مانده/نرخ خوردگی، و رتبه‌بندی مخزن پیاده‌سازی نشده‌اند.</p>",
+          "en": "<p><strong>What it is:</strong> API 510 (\"Pressure Vessel Inspection Code: In-Service Inspection, Rating, Repair, and Alteration\") covers inspection, rating, repair and alteration of in-service pressure vessels and their pressure-relieving devices.</p><p><strong>Why it matters:</strong> it is the standard inspection interval/methodology reference for pressure vessels across the oil &amp; gas and petrochemical industry.</p><p><strong>PEMS relevance:</strong> PEMS has a generic Inspection module (InspectionRecord/InspectionChecklist) that can raise Work Requests from failed inspections, but it does not encode API 510-specific concepts such as remaining-life calculation, corrosion-rate-based interval setting, or vessel-specific rating rules.</p><p><strong>Current PEMS coverage:</strong> generic inspection recording and follow-up work-request generation.</p><p><strong>Outside current PEMS scope:</strong> API 510-specific inspection interval calculation, remaining-life/corrosion-rate methodology, and vessel rating are not implemented.</p>"
+        },
+        "keywords": {
+          "fa": "api 510,بازرسی مخزن تحت فشار",
+          "en": "api 510,pressure vessel inspection"
+        },
+        "related": [
+          "discipline-instrumentation-control"
+        ]
+      },
+      {
+        "code": "standard-iec-61508",
+        "type": "StandardReference",
+        "order": 6,
+        "title": {
+          "fa": "IEC 61508 — ایمنی کارکردیِ سیستم‌های الکتریکی/الکترونیکی/الکترونیکِ قابل‌برنامه‌ریزی",
+          "en": "IEC 61508 — Functional Safety of Electrical/Electronic/Programmable Electronic Safety-Related Systems"
+        },
+        "summary": {
+          "fa": "چارچوب عمومیِ ایمنی کارکردی پشتِ SIL - PEMS یک مقدار SIL را ثبت می‌کند بدون پیاده‌سازیِ روش‌شناسیِ تایید آن.",
+          "en": "The generic functional-safety framework behind SIL - PEMS captures a SIL value without implementing the verification methodology."
+        },
+        "body": {
+          "fa": "<p><strong>چیست:</strong> IEC 61508 («ایمنی کارکردیِ سیستم‌های ایمنی‌محورِ الکتریکی/الکترونیکی/الکترونیکِ قابل‌برنامه‌ریزی») چارچوب پایه‌ای و عمومیِ ایمنی کارکردی است، سطوح یکپارچگیِ ایمنی (SIL ۱ تا ۴) را تعریف می‌کند.</p><p><strong>چرا اهمیت دارد:</strong> پایه‌ی استانداردهای بخشیِ مثل IEC 61511 (صنعت فرآیندی) است - SIL مفهومی است که این‌جا تعریف می‌شود.</p><p><strong>ارتباط با PEMS:</strong> رکورد ابزار دقیق یک فیلد SIL را ثبت می‌کند، مستقیماً از یک فرم ادمین/مهندسی.</p><p><strong>پوشش فعلی PEMS:</strong> یک مقدار SIL می‌تواند به‌ازای هر ابزار ثبت و نمایش داده شود.</p><p><strong>خارج از محدوده‌ی فعلی PEMS:</strong> PEMS فرآیند تعیین SIL (مثلاً LOPA، محاسبات تاییدِ SIL) یا چرخه‌ی عمر ایمنیِ گسترده‌تری که IEC 61508 نیاز دارد را محاسبه، تایید، یا مدیریت نمی‌کند - فیلد یک مقدار ذخیره‌شده است، نه محاسبه‌شده یا تاییدشده.</p>",
+          "en": "<p><strong>What it is:</strong> IEC 61508 (\"Functional safety of electrical/electronic/programmable electronic safety-related systems\") is the foundational, generic framework for functional safety, defining Safety Integrity Levels (SIL 1-4) and the lifecycle activities required to achieve them.</p><p><strong>Why it matters:</strong> it underlies sector-specific standards like IEC 61511 (process industry) - SIL is a concept defined here.</p><p><strong>PEMS relevance:</strong> the Instrument record captures a SIL field, set directly from an admin/engineering form.</p><p><strong>Current PEMS coverage:</strong> a SIL value can be recorded and displayed per instrument.</p><p><strong>Outside current PEMS scope:</strong> PEMS does not calculate, verify, or manage the SIL determination process (e.g. LOPA, SIL verification calculations) or the broader safety lifecycle IEC 61508 requires - the field is a stored value, not a computed or verified one.</p>"
+        },
+        "keywords": {
+          "fa": "iec 61508,ایمنی کارکردی,sil",
+          "en": "iec 61508,functional safety,sil"
+        },
+        "related": [
+          "discipline-instrumentation-control"
+        ]
+      },
+      {
+        "code": "standard-iec-61511",
+        "type": "StandardReference",
+        "order": 7,
+        "title": {
+          "fa": "IEC 61511 — ایمنی کارکردی: سیستم‌های ابزاردقیقِ ایمنی برای بخش صنعت فرآیندی",
+          "en": "IEC 61511 — Functional Safety: Safety Instrumented Systems for the Process Industry Sector"
+        },
+        "summary": {
+          "fa": "کاربردِ مخصوصِ صنعت فرآیندیِ IEC 61508 - در PEMS به‌عنوان یک قابلیتِ مدیریت‌شده‌ی چرخه‌عمر پیاده‌سازی نشده.",
+          "en": "The process-industry-specific application of IEC 61508 - not implemented as a lifecycle-managed capability in PEMS."
+        },
+        "body": {
+          "fa": "<p><strong>چیست:</strong> IEC 61511 («ایمنی کارکردی — سیستم‌های ابزاردقیقِ ایمنی برای بخش صنعت فرآیندی») استاندارد بخشیِ اعمال چارچوب IEC 61508 روی سیستم‌های ابزاردقیقِ ایمنی (SIS) در صنعت فرآیندی است.</p><p><strong>چرا اهمیت دارد:</strong> استانداردی است که کارخانه‌های فرآیندی برای طراحی، تایید و نگهداریِ کارکردهای ابزاردقیقِ ایمنی (مثلاً سیستم‌های توقف اضطراری) استفاده می‌کنند.</p><p><strong>ارتباط با PEMS:</strong> مدل داده‌ی ابزار دقیق/آلارم/علت‌واثرِ PEMS همان حوزه‌ی موضوعی (منطق Trip، آلارم‌های ایمنی‌محور) را لمس می‌کند اما به‌عنوان یک قابلیت اختصاصیِ مدیریت چرخه‌عمر SIS ساخته نشده.</p><p><strong>پوشش فعلی PEMS:</strong> آلارم‌ها با علت‌واثر (شامل انواع اقدام Trip/Shutdown) و یک فیلد SIL ثبت‌شده روی ابزارها.</p><p><strong>خارج از محدوده‌ی فعلی PEMS:</strong> زمان‌بندی/ردگیری تست اثبات در برابر اهداف SIL، مستندسازیِ چرخه‌عمر SIS، و تاییدِ مخصوصِ IEC 61511 پیاده‌سازی نشده‌اند.</p>",
+          "en": "<p><strong>What it is:</strong> IEC 61511 (\"Functional safety — Safety instrumented systems for the process industry sector\") is the sector-specific standard applying IEC 61508's framework to Safety Instrumented Systems (SIS) in the process industry - covering the full SIS lifecycle from design through operation and maintenance.</p><p><strong>Why it matters:</strong> it is the standard process plants use to design, verify and maintain safety instrumented functions (e.g. emergency shutdown systems).</p><p><strong>PEMS relevance:</strong> PEMS's Instrument/Alarm/Cause &amp; Effect data model touches the same subject area (trip logic, safety-related alarms) but was not built as a dedicated SIS lifecycle management capability.</p><p><strong>Current PEMS coverage:</strong> alarms with Cause &amp; Effect (including Trip/Shutdown action types) and a captured SIL field on instruments.</p><p><strong>Outside current PEMS scope:</strong> proof-test scheduling/tracking against SIL targets, SIS lifecycle documentation, and IEC 61511-specific verification are not implemented.</p>"
+        },
+        "keywords": {
+          "fa": "iec 61511,sis,سیستم ابزاردقیق ایمنی",
+          "en": "iec 61511,sis,safety instrumented system,process industry"
+        },
+        "related": [
+          "standard-iec-61508",
+          "discipline-instrumentation-control"
+        ]
+      }
+    ]
+  }
+}

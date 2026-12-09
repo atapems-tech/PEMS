@@ -22,7 +22,9 @@
           "en": "Strategic objective"
         },
         "target": "corp-strategy-objective",
-        "required": true
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "macroGoalId",

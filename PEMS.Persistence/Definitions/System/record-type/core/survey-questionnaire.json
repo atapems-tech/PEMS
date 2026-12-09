@@ -22,7 +22,9 @@
         "title": {
           "fa": "عنوان",
           "en": "Title"
-        }
+        },
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "titleFa",
@@ -31,7 +33,8 @@
         "title": {
           "fa": "عنوان فارسی",
           "en": "Persian title"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "description",

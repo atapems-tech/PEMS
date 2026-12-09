@@ -22,7 +22,8 @@
           "fa": "پروژه"
         },
         "required": true,
-        "target": "productivity-project"
+        "target": "productivity-project",
+        "sortable": "desc"
       },
       {
         "name": "member",
@@ -40,7 +41,8 @@
           "en": "Role",
           "fa": "نقش"
         },
-        "maxLength": 100
+        "maxLength": 100,
+        "searchable": true
       },
       {
         "name": "unit",
@@ -49,7 +51,8 @@
           "en": "Unit",
           "fa": "واحد"
         },
-        "maxLength": 100
+        "maxLength": 100,
+        "searchable": true
       },
       {
         "name": "tool",
@@ -66,6 +69,7 @@
       "create": "Productivity.Edit",
       "edit": "Productivity.Edit",
       "delete": "Productivity.Approve"
-    }
+    },
+    "listPage": "/p/productivity-project-members"
   }
 }

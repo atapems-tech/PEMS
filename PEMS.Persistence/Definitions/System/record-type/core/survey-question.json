@@ -30,7 +30,8 @@
         "title": {
           "fa": "ترتیب",
           "en": "Order"
-        }
+        },
+        "sortable": "asc"
       },
       {
         "name": "groupName",
@@ -39,7 +40,8 @@
         "title": {
           "fa": "گروه",
           "en": "Group"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "groupNameFa",
@@ -58,7 +60,8 @@
         "title": {
           "fa": "پرسش",
           "en": "Question"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "textFa",
@@ -67,7 +70,8 @@
         "title": {
           "fa": "پرسش فارسی",
           "en": "Persian question"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "kindId",
@@ -108,6 +112,7 @@
       "create": "Survey.Manage",
       "edit": "Survey.Manage",
       "delete": "Survey.Manage"
-    }
+    },
+    "listPage": "/p/survey-questionnaire"
   }
 }

@@ -1,0 +1,1076 @@
+{
+  "kind": "reference-data",
+  "key": "supply-reference-data",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "داده‌های مرجع تأمین",
+    "en": "Supply reference data"
+  },
+  "description": {
+    "fa": "فهرست‌های مقادیر و ردیف‌های نمونه این ماژول؛ هر فهرست کلید خود را نگه می‌دارد",
+    "en": "The value lists and sample rows of this module; each list keeps its own key"
+  },
+  "payload": {
+    "lists": [
+      {
+        "key": "supply-codes",
+        "list": "supply-codes",
+        "recordType": "supply-code",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "overall-status.SOURCING",
+            "values": {
+              "listKey": "overall-status",
+              "code": "SOURCING",
+              "title": "Sourcing",
+              "titleFa": "شناسایی منابع",
+              "sortOrder": 1
+            }
+          },
+          {
+            "key": "overall-status.RFQ",
+            "values": {
+              "listKey": "overall-status",
+              "code": "RFQ",
+              "title": "Quotation",
+              "titleFa": "استعلام",
+              "sortOrder": 2
+            }
+          },
+          {
+            "key": "overall-status.TECH_REVIEW",
+            "values": {
+              "listKey": "overall-status",
+              "code": "TECH_REVIEW",
+              "title": "Technical review",
+              "titleFa": "بررسی فنی",
+              "sortOrder": 3
+            }
+          },
+          {
+            "key": "overall-status.DECISION",
+            "values": {
+              "listKey": "overall-status",
+              "code": "DECISION",
+              "title": "Awaiting decision",
+              "titleFa": "در انتظار تصمیم",
+              "sortOrder": 4
+            }
+          },
+          {
+            "key": "overall-status.ORDERED",
+            "values": {
+              "listKey": "overall-status",
+              "code": "ORDERED",
+              "title": "Ordered",
+              "titleFa": "سفارش‌شده",
+              "sortOrder": 5
+            }
+          },
+          {
+            "key": "overall-status.MANUFACTURING",
+            "values": {
+              "listKey": "overall-status",
+              "code": "MANUFACTURING",
+              "title": "Manufacturing",
+              "titleFa": "در حال ساخت",
+              "sortOrder": 6
+            }
+          },
+          {
+            "key": "overall-status.INSPECTION",
+            "values": {
+              "listKey": "overall-status",
+              "code": "INSPECTION",
+              "title": "Inspection",
+              "titleFa": "بازرسی",
+              "sortOrder": 7
+            }
+          },
+          {
+            "key": "overall-status.SHIPPING",
+            "values": {
+              "listKey": "overall-status",
+              "code": "SHIPPING",
+              "title": "Shipping",
+              "titleFa": "حمل",
+              "sortOrder": 8
+            }
+          },
+          {
+            "key": "overall-status.DELIVERED",
+            "values": {
+              "listKey": "overall-status",
+              "code": "DELIVERED",
+              "title": "Delivered",
+              "titleFa": "تحویل‌شده",
+              "sortOrder": 9
+            }
+          },
+          {
+            "key": "overall-status.CLOSED",
+            "values": {
+              "listKey": "overall-status",
+              "code": "CLOSED",
+              "title": "Closed",
+              "titleFa": "بسته‌شده",
+              "sortOrder": 10
+            }
+          },
+          {
+            "key": "overall-status.CANCELLED",
+            "values": {
+              "listKey": "overall-status",
+              "code": "CANCELLED",
+              "title": "Cancelled",
+              "titleFa": "لغوشده",
+              "sortOrder": 11
+            }
+          },
+          {
+            "key": "bottleneck.BUDGET",
+            "values": {
+              "listKey": "bottleneck",
+              "code": "BUDGET",
+              "title": "Budget not confirmed",
+              "titleFa": "تأیید نشدن اعتبار",
+              "sortOrder": 1
+            }
+          },
+          {
+            "key": "bottleneck.SPEC",
+            "values": {
+              "listKey": "bottleneck",
+              "code": "SPEC",
+              "title": "Specification unclear",
+              "titleFa": "ابهام مشخصات",
+              "sortOrder": 2
+            }
+          },
+          {
+            "key": "bottleneck.FEW_OFFERS",
+            "values": {
+              "listKey": "bottleneck",
+              "code": "FEW_OFFERS",
+              "title": "Too few offers",
+              "titleFa": "پیشنهاد ناکافی",
+              "sortOrder": 3
+            }
+          },
+          {
+            "key": "bottleneck.APPROVAL",
+            "values": {
+              "listKey": "bottleneck",
+              "code": "APPROVAL",
+              "title": "Waiting for approval",
+              "titleFa": "در انتظار تصویب",
+              "sortOrder": 4
+            }
+          },
+          {
+            "key": "bottleneck.PAYMENT",
+            "values": {
+              "listKey": "bottleneck",
+              "code": "PAYMENT",
+              "title": "Payment pending",
+              "titleFa": "پرداخت در انتظار",
+              "sortOrder": 5
+            }
+          },
+          {
+            "key": "bottleneck.VENDOR_DOCS",
+            "values": {
+              "listKey": "bottleneck",
+              "code": "VENDOR_DOCS",
+              "title": "Vendor documents late",
+              "titleFa": "تأخیر مدارک فروشنده",
+              "sortOrder": 6
+            }
+          },
+          {
+            "key": "bottleneck.MANUFACTURE",
+            "values": {
+              "listKey": "bottleneck",
+              "code": "MANUFACTURE",
+              "title": "Manufacturing delay",
+              "titleFa": "تأخیر ساخت",
+              "sortOrder": 7
+            }
+          },
+          {
+            "key": "bottleneck.INSPECTION",
+            "values": {
+              "listKey": "bottleneck",
+              "code": "INSPECTION",
+              "title": "Inspection issue",
+              "titleFa": "مشکل بازرسی",
+              "sortOrder": 8
+            }
+          },
+          {
+            "key": "bottleneck.TRANSPORT",
+            "values": {
+              "listKey": "bottleneck",
+              "code": "TRANSPORT",
+              "title": "Transport or customs",
+              "titleFa": "حمل یا گمرک",
+              "sortOrder": 9
+            }
+          },
+          {
+            "key": "bottleneck.OTHER",
+            "values": {
+              "listKey": "bottleneck",
+              "code": "OTHER",
+              "title": "Other",
+              "titleFa": "سایر",
+              "sortOrder": 10
+            }
+          },
+          {
+            "key": "guarantee-type.BID",
+            "values": {
+              "listKey": "guarantee-type",
+              "code": "BID",
+              "title": "Bid guarantee",
+              "titleFa": "ضمانت‌نامه‌ی شرکت در مناقصه",
+              "sortOrder": 1
+            }
+          },
+          {
+            "key": "guarantee-type.ADVANCE",
+            "values": {
+              "listKey": "guarantee-type",
+              "code": "ADVANCE",
+              "title": "Advance payment guarantee",
+              "titleFa": "ضمانت‌نامه‌ی پیش‌پرداخت",
+              "sortOrder": 2
+            }
+          },
+          {
+            "key": "guarantee-type.PERFORMANCE",
+            "values": {
+              "listKey": "guarantee-type",
+              "code": "PERFORMANCE",
+              "title": "Performance guarantee",
+              "titleFa": "ضمانت‌نامه‌ی انجام تعهدات",
+              "sortOrder": 3
+            }
+          },
+          {
+            "key": "guarantee-type.WARRANTY",
+            "values": {
+              "listKey": "guarantee-type",
+              "code": "WARRANTY",
+              "title": "Warranty / good execution",
+              "titleFa": "ضمانت‌نامه‌ی حسن انجام کار",
+              "sortOrder": 4
+            }
+          },
+          {
+            "key": "guarantee-state.VALID",
+            "values": {
+              "listKey": "guarantee-state",
+              "code": "VALID",
+              "title": "Valid",
+              "titleFa": "معتبر",
+              "sortOrder": 1
+            }
+          },
+          {
+            "key": "guarantee-state.EXTENDED",
+            "values": {
+              "listKey": "guarantee-state",
+              "code": "EXTENDED",
+              "title": "Extended",
+              "titleFa": "تمدیدشده",
+              "sortOrder": 2
+            }
+          },
+          {
+            "key": "guarantee-state.RELEASED",
+            "values": {
+              "listKey": "guarantee-state",
+              "code": "RELEASED",
+              "title": "Released",
+              "titleFa": "آزادشده",
+              "sortOrder": 3
+            }
+          },
+          {
+            "key": "guarantee-state.CLAIMED",
+            "values": {
+              "listKey": "guarantee-state",
+              "code": "CLAIMED",
+              "title": "Claimed",
+              "titleFa": "ضبط‌شده",
+              "sortOrder": 4
+            }
+          },
+          {
+            "key": "guarantee-state.EXPIRED",
+            "values": {
+              "listKey": "guarantee-state",
+              "code": "EXPIRED",
+              "title": "Expired",
+              "titleFa": "منقضی",
+              "sortOrder": 5
+            }
+          },
+          {
+            "key": "evaluation-kind.INTERIM",
+            "values": {
+              "listKey": "evaluation-kind",
+              "code": "INTERIM",
+              "title": "Interim (during the work)",
+              "titleFa": "میانی (در حین کار)",
+              "sortOrder": 1
+            }
+          },
+          {
+            "key": "evaluation-kind.END",
+            "values": {
+              "listKey": "evaluation-kind",
+              "code": "END",
+              "title": "End of order or contract",
+              "titleFa": "پایان سفارش یا قرارداد",
+              "sortOrder": 2
+            }
+          },
+          {
+            "key": "supplier-level.A",
+            "values": {
+              "listKey": "supplier-level",
+              "code": "A",
+              "title": "A - preferred",
+              "titleFa": "الف - در اولویت",
+              "sortOrder": 1
+            }
+          },
+          {
+            "key": "supplier-level.B",
+            "values": {
+              "listKey": "supplier-level",
+              "code": "B",
+              "title": "B - acceptable, improvement needed",
+              "titleFa": "ب - قابل قبول، نیازمند بهبود",
+              "sortOrder": 2
+            }
+          },
+          {
+            "key": "supplier-level.C",
+            "values": {
+              "listKey": "supplier-level",
+              "code": "C",
+              "title": "C - special cases only",
+              "titleFa": "ج - فقط موارد ویژه",
+              "sortOrder": 3
+            }
+          },
+          {
+            "key": "supplier-level.D",
+            "values": {
+              "listKey": "supplier-level",
+              "code": "D",
+              "title": "D - not used",
+              "titleFa": "د - همکاری نمی‌شود",
+              "sortOrder": 4
+            }
+          },
+          {
+            "key": "level-reason.QUALIFICATION",
+            "values": {
+              "listKey": "level-reason",
+              "code": "QUALIFICATION",
+              "title": "Qualification result",
+              "titleFa": "نتیجه‌ی صلاحیت",
+              "sortOrder": 1
+            }
+          },
+          {
+            "key": "level-reason.EVALUATION",
+            "values": {
+              "listKey": "level-reason",
+              "code": "EVALUATION",
+              "title": "Performance evaluation average",
+              "titleFa": "میانگین ارزیابی عملکرد",
+              "sortOrder": 2
+            }
+          },
+          {
+            "key": "level-reason.AUDIT",
+            "values": {
+              "listKey": "level-reason",
+              "code": "AUDIT",
+              "title": "Supplier audit result",
+              "titleFa": "نتیجه‌ی ممیزی",
+              "sortOrder": 3
+            }
+          },
+          {
+            "key": "level-reason.NONCONFORMITY",
+            "values": {
+              "listKey": "level-reason",
+              "code": "NONCONFORMITY",
+              "title": "Repeated nonconformity",
+              "titleFa": "عدم انطباق تکراری",
+              "sortOrder": 4
+            }
+          },
+          {
+            "key": "finding-severity.MAJOR",
+            "values": {
+              "listKey": "finding-severity",
+              "code": "MAJOR",
+              "title": "Major",
+              "titleFa": "عمده",
+              "sortOrder": 1
+            }
+          },
+          {
+            "key": "finding-severity.MINOR",
+            "values": {
+              "listKey": "finding-severity",
+              "code": "MINOR",
+              "title": "Minor",
+              "titleFa": "جزئی",
+              "sortOrder": 2
+            }
+          },
+          {
+            "key": "finding-severity.OBSERVATION",
+            "values": {
+              "listKey": "finding-severity",
+              "code": "OBSERVATION",
+              "title": "Observation",
+              "titleFa": "مشاهده",
+              "sortOrder": 3
+            }
+          },
+          {
+            "key": "committee-decision.AWARD",
+            "values": {
+              "listKey": "committee-decision",
+              "code": "AWARD",
+              "title": "Award to the selected bidder",
+              "titleFa": "انتخاب برنده",
+              "sortOrder": 1
+            }
+          },
+          {
+            "key": "committee-decision.NEGOTIATE",
+            "values": {
+              "listKey": "committee-decision",
+              "code": "NEGOTIATE",
+              "title": "Negotiate before award",
+              "titleFa": "مذاکره پیش از انتخاب",
+              "sortOrder": 2
+            }
+          },
+          {
+            "key": "committee-decision.RENEW",
+            "values": {
+              "listKey": "committee-decision",
+              "code": "RENEW",
+              "title": "Renew the inquiry or tender",
+              "titleFa": "تجدید استعلام یا مناقصه",
+              "sortOrder": 3
+            }
+          },
+          {
+            "key": "committee-decision.CANCEL",
+            "values": {
+              "listKey": "committee-decision",
+              "code": "CANCEL",
+              "title": "Cancel the purchase",
+              "titleFa": "لغو خرید",
+              "sortOrder": 4
+            }
+          }
+        ]
+      },
+      {
+        "key": "supply-deal-levels",
+        "list": "supply-deal-levels",
+        "recordType": "supply-deal-level",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "MINOR",
+            "values": {
+              "code": "MINOR",
+              "title": "Minor",
+              "titleFa": "جزئی",
+              "upperLimit": 50000,
+              "minQuotations": 3,
+              "sealedOpening": false,
+              "route": "Direct purchase after quotations",
+              "routeFa": "خرید مستقیم پس از استعلام",
+              "leadTimeDays": 20,
+              "sortOrder": 1
+            }
+          },
+          {
+            "key": "MEDIUM",
+            "values": {
+              "code": "MEDIUM",
+              "title": "Medium",
+              "titleFa": "متوسط",
+              "upperLimit": 500000,
+              "minQuotations": 3,
+              "sealedOpening": true,
+              "route": "Sealed written inquiry",
+              "routeFa": "استعلام کتبی با پاکات لاک‌شده",
+              "leadTimeDays": 45,
+              "sortOrder": 2
+            }
+          },
+          {
+            "key": "MAJOR",
+            "values": {
+              "code": "MAJOR",
+              "title": "Major",
+              "titleFa": "عمده",
+              "minQuotations": 3,
+              "sealedOpening": true,
+              "route": "Tender",
+              "routeFa": "مناقصه",
+              "leadTimeDays": 90,
+              "sortOrder": 3
+            }
+          }
+        ]
+      },
+      {
+        "key": "supply-indicators",
+        "list": "supply-indicators",
+        "recordType": "indicators-indicator",
+        "owner": "application",
+        "rows": [
+          {
+            "key": "SUP-KPI-01",
+            "values": {
+              "code": "SUP-KPI-01",
+              "process": "Procurement and supply",
+              "name": "Open packages with a bottleneck",
+              "nameFa": "سهم بسته‌های دارای گلوگاه",
+              "formula": "packages with a bottleneck / open packages",
+              "uom": "%",
+              "direction": "DIRECTION__DOWN",
+              "period": "PERIOD__MONTH",
+              "source": "SOURCE__BANK",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "SUP-KPI-02",
+            "values": {
+              "code": "SUP-KPI-02",
+              "process": "Procurement and supply",
+              "name": "Medium deals below the minimum quotations",
+              "nameFa": "معاملات متوسط با پیشنهاد کمتر از حداقل",
+              "formula": "medium deals with fewer quotations than required / medium deals",
+              "uom": "%",
+              "direction": "DIRECTION__DOWN",
+              "period": "PERIOD__MONTH",
+              "source": "SOURCE__BANK",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "SUP-KPI-03",
+            "values": {
+              "code": "SUP-KPI-03",
+              "process": "Procurement and supply",
+              "name": "Inspection rejection rate",
+              "nameFa": "نرخ رد بازرسی",
+              "formula": "rejected inspections / inspections",
+              "uom": "%",
+              "direction": "DIRECTION__DOWN",
+              "period": "PERIOD__MONTH",
+              "source": "SOURCE__BANK",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "SUP-KPI-04",
+            "values": {
+              "code": "SUP-KPI-04",
+              "process": "Procurement and supply",
+              "name": "Guarantees close to expiry",
+              "nameFa": "ضمانت‌نامه‌های نزدیک انقضا",
+              "formula": "valid guarantees expiring within N days",
+              "uom": "count",
+              "direction": "DIRECTION__DOWN",
+              "period": "PERIOD__MONTH",
+              "source": "SOURCE__BANK",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "SUP-KPI-05",
+            "values": {
+              "code": "SUP-KPI-05",
+              "process": "Procurement and supply",
+              "name": "Mean delivery deviation",
+              "nameFa": "میانگین انحراف تحویل",
+              "formula": "mean (actual delivery - contractual delivery), in days",
+              "uom": "days",
+              "direction": "DIRECTION__DOWN",
+              "period": "PERIOD__MONTH",
+              "source": "SOURCE__BANK",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "SUP-KPI-06",
+            "values": {
+              "code": "SUP-KPI-06",
+              "process": "Procurement and supply",
+              "name": "On-time delivery rate",
+              "nameFa": "نرخ تحویل به‌موقع",
+              "formula": "packages delivered by the contractual date / packages delivered",
+              "uom": "%",
+              "direction": "DIRECTION__UP",
+              "period": "PERIOD__QUARTER",
+              "source": "SOURCE__BANK",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "SUP-KPI-07",
+            "values": {
+              "code": "SUP-KPI-07",
+              "process": "Procurement and supply",
+              "name": "Plan adherence",
+              "nameFa": "پایبندی به برنامه",
+              "formula": "plan packages with a request registered by the planned date / due plan packages",
+              "uom": "%",
+              "direction": "DIRECTION__UP",
+              "period": "PERIOD__MONTH",
+              "source": "SOURCE__BANK",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "SUP-KPI-08",
+            "values": {
+              "code": "SUP-KPI-08",
+              "process": "Procurement and supply",
+              "name": "Suppliers evaluated",
+              "nameFa": "تأمین‌کنندگان ارزیابی‌شده",
+              "formula": "suppliers with a valid evaluation / active suppliers",
+              "uom": "%",
+              "direction": "DIRECTION__UP",
+              "period": "PERIOD__HALF",
+              "source": "SOURCE__BANK",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "SUP-KPI-09",
+            "values": {
+              "code": "SUP-KPI-09",
+              "process": "Procurement and supply",
+              "name": "Mean end-of-order score",
+              "nameFa": "میانگین امتیاز پایان کار",
+              "formula": "mean end-of-order evaluation score",
+              "uom": "score",
+              "direction": "DIRECTION__UP",
+              "period": "PERIOD__QUARTER",
+              "source": "SOURCE__BANK",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "SUP-KPI-10",
+            "values": {
+              "code": "SUP-KPI-10",
+              "process": "Procurement and supply",
+              "name": "Returned purchases",
+              "nameFa": "خریدهای مرجوعی",
+              "formula": "returned purchases / purchases received",
+              "uom": "%",
+              "direction": "DIRECTION__DOWN",
+              "period": "PERIOD__MONTH",
+              "source": "SOURCE__BANK",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "SUP-KPI-11",
+            "values": {
+              "code": "SUP-KPI-11",
+              "process": "Procurement and supply",
+              "name": "Open request value",
+              "nameFa": "ارزش درخواست‌های باز",
+              "formula": "total estimate of requests not yet ordered",
+              "uom": "amount",
+              "direction": "DIRECTION__DOWN",
+              "period": "PERIOD__MONTH",
+              "source": "SOURCE__BANK",
+              "approval": "APPROVAL__DRAFT"
+            }
+          }
+        ]
+      },
+      {
+        "key": "supply-progress-steps",
+        "list": "supply-progress-steps",
+        "recordType": "supply-progress-step",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "BEFORE_ORDER.SOURCES",
+            "values": {
+              "code": "BEFORE_ORDER.SOURCES",
+              "title": "Supplier sources",
+              "titleFa": "شناسایی منابع",
+              "phase": "Before order",
+              "phaseFa": "پیش از سفارش",
+              "phaseWeight": 0.2,
+              "stepWeight": 0.1,
+              "sortOrder": 1
+            }
+          },
+          {
+            "key": "BEFORE_ORDER.RFQ",
+            "values": {
+              "code": "BEFORE_ORDER.RFQ",
+              "title": "Request for quotation",
+              "titleFa": "استعلام",
+              "phase": "Before order",
+              "phaseFa": "پیش از سفارش",
+              "phaseWeight": 0.2,
+              "stepWeight": 0.2,
+              "sortOrder": 2
+            }
+          },
+          {
+            "key": "BEFORE_ORDER.TECH_EVAL",
+            "values": {
+              "code": "BEFORE_ORDER.TECH_EVAL",
+              "title": "Technical evaluation",
+              "titleFa": "ارزیابی فنی",
+              "phase": "Before order",
+              "phaseFa": "پیش از سفارش",
+              "phaseWeight": 0.2,
+              "stepWeight": 0.2,
+              "sortOrder": 3
+            }
+          },
+          {
+            "key": "BEFORE_ORDER.COMMERCIAL",
+            "values": {
+              "code": "BEFORE_ORDER.COMMERCIAL",
+              "title": "Commercial offer and decision",
+              "titleFa": "پیشنهاد مالی و تصمیم",
+              "phase": "Before order",
+              "phaseFa": "پیش از سفارش",
+              "phaseWeight": 0.2,
+              "stepWeight": 0.2,
+              "sortOrder": 4
+            }
+          },
+          {
+            "key": "BEFORE_ORDER.CONTRACT",
+            "values": {
+              "code": "BEFORE_ORDER.CONTRACT",
+              "title": "Contract or order",
+              "titleFa": "قرارداد یا سفارش",
+              "phase": "Before order",
+              "phaseFa": "پیش از سفارش",
+              "phaseWeight": 0.2,
+              "stepWeight": 0.2,
+              "sortOrder": 5
+            }
+          },
+          {
+            "key": "BEFORE_ORDER.GUARANTEE",
+            "values": {
+              "code": "BEFORE_ORDER.GUARANTEE",
+              "title": "Guarantees received",
+              "titleFa": "دریافت تضامین",
+              "phase": "Before order",
+              "phaseFa": "پیش از سفارش",
+              "phaseWeight": 0.2,
+              "stepWeight": 0.1,
+              "sortOrder": 6
+            }
+          },
+          {
+            "key": "AFTER_ORDER.VENDOR_DOCS",
+            "values": {
+              "code": "AFTER_ORDER.VENDOR_DOCS",
+              "title": "Vendor documents approved",
+              "titleFa": "تأیید مدارک فروشنده",
+              "phase": "After order",
+              "phaseFa": "پس از سفارش",
+              "phaseWeight": 0.7,
+              "stepWeight": 0.15,
+              "sortOrder": 7
+            }
+          },
+          {
+            "key": "AFTER_ORDER.SUB_ORDERS",
+            "values": {
+              "code": "AFTER_ORDER.SUB_ORDERS",
+              "title": "Materials and sub-orders placed",
+              "titleFa": "سفارش مواد و زیرسفارش‌ها",
+              "phase": "After order",
+              "phaseFa": "پس از سفارش",
+              "phaseWeight": 0.7,
+              "stepWeight": 0.15,
+              "sortOrder": 8
+            }
+          },
+          {
+            "key": "AFTER_ORDER.MANUFACTURE",
+            "values": {
+              "code": "AFTER_ORDER.MANUFACTURE",
+              "title": "Manufacturing",
+              "titleFa": "ساخت",
+              "phase": "After order",
+              "phaseFa": "پس از سفارش",
+              "phaseWeight": 0.7,
+              "stepWeight": 0.4,
+              "sortOrder": 9
+            }
+          },
+          {
+            "key": "AFTER_ORDER.INSPECTION",
+            "values": {
+              "code": "AFTER_ORDER.INSPECTION",
+              "title": "Inspection and release",
+              "titleFa": "بازرسی و ترخیص",
+              "phase": "After order",
+              "phaseFa": "پس از سفارش",
+              "phaseWeight": 0.7,
+              "stepWeight": 0.1,
+              "sortOrder": 10
+            }
+          },
+          {
+            "key": "AFTER_ORDER.DELIVERY",
+            "values": {
+              "code": "AFTER_ORDER.DELIVERY",
+              "title": "Delivered to site",
+              "titleFa": "تحویل در سایت",
+              "phase": "After order",
+              "phaseFa": "پس از سفارش",
+              "phaseWeight": 0.7,
+              "stepWeight": 0.2,
+              "sortOrder": 11
+            }
+          },
+          {
+            "key": "COMPLETION.SPARES",
+            "values": {
+              "code": "COMPLETION.SPARES",
+              "title": "Spare parts",
+              "titleFa": "قطعات یدکی",
+              "phase": "Completion",
+              "phaseFa": "تکمیلی",
+              "phaseWeight": 0.1,
+              "stepWeight": 0.5,
+              "sortOrder": 12
+            }
+          },
+          {
+            "key": "COMPLETION.FINAL_DOCS",
+            "values": {
+              "code": "COMPLETION.FINAL_DOCS",
+              "title": "Final documentation",
+              "titleFa": "مدارک نهایی",
+              "phase": "Completion",
+              "phaseFa": "تکمیلی",
+              "phaseWeight": 0.1,
+              "stepWeight": 0.5,
+              "sortOrder": 13
+            }
+          }
+        ]
+      },
+      {
+        "key": "supply-purchase-models",
+        "list": "supply-purchase-models",
+        "recordType": "supply-purchase-model",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "PROJECT_MR",
+            "values": {
+              "code": "PROJECT_MR",
+              "title": "Project material requisition",
+              "titleFa": "درخواست مواد پروژه",
+              "documents": "MR, data sheet, inspection and test plan",
+              "documentsFa": "درخواست مواد، برگه‌ی مشخصات، طرح بازرسی و آزمون",
+              "sortOrder": 1
+            }
+          },
+          {
+            "key": "STOCK_INDENT",
+            "values": {
+              "code": "STOCK_INDENT",
+              "title": "Stock indent",
+              "titleFa": "ایندنت انبار",
+              "documents": "Indent, stock check",
+              "documentsFa": "ایندنت، کنترل موجودی",
+              "sortOrder": 2
+            }
+          },
+          {
+            "key": "SERVICE",
+            "values": {
+              "code": "SERVICE",
+              "title": "Service",
+              "titleFa": "خدمت",
+              "documents": "Scope of work",
+              "documentsFa": "شرح کار",
+              "sortOrder": 3
+            }
+          },
+          {
+            "key": "SPECIAL",
+            "values": {
+              "code": "SPECIAL",
+              "title": "Special or exempt",
+              "titleFa": "ویژه یا استثنا",
+              "documents": "Justification, approval",
+              "documentsFa": "توجیه، تأییدیه",
+              "sortOrder": 4
+            }
+          },
+          {
+            "key": "PETTY_CASH",
+            "values": {
+              "code": "PETTY_CASH",
+              "title": "Petty cash",
+              "titleFa": "تنخواه",
+              "documents": "Petty-cash form, three quotations, receipt",
+              "documentsFa": "فرم تنخواه، سه استعلام، رسید",
+              "sortOrder": 5
+            }
+          }
+        ]
+      },
+      {
+        "key": "supply-sample-plan",
+        "list": "supply-sample-plan",
+        "recordType": "supply-annual-plan",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-AP-1",
+            "values": {
+              "code": "DEMO-AP-1",
+              "planYear": 1405,
+              "title": "Sample annual procurement plan",
+              "titleFa": "برنامه‌ی سالانه‌ی تأمین نمونه",
+              "basis": "Synthetic demo data"
+            }
+          }
+        ]
+      },
+      {
+        "key": "supply-sample-plan-packages",
+        "list": "supply-sample-plan-packages",
+        "recordType": "supply-plan-package",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-PK-1",
+            "values": {
+              "planId": "DEMO-AP-1",
+              "title": "Sample pumps package",
+              "titleFa": "بسته‌ی نمونه‌ی پمپ‌ها",
+              "purchaseModelId": "PROJECT_MR",
+              "dealLevelId": "MAJOR",
+              "estimatedValue": 600000,
+              "needDate": "2026-09-01",
+              "leadTimeDays": 90,
+              "safetyMarginDays": 14,
+              "plannedStart": "2026-05-20",
+              "owner": "demo.user",
+              "unitName": "Sample unit A",
+              "stateId": "overall-status.SOURCING"
+            }
+          },
+          {
+            "key": "DEMO-PK-2",
+            "values": {
+              "planId": "DEMO-AP-1",
+              "title": "Sample lubricants package",
+              "titleFa": "بسته‌ی نمونه‌ی روان‌کارها",
+              "purchaseModelId": "STOCK_INDENT",
+              "dealLevelId": "MINOR",
+              "estimatedValue": 30000,
+              "needDate": "2026-05-01",
+              "leadTimeDays": 20,
+              "safetyMarginDays": 14,
+              "plannedStart": "2026-03-28",
+              "owner": "demo.user",
+              "unitName": "Sample unit B",
+              "stateId": "overall-status.SOURCING"
+            }
+          }
+        ]
+      },
+      {
+        "key": "supply-sample-routes",
+        "list": "supply-sample-routes",
+        "recordType": "supply-purchase-route",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-RT-1",
+            "values": {
+              "code": "DEMO-RT-1",
+              "requestReference": "REQ-0001",
+              "subject": "Sample consumables indent",
+              "purchaseModelId": "STOCK_INDENT",
+              "estimatedValue": 12000,
+              "dealLevel": "MINOR",
+              "sealedOpening": false,
+              "splitSuspected": false,
+              "buyer": "demo.user"
+            }
+          },
+          {
+            "key": "DEMO-RT-2",
+            "values": {
+              "code": "DEMO-RT-2",
+              "requestReference": "REQ-0002",
+              "subject": "Sample process equipment package",
+              "purchaseModelId": "PROJECT_MR",
+              "estimatedValue": 850000,
+              "dealLevel": "MAJOR",
+              "sealedOpening": true,
+              "splitSuspected": false,
+              "buyer": "demo.user"
+            }
+          },
+          {
+            "key": "DEMO-RT-3",
+            "values": {
+              "code": "DEMO-RT-3",
+              "requestReference": "REQ-0003",
+              "subject": "Sample maintenance service",
+              "purchaseModelId": "SERVICE",
+              "estimatedValue": 140000,
+              "dealLevel": "MEDIUM",
+              "sealedOpening": true,
+              "splitSuspected": false,
+              "buyer": "demo.user"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

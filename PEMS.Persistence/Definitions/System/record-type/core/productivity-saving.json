@@ -22,7 +22,9 @@
           "fa": "شماره"
         },
         "maxLength": 30,
-        "numbering": "SV-{jyyyy}-{seq:3}"
+        "numbering": "SV-{jyyyy}-{seq:3}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "sourceKind",
@@ -50,7 +52,8 @@
           "en": "Suggestion reference",
           "fa": "ارجاع پیشنهاد"
         },
-        "maxLength": 60
+        "maxLength": 60,
+        "searchable": true
       },
       {
         "name": "baselineSource",
@@ -59,7 +62,8 @@
           "en": "Baseline source",
           "fa": "منبع مبنا"
         },
-        "maxLength": 300
+        "maxLength": 300,
+        "searchable": true
       },
       {
         "name": "baselinePeriod",
@@ -68,7 +72,8 @@
           "en": "Baseline period",
           "fa": "دوره‌ی مبنا"
         },
-        "maxLength": 60
+        "maxLength": 60,
+        "searchable": true
       },
       {
         "name": "evidence",
@@ -297,6 +302,7 @@
       "create": "Productivity.Edit",
       "edit": "Productivity.Edit",
       "delete": "Productivity.Approve"
-    }
+    },
+    "listPage": "/p/productivity-savings"
   }
 }
