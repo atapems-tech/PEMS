@@ -115,7 +115,7 @@ public sealed class DefinitionSchemasTests
     public void The_options_of_a_component_instance_follow_the_component_manifest()
     {
         var registry = new PemsComponentRegistry();
-        var provider = new DefinitionSchemaGridProvider(null!, null, new ComponentManifestCatalog(registry));
+        var provider = new DefinitionSchemaGridProvider(null!, new ComponentManifestCatalog(registry));
         var page = P("""{"regions":{"header":[{"id":"b","component":"button","options":{"label":{"en":"Go","fa":"برو"}}},{"id":"t","component":"def:entity-list","options":{}}]}}""");
 
         var options = provider.ComponentOptions(page, "/regions/header/0/options");
