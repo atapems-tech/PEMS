@@ -27,6 +27,10 @@ public sealed record AggregateMeasure(string Name, string Function, int? ValueIn
 /// <item><c>lookups</c> label the group key with a property of another registered entity, in the grid's lookup shape: <c>[ { "name": "disciplineName", "entity": "Discipline",
 /// "foreignKey": "DisciplineId", "label": "Name" } ]</c>. The foreign key is the <c>groupBy</c> property (not with a month bucket); the labels are read for the groups of the page, and a user who may
 /// not read the looked-up entity gets null in that column, as in the grid.</item>
+/// <item>SCRUM-1158: <c>"through": "WorkOrder"</c>, a reference of the entity to a registered parent (its key readable here), aggregates the rows of the parents the page's filters keep:
+/// the request's grid filters apply to the parent (<c>f.status=eq:Open</c> is <c>WorkOrder.Status</c>), the reader needs the parent's full read, and only rows whose parent the reader may
+/// see under the parent's row scope count. The fixed where can name the parent too, as a path (<c>"WorkOrder.Priority": "Critical"</c>). The CMMS spare cost of the filtered work orders:
+/// <c>{ "entity": "MaintenanceSpareUsage", "through": "WorkOrder", "where": { "IsActive": true }, "measures": [ { "name": "spareCost", "fn": "sum", "property": "TotalCost" } ] }</c>.</item>
 /// </list>
 /// </summary>
 public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : IGridDataProvider
@@ -84,6 +88,9 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
             }
         }
         if (parameters["where"] is JsonObject where) errors.AddRange(EntityFilters.Validate(entity, where, "/where"));
+        // SCRUM-1158: the parent the page's filters apply to
+        if (parameters["through"] is { } through && (EntityJson.Str(through) is not { Length: > 0 } navigation || EntityFilters.Reference(entity, navigation, catalog, out _, out _) is null))
+            errors.Add(new("/through", "not-readable", "Def_Err_NotReadable", $"through is a reference of {entity.Name} to a registered entity whose key is readable here."));
         if (parameters["lookups"] is { } lookupsNode)
         {
             if (lookupsNode is not JsonArray lookups || lookups.Count > MaxLookups) errors.Add(new("/lookups", "wrong-type", "Def_Err_Type", $"lookups is a list of at most {MaxLookups} lookups."));
@@ -127,14 +134,26 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         var where = whereObject?.Where(w => !EntityFilters.IsFilterForm(w.Key, w.Value))
             .ToDictionary(w => w.Key, w => w.Value is JsonValue jv && jv.TryGetValue<string>(out var text) ? text : w.Value?.ToJsonString(), StringComparer.Ordinal) ?? new Dictionary<string, string?>(StringComparer.Ordinal);
         var user = SignedInUser.From(scope.ServiceProvider, request.UserName);   // SCRUM-1177: "$user.employeeId" and "$user.name" of the fixed where and the measure where, never from the address
-        var filters = EntityFilters.FromWhere(whereObject, user).Concat(request.Grid.Filters).ToList();
+        // SCRUM-1158: with "through" the page's filters are on the parent: the reader needs its full read, and its row scope keeps only the rows of parents the reader may see
+        IReadOnlyList<GridFilter> pageFilters = request.Grid.Filters;
+        PropertyInfo? throughNavigation = null;
+        LambdaExpression? parentVisible = null;
+        if (request.Parameters.GetValueOrDefault("through") is { Length: > 0 } throughName)
+        {
+            var parent = EntityFilters.Reference(entity, throughName, catalog, out throughNavigation, out _) ?? throw new GridQueryException($"\"{throughName}\" is not a reference of {entity.Name} to a registered entity.");
+            if (!await EntityAccess.CanReadAsync(scope.ServiceProvider, parent, request.Roles, ct)) throw new UnauthorizedAccessException();
+            parentVisible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, parent, request.Roles, request.UserName, ct, catalog: catalog);
+            pageFilters = pageFilters.Select(f => f with { Field = throughNavigation!.Name + "." + f.Field }).ToList();
+        }
+        var filters = EntityFilters.FromWhere(whereObject, user).Concat(pageFilters).ToList();
         // SCRUM-1171: under a read grant the group, the measured values and the plain where are granted fields; the filters are checked against the same set (EntityFilters.Fields)
         if (!EntityAccess.Covers(readable, entity, valueProperties.Concat(where.Keys).Concat(groupBy is null ? Array.Empty<string>() : [groupBy]))) throw new UnauthorizedAccessException();
         var maxRows = int.TryParse(request.Parameters.GetValueOrDefault("maxRows"), CultureInfo.InvariantCulture, out var configured) ? Math.Clamp(configured, 1, AbsoluteMaxRows) : DefaultMaxRows;
 
         var load = typeof(EntityAggregateProvider).GetMethod(nameof(Load), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
         var rows = await (Task<List<object?[]>>)load.Invoke(null, [db, entity, readable, visible, groupBy, valueProperties, where, filters,
-            measureFilters.Select(f => (IReadOnlyList<GridFilter>)EntityFilters.FromWhere(JsonNode.Parse(f) as JsonObject, user).Concat(Plain(JsonNode.Parse(f) as JsonObject)).ToList()).ToList(), maxRows, ct])!;
+            measureFilters.Select(f => (IReadOnlyList<GridFilter>)EntityFilters.FromWhere(JsonNode.Parse(f) as JsonObject, user).Concat(Plain(JsonNode.Parse(f) as JsonObject)).ToList()).ToList(), maxRows,
+            throughNavigation, parentVisible, catalog, ct])!;
         List<Dictionary<string, object?>> grouped;
         if (groupBy is null) grouped = [Totals(rows, measures)];
         else if (request.Parameters.GetValueOrDefault("bucket") == "month")
@@ -187,7 +206,8 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
     /// at most <paramref name="maxRows"/> of them.
     /// </summary>
     private static async Task<List<object?[]>> Load<T>(PEMSDbContext db, EntityRegistration entity, IReadOnlySet<string> readable, LambdaExpression? visible, string? groupBy, IReadOnlyList<string> valueProperties, IReadOnlyDictionary<string, string?> where,
-        IReadOnlyList<GridFilter> filters, IReadOnlyList<IReadOnlyList<GridFilter>> measureFilters, int maxRows, CancellationToken ct) where T : class
+        IReadOnlyList<GridFilter> filters, IReadOnlyList<IReadOnlyList<GridFilter>> measureFilters, int maxRows, PropertyInfo? throughNavigation, LambdaExpression? parentVisible, EntityCatalog catalog,
+        CancellationToken ct) where T : class
     {
         var x = Expression.Parameter(typeof(T), "x");
         Expression? predicate = null;
@@ -205,8 +225,23 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         var selector = Expression.Lambda<Func<T, object?[]>>(Expression.NewArrayInit(typeof(object), columns), x);
         IQueryable<T> query = EntityRows.Of<T>(db, visible);
         if (predicate is not null) query = query.Where(Expression.Lambda<Func<T, bool>>(predicate, x));
-        query = EntityFilters.Apply(query, entity, filters, readable: readable);
+        if (throughNavigation is not null && parentVisible is not null) query = query.Where(ParentVisible<T>(throughNavigation, parentVisible));   // SCRUM-1158
+        query = EntityFilters.Apply(query, entity, filters, catalog, readable);
         return await query.Take(maxRows).Select(selector).ToListAsync(ct);
+    }
+
+    /// <summary>SCRUM-1158: <c>x =&gt; x.Parent != null &amp;&amp; (the parent's row scope over x.Parent)</c>.</summary>
+    internal static Expression<Func<T, bool>> ParentVisible<T>(PropertyInfo navigation, LambdaExpression parentVisible) where T : class
+    {
+        var x = Expression.Parameter(typeof(T), "x");
+        var parent = Expression.Property(x, navigation);
+        var body = new ParameterSwap(parentVisible.Parameters[0], parent).Visit(parentVisible.Body);
+        return Expression.Lambda<Func<T, bool>>(Expression.AndAlso(Expression.NotEqual(parent, Expression.Constant(null, parent.Type)), body), x);
+    }
+
+    private sealed class ParameterSwap(ParameterExpression from, Expression to) : ExpressionVisitor
+    {
+        protected override Expression VisitParameter(ParameterExpression node) => node == from ? to : base.VisitParameter(node);
     }
 
     private static decimal? Number(object? value) => value is null ? null : Convert.ToDecimal(value, CultureInfo.InvariantCulture);

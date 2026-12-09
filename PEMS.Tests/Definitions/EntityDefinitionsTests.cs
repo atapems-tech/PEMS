@@ -931,6 +931,49 @@ public sealed class EntityDefinitionsTests
         ctx.SaveChanges();
     }
 
+    // SCRUM-1158: tags (no scope of their own) aggregated through their letter: the page's filters are on the letter and only the tags of letters the reader may see count
+    private static readonly EntityCatalog TagsThroughLetter = new EntityCatalog()
+        .Add<Letter>("LetterId", e => e.Rows(Letters.Get("Letter")!.RowScope!).Readable("Subject", "Status", "ConfidentialityLevel"))
+        .Add<LetterTag>("LetterTagId", e => e.Readable("LetterId", "TagId"));
+
+    private static async Task<int> TagCount(IServiceScopeFactory scopes, EntityCatalog catalog, string user, string? through, params (string Key, string Value)[] page)
+    {
+        var parameters = new Dictionary<string, string?> { ["entity"] = "LetterTag", ["measures"] = """[{"name":"tags","fn":"count"}]""" };
+        if (through is not null) parameters["through"] = through;
+        var request = new GridDataRequest(GridRequest.FromQuery(page.Select(q => new KeyValuePair<string, string?>(q.Key, q.Value))), "en", ["Staff"], user, parameters);
+        return (int)((Dictionary<string, object?>)(await new EntityAggregateProvider(scopes, catalog).QueryAsync(request, CancellationToken.None)).Items.Single())["tags"]!;
+    }
+
+    [Fact]
+    public async Task An_aggregate_through_a_parent_filters_the_parent_and_counts_only_rows_of_parents_the_reader_may_see()
+    {
+        var (scopes, db) = SetupOwned();
+        SeedLettersWithChildren(db);
+        Assert.Equal(7, await TagCount(scopes, TagsThroughLetter, "ana", null));                      // without the input: every tag, as before
+        Assert.Equal(5, await TagCount(scopes, TagsThroughLetter, "ana", "Letter"));                  // the tags of ana's letters 1, 2, 3, 4 and 7
+        Assert.Equal(2, await TagCount(scopes, TagsThroughLetter, "ana", "Letter", ("f.status", "eq:Sent")));   // the page filter is on the letter: 4 and 7
+        Assert.Equal(2, await TagCount(scopes, TagsThroughLetter, "cy", "Letter", ("f.status", "eq:Sent")));    // cy sees 3, 5 and 7; sent: 5 and 7
+        Assert.Equal(0, await TagCount(scopes, TagsThroughLetter, "ana", "Letter", ("f.subject", "eq:referred to cy")));   // a letter ana may not see counts nothing
+        await Assert.ThrowsAsync<GridQueryException>(() => TagCount(scopes, TagsThroughLetter, "ana", "Letter", ("f.nope", "eq:1")));   // a field the letter does not expose is refused
+        // the reader needs the parent's full read
+        var readGated = new EntityCatalog()
+            .Add<Letter>("LetterId", e => e.Read("Correspondence.Approve").Readable("Subject", "Status"))
+            .Add<LetterTag>("LetterTagId", e => e.Readable("LetterId", "TagId"));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => TagCount(scopes, readGated, "ana", "Letter"));
+        Assert.Equal(7, await TagCount(scopes, readGated, "ana", null));
+
+        // checked at load: a reference to a registered entity whose key is readable here
+        string[] Codes(EntityCatalog catalog, string through) => new EntityAggregateProvider(null!, catalog).ValidateParameters(JsonNode.Parse($$"""{ "entity": "LetterTag", "through": {{through}}, "measures": [ { "name": "n", "fn": "count" } ] }""")!.AsObject())
+            .Select(e => e.Pointer + " " + e.Code).ToArray();
+        Assert.Empty(Codes(TagsThroughLetter, "\"Letter\""));
+        Assert.Equal(["/through not-readable"], Codes(TagsThroughLetter, "\"Tag\""));          // Tag is not registered here
+        Assert.Equal(["/through not-readable"], Codes(TagsThroughLetter, "\"TagId\""));        // not a reference
+        Assert.Equal(["/through not-readable"], Codes(TagsThroughLetter, "\"\""));
+        Assert.Equal(["/through not-readable"], Codes(TagsThroughLetter, "5"));
+        var keyHidden = new EntityCatalog().Add<Letter>("LetterId", e => e.Readable("Subject")).Add<LetterTag>("LetterTagId", e => e.Readable("TagId"));
+        Assert.Equal(["/through not-readable"], Codes(keyHidden, "\"Letter\""));             // LetterId is not readable on the tag
+    }
+
     [Fact]
     public async Task Tags_and_referrals_through_their_letter_mirror_the_letter_visibility_case_by_case()
     {
