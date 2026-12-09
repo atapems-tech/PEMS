@@ -23,7 +23,9 @@
         },
         "maxLength": 10,
         "required": true,
-        "unique": true
+        "unique": true,
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "name",
@@ -33,7 +35,8 @@
           "fa": "ارزش"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "nameFa",
@@ -42,7 +45,8 @@
           "en": "Value (Persian)",
           "fa": "ارزش (فارسی)"
         },
-        "maxLength": 200
+        "maxLength": 200,
+        "searchable": true
       },
       {
         "name": "description",
@@ -51,7 +55,8 @@
           "en": "Description",
           "fa": "شرح"
         },
-        "multiline": true
+        "multiline": true,
+        "searchable": true
       },
       {
         "name": "descriptionFa",
@@ -76,6 +81,18 @@
       "create": "Productivity.Edit",
       "edit": "Productivity.Edit",
       "delete": "Productivity.Approve"
-    }
+    },
+    "listPage": "/p/productivity-values",
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "en": "This code already exists.",
+          "fa": "این کد قبلاً ثبت شده است."
+        }
+      }
+    ]
   }
 }

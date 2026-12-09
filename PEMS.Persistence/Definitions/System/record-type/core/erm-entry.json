@@ -23,7 +23,9 @@
           "fa": "کد",
           "en": "Code"
         },
-        "numbering": "RSK-{jyyyy}-{seq:4}"
+        "numbering": "RSK-{jyyyy}-{seq:4}",
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "unitId",
@@ -88,7 +90,8 @@
           "fa": "شرح (انگلیسی)",
           "en": "Description (English)"
         },
-        "maxLength": 500
+        "maxLength": 500,
+        "searchable": true
       },
       {
         "name": "descriptionFa",
@@ -97,7 +100,8 @@
           "fa": "شرح (فارسی)",
           "en": "Description (Persian)"
         },
-        "maxLength": 500
+        "maxLength": 500,
+        "searchable": true
       },
       {
         "name": "cause",
@@ -106,7 +110,8 @@
           "fa": "علت (انگلیسی)",
           "en": "Cause (English)"
         },
-        "multiline": true
+        "multiline": true,
+        "searchable": true
       },
       {
         "name": "causeFa",
@@ -244,6 +249,17 @@
         ],
         "where": {
           "owner": "$user"
+        }
+      }
+    ],
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "fa": "این کد قبلا ثبت شده است.",
+          "en": "This code already exists."
         }
       }
     ]

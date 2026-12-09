@@ -22,7 +22,8 @@
           "fa": "ارزیابی آمادگی"
         },
         "required": true,
-        "target": "productivity-readiness"
+        "target": "productivity-readiness",
+        "sortable": "desc"
       },
       {
         "name": "action",
@@ -32,7 +33,8 @@
           "fa": "اقدام"
         },
         "maxLength": 300,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "component",
@@ -74,6 +76,7 @@
       "create": "Productivity.Edit",
       "edit": "Productivity.Edit",
       "delete": "Productivity.Approve"
-    }
+    },
+    "listPage": "/p/productivity-readiness-actions"
   }
 }

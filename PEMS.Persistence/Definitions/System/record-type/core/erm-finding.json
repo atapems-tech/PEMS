@@ -22,7 +22,8 @@
           "fa": "ممیزی",
           "en": "Audit"
         },
-        "required": true
+        "required": true,
+        "sortable": "asc"
       },
       {
         "name": "findingClass",
@@ -41,7 +42,8 @@
           "fa": "یافته (انگلیسی)",
           "en": "Finding (English)"
         },
-        "maxLength": 1000
+        "maxLength": 1000,
+        "searchable": true
       },
       {
         "name": "textFa",
@@ -50,7 +52,8 @@
           "fa": "یافته (فارسی)",
           "en": "Finding (Persian)"
         },
-        "maxLength": 1000
+        "maxLength": 1000,
+        "searchable": true
       },
       {
         "name": "dueOn",
@@ -67,7 +70,8 @@
         "title": {
           "fa": "شماره‌ی NCR/CAPA",
           "en": "NCR/CAPA reference"
-        }
+        },
+        "searchable": true
       }
     ],
     "permissions": {

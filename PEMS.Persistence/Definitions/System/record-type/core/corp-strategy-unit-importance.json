@@ -22,7 +22,8 @@
           "en": "Strategic objective"
         },
         "target": "corp-strategy-objective",
-        "required": true
+        "required": true,
+        "sortable": "asc"
       },
       {
         "name": "unitCode",
@@ -31,7 +32,8 @@
           "fa": "کد واحد",
           "en": "Unit code"
         },
-        "maxLength": 30
+        "maxLength": 30,
+        "searchable": true
       },
       {
         "name": "unitId",

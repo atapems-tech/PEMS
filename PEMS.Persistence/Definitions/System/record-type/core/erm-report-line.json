@@ -22,7 +22,8 @@
           "fa": "گزارش",
           "en": "Report"
         },
-        "required": true
+        "required": true,
+        "sortable": "asc"
       },
       {
         "name": "code",
@@ -31,7 +32,8 @@
         "title": {
           "fa": "کد ثبت",
           "en": "Register code"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "unitId",
@@ -58,7 +60,8 @@
           "fa": "شرح (انگلیسی)",
           "en": "Description (English)"
         },
-        "maxLength": 500
+        "maxLength": 500,
+        "searchable": true
       },
       {
         "name": "descriptionFa",
@@ -67,7 +70,8 @@
           "fa": "شرح (فارسی)",
           "en": "Description (Persian)"
         },
-        "maxLength": 500
+        "maxLength": 500,
+        "searchable": true
       },
       {
         "name": "rpn",
@@ -102,7 +106,8 @@
         "title": {
           "fa": "وضعیت در ثبت",
           "en": "Register status"
-        }
+        },
+        "searchable": true
       }
     ],
     "permissions": {

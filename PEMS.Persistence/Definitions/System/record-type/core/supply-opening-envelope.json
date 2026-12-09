@@ -73,7 +73,8 @@
           "fa": "یادداشت",
           "en": "Note"
         },
-        "maxLength": 400
+        "maxLength": 400,
+        "searchable": true
       }
     ],
     "permissions": {
@@ -81,6 +82,7 @@
       "create": "Supply.Tender",
       "edit": "Supply.Tender",
       "delete": "Supply.Approve"
-    }
+    },
+    "listPage": "/p/supply-opened-offers"
   }
 }

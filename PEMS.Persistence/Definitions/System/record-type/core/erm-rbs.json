@@ -23,7 +23,9 @@
           "fa": "کد",
           "en": "Code"
         },
-        "required": true
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "title",
@@ -33,7 +35,8 @@
           "en": "Title (English)"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "titleFa",
@@ -43,7 +46,8 @@
           "en": "Title (Persian)"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "parentId",
@@ -70,6 +74,17 @@
       "create": "Erm.Configure",
       "edit": "Erm.Configure",
       "delete": "Erm.Configure"
-    }
+    },
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "fa": "این کد قبلا ثبت شده است.",
+          "en": "This code already exists."
+        }
+      }
+    ]
   }
 }

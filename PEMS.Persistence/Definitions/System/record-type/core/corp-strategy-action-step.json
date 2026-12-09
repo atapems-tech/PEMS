@@ -22,7 +22,8 @@
           "en": "Action"
         },
         "target": "corp-strategy-action",
-        "required": true
+        "required": true,
+        "sortable": "asc"
       },
       {
         "name": "rowNo",
@@ -41,7 +42,8 @@
           "en": "Title (English)"
         },
         "maxLength": 400,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "titleFa",
@@ -51,7 +53,8 @@
           "en": "Title (Persian)"
         },
         "maxLength": 400,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "startDate",

@@ -23,7 +23,9 @@
           "fa": "کد",
           "en": "Code"
         },
-        "numbering": "EVT-{jyyyy}-{seq:4}"
+        "numbering": "EVT-{jyyyy}-{seq:4}",
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "occurredOn",
@@ -50,7 +52,8 @@
           "fa": "شرح (انگلیسی)",
           "en": "Description (English)"
         },
-        "maxLength": 500
+        "maxLength": 500,
+        "searchable": true
       },
       {
         "name": "descriptionFa",
@@ -59,7 +62,8 @@
           "fa": "شرح (فارسی)",
           "en": "Description (Persian)"
         },
-        "maxLength": 500
+        "maxLength": 500,
+        "searchable": true
       },
       {
         "name": "consequence",
@@ -68,7 +72,8 @@
           "fa": "پیامد (انگلیسی)",
           "en": "Consequence (English)"
         },
-        "multiline": true
+        "multiline": true,
+        "searchable": true
       },
       {
         "name": "consequenceFa",
@@ -130,6 +135,17 @@
       "create": "Erm.Identify",
       "edit": "Erm.Identify",
       "delete": "Erm.Manage"
-    }
+    },
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "fa": "این کد قبلا ثبت شده است.",
+          "en": "This code already exists."
+        }
+      }
+    ]
   }
 }

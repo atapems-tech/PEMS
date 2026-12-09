@@ -22,7 +22,9 @@
           "en": "Programme (unit strategy)"
         },
         "target": "corp-strategy-unit-strategy",
-        "required": true
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "factor1",

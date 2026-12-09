@@ -32,7 +32,8 @@
         },
         "type": "text",
         "maxLength": 100,
-        "required": true
+        "required": true,
+        "sortable": "asc"
       },
       {
         "name": "headcount",
@@ -137,6 +138,7 @@
       "create": "Services.Catering",
       "edit": "Services.Catering",
       "delete": "Services.Manage"
-    }
+    },
+    "listPage": "/p/services-meal-count"
   }
 }

@@ -19,7 +19,9 @@
         },
         "maxLength": 30,
         "unique": true,
-        "numbering": "SE-{jyyyy}-{seq:4}"
+        "numbering": "SE-{jyyyy}-{seq:4}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "vendorId",
@@ -174,7 +176,8 @@
           "en": "Level"
         },
         "maxLength": 2,
-        "compute": "values.totalScore >= 85 ? 'A' : values.totalScore >= 70 ? 'B' : values.totalScore >= 45 ? 'C' : 'D'"
+        "compute": "values.totalScore >= 85 ? 'A' : values.totalScore >= 70 ? 'B' : values.totalScore >= 45 ? 'C' : 'D'",
+        "searchable": true
       },
       {
         "name": "strengths",
@@ -209,6 +212,10 @@
       "create": "Supply.Evaluate",
       "edit": "Supply.Evaluate",
       "delete": "Supply.Approve"
+    },
+    "listPage": "/p/supply-evaluations",
+    "defaults": {
+      "evaluator": "$user"
     }
   }
 }

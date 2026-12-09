@@ -110,6 +110,7 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
     {
         var map = p["map"] as JsonObject ?? [];
         var rules = type.Fields.Where(f => f.Unique).Select(f => (Fields: (IReadOnlyList<string>)new[] { f.Name }, Rule: (JsonObject?)null)).ToList();
+        if (type.UniqueRules is { } typeRules) rules.AddRange(typeRules.Select(u => (EntityJson.Names(u["fields"]), (JsonObject?)u)));   // SCRUM-1233: the record type's rules
         if (p["unique"] is JsonArray unique) rules.AddRange(unique.OfType<JsonObject>().Select(u => (EntityJson.Names(u["fields"]), (JsonObject?)u)));
         foreach (var (fields, rule) in rules)
         {
@@ -177,6 +178,8 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
         if (Apply(type, p, invocation, row) is { } invalid) return invalid;
         // defaults of the action, then of the record type, for what the form left empty
         foreach (var (name, v) in p["defaults"] as JsonObject ?? [])
+            if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, invocation.UserName));
+        foreach (var (name, v) in type.Defaults ?? [])   // SCRUM-1233: the record type's defaults
             if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, invocation.UserName));
         foreach (var f in type.Fields.Where(f => f.Default is not null))
             if (row.GetValueOrDefault(f.Name) is null or "") row[f.Name] = Fitting(RecordValues.Default(f, f.Default, invocation.UserName));
@@ -328,6 +331,8 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
                 return ActionOutcome.Refused(Msg($"The template value '{bad}' does not fit the record.", $"مقدار «{bad}» الگو با رکورد جور نیست."));
             if (EntityJson.Str(p["parent"]) is { } parent) row[parent] = parentId;
             foreach (var (name, v) in p["defaults"] as JsonObject ?? [])
+                if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, invocation.UserName));
+            foreach (var (name, v) in type.Defaults ?? [])   // SCRUM-1233: the record type's defaults
                 if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, invocation.UserName));
             foreach (var f in type.Fields.Where(f => f.Default is not null))
                 if (row.GetValueOrDefault(f.Name) is null or "") row[f.Name] = Fitting(RecordValues.Default(f, f.Default, invocation.UserName));

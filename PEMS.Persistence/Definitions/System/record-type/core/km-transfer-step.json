@@ -22,7 +22,8 @@
           "en": "Transfer plan"
         },
         "required": true,
-        "target": "km-transfer-plan"
+        "target": "km-transfer-plan",
+        "sortable": "asc"
       },
       {
         "name": "topic",
@@ -32,7 +33,8 @@
           "en": "Knowledge topic"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "method",
@@ -108,6 +110,7 @@
       "create": "Knowledge.Edit",
       "edit": "Knowledge.Edit",
       "delete": "Knowledge.Admin"
-    }
+    },
+    "listPage": "/p/km-transfer-plans"
   }
 }

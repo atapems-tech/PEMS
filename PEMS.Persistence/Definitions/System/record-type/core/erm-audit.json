@@ -23,7 +23,9 @@
           "fa": "کد",
           "en": "Code"
         },
-        "numbering": "AUD-{jyyyy}-{seq:3}"
+        "numbering": "AUD-{jyyyy}-{seq:3}",
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "auditKind",
@@ -67,7 +69,8 @@
         "title": {
           "fa": "معیار",
           "en": "Criteria"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "score",
@@ -143,7 +146,8 @@
         "title": {
           "fa": "خلاصه",
           "en": "Summary"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "strengths",
@@ -195,6 +199,17 @@
       "create": "Erm.Audit",
       "edit": "Erm.Audit",
       "delete": "Erm.Manage"
-    }
+    },
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "fa": "این کد قبلا ثبت شده است.",
+          "en": "This code already exists."
+        }
+      }
+    ]
   }
 }

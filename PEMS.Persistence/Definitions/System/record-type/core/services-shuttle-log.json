@@ -22,7 +22,8 @@
           "en": "Date"
         },
         "default": "$now",
-        "required": true
+        "required": true,
+        "sortable": "desc"
       },
       {
         "name": "route",
@@ -32,7 +33,8 @@
           "en": "Route"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "shiftId",
@@ -51,7 +53,8 @@
           "fa": "خودرو",
           "en": "Vehicle"
         },
-        "maxLength": 100
+        "maxLength": 100,
+        "searchable": true
       },
       {
         "name": "driver",
@@ -60,7 +63,8 @@
           "fa": "راننده",
           "en": "Driver"
         },
-        "maxLength": 100
+        "maxLength": 100,
+        "searchable": true
       },
       {
         "name": "plannedTime",

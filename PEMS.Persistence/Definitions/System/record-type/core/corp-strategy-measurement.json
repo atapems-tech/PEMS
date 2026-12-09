@@ -22,7 +22,9 @@
           "en": "Indicator code"
         },
         "maxLength": 40,
-        "required": true
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "indicatorId",

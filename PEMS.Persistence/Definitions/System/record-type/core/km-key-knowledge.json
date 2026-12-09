@@ -22,7 +22,8 @@
           "en": "Key employee"
         },
         "required": true,
-        "target": "km-key-employee"
+        "target": "km-key-employee",
+        "sortable": "asc"
       },
       {
         "name": "criticalItemId",
@@ -49,6 +50,7 @@
       "create": "Knowledge.Edit",
       "edit": "Knowledge.Edit",
       "delete": "Knowledge.Admin"
-    }
+    },
+    "listPage": "/p/km-key-employees"
   }
 }

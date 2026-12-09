@@ -23,7 +23,9 @@
         },
         "maxLength": 30,
         "unique": true,
-        "numbering": "INT-{seq:3}"
+        "numbering": "INT-{seq:3}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "keyEmployeeId",
@@ -94,6 +96,19 @@
       "create": "Knowledge.Edit",
       "edit": "Knowledge.Edit",
       "delete": "Knowledge.Admin"
-    }
+    },
+    "listPage": "/p/km-interviews",
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "fa": "این کد قبلاً ثبت شده است.",
+          "en": "This code already exists."
+        },
+        "ignoreEmpty": true
+      }
+    ]
   }
 }

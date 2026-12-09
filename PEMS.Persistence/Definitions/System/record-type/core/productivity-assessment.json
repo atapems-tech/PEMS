@@ -22,7 +22,9 @@
           "fa": "شماره"
         },
         "maxLength": 30,
-        "numbering": "EA-{jyyyy}-{seq:3}"
+        "numbering": "EA-{jyyyy}-{seq:3}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "period",
@@ -32,7 +34,8 @@
           "fa": "دوره‌ی ارزیابی"
         },
         "maxLength": 20,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "criterion",
@@ -51,7 +54,8 @@
           "en": "Working group",
           "fa": "کارگروه"
         },
-        "maxLength": 100
+        "maxLength": 100,
+        "searchable": true
       },
       {
         "name": "scoringDate",
@@ -98,7 +102,8 @@
           "en": "1. Evidence",
           "fa": "1. شاهد"
         },
-        "multiline": true
+        "multiline": true,
+        "searchable": true
       },
       {
         "name": "s2",
@@ -263,6 +268,7 @@
       "create": "Productivity.Edit",
       "edit": "Productivity.Edit",
       "delete": "Productivity.Approve"
-    }
+    },
+    "listPage": "/p/productivity-assessments"
   }
 }

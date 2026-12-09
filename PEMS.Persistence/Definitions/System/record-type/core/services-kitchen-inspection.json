@@ -21,7 +21,8 @@
           "en": "Date"
         },
         "type": "date",
-        "required": true
+        "required": true,
+        "sortable": "desc"
       },
       {
         "name": "mealId",
@@ -49,7 +50,8 @@
           "en": "Note"
         },
         "type": "text",
-        "maxLength": 400
+        "maxLength": 400,
+        "searchable": true
       }
     ],
     "permissions": {
@@ -57,6 +59,9 @@
       "create": "Services.Catering",
       "edit": "Services.Catering",
       "delete": "Services.Manage"
+    },
+    "defaults": {
+      "inspector": "$user"
     }
   }
 }

@@ -22,7 +22,9 @@
           "fa": "شماره"
         },
         "maxLength": 30,
-        "numbering": "IN-{seq:3}"
+        "numbering": "IN-{seq:3}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "inputDate",
@@ -49,7 +51,8 @@
           "en": "Unit",
           "fa": "واحد"
         },
-        "maxLength": 100
+        "maxLength": 100,
+        "searchable": true
       },
       {
         "name": "description",
@@ -59,7 +62,8 @@
           "fa": "شرح"
         },
         "multiline": true,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "decision",
@@ -77,7 +81,8 @@
           "en": "Reason",
           "fa": "دلیل"
         },
-        "multiline": true
+        "multiline": true,
+        "searchable": true
       },
       {
         "name": "projectId",
@@ -94,6 +99,10 @@
       "create": "Productivity.Edit",
       "edit": "Productivity.Edit",
       "delete": "Productivity.Approve"
+    },
+    "listPage": "/p/productivity-inputs",
+    "defaults": {
+      "inputDate": "$now"
     }
   }
 }

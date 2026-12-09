@@ -19,7 +19,9 @@
         },
         "maxLength": 30,
         "unique": true,
-        "numbering": "OM-{jyyyy}-{seq:4}"
+        "numbering": "OM-{jyyyy}-{seq:4}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "tenderReference",
@@ -29,7 +31,8 @@
           "en": "Tender or inquiry number"
         },
         "maxLength": 60,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "routeId",
@@ -91,6 +94,10 @@
       "create": "Supply.Tender",
       "edit": "Supply.Tender",
       "delete": "Supply.Approve"
+    },
+    "listPage": "/p/supply-openings",
+    "defaults": {
+      "secretary": "$user"
     }
   }
 }

@@ -22,7 +22,8 @@
           "fa": "پروژه"
         },
         "required": true,
-        "target": "productivity-project"
+        "target": "productivity-project",
+        "sortable": "desc"
       },
       {
         "name": "activity",
@@ -32,7 +33,8 @@
           "fa": "مرحله یا فعالیت"
         },
         "maxLength": 300,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "owner",
@@ -73,6 +75,7 @@
       "create": "Productivity.Edit",
       "edit": "Productivity.Edit",
       "delete": "Productivity.Approve"
-    }
+    },
+    "listPage": "/p/productivity-project-steps"
   }
 }

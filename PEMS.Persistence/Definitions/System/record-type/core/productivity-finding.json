@@ -22,7 +22,9 @@
           "fa": "شماره"
         },
         "maxLength": 30,
-        "numbering": "OFI-{seq:3}"
+        "numbering": "OFI-{seq:3}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "assessmentId",
@@ -52,7 +54,8 @@
           "fa": "یافته"
         },
         "multiline": true,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "evidence",
@@ -61,7 +64,8 @@
           "en": "Evidence",
           "fa": "شاهد"
         },
-        "multiline": true
+        "multiline": true,
+        "searchable": true
       },
       {
         "name": "proposedAction",
@@ -70,7 +74,8 @@
           "en": "Proposed action",
           "fa": "اقدام پیشنهادی"
         },
-        "multiline": true
+        "multiline": true,
+        "searchable": true
       },
       {
         "name": "unit",
@@ -114,6 +119,7 @@
       "create": "Productivity.Edit",
       "edit": "Productivity.Edit",
       "delete": "Productivity.Approve"
-    }
+    },
+    "listPage": "/p/productivity-findings"
   }
 }

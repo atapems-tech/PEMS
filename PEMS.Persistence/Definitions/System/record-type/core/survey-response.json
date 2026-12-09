@@ -40,7 +40,8 @@
         "title": {
           "fa": "تاریخ",
           "en": "Date"
-        }
+        },
+        "sortable": "desc"
       },
       {
         "name": "note",
@@ -50,7 +51,8 @@
         "title": {
           "fa": "توضیح",
           "en": "Note"
-        }
+        },
+        "searchable": true
       }
     ],
     "permissions": {

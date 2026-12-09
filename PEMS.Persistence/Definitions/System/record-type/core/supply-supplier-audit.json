@@ -19,7 +19,9 @@
         },
         "maxLength": 30,
         "unique": true,
-        "numbering": "SA-{jyyyy}-{seq:4}"
+        "numbering": "SA-{jyyyy}-{seq:4}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "vendorId",
@@ -84,6 +86,10 @@
       "create": "Supply.Suppliers",
       "edit": "Supply.Suppliers",
       "delete": "Supply.Suppliers"
+    },
+    "listPage": "/p/supply-audits",
+    "defaults": {
+      "leadAuditor": "$user"
     }
   }
 }

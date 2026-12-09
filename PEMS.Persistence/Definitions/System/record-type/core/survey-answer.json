@@ -57,7 +57,8 @@
         "title": {
           "fa": "ترتیب",
           "en": "Order"
-        }
+        },
+        "sortable": "asc"
       },
       {
         "name": "groupName",
@@ -66,7 +67,8 @@
         "title": {
           "fa": "گروه",
           "en": "Group"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "groupNameFa",
@@ -131,7 +133,8 @@
         "title": {
           "fa": "پاسخ یا توضیح",
           "en": "Answer or comment"
-        }
+        },
+        "searchable": true
       },
       {
         "name": "pct",
@@ -222,6 +225,10 @@
           "en": "The campaign is not open today."
         }
       }
-    ]
+    ],
+    "listPage": "/p/survey-response",
+    "defaults": {
+      "respondent": "$user"
+    }
   }
 }

@@ -22,7 +22,9 @@
           "en": "Code"
         },
         "maxLength": 30,
-        "unique": true
+        "unique": true,
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "meetingId",
@@ -42,7 +44,8 @@
           "en": "Topic"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "topicFa",
@@ -79,7 +82,8 @@
           "fa": "واحد",
           "en": "Unit"
         },
-        "maxLength": 120
+        "maxLength": 120,
+        "searchable": true
       },
       {
         "name": "unitFa",
@@ -178,6 +182,19 @@
       "create": "Knowledge.Create",
       "edit": "Knowledge.Edit",
       "delete": "Knowledge.Admin"
-    }
+    },
+    "listPage": "/p/km-sessions",
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "fa": "این کد قبلاً ثبت شده است.",
+          "en": "This code already exists."
+        },
+        "ignoreEmpty": true
+      }
+    ]
   }
 }

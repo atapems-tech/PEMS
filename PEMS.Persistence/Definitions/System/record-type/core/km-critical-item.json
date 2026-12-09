@@ -23,7 +23,9 @@
         },
         "maxLength": 30,
         "unique": true,
-        "numbering": "KN-{seq:4}"
+        "numbering": "KN-{seq:4}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "unit",
@@ -33,7 +35,8 @@
           "en": "Unit"
         },
         "maxLength": 120,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "unitFa",
@@ -63,7 +66,8 @@
           "en": "Knowledge title"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "titleFa",
@@ -181,6 +185,19 @@
       "create": "Knowledge.Create",
       "edit": "Knowledge.Edit",
       "delete": "Knowledge.Admin"
-    }
+    },
+    "listPage": "/p/km-critical-map",
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "fa": "این کد قبلاً ثبت شده است.",
+          "en": "This code already exists."
+        },
+        "ignoreEmpty": true
+      }
+    ]
   }
 }

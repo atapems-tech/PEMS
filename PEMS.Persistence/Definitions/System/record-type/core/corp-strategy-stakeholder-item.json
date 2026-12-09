@@ -22,7 +22,9 @@
           "en": "Stakeholder"
         },
         "target": "corp-strategy-stakeholder",
-        "required": true
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "itemType",

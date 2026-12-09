@@ -22,7 +22,8 @@
           "fa": "ارزش"
         },
         "required": true,
-        "target": "productivity-value"
+        "target": "productivity-value",
+        "sortable": "desc"
       },
       {
         "name": "code",
@@ -33,7 +34,8 @@
         },
         "maxLength": 10,
         "required": true,
-        "unique": true
+        "unique": true,
+        "searchable": true
       },
       {
         "name": "statement",
@@ -43,7 +45,8 @@
           "fa": "رفتار"
         },
         "maxLength": 500,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "statementFa",
@@ -52,7 +55,8 @@
           "en": "Behaviour (Persian)",
           "fa": "رفتار (فارسی)"
         },
-        "maxLength": 500
+        "maxLength": 500,
+        "searchable": true
       },
       {
         "name": "displayOrder",
@@ -68,6 +72,18 @@
       "create": "Productivity.Edit",
       "edit": "Productivity.Edit",
       "delete": "Productivity.Approve"
-    }
+    },
+    "listPage": "/p/productivity-behaviour-codes",
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "en": "This code already exists.",
+          "fa": "این کد قبلاً ثبت شده است."
+        }
+      }
+    ]
   }
 }

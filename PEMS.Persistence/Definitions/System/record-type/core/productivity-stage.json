@@ -23,7 +23,9 @@
         },
         "maxLength": 20,
         "required": true,
-        "unique": true
+        "unique": true,
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "approach",
@@ -43,7 +45,8 @@
           "fa": "نام"
         },
         "maxLength": 100,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "nameFa",
@@ -52,7 +55,8 @@
           "en": "Name (Persian)",
           "fa": "نام (فارسی)"
         },
-        "maxLength": 100
+        "maxLength": 100,
+        "searchable": true
       },
       {
         "name": "displayOrder",
@@ -68,6 +72,18 @@
       "create": "Productivity.Approve",
       "edit": "Productivity.Approve",
       "delete": "Productivity.Approve"
-    }
+    },
+    "listPage": "/p/productivity-stages",
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "en": "This code already exists.",
+          "fa": "این کد قبلاً ثبت شده است."
+        }
+      }
+    ]
   }
 }

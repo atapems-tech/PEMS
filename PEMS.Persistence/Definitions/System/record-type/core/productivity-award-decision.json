@@ -22,7 +22,9 @@
           "fa": "دوره"
         },
         "maxLength": 20,
-        "required": true
+        "required": true,
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "targetLevel",
@@ -31,7 +33,8 @@
           "en": "Target level",
           "fa": "سطح هدف"
         },
-        "maxLength": 100
+        "maxLength": 100,
+        "searchable": true
       },
       {
         "name": "basis",
@@ -40,7 +43,8 @@
           "en": "Basis (score, trend, maturity, resources)",
           "fa": "مبنا (امتیاز، روند، بلوغ، منابع)"
         },
-        "multiline": true
+        "multiline": true,
+        "searchable": true
       },
       {
         "name": "decision",
@@ -74,6 +78,7 @@
       "create": "Productivity.Approve",
       "edit": "Productivity.Approve",
       "delete": "Productivity.Approve"
-    }
+    },
+    "listPage": "/p/productivity-award-decisions"
   }
 }

@@ -23,7 +23,9 @@
         },
         "maxLength": 10,
         "required": true,
-        "unique": true
+        "unique": true,
+        "searchable": true,
+        "sortable": "asc"
       },
       {
         "name": "swotType",
@@ -90,7 +92,8 @@
           "en": "Title (English)"
         },
         "maxLength": 400,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "titleFa",
@@ -100,7 +103,8 @@
           "en": "Title (Persian)"
         },
         "maxLength": 400,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "source",
@@ -233,6 +237,17 @@
         "message": {
           "fa": "سمت عامل با نوع آن نمی‌خواند: قوت و ضعف داخلی‌اند، فرصت و تهدید خارجی.",
           "en": "The side does not fit the type: strengths and weaknesses are internal, opportunities and threats external."
+        }
+      }
+    ],
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "fa": "این کد قبلاً ثبت شده است.",
+          "en": "This code already exists."
         }
       }
     ]

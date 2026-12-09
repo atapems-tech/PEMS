@@ -22,7 +22,8 @@
         },
         "type": "date",
         "default": "$now",
-        "required": true
+        "required": true,
+        "sortable": "desc"
       },
       {
         "name": "area",
@@ -32,7 +33,8 @@
         },
         "type": "text",
         "maxLength": 150,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "activityId",
@@ -51,7 +53,8 @@
           "en": "Quantity done"
         },
         "type": "text",
-        "maxLength": 100
+        "maxLength": 100,
+        "searchable": true
       },
       {
         "name": "workers",
@@ -87,7 +90,8 @@
           "en": "Note"
         },
         "type": "text",
-        "maxLength": 400
+        "maxLength": 400,
+        "searchable": true
       }
     ],
     "permissions": {
@@ -95,6 +99,9 @@
       "create": "Services.General",
       "edit": "Services.General",
       "delete": "Services.Manage"
+    },
+    "defaults": {
+      "officer": "$user"
     }
   }
 }

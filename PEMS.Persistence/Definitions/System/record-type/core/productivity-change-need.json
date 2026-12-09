@@ -22,7 +22,9 @@
           "fa": "شماره"
         },
         "maxLength": 30,
-        "numbering": "NT-{seq:3}"
+        "numbering": "NT-{seq:3}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "sourceType",
@@ -50,7 +52,8 @@
           "en": "Other source reference",
           "fa": "ارجاع منبع دیگر"
         },
-        "maxLength": 60
+        "maxLength": 60,
+        "searchable": true
       },
       {
         "name": "description",
@@ -60,7 +63,8 @@
           "fa": "شرح"
         },
         "multiline": true,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "recordedDate",
@@ -85,7 +89,8 @@
           "en": "Change request number",
           "fa": "شماره‌ی درخواست تغییر"
         },
-        "maxLength": 60
+        "maxLength": 60,
+        "searchable": true
       },
       {
         "name": "result",
@@ -119,6 +124,10 @@
       "create": "Productivity.Edit",
       "edit": "Productivity.Edit",
       "delete": "Productivity.Approve"
+    },
+    "listPage": "/p/productivity-change-needs",
+    "defaults": {
+      "recordedDate": "$now"
     }
   }
 }

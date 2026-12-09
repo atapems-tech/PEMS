@@ -158,6 +158,7 @@
       "create": "Avl.Manage",
       "edit": "Avl.Manage",
       "delete": "Avl.Manage"
-    }
+    },
+    "listPage": "/p/avl"
   }
 }

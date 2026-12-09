@@ -23,7 +23,9 @@
         },
         "maxLength": 10,
         "required": true,
-        "unique": true
+        "unique": true,
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "name",
@@ -33,7 +35,8 @@
           "fa": "نام"
         },
         "maxLength": 200,
-        "required": true
+        "required": true,
+        "searchable": true
       },
       {
         "name": "nameFa",
@@ -42,7 +45,8 @@
           "en": "Name (Persian)",
           "fa": "نام (فارسی)"
         },
-        "maxLength": 200
+        "maxLength": 200,
+        "searchable": true
       },
       {
         "name": "criterion",
@@ -69,7 +73,8 @@
           "en": "Member units",
           "fa": "واحدهای عضو"
         },
-        "maxLength": 500
+        "maxLength": 500,
+        "searchable": true
       }
     ],
     "permissions": {
@@ -77,6 +82,18 @@
       "create": "Productivity.Edit",
       "edit": "Productivity.Edit",
       "delete": "Productivity.Approve"
-    }
+    },
+    "listPage": "/p/productivity-working-groups",
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "en": "This code already exists.",
+          "fa": "این کد قبلاً ثبت شده است."
+        }
+      }
+    ]
   }
 }

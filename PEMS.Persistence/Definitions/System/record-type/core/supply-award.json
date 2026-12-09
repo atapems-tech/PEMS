@@ -19,7 +19,9 @@
         },
         "maxLength": 30,
         "unique": true,
-        "numbering": "AW-{jyyyy}-{seq:4}"
+        "numbering": "AW-{jyyyy}-{seq:4}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "routeId",
@@ -118,6 +120,7 @@
       "create": "Supply.Tender",
       "edit": "Supply.Tender",
       "delete": "Supply.Approve"
-    }
+    },
+    "listPage": "/p/supply-awards"
   }
 }

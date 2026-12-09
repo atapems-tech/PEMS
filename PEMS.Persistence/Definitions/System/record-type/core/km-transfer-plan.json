@@ -23,7 +23,9 @@
         },
         "maxLength": 30,
         "unique": true,
-        "numbering": "KT-{seq:3}"
+        "numbering": "KT-{seq:3}",
+        "searchable": true,
+        "sortable": "desc"
       },
       {
         "name": "keyEmployeeId",
@@ -79,6 +81,19 @@
       "create": "Knowledge.Edit",
       "edit": "Knowledge.Edit",
       "delete": "Knowledge.Admin"
-    }
+    },
+    "listPage": "/p/km-transfer-plans",
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "fa": "این کد قبلاً ثبت شده است.",
+          "en": "This code already exists."
+        },
+        "ignoreEmpty": true
+      }
+    ]
   }
 }
