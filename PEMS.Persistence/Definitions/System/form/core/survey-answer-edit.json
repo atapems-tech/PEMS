@@ -1,0 +1,51 @@
+{
+  "kind": "form",
+  "key": "survey-answer-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ به پرسش",
+    "en": "Answer a question"
+  },
+  "description": {
+    "fa": "پاسخ به پرسش",
+    "en": "Answer a question"
+  },
+  "payload": {
+    "id": "survey-answer-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "پاسخ به پرسش",
+      "en": "Answer a question"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "survey-answer-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "rating",
+        "label": {
+          "fa": "امتیاز (۱ تا مقیاس پرسش؛ برای پرسش متنی خالی)",
+          "en": "Score (1 to the scale of the question; empty for a text question)"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 10
+      },
+      {
+        "name": "comment",
+        "label": {
+          "fa": "پاسخ یا توضیح",
+          "en": "Answer or comment"
+        },
+        "kind": "textarea",
+        "maxLength": 2000,
+        "span": 2
+      }
+    ]
+  }
+}

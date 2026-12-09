@@ -1,0 +1,86 @@
+{
+  "kind": "permission-set",
+  "key": "survey-access",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نظرسنجی: مجوزها و نقش‌ها",
+    "en": "Surveys: permissions and roles"
+  },
+  "description": {
+    "fa": "نظرسنجی: مجوزها و نقش‌ها",
+    "en": "Surveys: permissions and roles"
+  },
+  "payload": {
+    "module": "Survey",
+    "permissions": [
+      {
+        "name": "Survey.View",
+        "title": {
+          "fa": "مشاهده‌ی دوره‌ها و نتایج نظرسنجی",
+          "en": "View survey campaigns and results"
+        }
+      },
+      {
+        "name": "Survey.Respond",
+        "title": {
+          "fa": "پاسخ به نظرسنجی",
+          "en": "Answer surveys"
+        }
+      },
+      {
+        "name": "Survey.Manage",
+        "title": {
+          "fa": "مدیریت پرسشنامه‌ها و دوره‌ها",
+          "en": "Manage questionnaires and campaigns"
+        }
+      }
+    ],
+    "roles": [
+      {
+        "name": "Survey.Manager",
+        "title": {
+          "fa": "مدیر نظرسنجی",
+          "en": "Survey manager"
+        }
+      },
+      {
+        "name": "Survey.Analyst",
+        "title": {
+          "fa": "کارشناس نظرسنجی",
+          "en": "Survey analyst"
+        }
+      },
+      {
+        "name": "Survey.Respondent",
+        "title": {
+          "fa": "پاسخ‌دهنده‌ی نظرسنجی",
+          "en": "Survey respondent"
+        }
+      }
+    ],
+    "grants": [
+      {
+        "permission": "Survey.View",
+        "roles": [
+          "Survey.Manager",
+          "Survey.Analyst"
+        ]
+      },
+      {
+        "permission": "Survey.Respond",
+        "roles": [
+          "Survey.Manager",
+          "Survey.Analyst",
+          "Survey.Respondent"
+        ]
+      },
+      {
+        "permission": "Survey.Manage",
+        "roles": [
+          "Survey.Manager"
+        ]
+      }
+    ]
+  }
+}

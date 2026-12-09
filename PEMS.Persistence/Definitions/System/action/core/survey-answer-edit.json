@@ -1,0 +1,32 @@
+{
+  "kind": "action",
+  "key": "survey-answer-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ به پرسش",
+    "en": "Answer a question"
+  },
+  "description": {
+    "fa": "پاسخ به پرسش",
+    "en": "Answer a question"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "survey-answer",
+      "map": {
+        "rating": "rating",
+        "comment": "comment"
+      },
+      "required": []
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/survey-response",
+    "redirectBack": true
+  }
+}

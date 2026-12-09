@@ -1,0 +1,88 @@
+{
+  "kind": "page",
+  "key": "survey-questionnaire",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پرسشنامه‌ها",
+    "en": "Questionnaires"
+  },
+  "description": {
+    "fa": "پرسشنامه‌ها",
+    "en": "Questionnaires"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "survey-questionnaire",
+    "template": "entity-list",
+    "args": {
+      "id": "survey-questionnaire",
+      "url": "/d/survey-questionnaire-grid",
+      "idField": "id",
+      "viewsKey": "survey-questionnaire",
+      "columns": [
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان",
+            "en": "Title"
+          },
+          "width": 260
+        },
+        {
+          "key": "titleFa",
+          "header": {
+            "fa": "عنوان فارسی",
+            "en": "Persian title"
+          },
+          "width": 260
+        },
+        {
+          "key": "createdAtUtc",
+          "header": {
+            "fa": "ایجاد",
+            "en": "Created"
+          },
+          "width": 140,
+          "type": "datetime"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 240,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "details",
+              "label": {
+                "fa": "پرسش‌ها و روند",
+                "en": "Questions and trend"
+              },
+              "url": "/p/survey-questionnaire-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/survey-questionnaire-edit/{id}",
+              "method": "get"
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/survey-questionnaire-create",
+      "newLabel": {
+        "fa": "پرسشنامه‌ی جدید",
+        "en": "New questionnaire"
+      }
+    }
+  }
+}

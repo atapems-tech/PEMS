@@ -1,0 +1,70 @@
+{
+  "kind": "form",
+  "key": "survey-questionnaire-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پرسشنامه‌ی جدید",
+    "en": "New questionnaire"
+  },
+  "description": {
+    "fa": "پرسشنامه‌ی جدید",
+    "en": "New questionnaire"
+  },
+  "payload": {
+    "id": "survey-questionnaire-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "پرسشنامه‌ی جدید",
+      "en": "New questionnaire"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Submit"
+    },
+    "actionKey": "survey-questionnaire-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "description",
+        "label": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "kind": "textarea",
+        "maxLength": 1000,
+        "span": 2
+      },
+      {
+        "name": "descriptionFa",
+        "label": {
+          "fa": "شرح فارسی",
+          "en": "Persian description"
+        },
+        "kind": "textarea",
+        "maxLength": 1000,
+        "span": 2
+      }
+    ]
+  }
+}

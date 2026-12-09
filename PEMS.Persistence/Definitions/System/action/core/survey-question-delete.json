@@ -1,0 +1,31 @@
+{
+  "kind": "action",
+  "key": "survey-question-delete",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "حذف پرسش",
+    "en": "Delete a question"
+  },
+  "description": {
+    "fa": "حذف پرسش",
+    "en": "Delete a question"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.delete",
+    "parameters": {
+      "recordType": "survey-question"
+    },
+    "confirm": {
+      "fa": "این پرسش حذف شود؟ دوره‌های ساخته‌شده نسخه‌ی خود را نگه می‌دارند.",
+      "en": "Delete this question? Campaigns already created keep their own copy."
+    },
+    "success": {
+      "fa": "پرسش حذف شد.",
+      "en": "Question deleted."
+    },
+    "redirect": "/p/survey-questionnaire",
+    "redirectBack": true
+  }
+}

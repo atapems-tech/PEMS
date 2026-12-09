@@ -1,0 +1,113 @@
+{
+  "kind": "page",
+  "key": "survey-campaign",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دوره‌های نظرسنجی",
+    "en": "Survey campaigns"
+  },
+  "description": {
+    "fa": "دوره‌های نظرسنجی",
+    "en": "Survey campaigns"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "survey-campaign",
+    "template": "entity-list",
+    "args": {
+      "id": "survey-campaign",
+      "url": "/d/survey-campaign-grid",
+      "idField": "id",
+      "viewsKey": "survey-campaign",
+      "columns": [
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان",
+            "en": "Title"
+          },
+          "width": 220
+        },
+        {
+          "key": "questionnaireName",
+          "header": {
+            "fa": "پرسشنامه",
+            "en": "Questionnaire"
+          },
+          "width": 200
+        },
+        {
+          "key": "period",
+          "header": {
+            "fa": "دوره",
+            "en": "Period"
+          },
+          "width": 100
+        },
+        {
+          "key": "openDate",
+          "header": {
+            "fa": "شروع",
+            "en": "Opens"
+          },
+          "width": 110,
+          "type": "date"
+        },
+        {
+          "key": "closeDate",
+          "header": {
+            "fa": "پایان",
+            "en": "Closes"
+          },
+          "width": 110,
+          "type": "date"
+        },
+        {
+          "key": "audience",
+          "header": {
+            "fa": "مخاطبان",
+            "en": "Audience"
+          },
+          "width": 200
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 240,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "results",
+              "label": {
+                "fa": "نتایج",
+                "en": "Results"
+              },
+              "url": "/p/survey-campaign-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/survey-campaign-edit/{id}",
+              "method": "get"
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/survey-campaign-create",
+      "newLabel": {
+        "fa": "دوره‌ی نظرسنجی جدید",
+        "en": "New survey campaign"
+      }
+    }
+  }
+}
