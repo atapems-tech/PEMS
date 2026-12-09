@@ -167,6 +167,12 @@ public sealed record FieldDescriptor
     public bool? SpellCheck { get; init; }
     /// <summary>SCRUM-1218: the visible lines of a text area.</summary>
     public int? Rows { get; init; }
+    /// <summary>SCRUM-1013: a Bootstrap icon shown inside the input at its end (<c>bi-person</c>, <c>bi-lock</c>); null shows none and the output is unchanged.</summary>
+    public string? Icon { get; init; }
+    /// <summary>SCRUM-1013: a password field gets a show/hide button inside the input (pems-form.js switches the input type).</summary>
+    public bool Reveal { get; init; }
+    /// <summary>SCRUM-1013: the label is read by screen readers only (a compact form that shows the placeholder instead).</summary>
+    public bool LabelHidden { get; init; }
 }
 
 /// <summary>

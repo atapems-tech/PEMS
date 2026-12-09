@@ -31,6 +31,14 @@ public sealed class PemsFieldTagHelper(IPemsComponentRenderer renderer) : TagHel
     [HtmlAttributeName("required")] public bool? Required { get; set; }
     /// <summary>SCRUM-1218: the choices of a select (the view builds them from its model; the labels are already localised).</summary>
     [HtmlAttributeName("options")] public IReadOnlyList<FieldOption>? Options { get; set; }
+    /// <summary>SCRUM-1013: a Bootstrap icon inside the input (bi-person).</summary>
+    [HtmlAttributeName("icon")] public string? Icon { get; set; }
+    /// <summary>SCRUM-1013: a password field gets a show/hide button.</summary>
+    [HtmlAttributeName("reveal")] public bool Reveal { get; set; }
+    /// <summary>SCRUM-1013: the label is read by screen readers only (the placeholder shows what to type).</summary>
+    [HtmlAttributeName("label-hidden")] public bool LabelHidden { get; set; }
+    /// <summary>SCRUM-1013: the value goes back with the form as a hidden input (a return address); nothing is shown.</summary>
+    [HtmlAttributeName("hidden")] public bool Hidden { get; set; }
 
     [ViewContext, HtmlAttributeNotBound] public ViewContext ViewContext { get; set; } = default!;
 
@@ -63,7 +71,11 @@ public sealed class PemsFieldTagHelper(IPemsComponentRenderer renderer) : TagHel
             Dir = Dir,
             SpellCheck = SpellCheck,
             Rows = Rows,
-            Options = Options
+            Options = Options,
+            Icon = Icon,
+            Reveal = Reveal,
+            LabelHidden = LabelHidden,
+            Hidden = Hidden
         };
 
         TranslatableText? error = null;

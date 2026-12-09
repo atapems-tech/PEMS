@@ -5,7 +5,7 @@ using PEMS.UI.Rendering;
 
 namespace PEMS.UI.Tests;
 
-/// <summary>SCRUM-1218: the generic field inputs the account and break-glass forms need (autofill hint, focus, direction, spelling check, rows) are written only when set.</summary>
+/// <summary>SCRUM-1218 and SCRUM-1013: the generic field inputs the account, break-glass and sign-in forms need are written only when set.</summary>
 public class FieldInputsTests
 {
     private static async Task<string> Render(FieldDescriptor descriptor)
@@ -51,5 +51,42 @@ public class FieldInputsTests
         Assert.Contains("rows=\"4\"", html);
         Assert.Contains("dir=\"ltr\"", html);
         Assert.Contains("spellcheck=\"false\"", html);
+    }
+
+    // SCRUM-1013: the sign-in page's field look (icon, show/hide button, label for screen readers only) as generic inputs
+    [Fact]
+    public async Task An_icon_and_a_show_hide_button_sit_inside_the_input()
+    {
+        var html = await Render(Field(FieldKind.Password) with { Icon = "bi-lock", Reveal = true });
+        Assert.Contains("class=\"pems-field__control pems-field__control--icon pems-field__control--reveal\"", html);
+        Assert.Contains("class=\"bi bi-lock pems-field__icon\"", html);
+        Assert.Contains("data-pems-reveal=\"f-code\"", html);
+        Assert.Contains("aria-pressed=\"false\"", html);
+        Assert.True(html.IndexOf("<input", StringComparison.Ordinal) < html.IndexOf("pems-field__icon", StringComparison.Ordinal), "the icon follows the input");
+    }
+
+    [Fact]
+    public async Task The_show_hide_button_is_only_for_a_password()
+    {
+        var html = await Render(Field(FieldKind.Text) with { Reveal = true });
+        Assert.DoesNotContain("data-pems-reveal", html);
+        Assert.DoesNotContain("pems-field__control", html);
+    }
+
+    [Fact]
+    public async Task A_field_without_icon_or_button_has_no_wrapper_and_a_visible_label()
+    {
+        var html = await Render(Field(FieldKind.Text));
+        Assert.DoesNotContain("pems-field__control", html);
+        Assert.DoesNotContain("visually-hidden", html);
+        Assert.Contains("class=\"pems-field__label\"", html);
+    }
+
+    [Fact]
+    public async Task A_hidden_label_stays_for_screen_readers()
+    {
+        var html = await Render(Field(FieldKind.Text) with { LabelHidden = true });
+        Assert.Contains("class=\"pems-field__label visually-hidden\" for=\"f-code\"", html);
+        Assert.Contains("Code", html);
     }
 }

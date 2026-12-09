@@ -751,6 +751,18 @@
                     "null"
                   ],
                   "pattern": "^-?(?:0|[1-9]\\d*)$"
+                },
+                "icon": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reveal": {
+                  "type": "boolean"
+                },
+                "labelHidden": {
+                  "type": "boolean"
                 }
               },
               "required": [

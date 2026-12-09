@@ -13,6 +13,19 @@
     'use strict';
 
     var guards = [];
+
+    // SCRUM-1013: the show/hide button of a password field (pems-field reveal): switches the input between password and text and the eye icon
+    document.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-pems-reveal]') : null;
+        if (!btn) return;
+        var input = document.getElementById(btn.getAttribute('data-pems-reveal'));
+        if (!input) return;
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+        var icon = btn.querySelector('.bi');
+        if (icon) { icon.classList.toggle('bi-eye', !show); icon.classList.toggle('bi-eye-slash', show); }
+    });
     var CHANGE_DELAY_MS = 600;
     var listening = false;
 
