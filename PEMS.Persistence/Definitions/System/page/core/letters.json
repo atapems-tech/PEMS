@@ -28,7 +28,6 @@
               "en": "Compose",
               "fa": "ایجاد نامه"
             },
-            "icon": "bi-pencil-square",
             "href": "/f/letter-compose?letterType=Outgoing"
           }
         },
