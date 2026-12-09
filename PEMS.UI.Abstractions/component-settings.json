@@ -6,7 +6,7 @@
     "inline", "switch", "flush", "fade", "end", "align", "justify", "gap", "gapX", "gapY", "dir", "wrap", "grow", "span",
     "sm", "md", "lg", "xl", "xxl", "cols", "level", "ordered", "mono", "num", "ltr", "sticky", "collapsible", "selectable",
     "liveFilter", "showHeader", "hideZero", "frame", "side", "height", "rowHeight", "pageSize", "lines", "close", "lanes",
-    "enterprise", "weekStart", "calendar", "style", "set", "opens", "tag", "type", "searchType", "cellType", "multiple", "accept",
+    "enterprise", "weekStart", "calendar", "set", "opens", "tag", "type", "searchType", "cellType", "multiple", "accept",
     "maxMb", "primary", "format", "extraClass", "titleCss", "rowCss", "closeCss", "linkClass", "iconClass", "valueClass",
     "bodyCssClass", "buttonCssClass", "dialogCssClass"
   ],

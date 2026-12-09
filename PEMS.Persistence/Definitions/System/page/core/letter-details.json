@@ -1074,7 +1074,7 @@
                   "en": "Letter",
                   "fa": "نامه"
                 },
-                "kind": "hidden",
+                "hidden": true,
                 "value": "{{params.id}}"
               },
               {

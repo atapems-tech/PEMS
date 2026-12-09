@@ -80,7 +80,6 @@ public sealed class PemsProgressTagHelper(IPemsComponentRenderer renderer) : Tag
     [HtmlAttributeName("tone")] public string? Tone { get; set; }
     [HtmlAttributeName("height")] public string? Height { get; set; }
     [HtmlAttributeName("css")] public string? Css { get; set; }
-    [HtmlAttributeName("style")] public string? Style { get; set; }
     [HtmlAttributeName("label")] public string? Label { get; set; }
     [HtmlAttributeName("title")] public string? Title { get; set; }
 
@@ -93,7 +92,7 @@ public sealed class PemsProgressTagHelper(IPemsComponentRenderer renderer) : Tag
         {
             [nameof(PemsProgress.Options)] = new ProgressOptions
             {
-                Value = Value, Max = Max, Tone = BlockTagHelper.ParseTone(Tone), Height = Height, Css = Css, Style = Style,
+                Value = Value, Max = Max, Tone = BlockTagHelper.ParseTone(Tone), Height = Height, Css = Css,
                 Label = string.IsNullOrEmpty(Label) ? default(Abstractions.TranslatableText?) : Label, Title = Title,
                 Segments = segments.Items.Count == 0 ? null : segments.Items
             },

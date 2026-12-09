@@ -19,8 +19,6 @@ public sealed record ProgressOptions
     /// <summary>CSS height of the track, e.g. "8px".</summary>
     public string? Height { get; init; }
     public string? Css { get; init; }
-    /// <summary>Extra inline style of the track (width, min-width) for layouts the classes do not cover.</summary>
-    public string? Style { get; init; }
     public TranslatableText? Label { get; init; }
     public string? Title { get; init; }
     /// <summary>More bars in the same track, after the main bar (a stacked bar: present, unknown, missing). Each segment is a share of Max.</summary>

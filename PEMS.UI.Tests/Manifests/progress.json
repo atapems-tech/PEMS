@@ -48,12 +48,6 @@
           "null"
         ]
       },
-      "style": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
       "label": {
         "oneOf": [
           {
@@ -151,7 +145,6 @@
     "tone",
     "height",
     "css",
-    "style",
     "variant",
     "size"
   ],

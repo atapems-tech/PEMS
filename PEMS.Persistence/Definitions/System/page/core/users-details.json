@@ -552,7 +552,7 @@
                   "en": "User",
                   "fa": "کاربر"
                 },
-                "kind": "hidden",
+                "hidden": true,
                 "value": "{{params.id}}"
               },
               {
