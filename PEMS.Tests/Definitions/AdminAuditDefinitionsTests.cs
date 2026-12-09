@@ -157,17 +157,15 @@ public sealed class AdminAuditDefinitionsTests
     }
 
     [Theory]
-    [InlineData("admin-audit-log", "Admin/AuditLog", "audit-log")]
-    [InlineData("admin-audit-log", "Admin/AuditLog/Index", "audit-log")]
-    [InlineData("admin-authorization-audit", "Admin/AuthorizationAudit/Index", "authorization-audit")]
-    [InlineData("admin-sod-policy", "Admin/SoDPolicy/Create", "sod-policies")]
-    [InlineData("admin-security-events", "Admin/SecurityEvents", "security-events")]
-    public void The_address_of_a_deleted_controller_still_reaches_its_definition_page(string route, string oldAddress, string page)
+    [InlineData("Admin/AuditLog", "audit-log")]
+    [InlineData("Admin/AuditLog/Index", "audit-log")]
+    [InlineData("Admin/AuthorizationAudit/Index", "authorization-audit")]
+    [InlineData("Admin/SoDPolicy/Create", "sod-policies")]
+    [InlineData("Admin/SecurityEvents", "security-events")]
+    public void The_address_of_a_deleted_controller_still_reaches_its_definition_page(string oldAddress, string page)
     {
-        var payload = Shipped("route", route);
-        Assert.Empty(new RouteDefinitionKind().Validate(payload.ToJsonString(), new DefinitionLimits()));
-        Assert.True(new TemplateMatcher(TemplateParser.Parse((string)payload["pattern"]!), new RouteValueDictionary()).TryMatch("/" + oldAddress, new RouteValueDictionary()));
-        Assert.Equal("/p/" + page, (string)payload["target"]!);
+        // SCRUM-1231: a row of the route list or the naming rule serves the old address
+        Assert.Equal("/p/" + page, ShippedRouteTable.Resolve(oldAddress));
         Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "page", "core", page + ".json")));     // the page the old address leads to ships
     }
 }

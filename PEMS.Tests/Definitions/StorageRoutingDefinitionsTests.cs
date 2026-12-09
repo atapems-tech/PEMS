@@ -78,10 +78,6 @@ public sealed class StorageRoutingDefinitionsTests
     [InlineData("Admin/StorageRouting/Edit/4")]
     public void The_address_of_the_deleted_controller_still_reaches_the_page(string oldAddress)
     {
-        var payload = (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "route", "core", "admin-storage-routing.json")))!["payload"]!;
-        Assert.Empty(new RouteDefinitionKind().Validate(payload.ToJsonString(), new DefinitionLimits()));
-        Assert.True(new Microsoft.AspNetCore.Routing.Template.TemplateMatcher(Microsoft.AspNetCore.Routing.Template.TemplateParser.Parse((string)payload["pattern"]!), new Microsoft.AspNetCore.Routing.RouteValueDictionary())
-            .TryMatch("/" + oldAddress, new Microsoft.AspNetCore.Routing.RouteValueDictionary()));
-        Assert.Equal("/p/storage-routing", (string)payload["target"]!);
+        Assert.Equal("/p/storage-routing", ShippedRouteTable.Resolve(oldAddress));   // SCRUM-1231
     }
 }

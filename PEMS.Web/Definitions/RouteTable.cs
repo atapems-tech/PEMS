@@ -12,14 +12,18 @@ namespace PEMS.Web.Definitions;
 // SCRUM-768 (the sprint goal: a screen is data). One route table in the definition store maps a URL pattern to a generic host (page, form or data source) with the captured values, so no
 // per-entity controller is needed and an old link keeps working after its controller is deleted. The table is only asked when no controller or hub answered the request, so a definition can never
 // shadow a code route; it fills the place a deleted controller leaves. A page may also declare its own public route (the `route` of a page definition).
+// SCRUM-1231: old addresses that follow the naming rule (Name, Name/Index, Name/Details/{id}, Name/Create, Name/Edit/{id}, with an optional area such as Admin/) need no definition:
+// RouteConvention works them out from the published page and form names. Only the irregular ones are data, as rows of one route definition ({ "routes": [ ... ] }).
 
 /// <summary>
 /// A route definition: <c>{ "pattern": "WorkOrder/Details/{id}", "target": "/p/work-order-details?id={id}", "permanent": false }</c>. The pattern is an ASP.NET route template (no leading slash);
 /// the target is a path of a generic host (<c>/p/</c>, <c>/f/</c>, <c>/d/</c>) whose <c>{name}</c> placeholders are the captured values; the query string of the request is carried over.
+/// SCRUM-1231: a route definition may instead hold a list of such rows, <c>{ "routes": [ { "pattern", "target", "permanent" } ] }</c>, each validated alone; the single shape stays valid.
 /// </summary>
 public sealed class RouteDefinitionKind : IDefinitionKind
 {
     private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "pattern", "target", "permanent" };
+    private static readonly HashSet<string> ListAllowed = new(StringComparer.Ordinal) { "routes" };
     public static readonly string[] HostPrefixes = ["/p/", "/f/", "/d/", "/x/", "/Files/Download/"];
     private static readonly Regex Placeholder = new(@"\{([A-Za-z_][A-Za-z0-9_]*)\}", RegexOptions.Compiled);
 
@@ -29,36 +33,63 @@ public sealed class RouteDefinitionKind : IDefinitionKind
     {
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A route is an object.")];
-        foreach (var p in root) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a route."));
+        if (root.ContainsKey("routes"))
+        {
+            foreach (var p in root) if (!ListAllowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a route list."));
+            if (root["routes"] is not JsonArray rows || rows.Count == 0) { errors.Add(new("/routes", "wrong-type", "Def_Err_Type", "routes is a list of at least one route.")); return errors; }
+            for (var i = 0; i < rows.Count; i++)
+            {
+                if (rows[i] is not JsonObject row) { errors.Add(new($"/routes/{i}", "wrong-type", "Def_Err_Type", "A route is an object.")); continue; }
+                ValidateRow(row, $"/routes/{i}", errors);
+            }
+            return errors;
+        }
+        ValidateRow(root, "", errors);
+        return errors;
+    }
+
+    private static void ValidateRow(JsonObject root, string at, List<DefinitionFieldError> errors)
+    {
+        foreach (var p in root) if (!Allowed.Contains(p.Key)) errors.Add(new(at + "/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a route."));
 
         var pattern = Str(root["pattern"]);
         var target = Str(root["target"]);
-        if (string.IsNullOrWhiteSpace(pattern)) errors.Add(new("/pattern", "required", "Def_Err_Required", "A route needs a pattern."));
+        if (string.IsNullOrWhiteSpace(pattern)) errors.Add(new(at + "/pattern", "required", "Def_Err_Required", "A route needs a pattern."));
         else
         {
             var bad = PatternProblem(pattern);
-            if (bad is not null) errors.Add(new("/pattern", "invalid-pattern", "Def_Err_Pattern", bad));
+            if (bad is not null) errors.Add(new(at + "/pattern", "invalid-pattern", "Def_Err_Pattern", bad));
         }
-        if (string.IsNullOrWhiteSpace(target)) errors.Add(new("/target", "required", "Def_Err_Required", "A route needs a target."));
-        else if (!HostPrefixes.Any(h => target.StartsWith(h, StringComparison.Ordinal))) errors.Add(new("/target", "invalid-target", "Def_Err_Target", "The target must start with /p/, /f/ or /d/ (a generic host)."));
+        if (string.IsNullOrWhiteSpace(target)) errors.Add(new(at + "/target", "required", "Def_Err_Required", "A route needs a target."));
+        else if (!HostPrefixes.Any(h => target.StartsWith(h, StringComparison.Ordinal))) errors.Add(new(at + "/target", "invalid-target", "Def_Err_Target", "The target must start with /p/, /f/ or /d/ (a generic host)."));
         else if (!string.IsNullOrWhiteSpace(pattern) && PatternProblem(pattern) is null)
         {
             var names = Parameters(pattern);
             foreach (Match m in Placeholder.Matches(target))
-                if (!names.Contains(m.Groups[1].Value)) errors.Add(new("/target", "unknown-placeholder", "Def_Err_Placeholder", $"'{{{m.Groups[1].Value}}}' is not a parameter of the pattern."));
+                if (!names.Contains(m.Groups[1].Value)) errors.Add(new(at + "/target", "unknown-placeholder", "Def_Err_Placeholder", $"'{{{m.Groups[1].Value}}}' is not a parameter of the pattern."));
         }
-        if (root["permanent"] is { } perm && !(perm is JsonValue pv && pv.GetValueKind() is JsonValueKind.True or JsonValueKind.False)) errors.Add(new("/permanent", "wrong-type", "Def_Err_Type", "permanent is true or false."));
-        return errors;
+        if (root["permanent"] is { } perm && !(perm is JsonValue pv && pv.GetValueKind() is JsonValueKind.True or JsonValueKind.False)) errors.Add(new(at + "/permanent", "wrong-type", "Def_Err_Type", "permanent is true or false."));
     }
 
     public IReadOnlyList<DefinitionRef> References(string payloadJson)
     {
-        if (JsonNode.Parse(payloadJson) is not JsonObject root || Str(root["target"]) is not { } target) return [];
-        var m = Regex.Match(target, "^/(p|f|d)/([a-z0-9][a-z0-9._-]*)");
-        if (!m.Success) return [];
-        var kind = m.Groups[1].Value switch { "p" => "page", "f" => "form", _ => "data-source" };
-        return [new DefinitionRef(kind, m.Groups[2].Value, "routes-to")];
+        if (JsonNode.Parse(payloadJson) is not JsonObject root) return [];
+        var refs = new List<DefinitionRef>();
+        foreach (var row in Rows(root))
+        {
+            if (Str(row["target"]) is not { } target) continue;
+            var m = Regex.Match(target, "^/(p|f|d)/([a-z0-9][a-z0-9._-]*)");
+            if (!m.Success) continue;
+            var kind = m.Groups[1].Value switch { "p" => "page", "f" => "form", _ => "data-source" };
+            var r = new DefinitionRef(kind, m.Groups[2].Value, "routes-to");
+            if (!refs.Contains(r)) refs.Add(r);
+        }
+        return refs;
     }
+
+    /// <summary>The rows of a route definition: the list of <c>routes</c>, or the definition itself when it is a single route.</summary>
+    internal static IEnumerable<JsonObject> Rows(JsonObject root)
+        => root["routes"] is JsonArray rows ? rows.OfType<JsonObject>() : new[] { root };
 
     /// <summary>Why a pattern is refused; null when it is a plain relative route template.</summary>
     internal static string? PatternProblem(string pattern)
@@ -83,13 +114,12 @@ public sealed record RouteMatch(string Location, bool Permanent);
 public sealed class RouteTable(IDefinitionStore store)
 {
     private sealed record Entry(string Pattern, TemplateMatcher Matcher, string Target, bool Permanent, string Key);
-    private sealed record Compiled(string Signature, IReadOnlyList<Entry> Entries);
-    private volatile Compiled _compiled = new("", []);
+    private sealed record Compiled(string Signature, IReadOnlyList<Entry> Entries, RouteConvention Convention);
+    private volatile Compiled _compiled = new("", [], RouteConvention.Empty);
 
     public async Task<RouteMatch?> MatchAsync(string path, string? queryString, string appKey = "core", CancellationToken ct = default)
     {
         var table = await CompileAsync(appKey, ct);
-        if (table.Entries.Count == 0) return null;
         var trimmed = path.Trim('/');
         var segments = new RouteValueDictionary();
         // exact patterns first (no parameters), then the more specific templates; the order is the key order of the definitions
@@ -98,27 +128,35 @@ public sealed class RouteTable(IDefinitionStore store)
             segments.Clear();
             if (!e.Matcher.TryMatch("/" + trimmed, segments)) continue;
             var target = Regex.Replace(e.Target, @"\{([A-Za-z_][A-Za-z0-9_]*)\}", m => segments.TryGetValue(m.Groups[1].Value, out var v) ? Uri.EscapeDataString(v?.ToString() ?? "") : "");
-            if (!string.IsNullOrEmpty(queryString) && queryString != "?") target += (target.Contains('?') ? "&" : "?") + queryString.TrimStart('?');
-            return new RouteMatch(target, e.Permanent);
+            return new RouteMatch(WithQuery(target, queryString), e.Permanent);
         }
-        return null;
+        // SCRUM-1231: no row matched, so the naming rule may still know the address
+        return table.Convention.Resolve(trimmed) is { } derived ? new RouteMatch(WithQuery(derived, queryString), false) : null;
     }
+
+    private static string WithQuery(string target, string? queryString)
+        => string.IsNullOrEmpty(queryString) || queryString == "?" ? target : target + (target.Contains('?') ? "&" : "?") + queryString.TrimStart('?');
 
     private async Task<Compiled> CompileAsync(string appKey, CancellationToken ct)
     {
         var routes = await store.ListPublishedAsync("route", appKey, ct);
         var pages = await store.ListPublishedAsync("page", appKey, ct);
-        var signature = Signature(routes, pages);
+        var forms = await store.ListPublishedAsync("form", appKey, ct);
+        var signature = Signature(routes, pages, forms);
         var current = _compiled;
         if (current.Signature == signature) return current;
 
         var entries = new List<Entry>();
         foreach (var r in routes)
         {
-            if (JsonNode.Parse(r.PayloadJson) is not JsonObject o) continue;
-            var pattern = (string?)o["pattern"]; var target = (string?)o["target"];
-            if (pattern is null || target is null || RouteDefinitionKind.PatternProblem(pattern) is not null) continue;
-            entries.Add(new Entry(pattern, new TemplateMatcher(TemplateParser.Parse(pattern), new RouteValueDictionary()), target, o["permanent"] is JsonValue pv && pv.GetValueKind() == JsonValueKind.True, r.Key));
+            if (JsonNode.Parse(r.PayloadJson) is not JsonObject root) continue;
+            foreach (var o in RouteDefinitionKind.Rows(root))   // a single route, or the rows of a route list in their order
+            {
+                if (o["pattern"] is not JsonValue pj || pj.GetValueKind() != JsonValueKind.String || o["target"] is not JsonValue tj || tj.GetValueKind() != JsonValueKind.String) continue;
+                var pattern = (string)pj!; var target = (string)tj!;
+                if (RouteDefinitionKind.PatternProblem(pattern) is not null) continue;
+                entries.Add(new Entry(pattern, new TemplateMatcher(TemplateParser.Parse(pattern), new RouteValueDictionary()), target, o["permanent"] is JsonValue pv && pv.GetValueKind() == JsonValueKind.True, r.Key));
+            }
         }
         // a page may declare its own public route: /{route} shows /p/{key}
         foreach (var p in pages)
@@ -128,18 +166,87 @@ public sealed class RouteTable(IDefinitionStore store)
             if (pattern.Length == 0 || RouteDefinitionKind.PatternProblem(pattern) is not null || entries.Any(e => e.Pattern == pattern)) continue;
             entries.Add(new Entry(pattern, new TemplateMatcher(TemplateParser.Parse(pattern), new RouteValueDictionary()), "/p/" + p.Key, false, p.Key));
         }
-        var compiled = new Compiled(signature, entries.OrderBy(e => e.Pattern.Contains('{') ? 1 : 0).ThenBy(e => e.Key, StringComparer.Ordinal).ToList());
+        // OrderBy is stable, so the rows of one route list keep their order
+        var compiled = new Compiled(signature, entries.OrderBy(e => e.Pattern.Contains('{') ? 1 : 0).ThenBy(e => e.Key, StringComparer.Ordinal).ToList(),
+            new RouteConvention(pages.Select(p => p.Key), forms.Select(f => f.Key)));
         _compiled = compiled;
         return compiled;
     }
 
-    private static string Signature(IReadOnlyList<PublishedDefinition> routes, IReadOnlyList<PublishedDefinition> pages)
+    private static string Signature(IReadOnlyList<PublishedDefinition> routes, IReadOnlyList<PublishedDefinition> pages, IReadOnlyList<PublishedDefinition> forms)
     {
         var sb = new StringBuilder();
         foreach (var d in routes.OrderBy(d => d.Key, StringComparer.Ordinal)) sb.Append(d.Key).Append(':').Append(d.ContentHash).Append(';');
         sb.Append('|');
         foreach (var d in pages.Where(d => d.PayloadJson.Contains("\"route\"", StringComparison.Ordinal)).OrderBy(d => d.Key, StringComparer.Ordinal)) sb.Append(d.Key).Append(':').Append(d.ContentHash).Append(';');
+        // the naming rule reads only the names of the pages and forms
+        sb.Append('|');
+        foreach (var k in pages.Select(d => d.Key).OrderBy(k => k, StringComparer.Ordinal)) sb.Append(k).Append(';');
+        sb.Append('|');
+        foreach (var k in forms.Select(d => d.Key).OrderBy(k => k, StringComparer.Ordinal)) sb.Append(k).Append(';');
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString())));
+    }
+}
+
+/// <summary>
+/// SCRUM-1231: the naming rule for old addresses. A name is compared without case and hyphens (<c>WorkOrder</c> = <c>work-order</c>), with an optional area segment before it (<c>Admin/Users</c>):
+/// <c>Name</c>, <c>Name/Index</c> → the list page <c>/p/name</c> (or its plural -s, -es, -ies); <c>Name/Details/{id}</c> → <c>/p/name-details?id={id}</c>;
+/// <c>Name/Create</c> → the form <c>/f/name-create</c>, else <c>/f/name</c>; <c>Name/Edit/{id}</c> → <c>/f/name-edit/{id}</c>, else <c>/f/name/{id}</c>; any deeper unknown address → the list page of the
+/// area's name, then of the first name. A target is used only when that page or form is published, so a removed screen simply stops matching. Rows of the route table always win.
+/// </summary>
+public sealed class RouteConvention
+{
+    public static readonly RouteConvention Empty = new([], []);
+    private readonly Dictionary<string, string> _pages;
+    private readonly Dictionary<string, string> _forms;
+
+    public RouteConvention(IEnumerable<string> pageKeys, IEnumerable<string> formKeys)
+    {
+        _pages = Index(pageKeys);
+        _forms = Index(formKeys);
+    }
+
+    private static Dictionary<string, string> Index(IEnumerable<string> keys)
+    {
+        var ix = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var k in keys.OrderBy(k => k, StringComparer.Ordinal)) ix.TryAdd(Norm(k), k);
+        return ix;
+    }
+
+    private static string Norm(string s) => s.ToLowerInvariant().Replace("-", "", StringComparison.Ordinal);
+
+    /// <summary>The target of an old address (a path without leading slash), or null when the rule does not know it.</summary>
+    public string? Resolve(string path)
+    {
+        var segs = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (segs.Length == 0) return null;
+        var r = At(segs, 0);
+        if (r is null && segs.Length >= 2) r = At(segs, 1);
+        if (r is null && segs.Length >= 3) r = List(Norm(segs[1]));
+        if (r is null && segs.Length >= 2) r = List(Norm(segs[0]));
+        return r;
+    }
+
+    private string? At(string[] segs, int i)
+    {
+        var n = Norm(segs[i]);
+        var rest = segs.Length - i - 1;
+        var action = rest > 0 ? segs[i + 1].ToLowerInvariant() : "";
+        if ((action is "" or "index") && rest <= 1) return List(n);
+        if (action == "details" && rest == 2 && _pages.TryGetValue(n + "details", out var details)) return "/p/" + details + "?id=" + Uri.EscapeDataString(segs[i + 2]);
+        if (action == "create" && rest == 1) return Form(n, "create") is { } create ? "/f/" + create : null;
+        if (action == "edit" && rest == 2) return Form(n, "edit") is { } edit ? "/f/" + edit + "/" + Uri.EscapeDataString(segs[i + 2]) : null;
+        return null;
+    }
+
+    private string? Form(string n, string mode) => _forms.TryGetValue(n + mode, out var k) || _forms.TryGetValue(n, out k) ? k : null;
+
+    private string? List(string n)
+    {
+        if (n.Length == 0) return null;
+        foreach (var c in n.EndsWith('y') ? new[] { n, n + "s", n + "es", n[..^1] + "ies" } : new[] { n, n + "s", n + "es" })
+            if (_pages.TryGetValue(c, out var k)) return "/p/" + k;
+        return null;
     }
 }
 

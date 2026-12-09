@@ -70,6 +70,44 @@ public sealed class RouteTableTests
         Assert.Equal("/p/departments", (await table.MatchAsync("/alias", null))!.Location);
     }
 
+    // SCRUM-1231: one route definition may hold a list of rows; each row is validated alone and its target is a reference
+    [Fact]
+    public void A_route_list_is_valid_row_by_row_and_references_every_target_once()
+    {
+        const string list = "{\"routes\":[{\"pattern\":\"Old/A\",\"target\":\"/p/a\"},{\"pattern\":\"Old/B/{id}\",\"target\":\"/f/b/{id}\"},{\"pattern\":\"Old/C\",\"target\":\"/p/a\"}]}";
+        Assert.Empty(Validate(list));
+        Assert.Equal(new[] { new DefinitionRef("page", "a", "routes-to"), new DefinitionRef("form", "b", "routes-to") }, Kind.References(list));
+    }
+
+    [Theory]
+    [InlineData("{\"routes\":[]}", "/routes")]                                                                      // empty list
+    [InlineData("{\"routes\":[{\"pattern\":\"Old\",\"target\":\"/Admin/X\"}]}", "/routes/0/target")]               // bad row, pointer of the row
+    [InlineData("{\"routes\":[{\"pattern\":\"Old\",\"target\":\"/p/x\"}],\"pattern\":\"X\"}", "/pattern")]         // list and single mixed
+    [InlineData("{\"routes\":[1]}", "/routes/0")]                                                                    // a row is an object
+    public void A_bad_route_list_is_refused_with_the_pointer_of_the_problem(string payload, string pointer)
+        => Assert.Contains(Validate(payload), e => e.Pointer == pointer);
+
+    [Fact]
+    public async Task An_old_address_that_follows_the_naming_rule_needs_no_route_and_a_route_row_wins()
+    {
+        var store = new Store(
+            ("page", "work-orders", "{}"), ("page", "work-order-details", "{}"), ("page", "users", "{}"), ("page", "category-list", "{}"), ("page", "categories", "{}"),
+            ("form", "work-order", "{}"), ("form", "vendor-create", "{}"),
+            ("route", "legacy", "{\"routes\":[{\"pattern\":\"Admin/Users/{*rest}\",\"target\":\"/p/users\"},{\"pattern\":\"Category\",\"target\":\"/p/category-list\"}]}"));
+        var table = new RouteTable(store);
+        Assert.Equal("/p/work-orders", (await table.MatchAsync("/WorkOrder", null))!.Location);                      // plural list page, case and hyphens ignored
+        Assert.Equal("/p/work-orders", (await table.MatchAsync("/workorder/index", null))!.Location);
+        Assert.Equal("/p/work-order-details?id=7&tab=a", (await table.MatchAsync("/WorkOrder/Details/7", "?tab=a"))!.Location);
+        Assert.Equal("/f/work-order", (await table.MatchAsync("/WorkOrder/Create", null))!.Location);                // the one form with modes
+        Assert.Equal("/f/work-order/7", (await table.MatchAsync("/WorkOrder/Edit/7", null))!.Location);
+        Assert.Equal("/f/vendor-create", (await table.MatchAsync("/Vendor/Create", null))!.Location);               // a separate create form first
+        Assert.Equal("/p/work-orders", (await table.MatchAsync("/Area/WorkOrder", null))!.Location);                 // an area before the name
+        Assert.Equal("/p/users", (await table.MatchAsync("/Admin/Users/Edit/3", null))!.Location);                   // the row wins over the rule
+        Assert.Equal("/p/category-list", (await table.MatchAsync("/Category", null))!.Location);
+        Assert.Null(await table.MatchAsync("/Vendor/Edit/3", null));                                                   // no such form: nothing
+        Assert.Null(await table.MatchAsync("/Nothing", null));
+    }
+
     [Fact]
     public async Task Values_are_escaped_so_a_crafted_segment_cannot_change_the_target()
     {
