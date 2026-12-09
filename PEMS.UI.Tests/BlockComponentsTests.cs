@@ -82,9 +82,9 @@ public sealed class BlockComponentsTests
         => Assert.Equal($"<div class=\"{expected}\">x</div>", await Run(r => new PemsListGroupTagHelper(r) { Flush = flush, Css = css }, "pems-list-group", "x"));
 
     [Theory]
-    [InlineData("small", "neutral", false, "spinner-border spinner-border-sm text-secondary")]
-    [InlineData("medium", null, false, "spinner-border")]
-    [InlineData("small", "primary", true, "spinner-grow spinner-grow-sm text-primary")]
+    [InlineData("sm", "neutral", false, "spinner-border spinner-border-sm text-secondary")]
+    [InlineData("md", null, false, "spinner-border")]
+    [InlineData("sm", "primary", true, "spinner-grow spinner-grow-sm text-primary")]
     public async Task Spinner_writes_the_spinner_classes(string size, string? tone, bool grow, string expected)
         => Assert.Equal($"<div class=\"{expected}\" role=\"status\" aria-hidden=\"true\"></div>",
             await Run(r => new PemsSpinnerTagHelper(r) { Size = size, Tone = tone, Grow = grow }, "pems-spinner", ""));
@@ -101,8 +101,8 @@ public sealed class BlockComponentsTests
             await Run(r => new PemsModalTagHelper(r) { Css = "ct-settings" }, "pems-modal", "x", attributes: [new("id", "m2")]));
 
     [Theory]
-    [InlineData("small", "modal-dialog modal-sm")]
-    [InlineData("extralarge", "modal-dialog modal-xl")]
+    [InlineData("sm", "modal-dialog modal-sm")]
+    [InlineData("xl", "modal-dialog modal-xl")]
     public async Task Modal_frame_sizes(string size, string dialog)
         => Assert.Contains($"<div class=\"{dialog}\">", await Run(r => new PemsModalTagHelper(r) { Size = size }, "pems-modal", "x", attributes: [new("id", "m")]));
 
