@@ -17,8 +17,8 @@
         <pems-col sm="6">
             <pems-field asp-for="CurrentPassword" label="@Localizer["Current password"]" autocomplete="current-password" />
         </pems-col>
-        <pems-col sm="6">
-            <pems-button tone="primary" size="sm" type="submit"><pems-icon name="bi-arrow-repeat" css="me-1" /> @Localizer["Generate new codes"]</pems-button>
+        <pems-col sm="6" css="mb-3">
+            <pems-button tone="primary" type="submit"><pems-icon name="bi-arrow-repeat" css="me-1" /> @Localizer["Generate new codes"]</pems-button>
         </pems-col>
     </pems-row></pems-form>
     <pems-text class="text-body-secondary small mt-2">@Localizer["Generating a new set invalidates every code you have not used yet."]</pems-text>

@@ -54,8 +54,8 @@ public sealed class PemsFieldTagHelper(IPemsComponentRenderer renderer) : TagHel
             MaxLength = length?.MaximumLength ?? rules.OfType<MaxLengthAttribute>().FirstOrDefault()?.Length,
             MinLength = length is { MinimumLength: > 0 } ? length.MinimumLength : rules.OfType<MinLengthAttribute>().FirstOrDefault()?.Length,
             Pattern = rules.OfType<RegularExpressionAttribute>().FirstOrDefault()?.Pattern,
-            Min = range is null ? null : Convert.ToDecimal(range.Minimum, System.Globalization.CultureInfo.InvariantCulture),
-            Max = range is null ? null : Convert.ToDecimal(range.Maximum, System.Globalization.CultureInfo.InvariantCulture),
+            Min = Number(range?.Minimum),
+            Max = Number(range?.Maximum),
             InputMode = meta.DataTypeName == "EmailAddress" || rules.OfType<EmailAddressAttribute>().Any() ? "email" : null,
             Placeholder = string.IsNullOrEmpty(Placeholder) ? null : TranslatableText.Literal(Text(Placeholder)),
             AutoComplete = AutoComplete,
@@ -85,6 +85,13 @@ public sealed class PemsFieldTagHelper(IPemsComponentRenderer renderer) : TagHel
         output.TagName = null;
         output.TagMode = TagMode.StartTagAndEndTag;
         output.Content.SetHtmlContent(html);
+    }
+
+    /// <summary>A range bound as a decimal; a bound a decimal cannot hold (double.MaxValue, a date) is no bound for the field.</summary>
+    private static decimal? Number(object? bound)
+    {
+        try { return bound is null ? null : Convert.ToDecimal(bound, System.Globalization.CultureInfo.InvariantCulture); }
+        catch (Exception e) when (e is OverflowException or FormatException or InvalidCastException) { return null; }
     }
 
     /// <summary>A text the view wrote with <c>@Localizer[...]</c> reaches a string attribute HTML-encoded; the component encodes it once itself.</summary>

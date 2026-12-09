@@ -13,18 +13,10 @@
 <pems-validation-summary css="py-2 px-3 small" asp-validation-summary="ModelOnly" hidden="@(ViewData.ModelState.ErrorCount == 0)"></pems-validation-summary>
 
 <pems-form asp-controller="AccountRecovery" asp-action="Index" method="post" autocomplete="off">
-    <pems-form-group css="mb-3">
-        <pems-field asp-for="UserName" label="@Localizer["Username"]" autocomplete="username" autofocus="true" />
-    </pems-form-group>
-    <pems-form-group css="mb-3">
-        <pems-field asp-for="Code" label="@Localizer["Recovery code"]" dir="ltr" autocomplete="one-time-code" placeholder="XXXX-XXXX-XXXX-XXXX" spellcheck="false" />
-    </pems-form-group>
-    <pems-form-group css="mb-3">
-        <pems-field asp-for="NewPassword" label="@Localizer["New password"]" autocomplete="new-password" />
-    </pems-form-group>
-    <pems-form-group css="mb-3">
-        <pems-field asp-for="ConfirmPassword" label="@Localizer["Confirm new password"]" autocomplete="new-password" />
-    </pems-form-group>
+    <pems-field asp-for="UserName" label="@Localizer["Username"]" autocomplete="username" autofocus="true" />
+    <pems-field asp-for="Code" label="@Localizer["Recovery code"]" dir="ltr" autocomplete="one-time-code" placeholder="XXXX-XXXX-XXXX-XXXX" spellcheck="false" />
+    <pems-field asp-for="NewPassword" label="@Localizer["New password"]" autocomplete="new-password" />
+    <pems-field asp-for="ConfirmPassword" label="@Localizer["Confirm new password"]" autocomplete="new-password" />
 
     <pems-button tone="none" css="btn-pems" type="submit">@Localizer["Recover account"]</pems-button>
 </pems-form>
