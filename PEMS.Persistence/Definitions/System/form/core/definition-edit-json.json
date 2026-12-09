@@ -1,0 +1,109 @@
+{
+  "kind": "form",
+  "key": "definition-edit-json",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit a definition as JSON",
+    "fa": "ویرایش JSON تعریف"
+  },
+  "description": {
+    "en": "Edit a definition as JSON",
+    "fa": "ویرایش JSON تعریف"
+  },
+  "payload": {
+    "id": "definition-edit-json",
+    "title": {
+      "en": "Edit a definition as JSON",
+      "fa": "ویرایش JSON تعریف"
+    },
+    "submitLabel": {
+      "en": "Save the draft",
+      "fa": "ذخیره پیش‌نویس"
+    },
+    "actionKey": "definition-edit-json",
+    "permission": "Definitions.Edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "load": {
+      "model": "Definition",
+      "action": "Draft",
+      "args": {
+        "reference": "param:ref"
+      }
+    },
+    "fields": [
+      {
+        "name": "ref",
+        "label": {
+          "en": "Definition",
+          "fa": "تعریف"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 300
+      },
+      {
+        "name": "kind",
+        "label": {
+          "en": "Kind",
+          "fa": "نوع"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 300
+      },
+      {
+        "name": "key",
+        "label": {
+          "en": "Key",
+          "fa": "کلید"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 300
+      },
+      {
+        "name": "appKey",
+        "label": {
+          "en": "App",
+          "fa": "برنامه"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 300
+      },
+      {
+        "name": "payload",
+        "label": {
+          "en": "Payload (JSON)",
+          "fa": "محتوا (JSON)"
+        },
+        "kind": "textArea",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "Payload (JSON) is required.",
+            "fa": "بار (JSON) الزامی است."
+          }
+        },
+        "maxLength": 1000000,
+        "span": 2,
+        "helpText": {
+          "en": "The JSON payload of the definition, checked by the kind when you save.",
+          "fa": "بار JSON تعریف؛ هنگام ذخیره توسط نوع آن بررسی می‌شود."
+        }
+      },
+      {
+        "name": "changeSummary",
+        "label": {
+          "en": "What changed",
+          "fa": "چه تغییر کرد"
+        },
+        "kind": "text",
+        "maxLength": 500,
+        "span": 2
+      }
+    ]
+  }
+}

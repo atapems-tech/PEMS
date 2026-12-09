@@ -1,0 +1,31 @@
+{
+  "kind": "action",
+  "key": "definition-editor-validate",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Validate the draft (editor)",
+    "fa": "اعتبارسنجی پیش‌نویس (ویرایشگر)"
+  },
+  "description": {
+    "en": "Validate the draft (editor)",
+    "fa": "اعتبارسنجی پیش‌نویس (ویرایشگر)"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "success": {
+      "en": "The draft is valid.",
+      "fa": "پیش‌نویس معتبر است."
+    },
+    "redirect": "/p/definition-editor?ref={id}&pointer=%2F",
+    "parameters": {
+      "model": "Definition",
+      "action": "Validate",
+      "args": {
+        "reference": "field:id",
+        "actor": "context:userName"
+      }
+    }
+  }
+}

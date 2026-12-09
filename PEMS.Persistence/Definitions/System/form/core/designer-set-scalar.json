@@ -1,0 +1,127 @@
+{
+  "kind": "form",
+  "key": "designer-set-scalar",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Set a single value",
+    "fa": "تنظیم یک مقدار"
+  },
+  "description": {
+    "en": "Set a single value",
+    "fa": "تنظیم یک مقدار"
+  },
+  "payload": {
+    "id": "designer-set-scalar",
+    "title": {
+      "en": "Set a single value",
+      "fa": "تنظیم یک مقدار"
+    },
+    "submitLabel": {
+      "en": "Set",
+      "fa": "تنظیم"
+    },
+    "actionKey": "designer-set-scalar",
+    "permission": "Definitions.Edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "load": {
+      "model": "Designer",
+      "action": "Value",
+      "args": {
+        "reference": "param:ref",
+        "pointer": "param:pointer"
+      }
+    },
+    "fields": [
+      {
+        "name": "ref",
+        "label": {
+          "en": "Definition",
+          "fa": "تعریف"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 300
+      },
+      {
+        "name": "pointer",
+        "label": {
+          "en": "Pointer",
+          "fa": "نشانی"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 300
+      },
+      {
+        "name": "back",
+        "label": {
+          "en": "Back to",
+          "fa": "بازگشت به"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 300
+      },
+      {
+        "name": "type",
+        "label": {
+          "en": "Type",
+          "fa": "نوع"
+        },
+        "kind": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "text",
+            "label": {
+              "en": "Text",
+              "fa": "متن"
+            }
+          },
+          {
+            "value": "number",
+            "label": {
+              "en": "Number",
+              "fa": "عدد"
+            }
+          },
+          {
+            "value": "yes-no",
+            "label": {
+              "en": "Yes or no",
+              "fa": "بله یا خیر"
+            }
+          },
+          {
+            "value": "empty",
+            "label": {
+              "en": "Empty (remove)",
+              "fa": "خالی (حذف)"
+            }
+          }
+        ],
+        "messages": {
+          "required": {
+            "en": "Type is required.",
+            "fa": "نوع الزامی است."
+          }
+        }
+      },
+      {
+        "name": "text",
+        "label": {
+          "en": "Value",
+          "fa": "مقدار"
+        },
+        "kind": "text",
+        "maxLength": 4000,
+        "placeholder": {
+          "en": "A number uses digits and a dot; yes or no is true or false",
+          "fa": "عدد با رقم و نقطه؛ بله یا خیر با true یا false"
+        }
+      }
+    ]
+  }
+}

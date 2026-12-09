@@ -18,7 +18,7 @@
       "en": "The value was set in the draft.",
       "fa": "مقدار در پیش‌نویس تنظیم شد."
     },
-    "redirect": "/p/definition-workbench",
+    "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
     "parameters": {
       "model": "Designer",
       "action": "SetValue",

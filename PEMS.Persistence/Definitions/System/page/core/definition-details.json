@@ -219,6 +219,18 @@
       ],
       "header": [
         {
+          "id": "edit",
+          "component": "button",
+          "options": {
+            "label": {
+              "en": "Edit",
+              "fa": "ویرایش"
+            },
+            "tone": "primary",
+            "href": "/p/definition-editor?ref={{params.id|url}}&pointer=%2F"
+          }
+        },
+        {
           "id": "history",
           "component": "button",
           "options": {

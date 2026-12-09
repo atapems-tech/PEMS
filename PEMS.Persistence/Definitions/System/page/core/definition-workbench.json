@@ -115,6 +115,15 @@
               "method": "get"
             },
             {
+              "key": "edit",
+              "label": {
+                "en": "Edit",
+                "fa": "ویرایش"
+              },
+              "url": "/p/definition-editor?ref={id}&pointer=%2F",
+              "method": "get"
+            },
+            {
               "key": "validate",
               "label": {
                 "en": "Validate",

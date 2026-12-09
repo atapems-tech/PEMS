@@ -1,0 +1,646 @@
+{
+  "kind": "page",
+  "key": "definition-editor",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Definition editor",
+    "fa": "ویرایشگر تعریف"
+  },
+  "description": {
+    "en": "Edit any definition part by part: schema, problems, English and Persian side by side, publish and reset to shipped",
+    "fa": "ویرایش هر تعریف بخش به بخش: طرح، مشکلات، انگلیسی و فارسی کنار هم، انتشار و بازگشت به نسخه عرضه‌شده"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "definition-editor",
+    "permission": "Definitions.View",
+    "regions": {
+      "header": [
+        {
+          "id": "validate",
+          "component": "action-button",
+          "options": {
+            "action": "definition-editor-validate",
+            "label": {
+              "en": "Validate",
+              "fa": "اعتبارسنجی"
+            },
+            "tone": "neutral",
+            "values": {
+              "id": "{{params.ref}}"
+            }
+          }
+        },
+        {
+          "id": "publish",
+          "component": "action-button",
+          "options": {
+            "action": "definition-editor-publish",
+            "label": {
+              "en": "Publish",
+              "fa": "انتشار"
+            },
+            "tone": "primary",
+            "values": {
+              "id": "{{params.ref}}"
+            },
+            "confirm": {
+              "en": "Publish the draft?",
+              "fa": "پیش‌نویس منتشر شود؟"
+            }
+          }
+        },
+        {
+          "id": "discard",
+          "component": "action-button",
+          "options": {
+            "action": "definition-editor-discard",
+            "label": {
+              "en": "Discard draft",
+              "fa": "حذف پیش‌نویس"
+            },
+            "tone": "danger",
+            "values": {
+              "id": "{{params.ref}}"
+            },
+            "confirm": {
+              "en": "Discard the draft?",
+              "fa": "پیش‌نویس حذف شود؟"
+            }
+          }
+        },
+        {
+          "id": "reset",
+          "component": "action-button",
+          "options": {
+            "action": "definition-reset-shipped",
+            "label": {
+              "en": "Reset to shipped",
+              "fa": "بازگشت به نسخه عرضه‌شده"
+            },
+            "tone": "warning",
+            "values": {
+              "id": "{{params.ref}}"
+            },
+            "confirm": {
+              "en": "Replace your changes with the version the product ships?",
+              "fa": "تغییرات شما با نسخه عرضه‌شده محصول جایگزین شود؟"
+            }
+          }
+        },
+        {
+          "id": "json",
+          "component": "button",
+          "options": {
+            "label": {
+              "en": "Edit as JSON",
+              "fa": "ویرایش JSON"
+            },
+            "tone": "neutral",
+            "href": "/f/definition-edit-json?ref={{params.ref|url}}"
+          }
+        },
+        {
+          "id": "top",
+          "component": "button",
+          "options": {
+            "label": {
+              "en": "Top level",
+              "fa": "سطح بالا"
+            },
+            "tone": "neutral",
+            "href": "/p/definition-editor?ref={{params.ref|url}}&pointer=%2F"
+          }
+        },
+        {
+          "id": "history",
+          "component": "button",
+          "options": {
+            "label": {
+              "en": "History and diff",
+              "fa": "تاریخچه و تفاوت"
+            },
+            "tone": "neutral",
+            "href": "/p/definition-history?ref={{params.ref|url}}"
+          }
+        },
+        {
+          "id": "details",
+          "component": "button",
+          "options": {
+            "label": {
+              "en": "Details and usages",
+              "fa": "جزئیات و محل استفاده"
+            },
+            "tone": "neutral",
+            "href": "/p/definition-details?id={{params.ref|url}}"
+          }
+        }
+      ],
+      "content": [
+        {
+          "id": "parts-title",
+          "component": "content-blocks",
+          "options": {
+            "id": "parts-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": {
+                  "en": "Parts at this pointer",
+                  "fa": "بخش‌ها در این نشانی"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "Open a part to go down into it; edit a part to change it in the draft. Texts are edited in English and Persian side by side.",
+                  "fa": "برای رفتن به درون یک بخش آن را باز کنید و برای تغییر آن در پیش‌نویس، ویرایش کنید. متن‌ها به انگلیسی و فارسی کنار هم ویرایش می‌شوند."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "definition-editor-parts",
+          "component": "data-grid",
+          "options": {
+            "id": "definition-editor-parts",
+            "url": "/d/definition-payload-grid?f.ref=eq:{{params.ref|url}}&f.pointer=eq:{{params.pointer|url}}",
+            "idField": "rowId",
+            "columns": [
+              {
+                "key": "index",
+                "header": {
+                  "en": "Part",
+                  "fa": "بخش"
+                },
+                "width": 160
+              },
+              {
+                "key": "type",
+                "header": {
+                  "en": "Type",
+                  "fa": "نوع"
+                },
+                "width": 100,
+                "type": "badge"
+              },
+              {
+                "key": "en",
+                "header": {
+                  "en": "English",
+                  "fa": "انگلیسی"
+                },
+                "width": 220
+              },
+              {
+                "key": "fa",
+                "header": {
+                  "en": "Persian",
+                  "fa": "فارسی"
+                },
+                "width": 220
+              },
+              {
+                "key": "summary",
+                "header": {
+                  "en": "Value",
+                  "fa": "مقدار"
+                },
+                "width": 260
+              },
+              {
+                "key": "problem",
+                "header": {
+                  "en": "Problem",
+                  "fa": "مشکل"
+                },
+                "width": 240
+              },
+              {
+                "key": "_actions",
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                },
+                "type": "actions",
+                "width": 260,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open",
+                    "label": {
+                      "en": "Open",
+                      "fa": "باز کردن"
+                    },
+                    "url": "{raw.openUrl}",
+                    "method": "get",
+                    "showWhen": "row.openUrl != ''",
+                    "icon": "bi-box-arrow-in-down-right"
+                  },
+                  {
+                    "key": "edit",
+                    "label": {
+                      "en": "Edit",
+                      "fa": "ویرایش"
+                    },
+                    "url": "{raw.editUrl}",
+                    "method": "get",
+                    "showWhen": "row.editUrl != ''"
+                  },
+                  {
+                    "key": "up",
+                    "label": {
+                      "en": "Up",
+                      "fa": "بالا"
+                    },
+                    "url": "/a/designer-move-up",
+                    "method": "post",
+                    "icon": "bi-arrow-up"
+                  },
+                  {
+                    "key": "down",
+                    "label": {
+                      "en": "Down",
+                      "fa": "پایین"
+                    },
+                    "url": "/a/designer-move-down",
+                    "method": "post",
+                    "icon": "bi-arrow-down"
+                  },
+                  {
+                    "key": "remove",
+                    "label": {
+                      "en": "Remove",
+                      "fa": "حذف"
+                    },
+                    "url": "/a/designer-remove-row",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Remove this part from the draft?",
+                      "fa": "این بخش از پیش‌نویس حذف شود؟"
+                    }
+                  }
+                ]
+              }
+            ],
+            "selectable": false,
+            "texts": {
+              "empty": {
+                "en": "Nothing at this pointer",
+                "fa": "در این نشانی چیزی نیست"
+              }
+            }
+          }
+        },
+        {
+          "id": "schema-title",
+          "component": "content-blocks",
+          "options": {
+            "id": "schema-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": {
+                  "en": "Properties this part can have",
+                  "fa": "ویژگی‌هایی که این بخش می‌تواند داشته باشد"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "From the schema of the kind or the component, and from the other definitions of the same kind. Edit a missing property to add it.",
+                  "fa": "از طرح نوع تعریف یا مؤلفه، و از تعریف‌های دیگر همین نوع. برای افزودن ویژگی موجودنبودن، آن را ویرایش کنید."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "definition-editor-schema",
+          "component": "data-grid",
+          "options": {
+            "id": "definition-editor-schema",
+            "url": "/d/definition-schema-grid?f.ref=eq:{{params.ref|url}}&f.pointer=eq:{{params.pointer|url}}",
+            "idField": "rowId",
+            "columns": [
+              {
+                "key": "name",
+                "header": {
+                  "en": "Property",
+                  "fa": "ویژگی"
+                },
+                "width": 180
+              },
+              {
+                "key": "type",
+                "header": {
+                  "en": "Type",
+                  "fa": "نوع"
+                },
+                "width": 100,
+                "type": "badge"
+              },
+              {
+                "key": "required",
+                "header": {
+                  "en": "Required",
+                  "fa": "الزامی"
+                },
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "present",
+                "header": {
+                  "en": "Present",
+                  "fa": "موجود"
+                },
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "seen",
+                "header": {
+                  "en": "Seen in",
+                  "fa": "دیده‌شده در"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "examples",
+                "header": {
+                  "en": "Examples",
+                  "fa": "نمونه‌ها"
+                },
+                "width": 240
+              },
+              {
+                "key": "description",
+                "header": {
+                  "en": "Description",
+                  "fa": "توضیح"
+                },
+                "width": 280
+              },
+              {
+                "key": "source",
+                "header": {
+                  "en": "Source",
+                  "fa": "منبع"
+                },
+                "width": 110
+              },
+              {
+                "key": "_actions",
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                },
+                "type": "actions",
+                "width": 120,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "label": {
+                      "en": "Edit",
+                      "fa": "ویرایش"
+                    },
+                    "url": "{raw.editUrl}",
+                    "method": "get",
+                    "showWhen": "row.editUrl != ''"
+                  }
+                ]
+              }
+            ],
+            "selectable": false,
+            "texts": {
+              "empty": {
+                "en": "No known properties here",
+                "fa": "ویژگی شناخته‌شده‌ای اینجا نیست"
+              }
+            }
+          }
+        },
+        {
+          "id": "problems-title",
+          "component": "content-blocks",
+          "options": {
+            "id": "problems-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": {
+                  "en": "Problems of the draft",
+                  "fa": "مشکلات پیش‌نویس"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "What validation finds, by pointer. Publishing is refused while there are problems.",
+                  "fa": "آنچه اعتبارسنجی پیدا می‌کند، به تفکیک نشانی. تا مشکلی هست، انتشار پذیرفته نمی‌شود."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "definition-editor-problems",
+          "component": "data-grid",
+          "options": {
+            "id": "definition-editor-problems",
+            "url": "/d/definition-problems-grid?f.ref=eq:{{params.ref|url}}",
+            "idField": "rowId",
+            "columns": [
+              {
+                "key": "pointer",
+                "header": {
+                  "en": "Pointer",
+                  "fa": "نشانی"
+                },
+                "width": 240
+              },
+              {
+                "key": "code",
+                "header": {
+                  "en": "Code",
+                  "fa": "کد"
+                },
+                "width": 140,
+                "type": "badge"
+              },
+              {
+                "key": "message",
+                "header": {
+                  "en": "Message",
+                  "fa": "پیام"
+                },
+                "width": 420
+              },
+              {
+                "key": "_actions",
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                },
+                "type": "actions",
+                "width": 160,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open",
+                    "label": {
+                      "en": "Open",
+                      "fa": "باز کردن"
+                    },
+                    "url": "{raw.openUrl}",
+                    "method": "get",
+                    "showWhen": "row.openUrl != ''",
+                    "icon": "bi-box-arrow-in-down-right"
+                  },
+                  {
+                    "key": "edit",
+                    "label": {
+                      "en": "Edit",
+                      "fa": "ویرایش"
+                    },
+                    "url": "{raw.editUrl}",
+                    "method": "get",
+                    "showWhen": "row.editUrl != ''"
+                  }
+                ]
+              }
+            ],
+            "selectable": false,
+            "texts": {
+              "empty": {
+                "en": "No problems",
+                "fa": "مشکلی نیست"
+              }
+            }
+          }
+        },
+        {
+          "id": "upstream-title",
+          "component": "content-blocks",
+          "options": {
+            "id": "upstream-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": {
+                  "en": "Difference from the shipped version",
+                  "fa": "تفاوت با نسخه عرضه‌شده"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "Only for definitions the product ships: what your published version changed, and whether a newer version was shipped.",
+                  "fa": "فقط برای تعریف‌هایی که محصول عرضه می‌کند: آنچه نسخه منتشرشده شما تغییر داده و اینکه نسخه تازه‌تری عرضه شده یا نه."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "definition-editor-upstream",
+          "component": "data-grid",
+          "options": {
+            "id": "definition-editor-upstream",
+            "url": "/d/definition-upstream-grid?f.ref=eq:{{params.ref|url}}",
+            "idField": "rowId",
+            "columns": [
+              {
+                "key": "pointer",
+                "header": {
+                  "en": "Pointer",
+                  "fa": "نشانی"
+                },
+                "width": 240
+              },
+              {
+                "key": "change",
+                "header": {
+                  "en": "Change",
+                  "fa": "تغییر"
+                },
+                "width": 110,
+                "type": "badge"
+              },
+              {
+                "key": "published",
+                "header": {
+                  "en": "Published",
+                  "fa": "منتشرشده"
+                },
+                "width": 280
+              },
+              {
+                "key": "shipped",
+                "header": {
+                  "en": "Shipped",
+                  "fa": "عرضه‌شده"
+                },
+                "width": 280
+              },
+              {
+                "key": "upstreamChanged",
+                "header": {
+                  "en": "Newer shipped",
+                  "fa": "عرضه تازه‌تر"
+                },
+                "width": 110,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                },
+                "type": "actions",
+                "width": 120,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open",
+                    "label": {
+                      "en": "Open",
+                      "fa": "باز کردن"
+                    },
+                    "url": "{raw.openUrl}",
+                    "method": "get",
+                    "showWhen": "row.openUrl != ''",
+                    "icon": "bi-box-arrow-in-down-right"
+                  }
+                ]
+              }
+            ],
+            "selectable": false,
+            "texts": {
+              "empty": {
+                "en": "Same as shipped, or not shipped by the product",
+                "fa": "همانند نسخه عرضه‌شده، یا عرضه‌نشده توسط محصول"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
