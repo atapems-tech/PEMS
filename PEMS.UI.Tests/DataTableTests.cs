@@ -144,7 +144,7 @@ public sealed class DataTableTests
             .Add("Name", r => DataCell.Link("/x/" + r.Id, r.Name))
             .Add("State", r => r.Done ? DataCell.Span("text-success", DataCell.Icon("bi-check"), " ", "Yes") : DataCell.Span("text-muted", "No").WithTitle("t" + r.Id).WithTag("small"), dir: "ltr", titleFor: r => "row" + r.Id)
             .Add("Tag", r => DataCell.Badge("light", r.Name, "ms-1"))
-            .Add("Open", r => DataCell.ButtonLink("/d/" + r.Id, "primary", "small", true, null, "Open").WithAttr("title", "go"))
+            .Add("Open", r => DataCell.ButtonLink("/d/" + r.Id, "primary", Size.Small, true, null, "Open").WithAttr("title", "go"))
             .Add("Code", r => DataCell.Group(DataCell.Code(r.Id), " / ", r.Name)),
             r => r.Done ? "table-active" : null);
         var html = Run(new PemsDataTableTagHelper(UiTestRenderer.Instance) { Data = data });
