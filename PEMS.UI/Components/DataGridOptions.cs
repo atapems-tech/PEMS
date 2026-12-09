@@ -9,7 +9,9 @@ namespace PEMS.UI.Components;
 public sealed record GridColumn
 {
     public required string Key { get; init; }
-    public required TranslatableText Header { get; init; }
+    /// <summary>SCRUM-1247: left out, the standard header of the column (<see cref="DefaultTexts.ColumnHeader"/>: an actions column, a known key), else the key.</summary>
+    public TranslatableText Header { get => _header ?? DefaultTexts.ColumnHeader(Key, Type) ?? DefaultTexts.Fallback(Key); init => _header = value; }
+    private readonly TranslatableText? _header;
     public string Type { get; init; } = "text";
     public int Width { get; init; } = 140;
     public bool Sortable { get; init; } = true;
@@ -38,7 +40,9 @@ public sealed record GridColumn
 public sealed record GridRowAction
 {
     public required string Key { get; init; }
-    public required TranslatableText Label { get; init; }
+    /// <summary>SCRUM-1247: left out, the standard label of the action key (<see cref="DefaultTexts.RowActionLabel"/>), else the key.</summary>
+    public TranslatableText Label { get => _label ?? DefaultTexts.RowActionLabel(Key) ?? DefaultTexts.Fallback(Key); init => _label = value; }
+    private readonly TranslatableText? _label;
     public required string Url { get; init; }
     /// <summary>get (a link, the default) or post (the id is posted; the answer is JSON; the grid reloads on success).</summary>
     public string Method { get; init; } = "get";

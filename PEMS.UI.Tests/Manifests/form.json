@@ -29,6 +29,20 @@
               }
             ]
           },
+          "pageTitle": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
           "action": {
             "type": "string"
           },
@@ -1420,8 +1434,7 @@
         "required": [
           "id",
           "title",
-          "fields",
-          "submitLabel"
+          "fields"
         ],
         "additionalProperties": false
       },
