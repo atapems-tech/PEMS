@@ -1,0 +1,118 @@
+{
+  "format": "pems.definitions/1",
+  "exportedAt": "2026-12-09T00:00:00Z",
+  "items": [
+    {
+      "kind": "form",
+      "key": "rehearsal-767-note",
+      "appKey": "core",
+      "title": {
+        "en": "Release rehearsal note",
+        "fa": "یادداشت تمرین انتشار"
+      },
+      "description": {
+        "en": "Synthetic form of the SCRUM-767 release rehearsal.",
+        "fa": "فرم آزمایشی تمرین انتشار SCRUM-767."
+      },
+      "payload": {
+        "id": "rehearsal-767-note",
+        "title": {
+          "en": "Release rehearsal note",
+          "fa": "یادداشت تمرین انتشار"
+        },
+        "columns": 1,
+        "fields": [
+          {
+            "name": "note",
+            "label": {
+              "en": "Rehearsal note",
+              "fa": "یادداشت تمرین"
+            },
+            "kind": "text"
+          }
+        ]
+      },
+      "contentHash": "216c33692e91a96dc12a4804830cfc617915e71683bf8721d5eec498c2fe45bf",
+      "versionNumber": 1
+    },
+    {
+      "kind": "menu",
+      "key": "rehearsal-767-menu",
+      "appKey": "core",
+      "title": {
+        "en": "Release rehearsal menu",
+        "fa": "منوی تمرین انتشار"
+      },
+      "description": {
+        "en": "Synthetic menu entry of the SCRUM-767 release rehearsal.",
+        "fa": "مورد منوی آزمایشی تمرین انتشار SCRUM-767."
+      },
+      "payload": {
+        "items": [
+          {
+            "key": "rehearsal-767",
+            "parent": "sec.admin",
+            "kind": "link",
+            "order": 990,
+            "title": {
+              "en": "Release rehearsal",
+              "fa": "تمرین انتشار"
+            },
+            "icon": "bi-clipboard-check",
+            "rule": "Flag:Rehearsal767RolledBack",
+            "page": "rehearsal-767"
+          }
+        ]
+      },
+      "contentHash": "f8142645f802a7fb8d1eae266906f52392384298d4028316de35eb665b3eabce",
+      "versionNumber": 1
+    },
+    {
+      "kind": "page",
+      "key": "rehearsal-767",
+      "appKey": "core",
+      "title": {
+        "en": "Release rehearsal",
+        "fa": "تمرین انتشار"
+      },
+      "description": {
+        "en": "Synthetic page of the SCRUM-767 release rehearsal.",
+        "fa": "صفحه آزمایشی تمرین انتشار SCRUM-767."
+      },
+      "payload": {
+        "layout": "detail-page",
+        "route": "rehearsal-767",
+        "regions": {
+          "content": [
+            {
+              "id": "text",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "text",
+                "blocks": [
+                  {
+                    "type": "heading",
+                    "level": 3,
+                    "text": {
+                      "en": "Release rehearsal",
+                      "fa": "تمرین انتشار"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": {
+                      "en": "Synthetic page. Step 3 of the SCRUM-767 rehearsal rolled the heading and the form label back and hid the menu entry.",
+                      "fa": "صفحه آزمایشی. گام ۳ تمرین SCRUM-767 عنوان و برچسب فرم را برگرداند و مورد منو را پنهان کرد."
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "contentHash": "d6e833296d67f6e08f9e5210e4dcd0320582593331e1e99ce7dcb963f573b8a1",
+      "versionNumber": 1
+    }
+  ]
+}
