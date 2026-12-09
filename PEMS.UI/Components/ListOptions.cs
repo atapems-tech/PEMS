@@ -77,21 +77,6 @@ public sealed record ListFiltersOptions
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
 
-/// <summary>One option of a <see cref="PemsListFilterSelect"/>.</summary>
-public sealed record ListFilterOption(string Value, string Text);
-
-/// <summary>Inputs of <see cref="PemsListFilterSelect"/>: label, an "all" option when <see cref="AllText"/> is set, then the options.</summary>
-public sealed record ListFilterSelectOptions
-{
-    public string Id { get; init; } = "";
-    public string Name { get; init; } = "";
-    public string Label { get; init; } = "";
-    public string? Value { get; init; }
-    public string? AllText { get; init; }
-    public IReadOnlyList<ListFilterOption> Items { get; init; } = Array.Empty<ListFilterOption>();
-    /// <summary>Every attribute the page wrote on the tag (the element is not given a class of its own).</summary>
-    public IReadOnlyDictionary<string, object>? Attributes { get; init; }
-}
 
 /// <summary>Inputs of <see cref="PemsListPopover"/>: a toolbar tool that opens a dropdown panel holding the child content.</summary>
 public sealed record ListPopoverOptions

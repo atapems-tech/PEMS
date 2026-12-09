@@ -1,7 +1,0 @@
-@namespace PEMS.UI.Components
-@attribute [PEMS.UI.Rendering.PemsComponent("select", Category = "forms", Icon = "bi-menu-button-wide")]
-@FrameMarkup.Element("select", ControlState.Css(new ControlOptions { Kind = ControlKind.Select, Size = Options.Size, Css = Options.Css }), Options.Attributes, ChildContent)
-@code {
-    [Parameter, EditorRequired] public SelectOptions Options { get; set; } = default!;
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-}

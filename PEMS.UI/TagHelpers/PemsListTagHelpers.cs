@@ -216,30 +216,6 @@ public sealed class PemsListFiltersTagHelper(IPemsComponentRenderer renderer) : 
 }
 
 /// <summary>
-/// One select inside <c>&lt;pems-list-filters&gt;</c> (W2b): label, an "all" option (empty value) when <c>all-text</c> is set,
-/// then <c>items</c>; the item whose value equals <c>value</c> is selected. The page owns the values and their texts.
-/// </summary>
-[HtmlTargetElement("pems-list-filter-select", TagStructure = TagStructure.WithoutEndTag)]
-[PemsFacade(UiKeys.ListFilterSelect)]
-public sealed class PemsListFilterSelectTagHelper(IPemsComponentRenderer renderer) : TagHelper
-{
-    [HtmlAttributeName("id")] public string Id { get; set; } = "";
-    [HtmlAttributeName("name")] public string Name { get; set; } = "";
-    [HtmlAttributeName("label")] public string Label { get; set; } = "";
-    [HtmlAttributeName("value")] public string? Value { get; set; }
-    [HtmlAttributeName("all-text")] public string? AllText { get; set; }
-    [HtmlAttributeName("items")] public IEnumerable<SelectListItem> Items { get; set; } = Array.Empty<SelectListItem>();
-
-    public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
-        => ListRender.Replace<PemsListFilterSelect>(renderer, output, new ListFilterSelectOptions
-        {
-            Id = Id, Name = Name, Label = Label, Value = Value, AllText = AllText,
-            Items = Items.Select(i => new ListFilterOption(i.Value ?? "", i.Text ?? "")).ToList(),
-            Attributes = BlockTagHelper.PageAttributes(output)
-        });
-}
-
-/// <summary>
 /// A toolbar tool that opens a dropdown panel with the page's own content (W2b), for a short form that belongs to the list
 /// (for example an upload) without a modal. <c>primary</c> shows the label next to the icon, like the New button.
 /// </summary>

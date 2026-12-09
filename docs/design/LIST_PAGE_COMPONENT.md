@@ -109,8 +109,7 @@ for pages whose counts are the point (RCM / FMEA coverage); a choice the viewer 
 
 Also added in wave 2b, so a page writes no Bootstrap control by hand (the SCRUM-341 adoption ratchet counts them):
 
-- `<pems-list-filter-select id="st" name="status" label="..." value="@current" all-text="..." items="@list.Select(x => new SelectListItem(text, value))" />`
-  inside `<pems-list-filters>`: label, an "all" option when `all-text` is set, the current value selected.
+- (`<pems-list-filter-select>` was removed by SCRUM-1218: list filters are the page definition's `page-filters`.)
 - `<pems-list-popover id="up" icon="bi-cloud-upload" label="..." primary="true">...</pems-list-popover>` in `<pems-list-tools>`:
   a tool (with `primary`, a labelled button like New) that opens a dropdown panel with the page's short form, for example an upload.
   Use it instead of a new modal; a page's existing modal stays until SCRUM-482 moves it to `PemsModal`.

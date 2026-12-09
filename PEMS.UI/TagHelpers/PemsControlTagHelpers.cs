@@ -67,42 +67,7 @@ public sealed class PemsInputTagHelper(IHtmlGenerator generator, IPemsComponentR
     }
 }
 
-/// <summary>MVC facade for the bare select classes: <c>&lt;pems-select name="status" size="sm"&gt;options&lt;/pems-select&gt;</c>; <c>asp-for</c> and <c>asp-items</c> work as on a select.</summary>
-[HtmlTargetElement("pems-select")]
-[PemsFacade(UiKeys.Select)]
-public sealed class PemsSelectTagHelper(IHtmlGenerator generator, IPemsComponentRenderer renderer) : SelectTagHelper(generator)
-{
-    [HtmlAttributeName("size")] public string? Size { get; set; }
-    [HtmlAttributeName("css")] public string? Css { get; set; }
-    /// <summary>Written as the attribute when true, left out when false (a plain bool attribute value would print disabled="False").</summary>
-    [HtmlAttributeName("disabled")] public bool Disabled { get; set; }
 
-    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
-    {
-        if (For is not null) base.Process(context, output);
-        else ControlTagHelper.Restore(output, ("name", Name));
-        if (Disabled) output.Attributes.SetAttribute("disabled", "disabled");
-        var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsSelect>(renderer, output, new SelectOptions { Size = ComponentSize.Parse(Size), Css = ListRender.Fold(Css, css), Attributes = attrs }, await ListRender.InnerAfterFramework(output));
-    }
-}
-
-/// <summary>MVC facade for the bare textarea classes: <c>&lt;pems-textarea name="note" rows="3"&gt;text&lt;/pems-textarea&gt;</c>.</summary>
-[HtmlTargetElement("pems-textarea")]
-[PemsFacade(UiKeys.Textarea)]
-public sealed class PemsTextAreaTagHelper(IHtmlGenerator generator, IPemsComponentRenderer renderer) : TextAreaTagHelper(generator)
-{
-    [HtmlAttributeName("size")] public string? Size { get; set; }
-    [HtmlAttributeName("css")] public string? Css { get; set; }
-
-    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
-    {
-        if (For is not null) base.Process(context, output);
-        else ControlTagHelper.Restore(output, ("name", Name));
-        var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsTextarea>(renderer, output, new TextareaOptions { Size = ComponentSize.Parse(Size), Css = ListRender.Fold(Css, css), Attributes = attrs }, await ListRender.InnerAfterFramework(output));
-    }
-}
 
 /// <summary>
 /// MVC facade for the form label: <c>&lt;pems-label css="small" for="qty"&gt;Quantity&lt;/pems-label&gt;</c> becomes <c>&lt;label class="form-label small" for="qty"&gt;</c>.

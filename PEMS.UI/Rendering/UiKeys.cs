@@ -43,7 +43,6 @@ public static class UiKeys
     public const string ListSearch = "list-search";
     public const string ListTools = "list-tools";
     public const string ListFilters = "list-filters";
-    public const string ListFilterSelect = "list-filter-select";
     public const string ListPopover = "list-popover";
     public const string ListKpiToggle = "list-kpi-toggle";
     public const string ListExport = "list-export";
@@ -87,14 +86,11 @@ public static class UiKeys
     public const string Toast = "toast";
     public const string ScriptTemplates = "script-templates";
     public const string Input = "input";
-    public const string Select = "select";
-    public const string Textarea = "textarea";
     public const string FormLabel = "form-label";
     public const string ValidationSummary = "validation-summary";
     public const string Icon = "icon";
     public const string Row = "row";
     public const string Col = "col";
-    public const string CheckRow = "check-row";
     public const string FormGroup = "form-group";
     public const string TreeSelect = "tree-select";
     public const string DataGrid = "data-grid";

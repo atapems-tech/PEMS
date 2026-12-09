@@ -3,7 +3,7 @@ namespace PEMS.UI.Components;
 /// <summary>Which control the page draws: a text-like input, a select list or a check box / radio / switch input.</summary>
 public enum ControlKind { Text, Select, Check }
 
-/// <summary>Inputs of the bare form controls (<c>pems-input</c>, <c>pems-select</c>, <c>pems-textarea</c>). The control only: the label, the layout and the error text stay in the page.</summary>
+/// <summary>Inputs of the bare form controls (<c>pems-input</c>; SCRUM-1218 removed pems-select and pems-textarea, a field is pems-field). The control only: the label, the layout and the error text stay in the page.</summary>
 public sealed record ControlOptions
 {
     public ControlKind Kind { get; init; } = ControlKind.Text;
