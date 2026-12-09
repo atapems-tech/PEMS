@@ -1783,7 +1783,7 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
                 if (e["active"] is { } active && (EntityJson.Str(active) is not { } activeName || target.ClrType.GetProperty(activeName)?.PropertyType != typeof(bool)))
                     yield return new($"/exists/{i}/active", "unknown-field", "Def_Err_UnknownField", $"active is a yes/no property of {target.Name}.");
                 var labelErrors = new List<DefinitionFieldError>();
-                DataSourceDefinitionKind.CheckLabel(e["message"], $"/exists/{i}/message", labelErrors);
+                if (e["message"] is { } message) DataSourceDefinitionKind.CheckLabel(message, $"/exists/{i}/message", labelErrors);   // optional: a default fa/en message otherwise
                 foreach (var le in labelErrors) yield return le;
             }
         }
@@ -2481,7 +2481,7 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
             try
             {
                 rows = await (Task<List<object>>)typeof(EntityCreateManyAction).GetMethod(nameof(ReadAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(from.ClrType)
-                    .Invoke(null, [db, from, visible, EntityFilters.FromWhere(source["where"] as JsonObject, user), EntityJson.Str(source["sort"]), take, Catalog, ct])!;
+                    .Invoke(null, [db, from, visible, SourceFilters(source["where"] as JsonObject, user), EntityJson.Str(source["sort"]), take, Catalog, ct])!;
             }
             catch (GridQueryException) { return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است.")); }
             foreach (var sourceRow in rows)
@@ -2520,6 +2520,11 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
             _ => EntityLabel.Format(EntityJson.Str(node)!, Field),
         };
     }
+
+    /// <summary>The filters of a source's where: the forms EntityFilters reads, and a plain value as equality (as the grid and the aggregate do).</summary>
+    private static List<GridFilter> SourceFilters(JsonObject? where, SignedInUser? user)
+        => where is null ? [] : EntityFilters.FromWhere(where, user).Concat(where.Where(w => !EntityFilters.IsFilterForm(w.Key, w.Value))
+            .Select(w => new GridFilter(w.Key, "eq", w.Value is JsonValue jv && jv.TryGetValue<string>(out var t) ? t : w.Value?.ToJsonString() ?? ""))).ToList();
 
     /// <summary>The source rows the caller may see that pass the where, in the given order (the key when none), at most <paramref name="take"/>.</summary>
     private static async Task<List<object>> ReadAsync<T>(PEMSDbContext db, EntityRegistration entity, LambdaExpression? visible, IReadOnlyList<GridFilter> filters, string? sort, int take,

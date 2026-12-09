@@ -282,7 +282,7 @@ public sealed class RecordViewTests : IDisposable
         var none = await _renderer.RenderAsync(Page(Part("?f.thingId=eq:9")), Request(null), En);
         Assert.Empty(none.Problems);
         Assert.Contains("No thing yet", none.Html);
-        Assert.Contains("هنوز چیزی نیست", (await _renderer.RenderAsync(Page(Part("?f.thingId=eq:9")), Request(null), new CultureInfo("fa"))).Html);
+        Assert.Contains("هنوز چیزی نیست", System.Net.WebUtility.HtmlDecode((await _renderer.RenderAsync(Page(Part("?f.thingId=eq:9")), Request(null), new CultureInfo("fa"))).Html));
         Assert.Empty(_pageKind.Validate(Part(""), new DefinitionLimits()));
         Assert.Contains(_pageKind.Validate(Part("").Replace("\"fa\":\"هنوز چیزی نیست\"", "\"de\":\"x\""), new DefinitionLimits()), e => e.Pointer.Contains("/empty/label"));
     }
