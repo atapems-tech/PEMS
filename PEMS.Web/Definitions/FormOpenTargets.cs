@@ -27,12 +27,31 @@ public static class FormOpenTargets
         if (cached.Version == version) return cached.Keys;
 
         var keys = new List<string>();
-        foreach (var form in forms)
-            if (OpensInDialog(form.PayloadJson)) keys.Add(form.Key);
+        foreach (var form in forms) keys.AddRange(DialogKeys(form.Key, form.PayloadJson));
         keys.Sort(StringComparer.Ordinal);
         var joined = string.Join(' ', keys);
         _cache = (version, joined);
         return joined;
+    }
+
+    /// <summary>
+    /// SCRUM-1225: the entries of the dialog list for one form. A plain form: its key when it opens in the dialog. A form with modes: its key and its old
+    /// <c>{key}-create</c> / <c>{key}-edit</c> keys when every mode opens in the dialog; otherwise <c>{key}/{mode}</c> and the old key of each mode that does
+    /// (pems-grid.js takes the mode of a link from <c>formMode</c>, else a record id in the address means edit).
+    /// </summary>
+    public static IEnumerable<string> DialogKeys(string key, string? payloadJson)
+    {
+        System.Text.Json.Nodes.JsonNode? node = null;
+        try { if (!string.IsNullOrWhiteSpace(payloadJson)) node = System.Text.Json.Nodes.JsonNode.Parse(payloadJson); }
+        catch (JsonException) { }
+        if (!FormModes.HasModes(node)) { if (OpensInDialog(payloadJson)) yield return key; yield break; }
+        var dialogModes = new[] { FormModes.Create, FormModes.Edit }.Where(m => OpensInDialog(FormModes.Apply(node!, m).ToJsonString())).ToList();
+        if (dialogModes.Count == 2) yield return key;
+        foreach (var mode in dialogModes)
+        {
+            if (dialogModes.Count < 2) yield return key + "/" + mode;
+            yield return key + "-" + mode;
+        }
     }
 
     /// <summary>True when a form payload says <c>"openIn": "dialog"</c>; any other value, a missing one or a payload that is not JSON keeps the page.</summary>

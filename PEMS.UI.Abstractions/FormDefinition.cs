@@ -8,6 +8,8 @@ public sealed record FormDefinition
 {
     public required string Id { get; init; }
     public required TranslatableText Title { get; init; }
+    /// <summary>SCRUM-1225: the title of the browser page of a form with modes when it is not <see cref="Title"/> (a form without modes takes the page title from its definition).</summary>
+    public TranslatableText? PageTitle { get; init; }
     /// <summary>The post target of a code-defined form; a stored form leaves it out (the form host posts to itself and runs <see cref="ActionKey"/>).</summary>
     public string Action { get; init; } = "";
     /// <summary>The key of the action definition the valid values are handed to (SCRUM-437).</summary>

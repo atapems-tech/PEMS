@@ -140,18 +140,26 @@ public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess
         var clock = Stopwatch.StartNew();
 
         var published = await store.GetPublishedAsync(request.Kind, request.Key, request.AppKey, ct);
+        string? forcedMode = null;
+        // SCRUM-1225: an old {base}-create / {base}-edit form key that is no longer stored opens the merged form {base} in that mode (links, bookmarks, customer definitions)
+        if (published is null && request.Kind == "form" && FormModes.TryOldKey(request.Key, out var mergedKey, out var oldMode)
+            && await store.GetPublishedAsync(request.Kind, mergedKey, request.AppKey, ct) is { } merged && FormModes.HasModes(JsonNode.Parse(merged.PayloadJson)))
+        { published = merged; forcedMode = oldMode; }
         timings["resolve"] = clock.Elapsed;
         if (published is null) return new PipelineResult(PipelineStatus.NotFound, null, timings, new Dictionary<string, int> { ["definitions"] = 0 });
 
         var payload = plans?.Get(published)?.Instantiate() ?? JsonNode.Parse(published.PayloadJson)!;   // a private copy for this request (SCRUM-576: from the compiled plan, parsed once per content hash)
+        string? mode = null;
+        if (request.Kind == "form" && FormModes.HasModes(payload)) payload = FormModes.Apply(payload, mode = FormModes.ModeOf(request.Parameters, forcedMode));   // SCRUM-1225: the form as it is in this mode, before authorize and hydrate
         clock.Restart();
         var permission = payload is JsonObject o && o["permission"] is JsonValue pv && pv.TryGetValue<string>(out var p) ? p : null;
-        var allowed = await access.CanOpenAsync(request.Kind, request.Key, permission, request.Roles, ct);
+        var allowed = await access.CanOpenAsync(request.Kind, published.Key, permission, request.Roles, ct);   // SCRUM-1225: the grants of the definition found (the merged form for an old key)
         timings["authorize"] = clock.Elapsed;
         if (!allowed) return new PipelineResult(PipelineStatus.Forbidden, null, timings, new Dictionary<string, int> { ["definitions"] = 1 });
 
         clock.Restart();
         var resolved = new ResolvedDefinition(published, payload);
+        if (mode is not null) resolved.Hydrated[FormModes.Property] = mode;   // SCRUM-1225: the host takes the title of the mode
         foreach (var hydrator in _hydrators) await hydrator.HydrateAsync(resolved, request, ct);
         timings["hydrate"] = clock.Elapsed;
         var counts = new Dictionary<string, int>(resolved.Counts, StringComparer.Ordinal) { ["definitions"] = 1, ["hydrators"] = _hydrators.Count, ["payloadBytes"] = published.PayloadJson.Length };

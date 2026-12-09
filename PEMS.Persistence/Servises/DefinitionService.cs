@@ -629,7 +629,42 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
             changed++;
         }
         if (changed > 0) await _db.SaveChangesAsync(ct);
-        return changed;
+        return changed + await RetireMergedFormKeysAsync(ct);
+    }
+
+    /// <summary>
+    /// SCRUM-1225: the shipped {base}-create and {base}-edit forms became one form {base} with modes. Their old System definitions that nobody customized stop being
+    /// published (the versions are kept), so the old keys open the merged form through the pipeline; a customized or customer definition keeps its key and wins.
+    /// </summary>
+    private async Task<int> RetireMergedFormKeysAsync(CancellationToken ct)
+    {
+        var withModes = await _db.Definitions.AsNoTracking()
+            .Where(d => d.Kind == "form" && d.Origin == DefinitionOrigin.System && d.PublishedVersion != null && d.PublishedVersion.PayloadJson.Contains("\"" + FormModes.Property + "\":"))
+            .Select(d => new { d.AppKey, d.Key, d.PublishedVersion!.PayloadJson }).ToListAsync(ct);
+        var merged = withModes.Where(m => { try { return FormModes.HasModes(JsonNode.Parse(m.PayloadJson)); } catch (JsonException) { return false; } }).ToList();
+        if (merged.Count == 0) return 0;
+        var oldKeys = merged.SelectMany(m => new[] { (m.AppKey, Key: m.Key + "-" + FormModes.Create), (m.AppKey, Key: m.Key + "-" + FormModes.Edit) }).ToHashSet();
+        var names = oldKeys.Select(k => k.Key).ToList();
+        var candidates = await _db.Definitions.Include(d => d.PublishedVersion)
+            .Where(d => d.Kind == "form" && d.Origin == DefinitionOrigin.System && !d.IsCustomized && d.PublishedVersionId != null && names.Contains(d.Key)).ToListAsync(ct);
+        var retired = 0;
+        var now = DateTime.UtcNow;
+        foreach (var def in candidates.Where(d => oldKeys.Contains((d.AppKey, d.Key))))
+        {
+            def.PublishedVersion!.Status = DefinitionStatus.Retired;
+            def.PublishedVersion.RetiredAtUtc = now;
+            def.PublishedVersion = null;
+            def.PublishedVersionId = null;
+            Touch(def, def.Revision);
+            retired++;
+        }
+        if (retired == 0) return 0;
+        var stamp = await _db.DefinitionStamps.FirstOrDefaultAsync(s => s.Kind == "form", ct);   // the other instances read the form store again
+        if (stamp == null) _db.DefinitionStamps.Add(new DefinitionStamp { Kind = "form", Value = 1 });
+        else { _db.Entry(stamp).Property(s => s.Value).OriginalValue = stamp.Value; stamp.Value++; }
+        await _db.SaveChangesAsync(ct);
+        _store.Evict("form");
+        return retired;
     }
 
     public static string Hash(string canonical) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical))).ToLowerInvariant();
