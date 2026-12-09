@@ -332,7 +332,8 @@ public static class ExpressionCompiler
             ["round"] = (1, 2), ["abs"] = (1, 1), ["min"] = (1, int.MaxValue), ["max"] = (1, int.MaxValue), ["sum"] = (1, 1),
             ["coalesce"] = (1, int.MaxValue), ["if"] = (3, 3),
             ["today"] = (0, 0), ["year"] = (1, 1), ["month"] = (1, 1), ["day"] = (1, 1), ["addDays"] = (2, 2), ["diffDays"] = (2, 2),
-            ["jalaliYear"] = (1, 1), ["jalaliMonth"] = (1, 1), ["jalaliDay"] = (1, 1)
+            ["jalaliYear"] = (1, 1), ["jalaliMonth"] = (1, 1), ["jalaliDay"] = (1, 1),
+            ["tokens"] = (1, int.MaxValue), ["except"] = (2, 2)   // SCRUM-1145
         };
     }
 
@@ -477,6 +478,8 @@ public static class ExpressionCompiler
 
         private static string Iso(DateTime d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
+        private static readonly System.Text.RegularExpressions.Regex TokenPattern = new(@"\{\{\s*([A-Za-z]+)\s*\}\}", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
         private static object? CallFn(Call c, Run r)
         {
             if (c.Name == "if") return Truth(Eval1(c.Args[0], r), "condition") ? Eval1(c.Args[1], r) : Eval1(c.Args[2], r);
@@ -524,6 +527,13 @@ public static class ExpressionCompiler
                     return c.Name == "year" ? dt.Year : c.Name == "month" ? dt.Month : (double)dt.Day;
                 case "addDays": return TryDate(args[0], out var d0) && args[1] is double n1 ? Iso(d0.AddDays(n1)) : null;
                 case "diffDays": return TryDate(args[0], out var da) && TryDate(args[1], out var db) ? (da - db).TotalDays : null;
+                // SCRUM-1145: the distinct {{name}} tokens (letters only, as the letter templates read them) of one or more texts, in order of first use; a null text has none
+                case "tokens": return args.Where(a => a is not null).SelectMany(a => TokenPattern.Matches(Str(a, "tokens")).Select(m => m.Groups[1].Value)).Distinct(StringComparer.Ordinal).Select(t => (object?)t).ToList();
+                // SCRUM-1145: the items of the first list that are not in the second (== equality; null is an empty list): "the tokens that are not allowed"
+                case "except":
+                    if (args[0] is not (null or System.Collections.IList) || args[1] is not (null or System.Collections.IList)) throw new ExpressionException("type", $"except needs two lists, not {Kind(args[0])} and {Kind(args[1])}.");
+                    var allowed = (args[1] as System.Collections.IList)?.Cast<object?>().ToList() ?? [];
+                    return ((args[0] as System.Collections.IList)?.Cast<object?>() ?? []).Where(e => !allowed.Any(k => Equal(e, k))).ToList();
                 case "jalaliYear" or "jalaliMonth" or "jalaliDay":
                     if (!TryDate(args[0], out var jd)) return null;
                     var cal = new PersianCalendar();
