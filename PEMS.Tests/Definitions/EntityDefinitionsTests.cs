@@ -1535,7 +1535,7 @@ public sealed class EntityDefinitionsTests
 
         foreach (var key in new[] { "equipment-class-filter", "mrs-import-rows" })
         {
-            var path = Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "data-source", "core", key + ".json");
+            var path = Path.Combine(AppContext.BaseDirectory, PEMS.Persistence.Seed.SystemDefinitionSeeder.FolderName, "data-source", "core", key + ".json");
             var parameters = JsonNode.Parse(File.ReadAllText(path))!["payload"]!["parameters"]!.AsObject();
             Assert.Empty(provider.ValidateParameters(parameters));
         }
