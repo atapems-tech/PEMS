@@ -1,0 +1,52 @@
+{
+  "kind": "action",
+  "key": "km-settings-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ذخیره‌ی تنظیمات مدیریت دانش",
+    "en": "Save knowledge management settings"
+  },
+  "description": {
+    "fa": "ذخیره‌ی تنظیمات مدیریت دانش.",
+    "en": "Saves the knowledge management settings."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "km-settings",
+      "map": {
+        "title": "title",
+        "titleFa": "titleFa",
+        "savingTier1": "savingTier1",
+        "savingPoints1": "savingPoints1",
+        "savingTier2": "savingTier2",
+        "savingPoints2": "savingPoints2",
+        "savingTier3": "savingTier3",
+        "savingPoints3": "savingPoints3",
+        "savingTier4": "savingTier4",
+        "savingPoints4": "savingPoints4",
+        "horizonYears": "horizonYears"
+      },
+      "required": [
+        "title",
+        "titleFa",
+        "savingTier1",
+        "savingPoints1",
+        "savingTier2",
+        "savingPoints2",
+        "savingTier3",
+        "savingPoints3",
+        "savingTier4",
+        "savingPoints4",
+        "horizonYears"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/km-settings"
+  }
+}

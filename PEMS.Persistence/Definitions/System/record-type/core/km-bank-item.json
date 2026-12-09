@@ -192,6 +192,35 @@
       "create": "Knowledge.Publish",
       "edit": "Knowledge.Publish",
       "delete": "Knowledge.Admin"
-    }
+    },
+    "rowAccess": [
+      {
+        "roles": [
+          "SystemAdmin",
+          "Knowledge.ProcessOwner",
+          "Knowledge.Specialist",
+          "Knowledge.Committee"
+        ]
+      },
+      {
+        "roles": [
+          "Knowledge.UnitManager",
+          "Knowledge.Contributor",
+          "Knowledge.ExpertReviewer",
+          "Knowledge.Hr",
+          "Knowledge.SuggestionSecretary",
+          "Knowledge.SuggestionCommittee"
+        ],
+        "where": {
+          "accessLevel": {
+            "in": [
+              "Public",
+              "Internal"
+            ]
+          },
+          "itemStatus": "Published"
+        }
+      }
+    ]
   }
 }

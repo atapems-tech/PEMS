@@ -1,0 +1,42 @@
+{
+  "kind": "data-source",
+  "key": "km-settings-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های تنظیمات مدیریت دانش",
+    "en": "Knowledge management settings rows"
+  },
+  "description": {
+    "fa": "ردیف‌های جدول تنظیمات مدیریت دانش.",
+    "en": "Grid rows of the knowledge management settings."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-settings",
+      "fields": [
+        "title",
+        "titleFa",
+        "savingTier1",
+        "savingPoints1",
+        "savingTier2",
+        "savingPoints2",
+        "savingTier3",
+        "savingPoints3",
+        "savingTier4",
+        "savingPoints4",
+        "horizonYears",
+        "isActive"
+      ],
+      "search": [
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "title"
+      ]
+    }
+  }
+}
