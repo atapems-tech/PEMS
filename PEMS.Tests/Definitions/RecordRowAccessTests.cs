@@ -44,7 +44,7 @@ public sealed class RecordRowAccessTests
 
     [Theory]
     [InlineData("[]", "/rowAccess")]
-    [InlineData("{ \"roles\": [\"A\"] }", "/rowAccess")]
+    [InlineData("{ \"roles\": [\"A\"] }", "/rowAccess/rules")]   // SCRUM-1032: an object is the { default, rules } form
     [InlineData("[ { \"where\": { \"level\": \"public\" } } ]", "/rowAccess/0/roles")]
     [InlineData("[ { \"roles\": [\"A\"], \"where\": { \"secret\": 1 } } ]", "/rowAccess/0/where/secret")]
     [InlineData("[ { \"roles\": [\"A\"], \"where\": { \"unitId\": \"abc\" } } ]", "/rowAccess/0/where/unitId")]
@@ -84,4 +84,46 @@ public sealed class RecordRowAccessTests
     [Fact]
     public void The_signed_in_user_of_no_user_matches_no_row()
         => Assert.Equal("((1 = 0 AND [IsActive] = @p0))", Condition(["Staff"], null).Sql);
+
+    // SCRUM-1032: the own unit and the open default.
+    private const string UnitRules = """
+        { "default": "all",
+          "rules": [ { "roles": ["UnitUser"], "where": { "unitId": "$userDepartment" } }, { "roles": ["Auditor"], "where": { "level": "public" } } ] }
+        """;
+
+    [Fact]
+    public void The_object_form_with_a_default_and_the_own_unit_is_accepted()
+    {
+        Assert.Empty(Validate(UnitRules));
+        var type = RecordTypeKind.Parse("risk-register", Payload(UnitRules));
+        Assert.Equal(2, type.RowAccess!.Count);
+        Assert.True(type.RowAccessDefaultAll);
+        Assert.False(RecordTypeKind.Parse("risk-register", Payload(Rules)).RowAccessDefaultAll);
+    }
+
+    [Theory]
+    [InlineData("{ \"default\": \"some\", \"rules\": [ { \"roles\": [\"A\"] } ] }", "/rowAccess/default")]
+    [InlineData("{ \"default\": \"all\" }", "/rowAccess/rules")]
+    [InlineData("{ \"rules\": [ { \"roles\": [\"A\"] } ], \"sql\": \"1=1\" }", "/rowAccess/sql")]
+    [InlineData("{ \"rules\": [ { \"where\": { \"level\": \"public\" } } ] }", "/rowAccess/rules/0/roles")]
+    [InlineData("[ { \"roles\": [\"A\"], \"where\": { \"level\": \"$userDepartment\" } } ]", "/rowAccess/0/where/level")]
+    public void A_bad_object_form_or_own_unit_on_a_text_field_is_refused(string rowAccess, string pointer)
+        => Assert.Contains(Validate(rowAccess), e => e.Pointer == pointer);
+
+    [Fact]
+    public void The_own_unit_is_the_department_of_the_users_employee_and_no_user_sees_nothing()
+    {
+        var unit = Condition(["UnitUser"], "u1", UnitRules);
+        Assert.Equal("(([unitId] IN (SELECT e.[DepartmentId] FROM [Employees] e INNER JOIN [AspNetUsers] u ON u.[EmployeeId] = e.[EmployeeId] WHERE u.[UserName] = @p0)))", unit.Sql);
+        Assert.Equal(new object?[] { "u1" }, unit.Values);
+        Assert.Equal("((1 = 0))", Condition(["UnitUser"], null, UnitRules).Sql);
+    }
+
+    [Fact]
+    public void Default_all_opens_every_row_to_a_role_no_rule_names_and_default_none_keeps_it_out()
+    {
+        Assert.Null(Condition(["Guest"], "u1", UnitRules).Sql);
+        Assert.Equal("1 = 0", Condition(["Guest"], "u1", UnitRules.Replace("\"all\"", "\"none\"")).Sql);
+        Assert.Equal("(([level] = @p0))", Condition(["Auditor"], "u1", UnitRules).Sql);
+    }
 }
