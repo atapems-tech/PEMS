@@ -16,9 +16,7 @@
     "route": "productivity-assessment-services",
     "template": "entity-list",
     "args": {
-      "id": "productivity-assessment-services",
       "url": "/d/productivity-assessment-service-grid",
-      "idField": "id",
       "viewsKey": "productivity-assessment-services",
       "columns": [
         {

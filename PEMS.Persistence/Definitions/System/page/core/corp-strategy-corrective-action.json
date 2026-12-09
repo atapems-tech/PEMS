@@ -16,9 +16,7 @@
     "route": "corp-strategy-corrective-action",
     "template": "entity-list",
     "args": {
-      "id": "corp-strategy-corrective-action",
       "url": "/d/corp-strategy-corrective-action-grid",
-      "idField": "id",
       "viewsKey": "corp-strategy-corrective-action",
       "columns": [
         {

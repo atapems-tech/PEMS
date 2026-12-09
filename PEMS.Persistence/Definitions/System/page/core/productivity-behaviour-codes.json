@@ -16,9 +16,7 @@
     "route": "productivity-behaviour-codes",
     "template": "entity-list",
     "args": {
-      "id": "productivity-behaviour-codes",
       "url": "/d/productivity-behaviour-code-grid",
-      "idField": "id",
       "viewsKey": "productivity-behaviour-codes",
       "columns": [
         {

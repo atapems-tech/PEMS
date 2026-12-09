@@ -16,9 +16,7 @@
     "route": "services-sport-activity-plan",
     "template": "entity-list",
     "args": {
-      "id": "services-sport-activity-plan",
       "url": "/d/services-sport-activity-plan-grid",
-      "idField": "id",
       "viewsKey": "services-sport-activity-plan",
       "columns": [
         {

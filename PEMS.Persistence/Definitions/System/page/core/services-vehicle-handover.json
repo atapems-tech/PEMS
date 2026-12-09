@@ -16,9 +16,7 @@
     "route": "services-vehicle-handover",
     "template": "entity-list",
     "args": {
-      "id": "services-vehicle-handover",
       "url": "/d/services-vehicle-handover-grid",
-      "idField": "id",
       "viewsKey": "services-vehicle-handover",
       "columns": [
         {

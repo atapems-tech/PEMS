@@ -16,9 +16,7 @@
     "route": "services-day-labour-request",
     "template": "entity-list",
     "args": {
-      "id": "services-day-labour-request",
       "url": "/d/services-day-labour-request-grid",
-      "idField": "id",
       "viewsKey": "services-day-labour-request",
       "columns": [
         {

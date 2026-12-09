@@ -16,9 +16,7 @@
     "route": "km-lesson-review",
     "template": "entity-list",
     "args": {
-      "id": "km-lesson-review",
       "url": "/d/km-lesson-review-grid",
-      "idField": "id",
       "viewsKey": "km-lesson-review",
       "columns": [
         {

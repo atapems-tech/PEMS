@@ -16,9 +16,7 @@
     "route": "survey-campaign",
     "template": "entity-list",
     "args": {
-      "id": "survey-campaign",
       "url": "/d/survey-campaign-grid",
-      "idField": "id",
       "viewsKey": "survey-campaign",
       "columns": [
         {

@@ -16,9 +16,7 @@
     "route": "services-grounds-log",
     "template": "entity-list",
     "args": {
-      "id": "services-grounds-log",
       "url": "/d/services-grounds-log-grid",
-      "idField": "id",
       "viewsKey": "services-grounds-log",
       "columns": [
         {

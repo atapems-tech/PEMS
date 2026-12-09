@@ -13,9 +13,7 @@
     "permission": "Supply.View",
     "template": "entity-list",
     "args": {
-      "id": "supply-plan-packages",
       "url": "/d/supply-plan-package-grid",
-      "idField": "id",
       "viewsKey": "supply-plan-packages",
       "columns": [
         {

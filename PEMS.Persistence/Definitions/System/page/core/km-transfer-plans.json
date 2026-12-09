@@ -16,9 +16,7 @@
     "route": "km-transfer-plans",
     "template": "entity-list",
     "args": {
-      "id": "km-transfer-plans",
       "url": "/d/km-transfer-plan-grid",
-      "idField": "id",
       "viewsKey": "km-transfer-plans",
       "columns": [
         {

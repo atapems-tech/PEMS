@@ -16,7 +16,6 @@
     "route": "organization-legacy-positions",
     "template": "entity-list",
     "args": {
-      "id": "organization-legacy-positions",
       "url": "/d/organization-legacy-positions-rows",
       "idField": "employeeId",
       "columns": [

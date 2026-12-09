@@ -16,9 +16,7 @@
     "route": "services-cleaning-checklist",
     "template": "entity-list",
     "args": {
-      "id": "services-cleaning-checklist",
       "url": "/d/services-cleaning-checklist-grid",
-      "idField": "id",
       "viewsKey": "services-cleaning-checklist",
       "columns": [
         {

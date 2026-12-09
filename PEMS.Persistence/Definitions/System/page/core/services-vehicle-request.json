@@ -16,9 +16,7 @@
     "route": "services-vehicle-request",
     "template": "entity-list",
     "args": {
-      "id": "services-vehicle-request",
       "url": "/d/services-vehicle-request-grid",
-      "idField": "id",
       "viewsKey": "services-vehicle-request",
       "columns": [
         {

@@ -16,7 +16,6 @@
     "route": "permission-matrix",
     "template": "entity-list",
     "args": {
-      "id": "permission-matrix",
       "url": "/d/permission-matrix-roles",
       "idField": "name",
       "columns": [

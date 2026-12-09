@@ -16,9 +16,7 @@
     "route": "services-quota-delivery",
     "template": "entity-list",
     "args": {
-      "id": "services-quota-delivery",
       "url": "/d/services-quota-delivery-grid",
-      "idField": "id",
       "viewsKey": "services-quota-delivery",
       "columns": [
         {

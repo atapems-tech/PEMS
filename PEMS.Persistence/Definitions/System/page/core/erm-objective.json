@@ -16,9 +16,7 @@
     "route": "erm-objective",
     "template": "entity-list",
     "args": {
-      "id": "erm-objective",
       "url": "/d/erm-objective-grid",
-      "idField": "id",
       "viewsKey": "erm-objective",
       "columns": [
         {

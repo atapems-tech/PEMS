@@ -17,7 +17,6 @@
     "permission": "Definitions.View",
     "template": "entity-list",
     "args": {
-      "id": "designer-form",
       "url": "/d/definition-payload-grid?f.ref=eq:{{params.ref|url}}&f.pointer=eq:/fields",
       "idField": "rowId",
       "newUrl": "/f/designer-form-field",

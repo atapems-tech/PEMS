@@ -16,9 +16,7 @@
     "route": "productivity-inputs",
     "template": "entity-list",
     "args": {
-      "id": "productivity-inputs",
       "url": "/d/productivity-input-grid",
-      "idField": "id",
       "viewsKey": "productivity-inputs",
       "columns": [
         {

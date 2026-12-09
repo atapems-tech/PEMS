@@ -16,9 +16,7 @@
     "route": "services-travel-cost-claim",
     "template": "entity-list",
     "args": {
-      "id": "services-travel-cost-claim",
       "url": "/d/services-travel-cost-claim-grid",
-      "idField": "id",
       "viewsKey": "services-travel-cost-claim",
       "columns": [
         {

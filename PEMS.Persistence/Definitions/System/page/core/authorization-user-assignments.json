@@ -16,7 +16,6 @@
     "route": "authorization-user-assignments",
     "template": "entity-list",
     "args": {
-      "id": "authorization-user-assignments",
       "url": "/d/authorization-user-assignments-grid",
       "idField": "roleName",
       "columns": [

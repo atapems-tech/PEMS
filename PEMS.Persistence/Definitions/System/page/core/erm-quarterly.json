@@ -16,9 +16,7 @@
     "route": "erm-quarterly",
     "template": "entity-list",
     "args": {
-      "id": "erm-quarterly",
       "url": "/d/erm-quarterly-grid",
-      "idField": "id",
       "viewsKey": "erm-quarterly",
       "columns": [
         {

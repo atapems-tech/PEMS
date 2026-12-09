@@ -17,7 +17,6 @@
     "permission": "Definitions.View",
     "template": "entity-list",
     "args": {
-      "id": "definition-sod",
       "url": "/d/definition-sod-grid",
       "idField": "role",
       "columns": [

@@ -16,7 +16,6 @@
     "route": "maintenance-plan-assignments",
     "template": "entity-list",
     "args": {
-      "id": "maintenance-plan-assignments",
       "url": "/d/maintenance-plan-assignments",
       "idField": "assignmentId",
       "columns": [

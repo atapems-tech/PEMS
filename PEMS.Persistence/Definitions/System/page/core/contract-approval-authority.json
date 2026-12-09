@@ -16,7 +16,6 @@
     "route": "contract-approval-authority",
     "template": "entity-list",
     "args": {
-      "id": "contract-approval-authority",
       "url": "/d/contract-approval-authority-grid",
       "idField": "contractApprovalAuthorityRuleId",
       "viewsKey": "contract-approval-authority",

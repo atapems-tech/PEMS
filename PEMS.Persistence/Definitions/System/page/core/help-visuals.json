@@ -16,7 +16,6 @@
     "route": "help-visuals",
     "template": "entity-list",
     "args": {
-      "id": "help-visuals",
       "url": "/d/help-visuals-rows?f.helpArticleId=eq:{{params.id|url}}",
       "idField": "helpVisualId",
       "columns": [

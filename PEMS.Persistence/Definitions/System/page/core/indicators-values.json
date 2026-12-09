@@ -16,9 +16,7 @@
     "route": "indicators-values",
     "template": "entity-list",
     "args": {
-      "id": "indicators-values",
       "url": "/d/indicators-value-grid",
-      "idField": "id",
       "viewsKey": "indicators-values",
       "columns": [
         {

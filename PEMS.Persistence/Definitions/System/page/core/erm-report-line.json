@@ -16,9 +16,7 @@
     "route": "erm-report-line",
     "template": "entity-list",
     "args": {
-      "id": "erm-report-line",
       "url": "/d/erm-report-line-grid",
-      "idField": "id",
       "viewsKey": "erm-report-line",
       "columns": [
         {

@@ -16,9 +16,7 @@
     "route": "km-key-employees",
     "template": "entity-list",
     "args": {
-      "id": "km-key-employees",
       "url": "/d/km-key-employee-grid",
-      "idField": "id",
       "viewsKey": "km-key-employees",
       "columns": [
         {

@@ -16,9 +16,7 @@
     "route": "services-accommodation-inspection",
     "template": "entity-list",
     "args": {
-      "id": "services-accommodation-inspection",
       "url": "/d/services-accommodation-inspection-grid",
-      "idField": "id",
       "viewsKey": "services-accommodation-inspection",
       "columns": [
         {

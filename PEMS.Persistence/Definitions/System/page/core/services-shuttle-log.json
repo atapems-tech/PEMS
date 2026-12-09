@@ -16,9 +16,7 @@
     "route": "services-shuttle-log",
     "template": "entity-list",
     "args": {
-      "id": "services-shuttle-log",
       "url": "/d/services-shuttle-log-grid",
-      "idField": "id",
       "viewsKey": "services-shuttle-log",
       "columns": [
         {

@@ -16,9 +16,7 @@
     "route": "corp-strategy-body-member",
     "template": "entity-list",
     "args": {
-      "id": "corp-strategy-body-member",
       "url": "/d/corp-strategy-body-member-grid",
-      "idField": "id",
       "viewsKey": "corp-strategy-body-member",
       "columns": [
         {

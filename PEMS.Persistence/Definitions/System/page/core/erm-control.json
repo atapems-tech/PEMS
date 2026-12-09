@@ -16,9 +16,7 @@
     "route": "erm-control",
     "template": "entity-list",
     "args": {
-      "id": "erm-control",
       "url": "/d/erm-control-grid",
-      "idField": "id",
       "viewsKey": "erm-control",
       "columns": [
         {

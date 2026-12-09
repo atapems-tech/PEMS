@@ -17,7 +17,6 @@
     "permission": "Definitions.View",
     "template": "entity-list",
     "args": {
-      "id": "definition-storage",
       "url": "/d/definition-largest-grid",
       "idField": "ref",
       "columns": [

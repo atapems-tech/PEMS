@@ -16,9 +16,7 @@
     "route": "productivity-readiness-actions",
     "template": "entity-list",
     "args": {
-      "id": "productivity-readiness-actions",
       "url": "/d/productivity-readiness-action-grid",
-      "idField": "id",
       "viewsKey": "productivity-readiness-actions",
       "columns": [
         {

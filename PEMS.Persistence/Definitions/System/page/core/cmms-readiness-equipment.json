@@ -17,7 +17,6 @@
     "permission": "MaintenanceMasterData.View",
     "template": "entity-list",
     "args": {
-      "id": "cmms-readiness-equipment",
       "url": "/d/cmms-readiness-equipment-grid",
       "idField": "equipmentId",
       "columns": [

@@ -16,9 +16,7 @@
     "route": "erm-kri-value",
     "template": "entity-list",
     "args": {
-      "id": "erm-kri-value",
       "url": "/d/erm-kri-value-grid",
-      "idField": "id",
       "viewsKey": "erm-kri-value",
       "columns": [
         {

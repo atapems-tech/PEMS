@@ -16,7 +16,6 @@
     "route": "maintenance-groups",
     "template": "entity-list",
     "args": {
-      "id": "maintenance-groups",
       "url": "/d/maintenance-groups-grid",
       "idField": "maintenanceGroupId",
       "viewsKey": "maintenance-groups",

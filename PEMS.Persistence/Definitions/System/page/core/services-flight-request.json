@@ -16,9 +16,7 @@
     "route": "services-flight-request",
     "template": "entity-list",
     "args": {
-      "id": "services-flight-request",
       "url": "/d/services-flight-request-grid",
-      "idField": "id",
       "viewsKey": "services-flight-request",
       "columns": [
         {

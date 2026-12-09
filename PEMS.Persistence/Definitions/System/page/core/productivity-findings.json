@@ -16,9 +16,7 @@
     "route": "productivity-findings",
     "template": "entity-list",
     "args": {
-      "id": "productivity-findings",
       "url": "/d/productivity-finding-grid",
-      "idField": "id",
       "viewsKey": "productivity-findings",
       "columns": [
         {

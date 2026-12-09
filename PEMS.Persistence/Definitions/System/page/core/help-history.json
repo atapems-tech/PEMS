@@ -16,7 +16,6 @@
     "route": "help-history",
     "template": "entity-list",
     "args": {
-      "id": "help-history",
       "url": "/d/help-history-rows",
       "idField": "timestamp",
       "columns": [

@@ -16,7 +16,6 @@
     "route": "storage-providers",
     "template": "entity-list",
     "args": {
-      "id": "storage-providers",
       "url": "/d/storage-providers-grid",
       "idField": "storageProviderId",
       "viewsKey": "storage-providers",

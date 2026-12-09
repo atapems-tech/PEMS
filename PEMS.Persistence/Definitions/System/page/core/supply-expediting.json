@@ -13,9 +13,7 @@
     "permission": "Supply.View",
     "template": "entity-list",
     "args": {
-      "id": "supply-expediting",
       "url": "/d/supply-expediting-report-grid",
-      "idField": "id",
       "viewsKey": "supply-expediting",
       "columns": [
         {

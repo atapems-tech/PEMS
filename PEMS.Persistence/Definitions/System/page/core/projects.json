@@ -16,7 +16,6 @@
     "route": "projects",
     "template": "entity-list",
     "args": {
-      "id": "projects",
       "url": "/d/projects-grid",
       "idField": "projectId",
       "viewsKey": "projects",

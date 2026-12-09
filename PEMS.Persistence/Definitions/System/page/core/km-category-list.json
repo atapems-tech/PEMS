@@ -16,9 +16,7 @@
     "route": "km-category-list",
     "template": "entity-list",
     "args": {
-      "id": "km-category-list",
       "url": "/d/km-category-grid",
-      "idField": "id",
       "viewsKey": "km-category-list",
       "columns": [
         {

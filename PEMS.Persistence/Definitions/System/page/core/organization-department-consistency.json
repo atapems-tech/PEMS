@@ -16,7 +16,6 @@
     "route": "organization-department-consistency",
     "template": "entity-list",
     "args": {
-      "id": "organization-department-consistency",
       "url": "/d/organization-department-consistency-rows",
       "idField": "employeeId",
       "columns": [

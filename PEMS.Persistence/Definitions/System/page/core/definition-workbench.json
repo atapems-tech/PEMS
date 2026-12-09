@@ -17,7 +17,6 @@
     "permission": "Definitions.View",
     "template": "entity-list",
     "args": {
-      "id": "definition-workbench",
       "url": "/d/definitions-grid",
       "idField": "ref",
       "viewsKey": "definition-workbench",

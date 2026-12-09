@@ -16,9 +16,7 @@
     "route": "km-bank-review",
     "template": "entity-list",
     "args": {
-      "id": "km-bank-review",
       "url": "/d/km-bank-review-grid",
-      "idField": "id",
       "viewsKey": "km-bank-review",
       "columns": [
         {

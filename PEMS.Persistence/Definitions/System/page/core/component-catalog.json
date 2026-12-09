@@ -16,7 +16,6 @@
     "route": "component-catalog",
     "template": "entity-list",
     "args": {
-      "id": "component-catalog",
       "url": "/d/component-catalog-grid",
       "idField": "key",
       "viewsKey": "component-catalog",

@@ -16,7 +16,6 @@
     "route": "qualifications",
     "template": "entity-list",
     "args": {
-      "id": "qualifications",
       "url": "/d/qualifications-grid",
       "idField": "qualificationId",
       "viewsKey": "qualifications",

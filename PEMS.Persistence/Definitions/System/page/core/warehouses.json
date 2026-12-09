@@ -16,7 +16,6 @@
     "route": "warehouses",
     "template": "entity-list",
     "args": {
-      "id": "warehouses",
       "url": "/d/warehouses-grid",
       "idField": "warehouseId",
       "viewsKey": "warehouses",

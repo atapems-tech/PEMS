@@ -16,9 +16,7 @@
     "route": "qc-itps",
     "template": "entity-list",
     "args": {
-      "id": "qc-itps",
       "url": "/d/qc-itp-list",
-      "idField": "id",
       "viewsKey": "qc-itps",
       "columns": [
         {

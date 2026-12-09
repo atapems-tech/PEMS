@@ -17,7 +17,6 @@
     "permission": "Definitions.View",
     "template": "entity-list",
     "args": {
-      "id": "designer-actions",
       "url": "/d/operation-catalog-grid",
       "idField": "ref",
       "newUrl": "/f/designer-action-create",

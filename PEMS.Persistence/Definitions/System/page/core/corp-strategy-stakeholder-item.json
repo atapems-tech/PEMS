@@ -35,9 +35,7 @@
       ]
     },
     "args": {
-      "id": "corp-strategy-stakeholder-item",
       "url": "/d/corp-strategy-stakeholder-item-grid",
-      "idField": "id",
       "viewsKey": "corp-strategy-stakeholder-item",
       "columns": [
         {

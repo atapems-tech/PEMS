@@ -16,9 +16,7 @@
     "route": "corp-strategy-macro-strategy",
     "template": "entity-list",
     "args": {
-      "id": "corp-strategy-macro-strategy",
       "url": "/d/corp-strategy-macro-strategy-grid",
-      "idField": "id",
       "viewsKey": "corp-strategy-macro-strategy",
       "columns": [
         {

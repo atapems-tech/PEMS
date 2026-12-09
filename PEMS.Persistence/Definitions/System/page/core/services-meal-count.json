@@ -16,9 +16,7 @@
     "route": "services-meal-count",
     "template": "entity-list",
     "args": {
-      "id": "services-meal-count",
       "url": "/d/services-meal-count-grid",
-      "idField": "id",
       "viewsKey": "services-meal-count",
       "columns": [
         {

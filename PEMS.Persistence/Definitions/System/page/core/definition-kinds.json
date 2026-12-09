@@ -17,7 +17,6 @@
     "permission": "Definitions.View",
     "template": "entity-list",
     "args": {
-      "id": "definition-kinds",
       "url": "/d/definition-kinds-grid",
       "idField": "kind",
       "columns": [

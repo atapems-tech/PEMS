@@ -16,7 +16,6 @@
     "route": "spare-parts-low-stock",
     "template": "entity-list",
     "args": {
-      "id": "spare-parts-low-stock",
       "url": "/d/spare-parts-low-stock-grid",
       "idField": "sparePartId",
       "viewsKey": "spare-parts",

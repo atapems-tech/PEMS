@@ -35,9 +35,7 @@
       ]
     },
     "args": {
-      "id": "corp-strategy-stakeholder-review",
       "url": "/d/corp-strategy-stakeholder-review-grid",
-      "idField": "id",
       "viewsKey": "corp-strategy-stakeholder-review",
       "columns": [
         {

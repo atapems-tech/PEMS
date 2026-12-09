@@ -16,9 +16,7 @@
     "route": "corp-strategy-measurement",
     "template": "entity-list",
     "args": {
-      "id": "corp-strategy-measurement",
       "url": "/d/corp-strategy-measurement-grid",
-      "idField": "id",
       "viewsKey": "corp-strategy-measurement",
       "columns": [
         {

@@ -16,9 +16,7 @@
     "route": "services-taxi-request",
     "template": "entity-list",
     "args": {
-      "id": "services-taxi-request",
       "url": "/d/services-taxi-request-grid",
-      "idField": "id",
       "viewsKey": "services-taxi-request",
       "columns": [
         {

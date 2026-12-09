@@ -16,9 +16,7 @@
     "route": "productivity-values",
     "template": "entity-list",
     "args": {
-      "id": "productivity-values",
       "url": "/d/productivity-value-grid",
-      "idField": "id",
       "viewsKey": "productivity-values",
       "columns": [
         {

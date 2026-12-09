@@ -16,9 +16,7 @@
     "route": "roles",
     "template": "entity-list",
     "args": {
-      "id": "roles",
       "url": "/d/roles-grid",
-      "idField": "id",
       "viewsKey": "roles",
       "columns": [
         {

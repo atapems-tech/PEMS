@@ -16,7 +16,6 @@
     "route": "spare-parts",
     "template": "entity-list",
     "args": {
-      "id": "spare-parts",
       "url": "/d/spare-parts-grid",
       "idField": "sparePartId",
       "viewsKey": "spare-parts",

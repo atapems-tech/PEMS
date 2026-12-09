@@ -16,7 +16,6 @@
     "route": "skills",
     "template": "entity-list",
     "args": {
-      "id": "skills",
       "url": "/d/skills-grid",
       "idField": "skillId",
       "viewsKey": "skills",

@@ -16,9 +16,7 @@
     "route": "corp-strategy-statement",
     "template": "entity-list",
     "args": {
-      "id": "corp-strategy-statement",
       "url": "/d/corp-strategy-statement-grid",
-      "idField": "id",
       "viewsKey": "corp-strategy-statement",
       "columns": [
         {

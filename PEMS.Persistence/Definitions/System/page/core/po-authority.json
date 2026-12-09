@@ -16,7 +16,6 @@
     "route": "po-authority",
     "template": "entity-list",
     "args": {
-      "id": "po-authority",
       "url": "/d/po-authority-grid",
       "idField": "purchaseOrderAuthorityRuleId",
       "viewsKey": "po-authority",

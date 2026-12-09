@@ -16,9 +16,7 @@
     "route": "erm-finding",
     "template": "entity-list",
     "args": {
-      "id": "erm-finding",
       "url": "/d/erm-finding-grid",
-      "idField": "id",
       "viewsKey": "erm-finding",
       "columns": [
         {

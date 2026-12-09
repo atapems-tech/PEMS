@@ -16,7 +16,6 @@
     "route": "tags",
     "template": "entity-list",
     "args": {
-      "id": "tags",
       "url": "/d/tags-grid",
       "idField": "tagId",
       "columns": [

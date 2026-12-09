@@ -16,7 +16,6 @@
     "route": "material-categories",
     "template": "entity-list",
     "args": {
-      "id": "material-categories",
       "url": "/d/material-categories-grid",
       "idField": "materialCategoryId",
       "viewsKey": "material-categories",

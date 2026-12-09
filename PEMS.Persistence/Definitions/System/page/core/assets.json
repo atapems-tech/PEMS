@@ -16,9 +16,7 @@
     "route": "assets",
     "template": "entity-list",
     "args": {
-      "id": "assets",
       "url": "/d/asset-grid",
-      "idField": "id",
       "viewsKey": "assets",
       "columns": [
         {

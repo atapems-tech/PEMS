@@ -16,7 +16,6 @@
     "route": "security-events",
     "template": "entity-list",
     "args": {
-      "id": "security-events",
       "url": "/d/security-events-grid",
       "idField": "securityEventId",
       "viewsKey": "security-events",

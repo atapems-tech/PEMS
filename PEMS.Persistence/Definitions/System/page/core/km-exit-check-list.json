@@ -16,9 +16,7 @@
     "route": "km-exit-check-list",
     "template": "entity-list",
     "args": {
-      "id": "km-exit-check-list",
       "url": "/d/km-exit-check-grid",
-      "idField": "id",
       "viewsKey": "km-exit-check-list",
       "columns": [
         {

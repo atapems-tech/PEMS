@@ -16,9 +16,7 @@
     "route": "corp-strategy-unit-importance",
     "template": "entity-list",
     "args": {
-      "id": "corp-strategy-unit-importance",
       "url": "/d/corp-strategy-unit-importance-grid",
-      "idField": "id",
       "viewsKey": "corp-strategy-unit-importance",
       "columns": [
         {

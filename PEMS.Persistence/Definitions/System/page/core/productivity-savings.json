@@ -16,9 +16,7 @@
     "route": "productivity-savings",
     "template": "entity-list",
     "args": {
-      "id": "productivity-savings",
       "url": "/d/productivity-saving-grid",
-      "idField": "id",
       "viewsKey": "productivity-savings",
       "columns": [
         {

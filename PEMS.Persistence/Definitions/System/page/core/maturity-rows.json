@@ -16,9 +16,7 @@
     "route": "maturity-rows",
     "template": "entity-list",
     "args": {
-      "id": "maturity-rows",
       "url": "/d/maturity-row-grid",
-      "idField": "id",
       "viewsKey": "maturity-rows",
       "columns": [
         {

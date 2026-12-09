@@ -17,7 +17,6 @@
     "permission": "DisciplineWorkspace.View",
     "template": "entity-list",
     "args": {
-      "id": "discipline-workspaces",
       "url": "/d/discipline-workspaces-grid",
       "idField": "disciplineId",
       "columns": [
