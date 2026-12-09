@@ -20,7 +20,9 @@ public class ShippedPageExpansionTests
         var problems = new List<string>();
         foreach (var file in Directory.GetFiles(Path.Combine(root, "page", "core"), "*.json"))
         {
-            if (JsonNode.Parse(File.ReadAllText(file))?["payload"]?["regions"] is not JsonObject regions) continue;
+            var page = JsonNode.Parse(File.ReadAllText(file))?["payload"];
+            // SCRUM-1241: the details page a list page holds is expanded and checked too
+            foreach (var regions in new[] { page?["regions"], page?["details"]?["payload"]?["regions"] }.OfType<JsonObject>())
             foreach (var (_, list) in regions)
                 foreach (var instance in (list as JsonArray) ?? [])
                 {

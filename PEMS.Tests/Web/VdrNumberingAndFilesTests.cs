@@ -71,7 +71,7 @@ public class VdrNumberingAndFilesTests
         // SCRUM-889: the baseline VDRController.UploadToFtp is the definition vdr-upload-ftp over VdrFiles.UploadToFtp, shown on a submission that has not been sent yet
         var definition = Read("PEMS.Persistence", "Definitions", "System", "action", "core", "vdr-upload-ftp.json");
         Assert.Contains("\"action\": \"UploadToFtp\"", definition);
-        var page = Read("PEMS.Persistence", "Definitions", "System", "page", "core", "vdr-details.json");
+        var page = Read("PEMS.Persistence", "Definitions", "System", "page", "core", "vdr.json");   // SCRUM-1241: the details page is the details block of the vdr list page
         Assert.Contains("/f/vdr-upload-ftp?vdrItemId={{params.id}}&submissionId={id}", page);
         var source = Read("PEMS.Web", "Services", "DocumentFileOperations.cs");
         Assert.Contains("ftp.UploadAsync(stream, file.FileName, remoteFolder)", source);
@@ -84,7 +84,7 @@ public class VdrNumberingAndFilesTests
         // SCRUM-889: the baseline VDR index "Vendor delay risk" chip opened the delayed vendors; the kpi-tile items come from VdrVendorsAtRisk
         var page = Read("PEMS.Persistence", "Definitions", "System", "page", "core", "vdr.json");
         Assert.Contains("/d/vdr-vendors-at-risk", page);
-        var details = Read("PEMS.Persistence", "Definitions", "System", "page", "core", "vdr-details.json");
+        var details = Read("PEMS.Persistence", "Definitions", "System", "page", "core", "vdr.json");   // SCRUM-1241: the details page is the details block of the vdr list page
         Assert.Contains("\"items.2.label\": \"documentNumber\"", details);
         Assert.Equal("VDR.View", PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly).Get("DocumentPage", "VdrVendorsAtRisk")!.Permission);
     }

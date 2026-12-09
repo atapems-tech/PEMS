@@ -232,6 +232,208 @@
         }
       ]
     },
-    "permission": "PreProcurement.View"
+    "permission": "PreProcurement.View",
+    "details": {
+      "title": {
+        "en": "Procurement demand",
+        "fa": "تقاضای خرید"
+      },
+      "description": {
+        "en": "One demand: convert it to a requisition, accept it, or dismiss / return it (page definition)",
+        "fa": "یک تقاضا: تبدیل به MR، پذیرش یا رد / برگشت (تعریف صفحه)"
+      },
+      "payload": {
+        "layout": "detail-page",
+        "route": "pre-procurement-details",
+        "regions": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "ppr-record",
+                "fields": [
+                  {
+                    "key": "source",
+                    "label": {
+                      "en": "Source",
+                      "fa": "منبع"
+                    }
+                  },
+                  {
+                    "key": "sourceNumber",
+                    "label": {
+                      "en": "Source number",
+                      "fa": "شماره منبع"
+                    },
+                    "mono": true,
+                    "hrefTemplate": "{{sourceHref}}"
+                  },
+                  {
+                    "key": "item",
+                    "label": {
+                      "en": "Item",
+                      "fa": "قلم"
+                    },
+                    "wide": true
+                  },
+                  {
+                    "key": "quantity",
+                    "label": {
+                      "en": "Quantity",
+                      "fa": "تعداد"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "unit",
+                    "label": {
+                      "en": "Unit",
+                      "fa": "واحد"
+                    }
+                  },
+                  {
+                    "key": "warehouse",
+                    "label": {
+                      "en": "Warehouse",
+                      "fa": "انبار"
+                    }
+                  },
+                  {
+                    "key": "status",
+                    "label": {
+                      "en": "Status",
+                      "fa": "وضعیت"
+                    },
+                    "type": "badge"
+                  },
+                  {
+                    "key": "raisedAt",
+                    "label": {
+                      "en": "Raised",
+                      "fa": "ثبت"
+                    },
+                    "type": "datetime"
+                  },
+                  {
+                    "key": "raisedBy",
+                    "label": {
+                      "en": "Raised by",
+                      "fa": "ثبت‌کننده"
+                    }
+                  },
+                  {
+                    "key": "requisition",
+                    "label": {
+                      "en": "Requisition",
+                      "fa": "MR"
+                    },
+                    "hrefTemplate": "/p/mr-details?id={{materialRequisitionId}}"
+                  },
+                  {
+                    "key": "inCatalogue",
+                    "label": {
+                      "en": "Catalogued",
+                      "fa": "ثبت در کاتالوگ"
+                    },
+                    "type": "bool"
+                  },
+                  {
+                    "key": "decidedAt",
+                    "label": {
+                      "en": "Decided",
+                      "fa": "تصمیم"
+                    },
+                    "type": "datetime"
+                  },
+                  {
+                    "key": "decidedBy",
+                    "label": {
+                      "en": "Decided by",
+                      "fa": "تصمیم‌گیرنده"
+                    }
+                  },
+                  {
+                    "key": "decisionReason",
+                    "label": {
+                      "en": "Reason",
+                      "fa": "دلیل"
+                    },
+                    "wide": true
+                  }
+                ],
+                "hero": {
+                  "titleKey": "item",
+                  "subtitleKey": "source",
+                  "metaTemplate": "#{{procurementDemandId}} · {{sourceNumber}} · {{raisedBy}}",
+                  "badges": [
+                    {
+                      "key": "status",
+                      "tone": "success",
+                      "tones": {
+                        "Open": "warning",
+                        "Dismissed": "neutral"
+                      }
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "label": {
+                        "en": "Accept into procurement",
+                        "fa": "پذیرش در تدارکات"
+                      },
+                      "href": "/f/pre-procurement-accept?id={{procurementDemandId}}",
+                      "icon": "bi-check2",
+                      "primary": true,
+                      "modal": true,
+                      "when": "canAccept"
+                    },
+                    {
+                      "label": {
+                        "en": "New MR",
+                        "fa": "MR جدید"
+                      },
+                      "href": "/f/pre-procurement-convert-new?id={{procurementDemandId}}",
+                      "icon": "bi-file-earmark-plus",
+                      "primary": true,
+                      "modal": true,
+                      "when": "canConvert"
+                    },
+                    {
+                      "label": {
+                        "en": "Add to MR",
+                        "fa": "افزودن به MR"
+                      },
+                      "href": "/f/pre-procurement-convert-existing?id={{procurementDemandId}}",
+                      "icon": "bi-file-earmark-arrow-down",
+                      "modal": true,
+                      "when": "canConvert"
+                    },
+                    {
+                      "label": {
+                        "en": "Dismiss / return",
+                        "fa": "رد / برگشت"
+                      },
+                      "href": "/f/pre-procurement-dismiss?id={{procurementDemandId}}",
+                      "icon": "bi-x-circle",
+                      "modal": true,
+                      "when": "canDismiss"
+                    }
+                  ]
+                }
+              },
+              "bindings": {
+                "record": {
+                  "source": "/d/pre-procurement-detail",
+                  "idField": "procurementDemandId",
+                  "id": "{{params.id}}"
+                }
+              }
+            }
+          ]
+        },
+        "permission": "PreProcurement.View"
+      }
+    }
   }
 }

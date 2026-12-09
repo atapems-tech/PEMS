@@ -77,11 +77,22 @@ public sealed class DefinitionOwnership
 /// <summary>The one store the runtime reads: each kind is routed to its single owner; a kind nobody serves gives nothing.</summary>
 public sealed class RoutedDefinitionStore(DefinitionOwnership ownership, IReadOnlyDictionary<DefinitionOwner, IDefinitionStore> providers) : IDefinitionStore
 {
-    public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
-        => providers.TryGetValue(ownership.OwnerOf(kind), out var provider) ? provider.GetPublishedAsync(kind, key, appKey, ct) : Task.FromResult<PublishedDefinition?>(null);
+    public async Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+    {
+        if (!providers.TryGetValue(ownership.OwnerOf(kind), out var provider)) return null;
+        var found = await provider.GetPublishedAsync(kind, key, appKey, ct);
+        // SCRUM-1241: a details page not stored is served from the details block of its list page; a stored one wins
+        if (found is null && kind == "page" && PageDetails.TryListKey(key, out var listKey) && await provider.GetPublishedAsync(kind, listKey, appKey, ct) is { } list)
+            found = PageDetails.Derive(list);
+        return found;
+    }
 
-    public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
-        => providers.TryGetValue(ownership.OwnerOf(kind), out var provider) ? provider.ListPublishedAsync(kind, appKey, ct) : Task.FromResult<IReadOnlyList<PublishedDefinition>>([]);
+    public async Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
+    {
+        if (!providers.TryGetValue(ownership.OwnerOf(kind), out var provider)) return [];
+        var all = await provider.ListPublishedAsync(kind, appKey, ct);
+        return kind == "page" ? PageDetails.WithDerived(all) : all;   // SCRUM-1241: the route rule, the menus and the designers see the held details pages too
+    }
 }
 
 public enum PipelineStatus { Ok, NotFound, Forbidden }

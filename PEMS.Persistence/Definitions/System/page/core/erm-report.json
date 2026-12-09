@@ -122,6 +122,234 @@
         "fa": "جدید: فهرست گزارش‌های ریسک",
         "en": "New: Risk report register"
       }
+    },
+    "details": {
+      "title": {
+        "fa": "جزئیات فهرست گزارش‌های ریسک",
+        "en": "Risk report register: details"
+      },
+      "description": {
+        "fa": "رکورد با جدول‌های زیرمجموعه.",
+        "en": "Record with its child tables."
+      },
+      "payload": {
+        "layout": "detail-page",
+        "route": "erm-report-details",
+        "regions": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "erm-report-record",
+                "fields": [
+                  {
+                    "key": "code",
+                    "label": {
+                      "fa": "کد",
+                      "en": "Code"
+                    }
+                  },
+                  {
+                    "key": "title",
+                    "label": {
+                      "fa": "عنوان (انگلیسی)",
+                      "en": "Title (English)"
+                    }
+                  },
+                  {
+                    "key": "titleFa",
+                    "label": {
+                      "fa": "عنوان (فارسی)",
+                      "en": "Title (Persian)"
+                    }
+                  },
+                  {
+                    "key": "reportDate",
+                    "label": {
+                      "fa": "تاریخ",
+                      "en": "Date"
+                    },
+                    "type": "date"
+                  },
+                  {
+                    "key": "author",
+                    "label": {
+                      "fa": "تهیه‌کننده",
+                      "en": "Author"
+                    }
+                  },
+                  {
+                    "key": "framework",
+                    "label": {
+                      "fa": "چارچوب",
+                      "en": "Framework"
+                    }
+                  },
+                  {
+                    "key": "validity",
+                    "label": {
+                      "fa": "اعتبار",
+                      "en": "Validity"
+                    }
+                  },
+                  {
+                    "key": "remark",
+                    "label": {
+                      "fa": "ملاحظه",
+                      "en": "Remark"
+                    },
+                    "wide": true
+                  },
+                  {
+                    "key": "lineCount",
+                    "label": {
+                      "fa": "ردیف‌های ثبت در عکس فوری",
+                      "en": "Register rows in the snapshot"
+                    }
+                  },
+                  {
+                    "key": "highCount",
+                    "label": {
+                      "fa": "ریسک‌های بالا در عکس فوری",
+                      "en": "High risks in the snapshot"
+                    }
+                  }
+                ]
+              },
+              "bindings": {
+                "record": {
+                  "source": "/d/erm-report-grid",
+                  "idField": "id",
+                  "id": "{{params.id}}"
+                }
+              }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/erm-report/{{params.id}}",
+                    "text": {
+                      "fa": "ویرایش",
+                      "en": "Edit"
+                    }
+                  },
+                  {
+                    "type": "link",
+                    "href": "/p/erm-report",
+                    "text": {
+                      "fa": "بازگشت به فهرست",
+                      "en": "Back to the list"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "report-line",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "erm-report-report-line",
+                "title": {
+                  "fa": "عکس فوری ثبت ریسک در گزارش",
+                  "en": "Report register snapshot"
+                },
+                "url": "/d/erm-report-line-grid?f.reportId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  {
+                    "key": "code",
+                    "header": {
+                      "fa": "کد ثبت",
+                      "en": "Register code"
+                    },
+                    "width": 140
+                  },
+                  {
+                    "key": "unitName",
+                    "header": {
+                      "fa": "واحد",
+                      "en": "Unit"
+                    },
+                    "width": 140
+                  },
+                  {
+                    "key": "entryType",
+                    "header": {
+                      "fa": "نوع",
+                      "en": "Type"
+                    },
+                    "width": 140
+                  },
+                  {
+                    "key": "description",
+                    "header": {
+                      "fa": "شرح (انگلیسی)",
+                      "en": "Description (English)"
+                    },
+                    "width": 280
+                  },
+                  {
+                    "key": "rpn",
+                    "header": {
+                      "fa": "عدد اولویت",
+                      "en": "RPN"
+                    },
+                    "width": 140,
+                    "type": "number"
+                  },
+                  {
+                    "key": "level",
+                    "header": {
+                      "fa": "سطح",
+                      "en": "Level"
+                    },
+                    "width": 140
+                  },
+                  {
+                    "key": "strategy",
+                    "header": {
+                      "fa": "راهبرد",
+                      "en": "Strategy"
+                    },
+                    "width": 140
+                  },
+                  {
+                    "key": "entryStatus",
+                    "header": {
+                      "fa": "وضعیت در ثبت",
+                      "en": "Register status"
+                    },
+                    "width": 140
+                  }
+                ]
+              }
+            },
+            {
+              "id": "report-line-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "report-line-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/erm-report-line?reportId={{params.id|url}}",
+                    "text": {
+                      "fa": "جدید: عکس فوری ثبت ریسک در گزارش",
+                      "en": "New: Report register snapshot"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
     }
   }
 }

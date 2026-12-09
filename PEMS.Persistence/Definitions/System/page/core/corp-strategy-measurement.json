@@ -140,6 +140,290 @@
         "fa": "مقدار شاخص جدید",
         "en": "New indicator value"
       }
+    },
+    "details": {
+      "title": {
+        "fa": "جزئیات مقدار شاخص",
+        "en": "Indicator value: details"
+      },
+      "description": {
+        "fa": "رکورد با جدول‌های زیرمجموعه.",
+        "en": "Record with its child tables."
+      },
+      "payload": {
+        "layout": "detail-page",
+        "route": "corp-strategy-measurement-details",
+        "regions": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "corp-strategy-measurement-record",
+                "fields": [
+                  {
+                    "key": "indicatorCode",
+                    "label": {
+                      "fa": "کد شاخص",
+                      "en": "Indicator code"
+                    }
+                  },
+                  {
+                    "key": "indicatorName",
+                    "label": {
+                      "fa": "شاخص (بانک شاخص‌ها)",
+                      "en": "Indicator (indicator bank)"
+                    }
+                  },
+                  {
+                    "key": "objectiveName",
+                    "label": {
+                      "fa": "هدف راهبردی",
+                      "en": "Strategic objective"
+                    }
+                  },
+                  {
+                    "key": "microObjectiveName",
+                    "label": {
+                      "fa": "هدف خرد",
+                      "en": "Micro objective"
+                    }
+                  },
+                  {
+                    "key": "periodYear",
+                    "label": {
+                      "fa": "سال",
+                      "en": "Year"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "quarter",
+                    "label": {
+                      "fa": "فصل",
+                      "en": "Quarter"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "actual",
+                    "label": {
+                      "fa": "مقدار واقعی",
+                      "en": "Actual"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "target",
+                    "label": {
+                      "fa": "هدف دوره",
+                      "en": "Target of the period"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "decreasing",
+                    "label": {
+                      "fa": "شاخص کاهشی",
+                      "en": "Decreasing indicator"
+                    },
+                    "type": "bool"
+                  },
+                  {
+                    "key": "achievement",
+                    "label": {
+                      "fa": "درصد تحقق",
+                      "en": "Achievement (%)"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "unitName",
+                    "label": {
+                      "fa": "واحد سازمانی",
+                      "en": "Organisation unit"
+                    }
+                  },
+                  {
+                    "key": "weight",
+                    "label": {
+                      "fa": "وزن مصوب هدف",
+                      "en": "Approved weight of the objective"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "weightedScore",
+                    "label": {
+                      "fa": "امتیاز وزنی (تحقق × وزن)",
+                      "en": "Weighted score (achievement × weight)"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "result",
+                    "label": {
+                      "fa": "نتیجه (انگلیسی)",
+                      "en": "Result (English)"
+                    }
+                  },
+                  {
+                    "key": "resultFa",
+                    "label": {
+                      "fa": "نتیجه (فارسی)",
+                      "en": "Result (Persian)"
+                    }
+                  },
+                  {
+                    "key": "needsAction",
+                    "label": {
+                      "fa": "پیشنهاد اقدام اصلاحی",
+                      "en": "Corrective action proposed"
+                    },
+                    "type": "bool"
+                  },
+                  {
+                    "key": "recordedBy",
+                    "label": {
+                      "fa": "ثبت‌کننده",
+                      "en": "Recorded by"
+                    }
+                  },
+                  {
+                    "key": "isActive",
+                    "label": {
+                      "fa": "فعال",
+                      "en": "Active"
+                    },
+                    "type": "bool"
+                  }
+                ]
+              },
+              "bindings": {
+                "record": {
+                  "source": "/d/corp-strategy-measurement-grid",
+                  "idField": "id",
+                  "id": "{{params.id}}"
+                }
+              }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-measurement/{{params.id}}",
+                    "text": {
+                      "fa": "ویرایش",
+                      "en": "Edit"
+                    }
+                  },
+                  {
+                    "type": "link",
+                    "href": "/p/corp-strategy-measurement",
+                    "text": {
+                      "fa": "بازگشت به فهرست",
+                      "en": "Back to the list"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "corrective-action",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-measurement-corrective-action",
+                "title": {
+                  "fa": "اقدام اصلاحی",
+                  "en": "Corrective action"
+                },
+                "url": "/d/corp-strategy-corrective-action-grid?f.measurementId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  {
+                    "key": "code",
+                    "header": {
+                      "fa": "کد",
+                      "en": "Code"
+                    },
+                    "width": 160
+                  },
+                  {
+                    "key": "levelName",
+                    "header": {
+                      "fa": "سطح",
+                      "en": "Level"
+                    },
+                    "width": 160
+                  },
+                  {
+                    "key": "objectiveName",
+                    "header": {
+                      "fa": "هدف راهبردی",
+                      "en": "Strategic objective"
+                    },
+                    "width": 160
+                  },
+                  {
+                    "key": "unitCode",
+                    "header": {
+                      "fa": "کد واحد",
+                      "en": "Unit code"
+                    },
+                    "width": 160
+                  },
+                  {
+                    "key": "caOwner",
+                    "header": {
+                      "fa": "مسئول",
+                      "en": "Owner"
+                    },
+                    "width": 160
+                  },
+                  {
+                    "key": "dueDate",
+                    "header": {
+                      "fa": "موعد",
+                      "en": "Due date"
+                    },
+                    "width": 160,
+                    "type": "date"
+                  },
+                  {
+                    "key": "status",
+                    "header": {
+                      "fa": "وضعیت",
+                      "en": "Status"
+                    },
+                    "width": 160
+                  }
+                ]
+              }
+            },
+            {
+              "id": "corrective-action-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "corrective-action-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-corrective-action?measurementId={{params.id|url}}",
+                    "text": {
+                      "fa": "جدید: اقدام اصلاحی",
+                      "en": "New: Corrective action"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
     }
   }
 }
