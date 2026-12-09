@@ -969,8 +969,8 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 }
         }
         foreach (var s in EntityJson.Names(parameters["sort"]))
-            if (!fields.Contains(s.TrimStart('-')) && !sortableComputed.Contains(s.TrimStart('-')))
-                errors.Add(new("/sort", "not-exposed", "Def_Err_NotReadable", $"The default sort '{s}' must be one of the fields or a sortable computed column."));
+            if (!fields.Contains(s.TrimStart('-')) && !sortableComputed.Contains(s.TrimStart('-')) && SortPath(entity, s, catalog) is null)
+                errors.Add(new("/sort", "not-exposed", "Def_Err_NotReadable", $"The default sort '{s}' must be one of the fields, a sortable computed column or a path Reference.Field to a readable field of a registered entity (Crew.Name)."));
         // SCRUM-1177 (3c): the fixed where speaks the shared EntityFilters grammar (operators, a path through a reference, the signed-in user's values, a computed comparison)
         if (parameters["where"] is JsonObject fixedWhere) errors.AddRange(EntityFilters.Validate(entity, fixedWhere, "/where", catalog, allowParams: true));   // SCRUM-1191: param:<name> from the url filter
         if (EntityRows.CheckPurpose(entity, parameters["rows"]) is { } wrongRows) errors.Add(wrongRows);   // SCRUM-1184
@@ -1048,6 +1048,12 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         string[] Names(string key) => (JsonNode.Parse(request.Parameters.GetValueOrDefault(key) ?? "[]") as JsonArray ?? []).Select(x => EntityJson.Str(x) ?? "").ToArray();
         var fields = Names("fields");
         if (!EntityAccess.Covers(readable, entity, Used(request.Parameters, fields, Names("search"), Names("apply")))) throw new UnauthorizedAccessException();
+        // SCRUM-1190: a default sort through a reference (Crew.Name), under the same rules as a where path: never under a read grant, and the related entity must be readable
+        foreach (var s in Names("sort").Where(s => s.Contains('.')))
+        {
+            if (!ReferenceEquals(readable, entity.Readable)) throw new GridQueryException($"The sort '{s}' is not readable under this permission.");
+            if (SortPath(entity, s, catalog) is not { } sortTarget || !await EntityAccess.CanReadAsync(scope.ServiceProvider, sortTarget.Related, request.Roles, ct)) throw new UnauthorizedAccessException();
+        }
         var grid = request.Grid.Sort.Count == 0 && Names("sort").Length > 0
             ? request.Grid with { Sort = Names("sort").Select(s => new GridSort(EntityCatalog.Camel(s.TrimStart('-')), s.StartsWith('-'))).ToList() } : request.Grid;
         // SCRUM-1191 (E1): a parameter of the fixed where comes from the url equality filter of the same name ("f.documentId=eq:7" or "f.documentId=7"), which it consumes; a missing one reads no row
@@ -1147,6 +1153,17 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         return (items.Cast<object>().ToList(), total);
     }
 
+    /// <summary>SCRUM-1190: the related entity of a sort path <c>Reference.Field</c> (one hop, its key readable here, the field readable there); null when it is not one.</summary>
+    internal static (EntityRegistration Related, string Field)? SortPath(EntityRegistration entity, string sort, EntityCatalog catalog)
+    {
+        var path = sort.TrimStart('-');
+        var dot = path.IndexOf('.');
+        if (dot <= 0 || dot == path.Length - 1 || path.IndexOf('.', dot + 1) >= 0) return null;
+        var field = path[(dot + 1)..];
+        return EntityFilters.Reference(entity, path[..dot], catalog, out _, out _) is { } related && related.Readable.Contains(field) && related.ClrType.GetProperty(field) is not null
+            ? (related, field) : null;
+    }
+
     /// <summary>SCRUM-1177 (B9): the names a computed column may read: the data source's fields, in any case.</summary>
     private static HashSet<string> FieldRoots(Type type, IEnumerable<string> fields) => new(fields.Where(f => type.GetProperty(f) is not null), StringComparer.OrdinalIgnoreCase);
 
@@ -1217,6 +1234,18 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
             try { selector = ComputedSelector(typeof(T), expression, fields); }
             catch (ExpressionException e) { throw new GridQueryException($"The computed column \"{name}\" is refused ({e.Code}): {e.Message}"); }
             add.MakeGenericMethod(selector.ReturnType).Invoke(gridFields, [name, selector, false]);
+        }
+        // SCRUM-1190: a default sort through a reference is a sort-only column, x => x.Crew == null ? null : x.Crew.Name (checked in QueryAsync)
+        foreach (var path in capSort.Select(c => c.Field).Where(f => f.Contains('.')).Distinct())
+        {
+            var dot = path.IndexOf('.');
+            var nav = typeof(T).GetProperty(path[..dot], BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)!;
+            var field = nav.PropertyType.GetProperty(path[(dot + 1)..], BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)!;
+            var type = field.PropertyType.IsValueType && Nullable.GetUnderlyingType(field.PropertyType) is null ? typeof(Nullable<>).MakeGenericType(field.PropertyType) : field.PropertyType;
+            var p = Expression.Parameter(typeof(T), "x");
+            var parent = Expression.Property(p, nav);
+            var body = Expression.Condition(Expression.Equal(parent, Expression.Constant(null, nav.PropertyType)), Expression.Constant(null, type), Expression.Convert(Expression.Property(parent, field), type));
+            add.MakeGenericMethod(type).Invoke(gridFields, [path, Expression.Lambda(body, p), false]);
         }
         gridFields.TieBreak(EntityCatalog.Camel(entity.KeyProperty));
         IQueryable<T> query = EntityRows.Of<T>(db, visible);
