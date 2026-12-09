@@ -1,0 +1,49 @@
+{
+  "kind": "data-source",
+  "key": "erm-body-meeting-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست جلسات ارکان",
+    "en": "Body meetings list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-body-meeting",
+      "fields": [
+        "bodyId",
+        "meetingId",
+        "decisions",
+        "decisionsFa",
+        "followUp",
+        "isActive"
+      ],
+      "search": [
+        "decisions",
+        "followUp",
+        "decisionsFa"
+      ],
+      "sort": [
+        "bodyId"
+      ],
+      "lookups": [
+        {
+          "name": "bodyName",
+          "field": "bodyId",
+          "label": "title"
+        },
+        {
+          "name": "meetingTitle",
+          "field": "meetingId",
+          "label": "Title"
+        }
+      ]
+    }
+  }
+}

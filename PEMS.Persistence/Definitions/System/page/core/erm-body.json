@@ -75,6 +75,15 @@
           "filterable": false,
           "actions": [
             {
+              "key": "open",
+              "label": {
+                "fa": "باز کردن",
+                "en": "Open"
+              },
+              "url": "/p/erm-body-details?id={id}",
+              "method": "get"
+            },
+            {
               "key": "edit",
               "label": {
                 "fa": "ویرایش",

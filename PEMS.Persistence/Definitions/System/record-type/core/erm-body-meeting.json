@@ -1,0 +1,72 @@
+{
+  "kind": "record-type",
+  "key": "erm-body-meeting",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جلسات ارکان",
+    "en": "Body meetings"
+  },
+  "description": {
+    "fa": "جلسات کمیته یا کارگروه ریسک (جلسه‌ی پلتفرم) با تصمیم‌های گرفته‌شده درباره‌ی ریسک.",
+    "en": "Meetings of a risk committee or working group (the platform Meeting) with the decisions taken for risk."
+  },
+  "payload": {
+    "titleField": "decisions",
+    "fields": [
+      {
+        "name": "bodyId",
+        "type": "lookup",
+        "target": "erm-body",
+        "title": {
+          "fa": "رکن",
+          "en": "Body"
+        },
+        "required": true
+      },
+      {
+        "name": "meetingId",
+        "type": "lookup",
+        "target": "entity:Meeting",
+        "required": true,
+        "title": {
+          "fa": "جلسه",
+          "en": "Meeting"
+        }
+      },
+      {
+        "name": "decisions",
+        "type": "text",
+        "title": {
+          "fa": "تصمیم‌های ریسک (انگلیسی)",
+          "en": "Risk decisions (English)"
+        },
+        "multiline": true
+      },
+      {
+        "name": "decisionsFa",
+        "type": "text",
+        "title": {
+          "fa": "تصمیم‌های ریسک (فارسی)",
+          "en": "Risk decisions (Persian)"
+        },
+        "multiline": true
+      },
+      {
+        "name": "followUp",
+        "type": "text",
+        "maxLength": 100,
+        "title": {
+          "fa": "مرجع پیگیری",
+          "en": "Follow-up reference"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Manage",
+      "edit": "Erm.Manage",
+      "delete": "Erm.Manage"
+    }
+  }
+}
