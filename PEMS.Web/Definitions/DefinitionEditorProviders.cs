@@ -58,7 +58,8 @@ public static class DefinitionEditorPayload
 /// (<see cref="IDefinitionKindSchema"/>) merged with one inferred from the kind's published definitions; under the <c>options</c> of a component instance (an object with <c>component</c>)
 /// it is the manifest of that component. Rows: name, type, required, present (in this definition), seen (present / parents), examples, description, source, pointer, editUrl.
 /// </summary>
-public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes, IEnumerable<IDefinitionKind>? kinds = null, ComponentManifestCatalog? catalog = null) : IGridDataProvider
+// The kinds are read from the request scope, never taken in the constructor: DataSourceDefinitionKind takes every IGridDataProvider, so a provider that took the kinds would make a cycle.
+public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes, ComponentManifestCatalog? catalog = null) : IGridDataProvider
 {
     /// <summary>How many published definitions of a kind the inference reads (the most recently changed first).</summary>
     public const int MaxExamples = 400;
@@ -88,7 +89,7 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes, IE
                 .Take(MaxExamples)
                 .Select(d => d.PublishedVersion!.PayloadJson)
                 .ToListAsync(ct);
-            var declared = kinds?.OfType<IDefinitionKindSchema>().FirstOrDefault(k => k.Key == found.Kind)?.Schema;
+            var declared = scope.ServiceProvider.GetServices<IDefinitionKind>().OfType<IDefinitionKindSchema>().FirstOrDefault(k => k.Key == found.Kind)?.Schema;
             properties = DefinitionSchemas.Merge(DefinitionSchemas.FromSchema(declared, pointer),
                 DefinitionSchemas.Infer(examples.Select(DefinitionEditorPayload.Parse).Append(current), pointer));
         }
