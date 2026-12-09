@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
 using PEMS.Persistence.Context;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -46,10 +47,11 @@ public static class RecordLookups
     /// <c>completed</c> and <c>rejected</c> have engine texts. Pure, so it is tested without a database.</summary>
     public static Dictionary<string, object?> StageLabels(string? workflowPayloadJson, bool persian)
     {
+        string End(params (string Language, string? Text)[] texts) => TranslatableText.Of(texts).Resolve(CultureInfo.GetCultureInfo(persian ? "fa" : "en"));
         var labels = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["completed"] = persian ? "تکمیل‌شده" : "Completed",
-            ["rejected"] = persian ? "ردشده" : "Rejected",
+            ["completed"] = End(("en", "Completed"), ("fa", "تکمیل‌شده")),
+            ["rejected"] = End(("en", "Rejected"), ("fa", "ردشده")),
         };
         if (workflowPayloadJson is null || JsonNode.Parse(workflowPayloadJson) is not JsonObject payload || payload["stages"] is not JsonArray stages) return labels;
         foreach (var s in stages.OfType<JsonObject>())
