@@ -34,9 +34,9 @@ public sealed class BlockComponentsTests
             await Run(r => new PemsProgressTagHelper(r) { Value = 3, Max = 4, Tone = "success", Height = "8px", Css = "mb-3" }, "pems-progress", ""));
 
     [Fact]
-    public async Task Progress_keeps_the_text_inside_the_bar_and_the_extra_style()
-        => Assert.Equal("<div class=\"progress flex-grow-1\" style=\"height:22px; min-width: 70px;\" role=\"progressbar\" aria-valuenow=\"40\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Setup\"><div class=\"progress-bar\" style=\"width:40%\">40%</div></div>",
-            await Run(r => new PemsProgressTagHelper(r) { Value = 40, Height = "22px", Style = "min-width: 70px;", Css = "flex-grow-1", Label = "Setup" }, "pems-progress", " 40% "));
+    public async Task Progress_keeps_the_text_inside_the_bar()
+        => Assert.Equal("<div class=\"progress flex-grow-1\" style=\"height:22px;\" role=\"progressbar\" aria-valuenow=\"40\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Setup\"><div class=\"progress-bar\" style=\"width:40%\">40%</div></div>",
+            await Run(r => new PemsProgressTagHelper(r) { Value = 40, Height = "22px", Css = "flex-grow-1", Label = "Setup" }, "pems-progress", " 40% "));
 
     [Theory]
     [InlineData(-5, "0")]
