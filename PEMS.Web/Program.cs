@@ -1334,7 +1334,7 @@ using (var scope = app.Services.CreateScope())
     // SCRUM-40: الگوی فعال پیش‌فرض برای هر سند تدارکاتی که هنوز الگو ندارد (الگوی ویرایش‌شده‌ی مدیر دست نمی‌خورد)
     await PEMS.Persistence.Seed.NumberingSchemeSeeder.SeedAsync(scope.ServiceProvider);
 
-    // SCRUM-590, B12 (SCRUM-1114, SCRUM-1142): every sidebar item is a published menu definition (the product sidebar is menu/core/sidebar-menu.json); the ownership rule of the sync is unchanged
+    // SCRUM-590, B12 (SCRUM-1114, SCRUM-1142): every sidebar item is a published menu definition (the product sidebar is registered in code and the module sections are generated, SCRUM-1246); the ownership rule of the sync is unchanged
     await PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(scope.ServiceProvider);   // SCRUM-767: the migrator center runs the same after a package
 }
 

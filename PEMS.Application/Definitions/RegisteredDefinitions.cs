@@ -5,7 +5,7 @@ namespace PEMS.Application.Definitions;
 
 /// <summary>
 /// SCRUM-1245: the definitions the product registers in code instead of shipping as files: the component templates (<c>entity-list</c>, <c>related-table</c>, ...) and the layouts
-/// (<c>list-page</c>, <c>detail-page</c>, ...). They are composite components: pages keep naming them as before (<c>"template"</c>, <c>"def:{key}"</c>, <c>"layout"</c>).
+/// (<c>list-page</c>, <c>detail-page</c>, ...); SCRUM-1246: and the product sidebar (<c>sidebar-menu</c>). They are composite components: pages keep naming them as before (<c>"template"</c>, <c>"def:{key}"</c>, <c>"layout"</c>).
 /// The definition stores serve a stored definition first; only when none is stored (no row, nothing in the files) is the registered one served. So a definition in the database,
 /// a customised row or an administrator's own definition of the same key always wins, and the kinds <c>component</c> and <c>layout</c> stay editable as data.
 /// </summary>
@@ -21,7 +21,7 @@ public static partial class RegisteredDefinitions
 
     /// <summary>Every registered entry (for the package check, the tests and the editor's list).</summary>
     public static IReadOnlyList<Entry> All => _all.Value;
-    private static readonly Lazy<IReadOnlyList<Entry>> _all = new(() => [.. Templates, .. Layouts]);   // lazy: the lists live in another part of this partial class
+    private static readonly Lazy<IReadOnlyList<Entry>> _all = new(() => [.. Templates, .. Layouts, .. Menus]);   // lazy: the lists live in another part of this partial class
 
     private static IReadOnlyDictionary<(string Kind, string Key), PublishedDefinition> Build()
     {
@@ -35,8 +35,8 @@ public static partial class RegisteredDefinitions
         return map;
     }
 
-    /// <summary>True when the code registers a definition of this kind and key.</summary>
-    public static bool Has(string kind, string key) => ByKey.Value.ContainsKey((kind, key));
+    /// <summary>True when the code registers a definition of this kind and key, or generates it (SCRUM-1246: the module menus of <see cref="ModuleMenus"/>).</summary>
+    public static bool Has(string kind, string key) => ByKey.Value.ContainsKey((kind, key)) || (kind == "menu" && ModuleMenus.Has(key));
 
     /// <summary>The registered definition, or null (another application, or not registered).</summary>
     public static PublishedDefinition? Get(string kind, string key, string appKey = AppKey)

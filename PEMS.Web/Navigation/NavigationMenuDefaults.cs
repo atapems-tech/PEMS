@@ -4,8 +4,8 @@ using PEMS.Application.DTOs;
 namespace PEMS.Web.Navigation;
 
 /// <summary>
-/// B12 (SCRUM-1114, audit G10): the sidebar is data. Its sections, subheadings and links are the shipped menu definition <c>menu/core/sidebar-menu.json</c> (the start-up sync
-/// installs the published menu definitions into NavigationMenuItems). This class only reads the shipped file for the callers that need the product's own sidebar without a
+/// B12 (SCRUM-1114, audit G10): the sidebar is data. Its sections, subheadings and links are the menu definition <c>sidebar-menu</c>, registered in code since SCRUM-1246 (the start-up sync
+/// installs the published menu definitions into NavigationMenuItems). This class only reads the registered one for the callers that need the product's own sidebar without a
 /// database (tests, the visibility catalogue) and keeps the retired keys the sync switches off.
 /// </summary>
 public static class NavigationMenuDefaults
@@ -40,18 +40,6 @@ public static class NavigationMenuDefaults
     public static MenuVisibilityCatalog Visibility => _visibility.Value;
     private static readonly Lazy<MenuVisibilityCatalog> _visibility = new(() => Payload.Value is { } payload ? MenuVisibilityCatalog.From(payload) : MenuVisibilityCatalog.Empty);
 
-    /// <summary>
-    /// The payload of <c>menu/core/sidebar-menu.json</c>: from the package next to the application (<c>definitions-system</c>), else from the source tree above it
-    /// (<c>PEMS.Persistence/Definitions/System</c>, for a test run from its own folder).
-    /// </summary>
-    private static string? ReadShippedPayload()
-    {
-        var relative = Path.Combine("menu", "core", DefinitionKey + ".json");
-        var candidates = new List<string> { Path.Combine(AppContext.BaseDirectory, "definitions-system", relative) };
-        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
-            candidates.Add(Path.Combine(dir.FullName, "PEMS.Persistence", "Definitions", "System", relative));
-        var path = candidates.FirstOrDefault(File.Exists);
-        if (path == null) return null;
-        return System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))?["payload"]?.ToJsonString();
-    }
+    /// <summary>SCRUM-1246: the payload of the product sidebar, registered in code (<see cref="RegisteredDefinitions"/>); a stored <c>sidebar-menu</c> wins at run time, not here.</summary>
+    private static string? ReadShippedPayload() => RegisteredDefinitions.Get("menu", DefinitionKey)?.PayloadJson;
 }

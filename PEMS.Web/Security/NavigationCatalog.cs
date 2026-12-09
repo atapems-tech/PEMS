@@ -6,7 +6,7 @@ namespace PEMS.Web.Security;
 /// The catalogue of the visibility keys an administrator overrides per role (navigation visibility page, NavigationVisibilityResolver and NavigationVisibilityTree):
 /// the modules, the CmmsIntegration items with the permission resource that gives their default, their labels, their order and the Maintenance Planning subgroup.
 /// This class names keys; it decides nothing (NavigationVisibilityResolver decides).
-/// B12 (SCRUM-1114, audit G10): the entries are data, the <c>visibility</c> block of the shipped sidebar menu definition (<c>menu/core/sidebar-menu.json</c>); the members
+/// B12 (SCRUM-1114, audit G10): the entries are data, the <c>visibility</c> block of the shipped sidebar menu definition (<c>sidebar-menu</c>, registered in code since SCRUM-1246); the members
 /// below keep their shape and order. A null resource means the item's controller has no permission gate of its own: no default is computed, the item stays visible unless
 /// an administrator overrides it (Equipment stays null on purpose: only MaintenanceEngineer holds Equipment.View, the engineering roles see it through the module gate).
 /// </summary>
