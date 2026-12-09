@@ -81,11 +81,11 @@ public sealed class HomeOperations(PEMSDbContext context, ILogger<HomeOperations
                 catch (Exception ex) { logger.LogWarning(ex, "Home My Work approvals failed"); approvals = new PEMS.Application.DTOs.MyApprovalsSummaryDto(); }
 
                 if (await roleActions.HasActionAsync(userRoles, "Permit", "Approve") || await roleActions.HasActionAsync(userRoles, "Permit", "Reject"))
-                    rows.Add(new HomeAttentionRow(T("Dashboard_PermitApprovals"), count(approvals.ByModule.GetValueOrDefault("Permit")), "/Permit?pendingMyApproval=true"));
+                    rows.Add(new HomeAttentionRow(T("Dashboard_PermitApprovals"), count(approvals.ByModule.GetValueOrDefault("Permit")), "/p/permits?pendingMyApproval=true"));
                 if (await permissions.HasPermissionAsync(userRoles, "WorkOrder", "View"))
                     rows.Add(new HomeAttentionRow(T("Dashboard_AssignedWorkOrders"),
-                        count(await context.WorkOrders.CountAsync(x => x.IsActive && x.AssignedEmployeeId == employeeId.Value && x.Status != "Closed" && x.Status != "Completed")), "/WorkOrder?assignedToMe=true"));
-                rows.Add(new HomeAttentionRow(T("Dashboard_Referrals"), count(await context.LetterReferrals.CountAsync(r => r.Status != "Completed" && r.ReferredToEmployeeId == employeeId.Value)), "/Letter/MyReferrals"));
+                        count(await context.WorkOrders.CountAsync(x => x.IsActive && x.AssignedEmployeeId == employeeId.Value && x.Status != "Closed" && x.Status != "Completed")), "/p/work-orders-mine"));
+                rows.Add(new HomeAttentionRow(T("Dashboard_Referrals"), count(await context.LetterReferrals.CountAsync(r => r.Status != "Completed" && r.ReferredToEmployeeId == employeeId.Value)), "/p/letter-my-referrals"));
 
                 var canViewAll = (await access.AuthorizeForRolesAsync(userRoles, "EngineeringDocuments", "ViewAllDisciplines")).Allowed;
                 int reviews;
@@ -95,7 +95,7 @@ public sealed class HomeOperations(PEMSDbContext context, ILogger<HomeOperations
                     var mine = await context.Employees.Where(e => e.EmployeeId == employeeId.Value).Select(e => (int?)e.DisciplineId).FirstOrDefaultAsync();
                     reviews = await context.EngineeringDocuments.CountAsync(x => x.IsActive && x.Status == "IDC Review" && (x.DisciplineId == mine || x.DisciplineId == null));
                 }
-                rows.Add(new HomeAttentionRow(T("Dashboard_DocumentReviews"), count(reviews), "/EngineeringDocuments"));
+                rows.Add(new HomeAttentionRow(T("Dashboard_DocumentReviews"), count(reviews), "/p/eng-docs"));
 
                 var other = approvals.ByModule.Where(kv => kv.Key != "Permit" && kv.Key != "EngineeringDocument").Sum(kv => kv.Value);
                 if (other > 0) rows.Add(new HomeAttentionRow(T("MyWork_Card_Other"), count(other), "/p/my-work"));
