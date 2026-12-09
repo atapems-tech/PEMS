@@ -1,0 +1,24 @@
+{
+  "kind": "data-source",
+  "key": "erm-meeting-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جلسات",
+    "en": "Meetings"
+  },
+  "description": {
+    "fa": "جلسات فعال پلتفرم که یک رکن ریسک به آن پیوند می‌خورد.",
+    "en": "Active platform meetings a risk body links to."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "entity-options",
+    "parameters": {
+      "entity": "Meeting",
+      "value": "MeetingId",
+      "label": "Title",
+      "active": "IsActive"
+    }
+  }
+}

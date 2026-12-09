@@ -33,7 +33,7 @@ Verdicts: **covered** (reuse, nothing new), **partial** (reuse plus an addition 
 | Umbrella procedure, policy, appetite document, process card | Help Center | new: neutral reference text here and as Help articles | this folder, `erm-procedure-*` |
 | Work instructions and forms of the source process | - | rewritten as neutral fa/en procedures; forms became record types and forms; no logo, name, code prefix or real data | this folder |
 | Risk committee charter, working-group instructions | Documents fit document control (DCC) | covered (as documents) + reference text | #971 |
-| Committee and working-group meetings, minutes | `Meeting` (platform entity) | covered; the lookup from a governance body waits until Meeting is in the entity catalog (SCRUM-1006 covers catalog entities only; SCRUM-1031 backlog) | #971 |
+| Committee and working-group meetings, minutes | `Meeting` (platform entity) | covered: `erm-body-meeting` links a body to a platform meeting (`entity:Meeting`, in the catalog since SCRUM-1100) with the risk decisions | #971 |
 | Domain risk (MOC, work request, vendor, asset criticality, RCM/FMEA) | Exists | covered (different subject, untouched) | - |
 | Units, categories, RBS/OBS, criteria, appetite | - | new, built as definitions | #953 |
 | Identification form, register, assessments, controls | - | new, built as definitions | #960 |
@@ -55,10 +55,10 @@ All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appK
 |---|---|
 | Permissions and roles | `permission-set/erm-access`: `Erm.View`, `Erm.Identify`, `Erm.Manage`, `Erm.Approve`, `Erm.Audit`, `Erm.Configure`; roles `Erm.RiskManager`, `Erm.RiskExpert`, `Erm.RiskOwner`, `Erm.Committee`, `Erm.Auditor` |
 | Value lists (16) | `erm-entry-type`, `-origin`, `-level`, `-strategy`, `-assessment-kind`, `-control-type`, `-action-state`, `-period`, `-direction`, `-appetite-level`, `-audit-kind`, `-audit-result`, `-finding-class`, `-report-validity`, `-declaration-result`, `-dimension` (record type + rows + options) |
-| Records (21) | `erm-unit`, `-rbs`, `-objective`, `-criteria`, `-appetite`, `-entry`, `-assessment`, `-control`, `-action`, `-kri`, `-kri-value`, `-event`, `-body`, `-programme`, `-quarterly`, `-report`, `-audit`, `-finding`, `-initiative`, `-checklist-item` (template), `-audit-check`; each with a list read, options, create/edit forms and actions, activate/deactivate and a list page |
+| Records (22) | `erm-unit`, `-rbs`, `-objective`, `-criteria`, `-appetite`, `-entry`, `-assessment`, `-control`, `-action`, `-kri`, `-kri-value`, `-event`, `-body`, `-programme`, `-quarterly`, `-report`, `-audit`, `-finding`, `-initiative`, `-checklist-item` (template), `-audit-check`, `-body-meeting`; each with a list read, options, create/edit forms and actions, activate/deactivate and a list page |
 | Computed and numbered | RPN = severity x probability; level from RPN with the thresholds of the newest active `erm-criteria` row (`settings`, SCRUM-1027; `reference-data/erm-criteria-default` ships 6 and 10, and the expression falls back to them); audit result class from the score; codes `RSK-`, `ACT-`, `EVT-`, `AUD-`, `RPT-` per Jalali year, `KRI-` |
 | Processes | `erm-identification`, `erm-approval` (the author cannot approve), `erm-audit`, `erm-event-review` |
-| Detail pages | `erm-entry-details` (assessments, controls, actions, KRIs, events), `erm-audit-details` (checklist rows, findings), `erm-kri-details` (values) |
+| Detail pages | `erm-entry-details` (assessments, controls, actions, KRIs, events), `erm-audit-details` (checklist rows, findings), `erm-kri-details` (values), `erm-body-details` (meetings) |
 | Audit checklist | `reference-data/erm-checklist`: 14 neutral questions with the 0-4 guide (template, editable); creating an audit copies the active rows into `erm-audit-check` (`record.createFrom`, SCRUM-1004) |
 | Audit totals (SCRUM-35 rollup) | `erm-audit.criticalFindings` (count of active critical findings), `immediateAction` (computed: true when there is a critical finding), `checkAverage` (average 0-4 score of the checklist rows); kept by the engine, not in the forms |
 | RBS and objective tree | flat list with a parent lookup; the row action "Add under" opens the create form with `parentId` set (tree editing as a form input is backlog) |
@@ -79,7 +79,6 @@ All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appK
 |---|---|
 | Heat-map bands from the criteria row (the bands stay 6 and 10) | a matrix band that reads a settings row (not requested) |
 | The level uses the newest active criteria row even before it is approved; deactivate a draft row until approval | a settings read that filters on the workflow state (not requested) |
-| Lookup from a governance body to Meeting (not yet in the entity catalog) | SCRUM-1031 (backlog) |
 | Overdue and due reminders, escalation | #61 |
 | Tree editing and tree view of RBS / OBS (today a parent lookup with "Add under") | SCRUM-1034 record-type tree read (backlog); SCRUM-783 was proven on the menu editor only |
 | Monthly report snapshot | #59 |

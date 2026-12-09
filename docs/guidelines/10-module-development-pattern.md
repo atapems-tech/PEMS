@@ -4,6 +4,8 @@ Status: v2.0 - 2026-12-03 (owner decisions 2026-11-19, 2026-11-28/29, 2026-12-02
 
 ## 0. Robust Flexible DEC: the one pattern (owner 2026-12-03, SCRUM-1038)
 
+**Robust Flexible DEC is our Developing Pattern** (owner 2026-12-09): the name of the way PEMS is developed. Every task, agent and session follows it; when an engine or a component cannot yet express a need, the need is not left blocked: it climbs the ladder (Extend, then Create) in the engine or the library, and the module stays data.
+
 **Robust Flexible DEC** = **D**ata -> **E**ngines -> **C**omponents, made **robust and flexible** by the robust-flexibility ladder **Use -> Extend -> Create**. Until 2026-12-08 it was called **Robust DEC** (owner renamed it); older code comments, CHANGELOG entries, plan rows and the SCRUM-1038 audit snapshot keep that name. It is the one name for what the guidelines wrote under four names; those names stay as the names of its parts (0.4).
 
 ### 0.1 The flow

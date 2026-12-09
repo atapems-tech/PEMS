@@ -1,0 +1,168 @@
+{
+  "kind": "page",
+  "key": "erm-body-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزئیات ارکان حاکمیتی",
+    "en": "Governance bodies: details"
+  },
+  "description": {
+    "fa": "رکورد با جدول‌های زیرمجموعه.",
+    "en": "Record with its child tables."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "erm-body-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "erm-body-record",
+            "fields": [
+              {
+                "key": "code",
+                "label": {
+                  "fa": "کد",
+                  "en": "Code"
+                }
+              },
+              {
+                "key": "title",
+                "label": {
+                  "fa": "عنوان (انگلیسی)",
+                  "en": "Title (English)"
+                }
+              },
+              {
+                "key": "titleFa",
+                "label": {
+                  "fa": "عنوان (فارسی)",
+                  "en": "Title (Persian)"
+                }
+              },
+              {
+                "key": "chairRole",
+                "label": {
+                  "fa": "نقش رئیس (انگلیسی)",
+                  "en": "Chair role (English)"
+                }
+              },
+              {
+                "key": "chairRoleFa",
+                "label": {
+                  "fa": "نقش رئیس (فارسی)",
+                  "en": "Chair role (Persian)"
+                }
+              },
+              {
+                "key": "meetingsPerYear",
+                "label": {
+                  "fa": "جلسات در سال",
+                  "en": "Meetings per year"
+                }
+              },
+              {
+                "key": "documentRef",
+                "label": {
+                  "fa": "منشور یا دستورالعمل",
+                  "en": "Charter or instruction"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/erm-body-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/erm-body-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/erm-body",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "body-meeting",
+          "component": "def:related-table",
+          "options": {
+            "id": "erm-body-body-meeting",
+            "title": {
+              "fa": "جلسات ارکان",
+              "en": "Body meetings"
+            },
+            "url": "/d/erm-body-meeting-grid?f.bodyId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "meetingTitle",
+                "header": {
+                  "fa": "جلسه",
+                  "en": "Meeting"
+                },
+                "width": 140
+              },
+              {
+                "key": "decisions",
+                "header": {
+                  "fa": "تصمیم‌های ریسک (انگلیسی)",
+                  "en": "Risk decisions (English)"
+                },
+                "width": 140
+              },
+              {
+                "key": "followUp",
+                "header": {
+                  "fa": "مرجع پیگیری",
+                  "en": "Follow-up reference"
+                },
+                "width": 140
+              }
+            ]
+          }
+        },
+        {
+          "id": "body-meeting-new",
+          "component": "content-blocks",
+          "options": {
+            "id": "body-meeting-new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/erm-body-meeting-create?bodyId={{params.id|url}}",
+                "text": {
+                  "fa": "جدید: جلسات ارکان",
+                  "en": "New: Body meetings"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
