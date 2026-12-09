@@ -12,6 +12,7 @@ Jira: SCRUM-___    Plan ID (#): ___
 - [ ] Supportability Matrix row added or changed
 - [ ] CHANGELOG.md entry
 - [ ] Tests added or updated; the affected groups pass - or this PR lists the commands I could not run (they become line 1 of the QA checklist)
+- [ ] I ran only the touched pieces (`gates.py --base <start> --run`), one test process at a time, SQL classes at most 5 per run, stopped under 1.5 GB free RAM or after 20 minutes; no whole namespace, SQL family or `PEMS.slnx` unless the owner asked (guideline 05, SCRUM-1211)
 - [ ] Schema change has a migration (never edit an applied one); new settings are in every `env/*.env` file
 - [ ] **Change manifest** (SCRUM-585): this PR declares, in its description, what a customer's update needs: `migration:` (new migration or none), `feed:` (data the migrator feeds or none), `definitions:` (definitions shipped, as files under `PEMS.Persistence/Definitions/System`, or none)
 - [ ] **Robust Flexible DEC** (guideline 10 section 0): the description carries `Robust Flexible DEC: layer = data | component | engine; ladder = use | extend (input: ...) | create (candidates: ...); texts fa+en: yes`, and the change adds none of the fallbacks of section 0.5
