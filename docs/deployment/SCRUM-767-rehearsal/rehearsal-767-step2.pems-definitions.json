@@ -1,0 +1,167 @@
+{
+  "format": "pems.definitions/1",
+  "exportedAt": "2026-12-09T00:00:00Z",
+  "items": [
+    {
+      "kind": "form",
+      "key": "rehearsal-767-note",
+      "appKey": "core",
+      "title": {
+        "en": "Release rehearsal note",
+        "fa": "یادداشت تمرین انتشار"
+      },
+      "description": {
+        "en": "Synthetic form of the SCRUM-767 release rehearsal.",
+        "fa": "فرم آزمایشی تمرین انتشار SCRUM-767."
+      },
+      "payload": {
+        "id": "rehearsal-767-note",
+        "title": {
+          "en": "Release rehearsal note",
+          "fa": "یادداشت تمرین انتشار"
+        },
+        "columns": 1,
+        "fields": [
+          {
+            "name": "note",
+            "label": {
+              "en": "Rehearsal note (changed by package)",
+              "fa": "یادداشت تمرین (تغییر با بسته)"
+            },
+            "kind": "text"
+          }
+        ]
+      },
+      "contentHash": "9918ddc5d6579ad1702b91342ebc7024a4d3bc751aadea6cd900f894587c7e1b",
+      "versionNumber": 1
+    },
+    {
+      "kind": "menu",
+      "key": "rehearsal-767-menu",
+      "appKey": "core",
+      "title": {
+        "en": "Release rehearsal menu",
+        "fa": "منوی تمرین انتشار"
+      },
+      "description": {
+        "en": "Synthetic menu entry of the SCRUM-767 release rehearsal.",
+        "fa": "مورد منوی آزمایشی تمرین انتشار SCRUM-767."
+      },
+      "payload": {
+        "items": [
+          {
+            "key": "rehearsal-767",
+            "parent": "sec.admin",
+            "kind": "link",
+            "order": 990,
+            "title": {
+              "en": "Release rehearsal",
+              "fa": "تمرین انتشار"
+            },
+            "icon": "bi-clipboard-check",
+            "rule": "Perm:Rehearsal.View",
+            "page": "rehearsal-767"
+          }
+        ]
+      },
+      "contentHash": "a0b391a001e6415e5f1fb990b247d729b4027581e62e9ee16a68d171eb32863e",
+      "versionNumber": 1
+    },
+    {
+      "kind": "page",
+      "key": "rehearsal-767",
+      "appKey": "core",
+      "title": {
+        "en": "Release rehearsal",
+        "fa": "تمرین انتشار"
+      },
+      "description": {
+        "en": "Synthetic page of the SCRUM-767 release rehearsal.",
+        "fa": "صفحه آزمایشی تمرین انتشار SCRUM-767."
+      },
+      "payload": {
+        "layout": "detail-page",
+        "route": "rehearsal-767",
+        "regions": {
+          "content": [
+            {
+              "id": "text",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "text",
+                "blocks": [
+                  {
+                    "type": "heading",
+                    "level": 3,
+                    "text": {
+                      "en": "Release rehearsal (changed by package)",
+                      "fa": "تمرین انتشار (تغییر با بسته)"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": {
+                      "en": "Synthetic page. Step 2 of the SCRUM-767 rehearsal changed this heading and the form label, added the menu entry and granted Rehearsal.View.",
+                      "fa": "صفحه آزمایشی. گام ۲ تمرین SCRUM-767 این عنوان و برچسب فرم را تغییر داد، مورد منو را افزود و مجوز Rehearsal.View را اعطا کرد."
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "contentHash": "668d29cf0240463a6c5d69bb722f058701b3cd2f8c41faf86b0ee2551d6119a0",
+      "versionNumber": 1
+    },
+    {
+      "kind": "permission-set",
+      "key": "rehearsal-767",
+      "appKey": "core",
+      "title": {
+        "en": "Release rehearsal: access",
+        "fa": "تمرین انتشار: دسترسی"
+      },
+      "description": {
+        "en": "Synthetic permission set of the SCRUM-767 release rehearsal.",
+        "fa": "مجموعه مجوز آزمایشی تمرین انتشار SCRUM-767."
+      },
+      "payload": {
+        "module": "Rehearsal",
+        "permissions": [
+          {
+            "name": "Rehearsal.View",
+            "title": {
+              "en": "View the release rehearsal",
+              "fa": "مشاهده تمرین انتشار"
+            },
+            "destructive": false
+          }
+        ],
+        "roles": [
+          {
+            "name": "Rehearsal.Viewer",
+            "title": {
+              "en": "Release rehearsal viewer",
+              "fa": "بیننده تمرین انتشار"
+            },
+            "description": {
+              "en": "Synthetic role of the SCRUM-767 rehearsal.",
+              "fa": "نقش آزمایشی تمرین SCRUM-767."
+            }
+          }
+        ],
+        "grants": [
+          {
+            "permission": "Rehearsal.View",
+            "roles": [
+              "Rehearsal.Viewer"
+            ]
+          }
+        ]
+      },
+      "contentHash": "f0750e4824112ebfff586046884594d5df7430690ecc19486b96e3cc6e99fe48",
+      "versionNumber": 1
+    }
+  ]
+}

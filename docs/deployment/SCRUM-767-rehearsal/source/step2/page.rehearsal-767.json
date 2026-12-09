@@ -1,0 +1,46 @@
+{
+  "kind": "page",
+  "key": "rehearsal-767",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Release rehearsal",
+    "fa": "تمرین انتشار"
+  },
+  "description": {
+    "en": "Synthetic page of the SCRUM-767 release rehearsal.",
+    "fa": "صفحه آزمایشی تمرین انتشار SCRUM-767."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "rehearsal-767",
+    "regions": {
+      "content": [
+        {
+          "id": "text",
+          "component": "content-blocks",
+          "inputs": {
+            "id": "text",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 3,
+                "text": {
+                  "en": "Release rehearsal (changed by package)",
+                  "fa": "تمرین انتشار (تغییر با بسته)"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "Synthetic page. Step 2 of the SCRUM-767 rehearsal changed this heading and the form label, added the menu entry and granted Rehearsal.View.",
+                  "fa": "صفحه آزمایشی. گام ۲ تمرین SCRUM-767 این عنوان و برچسب فرم را تغییر داد، مورد منو را افزود و مجوز Rehearsal.View را اعطا کرد."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

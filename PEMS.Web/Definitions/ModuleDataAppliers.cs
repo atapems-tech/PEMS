@@ -1,0 +1,27 @@
+namespace PEMS.Web.Definitions;
+
+/// <summary>
+/// SCRUM-767: the module-as-data appliers (ADR-0017) in their one order: the record tables, the permission sets (permissions, roles,
+/// default grants), the reference data, the workflows and the help articles. Each is idempotent and additive. The application runs them
+/// at start; the migrator center runs them again after a package shipped definitions, so a grant, a table or a workflow that a package
+/// brings takes effect at once, without a restart or a deploy.
+/// </summary>
+public static class ModuleDataAppliers
+{
+    /// <summary>Runs every applier; returns the problems they reported (each applier also logs its own).</summary>
+    public static async Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, CancellationToken ct = default)
+    {
+        var problems = new List<string>();
+        // SCRUM-38: the tables of the record types (schema mod), additive only; then the data sources and actions that name them are checked. Problems are logged, never a drop.
+        problems.AddRange(await RecordSchemaApplier.ApplyAsync(services, ct));
+        // SCRUM-1000: the permission sets of the modules (permissions, roles, default grants), additive only; a grant an administrator switched off stays off
+        problems.AddRange(await PermissionSetApplier.ApplyAsync(services, ct));
+        // SCRUM-1001: value lists and sample rows of the modules into their record types (samples only where Definitions:Samples:Apply is true)
+        problems.AddRange(await RecordReferenceDataApplier.ApplyAsync(services, ct));
+        // SCRUM-999: the workflow definitions of the modules (new: published; changed: upstream draft for review)
+        problems.AddRange(await PEMS.Persistence.Workflow.WorkflowDefinitionApplier.ApplyAsync(services, ct));
+        // SCRUM-985: help articles and reference procedures into the Help Center (customer edits kept)
+        problems.AddRange(await HelpArticleApplier.ApplyAsync(services, ct));
+        return problems;
+    }
+}

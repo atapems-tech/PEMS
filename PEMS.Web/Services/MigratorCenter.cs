@@ -10,7 +10,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Web.Services;
 
 /// <summary>The migrator center operations (SCRUM-582); see <see cref="IMigratorCenter"/>.</summary>
-public sealed class MigratorCenter(IConfiguration configuration, PEMSDbContext db, ILogger<MigratorCenter> log, PackageFeedApplier feeds, IDefinitionShipper shipper, IDatabaseUpdateService updates) : IMigratorCenter
+public sealed class MigratorCenter(IConfiguration configuration, PEMSDbContext db, ILogger<MigratorCenter> log, PackageFeedApplier feeds, IDefinitionShipper shipper, IDatabaseUpdateService updates, IServiceProvider services) : IMigratorCenter
 {
     public async Task<MigratorResult> InspectAsync(byte[] package, string actor)
     {
@@ -74,6 +74,14 @@ public sealed class MigratorCenter(IConfiguration configuration, PEMSDbContext d
                     var fed = await feeds.ApplyAsync(manifest, files, hash, ["SystemAdmin"], actor);
                     if (!fed.Ok) return await RecordAsync(hash, manifest, actor, null, false, fed.Error ?? fed.Summary);
                     summary = (plan.Action == PackageAction.Refeed ? "Refeed: " : "") + fed.Summary;
+                    // SCRUM-767: a feed may ship definitions too (Detect accepts a feed with definitions only); they were dropped before
+                    var fedDefinitions = DefinitionsOf(files);
+                    if (fedDefinitions.Count > 0)
+                    {
+                        var result = await shipper.ShipAsync(fedDefinitions, actor);
+                        if (!result.Ok) return await RecordAsync(hash, manifest, actor, null, false, "Definitions were not shipped: " + string.Join("; ", result.Problems.Take(3)));
+                        summary += $" Definitions: {result.Created} created, {result.Upgraded} upgraded, {result.KeptCustomized} kept as customised.";
+                    }
                     break;
                 }
                 default:    // install and update: the schema first (the update service takes the backup and stops when it fails), then the definitions the package ships
@@ -91,6 +99,15 @@ public sealed class MigratorCenter(IConfiguration configuration, PEMSDbContext d
                     else summary = applied.Message;
                     break;
                 }
+            }
+            if (DefinitionsOf(files).Count > 0)
+            {
+                // SCRUM-767: what the shipped definitions declare takes effect now, not at the next start: record tables, permission sets and grants,
+                // reference data, workflows, help articles, and the sidebar items of the menu definitions
+                var moduleProblems = await ModuleDataAppliers.ApplyAsync(services);
+                if (moduleProblems.Count > 0) summary += $" Module data: {moduleProblems.Count} problem(s), first: {moduleProblems[0]}";
+                var menuChanges = await PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(services);
+                if (menuChanges > 0) summary += $" Sidebar: {menuChanges} item(s) changed.";
             }
             var converted = await shipper.UpgradeStoredAsync();   // SCRUM-1217: customer definitions get settings and inputs
             if (converted > 0) summary += $" {converted} definition versions converted to settings and inputs.";

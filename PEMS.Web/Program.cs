@@ -1148,16 +1148,8 @@ using (var scope = app.Services.CreateScope())
     // SCRUM-579: the definitions that ship with the product go into the definition tables (System origin); the engines read the database only. Idempotent: install and upgrade are the same code.
     await PEMS.Persistence.Seed.SystemDefinitionSeeder.SeedAsync(scope.ServiceProvider);
 
-    // SCRUM-38 (ADR-0017): the tables of the record types (schema mod), additive only; then the data sources and actions that name them are checked. Problems are logged, never a drop.
-    await PEMS.Web.Definitions.RecordSchemaApplier.ApplyAsync(scope.ServiceProvider);
-    // SCRUM-1000 (ADR-0017): the permission sets of the modules (permissions, roles, default grants), additive only; a grant an administrator switched off stays off
-    await PEMS.Web.Definitions.PermissionSetApplier.ApplyAsync(scope.ServiceProvider);
-    // SCRUM-1001 (ADR-0017): value lists and sample rows of the modules into their record types (same ownership rule as the platform lists; samples only where Definitions:Samples:Apply is true)
-    await PEMS.Web.Definitions.RecordReferenceDataApplier.ApplyAsync(scope.ServiceProvider);
-    // SCRUM-999 (ADR-0017): the workflow definitions of the modules, through the same shipper as the embedded workflow documents (new: published; changed: upstream draft for review)
-    await PEMS.Persistence.Workflow.WorkflowDefinitionApplier.ApplyAsync(scope.ServiceProvider);
-    // SCRUM-985 (ADR-0017): help articles and reference procedures of the modules into the Help Center (product rows updated while unedited, customer edits kept, dropped ones unpublished)
-    await PEMS.Web.Definitions.HelpArticleApplier.ApplyAsync(scope.ServiceProvider);
+    // ADR-0017: the module-as-data appliers (record tables, permission sets, reference data, workflows, help articles) in their one order; the migrator center runs the same after a package (SCRUM-767)
+    await PEMS.Web.Definitions.ModuleDataAppliers.ApplyAsync(scope.ServiceProvider);
 
     // طبق «PEMS Phase 6B Closure Validation» بند ۳: مکانیزم Development-only برای بازنشانی
     // رمز کاربر admin به مقدار پیش‌فرض مستندشده - فقط وقتی IsDevelopment() و
@@ -1340,11 +1332,7 @@ using (var scope = app.Services.CreateScope())
     await PEMS.Persistence.Seed.NumberingSchemeSeeder.SeedAsync(scope.ServiceProvider);
 
     // SCRUM-590, B12 (SCRUM-1114, SCRUM-1142): every sidebar item is a published menu definition (the product sidebar is menu/core/sidebar-menu.json); the ownership rule of the sync is unchanged
-    {
-        var sidebarMenuItems = PEMS.Web.Navigation.MenuDefinitions.From(await scope.ServiceProvider.GetRequiredService<PEMS.Application.Definitions.IDefinitionStore>().ListPublishedAsync("menu"))
-            .GroupBy(f => f.Key, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
-        await scope.ServiceProvider.GetRequiredService<INavigationMenuService>().SyncDefaultsAsync(sidebarMenuItems, default, PEMS.Web.Navigation.NavigationMenuDefaults.RetiredKeys);
-    }
+    await PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(scope.ServiceProvider);   // SCRUM-767: the migrator center runs the same after a package
 }
 
 
