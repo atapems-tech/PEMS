@@ -270,6 +270,24 @@ public sealed class RecordViewTests : IDisposable
     }
 
     [Fact]
+    public async Task A_record_binding_with_no_row_sets_the_inputs_of_empty_in_the_request_language()
+    {
+        // SCRUM-1185: my-profile showed "no employee is linked" when the account had no employee; an entity grid gives no row, so the binding carries the message
+        string Part(string filter) => "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"a\",\"component\":\"button\",\"inputs\":{\"label\":\"Open\"}," +
+            "\"bindings\":{\"record\":{\"source\":\"/d/things-grid" + filter + "\",\"first\":true,\"map\":{\"label\":\"code\"},\"empty\":{\"label\":{\"en\":\"No thing yet\",\"fa\":\"هنوز چیزی نیست\"}}}}}]}}";
+        var found = await _renderer.RenderAsync(Page(Part("")), Request(null), En);
+        Assert.Empty(found.Problems);
+        Assert.Contains("T-7", found.Html);
+        Assert.DoesNotContain("No thing yet", found.Html);
+        var none = await _renderer.RenderAsync(Page(Part("?f.thingId=eq:9")), Request(null), En);
+        Assert.Empty(none.Problems);
+        Assert.Contains("No thing yet", none.Html);
+        Assert.Contains("هنوز چیزی نیست", (await _renderer.RenderAsync(Page(Part("?f.thingId=eq:9")), Request(null), new CultureInfo("fa"))).Html);
+        Assert.Empty(_pageKind.Validate(Part(""), new DefinitionLimits()));
+        Assert.Contains(_pageKind.Validate(Part("").Replace("\"fa\":\"هنوز چیزی نیست\"", "\"de\":\"x\""), new DefinitionLimits()), e => e.Pointer.Contains("/empty/label"));
+    }
+
+    [Fact]
     public async Task ShowWhen_without_a_map_shows_a_part_that_takes_no_values_and_gives_it_no_row()
     {
         // R6: the My Work "no SLA" notice is a content block shown by its record, not fed by it
