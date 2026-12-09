@@ -323,6 +323,10 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                     // R6: a component without a values option (a notice shown by showWhen) gets no row; the record view gets the whole row
                     else if (ComponentManifestCatalog.Declares(catalog.Get(component), "values")) options["values"] = values;
                 }
+                // SCRUM-1185: no row: the inputs of "empty" (a fa/en text in the request's language), e.g. the "no employee is linked" message of my-profile
+                else if (record["empty"] is JsonObject empty)
+                    foreach (var (inputName, inputValue) in empty)
+                        options[inputName] = inputValue is JsonObject text ? TitleOf(text.ToJsonString(), culture) : inputValue?.DeepClone();
             }
             if (instance["bindings"] is JsonObject filterBindings && filterBindings["filterOptions"] is JsonArray filterOptions)
             {

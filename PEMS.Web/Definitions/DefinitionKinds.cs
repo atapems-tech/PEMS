@@ -352,7 +352,15 @@ public sealed class PageDefinitionKind : IDefinitionKind
                                 }
                                 else errors.Add(new(at + "/bindings/record/showWhen", "wrong-type", "Def_Err_Type", "showWhen is an expression (text) over record."));
                             }
-                            foreach (var extra in rec.Select(x => x.Key).Where(k => k is not ("source" or "idField" or "id" or "map" or "first" or "showWhen"))) errors.Add(new(at + "/bindings/record/" + extra, "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of a record binding."));
+                            // SCRUM-1185: "empty" sets inputs when the source has no row (a fa/en text, or a plain value), e.g. { "value": { "en": "No employee is linked.", "fa": ... } }
+                            if (rec["empty"] is { } emptyNode)
+                            {
+                                if (emptyNode is not JsonObject emptyInputs || emptyInputs.Count == 0) errors.Add(new(at + "/bindings/record/empty", "wrong-type", "Def_Err_Type", "empty is an object: input name -> a fa/en text or a value, used when there is no row."));
+                                else foreach (var (inputName, inputValue) in emptyInputs)
+                                    if (inputValue is JsonObject) DataSourceDefinitionKind.CheckLabel(inputValue, at + "/bindings/record/empty/" + inputName, errors);
+                                    else if (inputValue is not JsonValue) errors.Add(new(at + "/bindings/record/empty/" + inputName, "wrong-type", "Def_Err_Type", "An empty input is a fa/en text or a value."));
+                            }
+                            foreach (var extra in rec.Select(x => x.Key).Where(k => k is not ("source" or "idField" or "id" or "map" or "first" or "showWhen" or "empty"))) errors.Add(new(at + "/bindings/record/" + extra, "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of a record binding."));
                         }
                 }
 
