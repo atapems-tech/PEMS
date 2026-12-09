@@ -33,17 +33,6 @@ public sealed class CheckRowPagerTests
     }
 
     [Fact]
-    public void A_switch_row_is_form_check_form_switch_with_the_page_css()
-        => Assert.Equal("<div class=\"form-check form-switch mb-0\">x</div>", Run(new PemsCheckRowTagHelper(UiTestRenderer.Instance) { Switch = true, Css = "mb-0" }, "pems-check-row", [], "x"));
-
-    [Fact]
-    public void A_plain_check_row_is_form_check_and_inline_adds_form_check_inline()
-    {
-        Assert.Equal("<div class=\"form-check\">x</div>", Run(new PemsCheckRowTagHelper(UiTestRenderer.Instance), "pems-check-row", [], "x"));
-        Assert.Equal("<div class=\"form-check form-check-inline\">x</div>", Run(new PemsCheckRowTagHelper(UiTestRenderer.Instance) { Inline = true }, "pems-check-row", [], "x"));
-    }
-
-    [Fact]
     public void A_pager_writes_a_link_per_page_and_marks_the_current_one()
     {
         var html = Run(new PemsPagerTagHelper(UiTestRenderer.Instance) { Current = 2, Total = 3, Href = "/r?page={page}", Size = "sm", Css = "mb-0" }, "pems-pager", [new("class", "mt-2")]);

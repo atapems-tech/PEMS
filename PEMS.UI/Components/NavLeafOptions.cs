@@ -132,21 +132,7 @@ public sealed record InputOptions : FrameOptions
     public string? Css { get; init; }
 }
 
-/// <summary>Inputs of <see cref="PemsSelect"/>: the select element; the option list (from the page or from asp-items) is the child content.</summary>
-public sealed record SelectOptions : FrameOptions
-{
-    /// <summary>The shared size setting: sm, md (default) or lg.</summary>
-    public Size Size { get; init; } = Size.Medium;
-    public string? Css { get; init; }
-}
 
-/// <summary>Inputs of <see cref="PemsTextarea"/>: the textarea element; its text is the child content.</summary>
-public sealed record TextareaOptions : FrameOptions
-{
-    /// <summary>The shared size setting: sm, md (default) or lg.</summary>
-    public Size Size { get; init; } = Size.Medium;
-    public string? Css { get; init; }
-}
 
 /// <summary>Inputs of <see cref="PemsFormLabel"/>: the form label; its text is the child content (from the page or from the model metadata).</summary>
 public sealed record FormLabelOptions : FrameOptions
@@ -209,15 +195,6 @@ public sealed record FormGroupOptions : FrameOptions
     public string? Css { get; init; }
 }
 
-/// <summary>Inputs of <see cref="PemsCheckRow"/>: the wrapper of a check box, radio or switch and its label (<c>form-check</c>, <c>form-switch</c>); the input and label are the child content.</summary>
-public sealed record CheckRowOptions : FrameOptions
-{
-    /// <summary>A switch (<c>form-check form-switch</c>) instead of a plain check box.</summary>
-    public bool Switch { get; init; }
-    /// <summary>Checks side by side (<c>form-check-inline</c>).</summary>
-    public bool Inline { get; init; }
-    public string? Css { get; init; }
-}
 
 /// <summary>Inputs of <see cref="PemsPager"/>: page-number links (<c>pagination</c>); <c>Href</c> holds <c>{page}</c> where the page number goes.</summary>
 public sealed record PagerOptions : FrameOptions

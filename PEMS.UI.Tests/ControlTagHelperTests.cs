@@ -46,16 +46,6 @@ public sealed class ControlTagHelperTests
             Run(new PemsInputTagHelper(null!, UiTestRenderer.Instance) { Kind = "check", Css = "me-1", Name = "on", InputTypeName = "checkbox" }, "pems-input", []));
 
     [Fact]
-    public void A_select_keeps_its_options_and_attributes()
-        => Assert.Equal("<select class=\"form-select form-select-sm\" multiple=\"multiple\" name=\"s\"><option>a</option></select>",
-            Run(new PemsSelectTagHelper(null!, UiTestRenderer.Instance) { Size = "sm", Name = "s" }, "pems-select", [new("multiple", "multiple")], "<option>a</option>"));
-
-    [Fact]
-    public void A_textarea_keeps_its_text_and_attributes()
-        => Assert.Equal("<textarea class=\"form-control\" rows=\"3\" name=\"n\">hello</textarea>",
-            Run(new PemsTextAreaTagHelper(null!, UiTestRenderer.Instance) { Name = "n" }, "pems-textarea", [new("rows", "3")], "hello"));
-
-    [Fact]
     public void A_class_the_built_in_helper_added_stays_after_the_control_classes()
         => Assert.Equal("<input class=\"form-control input-validation-error\" />",
             Run(new PemsInputTagHelper(null!, UiTestRenderer.Instance), "pems-input", [new("class", "input-validation-error")]));

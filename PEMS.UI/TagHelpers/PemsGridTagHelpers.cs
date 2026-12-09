@@ -148,22 +148,6 @@ public sealed class PemsFormGroupTagHelper(IPemsComponentRenderer renderer) : Ta
     }
 }
 
-/// <summary>A check box / radio / switch with its label: <c>&lt;pems-check-row switch css="mb-0"&gt;&lt;pems-input kind="check" .../&gt;&lt;label class="form-check-label"&gt;...&lt;/label&gt;&lt;/pems-check-row&gt;</c>.</summary>
-[HtmlTargetElement("pems-check-row")]
-[PemsFacade(UiKeys.CheckRow)]
-public sealed class PemsCheckRowTagHelper(IPemsComponentRenderer renderer) : TagHelper
-{
-    [HtmlAttributeName("switch")] public bool Switch { get; set; }
-    [HtmlAttributeName("inline")] public bool Inline { get; set; }
-    [HtmlAttributeName("css")] public string? Css { get; set; }
-
-    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
-    {
-        var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsCheckRow>(renderer, output, new CheckRowOptions { Switch = Switch, Inline = Inline, Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
-    }
-}
-
 /// <summary>Page-number links: <c>&lt;pems-pager current="2" total="5" href="/items?page={page}" size="sm" css="mb-0" /&gt;</c> (<c>{page}</c> is replaced by each page number).</summary>
 [HtmlTargetElement("pems-pager")]
 [PemsFacade(UiKeys.Pager)]
