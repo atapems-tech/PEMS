@@ -15,13 +15,80 @@
     "layout": "dashboard-page",
     "route": "corp-strategy-scorecard",
     "regions": {
+      "header": [
+        {
+          "id": "period",
+          "component": "page-filters",
+          "options": {
+            "id": "corp-strategy-scorecard-period",
+            "resetUrl": "/p/corp-strategy-scorecard",
+            "fields": [
+              {
+                "name": "periodYear",
+                "label": {
+                  "fa": "سال",
+                  "en": "Year"
+                },
+                "kind": "text",
+                "value": "{{params.periodYear}}"
+              },
+              {
+                "name": "quarter",
+                "label": {
+                  "fa": "فصل",
+                  "en": "Quarter"
+                },
+                "kind": "select",
+                "value": "{{params.quarter}}",
+                "options": [
+                  {
+                    "value": "",
+                    "label": {
+                      "fa": "همه",
+                      "en": "All"
+                    }
+                  },
+                  {
+                    "value": "1",
+                    "label": {
+                      "fa": "فصل 1",
+                      "en": "Quarter 1"
+                    }
+                  },
+                  {
+                    "value": "2",
+                    "label": {
+                      "fa": "فصل 2",
+                      "en": "Quarter 2"
+                    }
+                  },
+                  {
+                    "value": "3",
+                    "label": {
+                      "fa": "فصل 3",
+                      "en": "Quarter 3"
+                    }
+                  },
+                  {
+                    "value": "4",
+                    "label": {
+                      "fa": "فصل 4",
+                      "en": "Quarter 4"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
       "main": [
         {
           "id": "by-period",
           "component": "def:entity-matrix",
           "options": {
             "id": "corp-strategy-scorecard-by-period",
-            "url": "/d/corp-strategy-scorecard-by-period",
+            "url": "/d/corp-strategy-scorecard-by-period?f.periodYear=opt:{{params.periodYear|url}}&f.quarter=opt:{{params.quarter|url}}",
             "rowField": "periodYear",
             "columnField": "quarter",
             "valueField": "score",
@@ -71,7 +138,7 @@
               "fa": "تحقق و امتیاز هر هدف",
               "en": "Achievement and score of each objective"
             },
-            "url": "/d/corp-strategy-scorecard-by-objective",
+            "url": "/d/corp-strategy-scorecard-by-objective?f.periodYear=opt:{{params.periodYear|url}}&f.quarter=opt:{{params.quarter|url}}",
             "idField": "objectiveId",
             "columns": [
               {
@@ -123,7 +190,7 @@
               "fa": "پیشنهاد اقدام اصلاحی",
               "en": "Corrective action proposals"
             },
-            "url": "/d/corp-strategy-action-proposals",
+            "url": "/d/corp-strategy-action-proposals?f.periodYear=opt:{{params.periodYear|url}}&f.quarter=opt:{{params.quarter|url}}",
             "idField": "id",
             "columns": [
               {

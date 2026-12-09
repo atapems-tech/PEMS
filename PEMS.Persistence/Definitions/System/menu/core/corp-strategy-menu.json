@@ -86,10 +86,22 @@
         "rule": "Perm:CorpStrategy.View"
       },
       {
-        "key": "corp-strategy-macro-strategy-goal-link",
+        "key": "corp-strategy-body-meeting-link",
         "parent": "corp-strategy",
         "kind": "link",
         "order": 15,
+        "title": {
+          "fa": "جلسه‌ی نهاد",
+          "en": "Body meeting"
+        },
+        "page": "corp-strategy-body-meeting",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-macro-strategy-goal-link",
+        "parent": "corp-strategy",
+        "kind": "link",
+        "order": 16,
         "title": {
           "fa": "پیوند استراتژی و هدف کلان",
           "en": "Macro strategy and goal link"

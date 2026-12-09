@@ -39,8 +39,8 @@
               {
                 "key": "swotShare",
                 "header": {
-                  "fa": "سهم اهمیت SWOT (درصد)",
-                  "en": "SWOT importance share (%)"
+                  "fa": "سهم اهمیت SWOT (از ۱)",
+                  "en": "SWOT importance share (of 1)"
                 },
                 "width": 130,
                 "type": "number"
@@ -48,8 +48,17 @@
               {
                 "key": "unitShare",
                 "header": {
-                  "fa": "سهم اهمیت واحدها (درصد)",
-                  "en": "Unit importance share (%)"
+                  "fa": "سهم اهمیت واحدها (از ۱)",
+                  "en": "Unit importance share (of 1)"
+                },
+                "width": 130,
+                "type": "number"
+              },
+              {
+                "key": "computed",
+                "header": {
+                  "fa": "وزن محاسبه‌شده (درصد)",
+                  "en": "Computed weight (%)"
                 },
                 "width": 130,
                 "type": "number"
@@ -77,8 +86,8 @@
               {
                 "type": "paragraph",
                 "text": {
-                  "fa": "وزن محاسبه‌شده = α × سهم اهمیت SWOT + (۱ − α) × سهم اهمیت واحدها؛ α در دوره‌ی برنامه‌ریزی ثبت می‌شود (پیش‌فرض ۵۰٪). وزن‌های مصوب عدد صحیح با جمع ۱۰۰ هستند.",
-                  "en": "Computed weight = α × SWOT importance share + (1 − α) × unit importance share; α is kept on the planning cycle (default 50%). Approved weights are whole numbers summing to 100."
+                  "fa": "وزن محاسبه‌شده = α × سهم اهمیت SWOT + (۱ − α) × سهم اهمیت واحدها؛ α در تنظیمات استراتژی ثبت می‌شود (پیش‌فرض ۵۰٪). وزن‌های مصوب عدد صحیح با جمع ۱۰۰ هستند.",
+                  "en": "Computed weight = α × SWOT importance share + (1 − α) × unit importance share; α is kept in the strategy settings (default 50%). Approved weights are whole numbers summing to 100."
                 }
               }
             ]

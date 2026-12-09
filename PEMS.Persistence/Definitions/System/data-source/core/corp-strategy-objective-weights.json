@@ -41,6 +41,12 @@
           "name": "approved",
           "fn": "sum",
           "field": "approvedWeight"
+        },
+        {
+          "name": "computed",
+          "fn": "expr",
+          "settings": "corp-strategy-settings",
+          "expr": "settings.swotAlpha == null ? null : round((settings.swotAlpha / 100 * coalesce(measures.swotShare, 0) + (1 - settings.swotAlpha / 100) * coalesce(measures.unitShare, 0)) * 100, 2)"
         }
       ],
       "where": {

@@ -189,6 +189,29 @@
       "create": "CorpStrategy.UnitEdit",
       "edit": "CorpStrategy.UnitEdit",
       "delete": "CorpStrategy.Edit"
+    },
+    "rowAccess": {
+      "default": "all",
+      "rules": [
+        {
+          "roles": [
+            "CorpStrategy.Office",
+            "CorpStrategy.Council",
+            "CorpStrategy.Committee",
+            "CorpStrategy.Viewer",
+            "Admin"
+          ]
+        },
+        {
+          "roles": [
+            "CorpStrategy.UnitManager",
+            "CorpStrategy.UnitRep"
+          ],
+          "where": {
+            "unitId": "$userDepartment"
+          }
+        }
+      ]
     }
   }
 }

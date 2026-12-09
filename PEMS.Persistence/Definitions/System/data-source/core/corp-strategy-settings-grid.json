@@ -24,6 +24,7 @@
         "watchTotal",
         "achievedThreshold",
         "nearThreshold",
+        "swotAlpha",
         "isActive"
       ],
       "search": [
