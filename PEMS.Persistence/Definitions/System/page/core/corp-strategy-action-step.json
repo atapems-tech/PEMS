@@ -140,6 +140,156 @@
         "fa": "گام اقدام جدید",
         "en": "New action step"
       }
+    },
+    "details": {
+      "title": {
+        "fa": "جزئیات گام اقدام",
+        "en": "Action step: details"
+      },
+      "description": {
+        "fa": "رکورد با جدول‌های زیرمجموعه.",
+        "en": "Record with its child tables."
+      },
+      "payload": {
+        "layout": "detail-page",
+        "route": "corp-strategy-action-step-details",
+        "regions": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "corp-strategy-action-step-record",
+                "fields": [
+                  {
+                    "key": "actionName",
+                    "label": {
+                      "fa": "اقدام",
+                      "en": "Action"
+                    }
+                  },
+                  {
+                    "key": "rowNo",
+                    "label": {
+                      "fa": "ردیف",
+                      "en": "Row"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "title",
+                    "label": {
+                      "fa": "عنوان (انگلیسی)",
+                      "en": "Title (English)"
+                    }
+                  },
+                  {
+                    "key": "titleFa",
+                    "label": {
+                      "fa": "عنوان (فارسی)",
+                      "en": "Title (Persian)"
+                    }
+                  },
+                  {
+                    "key": "startDate",
+                    "label": {
+                      "fa": "شروع",
+                      "en": "Start"
+                    },
+                    "type": "date"
+                  },
+                  {
+                    "key": "endDate",
+                    "label": {
+                      "fa": "پایان",
+                      "en": "End"
+                    },
+                    "type": "date"
+                  },
+                  {
+                    "key": "weight",
+                    "label": {
+                      "fa": "وزن",
+                      "en": "Weight"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "doer",
+                    "label": {
+                      "fa": "مجری",
+                      "en": "Doer"
+                    }
+                  },
+                  {
+                    "key": "reportTo",
+                    "label": {
+                      "fa": "گزارش‌گیرنده",
+                      "en": "Report to"
+                    }
+                  },
+                  {
+                    "key": "progress",
+                    "label": {
+                      "fa": "پیشرفت (درصد)",
+                      "en": "Progress (%)"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "weightedProgress",
+                    "label": {
+                      "fa": "وزن × پیشرفت",
+                      "en": "Weight × progress"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "isActive",
+                    "label": {
+                      "fa": "فعال",
+                      "en": "Active"
+                    },
+                    "type": "bool"
+                  }
+                ]
+              },
+              "bindings": {
+                "record": {
+                  "source": "/d/corp-strategy-action-step-grid",
+                  "idField": "id",
+                  "id": "{{params.id}}"
+                }
+              }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-action-step/{{params.id}}",
+                    "text": {
+                      "fa": "ویرایش",
+                      "en": "Edit"
+                    }
+                  },
+                  {
+                    "type": "link",
+                    "href": "/p/corp-strategy-action-step",
+                    "text": {
+                      "fa": "بازگشت به فهرست",
+                      "en": "Back to the list"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
     }
   }
 }

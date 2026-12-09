@@ -112,6 +112,103 @@
         "fa": "جلسه‌ی نهاد جدید",
         "en": "New body meeting"
       }
+    },
+    "details": {
+      "title": {
+        "fa": "جزئیات جلسه‌ی نهاد",
+        "en": "Body meeting: details"
+      },
+      "description": {
+        "fa": "رکورد با جدول‌های زیرمجموعه.",
+        "en": "Record with its child tables."
+      },
+      "payload": {
+        "layout": "detail-page",
+        "route": "corp-strategy-body-meeting-details",
+        "regions": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "corp-strategy-body-meeting-record",
+                "fields": [
+                  {
+                    "key": "bodyName",
+                    "label": {
+                      "fa": "نهاد",
+                      "en": "Body"
+                    }
+                  },
+                  {
+                    "key": "meetingName",
+                    "label": {
+                      "fa": "جلسه",
+                      "en": "Meeting"
+                    }
+                  },
+                  {
+                    "key": "decision",
+                    "label": {
+                      "fa": "مصوبات (انگلیسی)",
+                      "en": "Decisions (English)"
+                    },
+                    "wide": true
+                  },
+                  {
+                    "key": "decisionFa",
+                    "label": {
+                      "fa": "مصوبات (فارسی)",
+                      "en": "Decisions (Persian)"
+                    },
+                    "wide": true
+                  },
+                  {
+                    "key": "isActive",
+                    "label": {
+                      "fa": "فعال",
+                      "en": "Active"
+                    },
+                    "type": "bool"
+                  }
+                ]
+              },
+              "bindings": {
+                "record": {
+                  "source": "/d/corp-strategy-body-meeting-grid",
+                  "idField": "id",
+                  "id": "{{params.id}}"
+                }
+              }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-body-meeting/{{params.id}}",
+                    "text": {
+                      "fa": "ویرایش",
+                      "en": "Edit"
+                    }
+                  },
+                  {
+                    "type": "link",
+                    "href": "/p/corp-strategy-body-meeting",
+                    "text": {
+                      "fa": "بازگشت به فهرست",
+                      "en": "Back to the list"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
     }
   }
 }

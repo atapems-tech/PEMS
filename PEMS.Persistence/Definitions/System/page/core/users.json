@@ -185,6 +185,912 @@
           }
         }
       ]
+    },
+    "details": {
+      "title": {
+        "en": "User access",
+        "fa": "دسترسی کاربر"
+      },
+      "description": {
+        "en": "One user with access and authorization views (page definition)",
+        "fa": "یک کاربر با نماهای دسترسی و مجوزدهی (تعریف صفحه)"
+      },
+      "payload": {
+        "layout": "detail-page",
+        "route": "users-details",
+        "regions": {
+          "header": [
+            {
+              "id": "back",
+              "component": "button",
+              "settings": {
+                "tone": "neutral"
+              },
+              "inputs": {
+                "label": {
+                  "en": "Back to the list",
+                  "fa": "بازگشت به فهرست"
+                },
+                "href": "/p/users"
+              }
+            },
+            {
+              "id": "edit",
+              "component": "button",
+              "settings": {
+                "tone": "primary"
+              },
+              "inputs": {
+                "label": {
+                  "en": "Edit",
+                  "fa": "ویرایش"
+                },
+                "href": "/f/users/{{params.id}}"
+              }
+            }
+          ],
+          "content": [
+            {
+              "id": "user",
+              "component": "record-view",
+              "inputs": {
+                "id": "user",
+                "fields": [
+                  {
+                    "key": "userName",
+                    "label": {
+                      "en": "User name",
+                      "fa": "نام کاربری"
+                    }
+                  },
+                  {
+                    "key": "fullName",
+                    "label": {
+                      "en": "Full name",
+                      "fa": "نام کامل"
+                    }
+                  },
+                  {
+                    "key": "email",
+                    "label": {
+                      "en": "Email",
+                      "fa": "ایمیل"
+                    }
+                  },
+                  {
+                    "key": "isActive",
+                    "label": {
+                      "en": "Active",
+                      "fa": "فعال"
+                    },
+                    "type": "bool"
+                  },
+                  {
+                    "key": "lockedOut",
+                    "label": {
+                      "en": "Locked out",
+                      "fa": "قفل‌شده"
+                    },
+                    "type": "bool"
+                  },
+                  {
+                    "key": "lastLoginDate",
+                    "label": {
+                      "en": "Last sign-in",
+                      "fa": "آخرین ورود"
+                    },
+                    "type": "datetime"
+                  }
+                ]
+              },
+              "bindings": {
+                "record": {
+                  "source": "/d/users-summary",
+                  "idField": "id",
+                  "id": "{{params.id}}"
+                }
+              },
+              "tab": {
+                "key": "overview",
+                "label": {
+                  "en": "Overview",
+                  "fa": "نمای کلی"
+                },
+                "icon": "bi-info-circle",
+                "showCount": false
+              }
+            },
+            {
+              "id": "user-organization",
+              "component": "record-view",
+              "inputs": {
+                "id": "user-organization",
+                "fields": [
+                  {
+                    "key": "department",
+                    "label": {
+                      "en": "Department",
+                      "fa": "دپارتمان"
+                    }
+                  },
+                  {
+                    "key": "discipline",
+                    "label": {
+                      "en": "Discipline",
+                      "fa": "دیسیپلین"
+                    }
+                  },
+                  {
+                    "key": "position",
+                    "label": {
+                      "en": "Position",
+                      "fa": "سمت"
+                    }
+                  },
+                  {
+                    "key": "hasLinkedEmployee",
+                    "label": {
+                      "en": "Linked employee",
+                      "fa": "کارمند مرتبط"
+                    },
+                    "type": "bool"
+                  }
+                ]
+              },
+              "bindings": {
+                "record": {
+                  "source": "/d/users-summary",
+                  "idField": "id",
+                  "id": "{{params.id}}"
+                }
+              },
+              "tab": {
+                "key": "organization",
+                "label": {
+                  "en": "Organization",
+                  "fa": "سازمان"
+                },
+                "icon": "bi-building",
+                "showCount": false
+              }
+            },
+            {
+              "id": "user-roles",
+              "component": "record-view",
+              "inputs": {
+                "id": "user-roles",
+                "fields": [
+                  {
+                    "key": "roles",
+                    "label": {
+                      "en": "Roles",
+                      "fa": "نقش‌ها"
+                    },
+                    "wide": true
+                  }
+                ]
+              },
+              "bindings": {
+                "record": {
+                  "source": "/d/users-summary",
+                  "idField": "id",
+                  "id": "{{params.id}}"
+                }
+              },
+              "tab": {
+                "key": "roles",
+                "label": {
+                  "en": "Roles",
+                  "fa": "نقش‌ها"
+                },
+                "icon": "bi-people",
+                "showCount": false
+              }
+            },
+            {
+              "id": "roles-note",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "roles-note",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "text": {
+                      "en": "Role assignment itself is changed from the Edit page.",
+                      "fa": "تخصیص نقش از صفحه ویرایش تغییر می‌کند."
+                    }
+                  },
+                  {
+                    "type": "link",
+                    "href": "/f/users/{{params.id}}",
+                    "text": {
+                      "en": "Edit",
+                      "fa": "ویرایش"
+                    }
+                  }
+                ]
+              },
+              "tab": {
+                "key": "roles",
+                "label": {
+                  "en": "Roles",
+                  "fa": "نقش‌ها"
+                },
+                "icon": "bi-people",
+                "showCount": false
+              }
+            },
+            {
+              "id": "assignments-title",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "assignments-title",
+                "blocks": [
+                  {
+                    "type": "heading",
+                    "level": 6,
+                    "text": {
+                      "en": "Role assignments",
+                      "fa": "انتساب نقش‌ها"
+                    }
+                  }
+                ]
+              },
+              "tab": {
+                "key": "roles",
+                "label": {
+                  "en": "Roles",
+                  "fa": "نقش‌ها"
+                },
+                "icon": "bi-people",
+                "showCount": false
+              }
+            },
+            {
+              "id": "assignments",
+              "component": "data-grid",
+              "inputs": {
+                "id": "assignments",
+                "url": "/d/authorization-user-assignments-grid?f.userId=eq:{{params.id|url}}",
+                "idField": "roleName",
+                "columns": [
+                  {
+                    "key": "roleName",
+                    "header": {
+                      "en": "Role",
+                      "fa": "نقش"
+                    },
+                    "width": 200
+                  },
+                  {
+                    "key": "scopeType",
+                    "header": {
+                      "en": "Scope",
+                      "fa": "دامنه"
+                    },
+                    "width": 120
+                  },
+                  {
+                    "key": "scopeValue",
+                    "header": {
+                      "en": "Scope value",
+                      "fa": "مقدار دامنه"
+                    },
+                    "width": 160
+                  },
+                  {
+                    "key": "assignmentType",
+                    "header": {
+                      "en": "Type",
+                      "fa": "نوع"
+                    },
+                    "width": 200
+                  },
+                  {
+                    "key": "effectiveFrom",
+                    "header": {
+                      "en": "From",
+                      "fa": "از"
+                    },
+                    "width": 150,
+                    "type": "datetime"
+                  },
+                  {
+                    "key": "effectiveTo",
+                    "header": {
+                      "en": "To",
+                      "fa": "تا"
+                    },
+                    "width": 150,
+                    "type": "datetime"
+                  },
+                  {
+                    "key": "_actions",
+                    "header": {
+                      "en": "Actions",
+                      "fa": "عملیات"
+                    },
+                    "type": "actions",
+                    "width": 160,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      {
+                        "key": "permissions",
+                        "label": {
+                          "en": "Edit permissions",
+                          "fa": "ویرایش مجوزها"
+                        },
+                        "url": "/f/permission-matrix-edit/{id}",
+                        "method": "get"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "tab": {
+                "key": "roles",
+                "label": {
+                  "en": "Roles",
+                  "fa": "نقش‌ها"
+                },
+                "icon": "bi-people",
+                "showCount": false
+              }
+            },
+            {
+              "id": "access-links",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "access-links",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/p/permission-matrix",
+                    "text": {
+                      "en": "Open full permission matrix",
+                      "fa": "باز کردن ماتریس کامل مجوزها"
+                    }
+                  },
+                  {
+                    "type": "link",
+                    "href": "/p/authorization-simulate",
+                    "text": {
+                      "en": "Access simulator",
+                      "fa": "شبیه‌ساز دسترسی"
+                    }
+                  }
+                ]
+              },
+              "tab": {
+                "key": "access",
+                "label": {
+                  "en": "Access & Authorization",
+                  "fa": "دسترسی و مجوز"
+                },
+                "icon": "bi-shield-lock",
+                "showCount": false
+              }
+            },
+            {
+              "id": "access-note",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "access-note",
+                "blocks": [
+                  {
+                    "type": "alert",
+                    "tone": "warning",
+                    "text": {
+                      "en": "Changes save immediately to the role's permissions, so they apply to every user holding the role, not only this user. Edit a role's permissions from the Roles tab or the full permission matrix.",
+                      "fa": "تغییرات بلافاصله در مجوزهای نقش ذخیره می‌شوند و برای همه کاربران دارای آن نقش اعمال می‌شوند، نه فقط این کاربر. مجوزهای هر نقش را از زبانه نقش‌ها یا ماتریس کامل مجوزها ویرایش کنید."
+                    }
+                  }
+                ]
+              },
+              "tab": {
+                "key": "access",
+                "label": {
+                  "en": "Access & Authorization",
+                  "fa": "دسترسی و مجوز"
+                },
+                "icon": "bi-shield-lock",
+                "showCount": false
+              }
+            },
+            {
+              "id": "effective-permissions-title",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "effective-permissions-title",
+                "blocks": [
+                  {
+                    "type": "heading",
+                    "level": 6,
+                    "text": {
+                      "en": "Effective permissions",
+                      "fa": "مجوزهای مؤثر"
+                    }
+                  }
+                ]
+              },
+              "tab": {
+                "key": "access",
+                "label": {
+                  "en": "Access & Authorization",
+                  "fa": "دسترسی و مجوز"
+                },
+                "icon": "bi-shield-lock",
+                "showCount": false
+              }
+            },
+            {
+              "id": "effective-permissions",
+              "component": "data-grid",
+              "inputs": {
+                "id": "effective-permissions",
+                "url": "/d/authorization-effective-user-grid?f.userId=eq:{{params.id|url}}",
+                "idField": "resourceName",
+                "columns": [
+                  {
+                    "key": "resourceName",
+                    "header": {
+                      "en": "Resource",
+                      "fa": "منبع"
+                    },
+                    "width": 200
+                  },
+                  {
+                    "key": "actionName",
+                    "header": {
+                      "en": "Action",
+                      "fa": "کنش"
+                    },
+                    "width": 160
+                  },
+                  {
+                    "key": "allowed",
+                    "header": {
+                      "en": "Allowed",
+                      "fa": "مجاز"
+                    },
+                    "width": 100,
+                    "type": "bool"
+                  },
+                  {
+                    "key": "isDestructive",
+                    "header": {
+                      "en": "Destructive",
+                      "fa": "مخرب"
+                    },
+                    "width": 110,
+                    "type": "bool"
+                  },
+                  {
+                    "key": "detail",
+                    "header": {
+                      "en": "Detail",
+                      "fa": "جزئیات"
+                    },
+                    "width": 360
+                  }
+                ]
+              },
+              "tab": {
+                "key": "access",
+                "label": {
+                  "en": "Access & Authorization",
+                  "fa": "دسترسی و مجوز"
+                },
+                "icon": "bi-shield-lock",
+                "showCount": false
+              }
+            },
+            {
+              "id": "simulator-title",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "simulator-title",
+                "blocks": [
+                  {
+                    "type": "heading",
+                    "level": 6,
+                    "text": {
+                      "en": "Simulator",
+                      "fa": "شبیه‌ساز"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": {
+                      "en": "Evaluates one resource and action for this user. Nothing is written.",
+                      "fa": "یک منبع و کنش را برای این کاربر ارزیابی می‌کند. چیزی ذخیره نمی‌شود."
+                    }
+                  }
+                ]
+              },
+              "tab": {
+                "key": "access",
+                "label": {
+                  "en": "Access & Authorization",
+                  "fa": "دسترسی و مجوز"
+                },
+                "icon": "bi-shield-lock",
+                "showCount": false
+              }
+            },
+            {
+              "id": "simulator-filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "user-simulator",
+                "resetUrl": "/p/users-details?id={{params.id|url}}",
+                "submit": {
+                  "en": "Run",
+                  "fa": "اجرا"
+                },
+                "fields": [
+                  {
+                    "name": "id",
+                    "label": {
+                      "en": "User",
+                      "fa": "کاربر"
+                    },
+                    "hidden": true,
+                    "value": "{{params.id}}"
+                  },
+                  {
+                    "name": "resourceName",
+                    "label": {
+                      "en": "Resource",
+                      "fa": "منبع"
+                    },
+                    "kind": "text",
+                    "value": "{{params.resourceName}}"
+                  },
+                  {
+                    "name": "actionName",
+                    "label": {
+                      "en": "Action",
+                      "fa": "کنش"
+                    },
+                    "kind": "text",
+                    "value": "{{params.actionName}}"
+                  },
+                  {
+                    "name": "resourceId",
+                    "label": {
+                      "en": "Resource id (optional)",
+                      "fa": "شناسه منبع (اختیاری)"
+                    },
+                    "kind": "text",
+                    "value": "{{params.resourceId}}"
+                  }
+                ]
+              },
+              "tab": {
+                "key": "access",
+                "label": {
+                  "en": "Access & Authorization",
+                  "fa": "دسترسی و مجوز"
+                },
+                "icon": "bi-shield-lock",
+                "showCount": false
+              }
+            },
+            {
+              "id": "simulator",
+              "component": "data-grid",
+              "settings": {
+                "pageSize": 10,
+                "height": 160
+              },
+              "inputs": {
+                "id": "user-simulator-result",
+                "url": "/d/authorization-simulate-grid?f.userId=eq:{{params.id|url}}&f.resourceName={{params.resourceName|url}}&f.actionName={{params.actionName|url}}&f.resourceId={{params.resourceId|url}}",
+                "idField": "resourceName",
+                "columns": [
+                  {
+                    "key": "allowed",
+                    "header": {
+                      "en": "Decision",
+                      "fa": "تصمیم"
+                    },
+                    "width": 100,
+                    "type": "bool",
+                    "filterable": false
+                  },
+                  {
+                    "key": "reason",
+                    "header": {
+                      "en": "Reason",
+                      "fa": "دلیل"
+                    },
+                    "width": 160,
+                    "filterable": false
+                  },
+                  {
+                    "key": "detail",
+                    "header": {
+                      "en": "Detail",
+                      "fa": "جزئیات"
+                    },
+                    "width": 320,
+                    "filterable": false
+                  },
+                  {
+                    "key": "matchedRoleName",
+                    "header": {
+                      "en": "Matched role",
+                      "fa": "نقش منطبق"
+                    },
+                    "width": 180,
+                    "filterable": false
+                  },
+                  {
+                    "key": "matchedScopeType",
+                    "header": {
+                      "en": "Scope",
+                      "fa": "دامنه"
+                    },
+                    "width": 120,
+                    "filterable": false
+                  }
+                ]
+              },
+              "tab": {
+                "key": "access",
+                "label": {
+                  "en": "Access & Authorization",
+                  "fa": "دسترسی و مجوز"
+                },
+                "icon": "bi-shield-lock",
+                "showCount": false
+              }
+            },
+            {
+              "id": "sod-title",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "sod-title",
+                "blocks": [
+                  {
+                    "type": "heading",
+                    "level": 6,
+                    "text": {
+                      "en": "Separation of duties",
+                      "fa": "تفکیک وظایف"
+                    }
+                  }
+                ]
+              },
+              "tab": {
+                "key": "access",
+                "label": {
+                  "en": "Access & Authorization",
+                  "fa": "دسترسی و مجوز"
+                },
+                "icon": "bi-shield-lock",
+                "showCount": false
+              }
+            },
+            {
+              "id": "sod",
+              "component": "data-grid",
+              "inputs": {
+                "id": "sod",
+                "url": "/d/users-sod-rows?f.id=eq:{{params.id|url}}",
+                "idField": "permissionA",
+                "columns": [
+                  {
+                    "key": "permissionA",
+                    "header": {
+                      "en": "Permission A",
+                      "fa": "مجوز الف"
+                    },
+                    "width": 260
+                  },
+                  {
+                    "key": "permissionB",
+                    "header": {
+                      "en": "Permission B",
+                      "fa": "مجوز ب"
+                    },
+                    "width": 260
+                  },
+                  {
+                    "key": "policy",
+                    "header": {
+                      "en": "Policy",
+                      "fa": "سیاست"
+                    },
+                    "width": 260
+                  },
+                  {
+                    "key": "userHoldsBoth",
+                    "header": {
+                      "en": "User holds both",
+                      "fa": "کاربر هر دو را دارد"
+                    },
+                    "width": 140,
+                    "type": "bool"
+                  }
+                ]
+              },
+              "tab": {
+                "key": "access",
+                "label": {
+                  "en": "Access & Authorization",
+                  "fa": "دسترسی و مجوز"
+                },
+                "icon": "bi-shield-lock",
+                "showCount": false
+              }
+            },
+            {
+              "id": "navigation-title",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "navigation-title",
+                "blocks": [
+                  {
+                    "type": "heading",
+                    "level": 6,
+                    "text": {
+                      "en": "Navigation",
+                      "fa": "ناوبری"
+                    }
+                  }
+                ]
+              },
+              "tab": {
+                "key": "access",
+                "label": {
+                  "en": "Access & Authorization",
+                  "fa": "دسترسی و مجوز"
+                },
+                "icon": "bi-shield-lock",
+                "showCount": false
+              }
+            },
+            {
+              "id": "navigation",
+              "component": "data-grid",
+              "inputs": {
+                "id": "navigation",
+                "url": "/d/navigation-visibility-user-rows?f.userId=eq:{{params.id|url}}",
+                "idField": "node",
+                "columns": [
+                  {
+                    "key": "node",
+                    "header": {
+                      "en": "Node",
+                      "fa": "گره"
+                    },
+                    "width": 280
+                  },
+                  {
+                    "key": "defaultVisible",
+                    "header": {
+                      "en": "Default",
+                      "fa": "پیش‌فرض"
+                    },
+                    "width": 110,
+                    "type": "bool",
+                    "filterable": false
+                  },
+                  {
+                    "key": "override",
+                    "header": {
+                      "en": "Override",
+                      "fa": "استثنا"
+                    },
+                    "width": 140,
+                    "filterable": false
+                  },
+                  {
+                    "key": "effectiveVisible",
+                    "header": {
+                      "en": "Effective",
+                      "fa": "مؤثر"
+                    },
+                    "width": 110,
+                    "type": "bool",
+                    "filterable": false
+                  },
+                  {
+                    "key": "source",
+                    "header": {
+                      "en": "Source",
+                      "fa": "منبع"
+                    },
+                    "width": 300,
+                    "filterable": false
+                  }
+                ]
+              },
+              "tab": {
+                "key": "access",
+                "label": {
+                  "en": "Access & Authorization",
+                  "fa": "دسترسی و مجوز"
+                },
+                "icon": "bi-shield-lock",
+                "showCount": false
+              }
+            },
+            {
+              "id": "audit",
+              "component": "data-grid",
+              "inputs": {
+                "id": "audit",
+                "url": "/d/users-audit-rows?f.userId=eq:{{params.id|url}}",
+                "idField": "timestamp",
+                "columns": [
+                  {
+                    "key": "timestamp",
+                    "header": {
+                      "en": "Time",
+                      "fa": "زمان"
+                    },
+                    "width": 170,
+                    "type": "datetime"
+                  },
+                  {
+                    "key": "resourceName",
+                    "header": {
+                      "en": "Resource",
+                      "fa": "منبع"
+                    },
+                    "width": 180
+                  },
+                  {
+                    "key": "actionName",
+                    "header": {
+                      "en": "Action",
+                      "fa": "عملیات"
+                    },
+                    "width": 140
+                  },
+                  {
+                    "key": "resourceId",
+                    "header": {
+                      "en": "Resource id",
+                      "fa": "شناسه منبع"
+                    },
+                    "width": 120
+                  },
+                  {
+                    "key": "decision",
+                    "header": {
+                      "en": "Decision",
+                      "fa": "تصمیم"
+                    },
+                    "width": 110
+                  },
+                  {
+                    "key": "reason",
+                    "header": {
+                      "en": "Reason",
+                      "fa": "دلیل"
+                    },
+                    "width": 200
+                  }
+                ]
+              },
+              "tab": {
+                "key": "audit",
+                "label": {
+                  "en": "Audit",
+                  "fa": "ممیزی"
+                },
+                "icon": "bi-clock-history",
+                "showCount": false
+              }
+            }
+          ]
+        }
+      }
     }
   }
 }

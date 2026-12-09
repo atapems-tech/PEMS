@@ -136,6 +136,432 @@
         "fa": "هدف خرد جدید",
         "en": "New micro objective"
       }
+    },
+    "details": {
+      "title": {
+        "fa": "جزئیات هدف خرد",
+        "en": "Micro objective: details"
+      },
+      "description": {
+        "fa": "رکورد با جدول‌های زیرمجموعه.",
+        "en": "Record with its child tables."
+      },
+      "payload": {
+        "layout": "detail-page",
+        "route": "corp-strategy-micro-objective-details",
+        "regions": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "corp-strategy-micro-objective-record",
+                "fields": [
+                  {
+                    "key": "code",
+                    "label": {
+                      "fa": "کد",
+                      "en": "Code"
+                    }
+                  },
+                  {
+                    "key": "unitStrategyName",
+                    "label": {
+                      "fa": "استراتژی واحد",
+                      "en": "Unit strategy"
+                    }
+                  },
+                  {
+                    "key": "title",
+                    "label": {
+                      "fa": "عنوان (انگلیسی)",
+                      "en": "Title (English)"
+                    }
+                  },
+                  {
+                    "key": "titleFa",
+                    "label": {
+                      "fa": "عنوان (فارسی)",
+                      "en": "Title (Persian)"
+                    }
+                  },
+                  {
+                    "key": "indicatorCode",
+                    "label": {
+                      "fa": "کد شاخص",
+                      "en": "Indicator code"
+                    }
+                  },
+                  {
+                    "key": "indicatorName",
+                    "label": {
+                      "fa": "شاخص (بانک شاخص‌ها)",
+                      "en": "Indicator (indicator bank)"
+                    }
+                  },
+                  {
+                    "key": "periodName",
+                    "label": {
+                      "fa": "دوره‌ی پایش",
+                      "en": "Monitoring period"
+                    }
+                  },
+                  {
+                    "key": "directionName",
+                    "label": {
+                      "fa": "جهت",
+                      "en": "Direction"
+                    }
+                  },
+                  {
+                    "key": "baseline",
+                    "label": {
+                      "fa": "مبنا",
+                      "en": "Baseline"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "target",
+                    "label": {
+                      "fa": "هدف",
+                      "en": "Target"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "unitOfMeasure",
+                    "label": {
+                      "fa": "واحد اندازه‌گیری",
+                      "en": "Unit of measure"
+                    }
+                  },
+                  {
+                    "key": "weight",
+                    "label": {
+                      "fa": "وزن",
+                      "en": "Weight"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "isActive",
+                    "label": {
+                      "fa": "فعال",
+                      "en": "Active"
+                    },
+                    "type": "bool"
+                  }
+                ]
+              },
+              "bindings": {
+                "record": {
+                  "source": "/d/corp-strategy-micro-objective-grid",
+                  "idField": "id",
+                  "id": "{{params.id}}"
+                }
+              }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-micro-objective/{{params.id}}",
+                    "text": {
+                      "fa": "ویرایش",
+                      "en": "Edit"
+                    }
+                  },
+                  {
+                    "type": "link",
+                    "href": "/p/corp-strategy-micro-objective",
+                    "text": {
+                      "fa": "بازگشت به فهرست",
+                      "en": "Back to the list"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "action",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-micro-objective-action",
+                "title": {
+                  "fa": "اقدام",
+                  "en": "Action"
+                },
+                "url": "/d/corp-strategy-action-grid?f.microObjectiveId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  {
+                    "key": "code",
+                    "header": {
+                      "fa": "کد",
+                      "en": "Code"
+                    },
+                    "width": 160
+                  },
+                  {
+                    "key": "title",
+                    "header": {
+                      "fa": "عنوان (انگلیسی)",
+                      "en": "Title (English)"
+                    },
+                    "width": 160
+                  },
+                  {
+                    "key": "titleFa",
+                    "header": {
+                      "fa": "عنوان (فارسی)",
+                      "en": "Title (Persian)"
+                    },
+                    "width": 160
+                  },
+                  {
+                    "key": "endDate",
+                    "header": {
+                      "fa": "پایان",
+                      "en": "End"
+                    },
+                    "width": 160,
+                    "type": "date"
+                  },
+                  {
+                    "key": "actionOwner",
+                    "header": {
+                      "fa": "مسئول",
+                      "en": "Owner"
+                    },
+                    "width": 160
+                  },
+                  {
+                    "key": "stepWeight",
+                    "header": {
+                      "fa": "جمع وزن گام‌ها",
+                      "en": "Sum of step weights"
+                    },
+                    "width": 160,
+                    "type": "number"
+                  },
+                  {
+                    "key": "costTotal",
+                    "header": {
+                      "fa": "جمع هزینه‌ها (ریال)",
+                      "en": "Total cost (rial)"
+                    },
+                    "width": 160,
+                    "type": "number"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "action-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "action-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-action?microObjectiveId={{params.id|url}}",
+                    "text": {
+                      "fa": "جدید: اقدام",
+                      "en": "New: Action"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "measurement",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-micro-objective-measurement",
+                "title": {
+                  "fa": "مقدار شاخص",
+                  "en": "Indicator value"
+                },
+                "url": "/d/corp-strategy-measurement-grid?f.microObjectiveId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  {
+                    "key": "indicatorCode",
+                    "header": {
+                      "fa": "کد شاخص",
+                      "en": "Indicator code"
+                    },
+                    "width": 160
+                  },
+                  {
+                    "key": "objectiveName",
+                    "header": {
+                      "fa": "هدف راهبردی",
+                      "en": "Strategic objective"
+                    },
+                    "width": 160
+                  },
+                  {
+                    "key": "periodYear",
+                    "header": {
+                      "fa": "سال",
+                      "en": "Year"
+                    },
+                    "width": 160,
+                    "type": "number"
+                  },
+                  {
+                    "key": "quarter",
+                    "header": {
+                      "fa": "فصل",
+                      "en": "Quarter"
+                    },
+                    "width": 160,
+                    "type": "number"
+                  },
+                  {
+                    "key": "achievement",
+                    "header": {
+                      "fa": "درصد تحقق",
+                      "en": "Achievement (%)"
+                    },
+                    "width": 160,
+                    "type": "number"
+                  },
+                  {
+                    "key": "weightedScore",
+                    "header": {
+                      "fa": "امتیاز وزنی (تحقق × وزن)",
+                      "en": "Weighted score (achievement × weight)"
+                    },
+                    "width": 160,
+                    "type": "number"
+                  },
+                  {
+                    "key": "result",
+                    "header": {
+                      "fa": "نتیجه (انگلیسی)",
+                      "en": "Result (English)"
+                    },
+                    "width": 160
+                  }
+                ]
+              }
+            },
+            {
+              "id": "measurement-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "measurement-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-measurement?microObjectiveId={{params.id|url}}",
+                    "text": {
+                      "fa": "جدید: مقدار شاخص",
+                      "en": "New: Indicator value"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "corrective-action",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-micro-objective-corrective-action",
+                "title": {
+                  "fa": "اقدام اصلاحی",
+                  "en": "Corrective action"
+                },
+                "url": "/d/corp-strategy-corrective-action-grid?f.microObjectiveId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  {
+                    "key": "code",
+                    "header": {
+                      "fa": "کد",
+                      "en": "Code"
+                    },
+                    "width": 160
+                  },
+                  {
+                    "key": "levelName",
+                    "header": {
+                      "fa": "سطح",
+                      "en": "Level"
+                    },
+                    "width": 160
+                  },
+                  {
+                    "key": "objectiveName",
+                    "header": {
+                      "fa": "هدف راهبردی",
+                      "en": "Strategic objective"
+                    },
+                    "width": 160
+                  },
+                  {
+                    "key": "unitCode",
+                    "header": {
+                      "fa": "کد واحد",
+                      "en": "Unit code"
+                    },
+                    "width": 160
+                  },
+                  {
+                    "key": "caOwner",
+                    "header": {
+                      "fa": "مسئول",
+                      "en": "Owner"
+                    },
+                    "width": 160
+                  },
+                  {
+                    "key": "dueDate",
+                    "header": {
+                      "fa": "موعد",
+                      "en": "Due date"
+                    },
+                    "width": 160,
+                    "type": "date"
+                  },
+                  {
+                    "key": "status",
+                    "header": {
+                      "fa": "وضعیت",
+                      "en": "Status"
+                    },
+                    "width": 160
+                  }
+                ]
+              }
+            },
+            {
+              "id": "corrective-action-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "corrective-action-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-corrective-action?microObjectiveId={{params.id|url}}",
+                    "text": {
+                      "fa": "جدید: اقدام اصلاحی",
+                      "en": "New: Corrective action"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
     }
   }
 }
