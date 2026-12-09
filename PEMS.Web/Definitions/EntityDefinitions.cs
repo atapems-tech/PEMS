@@ -1008,6 +1008,12 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 // SCRUM-1051 (B10): the where of a count has the grammar of the grid where (operators, "none", "$now", "$user.*", a path, "$expr"); no "param:" (a count has no request to bind it from)
                 if (c["where"] is JsonObject where) errors.AddRange(EntityFilters.Validate(related, where, $"/counts/{i}/where", catalog));
             }
+        // SCRUM-1153: a column that joins the related child rows of each row into one text
+        if (parameters["joins"] is { } joinsNode)
+        {
+            if (joinsNode is not JsonArray joins) errors.Add(new("/joins", "wrong-type", "Def_Err_Type", "joins is a list of { name, entity, foreignKey, where, sort, text, lookups, separator, limit }."));
+            else for (var i = 0; i < joins.Count; i++) errors.AddRange(ValidateJoin(joins[i], $"/joins/{i}"));
+        }
         if (parameters["lookups"] is JsonArray lookups)
             for (var i = 0; i < lookups.Count; i++)
             {
@@ -1105,6 +1111,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 var map = await (Task<Dictionary<string, int>>)cm.Invoke(null, [db, keys, EntityJson.Str(c["foreignKey"])!, countWhere, relatedVisible, related, catalog, relatedReadable, countUser ??= SignedInUser.From(scope.ServiceProvider, request.UserName), ct])!;
                 foreach (var row in items) row[EntityJson.Str(c["name"])!] = map.GetValueOrDefault(EntityJson.Show(row[keyName]));
             }
+        await Joins(scope.ServiceProvider, db, entity, request, items, ct);   // SCRUM-1153
         // lookups: the label of a related row (a department name for a department id), one query per lookup for the ids of this page
         if (JsonNode.Parse(request.Parameters.GetValueOrDefault("lookups") ?? "[]") is JsonArray lookups && lookups.Count > 0 && items.Count > 0)
             foreach (var l in lookups.OfType<JsonObject>())
@@ -1331,8 +1338,123 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
     /// The number of related rows per key of the page, under the count's fixed <paramref name="where"/>: a plain value is equality, as before; SCRUM-1051 (B10) the other forms (operators, "none",
     /// "$now", "$user.*", a path, "$expr") go through <see cref="EntityFilters.Predicate{T}"/> over the user's readable set of the related entity, exactly as the grid where does.
     /// </summary>
-    private static async Task<Dictionary<string, int>> Counts<T>(PEMSDbContext db, List<object> keys, string foreignKey, JsonObject? where, LambdaExpression? visible,
-        EntityRegistration related, EntityCatalog catalog, IReadOnlySet<string> readable, SignedInUser user, CancellationToken ct) where T : class
+    /// <summary>
+    /// SCRUM-1153: one entry of <c>joins</c>: <c>{ "name": "members", "entity": "CrewMember", "foreignKey": "CrewId", "where": { "IsActive": true }, "sort": "-EmployeeId",
+    /// "text": "{employee} ({role})", "lookups": [{ "name": "employee", "entity": "Employee", "foreignKey": "EmployeeId", "label": "{FirstName} {LastName}" }], "separator": ", ", "limit": 20 }</c>.
+    /// The text is a readable property of the child or a template over its readable properties and the names of its own lookups.
+    /// </summary>
+    private IEnumerable<DefinitionFieldError> ValidateJoin(JsonNode? node, string at)
+    {
+        if (node is not JsonObject j) { yield return new(at, "wrong-type", "Def_Err_Type", "A join is an object."); yield break; }
+        if (string.IsNullOrWhiteSpace(EntityJson.Str(j["name"]))) yield return new($"{at}/name", "required", "Def_Err_Required", "A join needs a name (the column key).");
+        var child = catalog.Get(EntityJson.Str(j["entity"]));
+        if (child is null) { yield return new($"{at}/entity", "unknown-entity", "Def_Err_UnknownEntity", "The child entity is not registered."); yield break; }
+        var fk = EntityJson.Str(j["foreignKey"]);
+        if (fk is null || !child.Readable.Contains(fk)) yield return new($"{at}/foreignKey", "not-readable", "Def_Err_NotReadable", $"'{fk}' is not a readable property of {child.Name}.");
+        if (j["where"] is JsonObject where) foreach (var e in EntityFilters.Validate(child, where, $"{at}/where", catalog)) yield return e;
+        if (j["sort"] is { } sort && (EntityJson.Str(sort) is not { Length: > 0 } sortText || !child.Readable.Contains(sortText.TrimStart('-')) || child.ClrType.GetProperty(sortText.TrimStart('-')) is null))
+            yield return new($"{at}/sort", "not-readable", "Def_Err_NotReadable", $"sort is a readable property of {child.Name}, with - for descending.");
+        if (j["separator"] is { } separator && EntityJson.Str(separator) is null) yield return new($"{at}/separator", "wrong-type", "Def_Err_Type", "separator is a text.");
+        if (j["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var cap) && cap is >= 1 and <= MaxJoined))
+            yield return new($"{at}/limit", "out-of-range", "Def_Err_Range", $"limit is a whole number from 1 to {MaxJoined}.");
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        if (j["lookups"] is { } lookupsNode)
+        {
+            if (lookupsNode is not JsonArray lookups) { yield return new($"{at}/lookups", "wrong-type", "Def_Err_Type", "lookups is a list."); yield break; }
+            for (var k = 0; k < lookups.Count; k++)
+            {
+                var la = $"{at}/lookups/{k}";
+                if (lookups[k] is not JsonObject l) { yield return new(la, "wrong-type", "Def_Err_Type", "A lookup is an object."); continue; }
+                if (EntityJson.Str(l["name"]) is not { Length: > 0 } name) yield return new($"{la}/name", "required", "Def_Err_Required", "A lookup needs a name (its token in the text).");
+                else names.Add(name);
+                var target = catalog.Get(EntityJson.Str(l["entity"]));
+                if (target is null) { yield return new($"{la}/entity", "unknown-entity", "Def_Err_UnknownEntity", "The looked-up entity is not registered."); continue; }
+                if (EntityJson.Str(l["foreignKey"]) is not { } lfk || !child.Readable.Contains(lfk)) yield return new($"{la}/foreignKey", "not-readable", "Def_Err_NotReadable", $"The foreign key is a readable property of {child.Name}.");
+                var label = EntityJson.Str(l["label"]);
+                if (!EntityLabel.IsWellFormed(label) || EntityLabel.Fields(label).Any(f => !target.Readable.Contains(f)))
+                    yield return new($"{la}/label", "not-readable", "Def_Err_NotReadable", $"'{label}' is not a readable property of {target.Name} or a template of readable properties.");
+            }
+        }
+        var text = EntityJson.Str(j["text"]);
+        if (!EntityLabel.IsWellFormed(text) || EntityLabel.Fields(text).Any(f => !names.Contains(f) && !child.Readable.Contains(f)))
+            yield return new($"{at}/text", "not-readable", "Def_Err_NotReadable", $"text is a readable property of {child.Name} or a template of its readable properties and lookup names.");
+    }
+
+    /// <summary>SCRUM-1153: the most child rows one joined cell lists.</summary>
+    public const int MaxJoined = 100;
+
+    /// <summary>SCRUM-1153: fills the joins of this page, one query per join (and one per lookup of a join) for all the page's rows; a join the reader may not read is null.</summary>
+    private async Task Joins(IServiceProvider services, PEMSDbContext db, EntityRegistration entity, GridDataRequest request, List<Dictionary<string, object?>> items, CancellationToken ct)
+    {
+        if (JsonNode.Parse(request.Parameters.GetValueOrDefault("joins") ?? "[]") is not JsonArray joins || joins.Count == 0 || items.Count == 0) return;
+        SignedInUser? user = null;
+        foreach (var j in joins.OfType<JsonObject>())
+        {
+            var column = EntityJson.Str(j["name"])!;
+            var child = catalog.Get(EntityJson.Str(j["entity"]))!;
+            var fk = EntityJson.Str(j["foreignKey"])!;
+            var where = j["where"] as JsonObject;
+            var sort = EntityJson.Str(j["sort"]);
+            var text = EntityJson.Str(j["text"])!;
+            var lookups = (j["lookups"] as JsonArray ?? new JsonArray()).OfType<JsonObject>()
+                .Select(l => (Name: EntityJson.Str(l["name"])!, Target: catalog.Get(EntityJson.Str(l["entity"]))!, ForeignKey: EntityJson.Str(l["foreignKey"])!, Label: EntityJson.Str(l["label"])!)).ToList();
+            var childFields = EntityLabel.Fields(text).Where(f => lookups.All(l => l.Name != f)).ToList();
+            var used = childFields.Concat(lookups.Select(l => l.ForeignKey)).Append(fk).Concat(sort is null ? Array.Empty<string>() : new[] { sort.TrimStart('-') })
+                .Concat(where?.Where(w => w.Key != EntityFilters.ComputedKey && !IsNavigation(w.Key, w.Value)).Select(w => w.Key) ?? []).Distinct().ToList();
+            var childReadable = await EntityAccess.ReadableAsync(services, child, request.Roles, ct);   // as counts: under the child's rights, a grant included
+            var allowed = childReadable is not null && EntityAccess.Covers(childReadable, child, used)
+                && (ReferenceEquals(childReadable, child.Readable) || where is null || await CountNavigationsReadableAsync(services, child, childReadable, where, request.Roles, ct));
+            var labels = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
+            List<Dictionary<string, object?>> rows = [];
+            if (allowed)
+            {
+                var keyName = EntityCatalog.Camel(entity.KeyProperty);
+                var visible = await EntityRows.VisibleAsync(services, db, child, request.Roles, request.UserName, ct, catalog: catalog);
+                var cm = typeof(EntityGridProvider).GetMethod(nameof(Children), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(child.ClrType);
+                rows = await (Task<List<Dictionary<string, object?>>>)cm.Invoke(null, [db, items.Select(r => r[keyName]!).ToList(), fk, where, visible, child, catalog, childReadable!,
+                    user ??= SignedInUser.From(services, request.UserName), sort, used, ct])!;
+                foreach (var l in lookups)
+                {
+                    var targetReadable = await EntityAccess.ReadableAsync(services, l.Target, request.Roles, ct);
+                    if (targetReadable is null || !EntityAccess.Covers(targetReadable, l.Target, EntityLabel.Fields(l.Label))) { allowed = false; break; }
+                    var ids = rows.Select(r => r.GetValueOrDefault(l.ForeignKey)).Where(v => v is not null).Distinct().ToList();
+                    var lm = typeof(EntityGridProvider).GetMethod(nameof(LabelsOf), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(l.Target.ClrType);
+                    var targetVisible = await EntityRows.VisibleAsync(services, db, l.Target, request.Roles, request.UserName, ct, catalog: catalog);
+                    labels[l.Name] = await (Task<Dictionary<string, string>>)lm.Invoke(null, [db, ids!, l.Target.KeyProperty, l.Label, null, targetVisible, ct])!;
+                }
+            }
+            if (!allowed) { foreach (var row in items) row[column] = null; continue; }
+            var separator = EntityJson.Str(j["separator"]) ?? ", ";
+            var limit = j["limit"] is JsonValue lv && lv.TryGetValue<int>(out var cap) ? cap : MaxJoined;
+            var byParent = rows.GroupBy(r => EntityJson.Show(r[fk])).ToDictionary(g => g.Key, g => g.Take(limit).Select(r => EntityLabel.Format(text, f =>
+                lookups.Any(l => l.Name == f) ? (r.GetValueOrDefault(lookups.First(l => l.Name == f).ForeignKey) is { } id ? labels[f].GetValueOrDefault(EntityJson.Show(id)) : null)
+                : r.GetValueOrDefault(f) is { } v ? EntityJson.Show(v) : null)).Where(t => t.Length > 0).ToList());
+            var parentKey = EntityCatalog.Camel(entity.KeyProperty);
+            foreach (var row in items)
+                row[column] = byParent.TryGetValue(EntityJson.Show(row[parentKey]), out var texts) && texts.Count > 0 ? string.Join(separator, texts) : null;
+        }
+    }
+
+    /// <summary>SCRUM-1153: the child rows of the given parents that pass the join's where, in its sort (then the child key), as the named properties.</summary>
+    private static async Task<List<Dictionary<string, object?>>> Children<T>(PEMSDbContext db, List<object> keys, string foreignKey, JsonObject? where, LambdaExpression? visible,
+        EntityRegistration related, EntityCatalog catalog, IReadOnlySet<string> readable, SignedInUser user, string? sort, IReadOnlyList<string> properties, CancellationToken ct) where T : class
+    {
+        var (filter, _) = ChildFilter<T>(keys, foreignKey, where, related, catalog, readable, user);
+        IQueryable<T> query = EntityRows.Of<T>(db, visible).Where(filter);
+        var x = Expression.Parameter(typeof(T), "x");
+        var first = Expression.Lambda(Expression.Property(x, string.IsNullOrEmpty(sort) ? related.KeyProperty : sort.TrimStart('-')), x);
+        query = query.Provider.CreateQuery<T>(Expression.Call(typeof(Queryable), sort?.StartsWith('-') == true ? nameof(Queryable.OrderByDescending) : nameof(Queryable.OrderBy), [typeof(T), first.ReturnType], query.Expression, Expression.Quote(first)));
+        var then = Expression.Lambda(Expression.Property(x, related.KeyProperty), x);
+        query = query.Provider.CreateQuery<T>(Expression.Call(typeof(Queryable), nameof(Queryable.ThenBy), [typeof(T), then.ReturnType], query.Expression, Expression.Quote(then)));
+        var props = properties.Select(p => typeof(T).GetProperty(p)!).ToList();
+        return (await query.ToListAsync(ct)).Select(r => props.ToDictionary(p => p.Name, p => p.GetValue(r), StringComparer.Ordinal)).ToList();
+    }
+
+    /// <summary>
+    /// The rows of <typeparamref name="T"/> whose <paramref name="foreignKey"/> is one of <paramref name="keys"/> and that pass the where (shared by counts and joins); <c>Member</c> is the foreign key.
+    /// </summary>
+    private static (Expression<Func<T, bool>> Filter, Expression<Func<T, object>> Member) ChildFilter<T>(List<object> keys, string foreignKey, JsonObject? where,
+        EntityRegistration related, EntityCatalog catalog, IReadOnlySet<string> readable, SignedInUser user) where T : class
     {
         var x = Expression.Parameter(typeof(T), "x");
         var fk = typeof(T).GetProperty(foreignKey)!;
@@ -1358,7 +1480,14 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
             if (EntityFilters.Predicate<T>(related, filters.Except(navigations).ToList(), catalog, readable) is { } filtered)
                 predicate = Expression.AndAlso(predicate, EntityFilters.Inline(filtered, x));
         }
-        var rows = await EntityRows.Of<T>(db, visible).Where(Expression.Lambda<Func<T, bool>>(predicate, x)).Select(Expression.Lambda<Func<T, object>>(Expression.Convert(member, typeof(object)), x)).ToListAsync(ct);
+        return (Expression.Lambda<Func<T, bool>>(predicate, x), Expression.Lambda<Func<T, object>>(Expression.Convert(member, typeof(object)), x));
+    }
+
+    private static async Task<Dictionary<string, int>> Counts<T>(PEMSDbContext db, List<object> keys, string foreignKey, JsonObject? where, LambdaExpression? visible,
+        EntityRegistration related, EntityCatalog catalog, IReadOnlySet<string> readable, SignedInUser user, CancellationToken ct) where T : class
+    {
+        var (filter, member) = ChildFilter<T>(keys, foreignKey, where, related, catalog, readable, user);   // SCRUM-1153: shared with joins
+        var rows = await EntityRows.Of<T>(db, visible).Where(filter).Select(member).ToListAsync(ct);
         return rows.GroupBy(r => EntityJson.Show(r)).ToDictionary(g => g.Key, g => g.Count());
     }
 }

@@ -1517,6 +1517,51 @@ public sealed class EntityDefinitionsTests
         .Add<Crew>("CrewId", e => e.Read("Crews.View").Readable("Code", "Name", "IsActive").ReadFields("Crews.Pick", "Name"))
         .Add<CrewMember>("CrewMemberId", e => e.Read("Members.View").Readable("CrewId", "EmployeeId", "IsActive").ReadFields("Members.Pick", "CrewId", "EmployeeId").ReadFields("Members.Few", "EmployeeId"));
 
+    // SCRUM-1153: a column that joins the related child rows of each row into one text (the active members of each crew with their names)
+    private static readonly EntityCatalog JoinCatalog = new EntityCatalog()
+        .Add<Crew>("CrewId", e => e.Read("Crews.View").Readable("Code", "Name", "IsActive"))
+        .Add<CrewMember>("CrewMemberId", e => e.Read("Members.View").Readable("CrewId", "EmployeeId", "IsActive").ReadFields("Members.Few", "EmployeeId"))
+        .Add<Employee>("EmployeeId", e => e.Read("People.View").Readable("FirstName", "LastName"));
+
+    private const string MembersJoin = """
+        [{ "name": "members", "entity": "CrewMember", "foreignKey": "CrewId", "where": { "IsActive": true }, "sort": "-EmployeeId", "text": "{employee} #{EmployeeId}",
+           "lookups": [{ "name": "employee", "entity": "Employee", "foreignKey": "EmployeeId", "label": "{FirstName} {LastName}" }] }]
+        """;
+
+    [Fact]
+    public async Task A_grid_join_lists_the_child_rows_of_each_row_in_one_text()
+    {
+        var (scopes, db) = Setup();
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+        {
+            ctx.Crews.AddRange(new Crew { CrewId = 1, Code = "C1", Name = "One", IsActive = true }, new Crew { CrewId = 2, Code = "C2", Name = "Two", IsActive = true });
+            ctx.CrewMembers.AddRange(new CrewMember { CrewMemberId = 1, CrewId = 1, EmployeeId = 7, RoleId = 1 }, new CrewMember { CrewMemberId = 3, CrewId = 1, EmployeeId = 9, RoleId = 1 },
+                new CrewMember { CrewMemberId = 4, CrewId = 1, EmployeeId = 8, RoleId = 1, IsActive = false });
+            ctx.Employees.AddRange(new Employee { EmployeeId = 7, FirstName = "Ana", LastName = "Rossi", IsActive = true }, new Employee { EmployeeId = 8, FirstName = "Bo", LastName = "Lee", IsActive = true },
+                new Employee { EmployeeId = 9, FirstName = "Cy", LastName = "Doe", IsActive = true });
+            ctx.SaveChanges();
+        }
+        async Task<object?[]> Members(Func<string?, bool> allow, string joins)
+            => (await new EntityGridProvider(Share(allow, db), JoinCatalog).QueryAsync(new GridDataRequest(GridRequest.FromQuery([]), "en", ["x"], "x",
+                new Dictionary<string, string?> { ["entity"] = "Crew", ["fields"] = """["Name"]""", ["search"] = "[]", ["sort"] = """["Name"]""", ["joins"] = joins }), CancellationToken.None)).Items
+                .Cast<Dictionary<string, object?>>().Select(r => r["members"]).ToArray();
+
+        Assert.Equal(["Cy Doe #9, Ana Rossi #7", null], await Members(_ => true, MembersJoin));                     // the where drops the inactive member; a crew with no member is empty
+        Assert.Equal(["Cy Doe #9"], (await Members(_ => true, MembersJoin.Replace("\"sort\"", "\"limit\": 1, \"separator\": \" / \", \"sort\""))).Take(1));
+        Assert.Equal(["Ana Rossi #7 / Cy Doe #9"], (await Members(_ => true, MembersJoin.Replace("\"sort\": \"-EmployeeId\", ", "\"separator\": \" / \", "))).Take(1));   // no sort: the child key
+        Assert.Equal([null, null], await Members(p => p != "Members.View", MembersJoin));    // only a narrow grant on the child (no CrewId): the column is empty
+        Assert.Equal([null, null], await Members(p => p != "People.View", MembersJoin));     // a looked-up entity the reader may not read: the column is empty
+
+        string[] Codes(string joins) => new EntityGridProvider(null!, JoinCatalog).ValidateParameters(JsonNode.Parse($$"""{ "entity": "Crew", "fields": ["Name"], "joins": {{joins}} }""")!.AsObject())
+            .Select(e => e.Pointer + " " + e.Code).ToArray();
+        Assert.Empty(Codes(MembersJoin));
+        Assert.Equal(["/joins/0/entity unknown-entity"], Codes("""[{ "name": "m", "entity": "Nope", "foreignKey": "CrewId", "text": "EmployeeId" }]"""));
+        Assert.Equal(["/joins/0/foreignKey not-readable"], Codes("""[{ "name": "m", "entity": "CrewMember", "foreignKey": "RoleId", "text": "EmployeeId" }]"""));
+        Assert.Equal(["/joins/0/text not-readable"], Codes("""[{ "name": "m", "entity": "CrewMember", "foreignKey": "CrewId", "text": "{RoleId} {who}" }]"""));
+        Assert.Equal(["/joins/0/lookups/0/label not-readable"], Codes(MembersJoin.Replace("{FirstName} {LastName}", "{Salary}")));
+        Assert.Equal(["/joins/0/limit out-of-range"], Codes(MembersJoin.Replace("\"sort\"", "\"limit\": 0, \"sort\"")));
+    }
+
     // SCRUM-1190: a default sort through a reference (crew members by crew name)
     [Fact]
     public async Task A_grid_sorts_by_a_field_of_a_referenced_row_and_refuses_it_under_a_grant()
