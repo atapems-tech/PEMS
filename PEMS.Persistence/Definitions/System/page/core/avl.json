@@ -20,7 +20,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "avl-links",
             "blocks": [
               {
@@ -61,7 +61,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "avl-filters",
             "resetUrl": "/p/avl",
             "fields": [
@@ -83,15 +83,69 @@
                 "kind": "select",
                 "value": "{{params.discipline}}",
                 "options": [
-                  { "value": "Mechanical", "label": { "fa": "مکانیک (Mechanical)", "en": "Mechanical" } },
-                  { "value": "Electrical", "label": { "fa": "برق (Electrical)", "en": "Electrical" } },
-                  { "value": "Instrumentation", "label": { "fa": "ابزار دقیق (Instrumentation)", "en": "Instrumentation" } },
-                  { "value": "Telecommunication", "label": { "fa": "مخابرات (Telecommunication)", "en": "Telecommunication" } },
-                  { "value": "HSEQ", "label": { "fa": "ایمنی و کیفیت (HSEQ)", "en": "HSEQ" } },
-                  { "value": "Civil & Structure", "label": { "fa": "عمران و سازه (Civil & Structure)", "en": "Civil & Structure" } },
-                  { "value": "Catalyst, Chemicals & Oil", "label": { "fa": "کاتالیست / شیمیایی / روغن", "en": "Catalyst, Chemicals & Oil" } },
-                  { "value": "Laboratory", "label": { "fa": "آزمایشگاه (Laboratory)", "en": "Laboratory" } },
-                  { "value": "Workshop", "label": { "fa": "کارگاه (Workshop)", "en": "Workshop" } }
+                  {
+                    "value": "Mechanical",
+                    "label": {
+                      "fa": "مکانیک (Mechanical)",
+                      "en": "Mechanical"
+                    }
+                  },
+                  {
+                    "value": "Electrical",
+                    "label": {
+                      "fa": "برق (Electrical)",
+                      "en": "Electrical"
+                    }
+                  },
+                  {
+                    "value": "Instrumentation",
+                    "label": {
+                      "fa": "ابزار دقیق (Instrumentation)",
+                      "en": "Instrumentation"
+                    }
+                  },
+                  {
+                    "value": "Telecommunication",
+                    "label": {
+                      "fa": "مخابرات (Telecommunication)",
+                      "en": "Telecommunication"
+                    }
+                  },
+                  {
+                    "value": "HSEQ",
+                    "label": {
+                      "fa": "ایمنی و کیفیت (HSEQ)",
+                      "en": "HSEQ"
+                    }
+                  },
+                  {
+                    "value": "Civil & Structure",
+                    "label": {
+                      "fa": "عمران و سازه (Civil & Structure)",
+                      "en": "Civil & Structure"
+                    }
+                  },
+                  {
+                    "value": "Catalyst, Chemicals & Oil",
+                    "label": {
+                      "fa": "کاتالیست / شیمیایی / روغن",
+                      "en": "Catalyst, Chemicals & Oil"
+                    }
+                  },
+                  {
+                    "value": "Laboratory",
+                    "label": {
+                      "fa": "آزمایشگاه (Laboratory)",
+                      "en": "Laboratory"
+                    }
+                  },
+                  {
+                    "value": "Workshop",
+                    "label": {
+                      "fa": "کارگاه (Workshop)",
+                      "en": "Workshop"
+                    }
+                  }
                 ]
               },
               {
@@ -103,10 +157,34 @@
                 "kind": "select",
                 "value": "{{params.approvalStatus}}",
                 "options": [
-                  { "value": "Approved", "label": { "fa": "تأییدشده", "en": "Approved" } },
-                  { "value": "Conditional", "label": { "fa": "مشروط", "en": "Conditional" } },
-                  { "value": "Suspended", "label": { "fa": "تعلیق‌شده", "en": "Suspended" } },
-                  { "value": "Expired", "label": { "fa": "منقضی‌شده", "en": "Expired" } }
+                  {
+                    "value": "Approved",
+                    "label": {
+                      "fa": "تأییدشده",
+                      "en": "Approved"
+                    }
+                  },
+                  {
+                    "value": "Conditional",
+                    "label": {
+                      "fa": "مشروط",
+                      "en": "Conditional"
+                    }
+                  },
+                  {
+                    "value": "Suspended",
+                    "label": {
+                      "fa": "تعلیق‌شده",
+                      "en": "Suspended"
+                    }
+                  },
+                  {
+                    "value": "Expired",
+                    "label": {
+                      "fa": "منقضی‌شده",
+                      "en": "Expired"
+                    }
+                  }
                 ]
               },
               {
@@ -118,8 +196,20 @@
                 "kind": "select",
                 "value": "{{params.matchStatus}}",
                 "options": [
-                  { "value": "Unmatched", "label": { "fa": "تطبیق‌نشده", "en": "Unmatched" } },
-                  { "value": "Matched", "label": { "fa": "تطبیق‌شده", "en": "Matched" } }
+                  {
+                    "value": "Unmatched",
+                    "label": {
+                      "fa": "تطبیق‌نشده",
+                      "en": "Unmatched"
+                    }
+                  },
+                  {
+                    "value": "Matched",
+                    "label": {
+                      "fa": "تطبیق‌شده",
+                      "en": "Matched"
+                    }
+                  }
                 ]
               }
             ]
@@ -138,7 +228,11 @@
         {
           "id": "entries",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 50,
+            "height": 580
+          },
+          "inputs": {
             "id": "avl-entries",
             "url": "/d/avl-entries-grid?f.listVersionId={{params.listVersionId|url}}&f.discipline={{params.discipline|url}}&f.approvalStatus={{params.approvalStatus|url}}&f.matchStatus={{params.matchStatus|url}}",
             "idField": "id",
@@ -146,64 +240,100 @@
             "columns": [
               {
                 "key": "listVersionIdName",
-                "header": { "fa": "نسخه", "en": "Edition" },
+                "header": {
+                  "fa": "نسخه",
+                  "en": "Edition"
+                },
                 "width": 130
               },
               {
                 "key": "discipline",
-                "header": { "fa": "دیسیپلین", "en": "Discipline" },
+                "header": {
+                  "fa": "دیسیپلین",
+                  "en": "Discipline"
+                },
                 "width": 160
               },
               {
                 "key": "equipmentGroupCode",
-                "header": { "fa": "کد گروه", "en": "Group code" },
+                "header": {
+                  "fa": "کد گروه",
+                  "en": "Group code"
+                },
                 "width": 110
               },
               {
                 "key": "equipmentGroupName",
-                "header": { "fa": "گروه تجهیز / کالا", "en": "Equipment / Material group" },
+                "header": {
+                  "fa": "گروه تجهیز / کالا",
+                  "en": "Equipment / Material group"
+                },
                 "width": 230
               },
               {
                 "key": "companyName",
-                "header": { "fa": "شرکت / سازنده", "en": "Company / Manufacturer" },
+                "header": {
+                  "fa": "شرکت / سازنده",
+                  "en": "Company / Manufacturer"
+                },
                 "width": 230
               },
               {
                 "key": "origin",
-                "header": { "fa": "کشور مبدأ", "en": "Origin" },
+                "header": {
+                  "fa": "کشور مبدأ",
+                  "en": "Origin"
+                },
                 "width": 120
               },
               {
                 "key": "brandModel",
-                "header": { "fa": "برند / مدل", "en": "Brand / Model" },
+                "header": {
+                  "fa": "برند / مدل",
+                  "en": "Brand / Model"
+                },
                 "width": 140
               },
               {
                 "key": "approvalStatus",
-                "header": { "fa": "وضعیت", "en": "Status" },
+                "header": {
+                  "fa": "وضعیت",
+                  "en": "Status"
+                },
                 "width": 110
               },
               {
                 "key": "expiryDate",
-                "header": { "fa": "انقضا", "en": "Expiry" },
+                "header": {
+                  "fa": "انقضا",
+                  "en": "Expiry"
+                },
                 "width": 110,
                 "type": "date"
               },
               {
                 "key": "sourcePage",
-                "header": { "fa": "صفحه", "en": "Page" },
+                "header": {
+                  "fa": "صفحه",
+                  "en": "Page"
+                },
                 "width": 80,
                 "type": "number"
               },
               {
                 "key": "matchStatus",
-                "header": { "fa": "تطبیق فروشنده", "en": "Vendor match" },
+                "header": {
+                  "fa": "تطبیق فروشنده",
+                  "en": "Vendor match"
+                },
                 "width": 120
               },
               {
                 "key": "_actions",
-                "header": { "fa": "عملیات", "en": "Actions" },
+                "header": {
+                  "fa": "عملیات",
+                  "en": "Actions"
+                },
                 "type": "actions",
                 "width": 100,
                 "sortable": false,
@@ -211,15 +341,16 @@
                 "actions": [
                   {
                     "key": "edit",
-                    "label": { "fa": "ویرایش", "en": "Edit" },
+                    "label": {
+                      "fa": "ویرایش",
+                      "en": "Edit"
+                    },
                     "url": "/f/avl-entry-edit/{id}",
                     "method": "get"
                   }
                 ]
               }
-            ],
-            "pageSize": 50,
-            "height": 580
+            ]
           }
         }
       ]
