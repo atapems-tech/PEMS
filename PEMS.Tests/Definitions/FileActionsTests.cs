@@ -212,6 +212,46 @@ public sealed class FileActionsTests
         Assert.Contains("\"نام\"", Encoding.UTF8.GetString(outcome.File!.Bytes));
     }
 
+    // ---- SCRUM-228: dates as the grid shows them, and a right-to-left sheet for a right-to-left language
+
+    [Theory]
+    [InlineData("2026-12-09T00:00:00", "en", "2026-12-09")]
+    [InlineData("2026-12-09", "en", "2026-12-09")]
+    [InlineData("2026-12-09T00:00:00", "fa", "1405/09/18")]                // a date in Persian is Jalali, as the grid's date column
+    [InlineData("2026-12-09T14:30:12.123", "en", "2026-12-09 14:30")]
+    [InlineData("2026-12-09T14:30:00+03:30", "fa", "2026-12-09 14:30")]     // the clock time as written, no time-zone shift
+    [InlineData("2026-12-09T23:15:00Z", "en", "2026-12-09 23:15")]
+    [InlineData("Row 1", "fa", "Row 1")]
+    [InlineData("2026-12-09 rev A", "en", "2026-12-09 rev A")]            // a text that only starts with a date stays as it is
+    [InlineData("1405/09/18", "fa", "1405/09/18")]
+    public void An_exported_date_is_written_as_the_grid_shows_it_never_as_raw_iso(string value, string culture, string expected)
+        => Assert.Equal(expected, FileExportAction.CellText(JsonValue.Create(value), System.Globalization.CultureInfo.GetCultureInfo(culture)));
+
+    [Fact]
+    public void Numbers_and_flags_keep_their_text()
+    {
+        var en = System.Globalization.CultureInfo.GetCultureInfo("en");
+        Assert.Equal("12", FileExportAction.CellText(JsonValue.Create(12), en));
+        Assert.Equal("true", FileExportAction.CellText(JsonValue.Create(true), en));
+        Assert.Equal("", FileExportAction.CellText(null, en));
+    }
+
+    [Fact]
+    public async Task A_persian_excel_export_is_a_right_to_left_sheet_and_an_english_one_is_not()
+    {
+        var json = ExportJson.Replace("\"csv\"", "\"xlsx\"");
+        var fa = await new FileExportAction(Scopes(rows: new Rows(3))).ExecuteAsync(Invocation(P(json)) with { Culture = "fa" }, default);
+        using (var workbook = new XLWorkbook(new MemoryStream(fa.File!.Bytes)))
+        {
+            var sheet = workbook.Worksheet(1);
+            Assert.True(sheet.RightToLeft);
+            Assert.Equal("نام", sheet.Cell(1, 1).GetString());
+        }
+        var en = await new FileExportAction(Scopes(rows: new Rows(3))).ExecuteAsync(Invocation(P(json)), default);
+        using (var workbook = new XLWorkbook(new MemoryStream(en.File!.Bytes)))
+            Assert.False(workbook.Worksheet(1).RightToLeft);
+    }
+
     [Fact]
     public async Task A_user_who_may_not_read_the_data_source_gets_no_file()
     {

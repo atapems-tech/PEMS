@@ -148,13 +148,27 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
     /// <summary>A text that a spreadsheet program would read as a formula gets a leading quote, so an exported cell can never run.</summary>
     public static string Safe(string text) => text.Length > 0 && text[0] is '=' or '+' or '-' or '@' or '\t' or '\r' ? "'" + text : text;
 
-    private static string Cell(JsonNode? value) => value switch
+    // SCRUM-228: a date or date-time value of the data source arrives as ISO text ("2026-12-09T00:00:00"); it is written as the grid shows it, never as raw ISO
+    private static readonly Regex IsoDate = new(@"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,7})?)?(Z|[+-]\d{2}:\d{2})?)?$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    /// <summary>The text of one exported cell in the language of the request. A date (no time, or midnight) is <c>yyyy-MM-dd</c>, and in Persian the Jalali <c>yyyy/MM/dd</c> as the grid shows it;
+    /// a date with a time is <c>yyyy-MM-dd HH:mm</c> as the grid's date-time column; the clock time is kept as written (no time-zone shift). Any other value is its text.</summary>
+    public static string CellText(JsonNode? value, CultureInfo culture) => value switch
     {
         null => "",
-        JsonValue v when v.TryGetValue<string>(out var s) => s,
+        JsonValue v when v.TryGetValue<string>(out var s) => DateText(s, culture) ?? s,
         JsonValue v when v.TryGetValue<bool>(out var b) => b ? "true" : "false",
         _ => value.ToJsonString().Trim('"'),
     };
+
+    /// <summary>The display text of an ISO date or date-time; null when <paramref name="text"/> is not one.</summary>
+    public static string? DateText(string text, CultureInfo culture)
+    {
+        if (!IsoDate.IsMatch(text) || !DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed)) return null;
+        var clock = parsed.DateTime;                                                                         // the date and time as written
+        if (clock.TimeOfDay != TimeSpan.Zero) return clock.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+        return culture.TwoLetterISOLanguageName == "fa" ? PEMS.Application.Common.JalaliDate.Format(clock) : clock.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    }
 
     public static byte[] Csv(IReadOnlyList<string> headers, IReadOnlyList<IReadOnlyList<string>> rows)
     {
@@ -165,10 +179,12 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
         return Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(text.ToString())).ToArray();      // a BOM so Excel reads Persian text as UTF-8
     }
 
-    public static byte[] Xlsx(IReadOnlyList<string> headers, IReadOnlyList<IReadOnlyList<string>> rows)
+    /// <summary>A workbook of the rows: bold headers, text cells, the sheet right to left for a right-to-left language (SCRUM-228), the header row frozen and the column widths fitted to the first rows (6 to 60 characters, longer text wraps).</summary>
+    public static byte[] Xlsx(IReadOnlyList<string> headers, IReadOnlyList<IReadOnlyList<string>> rows, bool rtl = false)
     {
         using var workbook = new XLWorkbook();
         var sheet = workbook.Worksheets.Add("Export");
+        sheet.RightToLeft = rtl;
         for (var c = 0; c < headers.Count; c++)
         {
             var cell = sheet.Cell(1, c + 1);
@@ -177,6 +193,12 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
         }
         for (var r = 0; r < rows.Count; r++)
             for (var c = 0; c < rows[r].Count; c++) sheet.Cell(r + 2, c + 1).SetValue(rows[r][c]);      // always a text value: nothing in a cell is evaluated
+        if (headers.Count > 0)
+        {
+            sheet.Range(1, 1, rows.Count + 1, headers.Count).Style.Alignment.WrapText = true;
+            sheet.Columns(1, headers.Count).AdjustToContents(1, Math.Min(rows.Count + 1, 200), 6, 60);
+            sheet.SheetView.FreezeRows(1);
+        }
         using var stream = new MemoryStream();
         workbook.SaveAs(stream);
         return stream.ToArray();
@@ -235,7 +257,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
             foreach (var item in result.Items ?? [])
             {
                 var node = JsonSerializer.SerializeToNode(item, Web) as JsonObject ?? [];
-                rows.Add(columns.Select(c => Cell(node[EntityJson.Str(c["field"])!])).ToList());
+                rows.Add(columns.Select(c => CellText(node[EntityJson.Str(c["field"])!], culture)).ToList());
                 if (rows.Count >= maxRows) break;
             }
             if ((result.Items?.Count ?? 0) < int.Parse(GridRequestPageSize(), CultureInfo.InvariantCulture) || rows.Count >= result.Total) break;
@@ -248,7 +270,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
         {
             "csv" => Csv(headers, rows),
             "pdf" => Pdf(title, headers, rows, culture.TextInfo.IsRightToLeft, landscape),
-            _ => Xlsx(headers, rows),
+            _ => Xlsx(headers, rows, culture.TextInfo.IsRightToLeft),
         };
         var baseName = EntityJson.Str(p?["fileName"]) ?? "export";
         var fileName = $"{baseName}-{DateTime.UtcNow:yyyyMMdd}.{format}";
