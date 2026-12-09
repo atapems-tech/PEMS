@@ -1,0 +1,173 @@
+{
+  "kind": "page",
+  "key": "km-settings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تنظیمات مدیریت دانش",
+    "en": "Knowledge management settings"
+  },
+  "description": {
+    "fa": "پله‌های امتیاز صرفه و افق صرفه‌ی پیشنهادها.",
+    "en": "Saving score bands and the saving horizon of suggestions."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "km-settings",
+    "template": "entity-list",
+    "args": {
+      "id": "km-settings",
+      "url": "/d/km-settings-grid",
+      "idField": "id",
+      "viewsKey": "km-settings",
+      "columns": [
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان (انگلیسی)",
+            "en": "Title (English)"
+          },
+          "width": 160
+        },
+        {
+          "key": "titleFa",
+          "header": {
+            "fa": "عنوان (فارسی)",
+            "en": "Title (Persian)"
+          },
+          "width": 160
+        },
+        {
+          "key": "savingTier1",
+          "header": {
+            "fa": "صرفه‌ی سالانه‌ی پله‌ی ۱ (از)",
+            "en": "Yearly saving, band 1 from"
+          },
+          "width": 130,
+          "type": "number"
+        },
+        {
+          "key": "savingPoints1",
+          "header": {
+            "fa": "امتیاز پله‌ی ۱",
+            "en": "Points of band 1"
+          },
+          "width": 130,
+          "type": "number"
+        },
+        {
+          "key": "savingTier2",
+          "header": {
+            "fa": "صرفه‌ی سالانه‌ی پله‌ی ۲ (از)",
+            "en": "Yearly saving, band 2 from"
+          },
+          "width": 130,
+          "type": "number"
+        },
+        {
+          "key": "savingPoints2",
+          "header": {
+            "fa": "امتیاز پله‌ی ۲",
+            "en": "Points of band 2"
+          },
+          "width": 130,
+          "type": "number"
+        },
+        {
+          "key": "savingTier3",
+          "header": {
+            "fa": "صرفه‌ی سالانه‌ی پله‌ی ۳ (از)",
+            "en": "Yearly saving, band 3 from"
+          },
+          "width": 130,
+          "type": "number"
+        },
+        {
+          "key": "savingPoints3",
+          "header": {
+            "fa": "امتیاز پله‌ی ۳",
+            "en": "Points of band 3"
+          },
+          "width": 130,
+          "type": "number"
+        },
+        {
+          "key": "savingTier4",
+          "header": {
+            "fa": "صرفه‌ی سالانه‌ی پله‌ی ۴ (از)",
+            "en": "Yearly saving, band 4 from"
+          },
+          "width": 130,
+          "type": "number"
+        },
+        {
+          "key": "savingPoints4",
+          "header": {
+            "fa": "امتیاز پله‌ی ۴",
+            "en": "Points of band 4"
+          },
+          "width": 130,
+          "type": "number"
+        },
+        {
+          "key": "horizonYears",
+          "header": {
+            "fa": "افق صرفه (سال)",
+            "en": "Saving horizon (years)"
+          },
+          "width": 130,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 220,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/km-settings-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/km-settings-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/km-settings-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}
