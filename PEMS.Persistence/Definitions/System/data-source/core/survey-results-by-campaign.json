@@ -55,6 +55,9 @@
           "field": "campaignId",
           "label": "title"
         }
+      ],
+      "filterable": [
+        "questionnaireId"
       ]
     }
   }
