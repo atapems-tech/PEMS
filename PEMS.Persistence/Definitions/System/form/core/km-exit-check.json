@@ -1,0 +1,98 @@
+{
+  "kind": "form",
+  "key": "km-exit-check",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت بندهای چک‌لیست خروج",
+    "en": "New exit checklist items"
+  },
+  "description": {
+    "en": "New exit checklist items / Edit exit checklist items (one form, create and edit modes)",
+    "fa": "ثبت بندهای چک‌لیست خروج / ویرایش بندهای چک‌لیست خروج (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "km-exit-check",
+    "openIn": "dialog",
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 30,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "displayOrder",
+        "label": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "kind": "number"
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "ثبت بندهای چک‌لیست خروج",
+          "en": "New exit checklist items"
+        },
+        "actionKey": "km-exit-check-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش بندهای چک‌لیست خروج",
+          "en": "Edit exit checklist items"
+        },
+        "actionKey": "km-exit-check-edit"
+      }
+    }
+  }
+}

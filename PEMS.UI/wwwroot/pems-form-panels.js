@@ -4,6 +4,7 @@
 //    its name and size). Nothing is uploaded until the form is posted.
 //  - rows: when the field's value changes, the local data source data-pems-panel-source ({value} takes the value, encoded) is read ({ items }) and each
 //    item is listed by data-pems-panel-label and data-pems-panel-sub, as a link to data-pems-panel-href ({name} takes a value of the item) when given.
+// SCRUM-1022: the markup is the form's panel-* script templates (pems-template.js), rendered only inside a form that has panels.
 // The empty text of a pane shows while it has nothing to show. Listeners are delegated, so a form opened in the shared dialog works the same way.
 (function () {
     'use strict';
@@ -45,12 +46,7 @@
         if (empty) empty.hidden = nodes.length > 0;
     }
 
-    function el(tag, css, content) {
-        var e = document.createElement(tag);
-        if (css) e.className = css;
-        if (content !== undefined) e.textContent = content;
-        return e;
-    }
+    function tpl(name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name), values || {}); }
 
     function fieldOf(form, name) {
         return form.querySelector('[name="' + (window.CSS && CSS.escape ? CSS.escape(name) : name) + '"]');
@@ -62,19 +58,16 @@
         var input = fieldOf(form, pane.getAttribute('data-pems-panel-field'));
         var files = input && input.files ? Array.prototype.slice.call(input.files) : [];
         var nodes = files.map(function (file) {
-            var box = el('figure', 'pems-form-panels__file');
+            var box = tpl('panel-file', { name: file.name, size: size(file.size) });
             var kind = kindOf(file);
             if (kind !== 'other') {
                 var url = URL.createObjectURL(file);
                 made.push(url);
-                var view = kind === 'pdf' ? el('iframe', 'pems-form-panels__preview') : el('img', 'pems-form-panels__preview');
+                var view = tpl(kind === 'pdf' ? 'panel-pdf' : 'panel-image');
                 view.src = url;
                 if (kind === 'pdf') view.title = file.name; else view.alt = file.name;
-                box.appendChild(view);
+                box.insertBefore(view, box.firstChild);
             }
-            var cap = el('figcaption', 'pems-form-panels__caption', file.name);
-            cap.appendChild(el('span', 'pems-form-panels__sub', size(file.size)));
-            box.appendChild(cap);
             return box;
         });
         urls.set(pane, made);
@@ -99,20 +92,21 @@
                 var hrefTemplate = pane.getAttribute('data-pems-panel-href');
                 var items = data && Array.isArray(data.items) ? data.items : [];
                 var nodes = items.map(function (item) {
-                    var row = el('li', 'pems-form-panels__row');
                     var label = text(valueOf(item, labelName));
                     var href = hrefTemplate ? hrefTemplate.replace(/\{([A-Za-z][A-Za-z0-9]*)\}/g, function (_, name) { return encodeURIComponent(text(valueOf(item, name))); }) : '';
-                    var head = isLocal(href) ? el('a', 'pems-form-panels__label', label) : el('span', 'pems-form-panels__label', label);
-                    if (head.tagName === 'A') head.href = href;
-                    row.appendChild(head);
-                    if (subName) {
-                        var sub = text(valueOf(item, subName));
-                        if (sub) row.appendChild(el('span', 'pems-form-panels__sub', sub));
+                    var sub = subName ? text(valueOf(item, subName)) : '';
+                    var row = tpl('panel-row', { label: label, sub: sub || null });
+                    if (isLocal(href)) {
+                        var link = tpl('panel-link');
+                        link.textContent = label;
+                        link.href = href;
+                        var plain = row.querySelector('[data-slot="label"]');
+                        row.replaceChild(link, plain);
                     }
                     return row;
                 });
                 if (nodes.length) {
-                    var ul = el('ul', 'pems-form-panels__rows');
+                    var ul = tpl('panel-rows');
                     nodes.forEach(function (n) { ul.appendChild(n); });
                     show(pane, [ul]);
                 } else show(pane, []);

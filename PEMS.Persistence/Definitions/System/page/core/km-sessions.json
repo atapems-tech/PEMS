@@ -121,7 +121,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/km-session-edit/{id}",
+              "url": "/f/km-session/{id}",
               "method": "get"
             },
             {
@@ -140,7 +140,7 @@
           ]
         }
       ],
-      "newUrl": "/f/km-session-create",
+      "newUrl": "/f/km-session",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

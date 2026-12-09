@@ -1,0 +1,74 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-objective-target",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هدف سالانه جدید",
+    "en": "New yearly target"
+  },
+  "description": {
+    "en": "New yearly target / Edit: Yearly target (one form, create and edit modes)",
+    "fa": "هدف سالانه جدید / ویرایش: هدف سالانه (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "corp-strategy-objective-target",
+    "openIn": "dialog",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "objectiveId",
+        "label": {
+          "fa": "هدف راهبردی",
+          "en": "Strategic objective"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-objective-options",
+        "required": true
+      },
+      {
+        "name": "planYear",
+        "label": {
+          "fa": "سال برنامه",
+          "en": "Plan year"
+        },
+        "kind": "number",
+        "required": true
+      },
+      {
+        "name": "target",
+        "label": {
+          "fa": "مقدار هدف",
+          "en": "Target"
+        },
+        "kind": "number",
+        "required": true
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "هدف سالانه جدید",
+          "en": "New yearly target"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-objective-target-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: هدف سالانه",
+          "en": "Edit: Yearly target"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-objective-target-update",
+        "warnOnLeave": true
+      }
+    }
+  }
+}

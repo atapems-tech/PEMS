@@ -70,7 +70,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/erm-quarterly-edit/{id}",
+              "url": "/f/erm-quarterly/{id}",
               "method": "get"
             },
             {
@@ -89,7 +89,7 @@
           ]
         }
       ],
-      "newUrl": "/f/erm-quarterly-create",
+      "newUrl": "/f/erm-quarterly",
       "newLabel": {
         "fa": "جدید: گزارش‌های فصلی تخصصی",
         "en": "New: Specialist quarterly reports"

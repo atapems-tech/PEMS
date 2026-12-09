@@ -1238,8 +1238,15 @@
         return set;
     }
     function opensInDialog(href) {
-        var m = /^\/f\/([^\/?#]+)/.exec(href || '');
-        try { return !!(m && dialogForms()[decodeURIComponent(m[1])]); } catch (e) { return false; }
+        // SCRUM-1225: a form with modes may open in the dialog in one mode only ("key/create", "key/edit"): formMode names it, else a record id means edit
+        var m = /^\/f\/([^\/?#]+)(\/[^?#]+)?(\?[^#]*)?/.exec(href || '');
+        try {
+            if (!m) return false;
+            var key = decodeURIComponent(m[1]), forms = dialogForms();
+            if (forms[key]) return true;
+            var explicit = /[?&]formMode=(create|edit)(&|$)/.exec(m[3] || '');
+            return !!forms[key + '/' + (explicit ? explicit[1] : (m[2] ? 'edit' : 'create'))];
+        } catch (e) { return false; }
     }
     function wireGlobalFormModals() {
         if (document.body.dataset.pemsFormModalWired) return;

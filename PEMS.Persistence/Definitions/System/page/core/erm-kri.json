@@ -140,7 +140,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/erm-kri-edit/{id}",
+              "url": "/f/erm-kri/{id}",
               "method": "get"
             },
             {
@@ -159,7 +159,7 @@
           ]
         }
       ],
-      "newUrl": "/f/erm-kri-create",
+      "newUrl": "/f/erm-kri",
       "newLabel": {
         "fa": "جدید: شاخص‌های کلیدی ریسک",
         "en": "New: Key risk indicators"

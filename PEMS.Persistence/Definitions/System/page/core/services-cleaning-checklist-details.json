@@ -25,7 +25,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/services-cleaning-checklist-line-create?checklistId={{params.id}}",
+                "href": "/f/services-cleaning-checklist-line?checklistId={{params.id}}",
                 "text": {
                   "fa": "افزودن ردیف",
                   "en": "Add a row"
@@ -210,7 +210,7 @@
                       "fa": "ویرایش",
                       "en": "Edit"
                     },
-                    "url": "/f/services-cleaning-checklist-line-edit/{id}",
+                    "url": "/f/services-cleaning-checklist-line/{id}",
                     "method": "get"
                   },
                   {

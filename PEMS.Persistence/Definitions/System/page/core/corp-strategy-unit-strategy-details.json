@@ -150,7 +150,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-unit-strategy-edit/{{params.id}}",
+                "href": "/f/corp-strategy-unit-strategy/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"
@@ -238,7 +238,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-micro-objective-create?unitStrategyId={{params.id|url}}",
+                "href": "/f/corp-strategy-micro-objective?unitStrategyId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: هدف خرد",
                   "en": "New: Micro objective"
@@ -315,7 +315,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-risk-notice-create?unitStrategyId={{params.id|url}}",
+                "href": "/f/corp-strategy-risk-notice?unitStrategyId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: اعلام برنامه به ریسک",
                   "en": "New: Programme risk notice"

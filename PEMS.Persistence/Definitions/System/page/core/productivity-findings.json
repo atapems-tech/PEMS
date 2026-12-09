@@ -95,7 +95,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-finding-edit/{id}",
+              "url": "/f/productivity-finding/{id}",
               "method": "get"
             },
             {
@@ -114,7 +114,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-finding-create",
+      "newUrl": "/f/productivity-finding",
       "newLabel": {
         "en": "New strength or opportunity",
         "fa": "قوت یا فرصت بهبود جدید"

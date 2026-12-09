@@ -141,7 +141,7 @@
                       "en": "Edit",
                       "fa": "ویرایش"
                     },
-                    "url": "/f/vendor-edit/{id}",
+                    "url": "/f/vendor/{id}",
                     "method": "get"
                   },
                   {
@@ -163,7 +163,7 @@
             "pageSize": 25,
             "height": 560,
             "viewsKey": "vendors",
-            "newUrl": "/f/vendor-create",
+            "newUrl": "/f/vendor",
             "newLabel": {
               "en": "New vendor",
               "fa": "فروشنده‌ی جدید"

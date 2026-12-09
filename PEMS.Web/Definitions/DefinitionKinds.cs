@@ -63,6 +63,26 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
 
     public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
     {
+        // SCRUM-1225: a form with modes is checked as the form of each mode (the modes themselves first, as a shape)
+        if (ModesOf(payloadJson) is not { } node) return ValidateOne(payloadJson);
+        var errors = FormModes.CheckShape(node).Select(e => new DefinitionFieldError(e.Pointer, "invalid-mode", "Def_Err_Form", e.Message)).ToList();
+        if (errors.Count > 0) return errors;
+        var seen = new HashSet<DefinitionFieldError>();
+        foreach (var mode in new[] { FormModes.Create, FormModes.Edit })
+            foreach (var e in ValidateOne(FormModes.Apply(node, mode).ToJsonString()))
+                if (seen.Add(e)) errors.Add(e with { Message = $"({mode}) {e.Message}" });
+        return errors;
+    }
+
+    /// <summary>SCRUM-1225: the parsed payload when it has modes; null for a plain form (or one that is not JSON, which the plain check reports).</summary>
+    private static System.Text.Json.Nodes.JsonNode? ModesOf(string payloadJson)
+    {
+        try { var node = System.Text.Json.Nodes.JsonNode.Parse(payloadJson); return FormModes.HasModes(node) || node is System.Text.Json.Nodes.JsonObject o && o.ContainsKey(FormModes.Property) ? node : null; }
+        catch (JsonException) { return null; }
+    }
+
+    private IReadOnlyList<DefinitionFieldError> ValidateOne(string payloadJson)
+    {
         FormDefinition? form;
         try { form = JsonSerializer.Deserialize<FormDefinition>(payloadJson, Strict); }
         catch (JsonException ex)
@@ -95,6 +115,14 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
     }
 
     public IReadOnlyList<DefinitionRef> References(string payloadJson)
+    {
+        // SCRUM-1225: a form with modes refers to what either mode refers to
+        if (ModesOf(payloadJson) is { } node && FormModes.HasModes(node))
+            return new[] { FormModes.Create, FormModes.Edit }.SelectMany(m => ReferencesOne(FormModes.Apply(node, m).ToJsonString())).Distinct().ToList();
+        return ReferencesOne(payloadJson);
+    }
+
+    private static IReadOnlyList<DefinitionRef> ReferencesOne(string payloadJson)
     {
         try
         {

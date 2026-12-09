@@ -47,6 +47,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         var entity = catalog.Get(EntityJson.Str(parameters?["entity"]));
         if (entity is null) return [new("/entity", "unknown-entity", "Def_Err_UnknownEntity", $"parameters.entity must be one of: {string.Join(", ", catalog.Names)}.")];
         var errors = new List<DefinitionFieldError>();
+        if (EntityRows.CheckPurpose(entity, parameters!["rows"]) is { } wrongRows) errors.Add(wrongRows);   // SCRUM-1184
         var groupBy = EntityJson.Str(parameters!["groupBy"]);
         if (parameters["groupBy"] is not null && (groupBy is null || !entity.Readable.Contains(groupBy))) errors.Add(new("/groupBy", "not-readable", "Def_Err_NotReadable", $"groupBy must be a readable property of {entity.Name}."));
         if (parameters["bucket"] is { } bucket)
@@ -111,7 +112,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         using var scope = ActionScope.Open(scopes);
         var readable = await EntityAccess.ReadableAsync(scope.ServiceProvider, entity, request.Roles, ct) ?? throw new UnauthorizedAccessException();   // SCRUM-1171: the full read or a read grant
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, request.Roles, request.UserName, ct);   // SCRUM-1154: the rows the user may see, as in the grid
+        var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, request.Roles, request.UserName, ct, purpose: request.Parameters.GetValueOrDefault("rows"));   // SCRUM-1154: the rows the user may see, as in the grid; SCRUM-1184: a named scope
 
         var groupBy = request.Parameters.GetValueOrDefault("groupBy");
         if (string.IsNullOrEmpty(groupBy)) groupBy = null;

@@ -70,7 +70,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/erm-body-meeting-edit/{id}",
+              "url": "/f/erm-body-meeting/{id}",
               "method": "get"
             },
             {
@@ -89,7 +89,7 @@
           ]
         }
       ],
-      "newUrl": "/f/erm-body-meeting-create",
+      "newUrl": "/f/erm-body-meeting",
       "newLabel": {
         "fa": "جدید: جلسات ارکان",
         "en": "New: Body meetings"

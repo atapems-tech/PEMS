@@ -1,0 +1,98 @@
+{
+  "kind": "form",
+  "key": "warehouses",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Create warehouse",
+    "fa": "ایجاد انبار"
+  },
+  "description": {
+    "en": "Create warehouse / Edit warehouse (one form, create and edit modes)",
+    "fa": "ایجاد انبار / ویرایش انبار (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "warehouses",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "owner": "platform",
+        "label": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "kind": "text",
+        "maxLength": 30,
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "Code is required.",
+            "fa": "کد الزامی است."
+          }
+        }
+      },
+      {
+        "name": "name",
+        "label": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "Name is required.",
+            "fa": "نام الزامی است."
+          }
+        }
+      },
+      {
+        "name": "description",
+        "label": {
+          "en": "Description",
+          "fa": "توضیحات"
+        },
+        "kind": "textArea",
+        "maxLength": 500,
+        "span": 2
+      }
+    ],
+    "modes": {
+      "create": {
+        "openIn": "dialog",
+        "title": {
+          "en": "New warehouse",
+          "fa": "انبار جدید"
+        },
+        "submitLabel": {
+          "en": "Create",
+          "fa": "ایجاد"
+        },
+        "actionKey": "warehouses-create",
+        "pageTitle": {
+          "en": "Create warehouse",
+          "fa": "ایجاد انبار"
+        }
+      },
+      "edit": {
+        "title": {
+          "en": "Edit warehouse",
+          "fa": "ویرایش انبار"
+        },
+        "submitLabel": {
+          "en": "Save",
+          "fa": "ذخیره"
+        },
+        "actionKey": "warehouses-edit",
+        "fields": {
+          "code": {
+            "readOnly": true
+          }
+        }
+      }
+    }
+  }
+}

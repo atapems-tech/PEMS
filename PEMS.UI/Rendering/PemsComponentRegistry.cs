@@ -97,7 +97,6 @@ public sealed class PemsComponentRegistry : IPemsComponentRegistry
         Register(UiKeys.Row, typeof(PemsRow));
         Register(UiKeys.Col, typeof(PemsCol));
         Register(UiKeys.FormGroup, typeof(PemsFormGroup));
-        Register(UiKeys.TreeSelect, typeof(PemsTreeSelect));
         Register(UiKeys.DataGrid, typeof(PemsDataGrid));
         Register(UiKeys.DataView, typeof(PemsDataView));
         Register(UiKeys.RecordView, typeof(PemsRecordView));
@@ -106,7 +105,6 @@ public sealed class PemsComponentRegistry : IPemsComponentRegistry
         Register(UiKeys.ContentBlocks, typeof(PemsContentBlocks));
         Register(UiKeys.PageFilters, typeof(PemsPageFilters));
         Register(UiKeys.WorkflowHistory, typeof(PemsWorkflowHistory));
-        Register(UiKeys.Uploader, typeof(PemsUploader));
         Register(UiKeys.CommentsThread, typeof(PemsCommentsThread));
         Register(UiKeys.AuditTrail, typeof(PemsAuditTrail));
         Register(UiKeys.ActionButton, typeof(PemsActionButton));

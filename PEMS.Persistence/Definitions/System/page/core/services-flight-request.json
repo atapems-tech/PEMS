@@ -104,13 +104,13 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/services-flight-request-edit/{id}",
+              "url": "/f/services-flight-request/{id}",
               "method": "get"
             }
           ]
         }
       ],
-      "newUrl": "/f/services-flight-request-create",
+      "newUrl": "/f/services-flight-request",
       "newLabel": {
         "fa": "ثبت پرواز",
         "en": "New flight"

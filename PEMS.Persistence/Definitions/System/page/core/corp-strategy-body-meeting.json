@@ -88,7 +88,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-body-meeting-edit/{id}",
+              "url": "/f/corp-strategy-body-meeting/{id}",
               "method": "get"
             },
             {
@@ -107,7 +107,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-body-meeting-create",
+      "newUrl": "/f/corp-strategy-body-meeting",
       "newLabel": {
         "fa": "جلسه‌ی نهاد جدید",
         "en": "New body meeting"

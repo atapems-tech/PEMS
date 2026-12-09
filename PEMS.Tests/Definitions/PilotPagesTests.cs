@@ -46,7 +46,7 @@ public sealed class PilotPagesTests
         var html = System.Net.WebUtility.HtmlDecode(en.Html);
         Assert.Contains("/d/departments-grid", html);
         Assert.Contains("data-pems-grid", html);
-        Assert.Contains("href=\"/f/departments-create\"", html);
+        Assert.Contains("href=\"/f/departments\"", html);   // SCRUM-1225: the merged form, create mode without an id
         Assert.Contains("New department", html);
         Assert.Equal("Departments", en.Title);
 
@@ -71,6 +71,6 @@ public sealed class PilotPagesTests
         Assert.Empty(broken);
         // the pilot page really binds its grid to the data source and the form to its action and options
         Assert.Contains(kinds.First(k => k.Key == "page").References(package.First(d => d.Key == "departments" && d.Kind == "page").PayloadJson), r => r is { ToKind: "data-source", ToKey: "departments-grid" });
-        Assert.Contains(kinds.First(k => k.Key == "form").References(package.First(d => d.Key == "departments-create" && d.Kind == "form").PayloadJson), r => r is { ToKind: "action", ToKey: "departments-create" });
+        Assert.Contains(kinds.First(k => k.Key == "form").References(package.First(d => d.Key == "departments" && d.Kind == "form").PayloadJson), r => r is { ToKind: "action", ToKey: "departments-create" });
     }
 }

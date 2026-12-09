@@ -80,7 +80,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-stage-edit/{id}",
+              "url": "/f/productivity-stage/{id}",
               "method": "get"
             },
             {
@@ -99,7 +99,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-stage-create",
+      "newUrl": "/f/productivity-stage",
       "newLabel": {
         "en": "New project stage",
         "fa": "مرحله‌ی پروژه جدید"

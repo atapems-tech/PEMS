@@ -1,0 +1,98 @@
+{
+  "kind": "form",
+  "key": "km-question",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت پرسش‌های مصاحبه",
+    "en": "New interview questions"
+  },
+  "description": {
+    "en": "New interview questions / Edit interview questions (one form, create and edit modes)",
+    "fa": "ثبت پرسش‌های مصاحبه / ویرایش پرسش‌های مصاحبه (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "km-question",
+    "openIn": "dialog",
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 30,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "displayOrder",
+        "label": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "kind": "number"
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "ثبت پرسش‌های مصاحبه",
+          "en": "New interview questions"
+        },
+        "actionKey": "km-question-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش پرسش‌های مصاحبه",
+          "en": "Edit interview questions"
+        },
+        "actionKey": "km-question-edit"
+      }
+    }
+  }
+}

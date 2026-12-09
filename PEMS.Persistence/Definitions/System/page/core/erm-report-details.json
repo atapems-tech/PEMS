@@ -112,7 +112,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/erm-report-edit/{{params.id}}",
+                "href": "/f/erm-report/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"
@@ -217,7 +217,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/erm-report-line-create?reportId={{params.id|url}}",
+                "href": "/f/erm-report-line?reportId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: عکس فوری ثبت ریسک در گزارش",
                   "en": "New: Report register snapshot"

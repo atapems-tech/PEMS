@@ -1,0 +1,96 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-action-cost",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هزینه‌ی اقدام جدید",
+    "en": "New action cost line"
+  },
+  "description": {
+    "en": "New action cost line / Edit: Action cost line (one form, create and edit modes)",
+    "fa": "هزینه‌ی اقدام جدید / ویرایش: هزینه‌ی اقدام (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "corp-strategy-action-cost",
+    "openIn": "dialog",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "actionId",
+        "label": {
+          "fa": "اقدام",
+          "en": "Action"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-action-options",
+        "required": true
+      },
+      {
+        "name": "costType",
+        "label": {
+          "fa": "نوع هزینه",
+          "en": "Cost type"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-cost-type-options",
+        "required": true
+      },
+      {
+        "name": "amount",
+        "label": {
+          "fa": "مبلغ (ریال)",
+          "en": "Amount (rial)"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 0
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح (انگلیسی)",
+          "en": "Note (English)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "noteFa",
+        "label": {
+          "fa": "توضیح (فارسی)",
+          "en": "Note (Persian)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "هزینه‌ی اقدام جدید",
+          "en": "New action cost line"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-action-cost-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: هزینه‌ی اقدام",
+          "en": "Edit: Action cost line"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-action-cost-update",
+        "warnOnLeave": true
+      }
+    }
+  }
+}

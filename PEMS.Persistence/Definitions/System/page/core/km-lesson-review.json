@@ -87,7 +87,7 @@
                 "fa": "امتیاز دادن",
                 "en": "Score"
               },
-              "url": "/f/km-lesson-score-create",
+              "url": "/f/km-lesson-score",
               "method": "get"
             }
           ]

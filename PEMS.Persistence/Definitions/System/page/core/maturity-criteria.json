@@ -80,7 +80,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/maturity-criterion-edit/{id}",
+              "url": "/f/maturity-criterion/{id}",
               "method": "get"
             },
             {
@@ -99,7 +99,7 @@
           ]
         }
       ],
-      "newUrl": "/f/maturity-criterion-create",
+      "newUrl": "/f/maturity-criterion",
       "newLabel": {
         "en": "New maturity criterion",
         "fa": "معیار بلوغ جدید"

@@ -13,7 +13,7 @@
   },
   "payload": {
     "pattern": "FailureModeCatalog/Edit/{id}",
-    "target": "/f/failure-mode-edit?failureModeId={id}",
+    "target": "/f/failure-mode?formMode=edit&failureModeId={id}",
     "permanent": false
   }
 }

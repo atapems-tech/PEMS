@@ -122,7 +122,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-objective-edit/{id}",
+              "url": "/f/corp-strategy-objective/{id}",
               "method": "get"
             },
             {
@@ -141,7 +141,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-objective-create",
+      "newUrl": "/f/corp-strategy-objective",
       "newLabel": {
         "fa": "هدف راهبردی جدید",
         "en": "New strategic objective"

@@ -7,7 +7,8 @@
 //  - check: read only; the items are lines of the named columns in the tone of their toneField value, under the found text ({0} the count), or the empty text.
 //    It also runs again when a field named in its source changes, and at once for a field that already has a value.
 //  - suggest.firstLine (a text area): only the first line is the typed text, and only a change of that line asks again.
-// Markup is built with DOM calls only; texts come from the definition.
+// SCRUM-1022: the markup is the field's fw-* script templates (pems-template.js), rendered only next to a field that has a suggestion or a check;
+// texts come from the definition.
 (function () {
     'use strict';
 
@@ -27,12 +28,7 @@
         return '';
     }
 
-    function el(tag, css, content) {
-        var e = document.createElement(tag);
-        if (css) e.className = css;
-        if (content !== undefined) e.textContent = content;
-        return e;
-    }
+    function tpl(name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name), values || {}); }
 
     // a named control of the form (a radio group or a list of check boxes is not a single value and is left out)
     function control(form, name) {
@@ -69,9 +65,7 @@
         if (!suggest && !check) return;
         input.pemsWatch = true;
 
-        var box = el('div', 'pems-field-watch');
-        box.setAttribute('aria-live', 'polite');
-        box.hidden = true;
+        var box = tpl('fw-box');
         input.parentNode.insertBefore(box, input.nextSibling);
         var timer = null, seq = 0;
         var firstLine = !!(suggest && suggest.firstLine);
@@ -91,13 +85,11 @@
         function showSuggestion(found, into) {
             if (found.length === 1) { fill(found[0]); return; }
             if (found.length < 2) return;
-            var part = el('div', 'pems-field-watch__suggest');
-            part.appendChild(el('div', 'pems-field-watch__note text-warning', text(suggest.ambiguous).split('{0}').join(String(found.length))));
-            var list = el('div', 'pems-field-watch__candidates');
+            var part = tpl('fw-suggest', { note: text(suggest.ambiguous).split('{0}').join(String(found.length)) });
+            var list = part.querySelector('[data-slot="list"]');
             var firstFill = Object.keys(suggest.fill || {}).map(function (k) { return suggest.fill[k]; })[0];
             found.slice(0, 10).forEach(function (item) {
-                var pick = el('button', 'btn btn-sm btn-outline-secondary', text(valueOf(item, suggest.labelField || firstFill)));
-                pick.type = 'button';
+                var pick = tpl('fw-pick', { text: text(valueOf(item, suggest.labelField || firstFill)) });
                 pick.addEventListener('click', function () {
                     fill(item);
                     if (part.parentNode) part.parentNode.removeChild(part);
@@ -105,20 +97,19 @@
                 });
                 list.appendChild(pick);
             });
-            part.appendChild(list);
             into.appendChild(part);
         }
 
         function showCheck(found, into) {
-            var part = el('div', 'pems-field-watch__check');
+            var part = tpl('fw-check');
             if (!found.length) {
-                if (check.empty) part.appendChild(el('div', 'pems-field-watch__note text-success', text(check.empty)));
+                if (check.empty) part.appendChild(tpl('fw-note', { text: { text: text(check.empty), addClass: 'text-success' } }));
             } else {
-                if (check.found) part.appendChild(el('div', 'pems-field-watch__note', text(check.found).split('{0}').join(String(found.length))));
-                var lines = el('ul', 'pems-field-watch__lines');
+                if (check.found) part.appendChild(tpl('fw-note', { text: text(check.found).split('{0}').join(String(found.length)) }));
+                var lines = tpl('fw-lines');
                 found.slice(0, 20).forEach(function (item) {
                     var columns = check.columns && check.columns.length ? check.columns : Object.keys(item).slice(0, 3);
-                    var line = el('li', 'pems-field-watch__line', columns.map(function (k) { return text(valueOf(item, k)); }).filter(function (v) { return v !== ''; }).join(' · '));
+                    var line = tpl('fw-line', { text: columns.map(function (k) { return text(valueOf(item, k)); }).filter(function (v) { return v !== ''; }).join(' · ') });
                     var tone = check.toneField && check.tones ? check.tones[text(valueOf(item, check.toneField))] : null;
                     if (TONES.test(tone || '')) line.classList.add('text-' + tone);
                     lines.appendChild(line);

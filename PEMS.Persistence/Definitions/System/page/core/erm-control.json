@@ -80,7 +80,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/erm-control-edit/{id}",
+              "url": "/f/erm-control/{id}",
               "method": "get"
             },
             {
@@ -99,7 +99,7 @@
           ]
         }
       ],
-      "newUrl": "/f/erm-control-create",
+      "newUrl": "/f/erm-control",
       "newLabel": {
         "fa": "جدید: کنترل‌های موجود",
         "en": "New: Existing controls"

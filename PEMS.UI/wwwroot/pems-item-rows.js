@@ -5,7 +5,8 @@
 //  - text and number columns are plain inputs.
 //  - a lookup column suggests the items of a local data source (source with {q} for the typed text; { items }) by valueField and labelField. A value that is
 //    not one of those items is kept and marked with the notCatalogued text ({0} is the value); choosing an item fills the empty columns named in fill.
-// Markup is built with DOM calls only; texts come from the definition.
+// SCRUM-1022: the markup is the field's ir-* script templates (pems-template.js), rendered only next to a text area with item rows;
+// texts come from the definition.
 (function () {
     'use strict';
 
@@ -27,12 +28,9 @@
     // a value may not break the line format: no line break, no column separator
     function clean(v) { return text(v).replace(/[\r\n|]+/g, ' ').trim(); }
 
-    function el(tag, css, content) {
-        var e = document.createElement(tag);
-        if (css) e.className = css;
-        if (content !== undefined) e.textContent = content;
-        return e;
-    }
+    function tpl(name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name), values || {}); }
+
+    function slot(root, name) { return root.querySelector('[data-slot="' + name + '"]'); }
 
     function parse(value, count) {
         return text(value).split(/\r?\n/).filter(function (line) { return line.trim() !== ''; }).map(function (line) {
@@ -56,21 +54,13 @@
         area.required = false;   // the rows carry the requirement; the server checks the field as before
         area.hidden = true;
 
-        var box = el('div', 'pems-item-rows');
-        var table = el('table', 'table table-sm pems-item-rows__table');
-        var head = el('thead');
-        var headRow = el('tr');
-        columns.forEach(function (c) { var th = el('th', null, text(c.label)); th.scope = 'col'; headRow.appendChild(th); });
-        headRow.appendChild(el('th', 'pems-item-rows__tools'));
-        head.appendChild(headRow);
-        var body = el('tbody');
-        table.appendChild(head);
-        table.appendChild(body);
-        box.appendChild(table);
-        var add = el('button', 'btn btn-sm btn-outline-secondary pems-item-rows__add', text(config.add));
-        add.type = 'button';
+        var box = tpl('ir-box', { add: text(config.add) });
+        var headRow = slot(box, 'head');
+        var headTools = headRow.lastElementChild;
+        columns.forEach(function (c) { headRow.insertBefore(tpl('ir-head', { text: text(c.label) }), headTools); });
+        var body = slot(box, 'body');
+        var add = slot(box, 'add');
         add.disabled = readOnly;
-        box.appendChild(add);
         area.parentNode.insertBefore(box, area.nextSibling);
 
         function write() {
@@ -91,7 +81,7 @@
         function lookup(input, column, flag, row) {
             var known = {};
             var listId = (area.id || area.name) + '-items-' + (++seq);
-            var list = el('datalist');
+            var list = tpl('ir-lookup');
             list.id = listId;
             input.setAttribute('list', listId);
             input.autocomplete = 'off';
@@ -125,8 +115,7 @@
                                 var value = text(valueOf(item, column.valueField));
                                 if (!value) return;
                                 known[value] = item;
-                                var option = el('option');
-                                option.value = value;
+                                var option = new Option('', value);
                                 var label = text(valueOf(item, column.labelField));
                                 if (label && label !== value) option.label = label;
                                 list.appendChild(option);
@@ -140,28 +129,25 @@
         }
 
         function addRow(values) {
-            var tr = el('tr');
+            var tr = tpl('ir-row', { remove: text(config.remove) });
+            var tools = tr.lastElementChild;
             columns.forEach(function (column, i) {
-                var td = el('td');
-                var input = el('input', 'form-control form-control-sm');
+                var td = tpl('ir-cell');
+                var input = slot(td, 'input');
                 input.type = column.kind === 'number' ? 'number' : 'text';
                 if (column.kind === 'number') { input.step = 'any'; input.inputMode = 'decimal'; }
                 input.setAttribute('data-pems-item-col', text(column.key));
                 input.setAttribute('aria-label', text(column.label));
                 input.value = values ? values[i] : '';
                 input.readOnly = readOnly;
-                td.appendChild(input);
                 if (column.kind === 'lookup') {
-                    var flag = el('small', 'pems-item-rows__flag');
-                    flag.hidden = true;
+                    var flag = tpl('ir-flag');
                     td.appendChild(lookup(input, column, flag, tr));
                     td.appendChild(flag);
                 }
-                tr.appendChild(td);
+                tr.insertBefore(td, tools);
             });
-            var tools = el('td', 'pems-item-rows__tools');
-            var remove = el('button', 'btn btn-sm btn-outline-danger', text(config.remove));
-            remove.type = 'button';
+            var remove = slot(tools, 'remove');
             remove.disabled = readOnly;
             remove.addEventListener('click', function () {
                 tr.parentNode.removeChild(tr);
@@ -170,8 +156,6 @@
                 write();
                 area.dispatchEvent(new Event('change', { bubbles: true }));
             });
-            tools.appendChild(remove);
-            tr.appendChild(tools);
             body.appendChild(tr);
             markRequired();
             return tr;

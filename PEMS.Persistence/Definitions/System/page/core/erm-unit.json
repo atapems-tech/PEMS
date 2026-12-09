@@ -87,7 +87,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/erm-unit-edit/{id}",
+              "url": "/f/erm-unit/{id}",
               "method": "get"
             },
             {
@@ -106,7 +106,7 @@
           ]
         }
       ],
-      "newUrl": "/f/erm-unit-create",
+      "newUrl": "/f/erm-unit",
       "newLabel": {
         "fa": "جدید: واحدهای ثبت‌کننده",
         "en": "New: Registering units"

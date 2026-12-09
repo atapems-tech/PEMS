@@ -1,9 +1,9 @@
 @namespace PEMS.UI.Components
-@attribute [PEMS.UI.Rendering.PemsComponent("tree-select", Category = "forms", Icon = "bi-diagram-3")]
+@* SCRUM-1222: not a registered component any more; pems-field renders it for a select field with a tree (FieldDescriptor.Tree). *@
 @{ var id = string.IsNullOrWhiteSpace(Options.Id) ? "ts_" + Options.Name.Replace('.', '_').Replace('[', '_').Replace(']', '_') : Options.Id; }
 <div @attributes="Options.Attributes" class="@Join("pems-tree-select", Options.Css)" data-pems-tree-select="" data-url="@Options.Url" data-loading="@Options.LoadingText" data-no-results="@Options.NoResultsText" data-more="@Options.MoreText" data-clear="@Options.ClearText" data-placeholder="@Options.Placeholder">
     <input type="hidden" id="@id" name="@Options.Name" value="@Options.Value" data-pems-tree-select-value="" />
-    <button type="button" class="form-select pems-tree-select__button" aria-haspopup="tree" aria-expanded="false" aria-controls="@(id)_panel" aria-required="@(Options.Required ? "true" : null)" disabled="@Options.Disabled">@(string.IsNullOrEmpty(Options.SelectedText) ? Options.Placeholder : Options.SelectedText)</button>
+    <button type="button" class="form-select pems-tree-select__button" aria-haspopup="tree" aria-expanded="false" aria-controls="@(id)_panel" id="@(Options.LabelledBy is null ? null : id + "_button")" aria-labelledby="@(Options.LabelledBy is null ? null : Options.LabelledBy + " " + id + "_button")" aria-describedby="@Options.DescribedBy" aria-required="@(Options.Required ? "true" : null)" disabled="@Options.Disabled">@(string.IsNullOrEmpty(Options.SelectedText) ? Options.Placeholder : Options.SelectedText)</button>
     <div class="pems-tree-select__panel" id="@(id)_panel" hidden>
         <input type="search" class="form-control form-control-sm pems-tree-select__search" aria-label="@Options.SearchLabel" autocomplete="off" />
         <ul class="pems-tree-select__tree" role="tree" aria-label="@Options.SearchLabel"></ul>

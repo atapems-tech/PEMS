@@ -96,7 +96,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/maturity-assessment-edit/{{params.id}}",
+                "href": "/f/maturity-assessment/{{params.id}}",
                 "text": {
                   "en": "Edit",
                   "fa": "ویرایش"

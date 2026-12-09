@@ -1,0 +1,102 @@
+using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>SCRUM-1225: one form with a create and an edit mode; old -create / -edit keys open the merged form in their mode.</summary>
+public sealed class FormModesTests
+{
+    private const string Merged = """
+        {"id":"asset","columns":2,"title":{"en":"Asset","fa":"دارایی"},"submitLabel":{"en":"Save","fa":"ذخیره"},
+         "fields":[{"name":"equipmentId","kind":"select","required":true},{"name":"assetNumber","kind":"text"}],
+         "modes":{"create":{"title":{"en":"New asset","fa":"دارایی جدید"},"actionKey":"asset-create","submitLabel":{"en":"Create","fa":"ایجاد"}},
+                  "edit":{"title":{"en":"Edit asset","fa":"ویرایش دارایی"},"actionKey":"asset-edit","fields":{"equipmentId":null,"assetNumber":{"readOnly":true}}}}}
+        """;
+
+    [Fact]
+    public void The_mode_is_explicit_else_edit_with_an_id_else_create()
+    {
+        Assert.Equal("create", FormModes.ModeOf(null));
+        Assert.Equal("edit", FormModes.ModeOf(new Dictionary<string, string> { ["id"] = "5" }));
+        Assert.Equal("create", FormModes.ModeOf(new Dictionary<string, string> { ["id"] = "5", ["formMode"] = "create" }));
+        Assert.Equal("edit", FormModes.ModeOf(null, "edit"));
+    }
+
+    [Fact]
+    public void A_mode_patches_the_form_and_its_fields_and_leaves_the_payload_alone()
+    {
+        var payload = JsonNode.Parse(Merged)!;
+        var edit = FormModes.Apply(payload, "edit").AsObject();
+        Assert.False(edit.ContainsKey("modes"));
+        Assert.Equal("asset-edit", (string?)edit["actionKey"]);
+        Assert.Equal("Save", (string?)edit["submitLabel"]!["en"]);
+        var fields = edit["fields"]!.AsArray();
+        Assert.Single(fields);
+        Assert.True((bool)fields[0]!["readOnly"]!);
+
+        var create = FormModes.Apply(payload, "create").AsObject();
+        Assert.Equal(2, create["fields"]!.AsArray().Count);
+        Assert.Equal("Create", (string?)create["submitLabel"]!["en"]);
+        Assert.True(FormModes.HasModes(payload));   // unchanged
+    }
+
+    [Fact]
+    public void A_form_without_modes_is_returned_as_it_is()
+    {
+        var plain = JsonNode.Parse("""{"id":"x","fields":[]}""")!;
+        Assert.Same(plain, FormModes.Apply(plain, "edit"));
+    }
+
+    [Fact]
+    public void The_shape_of_the_modes_is_checked()
+    {
+        var bad = JsonNode.Parse("""{"fields":[{"name":"a"}],"modes":{"view":{},"edit":{"permission":"X.Y","fields":{"b":null,"a":{"name":"c"}}}}}""");
+        var errors = FormModes.CheckShape(bad).Select(e => e.Pointer).ToList();
+        Assert.Contains("/modes/view", errors);
+        Assert.Contains("/modes/edit/permission", errors);
+        Assert.Contains("/modes/edit/fields/b", errors);
+        Assert.Contains("/modes/edit/fields/a/name", errors);
+        Assert.Empty(FormModes.CheckShape(JsonNode.Parse(Merged)));
+    }
+
+    [Theory]
+    [InlineData("asset-edit", "asset", "edit")]
+    [InlineData("corp-strategy-action-create", "corp-strategy-action", "create")]
+    public void An_old_key_names_the_merged_form_and_its_mode(string key, string merged, string mode)
+    {
+        Assert.True(FormModes.TryOldKey(key, out var k, out var m));
+        Assert.Equal((merged, mode), (k, m));
+        Assert.False(FormModes.TryOldKey("asset-details", out _, out _));
+    }
+
+    private sealed class Store(params PublishedDefinition[] all) : IDefinitionStore
+    {
+        public string Name => "test";
+        public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult(all.FirstOrDefault(d => d.Kind == kind && d.Key == key));
+    }
+
+    private sealed class AllowAll : IDefinitionAccess
+    {
+        public string? AskedKey;
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(true);
+        public Task<bool> CanOpenAsync(string kind, string key, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) { AskedKey = key; return Task.FromResult(true); }
+    }
+
+    [Fact]
+    public async Task An_old_edit_key_opens_the_merged_form_in_edit_mode()
+    {
+        var access = new AllowAll();
+        var pipeline = new DefinitionPipeline(new Store(new PublishedDefinition("form", "asset", "core", 1, Merged, "h")), access, []);
+        var result = await pipeline.RunAsync(new PipelineRequest("form", "asset-edit", "core", "en", ["Admin"]));
+        Assert.Equal(PipelineStatus.Ok, result.Status);
+        Assert.Equal("asset-edit", (string?)result.Resolved!.Payload["actionKey"]);
+        Assert.Equal("edit", result.Resolved.Hydrated[FormModes.Property]);
+        Assert.Equal("asset", access.AskedKey);
+
+        var create = await pipeline.RunAsync(new PipelineRequest("form", "asset", "core", "en", ["Admin"]));
+        Assert.Equal("asset-create", (string?)create.Resolved!.Payload["actionKey"]);
+        var missing = await pipeline.RunAsync(new PipelineRequest("form", "other-edit", "core", "en", ["Admin"]));
+        Assert.Equal(PipelineStatus.NotFound, missing.Status);
+    }
+}

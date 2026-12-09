@@ -92,7 +92,6 @@ public static class UiKeys
     public const string Row = "row";
     public const string Col = "col";
     public const string FormGroup = "form-group";
-    public const string TreeSelect = "tree-select";
     public const string DataGrid = "data-grid";
     public const string DataView = "data-view";
     public const string RecordView = "record-view";
@@ -101,7 +100,6 @@ public static class UiKeys
     public const string ContentBlocks = "content-blocks";
     public const string PageFilters = "page-filters";
     public const string WorkflowHistory = "workflow-history";
-    public const string Uploader = "uploader";
     public const string CommentsThread = "comments-thread";
     public const string AuditTrail = "audit-trail";
     public const string ActionButton = "action-button";

@@ -113,13 +113,13 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/services-shuttle-log-edit/{id}",
+              "url": "/f/services-shuttle-log/{id}",
               "method": "get"
             }
           ]
         }
       ],
-      "newUrl": "/f/services-shuttle-log-create",
+      "newUrl": "/f/services-shuttle-log",
       "newLabel": {
         "fa": "گزارش سرویس جدید",
         "en": "New shuttle log"

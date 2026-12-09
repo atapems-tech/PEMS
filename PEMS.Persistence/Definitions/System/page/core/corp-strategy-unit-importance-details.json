@@ -77,7 +77,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-unit-importance-edit/{{params.id}}",
+                "href": "/f/corp-strategy-unit-importance/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"

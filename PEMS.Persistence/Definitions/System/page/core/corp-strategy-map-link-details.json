@@ -78,7 +78,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-map-link-edit/{{params.id}}",
+                "href": "/f/corp-strategy-map-link/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"

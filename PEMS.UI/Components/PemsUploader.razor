@@ -1,5 +1,5 @@
 @namespace PEMS.UI.Components
-@attribute [PEMS.UI.Rendering.PemsComponent("uploader", Category = "forms", Icon = "bi-cloud-arrow-up")]
+@* SCRUM-1222: not a registered component any more; pems-field renders it for a file field with an uploader (FieldDescriptor.Upload). *@
 @using System.Text.Json
 @inject IPemsLocale Locale
 <div class="@Join("pems-upload", Options.Css)" data-pems-upload="" data-config="@Config()">

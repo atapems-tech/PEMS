@@ -71,7 +71,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-objective-target-edit/{{params.id}}",
+                "href": "/f/corp-strategy-objective-target/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"

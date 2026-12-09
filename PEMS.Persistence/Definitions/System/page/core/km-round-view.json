@@ -99,7 +99,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/km-round-edit/{{params.id}}",
+                "href": "/f/km-round/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"

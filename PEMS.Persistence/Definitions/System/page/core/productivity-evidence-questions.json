@@ -79,7 +79,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-evidence-question-edit/{id}",
+              "url": "/f/productivity-evidence-question/{id}",
               "method": "get"
             },
             {
@@ -98,7 +98,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-evidence-question-create",
+      "newUrl": "/f/productivity-evidence-question",
       "newLabel": {
         "en": "New evidence checklist question",
         "fa": "پرسش چک‌لیست شواهد جدید"

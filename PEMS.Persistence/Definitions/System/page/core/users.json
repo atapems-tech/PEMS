@@ -27,7 +27,7 @@
               "en": "New user",
               "fa": "کاربر جدید"
             },
-            "href": "/f/users-create"
+            "href": "/f/users"
           }
         },
         {
@@ -140,7 +140,7 @@
                       "en": "Edit",
                       "fa": "ویرایش"
                     },
-                    "url": "/f/users-edit/{id}",
+                    "url": "/f/users/{id}",
                     "method": "get"
                   },
                   {

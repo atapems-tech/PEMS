@@ -79,7 +79,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/km-bank-item-edit/{id}",
+              "url": "/f/km-bank-item/{id}",
               "method": "get"
             }
           ]

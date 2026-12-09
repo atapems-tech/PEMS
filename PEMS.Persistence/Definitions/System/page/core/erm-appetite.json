@@ -70,7 +70,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/erm-appetite-edit/{id}",
+              "url": "/f/erm-appetite/{id}",
               "method": "get"
             },
             {
@@ -89,7 +89,7 @@
           ]
         }
       ],
-      "newUrl": "/f/erm-appetite-create",
+      "newUrl": "/f/erm-appetite",
       "newLabel": {
         "fa": "جدید: اشتهای ریسک",
         "en": "New: Risk appetite"

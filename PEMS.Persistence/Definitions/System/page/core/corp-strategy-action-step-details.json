@@ -131,7 +131,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-action-step-edit/{{params.id}}",
+                "href": "/f/corp-strategy-action-step/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"

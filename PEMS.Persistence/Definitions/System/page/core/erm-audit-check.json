@@ -80,7 +80,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/erm-audit-check-edit/{id}",
+              "url": "/f/erm-audit-check/{id}",
               "method": "get"
             },
             {
@@ -99,7 +99,7 @@
           ]
         }
       ],
-      "newUrl": "/f/erm-audit-check-create",
+      "newUrl": "/f/erm-audit-check",
       "newLabel": {
         "fa": "جدید: ردیف‌های چک‌لیست ممیزی",
         "en": "New: Audit checklist rows"

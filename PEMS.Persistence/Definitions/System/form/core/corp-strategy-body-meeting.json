@@ -1,0 +1,86 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-body-meeting",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جلسه‌ی نهاد جدید",
+    "en": "New body meeting"
+  },
+  "description": {
+    "en": "New body meeting / Edit: Body meeting (one form, create and edit modes)",
+    "fa": "جلسه‌ی نهاد جدید / ویرایش: جلسه‌ی نهاد (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "corp-strategy-body-meeting",
+    "openIn": "dialog",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "body",
+        "label": {
+          "fa": "نهاد",
+          "en": "Body"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-governance-body-options",
+        "required": true
+      },
+      {
+        "name": "meetingId",
+        "label": {
+          "fa": "جلسه",
+          "en": "Meeting"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-meeting-options",
+        "required": true
+      },
+      {
+        "name": "decision",
+        "label": {
+          "fa": "مصوبات (انگلیسی)",
+          "en": "Decisions (English)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "decisionFa",
+        "label": {
+          "fa": "مصوبات (فارسی)",
+          "en": "Decisions (Persian)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "جلسه‌ی نهاد جدید",
+          "en": "New body meeting"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-body-meeting-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: جلسه‌ی نهاد",
+          "en": "Edit: Body meeting"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-body-meeting-update",
+        "warnOnLeave": true
+      }
+    }
+  }
+}

@@ -232,7 +232,7 @@
                 "actions": [
                   {
                     "key": "edit",
-                    "url": "/f/strategy-edit/{id}",
+                    "url": "/f/strategy/{id}",
                     "method": "get",
                     "showWhen": "row.canEdit == true",
                     "label": {

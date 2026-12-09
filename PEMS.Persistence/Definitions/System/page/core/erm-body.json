@@ -89,7 +89,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/erm-body-edit/{id}",
+              "url": "/f/erm-body/{id}",
               "method": "get"
             },
             {
@@ -108,7 +108,7 @@
           ]
         }
       ],
-      "newUrl": "/f/erm-body-create",
+      "newUrl": "/f/erm-body",
       "newLabel": {
         "fa": "جدید: ارکان حاکمیتی",
         "en": "New: Governance bodies"

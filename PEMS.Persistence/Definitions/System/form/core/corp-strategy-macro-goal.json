@@ -1,0 +1,102 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-macro-goal",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هدف کلان جدید",
+    "en": "New macro goal"
+  },
+  "description": {
+    "en": "New macro goal / Edit: Macro goal (one form, create and edit modes)",
+    "fa": "هدف کلان جدید / ویرایش: هدف کلان (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "corp-strategy-macro-goal",
+    "openIn": "dialog",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 10
+      },
+      {
+        "name": "perspective",
+        "label": {
+          "fa": "منظر",
+          "en": "Perspective"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-perspective-options",
+        "required": true
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "name": "startYear",
+        "label": {
+          "fa": "سال شروع",
+          "en": "Start year"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "endYear",
+        "label": {
+          "fa": "سال پایان",
+          "en": "End year"
+        },
+        "kind": "number"
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "هدف کلان جدید",
+          "en": "New macro goal"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-macro-goal-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: هدف کلان",
+          "en": "Edit: Macro goal"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-macro-goal-update",
+        "warnOnLeave": true
+      }
+    }
+  }
+}

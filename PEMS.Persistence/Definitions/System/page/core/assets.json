@@ -121,7 +121,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/asset-edit/{id}",
+              "url": "/f/asset/{id}",
               "method": "get"
             },
             {
@@ -140,7 +140,7 @@
           ]
         }
       ],
-      "newUrl": "/f/asset-create",
+      "newUrl": "/f/asset",
       "newLabel": {
         "en": "New asset",
         "fa": "دارایی جدید"

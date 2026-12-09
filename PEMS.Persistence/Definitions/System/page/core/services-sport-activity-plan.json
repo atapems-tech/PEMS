@@ -140,13 +140,13 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/services-sport-activity-plan-edit/{id}",
+              "url": "/f/services-sport-activity-plan/{id}",
               "method": "get"
             }
           ]
         }
       ],
-      "newUrl": "/f/services-sport-activity-plan-create",
+      "newUrl": "/f/services-sport-activity-plan",
       "newLabel": {
         "fa": "برنامه‌ی فعالیت ورزشی جدید",
         "en": "New sport activity plan"

@@ -124,7 +124,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/km-bank-item-edit/{{params.id}}",
+                "href": "/f/km-bank-item/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"

@@ -1,0 +1,102 @@
+{
+  "kind": "form",
+  "key": "supply-supplier-audit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ممیزی تأمین‌کننده جدید",
+    "en": "New supplier audit"
+  },
+  "description": {
+    "en": "New supplier audit / Edit supplier audit (one form, create and edit modes)",
+    "fa": "ممیزی تأمین‌کننده جدید / ویرایش ممیزی تأمین‌کننده (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "supply-supplier-audit",
+    "openIn": "dialog",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "vendorId",
+        "label": {
+          "fa": "تأمین‌کننده",
+          "en": "Supplier"
+        },
+        "kind": "select",
+        "optionsFrom": "po-vendors",
+        "required": true
+      },
+      {
+        "name": "auditDate",
+        "label": {
+          "fa": "تاریخ ممیزی",
+          "en": "Audit date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "leadAuditor",
+        "label": {
+          "fa": "سرممیز",
+          "en": "Lead auditor"
+        },
+        "kind": "text"
+      },
+      {
+        "name": "scope",
+        "label": {
+          "fa": "دامنه",
+          "en": "Scope"
+        },
+        "kind": "textArea",
+        "span": 2,
+        "required": true
+      },
+      {
+        "name": "resultScore",
+        "label": {
+          "fa": "امتیاز نتیجه",
+          "en": "Result score"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "conclusion",
+        "label": {
+          "fa": "جمع‌بندی",
+          "en": "Conclusion"
+        },
+        "kind": "textArea",
+        "span": 2
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "ممیزی تأمین‌کننده جدید",
+          "en": "New supplier audit"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Save"
+        },
+        "actionKey": "supply-supplier-audit-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش ممیزی تأمین‌کننده",
+          "en": "Edit supplier audit"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "supply-supplier-audit-edit",
+        "warnOnLeave": true
+      }
+    }
+  }
+}

@@ -208,7 +208,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/productivity-assessment-edit/{{params.id}}",
+                "href": "/f/productivity-assessment/{{params.id}}",
                 "text": {
                   "en": "Edit",
                   "fa": "ویرایش"

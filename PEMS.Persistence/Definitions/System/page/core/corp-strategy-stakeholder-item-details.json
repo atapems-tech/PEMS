@@ -107,7 +107,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-stakeholder-item-edit/{{params.id}}",
+                "href": "/f/corp-strategy-stakeholder-item/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"

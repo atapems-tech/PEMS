@@ -129,7 +129,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/supply-deal-level-edit/{id}",
+              "url": "/f/supply-deal-level/{id}",
               "method": "get"
             },
             {
@@ -148,7 +148,7 @@
           ]
         }
       ],
-      "newUrl": "/f/supply-deal-level-create",
+      "newUrl": "/f/supply-deal-level",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

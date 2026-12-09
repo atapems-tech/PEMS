@@ -121,13 +121,13 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/functional-location-edit/{id}",
+              "url": "/f/functional-location/{id}",
               "method": "get"
             }
           ]
         }
       ],
-      "newUrl": "/f/functional-location-create",
+      "newUrl": "/f/functional-location",
       "newLabel": {
         "en": "New functional location",
         "fa": "محل عملکردی جدید"

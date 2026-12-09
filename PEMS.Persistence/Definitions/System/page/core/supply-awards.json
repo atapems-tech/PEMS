@@ -120,7 +120,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/supply-award-edit/{id}",
+              "url": "/f/supply-award/{id}",
               "method": "get"
             },
             {
@@ -139,7 +139,7 @@
           ]
         }
       ],
-      "newUrl": "/f/supply-award-create",
+      "newUrl": "/f/supply-award",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

@@ -183,7 +183,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/supply-supplier-evaluation-edit/{id}",
+              "url": "/f/supply-supplier-evaluation/{id}",
               "method": "get"
             },
             {
@@ -202,7 +202,7 @@
           ]
         }
       ],
-      "newUrl": "/f/supply-supplier-evaluation-create",
+      "newUrl": "/f/supply-supplier-evaluation",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

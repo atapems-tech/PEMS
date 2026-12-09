@@ -105,7 +105,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/indicators-indicator-edit/{id}",
+              "url": "/f/indicators-indicator/{id}",
               "method": "get"
             },
             {
@@ -124,7 +124,7 @@
           ]
         }
       ],
-      "newUrl": "/f/indicators-indicator-create",
+      "newUrl": "/f/indicators-indicator",
       "newLabel": {
         "en": "New indicator",
         "fa": "شاخص جدید"

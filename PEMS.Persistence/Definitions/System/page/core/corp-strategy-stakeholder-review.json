@@ -118,7 +118,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-stakeholder-review-edit/{id}",
+              "url": "/f/corp-strategy-stakeholder-review/{id}",
               "method": "get"
             },
             {
@@ -137,7 +137,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-stakeholder-review-create",
+      "newUrl": "/f/corp-strategy-stakeholder-review",
       "newLabel": {
         "fa": "پایش ذی‌نفع جدید",
         "en": "New stakeholder review"

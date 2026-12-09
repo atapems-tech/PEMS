@@ -84,7 +84,7 @@
         "en": "Back to the list",
         "fa": "بازگشت به فهرست"
       },
-      "editUrl": "/f/storage-providers-edit",
+      "editUrl": "/f/storage-providers",
       "editLabel": {
         "en": "Edit",
         "fa": "ویرایش"

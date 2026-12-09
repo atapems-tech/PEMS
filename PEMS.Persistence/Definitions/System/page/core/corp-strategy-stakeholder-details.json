@@ -85,7 +85,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-stakeholder-edit/{{params.id}}",
+                "href": "/f/corp-strategy-stakeholder/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"
@@ -158,7 +158,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-stakeholder-item-create?stakeholderId={{params.id|url}}",
+                "href": "/f/corp-strategy-stakeholder-item?stakeholderId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: مورد ذی‌نفع",
                   "en": "New: Stakeholder item"
@@ -225,7 +225,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-stakeholder-review-create?stakeholderId={{params.id|url}}",
+                "href": "/f/corp-strategy-stakeholder-review?stakeholderId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: پایش ذی‌نفع",
                   "en": "New: Stakeholder review"

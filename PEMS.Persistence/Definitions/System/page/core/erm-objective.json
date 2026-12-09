@@ -73,7 +73,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/erm-objective-edit/{id}",
+              "url": "/f/erm-objective/{id}",
               "method": "get"
             },
             {
@@ -82,7 +82,7 @@
                 "fa": "افزودن زیرمجموعه",
                 "en": "Add under"
               },
-              "url": "/f/erm-objective-create?parentId={id}",
+              "url": "/f/erm-objective?parentId={id}",
               "method": "get"
             },
             {
@@ -101,7 +101,7 @@
           ]
         }
       ],
-      "newUrl": "/f/erm-objective-create",
+      "newUrl": "/f/erm-objective",
       "newLabel": {
         "fa": "جدید: ساختار شکست اهداف",
         "en": "New: Objective breakdown structure"

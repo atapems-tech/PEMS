@@ -402,6 +402,7 @@ public static class FormEngine
 
         Rules(form.Rules, "/rules");
         Text(form.Title, "/title");
+        Text(form.PageTitle, "/pageTitle");
         Text(form.SubmitLabel, "/submitLabel");
         Text(form.CancelLabel, "/cancelLabel");
         if (form.CancelUrl is { } cancel && (!cancel.StartsWith('/') || cancel.StartsWith("//", StringComparison.Ordinal))) errors.Add(new("/cancelUrl", "pattern", "Def_Err_Pattern", "cancelUrl is a local path."));

@@ -190,7 +190,7 @@
                       "en": "Edit",
                       "fa": "ویرایش"
                     },
-                    "url": "/f/mechanical-equipment-edit/{id}",
+                    "url": "/f/mechanical-equipment/{id}",
                     "method": "get"
                   },
                   {
@@ -209,7 +209,7 @@
                 ]
               }
             ],
-            "newUrl": "/f/mechanical-equipment-create",
+            "newUrl": "/f/mechanical-equipment",
             "newLabel": {
               "en": "New mechanical equipment",
               "fa": "تجهیز مکانیکی جدید"

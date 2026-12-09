@@ -92,7 +92,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-macro-goal-edit/{{params.id}}",
+                "href": "/f/corp-strategy-macro-goal/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"
@@ -188,7 +188,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-macro-strategy-create?macroGoalId={{params.id|url}}",
+                "href": "/f/corp-strategy-macro-strategy?macroGoalId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: استراتژی کلان",
                   "en": "New: Macro strategy"
@@ -228,7 +228,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-macro-strategy-goal-create?macroGoalId={{params.id|url}}",
+                "href": "/f/corp-strategy-macro-strategy-goal?macroGoalId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: پیوند استراتژی و هدف کلان",
                   "en": "New: Macro strategy and goal link"
@@ -268,7 +268,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-objective-goal-create?macroGoalId={{params.id|url}}",
+                "href": "/f/corp-strategy-objective-goal?macroGoalId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: پیوند هدف راهبردی و هدف کلان",
                   "en": "New: Objective and macro goal link"

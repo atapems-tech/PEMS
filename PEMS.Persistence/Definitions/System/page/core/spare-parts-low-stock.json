@@ -113,7 +113,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/spare-parts-edit/{id}",
+              "url": "/f/spare-parts/{id}",
               "method": "get"
             },
             {
@@ -133,7 +133,7 @@
           ]
         }
       ],
-      "newUrl": "/f/spare-parts-create",
+      "newUrl": "/f/spare-parts",
       "newLabel": {
         "en": "New spare part",
         "fa": "قطعه‌ی یدکی جدید"

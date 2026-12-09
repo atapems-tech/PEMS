@@ -79,7 +79,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/employee-create",
+                "href": "/f/employee",
                 "text": {
                   "en": "Add an employee",
                   "fa": "افزودن کارمند"
@@ -230,7 +230,7 @@
                       "en": "Edit",
                       "fa": "ویرایش"
                     },
-                    "url": "/f/employee-edit/{id}",
+                    "url": "/f/employee/{id}",
                     "method": "get"
                   },
                   {

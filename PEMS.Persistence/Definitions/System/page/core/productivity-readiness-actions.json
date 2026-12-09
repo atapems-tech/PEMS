@@ -95,7 +95,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-readiness-action-edit/{id}",
+              "url": "/f/productivity-readiness-action/{id}",
               "method": "get"
             },
             {
@@ -114,7 +114,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-readiness-action-create",
+      "newUrl": "/f/productivity-readiness-action",
       "newLabel": {
         "en": "New readiness action",
         "fa": "اقدام آمادگی جدید"

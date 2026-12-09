@@ -26,7 +26,7 @@ public sealed record UploaderTexts
     };
 }
 
-/// <summary>Inputs of <see cref="PemsUploader"/>.</summary>
+/// <summary>Inputs of <see cref="PemsUploader"/> (since SCRUM-1222 rendered only by pems-field for <c>FieldDescriptor.Upload</c>).</summary>
 public sealed record UploaderOptions : FrameOptions
 {
     public required string Name { get; init; }

@@ -118,7 +118,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-stakeholder-review-edit/{{params.id}}",
+                "href": "/f/corp-strategy-stakeholder-review/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"

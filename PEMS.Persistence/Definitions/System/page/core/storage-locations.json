@@ -79,7 +79,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/storage-locations-edit/{id}",
+              "url": "/f/storage-locations/{id}",
               "method": "get"
             },
             {
@@ -98,7 +98,7 @@
           ]
         }
       ],
-      "newUrl": "/f/storage-locations-create",
+      "newUrl": "/f/storage-locations",
       "newLabel": {
         "en": "New storage location",
         "fa": "محل نگهداری جدید"

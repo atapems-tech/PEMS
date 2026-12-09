@@ -173,6 +173,47 @@ public sealed record FieldDescriptor
     public bool Reveal { get; init; }
     /// <summary>SCRUM-1013: the label is read by screen readers only (a compact form that shows the placeholder instead).</summary>
     public bool LabelHidden { get; init; }
+    /// <summary>
+    /// SCRUM-1222 (was the standalone pems-tree-select, SCRUM-513): a <see cref="FieldKind.Select"/> field that picks one node of a large tree (functional location,
+    /// organization unit, PBS) one level at a time from <see cref="FieldTree.Source"/> (pems-tree-select.js). The value is posted as a hidden input with the field's name.
+    /// Null keeps the select and the output is unchanged.
+    /// </summary>
+    public FieldTree? Tree { get; init; }
+    /// <summary>
+    /// SCRUM-1222 (was the standalone pems-uploader, SCRUM-580): a <see cref="FieldKind.File"/> field gets drag and drop, the list of the chosen files and the size and
+    /// type check before the post (pems-upload.js); <see cref="Multiple"/> and <see cref="Accept"/> apply as before. Null keeps the plain file input and the output is unchanged.
+    /// </summary>
+    public FieldUpload? Upload { get; init; }
+}
+
+/// <summary>
+/// SCRUM-1222: the tree of a tree-picker field. <see cref="Source"/> is a local address that answers <c>?parentId=&amp;q=&amp;page=</c> with
+/// <c>{ items: [{ value, text, sub?, hasChildren }], hasMore }</c> (no parentId: the roots; a search of two characters or more is a flat list over the whole tree).
+/// The button shows the label of the chosen value from the field's options when it has them, else the value; the placeholder of the field shows when nothing is chosen.
+/// A text left out is the built-in one, in fa and en.
+/// </summary>
+public sealed record FieldTree
+{
+    public required string Source { get; init; }
+    public TranslatableText? Search { get; init; }
+    public TranslatableText? Loading { get; init; }
+    public TranslatableText? NoResults { get; init; }
+    public TranslatableText? More { get; init; }
+    public TranslatableText? Clear { get; init; }
+}
+
+/// <summary>
+/// SCRUM-1222: the uploader of a File field. <see cref="MaxMb"/> is the largest single file in MB (left out: the host's upload setting). The texts left out are the
+/// built-in ones in fa and en; in <see cref="TooBig"/> and <see cref="WrongType"/> <c>{0}</c> is the file name and <c>{1}</c> the limit or the allowed types.
+/// </summary>
+public sealed record FieldUpload
+{
+    public int? MaxMb { get; init; }
+    public TranslatableText? Drop { get; init; }
+    public TranslatableText? Choose { get; init; }
+    public TranslatableText? TooBig { get; init; }
+    public TranslatableText? WrongType { get; init; }
+    public TranslatableText? Remove { get; init; }
 }
 
 /// <summary>

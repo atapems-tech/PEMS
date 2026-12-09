@@ -107,7 +107,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/km-interview-edit/{{params.id}}",
+                "href": "/f/km-interview/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"
@@ -115,7 +115,7 @@
               },
               {
                 "type": "link",
-                "href": "/f/km-interview-answer-create",
+                "href": "/f/km-interview-answer",
                 "text": {
                   "fa": "افزودن پاسخ",
                   "en": "Add an answer"
@@ -169,7 +169,7 @@
                       "fa": "ویرایش",
                       "en": "Edit"
                     },
-                    "url": "/f/km-interview-answer-edit/{id}",
+                    "url": "/f/km-interview-answer/{id}",
                     "method": "get"
                   }
                 ]

@@ -1,0 +1,105 @@
+{
+  "kind": "form",
+  "key": "services-quota-delivery",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تحویل سهمیه‌ی جدید",
+    "en": "New quota delivery"
+  },
+  "description": {
+    "en": "New quota delivery / Edit: monthly quota delivery (one form, create and edit modes)",
+    "fa": "تحویل سهمیه‌ی جدید / ویرایش: تحویل سهمیه‌ی ماهانه (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "services-quota-delivery",
+    "openIn": "dialog",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "period",
+        "label": {
+          "fa": "ماه (yyyy-mm)",
+          "en": "Month (yyyy-mm)"
+        },
+        "kind": "text",
+        "maxLength": 7,
+        "required": true
+      },
+      {
+        "name": "deliveryDate",
+        "label": {
+          "fa": "تاریخ تحویل",
+          "en": "Delivery date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "location",
+        "label": {
+          "fa": "محل",
+          "en": "Location"
+        },
+        "kind": "text",
+        "maxLength": 150,
+        "required": true
+      },
+      {
+        "name": "receiverName",
+        "label": {
+          "fa": "تحویل‌گیرنده",
+          "en": "Receiver"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "receiver",
+        "label": {
+          "fa": "کاربر تحویل‌گیرنده (تأیید دریافت)",
+          "en": "Receiver user (confirms the receipt)"
+        },
+        "kind": "select",
+        "optionsFrom": "services-user-options",
+        "required": true
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "تحویل سهمیه‌ی جدید",
+          "en": "New quota delivery"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Submit"
+        },
+        "actionKey": "services-quota-delivery-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: تحویل سهمیه‌ی ماهانه",
+          "en": "Edit: monthly quota delivery"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "services-quota-delivery-edit"
+      }
+    }
+  }
+}

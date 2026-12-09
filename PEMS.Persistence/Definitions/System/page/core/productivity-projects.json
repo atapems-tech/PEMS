@@ -130,7 +130,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-project-edit/{id}",
+              "url": "/f/productivity-project/{id}",
               "method": "get"
             },
             {
@@ -149,7 +149,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-project-create",
+      "newUrl": "/f/productivity-project",
       "newLabel": {
         "en": "New improvement project",
         "fa": "پروژه‌ی بهبود جدید"

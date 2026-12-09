@@ -1,0 +1,159 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-unit-strategy",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "استراتژی واحد جدید",
+    "en": "New unit strategy"
+  },
+  "description": {
+    "en": "New unit strategy / Edit: Unit strategy (one form, create and edit modes)",
+    "fa": "استراتژی واحد جدید / ویرایش: استراتژی واحد (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "corp-strategy-unit-strategy",
+    "openIn": "dialog",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 20
+      },
+      {
+        "name": "unitCode",
+        "label": {
+          "fa": "کد واحد",
+          "en": "Unit code"
+        },
+        "kind": "text",
+        "maxLength": 30
+      },
+      {
+        "name": "unitId",
+        "label": {
+          "fa": "واحد سازمانی",
+          "en": "Organisation unit"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-department-options"
+      },
+      {
+        "name": "strategyType",
+        "label": {
+          "fa": "نوع",
+          "en": "Type"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-strategy-type-options",
+        "required": true
+      },
+      {
+        "name": "internalFactorId",
+        "label": {
+          "fa": "عامل داخلی",
+          "en": "Internal factor"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-factor-options"
+      },
+      {
+        "name": "externalFactorId",
+        "label": {
+          "fa": "عامل خارجی",
+          "en": "External factor"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-factor-options"
+      },
+      {
+        "name": "macroStrategyId",
+        "label": {
+          "fa": "استراتژی کلان",
+          "en": "Macro strategy"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-macro-strategy-options"
+      },
+      {
+        "name": "changeStatus",
+        "label": {
+          "fa": "وضعیت تغییر",
+          "en": "Change status"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-change-status-options"
+      },
+      {
+        "name": "horizon",
+        "label": {
+          "fa": "افق",
+          "en": "Horizon"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-horizon-options"
+      },
+      {
+        "name": "perspective",
+        "label": {
+          "fa": "منظر",
+          "en": "Perspective"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-perspective-options",
+        "required": true
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "استراتژی واحد جدید",
+          "en": "New unit strategy"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-unit-strategy-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: استراتژی واحد",
+          "en": "Edit: Unit strategy"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-unit-strategy-update",
+        "warnOnLeave": true
+      }
+    }
+  }
+}

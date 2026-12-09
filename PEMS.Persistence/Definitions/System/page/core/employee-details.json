@@ -481,7 +481,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/employee-edit/{{params.id|url}}",
+                "href": "/f/employee/{{params.id|url}}",
                 "text": {
                   "en": "Edit the profile",
                   "fa": "ویرایش پروفایل"

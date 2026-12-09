@@ -20,7 +20,7 @@ namespace PEMS.Web.Definitions;
 /// <summary>A registered entity: its CLR type, who may read and write it, and the properties a definition may use.</summary>
 public sealed record EntityRegistration(string Name, Type ClrType, string KeyProperty, string? ReadPermission, string? CreatePermission, string? EditPermission, string? DeletePermission,
     IReadOnlyCollection<string>? ReadRoles, IReadOnlyCollection<string>? WriteRoles, IReadOnlySet<string> Readable, IReadOnlySet<string> Writable, Action<object>? BeforeCreate, EntityRowScope? RowScope = null,
-    IReadOnlyList<EntityReadGrant>? ReadGrants = null);
+    IReadOnlyList<EntityReadGrant>? ReadGrants = null, IReadOnlyDictionary<string, EntityRowScope>? PurposeScopes = null);
 
 /// <summary>
 /// SCRUM-1171: a narrow read grant: a user who holds <paramref name="Permission"/> (and not the entity's own read) may read only <paramref name="Fields"/> (the key included), on every
@@ -38,6 +38,7 @@ public sealed class EntityBuilder<T> where T : class
     internal Action<T>? Hook;
     internal EntityRowScope? Scope;
     internal readonly List<(string? Permission, string[]? Roles, string[] Fields)> Grants = [];
+    internal readonly Dictionary<string, EntityRowScope> Purposes = new(StringComparer.Ordinal);
 
     /// <summary>"Module.Action" needed to read; null = any signed-in user.</summary>
     public EntityBuilder<T> Read(string? permission) { ReadPermission = permission; return this; }
@@ -69,6 +70,19 @@ public sealed class EntityBuilder<T> where T : class
     /// </summary>
     public EntityBuilder<T> Rows(Action<EntityRowScopeBuilder> configure) { var s = new EntityRowScopeBuilder(); configure(s); Scope = s.Build(); return this; }
     public EntityBuilder<T> Rows(EntityRowScope scope) { Scope = scope; return this; }
+    /// <summary>
+    /// SCRUM-1184: a named row scope for one purpose: a write gate of some actions (<c>"rows": "edit"</c> in an entity.update, entity.toggle or entity.delete) or a narrower read of some data
+    /// sources (<c>"rows": "detail"</c> in an entity grid, entity-options, entity-aggregate or the record a form loads). It is applied IN ADDITION to the entity's own row scope and the action's or
+    /// read's permission (a row must pass both), with its own bypass, from the same rule kinds; a definition without <c>rows</c> is unchanged. Example (a task's edit gate):
+    /// <c>e.RowsFor("edit", s =&gt; s.Owner("AssignedToEmployeeId", EntityUserKey.EmployeeId).Member&lt;WorkSpaceMember&gt;("WorkSpaceId", "WorkSpaceId", "EmployeeId", where: lead))</c>.
+    /// </summary>
+    public EntityBuilder<T> RowsFor(string purpose, Action<EntityRowScopeBuilder> configure)
+    {
+        var s = new EntityRowScopeBuilder();
+        configure(s);
+        if (!Purposes.TryAdd(purpose, s.Build())) throw new InvalidOperationException($"{typeof(T).Name}: the row scope '{purpose}' is named twice.");
+        return this;
+    }
 }
 
 public sealed class EntityCatalog
@@ -95,9 +109,16 @@ public sealed class EntityCatalog
         var entityName = typeof(T).Name.Split('`')[0];
         // SCRUM-1182: with a row scope the read roles are a bypass of the scope ("read role OR a row rule"), see EntityAccess.CanReadAsync
         var rowScope = b.Scope is not null && b.ReadRoles is { Count: > 0 } readRoles ? b.Scope with { BypassRoles = b.Scope.BypassRoles.Concat(readRoles).Distinct(StringComparer.OrdinalIgnoreCase).ToList() } : b.Scope;
+        foreach (var (purpose, purposeScope) in b.Purposes)   // SCRUM-1184: a named scope is a name and a scope like the entity's own
+        {
+            if (!EntityRows.PurposeName.IsMatch(purpose)) throw new InvalidOperationException($"{typeof(T).Name}: '{purpose}' is not a row scope name (letters, digits, - and _, starting with a letter).");
+            if (purposeScope.Check(typeof(T)) is { } wrongPurpose) throw new InvalidOperationException($"{typeof(T).Name} ({purpose}): {wrongPurpose}");
+        }
         var registration = new EntityRegistration(entityName, typeof(T), keyProperty, b.ReadPermission, b.CreatePermission, b.EditPermission, b.DeletePermission, b.ReadRoles, b.WriteRoles,
-            readable, b.WritableNames.ToHashSet(StringComparer.Ordinal), b.Hook is null ? null : o => b.Hook((T)o), rowScope, grants);
+            readable, b.WritableNames.ToHashSet(StringComparer.Ordinal), b.Hook is null ? null : o => b.Hook((T)o), rowScope, grants, b.Purposes.Count == 0 ? null : new Dictionary<string, EntityRowScope>(b.Purposes, StringComparer.Ordinal));
         if (rowScope?.Check(registration, this) is { } wrongRule) throw new InvalidOperationException($"{typeof(T).Name}: {wrongRule}");
+        foreach (var (purpose, purposeScope) in b.Purposes)
+            if (purposeScope.Check(registration, this) is { } wrongPurposeRule) throw new InvalidOperationException($"{typeof(T).Name} ({purpose}): {wrongPurposeRule}");
         _entities[entityName] = registration;
         return this;
     }
@@ -557,27 +578,59 @@ public static class EntityRows
     /// The condition of the rows of <paramref name="entity"/> the user may see (<paramref name="forWrite"/>: may write): the rules ORed, no row when none lets one through; null when there is no
     /// row scope or the user holds a bypass permission.
     /// </summary>
+    /// <remarks>
+    /// SCRUM-1184: <paramref name="purpose"/> names a row scope of the registration (<see cref="EntityBuilder{T}.RowsFor"/>) that is applied in addition (AND) to the entity's own scope, each with
+    /// its own bypass; an unknown name lets no row through (fail closed; the definition is refused at load before that).
+    /// </remarks>
     public static async Task<LambdaExpression?> VisibleAsync(IServiceProvider services, PEMSDbContext db, EntityRegistration entity, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct, bool forWrite = false,
-        EntityCatalog? catalog = null)
+        EntityCatalog? catalog = null, string? purpose = null)
     {
-        if (entity.RowScope is not { } scope || await BypassesAsync(services, scope, roles, ct)) return null;
-        return await ConditionAsync(services, db, entity, scope, roles, await EntityUser.OfAsync(db, userName, ct), forWrite, catalog, ct);
+        var applied = new List<EntityRowScope>(2);
+        if (entity.RowScope is { } scope && !await BypassesAsync(services, scope, roles, ct)) applied.Add(scope);
+        if (!string.IsNullOrEmpty(purpose))
+        {
+            if (entity.PurposeScopes?.GetValueOrDefault(purpose) is not { } named)
+                return Expression.Lambda(typeof(Func<,>).MakeGenericType(entity.ClrType, typeof(bool)), Expression.Constant(false), Expression.Parameter(entity.ClrType, "x"));
+            if (!await BypassesAsync(services, named, roles, ct)) applied.Add(named);
+        }
+        if (applied.Count == 0) return null;
+        return await ConditionAsync(services, db, entity, applied, roles, await EntityUser.OfAsync(db, userName, ct), forWrite, catalog, ct);
+    }
+
+    /// <summary>SCRUM-1184: a row scope name, as <c>rows</c> of a data source or an action names it.</summary>
+    public static readonly System.Text.RegularExpressions.Regex PurposeName = new("^[A-Za-z][A-Za-z0-9_-]{0,63}$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    /// <summary>SCRUM-1184: the load check of a <c>rows</c> parameter: a named row scope of <paramref name="entity"/>, or nothing.</summary>
+    public static DefinitionFieldError? CheckPurpose(EntityRegistration entity, JsonNode? rows)
+    {
+        if (rows is null) return null;
+        var name = EntityJson.Str(rows);
+        if (name is null || entity.PurposeScopes?.ContainsKey(name) != true)
+            return new("/rows", "unknown-rows", "Def_Err_Unknown", $"rows names a row scope of {entity.Name}: {(entity.PurposeScopes is { Count: > 0 } named ? string.Join(", ", named.Keys) : "it has none")}.");
+        return null;
     }
 
     /// <summary>SCRUM-1188: the same condition for a user already resolved (the parent's scope inside a related-row rule of a child).</summary>
     public static async Task<LambdaExpression?> VisibleAsync(IServiceProvider services, PEMSDbContext db, EntityRegistration entity, IReadOnlyCollection<string> roles, EntityUser user, bool forWrite,
         EntityCatalog? catalog, CancellationToken ct)
-        => entity.RowScope is not { } scope || await BypassesAsync(services, scope, roles, ct) ? null : await ConditionAsync(services, db, entity, scope, roles, user, forWrite, catalog, ct);
+        => entity.RowScope is not { } scope || await BypassesAsync(services, scope, roles, ct) ? null : await ConditionAsync(services, db, entity, [scope], roles, user, forWrite, catalog, ct);
 
-    private static async Task<LambdaExpression> ConditionAsync(IServiceProvider services, PEMSDbContext db, EntityRegistration entity, EntityRowScope scope, IReadOnlyCollection<string> roles, EntityUser user,
+    /// <summary>The rules of each scope ORed (no row when none lets one through); the scopes ANDed (SCRUM-1184: the entity's scope and a named one).</summary>
+    private static async Task<LambdaExpression> ConditionAsync(IServiceProvider services, PEMSDbContext db, EntityRegistration entity, IReadOnlyList<EntityRowScope> scopes, IReadOnlyCollection<string> roles, EntityUser user,
         bool forWrite, EntityCatalog? catalog, CancellationToken ct)
     {
         var context = new EntityRowContext(db, user, forWrite) { Roles = roles, Services = services, Entity = entity, Catalog = catalog };
         var x = Expression.Parameter(entity.ClrType, "x");
-        Expression? body = null;
-        foreach (var rule in scope.Rules)
-            if (await rule.ConditionAsync(x, context, ct) is { } condition) body = body is null ? condition : Expression.OrElse(body, condition);
-        return Expression.Lambda(typeof(Func<,>).MakeGenericType(entity.ClrType, typeof(bool)), body ?? Expression.Constant(false), x);
+        Expression? all = null;
+        foreach (var scope in scopes)
+        {
+            Expression? body = null;
+            foreach (var rule in scope.Rules)
+                if (await rule.ConditionAsync(x, context, ct) is { } condition) body = body is null ? condition : Expression.OrElse(body, condition);
+            body ??= Expression.Constant(false);
+            all = all is null ? body : Expression.AndAlso(all, body);
+        }
+        return Expression.Lambda(typeof(Func<,>).MakeGenericType(entity.ClrType, typeof(bool)), all ?? Expression.Constant(false), x);
     }
 
     /// <summary>For a rule: <c>values.Contains(x.Property)</c> over a list of the user's values (a membership); null for no value (no row).</summary>
@@ -843,6 +896,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 errors.Add(new("/sort", "not-exposed", "Def_Err_NotReadable", $"The default sort '{s}' must be one of the fields or a sortable computed column."));
         // SCRUM-1177 (3c): the fixed where speaks the shared EntityFilters grammar (operators, a path through a reference, the signed-in user's values, a computed comparison)
         if (parameters["where"] is JsonObject fixedWhere) errors.AddRange(EntityFilters.Validate(entity, fixedWhere, "/where", catalog, allowParams: true));   // SCRUM-1191: param:<name> from the url filter
+        if (EntityRows.CheckPurpose(entity, parameters["rows"]) is { } wrongRows) errors.Add(wrongRows);   // SCRUM-1184
         var presetNames = new HashSet<string>(StringComparer.Ordinal);
         if (parameters["presets"] is JsonObject presets)
             foreach (var (pname, pv) in presets)
@@ -911,7 +965,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         using var scope = scopes.CreateScope();
         var readable = await EntityAccess.ReadableAsync(scope.ServiceProvider, entity, request.Roles, ct) ?? throw new UnauthorizedAccessException();   // SCRUM-1171: the full read or a read grant
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, request.Roles, request.UserName, ct, catalog: catalog);   // SCRUM-1154
+        var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, request.Roles, request.UserName, ct, catalog: catalog, purpose: request.Parameters.GetValueOrDefault("rows"));   // SCRUM-1154, SCRUM-1184
         string[] Names(string key) => (JsonNode.Parse(request.Parameters.GetValueOrDefault(key) ?? "[]") as JsonArray ?? []).Select(x => EntityJson.Str(x) ?? "").ToArray();
         var fields = Names("fields");
         if (!EntityAccess.Covers(readable, entity, Used(request.Parameters, fields, Names("search"), Names("apply")))) throw new UnauthorizedAccessException();
@@ -1214,6 +1268,7 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         var entity = catalog.Get(EntityJson.Str(parameters?["entity"]));
         if (entity is null) return [new("/entity", "unknown-entity", "Def_Err_UnknownEntity", $"parameters.entity must be one of: {string.Join(", ", catalog.Names)}.")];
         var errors = new List<DefinitionFieldError>();
+        if (EntityRows.CheckPurpose(entity, parameters!["rows"]) is { } wrongRows) errors.Add(wrongRows);   // SCRUM-1184
         if (!entity.Readable.Contains(EntityJson.Str(parameters!["value"]) ?? "")) errors.Add(new("/value", "not-readable", "Def_Err_NotReadable", $"parameters.value must be a readable property of {entity.Name}."));
         var label = EntityJson.Str(parameters["label"]);
         if (!EntityLabel.IsWellFormed(label) || EntityLabel.Fields(label).Any(f => EntityLabel.IsRelated(f) ? Related(entity, f, catalog) is null : !entity.Readable.Contains(f)))
@@ -1269,7 +1324,7 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
             if (targetReadable is not null && EntityAccess.Covers(targetReadable, target, [property])) shown[field] = (navigation, target.ClrType.GetProperty(property)!);
         }
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, request.Roles, request.UserName, ct, catalog: catalog);   // SCRUM-1154
+        var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, request.Roles, request.UserName, ct, catalog: catalog, purpose: p.GetValueOrDefault("rows"));   // SCRUM-1154, SCRUM-1184
         var method = typeof(EntityOptionsProvider).GetMethod(nameof(Load), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
         try
         {
@@ -1362,7 +1417,7 @@ public sealed class EntityRecordLoader(IServiceScopeFactory scopes, EntityCatalo
         var readable = await EntityAccess.ReadableAsync(scope.ServiceProvider, entity, roles, ct);   // SCRUM-1171: a read grant loads only the fields it covers
         if (readable is null || !EntityAccess.Covers(readable, entity, map.Select(m => EntityJson.Str(m.Value) ?? ""))) return null;
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, roles, userName, ct, catalog: catalog);   // SCRUM-1154
+        var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, roles, userName, ct, catalog: catalog, purpose: EntityJson.Str(source["rows"]));   // SCRUM-1154; SCRUM-1184: the form loads only a row its action may write
         var method = typeof(EntityRecordLoader).GetMethod(nameof(Find), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
         var row = await (Task<object?>)method.Invoke(null, [db, entity.KeyProperty, id, visible, ct])!;
         // a settings row that does not exist yet (created on first save) shows the defaults of the definition
@@ -1407,6 +1462,7 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
         var entity = catalog.Get(EntityJson.Str(parameters?["entity"]));
         if (entity is null) return [new("/entity", "unknown-entity", "Def_Err_UnknownEntity", $"parameters.entity must be one of: {string.Join(", ", catalog.Names)}.")];
         var errors = new List<DefinitionFieldError>();
+        if (EntityRows.CheckPurpose(entity, parameters!["rows"]) is { } wrongRows) errors.Add(wrongRows);   // SCRUM-1184: a named write gate of the entity
         if (NeedsMap)
         {
             if (parameters!["map"] is not JsonObject map || map.Count == 0) errors.Add(new("/map", "required", "Def_Err_Required", "map is required: form field to property."));
@@ -1850,10 +1906,11 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
         var id = invocation.Values.GetValueOrDefault("id");
         if (string.IsNullOrWhiteSpace(id)) return null;
         LambdaExpression? visible = null;
-        if (entity.RowScope is not null)
+        var purpose = EntityJson.Str(invocation.Parameters?["rows"]);   // SCRUM-1184: the named write gate of this action, in addition to the entity's scope
+        if (entity.RowScope is not null || purpose is not null)
         {
             using var scope = ActionScope.Open(scopes);
-            visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, invocation.Roles, invocation.UserName, ct, forWrite: true, catalog: catalog);
+            visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, invocation.Roles, invocation.UserName, ct, forWrite: true, catalog: catalog, purpose: purpose);
         }
         return await (Task<object?>)typeof(EntityWriteAction).GetMethod(nameof(Find), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType).Invoke(null, [db, entity.KeyProperty, id, visible, ct])!;
     }

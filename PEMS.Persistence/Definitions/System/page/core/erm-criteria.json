@@ -81,7 +81,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/erm-criteria-edit/{id}",
+              "url": "/f/erm-criteria/{id}",
               "method": "get"
             },
             {
@@ -100,7 +100,7 @@
           ]
         }
       ],
-      "newUrl": "/f/erm-criteria-create",
+      "newUrl": "/f/erm-criteria",
       "newLabel": {
         "fa": "جدید: معیارهای ریسک",
         "en": "New: Risk criteria"
