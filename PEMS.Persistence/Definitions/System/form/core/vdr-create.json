@@ -47,7 +47,7 @@
             "fa": "این فیلد الزامی است."
           }
         },
-        "optionsFrom": "vdr-project-options"
+        "optionsFrom": "report-projects"
       },
       {
         "name": "vendorId",
@@ -63,7 +63,7 @@
             "fa": "این فیلد الزامی است."
           }
         },
-        "optionsFrom": "vdr-vendor-options"
+        "optionsFrom": "mdb-vendor-options"
       },
       {
         "name": "disciplineCodeRaw",
@@ -84,7 +84,7 @@
           "fa": "تجهیز مرتبط (اختیاری)"
         },
         "kind": "select",
-        "optionsFrom": "vdr-equipment-options"
+        "optionsFrom": "mdb-equipment-options"
       },
       {
         "name": "documentTypeCode",

@@ -137,7 +137,7 @@
               },
               {
                 "field": "disciplineId",
-                "source": "/d/strategy-bulk-disciplines",
+                "source": "/d/letter-compose-disciplines-opts",
                 "valueField": "value"
               },
               {

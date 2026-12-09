@@ -701,7 +701,7 @@
           "fa": "واحد مرتبط"
         },
         "kind": "select",
-        "optionsFrom": "letter-compose-departments-opts",
+        "optionsFrom": "letter-departments-opts",
         "span": 2
       },
       {
@@ -711,7 +711,7 @@
           "fa": "واحد فرستنده"
         },
         "kind": "select",
-        "optionsFrom": "letter-compose-departments-opts",
+        "optionsFrom": "letter-departments-opts",
         "span": 2
       },
       {

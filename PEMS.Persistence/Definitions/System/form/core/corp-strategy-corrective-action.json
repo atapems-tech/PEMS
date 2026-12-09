@@ -167,7 +167,7 @@
           "en": "Owner"
         },
         "kind": "select",
-        "optionsFrom": "corp-strategy-user-options"
+        "optionsFrom": "erm-user-options"
       },
       {
         "name": "dueDate",

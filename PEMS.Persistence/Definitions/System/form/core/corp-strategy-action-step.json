@@ -88,7 +88,7 @@
           "en": "Doer"
         },
         "kind": "select",
-        "optionsFrom": "corp-strategy-user-options"
+        "optionsFrom": "erm-user-options"
       },
       {
         "name": "reportTo",
@@ -97,7 +97,7 @@
           "en": "Report to"
         },
         "kind": "select",
-        "optionsFrom": "corp-strategy-user-options"
+        "optionsFrom": "erm-user-options"
       },
       {
         "name": "progress",

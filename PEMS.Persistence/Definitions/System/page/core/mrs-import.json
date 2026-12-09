@@ -50,7 +50,7 @@
           },
           "inputs": {
             "id": "batches",
-            "url": "/d/mrs-import-batches",
+            "url": "/d/mrs-import-batch",
             "idField": "mrsImportBatchId",
             "columns": [
               {

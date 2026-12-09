@@ -68,7 +68,7 @@
           "en": "Confirmed by"
         },
         "kind": "select",
-        "optionsFrom": "km-user-options"
+        "optionsFrom": "erm-user-options"
       },
       {
         "name": "confirmedOn",

@@ -48,7 +48,7 @@
             "fa": "این فیلد الزامی است."
           }
         },
-        "optionsFrom": "strategy-form-classes-opts"
+        "optionsFrom": "strategy-bulk-classes"
       },
       {
         "name": "title",
@@ -353,7 +353,7 @@
           "fa": "دیسیپلین مسئول"
         },
         "kind": "select",
-        "optionsFrom": "strategy-form-disciplines-opts"
+        "optionsFrom": "letter-compose-disciplines-opts"
       },
       {
         "name": "frequency",

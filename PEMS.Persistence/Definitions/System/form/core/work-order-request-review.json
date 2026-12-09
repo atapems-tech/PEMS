@@ -47,7 +47,7 @@
           "fa": "دیسیپلین‌ها"
         },
         "kind": "multiSelect",
-        "optionsFrom": "work-order-discipline-options-opts",
+        "optionsFrom": "letter-compose-disciplines-opts",
         "optionsArgs": {
           "id": "workOrderId"
         },

@@ -58,7 +58,7 @@
             "filterOptions": [
               {
                 "field": "projectId",
-                "source": "/d/eng-dash-projects",
+                "source": "/d/dw-projects",
                 "valueField": "projectId",
                 "labelField": "projectName"
               },

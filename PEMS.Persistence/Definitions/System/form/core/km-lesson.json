@@ -421,7 +421,7 @@
           "en": "Follow-up owner"
         },
         "kind": "select",
-        "optionsFrom": "km-user-options"
+        "optionsFrom": "erm-user-options"
       }
     ],
     "modes": {

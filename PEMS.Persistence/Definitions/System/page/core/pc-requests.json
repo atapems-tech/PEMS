@@ -167,7 +167,7 @@
             "filterOptions": [
               {
                 "field": "sectionId",
-                "source": "/d/pc-request-sections-filter",
+                "source": "/d/pc-report-sections-filter",
                 "valueField": "sectionId",
                 "labelField": "code"
               }

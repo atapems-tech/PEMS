@@ -47,7 +47,7 @@
           "fa": "مهارت"
         },
         "kind": "select",
-        "optionsFrom": "employee-skill-choices",
+        "optionsFrom": "job-plan-skills",
         "required": true,
         "messages": {
           "required": {

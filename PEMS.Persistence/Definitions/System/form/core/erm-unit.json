@@ -85,7 +85,7 @@
           "en": "Organization department"
         },
         "kind": "select",
-        "optionsFrom": "erm-department-options"
+        "optionsFrom": "corp-strategy-department-options"
       }
     ],
     "modes": {

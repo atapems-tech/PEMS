@@ -148,7 +148,7 @@
             "fa": "این فیلد الزامی است."
           }
         },
-        "optionsFrom": "moc-projects"
+        "optionsFrom": "report-projects"
       },
       {
         "name": "disciplineId",

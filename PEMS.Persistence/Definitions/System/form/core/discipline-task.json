@@ -32,7 +32,7 @@
         },
         "kind": "select",
         "required": true,
-        "optionsFrom": "dw-discipline-options",
+        "optionsFrom": "skills-discipline-id-options",
         "messages": {
           "required": {
             "en": "Discipline is required.",
@@ -112,7 +112,7 @@
           "fa": "پروژه"
         },
         "kind": "select",
-        "optionsFrom": "dw-project-options"
+        "optionsFrom": "report-projects"
       },
       {
         "name": "responsibleEmployeeId",
@@ -121,7 +121,7 @@
           "fa": "مسئول"
         },
         "kind": "select",
-        "optionsFrom": "dw-employee-options"
+        "optionsFrom": "team-employees"
       },
       {
         "name": "dueDate",

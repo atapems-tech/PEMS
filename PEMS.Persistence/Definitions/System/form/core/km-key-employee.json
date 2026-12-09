@@ -45,7 +45,7 @@
           }
         },
         "visible": "'Knowledge.Hr' in user.roles or 'Knowledge.Specialist' in user.roles or 'Knowledge.ProcessOwner' in user.roles or 'SystemAdmin' in user.roles",
-        "optionsFrom": "km-user-options"
+        "optionsFrom": "erm-user-options"
       },
       {
         "name": "jobTitle",
@@ -136,7 +136,7 @@
         },
         "kind": "select",
         "visible": "'Knowledge.Hr' in user.roles or 'Knowledge.Specialist' in user.roles or 'Knowledge.ProcessOwner' in user.roles or 'SystemAdmin' in user.roles",
-        "optionsFrom": "km-user-options"
+        "optionsFrom": "erm-user-options"
       },
       {
         "name": "transferStatus",

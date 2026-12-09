@@ -64,7 +64,7 @@
               },
               {
                 "field": "disciplineId",
-                "source": "/d/employee-disciplines-list",
+                "source": "/d/dw-disciplines",
                 "valueField": "disciplineId",
                 "labelField": "name"
               }

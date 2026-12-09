@@ -38,7 +38,7 @@
             "fa": "این فیلد الزامی است."
           }
         },
-        "optionsFrom": "mdb-project-options"
+        "optionsFrom": "report-projects"
       },
       {
         "name": "equipmentId",

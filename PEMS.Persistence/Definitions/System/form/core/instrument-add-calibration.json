@@ -158,7 +158,7 @@
           "fa": "تکنسین"
         },
         "kind": "select",
-        "optionsFrom": "dw-employee-options"
+        "optionsFrom": "team-employees"
       },
       {
         "name": "certificateNo",
