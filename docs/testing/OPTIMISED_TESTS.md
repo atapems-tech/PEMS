@@ -52,6 +52,23 @@ Anything that did not run goes into `summary.md` as a `not done` line with its e
 - `-m:2 -nodeReuse:false` avoids `MSB4166` when other sessions are building too.
 - If the build fails, no test step runs.
 
+### G: the module guard, must pass (SCRUM-1281)
+
+The module-guard check turned red on main twice because pull requests were merged while it was red, and this runner did not run it. Step G now runs, after the build and before T1, at every tier (`-Tier 0` too), the same checks as the "PEMS module guard" pull request workflow plus the controller classification:
+
+| Line | Command (from the repository root) |
+|---|---|
+| guard self-test | `python tools/module-guard/guard.py --self-test` |
+| guard | `python tools/module-guard/guard.py --base origin/main` |
+| g3 self-test | `python tools/module-guard/g3_literals.py --self-test` |
+| g3 literals | `python tools/module-guard/g3_literals.py` |
+| rest-inventory classification | `python tools/rest-inventory/classify.py --check` |
+
+- Each line is a row of `summary.md` (tier `G`) with its exit code and the last line it printed; the header says `G module guard (must pass): passed (5/5 checks, base origin/main)` or `FAILED`. The output of each line is in `G-<line>.log`.
+- A failed line, or Python missing from the PATH (`not done`), fails the run (exit 1). Without `-ContinueOnFailure` the tiers after it are written as `not done`; with it they run, and the run still exits 1.
+- The guard compares with the local `origin/main`: fetch first (`git -c http.version=HTTP/1.1 fetch origin`), or pass `-GuardBase <ref>`.
+- G needs no build, so it runs even when the build failed.
+
 ### T1: the focused tests named by the unbuilt PRs
 
 Under two minutes of tests after the build. These are the classes named in the bodies of #1224 to #1255, plus the ones those PRs affect without naming them.
@@ -216,15 +233,17 @@ Parameters:
 | `-TimeoutMinutes` | kill a step after this long | 20 |
 | `-MinFreeGB` | free RAM a step needs to start | 1.5 |
 | `-ResultsRoot` | where the results go | `C:\titan-wt\test-results` |
+| `-GuardBase` | the base the module guard (step G) compares with | `origin/main` |
 
 Results go to `C:\titan-wt\test-results\<yyyyMMdd-HHmmss>\`. C: is used because D: has under 5 GB free. Each run writes:
 
 - `T0-build.log`;
+- `G-<line>.log` and `.err.log` for each line of the module guard;
 - one `.trx`, `.log` and `.err.log` per step;
 - `node-*.log`;
 - `summary.md`: results per step, the failed test names, and the exact commands of what failed or did not run.
 
-The script exits 0 when everything that ran passed, 1 otherwise, and 2 when another test process was running.
+The script exits 0 when the module guard and everything that ran passed, 1 otherwise, and 2 when another test process was running.
 
 Equivalent manual T1 command (`gates.py` uses the same filter form):
 

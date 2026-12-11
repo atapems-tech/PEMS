@@ -3,8 +3,11 @@
     SCRUM-1276: the owner's "build and optimised tests" step (docs/testing/OPTIMISED_TESTS.md).
 
 .DESCRIPTION
-    Builds PEMS.slnx once (Release, warnings shown and counted), then runs the tiers with --no-build:
+    Builds PEMS.slnx once (Release, warnings shown and counted), runs the module guard, then runs the tiers with --no-build:
       T0  the build only
+      G   the module guard, must pass (SCRUM-1281), after the build and before T1, at every tier: guard.py --self-test and
+          --base <GuardBase>, g3_literals.py --self-test and the check against its baseline, rest-inventory classify.py --check.
+          The same checks as the "PEMS module guard" pull request workflow, so a red guard shows here before a merge.
       T1  the focused classes named by the PRs merged since the last green build (#1223..#1255), plus pems-slug.test.js
       T2  the light families: definitions, validation, expressions, plan, API, the ratchet and guard classes, PEMS.UI.Tests, node tests
       T3  the heavy families once: the PEMS.Tests.Web namespace, then the rest of the solution; SQL Server classes only with -IncludeSql
@@ -39,7 +42,8 @@ param(
     [switch]$Force,
     [int]$TimeoutMinutes = 20,
     [double]$MinFreeGB = 1.5,
-    [string]$ResultsRoot = 'C:\titan-wt\test-results'
+    [string]$ResultsRoot = 'C:\titan-wt\test-results',
+    [string]$GuardBase = 'origin/main'
 )
 
 $ErrorActionPreference = 'Continue'
@@ -108,6 +112,15 @@ $T1Ui = @(
     'PEMS.UI.Tests.FieldInputsTests'
 )
 $T1Node = @('pems-slug.test.js')
+
+# G (SCRUM-1281): the module guard, run from the repository root with Python; every line must pass
+$GuardChecks = @(
+    [pscustomobject]@{ Name = 'guard self-test'; Script = 'tools/module-guard/guard.py'; Args = '--self-test' },
+    [pscustomobject]@{ Name = 'guard'; Script = 'tools/module-guard/guard.py'; Args = "--base $GuardBase" },
+    [pscustomobject]@{ Name = 'g3 self-test'; Script = 'tools/module-guard/g3_literals.py'; Args = '--self-test' },
+    [pscustomobject]@{ Name = 'g3 literals'; Script = 'tools/module-guard/g3_literals.py'; Args = '' },
+    [pscustomobject]@{ Name = 'rest-inventory classification'; Script = 'tools/rest-inventory/classify.py'; Args = '--check' }
+)
 
 $T2Tests = @(
     'PEMS.Tests.Definitions',     # the definition engines, ratchets and guards (in memory or source scan; its SQL class is excluded)
@@ -264,12 +277,47 @@ function Invoke-NodeStep([string]$tier, [string[]]$files) {
     return $ok
 }
 
+function Get-Python {
+    foreach ($name in @('python', 'python3', 'py')) {
+        $c = Get-Command $name -ErrorAction SilentlyContinue
+        if ($c -and $c.Source -notmatch 'WindowsApps') { return $c.Source }
+    }
+    return $null
+}
+
+function Invoke-GuardStep {
+    # SCRUM-1281: must pass. A failed or missing check fails the run (exit 1) and, without -ContinueOnFailure, stops the tiers.
+    $python = Get-Python
+    $env:PYTHONUTF8 = '1'
+    $env:PYTHONIOENCODING = 'utf-8'
+    $passed = 0
+    foreach ($g in $GuardChecks) {
+        $argLine = ("`"$($g.Script)`" $($g.Args)").Trim()
+        $command = "python $argLine"
+        if (-not $python) { Add-Row 'G' $g.Name 'not done' 'Python is not on the PATH' $command; continue }
+        $logBase = Join-Path $out ('G-' + ($g.Name -replace '[^A-Za-z0-9]+', '-'))
+        Write-Host "[G] $command" -ForegroundColor Cyan
+        $r = Invoke-Proc $python $argLine $logBase ($TimeoutMinutes * 60000)
+        $tail = @(Get-Content -LiteralPath "$logBase.log", "$logBase.err.log" -Encoding UTF8 -ErrorAction SilentlyContinue | Where-Object { $_.Trim() })
+        $last = if ($tail.Count -gt 0) { $tail[-1].Trim() } else { '(no output)' }
+        $ok = (-not $r.TimedOut) -and ($r.Code -eq 0)
+        if ($ok) { $passed++ }
+        $detail = "exit $($r.Code), $($r.Minutes) min: $last"
+        if (-not $ok -and $tail.Count -gt 1) { $detail += " ($($tail.Count) lines, see $(Split-Path -Leaf $logBase).log)" }
+        Add-Row 'G' $g.Name $(if ($ok) { 'passed' } else { 'failed' }) $detail $command
+        Write-Host "    $detail" -ForegroundColor $(if ($ok) { 'Green' } else { 'Red' })
+    }
+    $script:GuardLine = if ($passed -eq $GuardChecks.Count) { "passed ($passed/$($GuardChecks.Count) checks, base $GuardBase)" } else { "FAILED ($passed/$($GuardChecks.Count) checks passed, base $GuardBase)" }
+    return ($passed -eq $GuardChecks.Count)
+}
+
 function Write-Summary([string]$buildLine) {
     $lines = @("# Optimised tests $stamp", '',
         "- Repo: $repo (commit $(& git -C $repo rev-parse --short HEAD 2>$null))",
         "- Tier: $Tier$(if ($Only) { ' (only)' }), filter: $(if ($Filter) { $Filter } else { 'none' }), SQL: $(if ($IncludeSql) { 'included, groups of 5' } else { 'excluded' })",
         "- SQL Server classes found: $($script:SqlClasses.Count)",
-        "- T0 build: $buildLine", '',
+        "- T0 build: $buildLine",
+        "- G module guard (must pass): $script:GuardLine", '',
         '| Tier | Step | Result | Detail |', '|---|---|---|---|')
     foreach ($r in $script:Rows) { $lines += "| $($r.Tier) | $($r.Step) | $($r.Result) | $(($r.Detail -replace '\|', '/')) |" }
     $todo = @($script:Rows | Where-Object { $_.Result -in @('not done', 'timeout', 'failed') -and $_.Command })
@@ -313,6 +361,14 @@ if ($buildCode -ne 0) {
 
 $allOk = ($buildCode -eq 0)
 $first = if ($Only) { $Tier } else { 1 }
+
+# G: the module guard before T1 (it needs no build, so it runs even when the build failed)
+$script:GuardLine = 'not run'
+$guardOk = Invoke-GuardStep
+$allOk = $allOk -and $guardOk
+if (-not $guardOk -and -not $ContinueOnFailure -and -not $script:Stop) {
+    $script:Stop = 'the module guard (G) failed (pass -ContinueOnFailure to go on)'
+}
 
 if ($Tier -eq 0) {
     if ($Filter) {
