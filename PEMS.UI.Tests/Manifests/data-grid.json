@@ -180,6 +180,49 @@
               "additionalProperties": {
                 "type": "string"
               }
+            },
+            "icons": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "labels": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "showAvatar": {
+              "type": "boolean"
+            },
+            "action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "hideZero": {
+              "type": "boolean"
+            },
+            "inlineActions": {
+              "type": [
+                "string",
+                "integer"
+              ],
+              "pattern": "^-?(?:0|[1-9]\\d*)$"
+            },
+            "revealOnHover": {
+              "type": "boolean"
+            },
+            "overdueField": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
@@ -377,6 +420,20 @@
             ]
           },
           "selected": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "selectRows": {
             "oneOf": [
               {
                 "type": "string"
@@ -703,6 +760,21 @@
             },
             "tone": {
               "type": "string"
+            },
+            "icon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "overflow": {
+              "type": "boolean"
+            },
+            "whenParam": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
@@ -847,6 +919,21 @@
               "string",
               "null"
             ]
+          },
+          "titleField": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "paneActions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
           },
           "pane": {
             "type": "string"
@@ -1083,6 +1170,18 @@
         ],
         "additionalProperties": false
       },
+      "rowToneField": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "bulkPosition": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
       "attributes": {
         "type": [
           "object",
@@ -1265,6 +1364,8 @@
     "dockLinks",
     "settings",
     "rowDetail",
+    "rowToneField",
+    "bulkPosition",
     "attributes"
   ]
 }

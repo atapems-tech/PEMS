@@ -63,7 +63,7 @@
         var stateKey = 'PemsGrid.state.' + root.id;
         var viewsKey = cfg.viewsKey ? 'PemsGrid.views.' + cfg.viewsKey : null;
 
-        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' && cfg.pageSize !== 1 && (c.width || 140) <= 220 ? 'end' : null), align: c.align || null, href: c.href || null, icon: c.icon || null, iconOff: c.iconOff || null, subtitleKey: c.subtitleKey || null, tones: c.tones || null }; });
+        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' && cfg.pageSize !== 1 && (c.width || 140) <= 220 ? 'end' : null), align: c.align || null, href: c.href || null, icon: c.icon || null, iconOff: c.iconOff || null, subtitleKey: c.subtitleKey || null, tones: c.tones || null, icons: c.icons || null, labels: c.labels || null, showAvatar: !!c.showAvatar, action: c.action || null, hideZero: !!c.hideZero, inlineActions: c.inlineActions || 1, revealOnHover: !!c.revealOnHover, overdueField: c.overdueField || null }; });
         // SCRUM-947 (R4): a count button per row that opens a small table of the items of an array value of the row; its column is neither sorted nor filtered
         var detail = cfg.rowDetail && cfg.rowDetail.key && Array.isArray(cfg.rowDetail.columns) && cfg.rowDetail.columns.length ? cfg.rowDetail : null;
         if (detail) cols.forEach(function (c) { if (c.key === detail.column) { c.sortable = false; c.filterable = false; } });
@@ -146,6 +146,39 @@
             pgSize.addEventListener('change', function () { cfg.pageSize = parseInt(pgSize.value, 10) || 50; if (S) { prefs.pageSize = cfg.pageSize; savePrefs(); } reload(true); });
         }
         var singleRow = cfg.pageSize === 1;
+        var searchWrap = shell.querySelector('.pems-grid__search-wrap');
+        var searchBtn = null;
+        if (!singleRow && look.iconTools && searchWrap) {
+            searchWrap.classList.add('pems-grid__search-pop');
+            searchWrap.hidden = true;
+            var toolsForSearch = shell.querySelector('.pems-grid__tools');
+            if (toolsForSearch) {
+                searchBtn = slot(tpl('dg-search-btn', { button: { attrs: { title: T.search, 'aria-label': T.search } } }), 'button');
+                toolsForSearch.insertBefore(searchBtn, toolsForSearch.firstChild);
+            }
+        }
+        function closePopovers(except) {
+            if (except !== 'panel' && !panel.hidden) panel.hidden = true;
+            if (except !== 'search' && searchBtn && searchWrap && !searchWrap.hidden) {
+                searchWrap.hidden = true;
+                searchBtn.setAttribute('aria-pressed', 'false');
+                searchBtn.classList.remove('is-active');
+            }
+            if (except !== 'pageFilters' && dockedPageFilters && !dockedPageFilters.hidden) {
+                dockedPageFilters.hidden = true;
+                if (pageFiltersBtn) { pageFiltersBtn.setAttribute('aria-pressed', 'false'); pageFiltersBtn.classList.remove('is-active'); }
+            }
+        }
+        function openSearchPop() {
+            if (searchBtn && searchWrap) {
+                closePopovers('search');
+                searchWrap.hidden = false;
+                searchBtn.setAttribute('aria-pressed', 'true');
+                searchBtn.classList.add('is-active');
+            }
+            searchEl.focus();
+            searchEl.select();
+        }
         if (singleRow) {
             root.classList.add('pems-grid--single-row');
             if (cols.some(function (c) { return c.type === 'actions'; })) {
@@ -163,6 +196,7 @@
                 var pf = host.querySelector('.pems-page-filters:not([data-pems-docked])');
                 if (pf && pageFiltersBtn && (pf.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
                     pf.setAttribute('data-pems-docked', '1');
+                    pf.classList.add('pems-grid__pf-pop');
                     pf.hidden = true;
                     dockedPageFilters = pf;
                     var tb = shell.querySelector('.pems-grid__toolbar');
@@ -207,13 +241,35 @@
         }
         if (!cfg.exportUrl) slot(shell, 'exportBtn').remove();
         if (!viewsKey) slot(shell, 'viewsBtn').remove();
+        var bulkBottom = cfg.bulkPosition === 'bottom';
+        if (bulkBottom) {
+            bulk.classList.add('pems-grid__bulk--bottom');
+            shell.appendChild(bulk);
+            var clearBtnEl = slot(bulk, 'clearBtn');
+            if (clearBtnEl) { clearBtnEl.textContent = '×'; clearBtnEl.setAttribute('title', T.clearSelection || 'Clear'); clearBtnEl.setAttribute('aria-label', T.clearSelection || 'Clear'); }
+        }
 
         // ---- SCRUM-845 (R2 F-e): the Settings button and the reading pane (the scroller and the pane side by side in a body box)
-        var pane = null, paneBox = null, paneFrame = null, paneOpen = null;
+        var pane = null, paneBox = null, paneFrame = null, paneOpen = null, paneTitle = null, paneActionsBox = null, paneActiveId = null, paneBtn = null;
         if (S && !singleRow) {
+            var toolsEl = shell.querySelector('.pems-grid__tools');
+            if (S.previewUrl && toolsEl) {
+                paneBtn = slot(tpl('dg-pane-btn', { button: { attrs: { title: S.texts.readingPane, 'aria-label': S.texts.readingPane } } }), 'button');
+                if (!look.iconTools) { paneBtn.textContent = S.texts.readingPane; paneBtn.classList.remove('pems-grid__tool-icon'); paneBtn.removeAttribute('title'); }
+                paneBtn.addEventListener('click', function () {
+                    if (pane && !pane.hidden) {
+                        prefs.pane = 'off'; savePrefs(); closePane();
+                    } else {
+                        prefs.pane = 'side'; savePrefs();
+                        var targetItem = (cursor >= 0 ? rowAt(cursor) : null) || rowAt(0);
+                        if (targetItem && previewOf(targetItem)) showPane(targetItem);
+                        else if (paneBtn) paneBtn.setAttribute('aria-pressed', 'true');
+                    }
+                });
+                toolsEl.appendChild(paneBtn);
+            }
             var setBtn = slot(tpl('dg-settings-btn', { button: { attrs: { title: S.texts.settings, 'aria-label': S.texts.settings } } }), 'button');
             if (!look.iconTools) { setBtn.textContent = S.texts.settings; setBtn.classList.remove('pems-grid__tool-icon'); setBtn.removeAttribute('title'); }
-            var toolsEl = shell.querySelector('.pems-grid__tools');
             if (toolsEl) toolsEl.appendChild(setBtn);
             paneBox = tpl('dg-body');
             scroller.parentNode.insertBefore(paneBox, scroller);
@@ -221,7 +277,7 @@
             pane = tpl('dg-pane', { open: S.texts.openPage, close: { attrs: { 'aria-label': S.texts.close, title: S.texts.close } } });
             pane.hidden = true;
             pane.setAttribute('aria-label', S.texts.readingPane);
-            paneFrame = slot(pane, 'frame'); paneOpen = slot(pane, 'open');
+            paneFrame = slot(pane, 'frame'); paneOpen = slot(pane, 'open'); paneTitle = slot(pane, 'title'); paneActionsBox = slot(pane, 'actions');
             paneFrame.setAttribute('title', S.texts.readingPane);
             paneFrame.addEventListener('load', function () { plainFrame(paneFrame); });
             slot(pane, 'close').addEventListener('click', function () { closePane(); scroller.focus(); });
@@ -235,13 +291,37 @@
         function showPane(item) {
             var href = previewOf(item);
             if (!href) return;
+            paneActiveId = item && cfg.idField ? String(item[cfg.idField]) : null;
+            if (paneTitle) paneTitle.textContent = (S.titleField && item && item[S.titleField] != null) ? String(item[S.titleField]) : '';
+            if (paneActionsBox) {
+                paneActionsBox.textContent = '';
+                if (Array.isArray(S.paneActions) && S.paneActions.length) {
+                    S.paneActions.forEach(function (key) {
+                        var a = rowAction(key);
+                        if (!a || !holds(a.showWhen, item)) return;
+                        var url = actionUrl(a, item);
+                        var el = tpl('dg-row-link'), node = slot(el, 'link');
+                        var ic = iconOf(a);
+                        if (ic) node.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + ic, 'aria-hidden': 'true' } } }));
+                        node.setAttribute('href', url);
+                        node.setAttribute('title', a.label);
+                        node.setAttribute('aria-label', a.label);
+                        node.classList.add('pems-grid__icon-btn', 'text-body-secondary');
+                        paneActionsBox.appendChild(el);
+                    });
+                }
+            }
             paneFrame.setAttribute('src', href);
             paneOpen.setAttribute('href', rowTarget(item) || href);
-            if (pane.hidden) { pane.hidden = false; paneBox.classList.add('has-pane'); offsets = layoutColumns(); buildHeader(); draw(); }
+            if (paneBtn) paneBtn.setAttribute('aria-pressed', 'true');
+            if (pane.hidden) { pane.hidden = false; paneBox.classList.add('has-pane'); offsets = layoutColumns(); buildHeader(); }
+            draw();
         }
         function closePane() {
             if (!pane || pane.hidden) return;
+            paneActiveId = null;
             pane.hidden = true; paneFrame.removeAttribute('src'); paneBox.classList.remove('has-pane');
+            if (paneBtn) paneBtn.setAttribute('aria-pressed', 'false');
             offsets = layoutColumns(); buildHeader(); draw();
         }
         // the action of the row action column with this key
@@ -343,7 +423,11 @@
             var btn = slot(shell, 'columnsBtn'); if (btn && btn.focus) btn.focus();
         }
 
-        function rowHeight() { return state.density === 'compact' ? Math.round(cfg.rowHeight * 0.72) : cfg.rowHeight; }
+        function hasSubtitleCol() { return cols.some(function (c) { return c.visible && !!c.subtitleKey; }); }
+        function rowHeight() {
+            if (hasSubtitleCol()) return state.density === 'compact' ? 46 : 56;
+            return state.density === 'compact' ? Math.round(cfg.rowHeight * 0.72) : cfg.rowHeight;
+        }
         function visibleCols() { return cols.filter(function (c) { return c.visible; }); }
 
         // ---- the column template and the pinned offsets (with global horizontal auto-fit)
@@ -370,7 +454,12 @@
                     var scale = targetFlex / flexSum;
                     effWidths = vc.map(function (c, idx) {
                         if (c.type === 'actions' || c.pinned) return rawWidths[idx];
-                        var minW = (c.type === 'number' || c.type === 'boolean') ? 56 : 78;
+                        var minW = c.subtitleKey ? Math.max(240, Math.min(c.width || 280, 320))
+                            : c.type === 'icon' ? 42
+                            : (c.type === 'number' || c.type === 'bool' || c.type === 'boolean') ? 56
+                            : c.type === 'badge' ? 92
+                            : (c.type === 'date' || c.type === 'due-date') ? 98
+                            : 108;
                         return Math.max(minW, Math.round(rawWidths[idx] * scale));
                     });
                 }
@@ -394,7 +483,8 @@
             var footerH = footer ? footer.offsetHeight : 44;
             var kpiDock = shell.querySelector('.pems-grid__summary-dock');
             var kpiH = kpiDock ? kpiDock.offsetHeight : 0;
-            var target = Math.max(320, Math.floor(window.innerHeight - rect.top - footerH - kpiH - 20));
+            var bulkH = (bulkBottom && bulk && !bulk.hidden) ? bulk.offsetHeight + 6 : 0;
+            var target = Math.max(320, Math.floor(window.innerHeight - rect.top - footerH - kpiH - bulkH - 18));
             scroller.style.blockSize = target + 'px';
             scroller.style.maxBlockSize = target + 'px';
         }
@@ -478,30 +568,53 @@
         // #nav on every list and guessed the icons from the text; the baseline leaves the links where the page puts them.
         var dockCfg = cfg.dockLinks && cfg.dockLinks.from ? cfg.dockLinks : null;
         if (!singleRow && dockCfg) {
-            var actionsBar = document.getElementById(dockCfg.from);
             var navBar = dockCfg.to === 'nav' ? document.getElementById(dockCfg.nav || 'nav') : null;
             var toolsBox = shell.querySelector('.pems-grid__tools');
             var targetBox = navBar || toolsBox;
-            if (actionsBar && !actionsBar.hasAttribute('data-pems-docked') && targetBox && (actionsBar.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+            var icons = Array.isArray(dockCfg.icons) ? dockCfg.icons : [];
+            var iconCursor = 0;
+            String(dockCfg.from).split(',').map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (srcId) {
+                var actionsBar = document.getElementById(srcId);
+                if (!actionsBar || actionsBar.hasAttribute('data-pems-docked') || !targetBox) return;
                 var links = Array.prototype.slice.call(actionsBar.querySelectorAll('a'));
-                var icons = Array.isArray(dockCfg.icons) ? dockCfg.icons : [];
-                if (links.length > 0) {
-                    actionsBar.setAttribute('data-pems-docked', '1');
-                    links.forEach(function (a, i) {
-                        var label = linkLabel(a);
-                        var icon = icons[i];
-                        a.classList.add('btn', 'btn-sm', 'btn-outline-secondary');
-                        if (icon) {
-                            a.classList.add('pems-grid__tool-icon', 'pems-grid__footer-icon');
+                if (links.length === 0) return;
+                actionsBar.setAttribute('data-pems-docked', '1');
+                links.forEach(function (a) {
+                    var label = linkLabel(a);
+                    var icon = icons[iconCursor++];
+                    a.classList.add('btn', 'btn-sm', 'btn-outline-secondary');
+                    if (icon) {
+                        a.classList.add('pems-grid__tool-icon');
+                        a.setAttribute('title', label);
+                        a.setAttribute('aria-label', label);
+                        a.textContent = '';
+                        if (String(icon).indexOf('bi-') === 0) {
+                            a.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + icon, 'aria-hidden': 'true' } } }));
+                        } else {
+                            a.classList.add('pems-grid__footer-icon');
                             a.setAttribute('data-icon', String(icon));
-                            a.setAttribute('title', label);
-                            a.setAttribute('aria-label', label);
-                            a.textContent = '';
                         }
-                    });
-                    if (navBar) { actionsBar.classList.add('pems-nav-actions'); navBar.appendChild(actionsBar); }
-                    else { links.forEach(function (a) { toolsBox.appendChild(a); }); actionsBar.hidden = true; }
-                }
+                    }
+                });
+                if (navBar) { actionsBar.classList.add('pems-nav-actions'); navBar.appendChild(actionsBar); }
+                else { links.forEach(function (a) { toolsBox.appendChild(a); }); actionsBar.hidden = true; }
+            });
+        }
+        // SCRUM-1249: dock a nearby segmented view switcher (e.g. Flat / Thread) minimally into the grid toolbar
+        if (!singleRow && look.iconTools) {
+            var toolbarEl = shell.querySelector('.pems-grid__toolbar');
+            var toolsBoxSeg = shell.querySelector('.pems-grid__tools');
+            var segScope = root.closest('.pems-mailbox__main, main') || document;
+            var segNav = segScope.querySelector('.pems-sidenav[data-pems-variant="segmented"]:not([data-pems-docked])');
+            if (toolbarEl && toolsBoxSeg && segNav && (segNav.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+                segNav.setAttribute('data-pems-docked', '1');
+                segNav.classList.add('pems-grid__view-switch');
+                Array.prototype.forEach.call(segNav.querySelectorAll('a.pems-sidenav__item'), function (a) {
+                    var txt = (a.textContent || '').trim();
+                    if (txt && !a.getAttribute('title')) a.setAttribute('title', txt);
+                    if (txt && !a.getAttribute('aria-label')) a.setAttribute('aria-label', txt);
+                });
+                toolbarEl.insertBefore(segNav, toolsBoxSeg);
             }
         }
         var offsets = {};
@@ -704,6 +817,11 @@
                 if (!item) row.classList.add('is-loading');
                 if (id !== null && selection[id]) { row.classList.add('is-selected'); row.setAttribute('aria-selected', 'true'); }
                 if (item && cfg.emphasisField && item[cfg.emphasisField]) row.classList.add('is-emphasis');   // SCRUM-845: e.g. an unread letter
+                if (item && cfg.rowToneField && item[cfg.rowToneField]) {
+                    var rt = String(item[cfg.rowToneField]).toLowerCase();
+                    if (/^(danger|warning|muted|strikethrough)$/.test(rt)) row.classList.add('pems-grid__row--' + rt);
+                }
+                if (paneActiveId !== null && id === paneActiveId) row.classList.add('is-pane-active');
                 if (i === cursor) row.classList.add('is-cursor');   // SCRUM-845: the row the keyboard shortcuts act on
                 if (cfg.selectable) {
                     var box = tpl('dg-check');
@@ -724,8 +842,8 @@
             statusEl.textContent = shown;
             scroller.setAttribute('aria-rowcount', String(count + 1));
             scroller.setAttribute('aria-colcount', String(vc.length + (cfg.selectable ? 1 : 0)));
-            // Auto-height for small tables (<= 8 rows) so sub-tables do not leave blank white space
-            var isSmall = !singleRow && total !== null && total <= 8;
+            // Auto-height for small sub-tables (<= 8 rows), while fit="viewport" grids keep full-screen height
+            var isSmall = !singleRow && !fitViewport && total !== null && total <= 8;
             if (isSmall !== lastSmallState) {
                 lastSmallState = isSmall;
                 root.classList.toggle('pems-grid--auto-height', isSmall);
@@ -889,7 +1007,14 @@
                     node.textContent = a.label;
                     node.classList.add('btn-outline-' + (a.tone || 'secondary'));
                 }
-                if (post) node.addEventListener('click', function () { runRowAction(a, url, id, item); }); else node.setAttribute('href', url);
+                if (post) node.addEventListener('click', function () { runRowAction(a, url, id, item); });
+                else if (a.key === 'preview' && url && url.indexOf('/Files/Preview/') === 0) {
+                    node.setAttribute('href', url);
+                    node.addEventListener('click', function (ev) {
+                        ev.preventDefault();
+                        openFormModal(url, (item && item.file) ? String(item.file) : a.label, node);
+                    });
+                } else node.setAttribute('href', url);
                 container.appendChild(el);
             }
             if (item) {
@@ -928,11 +1053,27 @@
                         box.appendChild(more);
                     }
                 } else {
-                    actions.slice(0, 1).forEach(function (a) { appendAction(a, box, 'icon'); });
-                    if (actions.length > 1) {
+                    var inlineCount = Math.max(1, c.inlineActions || 1);
+                    if (c.revealOnHover) box.classList.add('pems-grid__actions--hover');
+                    if (pane && previewOf(item)) {
+                        var pv = tpl('dg-row-button'), pvBtn = slot(pv, 'button');
+                        pvBtn.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi bi-eye', 'aria-hidden': 'true' } } }));
+                        pvBtn.setAttribute('title', S.texts.readingPane);
+                        pvBtn.setAttribute('aria-label', S.texts.readingPane);
+                        pvBtn.classList.add('pems-grid__icon-btn', 'text-primary');
+                        pvBtn.addEventListener('click', function (ev) {
+                            ev.stopPropagation();
+                            markRead(item);
+                            prefs.pane = 'side'; savePrefs();
+                            showPane(item);
+                        });
+                        box.appendChild(pv);
+                    }
+                    actions.slice(0, inlineCount).forEach(function (a) { appendAction(a, box, 'icon'); });
+                    if (actions.length > inlineCount) {
                         var more2 = tpl('dg-row-more', { toggle: { attrs: { title: T.more, 'aria-label': T.more } } });
                         var menu2 = slot(more2, 'menu');
-                        actions.slice(1).forEach(function (a) { appendAction(a, menu2, 'menu'); });
+                        actions.slice(inlineCount).forEach(function (a) { appendAction(a, menu2, 'menu'); });
                         more2.addEventListener('toggle', function () {
                             if (!more2.open) return;
                             var r = more2.getBoundingClientRect(), sr = scroller.getBoundingClientRect();
@@ -959,27 +1100,79 @@
             if (detail && item && c.key === detail.column) return detailCell(c, item, at);
             var v = item ? item[c.key] : null, cell;
             if (c.type === 'icon') {
-                // SCRUM-845: an icon for a true value (icon) or a false one (iconOff), the header as its accessible name
+                // SCRUM-845 / SCRUM-1249: an icon for true (icon) or false (iconOff); when c.action is set, clicking invokes that post row action
                 cell = tpl('dg-cell', { text: '' });
                 var cls = item ? (v ? c.icon : c.iconOff) : null;
-                if (cls) cell.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + cls + (v ? ' pems-grid__icon-on' : ' pems-grid__icon-off'), role: 'img', 'aria-label': c.header || '', title: c.header || '' } } }));
+                if (cls) {
+                    var linkedAction = c.action ? rowAction(c.action) : null;
+                    if (linkedAction && item && holds(linkedAction.showWhen, item)) {
+                        var btnWrap = tpl('dg-cell-icon-btn', {
+                            btn: { attrs: { 'aria-label': c.header || linkedAction.label || '', title: c.header || linkedAction.label || '', 'aria-pressed': v ? 'true' : 'false' } },
+                            icon: { attrs: { class: 'bi ' + cls + (v ? ' pems-grid__icon-on' : ' pems-grid__icon-off'), 'aria-hidden': 'true' } }
+                        });
+                        btnWrap.addEventListener('click', (function (act, it) {
+                            return function (ev) {
+                                ev.stopPropagation();
+                                var u = actionUrl(act, it);
+                                if (u && act.method === 'post') runRowAction(act, u, String(it[cfg.idField]), it);
+                            };
+                        })(linkedAction, item));
+                        cell.appendChild(btnWrap);
+                    } else {
+                        cell.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + cls + (v ? ' pems-grid__icon-on' : ' pems-grid__icon-off'), role: 'img', 'aria-label': c.header || '', title: c.header || '' } } }));
+                    }
+                }
                 cell.classList.add('is-align-center');
                 pinCell(cell, c);
                 return cell;
             }
             if (item && c.type === 'badge' && v != null && v !== '') {
-                cell = tpl('dg-cell-badge', { text: String(v) });
-                // a column's own tone map wins over the guess from the word (neutral: no colour)
+                var rawVal = String(v);
+                var displayLabel = (c.labels && Object.prototype.hasOwnProperty.call(c.labels, rawVal)) ? c.labels[rawVal] : rawVal;
+                var iconCls = (c.icons && Object.prototype.hasOwnProperty.call(c.icons, rawVal)) ? c.icons[rawVal] : '';
+                if (iconCls) {
+                    cell = tpl('dg-cell-badge-icon', { text: displayLabel, icon: { attrs: { class: 'bi ' + iconCls + ' pems-grid__badge-icon' } } });
+                } else {
+                    cell = tpl('dg-cell-badge', { text: displayLabel });
+                }
                 var tone = c.tones && Object.prototype.hasOwnProperty.call(c.tones, String(v)) ? c.tones[String(v)] : badgeTone(String(v));
-                if (!/^(success|danger|warning|info)$/.test(tone || '')) tone = '';
+                if (!/^(success|danger|warning|info|primary|accent|neutral)$/.test(tone || '')) tone = '';
                 if (tone) { var b = cell.querySelector('.badge'); if (b) b.classList.add('pems-grid__badge--' + tone); }
+            }
+            else if (item && c.type === 'due-date' && v != null && v !== '') {
+                var isFaDue = (document.documentElement.lang || '').toLowerCase().indexOf('fa') === 0;
+                var isoDue = String(v).slice(0, 10);
+                var fmtDue = isoDue;
+                if (isFaDue && PERSIAN_DATE_FMT && /^\d{4}-\d{2}-\d{2}$/.test(isoDue)) {
+                    try { fmtDue = PERSIAN_DATE_FMT.format(new Date(isoDue + 'T12:00:00Z')); } catch (e) { fmtDue = isoDue; }
+                }
+                var dueMs = Date.parse(isoDue + 'T00:00:00Z');
+                var todayUtc = new Date();
+                var todayMs = Date.UTC(todayUtc.getUTCFullYear(), todayUtc.getUTCMonth(), todayUtc.getUTCDate());
+                var diffDays = isNaN(dueMs) ? 0 : Math.round((dueMs - todayMs) / 86400000);
+                var isOverdue = (c.overdueField && !!item[c.overdueField]) || diffDays < 0;
+                var isSoon = !isOverdue && diffDays <= 2;
+                var dueLabel = fmtDue;
+                if (isOverdue && diffDays < 0) {
+                    var od = Math.abs(diffDays);
+                    dueLabel = isFaDue ? (od.toLocaleString('fa-IR') + ' روز معوق') : (od + (od === 1 ? ' day overdue' : ' days overdue'));
+                } else if (diffDays === 0) {
+                    dueLabel = isFaDue ? 'امروز' : 'Due today';
+                } else if (isSoon) {
+                    dueLabel = isFaDue ? (diffDays.toLocaleString('fa-IR') + ' روز مانده') : (diffDays + (diffDays === 1 ? ' day left' : ' days left'));
+                }
+                var dueIcon = isOverdue ? 'bi bi-exclamation-triangle pems-grid__due-icon' : (isSoon ? 'bi bi-clock pems-grid__due-icon' : 'pems-grid__due-icon');
+                cell = tpl('dg-cell-due', { text: dueLabel, icon: { attrs: { class: dueIcon } } });
+                if (isOverdue) cell.classList.add('pems-grid__due--overdue');
+                else if (isSoon) cell.classList.add('pems-grid__due--soon');
+                cell.setAttribute('title', fmtDue);
             }
             else {
                 var isFa = (document.documentElement.lang || '').toLowerCase().indexOf('fa') === 0;
                 var text = '';
                 if (item && v != null) {
                     if (c.type === 'bool') text = v ? '✓' : '';
-                    else if (c.type === 'date') {
+                    else if (c.type === 'date' || c.type === 'due-date') {
                         var iso = String(v).slice(0, 10);
                         if (isFa && PERSIAN_DATE_FMT && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
                             try { text = PERSIAN_DATE_FMT.format(new Date(iso + 'T12:00:00Z')); }
@@ -987,14 +1180,42 @@
                         } else text = iso;
                     }
                     else if (c.type === 'datetime') text = String(v).slice(0, 16).replace('T', ' ');
-                    else if (c.type === 'number' && typeof v === 'number') text = v.toLocaleString(isFa ? 'fa-IR' : 'en');
-                    else text = String(v);
+                    else if (c.type === 'number' && typeof v === 'number') text = (c.hideZero && v === 0) ? '—' : v.toLocaleString(isFa ? 'fa-IR' : 'en');
+                    else {
+                        var rawStr = String(v);
+                        text = (c.labels && Object.prototype.hasOwnProperty.call(c.labels, rawStr)) ? c.labels[rawStr] : rawStr;
+                    }
                 }
-                cell = tpl('dg-cell', { text: text });
+                if (c.showAvatar && item && text) {
+                    var trimmed = text.trim();
+                    var parts = trimmed.split(/\s+/);
+                    var initials = parts.length >= 2 ? (parts[0][0] + parts[parts.length - 1][0]) : trimmed.slice(0, 2);
+                    var hash = 0;
+                    for (var hi = 0; hi < trimmed.length; hi++) hash = ((hash << 5) - hash + trimmed.charCodeAt(hi)) | 0;
+                    var toneIdx = Math.abs(hash) % 7;
+                    cell = tpl('dg-cell-avatar', { av: { text: initials.toUpperCase(), attrs: { class: 'pems-grid__avatar pems-grid__avatar--' + toneIdx } }, text: text });
+                } else {
+                    cell = tpl('dg-cell', { text: text });
+                    if (c.type === 'number' && c.icon && item && typeof v === 'number' && v > 0) {
+                        cell.textContent = '';
+                        cell.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + c.icon + ' pems-grid__num-icon', 'aria-hidden': 'true' } } }));
+                        cell.appendChild(document.createTextNode(' ' + text));
+                    }
+                }
                 // SCRUM-835: a column with href shows its value as a link; {value}, {id} and (R2 of the Typed Baseline) {raw.field}, another value of the row, are replaced, as in a row action
                 var cellHref = c.href && item && text ? actionUrl({ url: c.href.split('{value}').join(encodeURIComponent(String(v))) }, item) : '';
                 if (cellHref) {
                     cell = tpl('dg-cell-link', { text: { text: text, attrs: { href: cellHref } } });
+                    if (paneOn(item)) {
+                        var linkEl = slot(cell, 'text');
+                        if (linkEl) linkEl.addEventListener('click', (function (it, idx) {
+                            return function (ev) {
+                                if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button !== 0) return;
+                                ev.preventDefault();
+                                openRow(it, idx);
+                            };
+                        })(item, at));
+                    }
                 }
                 if (text && (c.type === 'datetime' || c.type === 'date' || /^\.[a-z0-9]{2,5}$/i.test(text) || (/^[A-Za-z0-9\/][A-Za-z0-9._\/\-() ?=&]+$/.test(text) && /[-_/.]/.test(text)))) {
                     if (!c.pinned) cell.setAttribute('dir', 'ltr');
@@ -1029,23 +1250,92 @@
             draw();
         }
         function clearSelection() { selection = {}; allMatching = false; }
+        function matchesWhenParam(expr) {
+            if (!expr) return true;
+            var qs = new URLSearchParams(window.location.search || '');
+            return String(expr).split('&').every(function (part) {
+                var idxNe = part.indexOf('!=');
+                if (idxNe > 0) {
+                    var kNe = part.slice(0, idxNe).trim(), vNe = part.slice(idxNe + 2).trim().toLowerCase();
+                    return (qs.get(kNe) || '').trim().toLowerCase() !== vNe;
+                }
+                var idxEq = part.indexOf('=');
+                if (idxEq > 0) {
+                    var kEq = part.slice(0, idxEq).trim(), vEq = part.slice(idxEq + 1).trim().toLowerCase();
+                    return (qs.get(kEq) || '').trim().toLowerCase() === vEq;
+                }
+                return true;
+            });
+        }
         function updateBulk() {
             var n = allMatching ? total : Object.keys(selection).length;
+            var allowed = cfg.bulkActions.filter(function (a) { return matchesWhenParam(a.whenParam); });
+            if (bulkBottom) {
+                bulk.hidden = !cfg.selectable || allowed.length === 0;
+                if (bulk.hidden) return;
+                bulk.classList.toggle('has-selection', n > 0);
+                slot(bulk, 'bulkText').textContent = n === 0 ? (T.selectRows || 'Select rows to act on them') : fmt(T.selected, n);
+                var clearBtn = slot(bulk, 'clearBtn');
+                if (clearBtn) clearBtn.hidden = n === 0;
+                var holder = slot(bulk, 'bulkActions');
+                holder.textContent = '';
+                var primaryActs = allowed.filter(function (a) { return !a.overflow; });
+                var overflowActs = allowed.filter(function (a) { return !!a.overflow; });
+                primaryActs.forEach(function (a) {
+                    var isDanger = a.tone === 'danger';
+                    var b = tpl('dg-bulk-icon', {
+                        button: { attrs: { title: a.label, 'aria-label': a.label } },
+                        icon: { attrs: { class: a.icon ? ('bi ' + a.icon) : 'bi bi-check2' } },
+                        text: a.icon ? '' : a.label
+                    });
+                    var btn = slot(b, 'button');
+                    btn.classList.add(isDanger ? 'btn-outline-danger' : 'btn-outline-secondary');
+                    if (a.icon) btn.classList.add('pems-grid__bulk-btn--icon');
+                    btn.disabled = n === 0;
+                    btn.addEventListener('click', function () { if (n > 0) runBulk(a); });
+                    holder.appendChild(b);
+                });
+                if (overflowActs.length > 0) {
+                    var moreEl = tpl('dg-bulk-more', { label: T.more || 'More' });
+                    var toggleEl = slot(moreEl, 'toggle');
+                    if (n === 0) { moreEl.classList.add('is-disabled'); toggleEl.setAttribute('aria-disabled', 'true'); }
+                    moreEl.addEventListener('toggle', function () { if (n === 0 && moreEl.open) moreEl.open = false; });
+                    var menuEl = slot(moreEl, 'menu');
+                    overflowActs.forEach(function (a) {
+                        var mi = tpl('dg-bulk-menu-item', {
+                            icon: { attrs: { class: a.icon ? ('bi ' + a.icon) : 'bi bi-dot' } },
+                            text: a.label
+                        });
+                        var mbtn = slot(mi, 'button');
+                        if (a.tone === 'danger') mbtn.classList.add('text-danger');
+                        mbtn.disabled = n === 0;
+                        mbtn.addEventListener('click', function () { moreEl.open = false; if (n > 0) runBulk(a); });
+                        menuEl.appendChild(mi);
+                    });
+                    holder.appendChild(moreEl);
+                }
+                if (n > 0 && !allMatching && total && n < total) {
+                    var allLink = tpl('dg-bulk-link', { button: fmt(T.selectAllMatching, total) });
+                    slot(allLink, 'button').addEventListener('click', function () { allMatching = true; draw(); });
+                    holder.appendChild(allLink);
+                }
+                return;
+            }
             bulk.hidden = !cfg.selectable || n === 0;
             if (bulk.hidden) return;
             slot(bulk, 'bulkText').textContent = fmt(T.selected, n);
-            var holder = slot(bulk, 'bulkActions');
-            holder.textContent = '';
+            var holder2 = slot(bulk, 'bulkActions');
+            holder2.textContent = '';
             if (!allMatching && total && n < total) {
-                var all = tpl('dg-bulk-link', { button: fmt(T.selectAllMatching, total) });
-                slot(all, 'button').addEventListener('click', function () { allMatching = true; draw(); });
-                holder.appendChild(all);
+                var all2 = tpl('dg-bulk-link', { button: fmt(T.selectAllMatching, total) });
+                slot(all2, 'button').addEventListener('click', function () { allMatching = true; draw(); });
+                holder2.appendChild(all2);
             }
-            cfg.bulkActions.forEach(function (a) {
-                var b = tpl('dg-bulk-action', { button: a.label });
-                var btn = slot(b, 'button'); btn.classList.add('btn-' + (a.tone || 'primary'));
-                btn.addEventListener('click', function () { runBulk(a); });
-                holder.appendChild(b);
+            allowed.forEach(function (a) {
+                var b2 = tpl('dg-bulk-action', { button: a.label });
+                var btn2 = slot(b2, 'button'); btn2.classList.add('btn-' + (a.tone || 'primary'));
+                btn2.addEventListener('click', function () { runBulk(a); });
+                holder2.appendChild(b2);
             });
         }
         function resolveBulkIds() {
@@ -1167,10 +1457,24 @@
             var act = e.target.closest('[data-act]');
             if (!act) return;
             var kind = act.getAttribute('data-act');
-            if (kind === 'pageFilters' && dockedPageFilters) { dockedPageFilters.hidden = !dockedPageFilters.hidden; act.setAttribute('aria-pressed', dockedPageFilters.hidden ? 'false' : 'true'); act.classList.toggle('is-active', !dockedPageFilters.hidden); }
+            if (kind === 'searchToggle' && searchWrap && searchBtn) {
+                var opening = searchWrap.hidden;
+                closePopovers(opening ? 'search' : null);
+                searchWrap.hidden = !opening;
+                searchBtn.setAttribute('aria-pressed', opening ? 'true' : 'false');
+                searchBtn.classList.toggle('is-active', opening);
+                if (opening) { searchEl.focus(); searchEl.select(); }
+            }
+            else if (kind === 'pageFilters' && dockedPageFilters) {
+                var openPf = dockedPageFilters.hidden;
+                closePopovers(openPf ? 'pageFilters' : null);
+                dockedPageFilters.hidden = !openPf;
+                act.setAttribute('aria-pressed', openPf ? 'true' : 'false');
+                act.classList.toggle('is-active', openPf);
+            }
             else if (kind === 'summary' && dockedSummary) { dockedSummary.hidden = !dockedSummary.hidden; act.setAttribute('aria-pressed', dockedSummary.hidden ? 'false' : 'true'); act.classList.toggle('is-active', !dockedSummary.hidden); }
             else if (kind === 'filters') { filterRow.hidden = !filterRow.hidden; act.setAttribute('aria-pressed', filterRow.hidden ? 'false' : 'true'); act.classList.toggle('is-active', !filterRow.hidden); }
-            else if (kind === 'columns' || kind === 'density' || kind === 'views' || (kind === 'settings' && S)) openPanel(kind);
+            else if (kind === 'columns' || kind === 'density' || kind === 'views' || (kind === 'settings' && S)) { closePopovers('panel'); openPanel(kind); }
             else if (kind === 'export') act.setAttribute('href', cfg.exportUrl + (cfg.exportUrl.indexOf('?') < 0 ? '?' : '&') + query(0).toString());
             else if (kind === 'clearSel') { clearSelection(); draw(); }
             else if (kind === 'prevPage' || kind === 'nextPage' || kind === 'firstPage' || kind === 'lastPage') {
@@ -1184,12 +1488,17 @@
             }
         });
         document.addEventListener('click', function (e) {
-            if (!panel.hidden && !shell.contains(e.target)) panel.hidden = true;
+            if (!shell.contains(e.target)) closePopovers(null);
             shell.querySelectorAll('.pems-grid__more[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); });
         });
         var searchTimer;
         searchEl.value = state.search;
-        searchEl.addEventListener('input', function () { clearTimeout(searchTimer); searchTimer = setTimeout(function () { state.search = searchEl.value.trim(); reload(); }, FILTER_DELAY); });
+        if (searchBtn) searchBtn.classList.toggle('has-query', !!state.search);
+        searchEl.addEventListener('input', function () {
+            if (searchBtn) searchBtn.classList.toggle('has-query', !!searchEl.value.trim());
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(function () { state.search = searchEl.value.trim(); reload(); }, FILTER_DELAY);
+        });
 
         // ---- SCRUM-845: keyboard shortcuts (cfg.keys): a row action of the cursor row, a link, or a command; the first grid of a page with keys owns the keyboard
         if (cfg.keys && cfg.keys.length && !document.documentElement.hasAttribute('data-pems-grid-keys')) {
@@ -1209,20 +1518,28 @@
             document.addEventListener('keydown', function (e) {
                 if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || prefs.keys === false) return;
                 var t = e.target;
+                if (t === searchEl && e.key === 'Escape') { searchEl.blur(); closePopovers(null); e.preventDefault(); return; }
                 if (t && (t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]') || t.isContentEditable)) return;
                 var openDialog = Array.prototype.some.call(document.querySelectorAll('dialog[open], .modal.show, [role="dialog"], [aria-modal="true"]'), function (d) { return d.offsetParent !== null || d.getClientRects().length > 0; });
                 if (openDialog) return;
                 var k = null;
-                cfg.keys.forEach(function (x) { if (!k && (x.key === e.key || (x.key.length === 1 && e.key.length === 1 && x.key.toLowerCase() === e.key.toLowerCase()))) k = x; });
+                cfg.keys.forEach(function (x) {
+                    if (k) return;
+                    if (x.key === e.key || (x.key.length === 1 && e.key.length === 1 && x.key.toLowerCase() === e.key.toLowerCase())) { k = x; return; }
+                    // SCRUM-1249: physical e.code fallback so shortcuts work on Persian (fa) keyboard layout
+                    if (x.key.length === 1 && /^[a-z]$/i.test(x.key) && e.code === ('Key' + x.key.toUpperCase())) { k = x; return; }
+                    if (x.key === '/' && e.code === 'Slash' && !e.shiftKey) { k = x; return; }
+                    if (x.key === '?' && e.code === 'Slash' && e.shiftKey) { k = x; return; }
+                });
                 if (!k) return;
                 var item = cursorItem();
                 if (k.command === 'next') moveCursor(1);
                 else if (k.command === 'prev') moveCursor(-1);
                 else if (k.command === 'select') { if (!item || !cfg.selectable) return; var sid = String(item[cfg.idField]); setSelected(sid, !selection[sid]); draw(); }
                 else if (k.command === 'open') { if (!item || (!rowTarget(item) && !paneOn(item))) return; openRow(item, cursor); }
-                else if (k.command === 'search') searchEl.focus();
+                else if (k.command === 'search') openSearchPop();
                 else if (k.command === 'density') { state.density = state.density === 'compact' ? 'comfortable' : 'compact'; offsets = layoutColumns(); draw(); remember(); }
-                else if (k.command === 'clear') { panel.hidden = true; closePane(); clearSelection(); cursor = -1; draw(); }
+                else if (k.command === 'clear') { closePopovers(null); closePane(); clearSelection(); cursor = -1; draw(); }
                 else if (k.command === 'help') openPanel('keys');
                 else if (k.href) window.location.href = k.href;
                 else if (k.action) {

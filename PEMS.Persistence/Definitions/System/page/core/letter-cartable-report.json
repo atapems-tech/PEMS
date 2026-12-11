@@ -161,6 +161,18 @@
       ],
       "main": [
         {
+          "id": "bklit-host",
+          "component": "script-island",
+          "inputs": {
+            "id": "letter-report-charts",
+            "bootId": "letter-report-boot",
+            "module": "/dist/dashboards/dashboards.js",
+            "styles": [
+              "/dist/dashboards/dashboards.css"
+            ]
+          }
+        },
+        {
           "id": "h-sla",
           "component": "content-blocks",
           "inputs": {
@@ -185,6 +197,29 @@
           }
         },
         {
+          "id": "sla-gauge",
+          "component": "def:entity-chart",
+          "inputs": {
+            "url": "/d/letter-report?f.from={{params.from|url}}&f.to={{params.to|url}}",
+            "kind": "gauge",
+            "valueField": "onTimePercent",
+            "unit": "%",
+            "decimals": 0,
+            "centerLabel": {
+              "en": "On-time SLA",
+              "fa": "پاسخ به‌موقع"
+            },
+            "emptyText": {
+              "en": "No response data for this period",
+              "fa": "برای این بازه داده‌ای از پاسخ‌ها وجود ندارد"
+            },
+            "ariaLabel": {
+              "en": "On-time SLA rate",
+              "fa": "نرخ پاسخگویی به‌موقع"
+            }
+          }
+        },
+        {
           "id": "sla",
           "component": "def:entity-chart",
           "inputs": {
@@ -196,11 +231,14 @@
                 "name": {
                   "en": "Letters",
                   "fa": "نامه‌ها"
-                },
-                "color": "#2563eb"
+                }
               }
             ],
             "kind": "donut",
+            "centerLabel": {
+              "en": "Total",
+              "fa": "مجموع"
+            },
             "emptyText": {
               "en": "No response data for this period",
               "fa": "برای این بازه داده‌ای از پاسخ‌ها وجود ندارد"
@@ -242,11 +280,11 @@
                 "name": {
                   "en": "Received",
                   "fa": "دریافت‌شده"
-                },
-                "color": "#2563eb"
+                }
               }
             ],
             "kind": "bar",
+            "monthly": true,
             "emptyText": {
               "en": "No received letters for this period",
               "fa": "برای این بازه نامه دریافتی وجود ندارد"
@@ -288,8 +326,7 @@
                 "name": {
                   "en": "Received",
                   "fa": "دریافت‌شده"
-                },
-                "color": "#0f766e"
+                }
               }
             ],
             "kind": "hbar",

@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "letter-refer",
+    "openIn": "dialog",
     "title": {
       "en": "Refer the letter",
       "fa": "ارجاع نامه"

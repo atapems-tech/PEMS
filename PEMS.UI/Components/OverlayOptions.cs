@@ -154,6 +154,8 @@ public sealed record StepperOptions
     /// null keeps the baseline row. Any variant works in either orientation.
     /// </summary>
     public string? Orientation { get; init; }
+    /// <summary>SCRUM-1249: when true, omits the stepper markup entirely if <see cref="Steps"/> is empty.</summary>
+    public bool HideWhenEmpty { get; init; }
 }
 
 /// <summary>The variants of <see cref="PemsStepper"/> (Typed Baseline, owner decision 2026-12-02): general look names; <c>default</c> or a variant not listed keeps the baseline look.</summary>
@@ -176,6 +178,8 @@ public sealed record MenuItem
 {
     public required TranslatableText Label { get; init; }
     public required string Href { get; init; }
+    /// <summary>SCRUM-1249: optional Bootstrap icon class for this menu item.</summary>
+    public string? Icon { get; init; }
 }
 
 /// <summary>Inputs of <see cref="PemsMenu"/>: a dropdown menu of links on a native disclosure; it closes on Escape and on an outside click.</summary>
@@ -183,6 +187,10 @@ public sealed record MenuOptions
 {
     public required TranslatableText Label { get; init; }
     public required IReadOnlyList<MenuItem> Items { get; init; }
+    /// <summary>SCRUM-1249: optional Bootstrap icon class shown before the trigger label.</summary>
+    public string? Icon { get; init; }
+    /// <summary>SCRUM-1249: Typed Baseline visual variant (<c>cta</c> for full-width primary action menu; null/default keeps baseline).</summary>
+    public string? Variant { get; init; }
 }
 
 public sealed record NavItem
@@ -193,6 +201,18 @@ public sealed record NavItem
     public bool Active { get; init; }
     /// <summary>SCRUM-845: the value that makes this item the current one (compared with <c>SidePanelNavOptions.Current</c>, ignoring case).</summary>
     public string? Key { get; init; }
+    /// <summary>SCRUM-1249: optional Bootstrap icon class (e.g. <c>bi-inbox</c>).</summary>
+    public string? Icon { get; init; }
+    /// <summary>SCRUM-1249: hide the entire nav item when <see cref="Count"/> is null or zero (conditional folders).</summary>
+    public bool HideWhenZero { get; init; }
+    /// <summary>SCRUM-1249: optional semantic tone for the count pill (<c>accent</c>, <c>danger</c>, <c>warning</c>, <c>neutral</c>).</summary>
+    public string? CountTone { get; init; }
+    /// <summary>SCRUM-1249: optional color token (<c>primary</c>, <c>success</c>, <c>danger</c>, <c>warning</c>, <c>info</c>, <c>secondary</c>, <c>dark</c>) rendered as a small dot.</summary>
+    public string? DotColor { get; init; }
+    /// <summary>SCRUM-1249: optional trailing Bootstrap icon class (e.g. <c>bi-person</c> for personal tags).</summary>
+    public string? FlagIcon { get; init; }
+    /// <summary>SCRUM-1249: optional nesting depth (0..4) for hierarchical navigation trees.</summary>
+    public int Depth { get; init; }
 }
 
 /// <summary>Inputs of <see cref="PemsSidePanelNav"/>: a folder or shortcut rail with counts next to a list (mailbox layout).</summary>
@@ -204,4 +224,16 @@ public sealed record SidePanelNavOptions
     public bool HideZero { get; init; }
     /// <summary>SCRUM-845: the current value (for example <c>{{params.folder}}</c> of the page); the item with the same <c>Key</c> is shown as active. Null or empty: only <c>Active</c> counts.</summary>
     public string? Current { get; init; }
+    /// <summary>SCRUM-1249: fallback key highlighted when <see cref="Current"/> is null or empty.</summary>
+    public string? DefaultKey { get; init; }
+    /// <summary>SCRUM-1249: Typed Baseline visual variant (<c>rail</c> for dark cartable sidebar; null/default keeps baseline).</summary>
+    public string? Variant { get; init; }
+    /// <summary>SCRUM-1249: when true, renders <see cref="Label"/> as a visible section heading above the items.</summary>
+    public bool ShowHeading { get; init; }
+    /// <summary>SCRUM-1249: optional local link shown at the end of the section heading (e.g. manage tags).</summary>
+    public string? HeadingHref { get; init; }
+    /// <summary>SCRUM-1249: optional Bootstrap icon class for <see cref="HeadingHref"/> (default <c>bi-gear</c>).</summary>
+    public string? HeadingIcon { get; init; }
+    /// <summary>SCRUM-1249: optional muted text shown when <see cref="Items"/> has no visible entries.</summary>
+    public TranslatableText? EmptyText { get; init; }
 }

@@ -94,6 +94,8 @@ public sealed record RecordHeroOptions
     public IReadOnlyList<RecordHeroAction>? Actions { get; init; }
     public IReadOnlyList<RecordHeroChip>? Chips { get; init; }
     public IReadOnlyList<RecordNotice>? Notices { get; init; }
+    /// <summary>When true, renders a minimal 1-line collapsible header bar that expands to show full metadata.</summary>
+    public bool Collapsible { get; init; }
 }
 
 /// <summary>The texts of the record view: the yes and no of a bool, the text of an empty value and of a record that is not found.</summary>

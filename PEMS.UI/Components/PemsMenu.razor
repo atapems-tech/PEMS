@@ -1,15 +1,18 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("menu", Category = "navigation", Icon = "bi-three-dots-vertical")]
 @inject IPemsLocale Locale
-<details class="pems-menu" data-pems-menu>
-    <summary class="pems-menu__trigger pems-btn pems-btn--neutral pems-btn--medium">@Locale.Text(Options.Label)</summary>
+<details class="pems-menu" data-pems-menu data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)">
+    <summary class="@TriggerCss()">@if (!string.IsNullOrWhiteSpace(Options.Icon)) {<i class="bi @Options.Icon" aria-hidden="true"></i>}@Locale.Text(Options.Label)</summary>
     <ul class="pems-menu__list">
         @foreach (var item in Options.Items)
         {
-            <li><a class="pems-menu__item" href="@item.Href">@Locale.Text(item.Label)</a></li>
+            <li><a class="pems-menu__item" href="@item.Href">@if (!string.IsNullOrWhiteSpace(item.Icon)) {<i class="bi @item.Icon" aria-hidden="true"></i>}@Locale.Text(item.Label)</a></li>
         }
     </ul>
 </details>
 @code {
+    private string TriggerCss() => string.Equals(Options.Variant, "cta", StringComparison.OrdinalIgnoreCase)
+        ? "pems-menu__trigger pems-btn pems-btn--primary pems-btn--medium pems-menu__trigger--cta"
+        : "pems-menu__trigger pems-btn pems-btn--neutral pems-btn--medium";
     [Parameter, EditorRequired] public MenuOptions Options { get; set; } = default!;
 }

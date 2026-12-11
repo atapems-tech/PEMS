@@ -41,6 +41,7 @@
       }
     ],
     "columns": 2,
+    "variant": "card",
     "warnOnLeave": true,
     "stickyActions": true,
     "cancelUrl": "/p/letters?folder=Drafts",
@@ -71,13 +72,11 @@
         },
         "region": "main",
         "columns": 2,
-        "presentation": "card",
+        "presentation": "summary",
         "fields": [
           "senderName",
           "senderTitle",
-          "senderDepartment",
-          "senderEmail",
-          "senderPhone"
+          "senderDepartment"
         ]
       },
       {
@@ -92,11 +91,24 @@
         "fields": [
           "toEmployeeIds",
           "ccEmployeeIds",
+          "externalReceiver",
+          "correspondentPartyId",
+          "attachments"
+        ]
+      },
+      {
+        "key": "recipients-extra",
+        "title": {
+          "en": "Bcc & bulk recipients",
+          "fa": "رونوشت پنهان و افزودن گروهی"
+        },
+        "region": "main",
+        "columns": 1,
+        "presentation": "disclosure",
+        "fields": [
           "bccEmployeeIds",
           "contactGroupId",
-          "recipientList",
-          "externalReceiver",
-          "correspondentPartyId"
+          "recipientList"
         ]
       },
       {
@@ -109,23 +121,22 @@
         "columns": 1,
         "presentation": "card",
         "fields": [
-          "templateId",
           "parentReference",
           "subject",
           "body"
         ]
       },
       {
-        "key": "attachments",
+        "key": "thread-history",
         "title": {
-          "en": "Attachments",
-          "fa": "پیوست‌ها"
+          "en": "Previous messages",
+          "fa": "گردش پیام‌های قبلی"
         },
         "region": "main",
         "columns": 1,
-        "presentation": "card",
+        "presentation": "disclosure",
         "fields": [
-          "attachments"
+          "parentThread"
         ]
       },
       {
@@ -138,6 +149,7 @@
         "columns": 2,
         "presentation": "card",
         "fields": [
+          "templateId",
           "letterNumber",
           "status",
           "letterType",
@@ -304,7 +316,8 @@
           "fa": "ایمیل"
         },
         "kind": "text",
-        "readOnly": true
+        "readOnly": true,
+        "hidden": true
       },
       {
         "name": "senderPhone",
@@ -313,7 +326,8 @@
           "fa": "تلفن"
         },
         "kind": "text",
-        "readOnly": true
+        "readOnly": true,
+        "hidden": true
       },
       {
         "name": "letterType",
@@ -419,7 +433,7 @@
         "kind": "select",
         "optionsFrom": "letter-compose-templates-opts",
         "reload": true,
-        "visible": "isEmpty(values.letterId)",
+        "visible": "isEmpty(values.letterId) && values.isReferral != 'true'",
         "span": 2,
         "helpText": {
           "en": "Choose before typing: the template fills the letter.",
@@ -510,7 +524,8 @@
         },
         "kind": "text",
         "maxLength": 250,
-        "visible": "values.letterType == 'Outgoing'"
+        "visible": "values.letterType == 'Outgoing'",
+        "requiredWhen": "values.letterType == 'Outgoing'"
       },
       {
         "name": "correspondentPartyId",
@@ -776,6 +791,17 @@
         }
       },
       {
+        "name": "parentThread",
+        "label": {
+          "en": "Previous messages",
+          "fa": "گردش پیام‌های قبلی"
+        },
+        "kind": "richText",
+        "readOnly": true,
+        "span": 2,
+        "visible": "isEmpty(values.parentThread) == false"
+      },
+      {
         "name": "attachments",
         "label": {
           "en": "Attachments",
@@ -785,6 +811,9 @@
         "multiple": true,
         "span": 2,
         "accept": ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.gif,.webp,.zip,.dwg,.dxf",
+        "upload": {
+          "maxMb": 25
+        },
         "helpText": {
           "en": "Up to 25 MB a file. The files are kept with the draft; the files already attached are on the letter page, where the author can remove them.",
           "fa": "حداکثر ۲۵ مگابایت برای هر فایل. فایل‌ها با پیش‌نویس ذخیره می‌شوند؛ پیوست‌های قبلی در صفحه‌ی نامه است و نویسنده می‌تواند آن‌ها را حذف کند."

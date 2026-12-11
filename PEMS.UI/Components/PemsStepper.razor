@@ -1,6 +1,7 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("stepper", Category = "navigation", Icon = "bi-diagram-2")]
 @inject IPemsLocale Locale
+@if (Options.HideWhenEmpty && Options.Steps.Count == 0) { return; }
 <nav class="pems-stepper" aria-label="@Locale.Text(Options.Label)" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" data-pems-orientation="@Options.Orientation">
     <ol class="pems-stepper__list">
         @foreach (var step in Options.Steps)

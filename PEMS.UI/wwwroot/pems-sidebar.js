@@ -17,3 +17,58 @@ document.querySelectorAll('.pems-sidebar .nav-link, .pems-sidebar .nav-section-t
         if (text) el.setAttribute('title', text);
     }
 });
+
+// SCRUM-1249: collapsible mailbox / cartable side rail (remembered per user in localStorage)
+(function () {
+    function initMailboxRails() {
+        var KEY = 'pems.mailbox.rail.collapsed';
+        var isRtl = (document.documentElement.getAttribute('dir') || '').toLowerCase() === 'rtl';
+        var isFa = (document.documentElement.getAttribute('lang') || '').toLowerCase().indexOf('fa') === 0;
+        var labelCollapse = isFa ? 'جمع کردن منوی کارتابل' : 'Collapse side panel';
+        var labelExpand = isFa ? 'باز کردن منوی کارتابل' : 'Expand side panel';
+
+        document.querySelectorAll('.pems-mailbox').forEach(function (box) {
+            var rail = box.querySelector(':scope > .pems-mailbox__rail');
+            if (!rail || rail.querySelector('.pems-mailbox__rail-toggle')) return;
+
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'pems-mailbox__rail-toggle';
+            var icon = document.createElement('i');
+            icon.setAttribute('aria-hidden', 'true');
+            btn.appendChild(icon);
+
+            function apply(collapsed) {
+                box.classList.toggle('is-rail-collapsed', collapsed);
+                btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+                var tip = collapsed ? labelExpand : labelCollapse;
+                btn.setAttribute('aria-label', tip);
+                btn.setAttribute('title', tip);
+                icon.className = 'bi ' + (collapsed
+                    ? (isRtl ? 'bi-chevron-double-left' : 'bi-chevron-double-right')
+                    : (isRtl ? 'bi-chevron-double-right' : 'bi-chevron-double-left'));
+            }
+
+            rail.querySelectorAll('.pems-sidenav__item').forEach(function (a) {
+                if (!a.hasAttribute('title')) {
+                    var txt = (a.querySelector('.pems-sidenav__label span') || a).textContent.trim();
+                    if (txt) a.setAttribute('title', txt);
+                }
+            });
+
+            var saved = false;
+            try { saved = localStorage.getItem(KEY) === '1'; } catch (e) { /* ignore */ }
+            apply(saved);
+
+            btn.addEventListener('click', function () {
+                var next = !box.classList.contains('is-rail-collapsed');
+                apply(next);
+                try { localStorage.setItem(KEY, next ? '1' : '0'); } catch (e) { /* ignore */ }
+            });
+
+            rail.insertBefore(btn, rail.firstChild);
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initMailboxRails);
+    else initMailboxRails();
+})();

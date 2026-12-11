@@ -44,6 +44,12 @@
             },
             "href": {
               "type": "string"
+            },
+            "icon": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
@@ -53,11 +59,17 @@
           "additionalProperties": false
         }
       },
+      "icon": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
       "variant": {
-        "type": "string",
-        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
-        "default": "default",
-        "x-pems-engine": true
+        "type": [
+          "string",
+          "null"
+        ]
       },
       "size": {
         "enum": [
@@ -110,6 +122,7 @@
   ],
   "inputs": [
     "label",
-    "items"
+    "items",
+    "icon"
   ]
 }

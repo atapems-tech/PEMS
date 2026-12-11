@@ -1008,7 +1008,9 @@
             "enum": [
               "plain",
               "card",
-              "tab"
+              "tab",
+              "summary",
+              "disclosure"
             ]
           }
         },

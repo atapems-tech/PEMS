@@ -83,6 +83,9 @@
           "null"
         ]
       },
+      "hideWhenEmpty": {
+        "type": "boolean"
+      },
       "size": {
         "enum": [
           "sm",
@@ -148,6 +151,7 @@
   ],
   "inputs": [
     "label",
-    "steps"
+    "steps",
+    "hideWhenEmpty"
   ]
 }

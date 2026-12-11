@@ -18,71 +18,39 @@
       "side": [
         {
           "id": "back",
-          "component": "content-blocks",
+          "component": "button",
+          "settings": {
+            "tone": "neutral",
+            "css": "w-100"
+          },
           "inputs": {
-            "id": "back",
-            "blocks": [
-              {
-                "type": "link",
-                "href": "/p/letters",
-                "text": {
-                  "en": "Back to correspondence",
-                  "fa": "بازگشت به مکاتبات"
-                }
-              }
-            ]
+            "label": {
+              "en": "Back to correspondence",
+              "fa": "بازگشت به مکاتبات"
+            },
+            "href": "/p/letters"
           }
         },
         {
           "id": "settings",
           "component": "side-panel-nav",
+          "settings": {
+            "variant": "rail"
+          },
           "inputs": {
             "label": {
               "en": "Cartable settings",
               "fa": "تنظیمات کارتابل"
             },
+            "showHeading": true,
             "current": "delegation",
             "items": [
-              {
-                "label": {
-                  "en": "Tags",
-                  "fa": "برچسب‌ها"
-                },
-                "href": "/p/letter-tags",
-                "key": "tags"
-              },
-              {
-                "label": {
-                  "en": "Delegation",
-                  "fa": "تفویض"
-                },
-                "href": "/p/letter-delegations",
-                "key": "delegation"
-              },
-              {
-                "label": {
-                  "en": "Routing rules",
-                  "fa": "قوانین مسیریابی"
-                },
-                "href": "/p/letter-rules",
-                "key": "rules"
-              },
-              {
-                "label": {
-                  "en": "Contact groups",
-                  "fa": "گروه‌های مخاطبین"
-                },
-                "href": "/p/letter-contact-groups",
-                "key": "contacts"
-              },
-              {
-                "label": {
-                  "en": "Reminders",
-                  "fa": "یادآورها"
-                },
-                "href": "/p/letter-reminders",
-                "key": "reminders"
-              }
+              { "label": { "en": "Display & preferences", "fa": "نمایش و ترجیحات" }, "href": "/p/letter-settings", "key": "display", "icon": "bi-sliders" },
+              { "label": { "en": "Tags", "fa": "برچسب‌ها" }, "href": "/p/letter-tags", "key": "tags", "icon": "bi-tags" },
+              { "label": { "en": "Delegation", "fa": "تفویض" }, "href": "/p/letter-delegations", "key": "delegation", "icon": "bi-person-badge" },
+              { "label": { "en": "Routing rules", "fa": "قوانین مسیریابی" }, "href": "/p/letter-rules", "key": "rules", "icon": "bi-signpost-split" },
+              { "label": { "en": "Contact groups", "fa": "گروه‌های مخاطبین" }, "href": "/p/letter-contact-groups", "key": "contacts", "icon": "bi-people" },
+              { "label": { "en": "Reminders", "fa": "یادآورها" }, "href": "/p/letter-reminders", "key": "reminders", "icon": "bi-bell" }
             ]
           }
         }
@@ -125,6 +93,7 @@
           "id": "given",
           "component": "data-grid",
           "settings": {
+            "variant": "minimal",
             "pageSize": 100,
             "height": 300
           },
@@ -132,6 +101,13 @@
             "id": "given",
             "url": "/d/cartable-delegations-given",
             "idField": "letterDelegationId",
+            "dockLinks": {
+              "from": "new",
+              "to": "toolbar",
+              "icons": [
+                "bi-plus-lg"
+              ]
+            },
             "columns": [
               {
                 "key": "delegateName",
@@ -177,17 +153,37 @@
               },
               {
                 "key": "isEffectiveNow",
-                "width": 110,
+                "width": 115,
                 "header": {
                   "en": "In effect now",
                   "fa": "فعال اکنون"
                 },
-                "type": "bool"
+                "type": "badge",
+                "tones": {
+                  "true": "success",
+                  "false": "neutral"
+                },
+                "labels": {
+                  "true": { "en": "Effective", "fa": "فعال" },
+                  "false": { "en": "No", "fa": "خیر" }
+                }
               },
               {
                 "key": "isActive",
-                "width": 80,
-                "type": "bool"
+                "width": 95,
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                },
+                "type": "badge",
+                "tones": {
+                  "true": "success",
+                  "false": "neutral"
+                },
+                "labels": {
+                  "true": { "en": "Active", "fa": "فعال" },
+                  "false": { "en": "Revoked", "fa": "لغوشده" }
+                }
               },
               {
                 "key": "_actions",
@@ -237,6 +233,7 @@
           "id": "received",
           "component": "data-grid",
           "settings": {
+            "variant": "minimal",
             "pageSize": 100,
             "height": 300
           },
@@ -281,12 +278,20 @@
               },
               {
                 "key": "isEffectiveNow",
-                "width": 110,
+                "width": 115,
                 "header": {
                   "en": "In effect now",
                   "fa": "فعال اکنون"
                 },
-                "type": "bool"
+                "type": "badge",
+                "tones": {
+                  "true": "success",
+                  "false": "neutral"
+                },
+                "labels": {
+                  "true": { "en": "Effective", "fa": "فعال" },
+                  "false": { "en": "No", "fa": "خیر" }
+                }
               }
             ]
           }
