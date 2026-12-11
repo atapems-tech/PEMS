@@ -300,6 +300,28 @@ public sealed class ModelDefaultsTests
         Assert.Null(await new ActionExecutor(store, new AllowAll(), [new RecordDeleteAction(null!)]).ResolveAsync("survey.question.delete"));
     }
 
+    [Fact]
+    public async Task The_offer_index_is_built_once_per_signature_and_again_after_a_publish()   // SCRUM-1277
+    {
+        var list = new PublishedDefinition("screen", "survey.question.list", "core", 1, """{ "purpose": "list", "buttons": ["new"] }""", "o1");
+        var form = new PublishedDefinition("form", "survey.other", "core", 1, """{ "actionKey": "survey.question.export", "fields": [] }""", "o2");
+        var cache = new DerivedModelStore.OfferCache();
+        var store = new DerivedModelStore(new Store(Model(), list, form), offers: cache);
+        for (var i = 0; i < 3; i++)
+        {
+            Assert.Null(await store.GetPublishedAsync("action", "survey.question.delete"));
+            Assert.NotNull(await store.GetPublishedAsync("action", "survey.question.export"));   // a form names it as its actionKey
+        }
+        Assert.Equal(1, cache.Builds);
+
+        // a publish changes the signature: the index is built again, and reads the new definitions
+        var page = new PublishedDefinition("page", "survey.board", "core", 1, """{ "layout": "dashboard", "links": ["/a/a/survey.question.delete"] }""", "o3");
+        var published = new DerivedModelStore(new Store(Model(), list, form, page), offers: cache);
+        Assert.NotNull(await published.GetPublishedAsync("action", "survey.question.delete"));   // overlapping occurrences of /a/ are each read
+        Assert.NotNull(await published.GetPublishedAsync("action", "survey.question.export"));
+        Assert.Equal(2, cache.Builds);
+    }
+
     private sealed class AllowAll : IDefinitionAccess
     {
         public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(true);

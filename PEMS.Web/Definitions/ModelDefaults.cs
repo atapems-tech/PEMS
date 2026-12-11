@@ -657,10 +657,13 @@ public static class ModelDefaults
 /// export only while a screen offers them (see <c>OfferedAsync</c>), save only for what the forms offer;</item>
 /// <item>SCRUM-1264, for a model with a workflow: data-source <c>m.x.workflow</c> and action <c>m.x.transition</c>, and the detail screen shows the workflow.</item>
 /// </list>
-/// Lists hold the stored definitions only. <paramref name="lookup"/> gives the text resources of the text keys <c>m.x.f</c>.
+/// Lists hold the stored definitions only. <paramref name="lookup"/> gives the text resources of the text keys <c>m.x.f</c>. SCRUM-1277: <paramref name="offers"/> holds the index that
+/// <c>OfferedAsync</c> reads (<see cref="OfferCache"/>); null for the one the process shares.
 /// </summary>
-public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, string, string?>? lookup = null) : IDefinitionStore
+public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, string, string?>? lookup = null, DerivedModelStore.OfferCache? offers = null) : IDefinitionStore
 {
+    private readonly OfferCache _offers = offers ?? OfferCache.Shared;
+
     public async Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
     {
         var stored = await inner.GetPublishedAsync(kind, key, appKey, ct);
@@ -794,23 +797,14 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
     /// </summary>
     private async Task<bool> OfferedAsync(ModelInfo model, string verb, string appKey, CancellationToken ct)
     {
-        var prefix = model.Key + ".";
-        var screens = await inner.ListPublishedAsync(SlugKinds.Screen, appKey, ct);
-        var lists = new List<(string Key, ScreenArrangement Arrangement)>();
-        var own = false;
-        foreach (var s in screens)
-        {
-            if (!s.Key.StartsWith(prefix, StringComparison.Ordinal) || s.Key.IndexOf('.', prefix.Length) >= 0) continue;
-            own = true;
-            JsonObject? payload;
-            try { payload = JsonNode.Parse(s.PayloadJson) as JsonObject; } catch (JsonException) { continue; }
-            if (payload is not null && EntityJson.Str(payload["purpose"]) == "list") lists.Add((s.Key, ScreenArrangement.From(payload)));
-        }
-        if (!own) return true;   // no screen of its own: the derived list offers every button (the admin models, a model just added)
+        var index = await OfferIndexAsync(appKey, ct);
+        if (index.Faults.TryGetValue(model.Key, out var fault)) fault.Throw();   // a screen of the model that could not be read fails the lookup, as it did before the index
+        if (!index.Own.Contains(model.Key)) return true;   // no screen of its own: the derived list offers every button (the admin models, a model just added)
 
         // a derived list that offers the button
         async Task<bool> Served(string pageKey) => await inner.GetPublishedAsync("page", pageKey, appKey, ct) is null;
-        if (lists.Count == 0) { if (await Served(model.Key)) return true; }
+        var prefix = model.Key + ".";
+        if (!index.Lists.TryGetValue(model.Key, out var lists)) { if (await Served(model.Key)) return true; }
         else
         {
             var chosen = lists.OrderBy(l => l.Key == prefix + "list" ? 0 : 1).ThenBy(l => l.Key, StringComparer.Ordinal).First().Key;   // the list at /m/x, as ScreenOfAsync picks it
@@ -818,17 +812,114 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
                 if (arrangement.Page is null && arrangement.Offers(verb) && (await Served(listKey) || listKey == chosen && await Served(model.Key))) return true;
         }
 
-        // a screen, page or form that names it
-        var action = model.Key + "." + verb;
-        var names = new List<Regex>
+        // a screen, page or form that names it: /a/m.x.{verb}, "actionKey": "m.x.{verb}", for the export also /api/m/x/export
+        return index.Named.Contains(model.Key + "." + verb) || verb == "export" && index.Exports.Contains(model.Address);
+    }
+
+    /// <summary>
+    /// SCRUM-1277: what <c>OfferedAsync</c> reads from the written screens, pages and forms, built once per definitions signature (each one's kind, key, hash and size, as
+    /// <see cref="ActionConventions"/> keys its index), so a publish rebuilds it:
+    /// <list type="bullet">
+    /// <item><c>Own</c>: the models <c>m.x</c> with a screen <c>m.x.s</c> of their own; <c>Lists</c>: their list screens (purpose <c>list</c>) with the arrangement, in screen order;
+    /// <c>Faults</c>: a model whose screen could not be read (the lookup fails for that model only, as before);</item>
+    /// <item><c>Named</c>: every key a screen, page or form names as <c>/a/{key}</c> or <c>"actionKey": "{key}"</c>; <c>Exports</c>: every address <c>/m/x</c> named as <c>/api/m/x/export</c>.</item>
+    /// </list>
+    /// The patterns are built once and match where the per-model patterns did (a key ends at the first character that is not <c>[a-z0-9._-]</c>; each occurrence is read, overlapping ones too).
+    /// </summary>
+    internal sealed record OfferIndex(
+        string Signature,
+        IReadOnlySet<string> Own,
+        IReadOnlyDictionary<string, List<(string Key, ScreenArrangement Arrangement)>> Lists,
+        IReadOnlyDictionary<string, System.Runtime.ExceptionServices.ExceptionDispatchInfo> Faults,
+        IReadOnlySet<string> Named,
+        IReadOnlySet<string> Exports)
+    {
+        private static readonly Regex ActionAddress = new(@"(?<=/a/)[a-z0-9._-]+", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        private static readonly Regex ActionKey = new("(?<=\"actionKey\"\\s*:\\s*\")[^\"]*(?=\")", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        private static readonly Regex ExportAddress = new(@"/api(?=(?<address>/[a-z0-9_-]+/[a-z0-9_-]+)/export(?![a-z0-9._-]))", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+        public static OfferIndex Build(string signature, IReadOnlyList<PublishedDefinition> screens, IReadOnlyList<PublishedDefinition> pages, IReadOnlyList<PublishedDefinition> forms)
         {
-            new("/a/" + Regex.Escape(action) + "(?![a-z0-9._-])", RegexOptions.CultureInvariant),
-            new("\"actionKey\"\\s*:\\s*\"" + Regex.Escape(action) + "\"", RegexOptions.CultureInvariant),
-        };
-        if (verb == "export") names.Add(new Regex("/api" + Regex.Escape(model.Address) + "/export(?![a-z0-9._-])", RegexOptions.CultureInvariant));
-        var written = screens.Concat(await inner.ListPublishedAsync("page", appKey, ct)).Concat(await inner.ListPublishedAsync("form", appKey, ct));
-        return written.Any(d => (d.PayloadJson.Contains(action, StringComparison.Ordinal) || d.PayloadJson.Contains(model.Address, StringComparison.Ordinal))
-            && names.Any(n => n.IsMatch(d.PayloadJson)));
+            var own = new HashSet<string>(StringComparer.Ordinal);
+            var lists = new Dictionary<string, List<(string Key, ScreenArrangement Arrangement)>>(StringComparer.Ordinal);
+            var faults = new Dictionary<string, System.Runtime.ExceptionServices.ExceptionDispatchInfo>(StringComparer.Ordinal);
+            foreach (var s in screens)
+            {
+                // the screen m.x.s belongs to the model m.x: its key up to the last dot
+                var dot = s.Key.LastIndexOf('.');
+                if (dot < 0) continue;
+                var modelKey = s.Key[..dot];
+                own.Add(modelKey);
+                if (faults.ContainsKey(modelKey)) continue;
+                try
+                {
+                    JsonObject? payload;
+                    try { payload = JsonNode.Parse(s.PayloadJson) as JsonObject; } catch (JsonException) { continue; }
+                    if (payload is null || EntityJson.Str(payload["purpose"]) != "list") continue;
+                    if (!lists.TryGetValue(modelKey, out var of)) lists[modelKey] = of = [];
+                    of.Add((s.Key, ScreenArrangement.From(payload)));
+                }
+                catch (Exception e) { faults[modelKey] = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e); }
+            }
+
+            var named = new HashSet<string>(StringComparer.Ordinal);
+            var exports = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var d in screens.Concat(pages).Concat(forms))
+            {
+                var json = d.PayloadJson;
+                if (json.Contains("/a/", StringComparison.Ordinal))
+                    foreach (Match m in ActionAddress.Matches(json)) named.Add(m.Value);
+                if (json.Contains("\"actionKey\"", StringComparison.Ordinal))
+                    foreach (Match m in ActionKey.Matches(json)) named.Add(m.Value);
+                if (json.Contains("/api/", StringComparison.Ordinal))
+                    foreach (Match m in ExportAddress.Matches(json)) exports.Add(m.Groups["address"].Value);
+            }
+            return new OfferIndex(signature, own, lists, faults, named, exports);
+        }
+
+        public static string SignatureOf(string appKey, IReadOnlyList<PublishedDefinition> screens, IReadOnlyList<PublishedDefinition> pages, IReadOnlyList<PublishedDefinition> forms)
+        {
+            var sb = new StringBuilder(appKey);
+            foreach (var list in new[] { screens, pages, forms })
+            {
+                sb.Append('|');
+                foreach (var d in list.OrderBy(d => d.Key, StringComparer.Ordinal))
+                    sb.Append(d.Key).Append(':').Append(d.ContentHash).Append(':').Append(d.PayloadJson.Length.ToString(CultureInfo.InvariantCulture)).Append(';');
+            }
+            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString())));
+        }
+    }
+
+    /// <summary>
+    /// SCRUM-1277: the last <see cref="OfferIndex"/> and its signature. The process shares one (<see cref="Shared"/>); a test may give its own and read <see cref="Builds"/>.
+    /// </summary>
+    public sealed class OfferCache
+    {
+        internal static readonly OfferCache Shared = new();
+        private volatile OfferIndex? _index;
+        private int _builds;
+
+        /// <summary>How many times the index was built: once per signature while the definitions stay as they are.</summary>
+        public int Builds => Volatile.Read(ref _builds);
+
+        internal OfferIndex Get(string signature, Func<OfferIndex> build)
+        {
+            var index = _index;
+            if (index is not null && index.Signature == signature) return index;
+            Interlocked.Increment(ref _builds);
+            index = build();
+            _index = index;
+            return index;
+        }
+    }
+
+    private async Task<OfferIndex> OfferIndexAsync(string appKey, CancellationToken ct)
+    {
+        var screens = await inner.ListPublishedAsync(SlugKinds.Screen, appKey, ct);
+        var pages = await inner.ListPublishedAsync("page", appKey, ct);
+        var forms = await inner.ListPublishedAsync("form", appKey, ct);
+        var signature = OfferIndex.SignatureOf(appKey, screens, pages, forms);
+        return _offers.Get(signature, () => OfferIndex.Build(signature, screens, pages, forms));
     }
 
     /// <summary>The written screen of the model with <paramref name="purpose"/> (list, detail or form) that wins over the derived one: the screen <c>m.x.{purpose}</c> when it has that purpose, else the first by key.</summary>
