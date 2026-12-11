@@ -23,6 +23,7 @@ public static class WorkflowDefinitionApplier
         var outcomes = new Dictionary<ShipOutcome, int>();
         foreach (var definition in await store.ListPublishedAsync("workflow", "core", ct))
         {
+            if (IsModelWorkflow(definition.PayloadJson)) continue;   // SCRUM-1264: a redesign workflow of a model runs in the model runtime (ModelFlows), not in the platform
             var (shipped, invalid) = ShippedWorkflow.Parse(definition.PayloadJson);
             if (shipped is null) { problems.Add($"workflow {definition.Key}: {string.Join(" ", invalid)}"); continue; }
             foreach (var stage in shipped.Stages) stage.BusinessStatus ??= stage.Key;
@@ -38,6 +39,13 @@ public static class WorkflowDefinitionApplier
         log?.LogInformation("Workflow definitions: {Outcomes}.", string.Join(", ", outcomes.Select(o => $"{o.Value} {o.Key}")));
         foreach (var p in problems) log?.LogError("Workflow definition not shipped: {Problem}", p);
         return problems;
+    }
+
+    /// <summary>SCRUM-1264: true for a workflow of the redesign shape (it names statuses, its model or its own slug; the same test as SlugWorkflowShape.IsSlugShape in PEMS.Web).</summary>
+    public static bool IsModelWorkflow(string payloadJson)
+    {
+        try { return System.Text.Json.Nodes.JsonNode.Parse(payloadJson) is System.Text.Json.Nodes.JsonObject root && (root.ContainsKey("statuses") || root.ContainsKey("model") || root.ContainsKey("slug")); }
+        catch (System.Text.Json.JsonException) { return false; }
     }
 
     /// <summary>
