@@ -120,6 +120,8 @@ def form_screens(address_key, source, payload, title, permission=None):
         return [dict(base, mode="single", title=text(payload.get("title") or title), actionKey=payload.get("actionKey"), fields=form_fields(payload))]
     out = []
     for mode, over in modes.items():
+        if over is False:
+            continue   # SCRUM-1270: a mode the form does not offer has no address
         fields = [f for f in form_fields(payload) if not (over.get("fields") and f["name"] in over["fields"] and over["fields"][f["name"]] is None)]
         addr = base["address"] + ("/{id}" if mode == "edit" else "")
         out.append(dict(base, address=addr, mode=mode, title=text(over.get("title") or payload.get("title") or title), actionKey=over.get("actionKey") or payload.get("actionKey"), fields=fields))
@@ -187,15 +189,23 @@ def pick(model, names, keep_system=False):
     return out
 
 
-def offers_mode(form_screen, mode):
-    """SCRUM-1270: whether the model's form offers a mode (ScreenArrangement.OffersMode): a whole form always, a derived one unless the form screen's modes leave it out."""
-    if form_screen is None or isinstance(form_screen["payload"].get("form"), dict):
-        return True
-    modes = form_screen["payload"].get("modes")
-    return modes is None or mode in modes
+def form_offer(model, form_screen, forms):
+    """SCRUM-1270: the modes the form m.x really offers at /m/x/new and /m/x/{id}/edit (DerivedModelStore.FormOfferAsync, FormOffer): the stored form m.x, else the form screen's whole form,
+    else the derived form; a mode the form sets to false (FormModes.Offers) or the form screen's modes leave out is not offered, and modes [] is no form."""
+    stored = next((d for d in forms if d["key"] == model["key"]), None)
+    if stored is not None:
+        form, screen_modes = stored["payload"], None
+    elif form_screen is not None:
+        form, screen_modes = form_screen["payload"].get("form") or {}, form_screen["payload"].get("modes")
+    else:
+        form, screen_modes = {}, None
+    if screen_modes == []:
+        return {"create": False, "edit": False}
+    modes = form.get("modes") if isinstance(form.get("modes"), dict) else {}
+    return {mode: modes.get(mode) is not False and (screen_modes is None or mode in screen_modes) for mode in ("create", "edit")}
 
 
-def derived_list(model, screen, form_screen=None, detail_screen=None):
+def derived_list(model, screen, offer=None, detail_screen=None):
     names = screen["payload"].get("fields") if screen else None
     cols = [{"key": label_column(f), "header": text(f.get("shortTitle") or f.get("title"))} for f in pick(model, names, keep_system=True) if not f.get("multiline")]   # SCRUM-1270: the short title
     sort = (screen["payload"].get("sort") if screen else None) or "-created-at"
@@ -208,7 +218,7 @@ def derived_list(model, screen, form_screen=None, detail_screen=None):
     buttons = sp.get("buttons")   # SCRUM-1270: the buttons the list offers (all when not given)
 
     def offers(name):
-        if name == "new" and not offers_mode(form_screen, "create") or name == "edit" and not offers_mode(form_screen, "edit"):
+        if name == "new" and not (offer or {}).get("create", True) or name == "edit" and not (offer or {}).get("edit", True):
             return False   # SCRUM-1270: new and edit only while the form offers them
         return buttons is None or name in buttons
     row = [a for a in (open_action, {"key": "edit", "url": model["address"] + "/{id}/edit", "permission": model["key"] + ".write"},
@@ -227,12 +237,12 @@ def derived_list(model, screen, form_screen=None, detail_screen=None):
     return out
 
 
-def derived_detail(model, screen, form_screen=None):
+def derived_detail(model, screen, offer=None):
     names = screen["payload"].get("fields") if screen else None
     out = {"address": model["address"] + "/{id}", "kind": "page", "key": model["key"] + "._detail", "source": ("screen " + screen["key"]) if screen else "derived",
            "title": text(screen.get("title")) if screen and screen.get("title") else model["title"], "permission": model["key"] + ".read", "template": "entity-details",
            "fields": [{"key": label_column(f), "label": text(f.get("title"))} for f in pick(model, names)], "back": model["address"]}
-    if offers_mode(form_screen, "edit"):   # SCRUM-1270: the edit button only while the form offers edit, shown to who may save
+    if (offer or {}).get("edit", True):   # SCRUM-1270: the edit button only while the form offers edit, shown to who may save
         out["edit"] = model["address"] + "/{id}/edit"
         out["editPermission"] = model["key"] + ".write"
     return out
@@ -253,6 +263,8 @@ def derived_form(model, screen):
     out = []
     sp = screen["payload"] if screen else {}
     for mode, addr in (("create", model["address"] + "/new"), ("edit", model["address"] + "/{id}/edit")):
+        if sp.get("modes") is not None and mode not in sp["modes"]:
+            continue   # SCRUM-1270: a mode the form screen leaves out is false in the form: its address is not found
         item = {"address": addr, "kind": "form", "key": model["key"], "mode": mode, "source": ("screen " + screen["key"]) if screen else "derived",
                 "permission": model["key"] + ".write", "actionKey": model["key"] + ".save", "fields": fields}
         if (sp.get("titles") or {}).get(mode):   # SCRUM-1270: the screen's titles of the two modes, and where the form opens
@@ -278,6 +290,9 @@ def whole_page(address, key, screen, permission):
 def whole_form(model_address, key, screen, permission, model=None):
     form = screen["payload"]["form"]
     out = []
+    only = screen["payload"].get("modes")   # SCRUM-1270: the screen's modes hold for its own form too
+    if only == []:
+        return out
     choices = {f["slug"]: [c["slug"] for c in f.get("choices", [])] for f in (model or {}).get("fields", []) if f.get("type") == "choice"}
     for f in form_screens(key, "screen " + screen["key"] + " (whole form)", form, screen.get("title"), permission):
         for field in f.get("fields", []):   # SCRUM-1270: a choice field of the model lists the model's choices (ModelDefaults.FillChoices)
@@ -285,8 +300,11 @@ def whole_form(model_address, key, screen, permission, model=None):
             if field["name"] in choices and "options" not in raw and not raw.get("optionsFrom"):
                 field["choices"] = choices[field["name"]]
         if f.get("mode") == "single":   # one form for both: the new and the edit address
-            out.append(dict(f, address=model_address + "/new", mode="create"))
-            out.append(dict(f, address=model_address + "/{id}/edit", mode="edit"))
+            for mode, addr in (("create", model_address + "/new"), ("edit", model_address + "/{id}/edit")):
+                if only is None or mode in only:
+                    out.append(dict(f, address=addr, mode=mode))
+            continue
+        if only is not None and f.get("mode") not in only:
             continue
         f["address"] = (model_address + "/{id}/edit") if f.get("mode") == "edit" else (model_address + "/new")
         out.append(f)
@@ -384,6 +402,34 @@ def save_exposure(model, screens, forms):
     return {"create": fields(modes["create"]), "edit": fields(modes["edit"]), "afterSave": frm["payload"].get("afterSave") if frm else None}
 
 
+def offered(model, verb, own_screens, written):
+    """SCRUM-1270: whether a screen offers the derived action m.x.delete or m.x.export (DerivedModelStore.OfferedAsync, the old engine's rule: a key no screen uses is not derived):
+    a model with no screen of its own offers both; else a derived list of the model whose buttons name it (every button while no list screen arranges /m/x), or a written screen, page or
+    form that names /a/m.x.{verb} or "actionKey": "m.x.{verb}" (the export also /api/m/x/export)."""
+    mine = [s for s in own_screens if s["key"].startswith(model["key"] + ".") and s["key"].count(".") == 2]
+    if not mine:
+        return True
+    pages = {d["key"] for d in written if d.get("kind") == "page"}
+    lists = [s for s in mine if s["payload"].get("purpose") == "list"]
+    if not lists and model["key"] not in pages:
+        return True
+    chosen = screen_of(own_screens, model["key"], "list")
+    for s in lists:
+        buttons = s["payload"].get("buttons")
+        served = s["key"] not in pages or (chosen is s and model["key"] not in pages)
+        if "page" not in s["payload"] and (buttons is None or verb in buttons) and served:
+            return True
+    action = model["key"] + "." + verb
+    names = [r"/a/" + re.escape(action) + r"(?![a-z0-9._-])", r'"actionKey"\s*:\s*"' + re.escape(action) + '"']
+    if verb == "export":
+        names.append(r"/api" + re.escape(model["address"]) + r"/export(?![a-z0-9._-])")
+    for d in written:
+        text_ = json.dumps(d["payload"], ensure_ascii=False)
+        if any(re.search(n, text_) for n in names):
+            return True
+    return False
+
+
 def screen_of(screens, model_key, purpose):
     candidates = [s for s in screens if s["key"].startswith(model_key + ".") and s["key"].count(".") == 2 and s["payload"].get("purpose") == purpose]
     candidates.sort(key=lambda s: (0 if s["key"] == model_key + "." + purpose else 1, s["key"]))
@@ -458,6 +504,8 @@ def snapshot(root, module):
         out["moduleDefinition"] = {"file": modules[0]["_file"], "payload": modules[0]["payload"]}
     models = [model_info(d) for d in defs(root, "model") if d["key"].startswith(module + ".")]
     screens = [d for d in defs(root, "screen") if d["key"].startswith(module + ".")]
+    all_screens, stored_forms = defs(root, "screen"), defs(root, "form")
+    written = all_screens + [dict(d, kind="page") for d in defs(root, "page")] + stored_forms   # SCRUM-1270: what may name a derived action
     for d in defs(root, "model") + defs(root, "screen") + defs(root, "action") + defs(root, "data-source"):
         if d["key"].startswith(module + ".") and d["_file"] not in out["files"]:
             out["files"].append(d["_file"])
@@ -470,25 +518,32 @@ def snapshot(root, module):
                             "permissions": {"read": m["key"] + ".read", "create": m["key"] + ".write", "edit": m["key"] + ".write", "delete": m["key"] + ".delete"}})
         new_permissions += [m["key"] + ".read", m["key"] + ".write", m["key"] + ".delete"]
         lst, det, frm = screen_of(screens, m["key"], "list"), screen_of(screens, m["key"], "detail"), screen_of(screens, m["key"], "form")
-        out["screens"].append(whole_page(m["address"], m["key"], lst, m["key"] + ".read") if lst and "page" in lst["payload"] else derived_list(m, lst, frm, det))
+        offer = form_offer(m, frm, stored_forms)   # SCRUM-1270: new and edit follow the modes the form m.x really offers
+        out["screens"].append(whole_page(m["address"], m["key"], lst, m["key"] + ".read") if lst and "page" in lst["payload"] else derived_list(m, lst, offer, det))
         if det and "page" in det["payload"]:
             out["screens"].append(whole_page(m["address"] + "/{id}", m["key"] + "._detail", det, m["key"] + ".read"))
         else:
-            out["screens"].append(derived_detail(m, det, frm))
+            out["screens"].append(derived_detail(m, det, offer))
         out["screens"].extend(whole_form(m["address"], m["key"], frm, m["key"] + ".write", m) if frm and "form" in frm["payload"] else derived_form(m, frm))
         # SCRUM-1270: the save writes what the forms offer it, mode by mode; none when they all post elsewhere
-        exposure = save_exposure(m, screens, defs(root, "form"))
+        exposure = save_exposure(m, screens, stored_forms)
         if exposure["create"] is not None or exposure["edit"] is not None:
             out["addresses"].append({"address": "/a/" + m["key"] + ".save", "method": "POST", "kind": "action (derived)", "handler": "record.save", "permission": m["key"] + ".write",
                                      "create": exposure["create"] if exposure["create"] is not None else False, "edit": exposure["edit"] if exposure["edit"] is not None else False,
                                      "redirect": m["address"] if exposure["afterSave"] == "list" else m["address"] + "/{id}"})
+        offers = {verb: offered(m, verb, all_screens, written) for verb in ("delete", "export")}   # SCRUM-1270: only while a screen offers them
         for verb, handler in (("delete", "record.delete"), ("export", "file.export")):
-            out["addresses"].append({"address": "/a/" + m["key"] + "." + verb, "method": "POST", "kind": "action (derived)", "handler": handler,
-                                     "permission": m["key"] + (".read" if verb == "export" else ".delete")})
+            if offers[verb]:
+                out["addresses"].append({"address": "/a/" + m["key"] + "." + verb, "method": "POST", "kind": "action (derived)", "handler": handler,
+                                         "permission": m["key"] + (".read" if verb == "export" else ".delete")})
+        if not offers["delete"]:   # SCRUM-1270: no derived delete, no delete of the table (a model's rows are deleted through m.x.delete only)
+            next(d for d in out["data"] if d["key"] == m["key"])["permissions"]["delete"] = None
         out["addresses"].append({"address": "/d/" + m["key"], "method": "GET", "kind": "data-source (derived grid)", "permission": m["key"] + ".read"})
         out["addresses"].append({"address": "/d/" + m["key"] + ".options", "method": "GET", "kind": "data-source (derived options)", "label": p.get("titleField")})
-        methods = ["GET"] + (["POST"] if exposure["create"] is not None else []) + (["PUT"] if exposure["edit"] is not None else []) + ["DELETE"]
+        methods = ["GET"] + (["POST"] if exposure["create"] is not None else []) + (["PUT"] if exposure["edit"] is not None else []) + (["DELETE"] if offers["delete"] else [])
         out["addresses"].append({"address": "/api" + m["address"], "method": " ".join(methods), "kind": "api (derived)"})
+        if offers["export"]:
+            out["addresses"].append({"address": "/api" + m["address"] + "/export", "method": "GET", "kind": "api (derived export)", "permission": m["key"] + ".read"})
         for f in m["fields"]:
             if f.get("choices"):
                 out["referenceData"].append({"choicesOf": m["key"] + "." + f["slug"], "choices": [c["slug"] for c in f["choices"]]})

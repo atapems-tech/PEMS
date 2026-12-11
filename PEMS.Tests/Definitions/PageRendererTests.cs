@@ -306,4 +306,37 @@ public sealed class PageRendererTests : IDisposable
         Assert.Contains("look-at-it", analyst.Html);   // an action without a permission is shown to everyone who sees the page
         Assert.DoesNotContain("NewButton", (await _renderer.RenderAsync(page, Request("Manager"), En)).Html);   // no access service: a gated part is left out
     }
+
+    /// <summary>SCRUM-1270: grants a permission to the roles named for it, and denies the definitions named (the per-definition grants).</summary>
+    private sealed class DefinitionGrants(Dictionary<string, string[]> byPermission, params (string Kind, string Key)[] denied) : IDefinitionAccess
+    {
+        public List<(string Kind, string Key)> Asked { get; } = [];
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
+            => Task.FromResult(permission is null || byPermission.TryGetValue(permission, out var allowed) && allowed.Any(roles.Contains));
+        public async Task<bool> CanOpenAsync(string kind, string key, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
+        {
+            Asked.Add((kind, key));
+            return !denied.Contains((kind, key)) && await CanOpenAsync(permission, roles, ct);
+        }
+    }
+
+    [Fact]
+    public async Task A_button_asks_with_the_kind_and_key_of_what_it_leads_to_so_the_definition_grants_count()   // SCRUM-1270
+    {
+        var provider = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
+        var access = new DefinitionGrants(new() { ["m.x.write"] = ["Manager"], ["m.x.delete"] = ["Manager"] }, ("action", "m.x.delete"), ("form", "m.x"));
+        var renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), provider.GetRequiredService<ComponentManifestCatalog>(), _files, access: access);
+        var gated = "{\"id\":\"new\",\"permission\":\"m.x.write\",\"component\":\"button\",\"inputs\":{\"label\":{\"en\":\"NewButton\",\"fa\":\"x\"},\"href\":\"/f/m.x\"}}";
+        var grid = "{\"id\":\"grid\",\"component\":\"data-grid\",\"inputs\":{\"id\":\"g\",\"url\":\"/d/m.x\",\"columns\":[{\"key\":\"name\",\"header\":{\"en\":\"Name\",\"fa\":\"x\"}},"
+            + "{\"key\":\"_actions\",\"type\":\"actions\",\"actions\":[{\"key\":\"remove-it\",\"url\":\"/a/m.x.delete\",\"method\":\"post\",\"permission\":\"m.x.delete\"},"
+            + "{\"key\":\"archive-it\",\"url\":\"/a/m.x.archive?id={id}\",\"method\":\"post\",\"permission\":\"m.x.delete\"}]}]}}";
+        var manager = await renderer.RenderAsync(Page("{\"content\":[" + gated + "," + grid + "]}"), Request("Manager"), En);
+        Assert.Empty(manager.Problems);
+        Assert.DoesNotContain("NewButton", manager.Html);   // the form m.x is denied to the role: so is its button, as the form host would refuse it
+        Assert.DoesNotContain("remove-it", manager.Html);   // the action m.x.delete is denied: so is its row button, as the action would refuse it
+        Assert.Contains("archive-it", manager.Html);
+        Assert.Contains(("form", "m.x"), access.Asked);
+        Assert.Contains(("action", "m.x.delete"), access.Asked);
+        Assert.Contains(("action", "m.x.archive"), access.Asked);
+    }
 }

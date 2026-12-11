@@ -24,16 +24,62 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
     /// <summary>
     /// SCRUM-1270: a part or a row action that names a <c>permission</c> is shown only to a user who has it (the instance's <c>permission</c>; a row action's <c>permission</c> in the
     /// <c>actions</c> of a grid column). The server decides again when the action runs; without the access service (tests, a host without it) such a part or action is left out.
+    /// SCRUM-1270: the question is asked of the definition the part leads to (its <c>href</c> or <c>url</c>: <c>/a/{key}</c> an action, <c>/f/{key}</c> a form, <c>/p/{key}</c> a page, a slug
+    /// address the definition it maps to, <see cref="ModelAddresses"/>), with the same kind and key as the host asks it, so the grants of that definition (allow or deny) count for the button as
+    /// they count for the page, the form or the action; a part whose address names no definition asks for the permission alone.
     /// </summary>
     private readonly Dictionary<string, bool> _granted = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (string Kind, string Key)?> _targets = new(StringComparer.Ordinal);
 
-    private async Task<bool> GrantedAsync(string permission, PipelineRequest request, CancellationToken ct)
+    private async Task<bool> GrantedAsync(string permission, string? address, PipelineRequest request, CancellationToken ct)
     {
         if (access is null) return false;
-        var key = string.Join(",", request.Roles.Order(StringComparer.Ordinal)) + "|" + permission;
-        if (!_granted.TryGetValue(key, out var granted)) _granted[key] = granted = await access.CanOpenAsync(permission, request.Roles, ct);
+        var target = await TargetAsync(address, request.AppKey, ct);
+        var key = string.Join(",", request.Roles.Order(StringComparer.Ordinal)) + "|" + permission + "|" + target?.Kind + "|" + target?.Key;
+        if (!_granted.TryGetValue(key, out var granted))
+            _granted[key] = granted = target is { } t ? await access.CanOpenAsync(t.Kind, t.Key, permission, request.Roles, ct) : await access.CanOpenAsync(permission, request.Roles, ct);
         return granted;
     }
+
+    private static readonly System.Text.RegularExpressions.Regex Placeholder = new(@"\{\{[^}]*\}\}|\{[^}]*\}", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>SCRUM-1270: the kind and key of the definition an address opens or runs (placeholders such as <c>{id}</c> stand for a record id); null for any other address.</summary>
+    private async Task<(string Kind, string Key)?> TargetAsync(string? address, string appKey, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(address) || address[0] != '/' || address.StartsWith("//", StringComparison.Ordinal)) return null;
+        if (_targets.TryGetValue(address, out var known)) return known;
+        var path = Placeholder.Replace(address, "1");
+        var cut = path.IndexOfAny(['?', '#']);
+        if (cut >= 0) path = path[..cut];
+        var target = Host(path);
+        if (target is null && ModelAddresses.Segments(path) is { } segments
+            && await ModelAddresses.RewriteAsync(segments,
+                async k => await store.GetPublishedAsync(SlugKinds.Model, k, appKey, ct) is not null,
+                async k => await store.GetPublishedAsync(SlugKinds.Screen, k, appKey, ct) is { } s ? (true, ModelAddresses.IsForm(s.PayloadJson)) : (false, false)) is { } host)
+            target = Host(host.Split('?', 2)[0]);
+        _targets[address] = target;
+        return target;
+
+        static (string Kind, string Key)? Host(string p)
+        {
+            var parts = p.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length < 2) return null;
+            var kind = parts[0] switch { "a" => "action", "f" => "form", "p" => "page", _ => null };
+            return kind is null ? null : (kind, parts[1]);
+        }
+    }
+
+    /// <summary>
+    /// SCRUM-1270: the registered component of the same key when a customised row of it is served instead (null when the served one is the registered one, or none is registered), so a
+    /// page written for the newer template binds against the row (<see cref="ComponentTemplate.Bind"/>).
+    /// </summary>
+    private static JsonObject? RegisteredOf(PublishedDefinition served)
+        => RegisteredDefinitions.Get("component", served.Key, served.AppKey) is { } registered && registered.ContentHash != served.ContentHash
+            ? JsonNode.Parse(registered.PayloadJson) as JsonObject : null;
+
+    /// <summary>SCRUM-1270: the address a part leads to: its <c>href</c>, else its <c>url</c>.</summary>
+    private static string? AddressOf(JsonObject options)
+        => options["href"] is JsonValue h && h.GetValueKind() == JsonValueKind.String ? (string?)h : options["url"] is JsonValue u && u.GetValueKind() == JsonValueKind.String ? (string?)u : null;
 
     /// <summary>SCRUM-1270: the row actions of the grid columns (<c>columns[].actions[]</c>) whose <c>permission</c> the user lacks are left out.</summary>
     private async Task KeepPermittedActionsAsync(JsonObject options, PipelineRequest request, CancellationToken ct)
@@ -44,7 +90,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             if (column["actions"] is not JsonArray actions) continue;
             for (var i = actions.Count - 1; i >= 0; i--)
                 if (actions[i] is JsonObject action && action["permission"] is JsonValue pv && pv.GetValueKind() == JsonValueKind.String
-                    && !string.IsNullOrWhiteSpace((string?)pv) && !await GrantedAsync((string)pv!, request, ct))
+                    && !string.IsNullOrWhiteSpace((string?)pv) && !await GrantedAsync((string)pv!, AddressOf(action), request, ct))
                     actions.RemoveAt(i);
         }
     }
@@ -229,7 +275,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             else
                 try
                 {
-                    foreach (var (name, list) in ComponentTemplate.ExpandRegions((JsonObject)JsonNode.Parse(definition.PayloadJson)!, root["args"] as JsonObject, pageKey))   // SCRUM-1242: ${page} defaults take the page key
+                    foreach (var (name, list) in ComponentTemplate.ExpandRegions((JsonObject)JsonNode.Parse(definition.PayloadJson)!, root["args"] as JsonObject, pageKey, RegisteredOf(definition)))   // SCRUM-1242: ${page} defaults take the page key
                         regions[name] = list?.DeepClone();
                 }
                 catch (ComponentTemplateException ex) { problems.Add($"The template \"{key}\": {ex.Message}"); }
@@ -323,7 +369,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                 return;
             // SCRUM-1270: a part that names a permission (a new or edit button of a derived screen) is shown only to a user who has it
             if (instance["permission"] is JsonValue pv && pv.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)pv)
-                && !await GrantedAsync((string)pv!, request, ct))
+                && !await GrantedAsync((string)pv!, AddressOf(PEMS.UI.Abstractions.ComponentSettings.Options(instance)), request, ct))
                 return;
             var component = (string)instance["component"]!;
             if (ComponentTemplate.IsDefinitionRef(component))
@@ -332,7 +378,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                 var key = ComponentTemplate.KeyOf(component);
                 var definition = await store.GetPublishedAsync("component", key, appKey, ct);
                 if (definition is null) { problems.Add($"Instance \"{id}\": the component definition \"{key}\" does not exist."); return; }
-                var children = ComponentTemplate.ExpandInstances((JsonObject)JsonNode.Parse(definition.PayloadJson)!, PEMS.UI.Abstractions.ComponentSettings.Options(instance), id);
+                var children = ComponentTemplate.ExpandInstances((JsonObject)JsonNode.Parse(definition.PayloadJson)!, PEMS.UI.Abstractions.ComponentSettings.Options(instance), id, RegisteredOf(definition));
                 foreach (var child in children.OfType<JsonObject>()) await WriteInstanceAsync(child, ctx, culture, html, problems, appKey, request, depth + 1, ct);
                 return;
             }

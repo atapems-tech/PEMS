@@ -12,6 +12,8 @@ namespace PEMS.Web.Definitions;
 /// <item><c>/m/x/s</c> → <c>/p/m.x.s</c> (or <c>/f/m.x.s</c> for a screen with purpose form), <c>/m/s</c> → <c>/p/m.s</c> (or <c>/f/m.s</c>) for a module screen;</item>
 /// <item><c>/api/m/x</c> is answered by <see cref="PEMS.Web.Controllers.ModelApiController"/>.</item>
 /// </list>
+/// SCRUM-1270: <c>/m/x/new</c> and <c>/m/x/{id}/edit</c> open the form <c>m.x</c> in its create or edit mode; a mode the form does not offer (<c>"create": false</c>, a form screen's <c>modes</c>)
+/// is not found there (<see cref="FormModes.Offers"/>).
 /// </summary>
 public static class ModelAddresses
 {

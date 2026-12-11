@@ -116,7 +116,7 @@ public static class ScreenFields
         for (var i = 0; i < fields.Count; i++)
             if (fields[i] is JsonObject field && Str(field["name"]) is { } name && choices.Contains(name)) Check(field, name, $"/form/fields/{i}");
         foreach (var (mode, patch) in form["modes"] as JsonObject ?? [])
-            foreach (var (name, fieldPatch) in patch?["fields"] as JsonObject ?? [])
+            foreach (var (name, fieldPatch) in (patch as JsonObject)?["fields"] as JsonObject ?? [])   // SCRUM-1270: a mode set to false has no fields
                 if (choices.Contains(name) && fieldPatch is JsonObject p) Check(p, name, $"/form/modes/{mode}/fields/{name}");
         return errors;
     }

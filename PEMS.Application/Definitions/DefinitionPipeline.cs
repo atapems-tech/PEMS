@@ -162,7 +162,13 @@ public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess
 
         var payload = plans?.Get(published)?.Instantiate() ?? JsonNode.Parse(published.PayloadJson)!;   // a private copy for this request (SCRUM-576: from the compiled plan, parsed once per content hash)
         string? mode = null;
-        if (request.Kind == "form" && FormModes.HasModes(payload)) payload = FormModes.Apply(payload, mode = FormModes.ModeOf(request.Parameters, forcedMode));   // SCRUM-1225: the form as it is in this mode, before authorize and hydrate
+        if (request.Kind == "form" && FormModes.HasModes(payload))
+        {
+            mode = FormModes.ModeOf(request.Parameters, forcedMode);
+            // SCRUM-1270: a mode the form does not offer ("create": false) is no form at that address
+            if (!FormModes.Offers(payload, mode)) return new PipelineResult(PipelineStatus.NotFound, null, timings, new Dictionary<string, int> { ["definitions"] = 1 });
+            payload = FormModes.Apply(payload, mode);   // SCRUM-1225: the form as it is in this mode, before authorize and hydrate
+        }
         clock.Restart();
         var permission = payload is JsonObject o && o["permission"] is JsonValue pv && pv.TryGetValue<string>(out var p) ? p : null;
         var allowed = await access.CanOpenAsync(request.Kind, published.Key, permission, request.Roles, ct);   // SCRUM-1225: the grants of the definition found (the merged form for an old key)

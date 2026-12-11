@@ -109,6 +109,21 @@ public sealed class ComponentDefinitionTests : IDisposable
     }
 
     [Fact]
+    public void A_customised_template_binds_the_parameters_only_the_registered_one_declares()   // SCRUM-1270
+    {
+        // a customised row of entity-list, written before newPermission and newLabel: its own regions and declarations stay, a derived page that passes the newer ones still binds
+        var customised = (JsonObject)JsonNode.Parse("{\"parameters\":{\"newUrl\":{\"type\":\"string\"}},\"regions\":{\"toolbar\":[{\"id\":\"mine\",\"if\":\"${newUrl}\",\"component\":\"button\",\"inputs\":{\"href\":\"${newUrl}\"}}]}}")!;
+        var registered = (JsonObject)JsonNode.Parse(RegisteredDefinitions.Get("component", "entity-list")!.PayloadJson)!;
+        var args = (JsonObject)JsonNode.Parse("{\"newUrl\":\"/m/x/new\",\"newPermission\":\"m.x.write\",\"newLabel\":{\"en\":\"New\",\"fa\":\"جدید\"}}")!;
+        Assert.Throws<ComponentTemplateException>(() => ComponentTemplate.Bind(customised, args));   // without the registered declaration, as before
+        var bound = ComponentTemplate.Bind(customised, args, registered: registered);
+        Assert.Equal("m.x.write", (string?)bound["newPermission"]);
+        var toolbar = (JsonArray)ComponentTemplate.ExpandRegions(customised, args, null, registered)["toolbar"]!;
+        Assert.Equal("mine", (string?)toolbar.Single()!["id"]);   // the customisation is what renders
+        Assert.Throws<ComponentTemplateException>(() => ComponentTemplate.Bind(customised, (JsonObject)JsonNode.Parse("{\"zzz\":1}")!, registered: registered));   // a name neither declares is still refused
+    }
+
+    [Fact]
     public void An_instance_with_if_is_kept_only_when_the_parameter_is_set()
     {
         var def = (JsonObject)JsonNode.Parse("{\"parameters\":{\"url\":{\"type\":\"string\"}},\"regions\":{\"toolbar\":[{\"id\":\"b\",\"if\":\"${url}\",\"component\":\"button\",\"inputs\":{\"href\":\"${url}\"}}]}}")!;

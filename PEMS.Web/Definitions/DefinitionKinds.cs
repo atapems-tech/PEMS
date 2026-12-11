@@ -73,7 +73,7 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
         var errors = FormModes.CheckShape(node).Select(e => new DefinitionFieldError(e.Pointer, "invalid-mode", "Def_Err_Form", e.Message)).ToList();
         if (errors.Count > 0) return errors;
         var seen = new HashSet<DefinitionFieldError>();
-        foreach (var mode in new[] { FormModes.Create, FormModes.Edit })
+        foreach (var mode in FormModes.Offered(node))   // SCRUM-1270: a mode the form does not offer is not checked
             foreach (var e in ValidateOne(FormModes.Apply(node, mode).ToJsonString()))
                 if (seen.Add(e)) errors.Add(e with { Message = $"({mode}) {e.Message}" });
         return errors;
@@ -123,7 +123,7 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
     {
         // SCRUM-1225: a form with modes refers to what either mode refers to
         if (ModesOf(payloadJson) is { } node && FormModes.HasModes(node))
-            return new[] { FormModes.Create, FormModes.Edit }.SelectMany(m => ReferencesOne(FormModes.Apply(node, m).ToJsonString())).Distinct().ToList();
+            return FormModes.Offered(node).SelectMany(m => ReferencesOne(FormModes.Apply(node, m).ToJsonString())).Distinct().ToList();   // SCRUM-1270: the modes it offers
         return ReferencesOne(payloadJson);
     }
 
