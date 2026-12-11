@@ -43,23 +43,7 @@
             "en": "Kind"
           },
           "kind": "select",
-          "required": true,
-          "options": [
-            {
-              "value": "rating",
-              "label": {
-                "fa": "امتیاز روی مقیاس",
-                "en": "Rating on a scale"
-              }
-            },
-            {
-              "value": "text",
-              "label": {
-                "fa": "متن آزاد",
-                "en": "Free text"
-              }
-            }
-          ]
+          "required": true
         },
         {
           "name": "text",

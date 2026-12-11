@@ -999,10 +999,7 @@
             },
             {
               "key": "note",
-              "header": {
-                "en": "Note",
-                "fa": "یادداشت"
-              }
+              "header": null
             }
           ],
           "rowActions": [
@@ -1490,7 +1487,11 @@
           "optionsFrom": null,
           "min": null,
           "max": null,
-          "maxLength": null
+          "maxLength": null,
+          "choices": [
+            "rating",
+            "text"
+          ]
         },
         {
           "name": "text",
@@ -1618,7 +1619,11 @@
           "optionsFrom": null,
           "min": null,
           "max": null,
-          "maxLength": null
+          "maxLength": null,
+          "choices": [
+            "rating",
+            "text"
+          ]
         },
         {
           "name": "text",
@@ -2778,6 +2783,10 @@
           "slug": "audience",
           "type": "text",
           "title": {
+            "fa": "مخاطبان (واحد، نقش یا فهرست)",
+            "en": "Audience (units, roles or list)"
+          },
+          "shortTitle": {
             "fa": "مخاطبان",
             "en": "Audience"
           },
@@ -3423,7 +3432,8 @@
       ],
       "filterable": [
         "response"
-      ]
+      ],
+      "permission": "survey.answer.read"
     },
     {
       "address": "/d/survey.answer.results-by-campaign",
@@ -3443,7 +3453,8 @@
       ],
       "filterable": [
         "questionnaire"
-      ]
+      ],
+      "permission": "survey.answer.read"
     },
     {
       "address": "/d/survey.answer.results-by-group",
@@ -3466,7 +3477,8 @@
       ],
       "filterable": [
         "campaign"
-      ]
+      ],
+      "permission": "survey.answer.read"
     },
     {
       "address": "/d/survey.answer.results-by-question",
@@ -3483,7 +3495,8 @@
       ],
       "filterable": [
         "campaign"
-      ]
+      ],
+      "permission": "survey.answer.read"
     },
     {
       "address": "/d/survey.answer.results-overall",
@@ -3503,7 +3516,8 @@
       ],
       "filterable": [
         "campaign"
-      ]
+      ],
+      "permission": "survey.answer.read"
     },
     {
       "address": "/d/survey.response.by-campaign",
@@ -3516,7 +3530,8 @@
       "measures": [
         "responses"
       ],
-      "filterable": null
+      "filterable": null,
+      "permission": "survey.response.read"
     },
     {
       "address": "/a/survey.answer.delete",

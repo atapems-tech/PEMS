@@ -75,6 +75,9 @@ public sealed record ModelFieldInfo(string Slug, string Type, JsonObject Label, 
 
     /// <summary>SCRUM-1263: the roles that may write the field (null = all who write the model); the form shows it read-only to the others.</summary>
     public IReadOnlyList<string>? WriteRoles { get; init; }
+
+    /// <summary>SCRUM-1270: the field's short title (<c>shortTitle</c> of the model, text key <c>m.x.f.short</c>), the header of its list column; null = its title.</summary>
+    public JsonObject? ShortLabel { get; init; }
 }
 
 /// <summary>
@@ -104,14 +107,15 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
             var fieldKey = key + "." + field.Name;
             var choices = (field.Choices ?? []).Select(c => (c.Slug, ModelTexts.Text(fieldKey + "." + c.Slug, new JsonObject { ["en"] = c.En, ["fa"] = c.Fa }, c.Slug, lookup))).ToList();
             var help = node["help"] is { } h ? ModelTexts.Text(fieldKey + ".help", h, "", lookup) : null;
+            var shortLabel = node["shortTitle"] is { } st ? ModelTexts.Text(fieldKey + ".short", st, field.Name, lookup) : null;   // SCRUM-1270
             var defaultText = field.Default is JsonValue dv && dv.GetValueKind() is not JsonValueKind.Null && EntityJson.Str(dv) is not ("$now" or "$utcnow" or "$user")
                 ? (EntityJson.Str(dv) ?? dv.ToJsonString()) : null;
             fields.Add(new ModelFieldInfo(field.Name, field.Type, ModelTexts.Text(fieldKey, node["title"], field.Name, lookup), help, field.Required, field.MaxLength, field.Multiline, field.Scale,
-                field.Target, choices, field.Min, field.Max, defaultText) { Formula = field.Compute, Rollup = field.Rollup is not null, ReadRoles = field.ReadRoles?.ToList(), WriteRoles = field.WriteRoles?.ToList() });
+                field.Target, choices, field.Min, field.Max, defaultText) { Formula = field.Compute, Rollup = field.Rollup is not null, ReadRoles = field.ReadRoles?.ToList(), WriteRoles = field.WriteRoles?.ToList(), ShortLabel = shortLabel });
         }
         var title = ModelTexts.Text(key, ModelTexts.Parse(model.TitleJson), slug, lookup);
         var titleField = EntityJson.Str(root["titleField"]);
-        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(model.ContentHash + "|" + title.ToJsonString() + "|" + string.Join("|", fields.Select(f => f.Label.ToJsonString() + string.Concat(f.Choices.Select(c => c.Label.ToJsonString())))))))
+        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(model.ContentHash + "|" + title.ToJsonString() + "|" + string.Join("|", fields.Select(f => f.Label.ToJsonString() + f.ShortLabel?.ToJsonString() + string.Concat(f.Choices.Select(c => c.Label.ToJsonString())))))))
             .ToLowerInvariant();
         return new ModelInfo(module, slug, title, titleField, fields, model.VersionNumber, hash);
     }
@@ -255,7 +259,7 @@ public static class ModelDefaults
         var columns = new JsonArray();
         foreach (var f in arrangement.Pick(model, f => !f.Multiline))
         {
-            var column = new JsonObject { ["key"] = HasLabel(f) ? LabelColumn(f.Slug) : f.Slug, ["header"] = f.Label.DeepClone(), ["type"] = ColumnType(f.Type) };
+            var column = new JsonObject { ["key"] = HasLabel(f) ? LabelColumn(f.Slug) : f.Slug, ["header"] = (f.ShortLabel ?? f.Label).DeepClone(), ["type"] = ColumnType(f.Type) };   // SCRUM-1270: the short title
             if (HasLabel(f)) { column["sortable"] = false; column["filterable"] = false; }
             columns.Add(column);
         }
@@ -381,7 +385,7 @@ public static class ModelDefaults
             case "bool": field["kind"] = "switch"; break;
             case "choice":
                 field["kind"] = "select";
-                field["options"] = new JsonArray(f.Choices.Select(c => (JsonNode?)new JsonObject { ["value"] = c.Slug, ["label"] = c.Label.DeepClone() }).ToArray());
+                field["options"] = ChoiceOptions(f);
                 break;
             case "lookup":
                 field["kind"] = "select";
@@ -402,6 +406,21 @@ public static class ModelDefaults
         if (f.ReadRoles is { Count: > 0 } read) field["visible"] = AnyRole(read);
         if (!f.ByEngine && (f.WriteRoles ?? f.ReadRoles) is { Count: > 0 } write) field["readOnlyWhen"] = "not (" + AnyRole(write) + ")";
         return field;
+    }
+
+    /// <summary>SCRUM-1258: the options of a choice field, its choices in the model's order (value the slug, label the choice's title in fa and en).</summary>
+    public static JsonArray ChoiceOptions(ModelFieldInfo f)
+        => new(f.Choices.Select(c => (JsonNode?)new JsonObject { ["value"] = c.Slug, ["label"] = c.Label.DeepClone() }).ToArray());
+
+    /// <summary>
+    /// SCRUM-1270 (design §3.1a: the model owns the choices): each field of a written form that names a choice field of <paramref name="model"/> and lists no options of its own lists the
+    /// model's choices, so a choice added to the model is offered by every form at once (a value a row already holds stays chosen: the select keeps it).
+    /// </summary>
+    public static void FillChoices(ModelInfo model, JsonObject form)
+    {
+        foreach (var field in (form["fields"] as JsonArray ?? []).OfType<JsonObject>())
+            if (model.Field(EntityJson.Str(field["name"])) is { Type: "choice" } f && field["options"] is null && field["optionsFrom"] is null)
+                field["options"] = ChoiceOptions(f);
     }
 
     /// <summary>SCRUM-1263: the condition "the user has one of <paramref name="roles"/>" in the expression language (ADR-0015), each role a quoted text.</summary>
@@ -760,6 +779,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
         if (JsonNode.Parse(screen.PayloadJson) is not JsonObject root || root[kind == "page" ? "page" : "form"] is not JsonObject whole) return null;
         var payload = (JsonObject)whole.DeepClone();
         if (kind == "form") payload["id"] ??= key;
+        if (kind == "form" && model is not null) ModelDefaults.FillChoices(model, payload);   // SCRUM-1270: a form lists the model's choices
         if (model is not null && payload["permission"] is null)
             payload["permission"] = ModelRecords.Permission(model.Module, model.Slug, kind == "page" ? "read" : "write");
         var json = payload.ToJsonString();
