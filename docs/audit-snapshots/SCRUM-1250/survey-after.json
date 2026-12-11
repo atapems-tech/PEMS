@@ -260,50 +260,6 @@
       "editPermission": "survey.answer.write"
     },
     {
-      "address": "/survey/answer/new",
-      "kind": "form",
-      "key": "survey.answer",
-      "source": "screen survey.answer.form (whole form)",
-      "openIn": "dialog",
-      "permission": "survey.answer.write",
-      "mode": "create",
-      "title": {
-        "en": "Answer a question",
-        "fa": "پاسخ به پرسش"
-      },
-      "actionKey": "survey.answer.save-back",
-      "fields": [
-        {
-          "name": "rating",
-          "kind": "number",
-          "label": {
-            "en": "Score (1 to the scale of the question; empty for a text question)",
-            "fa": "امتیاز (۱ تا مقیاس پرسش؛ برای پرسش متنی خالی)"
-          },
-          "required": false,
-          "hidden": false,
-          "optionsFrom": null,
-          "min": 1,
-          "max": 10,
-          "maxLength": null
-        },
-        {
-          "name": "comment",
-          "kind": "textarea",
-          "label": {
-            "en": "Answer or comment",
-            "fa": "پاسخ یا توضیح"
-          },
-          "required": false,
-          "hidden": false,
-          "optionsFrom": null,
-          "min": null,
-          "max": null,
-          "maxLength": 2000
-        }
-      ]
-    },
-    {
       "address": "/survey/answer/{id}/edit",
       "kind": "form",
       "key": "survey.answer",
@@ -3455,12 +3411,6 @@
       "key": "survey.answer._detail"
     },
     {
-      "address": "/survey/answer/new",
-      "method": "GET",
-      "kind": "form",
-      "key": "survey.answer"
-    },
-    {
       "address": "/survey/answer/{id}/edit",
       "method": "GET",
       "kind": "form",
@@ -3878,7 +3828,6 @@
       "screens": {
         "/survey/answer": true,
         "/survey/answer/{id}": true,
-        "/survey/answer/new": true,
         "/survey/answer/{id}/edit": true,
         "/survey/campaign-question": true,
         "/survey/campaign-question/{id}": true,
@@ -3982,7 +3931,6 @@
       "screens": {
         "/survey/answer": true,
         "/survey/answer/{id}": true,
-        "/survey/answer/new": true,
         "/survey/answer/{id}/edit": true,
         "/survey/campaign-question": true,
         "/survey/campaign-question/{id}": true,
@@ -4078,7 +4026,6 @@
       "screens": {
         "/survey/answer": true,
         "/survey/answer/{id}": true,
-        "/survey/answer/new": true,
         "/survey/answer/{id}/edit": true,
         "/survey/campaign-question": true,
         "/survey/campaign-question/{id}": true,

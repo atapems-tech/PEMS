@@ -13,6 +13,7 @@
   },
   "payload": {
     "purpose": "form",
+    "modes": ["edit"],
     "form": {
       "openIn": "dialog",
       "title": {

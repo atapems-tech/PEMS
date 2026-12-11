@@ -13,6 +13,7 @@
   },
   "payload": {
     "purpose": "form",
+    "modes": ["create"],
     "form": {
       "openIn": "dialog",
       "columns": 2,
