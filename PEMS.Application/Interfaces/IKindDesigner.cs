@@ -114,10 +114,13 @@ public sealed record SlugItemRow(string RowId, int Index, string Slug, string En
     string Read, string Write, int Choices, bool Retired, bool Published, string Summary, string From = "", string To = "", string Roles = "", string Condition = "", int Effects = 0,
     bool Initial = false, bool Final = false);
 
-/// <summary>SCRUM-1259: the values of one slug item for a designer form (the form's field names are these names in camel case).</summary>
+/// <summary>
+/// SCRUM-1259: the values of one slug item for a designer form (the form's field names are these names in camel case). SCRUM-1265: <c>Published</c> is <c>true</c> when the item is in the
+/// published version, so the edit form freezes its slug (<c>slugFrozenWhen</c>); an item that is not published keeps following its English name.
+/// </summary>
 public sealed record SlugItemValues(string Ref, string Module, string Model, string Item, string Self, string Slug, string TitleEn, string TitleFa, string Taken,
     string Type, string MaxLength, string Precision, string Scale, string Required, string DefaultValue, string Target, string Formula, string ReadRoles, string WriteRoles, string HelpEn, string HelpFa,
-    string From = "", string To = "", string Roles = "", string Condition = "", string Initial = "", string Final = "");
+    string From = "", string To = "", string Roles = "", string Condition = "", string Initial = "", string Final = "", string Published = "");
 
 /// <summary>SCRUM-1259: a choice of a designer select.</summary>
 public sealed record SlugOption(string Value, string Label);

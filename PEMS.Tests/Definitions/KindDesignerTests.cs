@@ -134,6 +134,42 @@ public sealed class KindDesignerTests
     }
 
     [Fact]
+    public async Task SCRUM_1265_an_item_that_is_not_published_takes_the_slug_of_its_new_name_and_a_published_one_keeps_its_slug()
+    {
+        var (designer, service, workbench) = await WorldAsync(("model", "shop.order", """{ "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } } ], "titleField": "code" }"""));
+        Assert.True((await workbench.PublishAsync(Model, User)).Success);
+        Assert.True((await designer.SaveModelFieldAsync(Model, null, null, "Due", "سررسید", "date", null, null, null, null, null, null, null, null, null, null, null, User)).Success);
+        Assert.Equal("true", Assert.Single(await designer.SlugItemAsync(Model, "fields", "code")).Published);   // the edit form freezes this slug
+        Assert.Equal("", Assert.Single(await designer.SlugItemAsync(Model, "fields", "due")).Published);       // and lets this one follow its name
+
+        var renamed = await designer.SaveModelFieldAsync(Model, "due", "due-date", "Due date", "سررسید", "date", null, null, null, null, null, null, null, null, null, null, null, User);
+        Assert.True(renamed.Success, renamed.Error);
+        Assert.Equal(["code", "due-date"], Slug.SlugsIn((await DraftAsync(service, "shop.order"))["fields"]));
+        var taken = await designer.SaveModelFieldAsync(Model, "due-date", "code", "Code", "کد", "date", null, null, null, null, null, null, null, null, null, null, null, User);
+        Assert.False(taken.Success);
+        Assert.Contains("code-2", taken.Error);
+        Assert.True((await designer.SaveModelFieldAsync(Model, "code", "number", "Number", "شماره", "text", null, null, null, null, null, null, null, null, null, null, null, User)).Success);
+        var model = await DraftAsync(service, "shop.order");
+        Assert.Equal(["code", "due-date"], Slug.SlugsIn(model["fields"]));   // published: only the title changed
+        Assert.Equal("Number", (string?)Field(model, "code")["title"]!["en"]);
+        Assert.Equal("code", (string?)model["titleField"]);
+
+        // a status renamed before it is published: the transitions that leave or reach it follow
+        Assert.True((await designer.CreateWorkflowAsync(Model, null, "Order life", "چرخه‌ی سفارش", User)).Success);
+        const string Flow = "core:workflow:shop.order";
+        Assert.True((await designer.SaveWorkflowStatusAsync(Flow, null, null, "New", "تازه", "true", null, User)).Success);
+        Assert.True((await designer.SaveWorkflowStatusAsync(Flow, null, null, "Done", "انجام‌شده", null, "true", User)).Success);
+        Assert.True((await designer.SaveWorkflowTransitionAsync(Flow, null, null, "Finish", "پایان", "new", "done", null, null, User)).Success);
+        Assert.True((await designer.SaveWorkflowStatusAsync(Flow, "new", "open", "Open", "باز", "true", null, User)).Success);
+        var flow = await DraftAsync(service, "shop.order", "workflow");
+        Assert.Equal(["open", "done"], Slug.SlugsIn(flow["statuses"]));
+        var finish = (JsonObject)((JsonArray)flow["transitions"]!)[0]!;
+        Assert.Equal(["open"], ((JsonArray)finish["from"]!).Select(x => (string)x!));
+        Assert.True((await designer.SaveWorkflowTransitionAsync(Flow, "finish", "close", "Close", "بستن", "open", "done", null, null, User)).Success);
+        Assert.Equal(["close"], Slug.SlugsIn((await DraftAsync(service, "shop.order", "workflow"))["transitions"]));
+    }
+
+    [Fact]
     public async Task SCRUM_1255_a_model_gets_one_workflow_whose_statuses_and_transitions_are_named_by_slug()
     {
         var (designer, service, workbench) = await WorldAsync(("model", "shop.order", Order));

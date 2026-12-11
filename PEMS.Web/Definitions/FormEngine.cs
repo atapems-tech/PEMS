@@ -15,7 +15,7 @@ namespace PEMS.Web.Definitions;
 public sealed record FormRequestContext(string Culture, string Key, IReadOnlyCollection<string> Roles, string? UserName);
 
 /// <summary>The state of one field after the conditions were evaluated for the current values.</summary>
-public sealed record FieldCondition(bool Visible, bool Required, bool ReadOnly);
+public sealed record FieldCondition(bool Visible, bool Required, bool ReadOnly, bool SlugFrozen = false);
 
 /// <summary>The outcome of validating a post: errors by field, errors of the form as a whole, and the cleaned values (visible, writable fields only).</summary>
 public sealed record FormValidation(IReadOnlyDictionary<string, TranslatableText> Errors, IReadOnlyList<TranslatableText> FormErrors, IReadOnlyDictionary<string, string?> Values)
@@ -77,7 +77,8 @@ public static class FormEngine
             result[f.Name] = new FieldCondition(
                 Visible: string.IsNullOrWhiteSpace(f.Visible) || Holds(f.Visible, ctx),
                 Required: f.Required || Holds(f.RequiredWhen, ctx),
-                ReadOnly: f.ReadOnly || Holds(f.ReadOnlyWhen, ctx));
+                ReadOnly: f.ReadOnly || Holds(f.ReadOnlyWhen, ctx),
+                SlugFrozen: f.SlugFrozen || Holds(f.SlugFrozenWhen, ctx));   // SCRUM-1265
         return result;
     }
 
@@ -116,8 +117,8 @@ public static class FormEngine
         {
             Fields = form.Fields.Select(f =>
             {
-                var c = conditions.TryGetValue(f.Name, out var s) ? s : new FieldCondition(true, f.Required, f.ReadOnly);
-                return f with { Required = c.Required, ReadOnly = c.ReadOnly, Options = options.TryGetValue(f.Name, out var o) ? o : f.Options };
+                var c = conditions.TryGetValue(f.Name, out var s) ? s : new FieldCondition(true, f.Required, f.ReadOnly, f.SlugFrozen);
+                return f with { Required = c.Required, ReadOnly = c.ReadOnly, SlugFrozen = f.SlugFrozen || c.SlugFrozen, Options = options.TryGetValue(f.Name, out var o) ? o : f.Options };
             }).ToList()
         };
 
@@ -300,7 +301,7 @@ public static class FormEngine
             Text(f.Label, at + "/label");
             Text(f.HelpText, at + "/helpText");
             Text(f.Placeholder, at + "/placeholder");
-            Expr(f.Visible, at + "/visible"); Expr(f.RequiredWhen, at + "/requiredWhen"); Expr(f.ReadOnlyWhen, at + "/readOnlyWhen");
+            Expr(f.Visible, at + "/visible"); Expr(f.RequiredWhen, at + "/requiredWhen"); Expr(f.ReadOnlyWhen, at + "/readOnlyWhen"); Expr(f.SlugFrozenWhen, at + "/slugFrozenWhen");
             Rules(f.Rules, at + "/rules");
             if (f.Rules?.Any(r => !string.IsNullOrEmpty(r.Field)) == true) errors.Add(new(at + "/rules", "field-not-allowed", "Def_Err_Type", "A field rule shows its message on the field itself; 'field' belongs to form rules."));
             foreach (var (k, t) in new (string, TranslatableText?)[] { ("required", f.Messages?.Required), ("maxLength", f.Messages?.MaxLength), ("minLength", f.Messages?.MinLength), ("pattern", f.Messages?.Pattern), ("min", f.Messages?.Min), ("max", f.Messages?.Max), ("invalid", f.Messages?.Invalid), ("notAllowed", f.Messages?.NotAllowed) })
