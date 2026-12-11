@@ -166,7 +166,8 @@ public sealed class RecordTypeKind : IDefinitionKind
                 var precision = Int(f["precision"]) ?? 18; var scale = Int(f["scale"]) ?? 2;
                 if (type != "decimal" || precision is < 1 or > 38 || scale < 0 || scale > precision) errors.Add(new($"{at}/precision", "range", "Def_Err_Range", "precision (1 to 38) and scale (0 to precision) are for a decimal field."));
             }
-            foreach (var flag in new[] { "required", "unique" }) if (f[flag] is { } b && !Bool(b).HasValue) errors.Add(new($"{at}/{flag}", "wrong-type", "Def_Err_Type", $"{flag} is true or false."));
+            if (f["required"] is { } req && !Bool(req).HasValue) errors.Add(new($"{at}/required", "wrong-type", "Def_Err_Type", "required is true or false."));
+            ValidateUniqueField(f, at, errors);   // SCRUM-1284: shared with the model kind
             // SCRUM-1006: or a platform entity of the catalog, "entity:Department"
             if (type == "lookup" && (EntityJson.Str(f["target"]) is not { } target || !(RecordSql.TypeKey.IsMatch(target) || RecordEntityLookups.EntityTarget.IsMatch(target)))) errors.Add(new($"{at}/target", "required", "Def_Err_Required", "A lookup field names the record type it points to, or entity:{Name} for a platform entity (target)."));
             if (type != "lookup" && f["target"] is not null) errors.Add(new($"{at}/target", "wrong-type", "Def_Err_Type", "target is for a lookup field."));
@@ -183,11 +184,7 @@ public sealed class RecordTypeKind : IDefinitionKind
             // SCRUM-1027: the settings record type of a computed field
             if (f["settings"] is { } fieldSettings && (f["compute"] is null || EntityJson.Str(fieldSettings) is not { } settingsKey || !RecordSql.TypeKey.IsMatch(settingsKey)))
                 errors.Add(new($"{at}/settings", "wrong-type", "Def_Err_Type", "settings is the key of the settings record type, for a computed field."));
-            if (f["numbering"] is { } numbering)
-            {
-                if (type != "text" || EntityJson.Str(numbering) is not { } pattern || !RecordNumbering.Pattern.IsMatch(pattern)) errors.Add(new($"{at}/numbering", "invalid-pattern", "Def_Err_Pattern", "numbering is for a text field: fixed letters, digits and - / . _ with {yyyy} {jyyyy} {mm} {jmm}, ending with {seq:N} (N 1 to 9)."));
-                else if (f["compute"] is not null) errors.Add(new($"{at}/numbering", "overlap", "Def_Err_Overlap", "A field is computed or numbered, not both."));
-            }
+            ValidateNumbering(f, type, at, "compute", errors);   // SCRUM-1284: shared with the model kind
             RecordRollups.Validate(f, type, at, errors);   // SCRUM-35
             foreach (var bound in new[] { "min", "max" })
                 if (f[bound] is { } b && (type is not ("number" or "decimal") || !(b is JsonValue bv && bv.TryGetValue<decimal>(out _)))) errors.Add(new($"{at}/{bound}", "wrong-type", "Def_Err_Type", $"{bound} is a number, for a number or decimal field."));
@@ -255,7 +252,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         return new RecordType(key, fields, EntityJson.Str(root["titleField"]), EntityJson.Str(perms?["read"]), EntityJson.Str(perms?["create"]), EntityJson.Str(perms?["edit"]), EntityJson.Str(perms?["delete"]), Roles("read"), Roles("write"))
             { RowAccess = RecordRowAccess.Parse(root["rowAccess"]), RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]), Rules = RecordRules.Parse(root["rules"]), Search = RecordSearch.Parse(root["search"], EntityJson.Str(root["titleField"])),
               Reminders = RecordReminders.Parse(root["reminders"]),
-              ListPage = EntityJson.Str(root["listPage"]), UniqueRules = (root["unique"] as JsonArray)?.OfType<JsonObject>().Select(r => (JsonObject)r.DeepClone()).ToList(), Defaults = root["defaults"]?.DeepClone() as JsonObject };   // SCRUM-1233
+              ListPage = EntityJson.Str(root["listPage"]), UniqueRules = ParseUnique(root["unique"]), Defaults = root["defaults"]?.DeepClone() as JsonObject };   // SCRUM-1233
     }
 
     /// <summary>SCRUM-1233: listPage is a path of this site; unique and defaults have the shape of an action's and name fields of the record type.</summary>
@@ -268,19 +265,57 @@ public sealed class RecordTypeKind : IDefinitionKind
             if (d is not JsonObject defaults) errors.Add(new("/defaults", "wrong-type", "Def_Err_Type", "defaults is an object: field to value."));
             else Known(defaults.Select(x => x.Key), "/defaults");
         }
-        if (root["unique"] is { } u)
+        ValidateUnique(root["unique"], model, errors);
+    }
+
+    /// <summary>
+    /// SCRUM-1233: the unique rules of a record type, <c>[ { fields, message, ignoreEmpty, where } ]</c>, each over fields (system columns included) of <paramref name="type"/>. SCRUM-1284: the model
+    /// kind checks its root <c>unique</c> with the same rule, and a message names a model or a record type, in en and fa.
+    /// </summary>
+    internal static void ValidateUnique(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
+    {
+        if (node is null) return;
+        var (en, fa) = type.IsModel ? ("model", "مدل") : ("record type", "نوع رکورد");
+        if (node is not JsonArray unique) { errors.Add(new("/unique", "wrong-type", "Def_Err_Type", Both("unique is a list of rules.", "unique فهرستی از قاعده‌هاست."))); return; }
+        for (var i = 0; i < unique.Count; i++)
         {
-            if (u is not JsonArray unique) { errors.Add(new("/unique", "wrong-type", "Def_Err_Type", "unique is a list of rules.")); return; }
-            for (var i = 0; i < unique.Count; i++)
+            if (unique[i] is not JsonObject rule || EntityJson.Names(rule["fields"]).Count == 0)
             {
-                if (unique[i] is not JsonObject rule || EntityJson.Names(rule["fields"]).Count == 0) { errors.Add(new($"/unique/{i}", "wrong-type", "Def_Err_Type", "A unique rule is { fields, message, ignoreEmpty, where }.")); continue; }
-                Known(EntityJson.Names(rule["fields"]), $"/unique/{i}/fields");
-                if (rule["where"] is { } w && w is not JsonObject) errors.Add(new($"/unique/{i}/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
-                if (rule["message"] is { } msg) DataSourceDefinitionKind.CheckLabel(msg, $"/unique/{i}/message", errors);
-                if (rule["ignoreEmpty"] is { } ie && !Bool(ie).HasValue) errors.Add(new($"/unique/{i}/ignoreEmpty", "wrong-type", "Def_Err_Type", "ignoreEmpty is true or false."));
+                errors.Add(new($"/unique/{i}", "wrong-type", "Def_Err_Type", Both("A unique rule is { fields, message, ignoreEmpty, where }, with one field or more.", "قاعده‌ی یکتایی { fields, message, ignoreEmpty, where } است، با یک فیلد یا بیشتر.")));
+                continue;
             }
+            foreach (var n in EntityJson.Names(rule["fields"]))
+                if (RecordFields.Of(type, n) is null) errors.Add(new($"/unique/{i}/fields", "unknown-field", "Def_Err_UnknownField", Both($"'{n}' is not a field of the {en}.", $"«{n}» فیلدی از این {fa} نیست.")));
+            if (rule["where"] is { } w && w is not JsonObject) errors.Add(new($"/unique/{i}/where", "wrong-type", "Def_Err_Type", Both("where is an object: field to value.", "where یک شیء است: فیلد به مقدار.")));
+            if (rule["message"] is { } msg) DataSourceDefinitionKind.CheckLabel(msg, $"/unique/{i}/message", errors);
+            if (rule["ignoreEmpty"] is { } ie && !Bool(ie).HasValue) errors.Add(new($"/unique/{i}/ignoreEmpty", "wrong-type", "Def_Err_Type", Both("ignoreEmpty is true or false.", "ignoreEmpty درست یا نادرست است.")));
         }
     }
+
+    /// <summary>SCRUM-1284: a field's own <c>unique</c> (one field, empty values not compared) is true or false; the record type and the model kind check it alike.</summary>
+    internal static void ValidateUniqueField(JsonObject field, string at, List<DefinitionFieldError> errors)
+    {
+        if (field["unique"] is { } u && !Bool(u).HasValue) errors.Add(new($"{at}/unique", "wrong-type", "Def_Err_Type", Both("unique is true or false.", "unique درست یا نادرست است.")));
+    }
+
+    /// <summary>The unique rules as the engine reads them (<see cref="RecordType.UniqueRules"/>): every rule object, copied. SCRUM-1284: a model's root <c>unique</c> too.</summary>
+    internal static IReadOnlyList<JsonObject>? ParseUnique(JsonNode? node) => (node as JsonArray)?.OfType<JsonObject>().Select(r => (JsonObject)r.DeepClone()).ToList();
+
+    /// <summary>
+    /// SCRUM-35: a numbered field is a text field with a <see cref="RecordNumbering.Pattern"/>, and is not also worked out by an expression (<paramref name="computedBy"/>: a record type's
+    /// <c>compute</c>, a model's <c>formula</c>). SCRUM-1284: shared with the model kind.
+    /// </summary>
+    internal static void ValidateNumbering(JsonObject field, string? type, string at, string computedBy, List<DefinitionFieldError> errors)
+    {
+        if (field["numbering"] is not { } numbering) return;
+        if (type != "text" || EntityJson.Str(numbering) is not { } pattern || !RecordNumbering.Pattern.IsMatch(pattern))
+            errors.Add(new($"{at}/numbering", "invalid-pattern", "Def_Err_Pattern", Both("numbering is for a text field: fixed letters, digits and - / . _ with {yyyy} {jyyyy} {mm} {jmm}, ending with {seq:N} (N 1 to 9).",
+                "numbering برای فیلد متنی است: حرف، رقم و - / . _ ثابت با {yyyy} {jyyyy} {mm} {jmm}، و در پایان {seq:N} (N از 1 تا 9).")));
+        else if (field[computedBy] is not null) errors.Add(new($"{at}/numbering", "overlap", "Def_Err_Overlap", Both("A field is computed or numbered, not both.", "یک فیلد یا محاسبه می‌شود یا شماره می‌گیرد، نه هر دو.")));
+    }
+
+    /// <summary>SCRUM-1284: a definition message in en and then fa (every user-visible text is in both).</summary>
+    private static string Both(string en, string fa) => en + " | " + fa;
 
     private static bool? Bool(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) ? b : null;
     private static int? Int(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out var i) ? i : null;
@@ -521,7 +556,7 @@ public sealed class RecordTypeRegistry(IDefinitionStore store)
 /// SCRUM-1258 (design §3.1, §3.4, §3.4d): a published <c>model</c> as the record engine reads it. The key is <c>m.x</c>, the table <c>[m].[x]</c>, each field's name and column its slug; a retired
 /// field is hidden (its column and data stay). The model owns its facts: type, size, required, default, range, choices and lookups (<c>target</c> is another model <c>m.y</c>). Who may read is the
 /// permission <c>m.x.read</c>, who may write <c>m.x.write</c> (both checked as Resource.Action with the resource <c>m.x</c>); a model names no table-wide roles. SCRUM-1263: a field may name the
-/// roles that read (<c>read</c>) and write (<c>write</c>) it, and a <c>formula</c> the engine works out on every write.
+/// roles that read (<c>read</c>) and write (<c>write</c>) it, and a <c>formula</c> the engine works out on every write. SCRUM-1284: a field may be <c>unique</c> or numbered (<c>numbering</c>), and the model may name <c>unique</c> rules over several fields, as a record type.
 /// </summary>
 public static class ModelRecords
 {
@@ -557,7 +592,7 @@ public static class ModelRecords
                 .Where(c => Slug.IsValid(c.Slug))
                 .Select(c => new RecordChoice(c.Slug!, EntityJson.Str(c.Title?["en"]), EntityJson.Str(c.Title?["fa"]))).ToList();
             fields.Add(new RecordField(slug!, type, Int(f["maxLength"]), Bool(f["multiline"]) ?? false, Int(f["precision"]) ?? 18, Int(f["scale"]) ?? 2,
-                Bool(f["required"]) ?? false, false, type == "lookup" ? EntityJson.Str(f["target"]) : null, null, null, f["default"]?.DeepClone(), Dec(f["min"]), Dec(f["max"]))
+                Bool(f["required"]) ?? false, Bool(f["unique"]) ?? false, type == "lookup" ? EntityJson.Str(f["target"]) : null, null, null, f["default"]?.DeepClone(), Dec(f["min"]), Dec(f["max"]))   // SCRUM-1284: unique
                 {
                     Choices = choices, Searchable = type == "text",
                     // SCRUM-1263: a formula is worked out by the engine on every write (as a record type's compute) and stored in the field's column, so it is listed, sorted and exported like any field
@@ -565,6 +600,8 @@ public static class ModelRecords
                     ComputeSettings = EntityJson.Str(f["formula"]) is null ? null : EntityJson.Str(f["settings"]),
                     ReadRoles = Roles(f["read"]), WriteRoles = Roles(f["write"]),
                     Rollup = RecordRollups.Parse(f["rollup"]),   // SCRUM-1260: a total of the child rows of a model or record type, written by the engine
+                    // SCRUM-1284: a numbered text field, filled inside the insert as a record type's (RecordNumbering); a pattern that does not validate is never read, so the insert never works out a wrong prefix
+                    Numbering = type == "text" && EntityJson.Str(f["numbering"]) is { } numbering && RecordNumbering.Pattern.IsMatch(numbering) ? numbering : null,
                 });
         }
         var titleField = EntityJson.Str(root["titleField"]);
@@ -582,6 +619,7 @@ public static class ModelRecords
             Rules = RecordRules.Parse(root["rules"]),
             Search = RecordSearch.Parse(root["search"], titleField, detail),
             Reminders = RecordReminders.Parse(root["reminders"], detail),
+            UniqueRules = RecordTypeKind.ParseUnique(root["unique"]),   // SCRUM-1284: the model's unique rules over several fields, read by the engine's unique check as a record type's
         };
     }
 }
