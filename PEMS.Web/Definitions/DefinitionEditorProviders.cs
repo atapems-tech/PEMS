@@ -159,6 +159,15 @@ public static class DefinitionEditorProblems
         }
     }
 
+    /// <summary>SCRUM-1259: the findings of the kind's validator, then those of the keyed checks of the kind (<see cref="IDefinitionKeyedCheck"/>: the fields of a screen against its model).</summary>
+    public static async Task<IReadOnlyList<DefinitionFieldError>> OfAsync(IServiceProvider services, DefinitionSummary definition, string payload, CancellationToken ct)
+    {
+        var problems = Of(services, definition.Kind, payload).ToList();
+        foreach (var check in services.GetServices<IDefinitionKeyedCheck>().Where(c => c.Kind == definition.Kind))
+            problems.AddRange(await check.CheckAsync(definition.AppKey, definition.Key, payload, ct));
+        return problems;
+    }
+
     /// <summary>A pointer of a finding as the editor shows it: an empty pointer is the root.</summary>
     public static string Normalize(string pointer) => string.IsNullOrEmpty(pointer) ? "/" : pointer;
 }
@@ -178,7 +187,7 @@ public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) 
         using var scope = scopes.CreateScope();
         var (found, payload, _) = await DefinitionEditorPayload.LoadAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);
         if (found is null || payload is null) return ([], 0);
-        var rows = Rows(reference, DefinitionEditorPayload.Parse(payload), DefinitionEditorProblems.Of(scope.ServiceProvider, found.Kind, payload));
+        var rows = Rows(reference, DefinitionEditorPayload.Parse(payload), await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, found, payload, ct));
         var page = Math.Max(1, request.Grid.Page);
         return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
     }

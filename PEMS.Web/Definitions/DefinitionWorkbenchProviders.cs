@@ -270,7 +270,7 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
         using var scope = scopes.CreateScope();
         var (found, payload, _) = await DefinitionEditorPayload.LoadAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);
         if (found is null || DefinitionEditorPayload.Parse(payload) is not { } root) return ([], 0);
-        var problems = DefinitionEditorProblems.Of(scope.ServiceProvider, found.Kind, payload!);
+        var problems = await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, found, payload!, ct);
         var rows = Rows(reference, pointer, JsonPointer.Resolve(root, pointer), problems);
         var page = Math.Max(1, request.Grid.Page);
         return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);

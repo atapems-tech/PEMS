@@ -191,6 +191,7 @@ builder.Services.AddScoped<PEMS.Persistence.Services.DefinitionPublishGuard>(); 
 builder.Services.AddScoped<PEMS.Application.Interfaces.IDefinitionWorkbench, PEMS.Persistence.Services.DefinitionWorkbench>();
 builder.Services.AddScoped<PEMS.Application.Interfaces.IDefinitionDesigner, PEMS.Persistence.Services.DefinitionDesigner>();   // SCRUM-439, 604, 606, 607, 608
 builder.Services.AddScoped<PEMS.Application.Interfaces.IKindDesigner, PEMS.Persistence.Services.KindDesigner>();   // SCRUM-1259: the designers of the redesign kinds (model, workflow, module)
+builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionKeyedCheck, PEMS.Persistence.Services.ScreenFieldsCheck>();   // SCRUM-1259, design §3.1a: the fields of a screen are its model's
 builder.Services.AddScoped<PEMS.Application.Interfaces.IMigratorCenter, PEMS.Web.Services.MigratorCenter>();   // SCRUM-582
 builder.Services.AddSingleton<PEMS.Web.Definitions.PackageFeedApplier>();   // SCRUM-807: the apply step of a feed, through the entity catalog
 builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.MigratorHistoryGridProvider>();   // SCRUM-814
