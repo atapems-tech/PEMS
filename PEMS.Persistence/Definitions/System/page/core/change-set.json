@@ -95,6 +95,17 @@
               "fa": "بسته بررسی و به صف مدیران فرستاده شود؟"
             },
             "icon": "bi-send"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/change-sets-grid",
+              "idField": "id",
+              "id": "{{params.id}}",
+              "showWhen": "record.canReady == true",
+              "map": {
+                "values.id": "{id}"
+              }
+            }
           }
         },
         {
@@ -117,6 +128,17 @@
               "fa": "همهٔ پیش‌نویس‌های این بسته منتشر و شِمای آن اکنون اعمال شود؟"
             },
             "icon": "bi-cloud-upload"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/change-sets-grid",
+              "idField": "id",
+              "id": "{{params.id}}",
+              "showWhen": "record.canPublish == true",
+              "map": {
+                "values.id": "{id}"
+              }
+            }
           }
         },
         {
@@ -139,6 +161,17 @@
               "fa": "این بسته دوباره باز شود؟"
             },
             "icon": "bi-arrow-counterclockwise"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/change-sets-grid",
+              "idField": "id",
+              "id": "{{params.id}}",
+              "showWhen": "record.canSendBack == true",
+              "map": {
+                "values.id": "{id}"
+              }
+            }
           }
         },
         {
@@ -161,6 +194,17 @@
               "fa": "نسخه‌های پیشین دوباره منتشر شوند؟ ستون‌های افزوده می‌مانند و فیلدهای تازه پنهان می‌شوند."
             },
             "icon": "bi-arrow-return-left"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/change-sets-grid",
+              "idField": "id",
+              "id": "{{params.id}}",
+              "showWhen": "record.canUndo == true",
+              "map": {
+                "values.id": "{id}"
+              }
+            }
           }
         },
         {
@@ -179,6 +223,17 @@
               "id": "{{params.id}}"
             },
             "icon": "bi-download"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/change-sets-grid",
+              "idField": "id",
+              "id": "{{params.id}}",
+              "showWhen": "record.canExport == true",
+              "map": {
+                "values.id": "{id}"
+              }
+            }
           }
         },
         {

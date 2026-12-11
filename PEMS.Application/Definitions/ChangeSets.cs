@@ -24,6 +24,20 @@ public interface IDefinitionDrafted
     Task DraftedAsync(DefinitionDraft draft, CancellationToken ct = default);
 }
 
+/// <summary>What publishing one definition through its change set did: <see cref="Ok"/>, the message in English and Persian, and the change set.</summary>
+public sealed record DefinitionSetPublish(bool Ok, string En, string Fa, int? ChangeSet = null);
+
+/// <summary>
+/// SCRUM-1261 (design §3.4a, decision 5): the change set is the one unit of publishing, so a module, model, screen or workflow published on its own (the definition workbench, the REST API)
+/// goes through the change set that holds its draft: when the set holds no other draft it is published as a whole (one transaction with the schema and the ledger, undone as a set); when it
+/// holds other drafts the publish is refused with the address of the set.
+/// </summary>
+public interface IDefinitionSetPublisher
+{
+    /// <summary>The outcome, or null when the definition is not published through a change set (not one of the four kinds, another app, no draft, or no change set tables yet): the caller publishes it as before.</summary>
+    Task<DefinitionSetPublish?> PublishDefinitionAsync(int definitionId, string actor, CancellationToken ct = default);
+}
+
 /// <summary>
 /// SCRUM-1257: the ambient publish of a change set (or its undo). While one runs, the publish hooks report their problems here instead of only logging them, so the whole set fails and its one
 /// transaction is rolled back; the schema hook leaves the schema to the set (applied once for every module the set touches); the drafts the undo makes are not put into a change set.

@@ -194,6 +194,7 @@ builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.D
 builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider>(sp => new PEMS.Web.Definitions.OperationCatalogGridProvider(sp.GetRequiredService<PEMS.Web.Definitions.OperationCatalog>()));   // SCRUM-606   // SCRUM-439, 604, 606, 607, 608   // SCRUM-419, 609
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionImpact, PEMS.Persistence.Services.DefinitionImpactService>();   // SCRUM-450, 457, 459
 builder.Services.AddScoped<PEMS.Web.Definitions.ChangeSetService>();   // SCRUM-1257: check, send, publish (one transaction) and undo of a change set
+builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionSetPublisher>(sp => sp.GetRequiredService<PEMS.Web.Definitions.ChangeSetService>());   // SCRUM-1261: the workbench and REST publish of the four kinds go through the change set
 builder.Services.AddScoped<PEMS.Persistence.Services.DefinitionPublishGuard>();   // SCRUM-785, 788, 789: precheck, acknowledgement, smoke check and automatic rollback of the REST publish
 builder.Services.AddScoped<PEMS.Application.Interfaces.IDefinitionWorkbench, PEMS.Persistence.Services.DefinitionWorkbench>();
 builder.Services.AddScoped<PEMS.Application.Interfaces.IDefinitionDesigner, PEMS.Persistence.Services.DefinitionDesigner>();   // SCRUM-439, 604, 606, 607, 608

@@ -29,7 +29,12 @@ public static class PublishStages
     public const string RollbackStopped = "rollback-stopped";
 }
 
-public sealed class DefinitionPublishGuard(IDefinitionService definitions, IDefinitionImpact impact, IConfiguration configuration, ILogger<DefinitionPublishGuard> log)
+/// <remarks>
+/// SCRUM-1261: with <paramref name="sets"/>, a module, model, screen or workflow is published through the change set that holds its draft (<see cref="IDefinitionSetPublisher"/>) after the same
+/// second-approver, precheck and acknowledgement steps; the set's own check replaces the smoke check, and a set is undone as a whole, so there is no automatic rollback of one definition.
+/// </remarks>
+public sealed class DefinitionPublishGuard(IDefinitionService definitions, IDefinitionImpact impact, IConfiguration configuration, ILogger<DefinitionPublishGuard> log,
+    IDefinitionSetPublisher? sets = null)
 {
     public const int DefaultSmokeTimeoutMs = 3000;
 
@@ -43,6 +48,16 @@ public sealed class DefinitionPublishGuard(IDefinitionService definitions, IDefi
         var report = await impact.PrecheckPublishAsync(id, ct);
         if (report.Blocked) return new GuardedPublish(PublishStages.Blocked, report, null, report.Text());
         if (report.Verdict == "warnings" && !acknowledge) return new GuardedPublish(PublishStages.NeedsAcknowledgement, report, null, report.Text());
+
+        if (sets is not null && (await definitions.GetDraftAsync(id, ct)) is { Success: true } current && current.Value!.Info.Revision != expectedDraftRevision)
+            return new GuardedPublish(PublishStages.Failed, report, DefinitionOutcome<DefinitionDetail>.Stale());
+        if (sets is not null && await sets.PublishDefinitionAsync(id, actor, ct) is { } viaSet)
+        {
+            if (!viaSet.Ok)
+                return new GuardedPublish(PublishStages.Failed, report,
+                    DefinitionOutcome<DefinitionDetail>.Invalid([new DefinitionFieldError("", "change-set", "Def_Err_ChangeSet", viaSet.En)]), viaSet.En);
+            return new GuardedPublish(PublishStages.Published, report, await definitions.GetAsync(id, ct));
+        }
 
         var outcome = await definitions.PublishAsync(id, expectedDraftRevision, actor, ct);
         if (!outcome.Success) return new GuardedPublish(PublishStages.Failed, report, outcome);

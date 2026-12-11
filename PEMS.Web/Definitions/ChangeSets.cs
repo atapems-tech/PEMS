@@ -49,7 +49,7 @@ public sealed record ChangeSetOutcome(bool Ok, ChangeSetText Message)
 
 /// <summary>Check, send, publish and undo of one change set; see the note at the top of the file. Scoped: it shares the request's database context (and so its transaction).</summary>
 public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db, IDefinitionService definitions, IDefinitionImpact impact, IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits,
-    PEMS.Persistence.Services.DefinitionStore cache, ILogger<ChangeSetService> log, IEnumerable<IDefinitionKeyedCheck> keyedChecks)
+    PEMS.Persistence.Services.DefinitionStore cache, ILogger<ChangeSetService> log, IEnumerable<IDefinitionKeyedCheck> keyedChecks) : IDefinitionSetPublisher
 {
     private readonly IReadOnlyDictionary<string, IDefinitionKind> _kinds = kinds.GroupBy(k => k.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
 
@@ -248,6 +248,44 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
         }, ct);
         return failure ?? ChangeSetOutcome.Done($"The change set was published: {drafts.Count} definition(s), with the schema of {modules.Count} module(s).",
             $"بسته منتشر شد: {drafts.Count} تعریف، همراه با شِمای {modules.Count} ماژول.");
+    }
+
+    // ------------------------------------------------------------------ one definition (SCRUM-1261)
+
+    /// <summary>
+    /// SCRUM-1261: a module, model, screen or workflow published on its own (the workbench, the REST API) goes through the change set that holds its draft (a draft no set holds yet joins the
+    /// publisher's open set first): a set with no other draft is checked and published as a whole; a set with other drafts is not, and the answer names it. Null when the definition is not
+    /// published through a change set (another kind or app, no draft, or no change set tables yet).
+    /// </summary>
+    public async Task<ChangeSetOutcome?> PublishDefinitionAsync(int definitionId, string actor, CancellationToken ct = default)
+    {
+        var detail = await definitions.GetAsync(definitionId, ct);
+        if (!detail.Success) return null;
+        var summary = detail.Value!.Summary;
+        if (summary.AppKey != "core" || !SlugKinds.DefinitionKinds.Contains(summary.Kind, StringComparer.Ordinal) || !await ChangeSetTables.ReadyAsync(db, ct)) return null;
+        var draft = await definitions.GetDraftAsync(definitionId, ct);
+        if (!draft.Success) return null;
+        var version = draft.Value!;
+        var set = await ChangeSetTables.SetOfDraftAsync(db, summary.Kind, summary.Key, version.PayloadJson, version.Info.Number, ct);
+        if (set is null)
+        {
+            var tracked = new DefinitionDraft(summary.Kind, summary.Key, summary.AppKey, version.Info.Number, version.PayloadJson, version.Info.ContentHash, version.Info.ChangeSummary, actor);
+            if (!await ChangeSetTables.TrackAsync(db, tracked, ct)) return null;   // an old key that is no slug address stays outside the change sets
+            set = await ChangeSetTables.SetOfDraftAsync(db, summary.Kind, summary.Key, version.PayloadJson, version.Info.Number, ct);
+            if (set is null) return null;
+        }
+        var others = (await ChangeSetTables.ItemsAsync(db, set.Value, ct)).Count(i => i.Status == "draft" && !(i.Kind == summary.Kind && i.Key == summary.Key));
+        if (others > 0)
+            return ChangeSetOutcome.Refused(
+                $"The draft of {summary.Kind} {summary.Key} is in change set {set} with {others} other draft(s), and a change set is published as a whole: check and publish it at /p/change-set?id={set}.",
+                $"پیش‌نویس {summary.Kind} {summary.Key} با {others} پیش‌نویس دیگر در بستهٔ تغییر {set} است و بسته یک‌جا منتشر می‌شود: آن را در ‎/p/change-set?id={set}‎ بررسی و منتشر کنید.");
+        return await PublishAsync(set.Value, actor, ct);
+    }
+
+    async Task<DefinitionSetPublish?> IDefinitionSetPublisher.PublishDefinitionAsync(int definitionId, string actor, CancellationToken ct)
+    {
+        var set = await PublishDefinitionAsync(definitionId, actor, ct);
+        return set is null ? null : new DefinitionSetPublish(set.Ok, set.Message.En, set.Message.Fa);
     }
 
     // ------------------------------------------------------------------ undo
