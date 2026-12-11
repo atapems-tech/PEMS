@@ -1,0 +1,11 @@
+namespace PEMS.Web.Definitions;
+
+/// <summary>SCRUM-1286: the registrations of stream B (flow). Moved from Program.cs as they were, in the same order.</summary>
+public static partial class EngineRegistrations
+{
+    static partial void AddFlow(IServiceCollection services)
+    {
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.WorkflowStartAction>();   // SCRUM-999: start the workflow of a record
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.WorkflowTransitionAction>();   // SCRUM-1264: take a transition of a model's workflow (status, effects and history in one transaction)
+    }
+}
