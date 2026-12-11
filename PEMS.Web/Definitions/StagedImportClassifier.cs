@@ -1,0 +1,401 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using PEMS.UI.Abstractions;
+
+namespace PEMS.Web.Definitions;
+
+// SCRUM-1289 (E2-IA2, redesign SCRUM-1250; spec reports/e2-slice-specs-2026-12-11.md §3, parity items 8-16): the staged-import classifier v2, pure (no SQL, no services).
+// It takes its own input record SourceRow (sheet, row number, text by target field), the stage action's parameters (the import profile) and the data the stage loads
+// (context values, lookup candidates, existing target rows by identity key), and decides per row: the converted values, lookups by text, legacy value maps, split rows,
+// the identity key, in-file repeats, the existing-row mode, and the old status text of each pipeline. IA3 wires it into record.import.stage; nothing calls it yet.
+// Reused: StagedImportParser.Normalize, BuildIdentityKey and FormatTemplate, RecordFields.Of, RecordValues.Convert and Default, StagedImportStageAction.IdentityField.
+
+/// <summary>The pure staged-import classifier v2 (SCRUM-1289): see <see cref="Classify"/>.</summary>
+public static class StagedImportClassifier
+{
+    /// <summary>One source row: its sheet, its row number in the file, and its cell text by target field name (the reader's columns already mapped to fields).</summary>
+    public sealed record SourceRow(string Sheet, int RowNumber, IReadOnlyDictionary<string, string?> Values);
+
+    /// <summary>One row a lookup can resolve to: matched by code, name or alias, active rows only; <paramref name="ParentId"/> for a lookup <c>within</c> a parent field.</summary>
+    public sealed record LookupCandidate(int Id, string? Code, string? Name, IReadOnlyList<string>? Aliases = null, bool Active = true, int? ParentId = null);
+
+    /// <summary>A target row that already holds an identity key: its id and its values by field name.</summary>
+    public sealed record ExistingTarget(int Id, IReadOnlyDictionary<string, object?> Values);
+
+    /// <summary>What the stage loads before classifying: the context values (contextMap), lookup candidates by field, existing target rows by identity key, the user.</summary>
+    public sealed record Data(IReadOnlyDictionary<string, object?>? Context = null, IReadOnlyDictionary<string, IReadOnlyList<LookupCandidate>>? Lookups = null,
+        IReadOnlyDictionary<string, ExistingTarget>? Existing = null, string? UserName = null);
+
+    /// <summary>A message on a row: the field it is about (or null), a code, its level (<see cref="Levels"/>) and its fa/en text.</summary>
+    public sealed record Message(string? Field, string Code, string Level, TranslatableText Text);
+
+    /// <summary>One classified (staged) row. A split source row gives several, each with the source row number.</summary>
+    public sealed record ClassifiedRow(string Sheet, int SourceRowNumber, string Outcome, string Status, string Action, string Level, bool Include, string IdentityKey,
+        IReadOnlyDictionary<string, object?> Values, IReadOnlyDictionary<string, object?>? Changes, int? TargetRecordId, IReadOnlyList<Message> Messages, bool IsSplitParent, string? ParentKey)
+    {
+        /// <summary>The error messages in <paramref name="culture"/> joined by "; " (the old <c>validationErrors</c> text), or null when the row has none.</summary>
+        public string? ErrorText(CultureInfo culture)
+        {
+            var errors = Messages.Where(m => m.Level == Levels.Error).Select(m => m.Text.Resolve(culture)).ToList();
+            return errors.Count == 0 ? null : string.Join("; ", errors);
+        }
+    }
+
+    /// <summary>The classified rows in source order.</summary>
+    public sealed record Result(IReadOnlyList<ClassifiedRow> Rows)
+    {
+        public int Count(string outcome) => Rows.Count(r => r.Outcome == outcome);
+    }
+
+    /// <summary>The generic outcomes. The profile's <c>statuses</c> (and <c>actions</c>) name the text a pipeline shows for each, keyed by the camel-case outcome.</summary>
+    public static class Outcomes
+    {
+        public const string New = "New", Invalid = "Invalid", Unresolved = "Unresolved", Ambiguous = "Ambiguous", DuplicateInFile = "DuplicateInFile", Contradiction = "Contradiction",
+            DuplicateExisting = "DuplicateExisting", Existing = "Existing", Conflict = "Conflict", Update = "Update", NoChange = "NoChange", AlreadyAssigned = "AlreadyAssigned";
+    }
+
+    /// <summary>The row levels.</summary>
+    public static class Levels
+    {
+        public const string Valid = "Valid", Warning = "Warning", Error = "Error";
+    }
+
+    /// <summary>The existing-row modes of the profile's <c>existing</c>.</summary>
+    public static class Modes
+    {
+        public const string Never = "never", Skip = "skip", Update = "update", FillBlanks = "fill-blanks", Confirm = "confirm";
+        public static readonly IReadOnlyCollection<string> All = [Never, Skip, Update, FillBlanks, Confirm];
+    }
+
+    private static readonly Regex MultiSpace = new(@"\s+", RegexOptions.Compiled);
+
+    // the default status texts are the AVL ones (the shipped generic pipeline), so a profile without statuses classifies as today
+    private static readonly Dictionary<string, string> DefaultStatus = new(StringComparer.Ordinal)
+    {
+        [Outcomes.New] = "Valid", [Outcomes.Unresolved] = "Unresolved{Field}", [Outcomes.Ambiguous] = "Conflict{Field}", [Outcomes.Contradiction] = "Conflict",
+    };
+
+    private static readonly Dictionary<string, string> DefaultAction = new(StringComparer.Ordinal)
+    {
+        [Outcomes.New] = "Create", [Outcomes.Update] = "Update",
+        [Outcomes.Existing] = "Skip", [Outcomes.NoChange] = "Skip", [Outcomes.DuplicateInFile] = "Skip", [Outcomes.DuplicateExisting] = "Skip",
+        [Outcomes.Conflict] = "Conflict", [Outcomes.AlreadyAssigned] = "Conflict", [Outcomes.Ambiguous] = "Conflict", [Outcomes.Contradiction] = "Conflict",
+        [Outcomes.Invalid] = "Reject", [Outcomes.Unresolved] = "Reject",
+    };
+
+    private sealed record LookupSpec(string Field, IReadOnlyList<string> Match, bool Soft, string? Within);
+
+    private sealed record KeyPart(string? Field, string? Date, IReadOnlyList<string>? Coalesce);
+
+    private sealed record SplitSpec(string Field, IReadOnlyList<string> Separators, JsonObject? Parent, string? Link);
+
+    private sealed record Piece(IReadOnlyDictionary<string, string?> Values, bool IsParent, string? ParentKey);
+
+    /// <summary>
+    /// Classifies <paramref name="rows"/> for <paramref name="target"/> by the profile <paramref name="parameters"/> (the parameters of the <c>record.import.stage</c> action). Properties read:
+    /// <c>normalizers</c>, <c>values</c> (legacy value maps, field to old text to new text, applied before conversion), <c>lookups</c> (field to <c>{ match: [code|name|aliases], missing: error|warn, within }</c>),
+    /// <c>defaults</c>, <c>required</c>, <c>split</c> (<c>{ field, separators, parent: { field: template }, link }</c>), <c>identityKey</c> (field names, <c>{ date }</c>, <c>{ coalesce: [..] }</c>),
+    /// <c>inFileDuplicate</c> (warn|error), <c>conflictOn</c>, <c>existing</c> (a mode of <see cref="Modes"/>, or <c>{ mode, keepWhenBlank }</c>), <c>existingFirst</c>, <c>statuses</c>, <c>actions</c>.
+    /// Without the new properties the result is the AVL classification of today (Valid, Invalid, DuplicateInFile, DuplicateExisting).
+    /// </summary>
+    public static Result Classify(RecordType target, JsonObject parameters, IEnumerable<SourceRow> rows, Data? data = null)
+    {
+        data ??= new Data();
+        var p = parameters;
+        var normalizers = p["normalizers"] as JsonObject;
+        var legacy = p["values"] as JsonObject;
+        var defaults = p["defaults"] as JsonObject;
+        var required = target.Fields.Where(f => f.Required && f.Numbering is null).Select(f => f.Name).Concat(EntityJson.Names(p["required"])).ToHashSet(StringComparer.Ordinal);
+        var lookups = Lookups(p["lookups"]);
+        var keyParts = KeyParts(p["identityKey"]);
+        var keyNames = keyParts.Select((_, i) => "k" + i.ToString(CultureInfo.InvariantCulture)).ToList();
+        var (mode, keepWhenBlank) = Existing(p["existing"]);
+        var inFileLevel = EntityJson.Str(p["inFileDuplicate"]) == "error" ? Levels.Error : Levels.Warning;
+        var conflictOn = EntityJson.Names(p["conflictOn"]);
+        var existingFirst = p["existingFirst"] is JsonValue ef && ef.TryGetValue<bool>(out var first) && first;
+        var statuses = p["statuses"] as JsonObject;
+        var actions = p["actions"] as JsonObject;
+        var split = Split(p["split"]);
+        var idField = StagedImportStageAction.IdentityField(target);
+        var seen = new Dictionary<string, (int Row, Dictionary<string, object?> Values)>(StringComparer.Ordinal);
+        var output = new List<ClassifiedRow>();
+
+        foreach (var source in rows)
+            foreach (var piece in Pieces(source, split))
+            {
+                var messages = new List<Message>();
+                var mapped = new Dictionary<string, object?>(StringComparer.Ordinal);
+                foreach (var (k, v) in data.Context ?? new Dictionary<string, object?>()) mapped[k] = v;
+
+                // the source text of each field: normalised, mapped through the legacy values, converted (or kept for its lookup)
+                var written = new List<string>();
+                var lookupText = new Dictionary<string, string>(StringComparer.Ordinal);
+                foreach (var (name, text) in piece.Values)
+                {
+                    var field = RecordFields.Of(target, name);
+                    if (field is null) continue;
+                    written.Add(field.Name);
+                    var normalized = Legacy(legacy, field.Name, StagedImportParser.Normalize(text ?? "", EntityJson.Str(normalizers?[field.Name])));
+                    mapped[field.Name] = null;
+                    if (normalized.Length == 0) continue;
+                    if (lookups.Any(l => l.Field == field.Name)) { lookupText[field.Name] = normalized; continue; }
+                    var converted = RecordValues.Convert(field, normalized, data.UserName);
+                    if (converted is EntityJson.NotConvertible)
+                        messages.Add(new(field.Name, "invalid", Levels.Error, TranslatableText.Of(("en", $"{field.Name}: invalid value '{normalized}'"), ("fa", $"{field.Name}: مقدار «{normalized}» معتبر نیست"))));
+                    else
+                        mapped[field.Name] = converted;
+                }
+
+                // lookups by text, in declaration order (a lookup within a parent comes after it)
+                (string Outcome, string Field)? lookupFailure = null;
+                foreach (var spec in lookups)
+                {
+                    if (!lookupText.TryGetValue(spec.Field, out var text)) continue;
+                    int? parent = null;
+                    if (spec.Within is { } within)
+                    {
+                        if (mapped.GetValueOrDefault(within) is int pid) parent = pid;
+                        else if (lookupText.ContainsKey(within)) continue;   // the parent itself failed and is reported
+                    }
+                    var pool = (data.Lookups?.GetValueOrDefault(spec.Field) ?? []).Where(c => c.Active && (spec.Within is null || c.ParentId == parent)).ToList();
+                    var hits = new List<LookupCandidate>();
+                    foreach (var how in spec.Match)
+                    {
+                        hits = pool.Where(c => Matches(c, how, text)).ToList();
+                        if (hits.Count > 0) break;
+                    }
+                    if (hits.Count == 1) { mapped[spec.Field] = hits[0].Id; continue; }
+                    if (hits.Count > 1)
+                    {
+                        messages.Add(new(spec.Field, "ambiguous", Levels.Error, TranslatableText.Of(("en", $"{spec.Field}: '{text}' matches more than one row."), ("fa", $"{spec.Field}: «{text}» با بیش از یک ردیف جور است."))));
+                        lookupFailure ??= (Outcomes.Ambiguous, spec.Field);
+                    }
+                    else if (spec.Soft)
+                        messages.Add(new(spec.Field, "not-found", Levels.Warning, TranslatableText.Of(("en", $"{spec.Field}: '{text}' was not found; the field is left empty."), ("fa", $"{spec.Field}: «{text}» پیدا نشد؛ این فیلد خالی می‌ماند."))));
+                    else
+                    {
+                        messages.Add(new(spec.Field, "not-found", Levels.Error, TranslatableText.Of(("en", $"{spec.Field}: '{text}' was not found."), ("fa", $"{spec.Field}: «{text}» پیدا نشد."))));
+                        lookupFailure ??= (Outcomes.Unresolved, spec.Field);
+                    }
+                }
+
+                // defaults and required: the stage's rules of today
+                if (defaults is not null)
+                    foreach (var (name, v) in defaults)
+                        if (mapped.GetValueOrDefault(name) is null or "" && RecordFields.Of(target, name) is { } df && RecordValues.Default(df, v, data.UserName) is var dv and not EntityJson.NotConvertible)
+                            mapped[name] = dv;
+                foreach (var f in target.Fields.Where(f => f.Default is not null))
+                    if (mapped.GetValueOrDefault(f.Name) is null or "" && RecordValues.Default(f, f.Default, data.UserName) is var fv and not EntityJson.NotConvertible)
+                        mapped[f.Name] = fv;
+                foreach (var req in required)
+                    if (mapped.GetValueOrDefault(req) is null or "" && !messages.Any(m => m.Field == req && m.Level == Levels.Error))
+                        messages.Add(new(req, "required", Levels.Error, TranslatableText.Of(("en", $"{req}: required"), ("fa", $"{req}: الزامی است"))));
+
+                var idKey = StagedImportParser.BuildIdentityKey(KeyRow(keyParts, keyNames, mapped), keyNames);
+                if (idField is not null && !string.IsNullOrEmpty(idKey)) mapped[idField] = idKey;
+
+                // the outcome: errors first, then the in-file repeat and the existing row (in the profile's order)
+                string outcome;
+                string? statusField = null;
+                ExistingTarget? existing = null;
+                Dictionary<string, object?>? changes = null;
+                var dupLevel = Levels.Warning;
+                if (messages.Any(m => m.Level == Levels.Error))
+                    (outcome, statusField) = lookupFailure is { } lf ? (lf.Outcome, lf.Field) : (Outcomes.Invalid, null);
+                else
+                {
+                    string? decided = null;
+                    if (existingFirst) decided = AgainstExisting();
+                    decided ??= InFile();
+                    if (!existingFirst) decided ??= AgainstExisting();
+                    outcome = decided ?? Outcomes.New;
+                }
+
+                string? InFile()
+                {
+                    if (string.IsNullOrEmpty(idKey)) return null;
+                    if (!seen.TryGetValue(idKey, out var firstSeen)) { seen[idKey] = (source.RowNumber, mapped); return null; }
+                    var n = firstSeen.Row.ToString(CultureInfo.InvariantCulture);
+                    if (conflictOn.Any(f => !Same(firstSeen.Values.GetValueOrDefault(f), mapped.GetValueOrDefault(f))))
+                    {
+                        messages.Add(new(null, "contradiction", Levels.Error, TranslatableText.Of(("en", $"Row {n} of the file has the same key with other data."), ("fa", $"ردیف {n} فایل همین کلید را با داده‌ی دیگری دارد."))));
+                        dupLevel = Levels.Error;
+                        return Outcomes.Contradiction;
+                    }
+                    messages.Add(new(null, "duplicate-in-file", inFileLevel, TranslatableText.Of(("en", $"This row repeats row {n} of the file."), ("fa", $"این ردیف تکرار ردیف {n} فایل است."))));
+                    dupLevel = inFileLevel;
+                    return Outcomes.DuplicateInFile;
+                }
+
+                string? AgainstExisting()
+                {
+                    if (string.IsNullOrEmpty(idKey) || data.Existing?.GetValueOrDefault(idKey) is not { } old) return null;
+                    existing = old;
+                    var compared = conflictOn.Count > 0 ? conflictOn : written;
+                    switch (mode)
+                    {
+                        case Modes.Skip:
+                            if (!compared.Any(f => !Same(old.Values.GetValueOrDefault(f), mapped.GetValueOrDefault(f)))) return Outcomes.Existing;
+                            messages.Add(new(null, "conflict", Levels.Warning, TranslatableText.Of(("en", "The record already exists with other data."), ("fa", "این رکورد از قبل با داده‌ی دیگری وجود دارد."))));
+                            return Outcomes.Conflict;
+                        case Modes.Confirm:
+                            changes = compared.Where(f => !Same(old.Values.GetValueOrDefault(f), mapped.GetValueOrDefault(f))).Distinct().ToDictionary(f => f, f => mapped.GetValueOrDefault(f), StringComparer.Ordinal);
+                            if (changes.Count == 0) { changes = null; return Outcomes.NoChange; }
+                            messages.Add(new(null, "already-assigned", Levels.Warning, TranslatableText.Of(("en", "The record already has another value; set replace to change it."), ("fa", "این رکورد مقدار دیگری دارد؛ برای تغییر، جایگزینی را بزنید."))));
+                            return Outcomes.AlreadyAssigned;
+                        case Modes.Update:
+                        case Modes.FillBlanks:
+                            changes = new Dictionary<string, object?>(StringComparer.Ordinal);
+                            foreach (var f in written.Distinct().Where(f => f != idField))
+                            {
+                                var before = old.Values.GetValueOrDefault(f);
+                                var after = mapped.GetValueOrDefault(f);
+                                if (mode == Modes.FillBlanks) { if (Blank(before) && !Blank(after)) changes[f] = after; continue; }
+                                if (Blank(after)) { if (!keepWhenBlank.Contains(f) && !Blank(before)) changes[f] = null; }
+                                else if (!Same(before, after)) changes[f] = after;
+                            }
+                            if (changes.Count == 0) { changes = null; return Outcomes.NoChange; }
+                            return Outcomes.Update;
+                        default:
+                            messages.Add(new(null, "duplicate-existing", Levels.Warning, TranslatableText.Of(("en", "A record with this key already exists."), ("fa", "رکوردی با همین کلید از قبل وجود دارد."))));
+                            return Outcomes.DuplicateExisting;
+                    }
+                }
+
+                var level = outcome switch
+                {
+                    Outcomes.Invalid or Outcomes.Unresolved or Outcomes.Ambiguous or Outcomes.Contradiction => Levels.Error,
+                    Outcomes.DuplicateInFile => dupLevel,
+                    Outcomes.DuplicateExisting or Outcomes.Conflict or Outcomes.AlreadyAssigned => Levels.Warning,
+                    _ => messages.Any(m => m.Level == Levels.Warning) ? Levels.Warning : Levels.Valid,
+                };
+                output.Add(new ClassifiedRow(source.Sheet, source.RowNumber, outcome, Text(statuses, DefaultStatus, outcome, statusField), Text(actions, DefaultAction, outcome, statusField), level,
+                    outcome is Outcomes.New or Outcomes.Update, idKey, mapped, changes, existing?.Id, messages, piece.IsParent, piece.ParentKey));
+            }
+        return new Result(output);
+    }
+
+    /// <summary>The profile's text for an outcome (<c>statuses</c> or <c>actions</c>, keyed by the camel-case outcome), else the default; <c>{Field}</c> is the Pascal-case field.</summary>
+    private static string Text(JsonObject? map, IReadOnlyDictionary<string, string> defaults, string outcome, string? field)
+    {
+        var key = char.ToLowerInvariant(outcome[0]) + outcome[1..];
+        var text = EntityJson.Str(map?[key]) ?? defaults.GetValueOrDefault(outcome) ?? outcome;
+        return text.Replace("{Field}", Pascal(field), StringComparison.Ordinal);
+    }
+
+    private static string Pascal(string? field)
+        => field is null ? "" : string.Concat(field.Split(['-', '_', '.'], StringSplitOptions.RemoveEmptyEntries).Select(s => char.ToUpperInvariant(s[0]) + s[1..]));
+
+    private static string Legacy(JsonObject? legacy, string field, string text)
+    {
+        if (text.Length == 0 || legacy?[field] is not JsonObject map) return text;
+        foreach (var (from, to) in map)
+            if (string.Equals(from.Trim(), text, StringComparison.OrdinalIgnoreCase) && EntityJson.Str(to) is { } mappedText) return mappedText;
+        return text;
+    }
+
+    private static bool Matches(LookupCandidate c, string how, string text) => how switch
+    {
+        "code" => SameText(c.Code, text),
+        "name" => SameText(c.Name, text),
+        "aliases" or "import-aliases" => c.Aliases?.Any(a => SameText(a, text)) == true,
+        _ => false,
+    };
+
+    private static string Key(string? s) => MultiSpace.Replace((s ?? "").Trim(), " ").ToLowerInvariant();
+
+    private static bool SameText(string? a, string? b) => !string.IsNullOrWhiteSpace(a) && Key(a) == Key(b);
+
+    private static bool Blank(object? v) => v is null or DBNull || v is string s && string.IsNullOrWhiteSpace(s);
+
+    /// <summary>Two values are the same when both are blank, equal as numbers, or equal as text after trimming and collapsing spaces, ignoring case.</summary>
+    private static bool Same(object? a, object? b)
+    {
+        if (Blank(a) || Blank(b)) return Blank(a) && Blank(b);
+        if (a is DateTime da && b is DateTime db) return da == db;
+        var ta = EntityJson.Show(a);
+        var tb = EntityJson.Show(b);
+        if (decimal.TryParse(ta, NumberStyles.Number, CultureInfo.InvariantCulture, out var na) && decimal.TryParse(tb, NumberStyles.Number, CultureInfo.InvariantCulture, out var nb)) return na == nb;
+        return Key(ta) == Key(tb);
+    }
+
+    private static Dictionary<string, object?> KeyRow(IReadOnlyList<KeyPart> parts, IReadOnlyList<string> names, IReadOnlyDictionary<string, object?> row)
+    {
+        var keyRow = new Dictionary<string, object?>(StringComparer.Ordinal);
+        for (var i = 0; i < parts.Count; i++)
+        {
+            var part = parts[i];
+            keyRow[names[i]] = part switch
+            {
+                { Field: { } f } => row.GetValueOrDefault(f),
+                { Date: { } d } => row.GetValueOrDefault(d) is DateTime dt ? dt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : row.GetValueOrDefault(d),
+                { Coalesce: { } c } => c.Select(k => row.GetValueOrDefault(k)).FirstOrDefault(v => !Blank(v)),
+                _ => null,
+            };
+        }
+        return keyRow;
+    }
+
+    private static IEnumerable<Piece> Pieces(SourceRow source, SplitSpec? split)
+    {
+        if (split is null || source.Values.GetValueOrDefault(split.Field) is not { } text)
+        {
+            yield return new(source.Values, false, null);
+            yield break;
+        }
+        var codes = text.Split(split.Separators.ToArray(), StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (codes.Count <= 1)
+        {
+            yield return new(codes.Count == 1 ? With(source.Values, split.Field, codes[0]) : source.Values, false, null);
+            yield break;
+        }
+        var shown = source.Values.ToDictionary(x => x.Key, x => (object?)x.Value, StringComparer.Ordinal);
+        var parent = new Dictionary<string, string?>(source.Values, StringComparer.Ordinal);
+        foreach (var (field, template) in split.Parent ?? [])
+            parent[field] = StagedImportParser.FormatTemplate(EntityJson.Str(template), shown);
+        var parentKey = parent.GetValueOrDefault(split.Field);
+        yield return new(parent, true, null);
+        foreach (var code in codes)
+        {
+            var child = With(source.Values, split.Field, code);
+            if (split.Link is { } link) child = With(child, link, parentKey);
+            yield return new(child, false, parentKey);
+        }
+    }
+
+    private static Dictionary<string, string?> With(IReadOnlyDictionary<string, string?> values, string field, string? text)
+        => new(values, StringComparer.Ordinal) { [field] = text };
+
+    private static List<LookupSpec> Lookups(JsonNode? node)
+    {
+        if (node is not JsonObject o) return [];
+        return o.Where(x => x.Value is JsonObject).Select(x =>
+        {
+            var spec = (JsonObject)x.Value!;
+            var match = EntityJson.Names(spec["match"]);
+            return new LookupSpec(x.Key, match.Count > 0 ? match : ["code", "name"], EntityJson.Str(spec["missing"]) == "warn", EntityJson.Str(spec["within"]));
+        }).ToList();
+    }
+
+    private static List<KeyPart> KeyParts(JsonNode? node)
+        => node is not JsonArray a ? [] : a.Select(x => x switch
+        {
+            JsonObject o when EntityJson.Str(o["date"]) is { } d => new KeyPart(null, d, null),
+            JsonObject o when o["coalesce"] is JsonArray => new KeyPart(null, null, EntityJson.Names(o["coalesce"])),
+            _ => new KeyPart(EntityJson.Str(x) ?? "", null, null),
+        }).ToList();
+
+    private static (string Mode, IReadOnlyCollection<string> KeepWhenBlank) Existing(JsonNode? node) => node switch
+    {
+        JsonObject o => (EntityJson.Str(o["mode"]) ?? Modes.Never, EntityJson.Names(o["keepWhenBlank"]).ToHashSet(StringComparer.Ordinal)),
+        _ => (EntityJson.Str(node) ?? Modes.Never, new HashSet<string>(StringComparer.Ordinal)),
+    };
+
+    private static SplitSpec? Split(JsonNode? node)
+    {
+        if (node is not JsonObject o || EntityJson.Str(o["field"]) is not { } field) return null;
+        var separators = EntityJson.Names(o["separators"]).Where(s => s.Length > 0).ToList();
+        return new SplitSpec(field, separators.Count > 0 ? separators : [",", ";"], o["parent"] as JsonObject, EntityJson.Str(o["link"]));
+    }
+}
