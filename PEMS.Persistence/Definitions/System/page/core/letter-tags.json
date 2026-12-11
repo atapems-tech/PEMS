@@ -45,6 +45,7 @@
             "showHeading": true,
             "current": "tags",
             "items": [
+              { "label": { "en": "Display & preferences", "fa": "نمایش و ترجیحات" }, "href": "/p/letter-settings", "key": "display", "icon": "bi-sliders" },
               {
                 "label": { "en": "Tags", "fa": "برچسب‌ها" },
                 "href": "/p/letter-tags",

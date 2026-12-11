@@ -1,0 +1,202 @@
+{
+  "kind": "form",
+  "key": "cartable-settings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Cartable display settings",
+    "fa": "تنظیمات نمایش کارتابل"
+  },
+  "description": {
+    "en": "Personal display, density, preview pane and confirmation preferences for correspondence",
+    "fa": "تنظیمات شخصی نمایش، تراکم، پنل خواندن و تأیید حذف در کارتابل مکاتبات"
+  },
+  "payload": {
+    "id": "cartable-settings",
+    "title": {
+      "en": "Cartable display settings",
+      "fa": "تنظیمات نمایش کارتابل"
+    },
+    "submitLabel": {
+      "en": "Save settings",
+      "fa": "ذخیره‌ی تنظیمات"
+    },
+    "actionKey": "cartable-settings-save",
+    "columns": 2,
+    "variant": "card",
+    "cancelUrl": "/p/letters",
+    "cancelLabel": {
+      "en": "Back to correspondence",
+      "fa": "بازگشت به مکاتبات"
+    },
+    "permission": "Correspondence.View",
+    "load": {
+      "model": "Cartable",
+      "action": "Settings",
+      "args": {}
+    },
+    "sections": [
+      {
+        "key": "display",
+        "title": {
+          "en": "Display & layout",
+          "fa": "نمایش و چیدمان"
+        },
+        "columns": 2,
+        "presentation": "card",
+        "fields": [
+          "view",
+          "density",
+          "pageSize",
+          "frozenColumns",
+          "hiddenColumns"
+        ]
+      },
+      {
+        "key": "behavior",
+        "title": {
+          "en": "Reading & confirmation",
+          "fa": "خواندن و تأیید عملیات"
+        },
+        "columns": 2,
+        "presentation": "card",
+        "fields": [
+          "openPreviewPane",
+          "markReadOnOpen",
+          "confirmTrash"
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "name": "view",
+        "label": {
+          "en": "Default view",
+          "fa": "نمای پیش‌فرض"
+        },
+        "kind": "select",
+        "default": "flat",
+        "options": [
+          {
+            "value": "flat",
+            "label": {
+              "en": "Flat list",
+              "fa": "نمای تخت"
+            }
+          },
+          {
+            "value": "thread",
+            "label": {
+              "en": "Threaded conversations",
+              "fa": "نمای گفتگو"
+            }
+          }
+        ]
+      },
+      {
+        "name": "density",
+        "label": {
+          "en": "Row density",
+          "fa": "تراکم ردیف‌ها"
+        },
+        "kind": "select",
+        "default": "normal",
+        "options": [
+          {
+            "value": "normal",
+            "label": {
+              "en": "Comfortable",
+              "fa": "راحت"
+            }
+          },
+          {
+            "value": "compact",
+            "label": {
+              "en": "Compact",
+              "fa": "فشرده"
+            }
+          }
+        ]
+      },
+      {
+        "name": "pageSize",
+        "label": {
+          "en": "Rows per page",
+          "fa": "تعداد ردیف در صفحه"
+        },
+        "kind": "select",
+        "default": "20",
+        "options": [
+          {
+            "value": "20",
+            "label": {
+              "en": "20",
+              "fa": "۲۰"
+            }
+          },
+          {
+            "value": "50",
+            "label": {
+              "en": "50",
+              "fa": "۵۰"
+            }
+          },
+          {
+            "value": "100",
+            "label": {
+              "en": "100",
+              "fa": "۱۰۰"
+            }
+          }
+        ]
+      },
+      {
+        "name": "frozenColumns",
+        "label": {
+          "en": "Frozen columns",
+          "fa": "تعداد ستون‌های ثابت"
+        },
+        "kind": "number",
+        "default": "0",
+        "min": 0,
+        "max": 5
+      },
+      {
+        "name": "hiddenColumns",
+        "label": {
+          "en": "Hidden columns (comma-separated)",
+          "fa": "ستون‌های پنهان (با کاما)"
+        },
+        "kind": "text",
+        "span": 2
+      },
+      {
+        "name": "openPreviewPane",
+        "label": {
+          "en": "Open reading pane beside the list",
+          "fa": "باز کردن پنل خواندن کنار فهرست"
+        },
+        "kind": "switch",
+        "default": "false"
+      },
+      {
+        "name": "markReadOnOpen",
+        "label": {
+          "en": "Mark as read when opened",
+          "fa": "علامت‌گذاری خوانده‌شده هنگام باز کردن"
+        },
+        "kind": "switch",
+        "default": "true"
+      },
+      {
+        "name": "confirmTrash",
+        "label": {
+          "en": "Ask before moving to trash",
+          "fa": "پرسش پیش از انتقال به سطل زباله"
+        },
+        "kind": "switch",
+        "default": "true"
+      }
+    ]
+  }
+}

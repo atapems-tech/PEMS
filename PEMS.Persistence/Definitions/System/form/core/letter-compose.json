@@ -41,6 +41,7 @@
       }
     ],
     "columns": 2,
+    "variant": "card",
     "warnOnLeave": true,
     "stickyActions": true,
     "cancelUrl": "/p/letters?folder=Drafts",
@@ -92,11 +93,23 @@
         "fields": [
           "toEmployeeIds",
           "ccEmployeeIds",
-          "bccEmployeeIds",
-          "contactGroupId",
-          "recipientList",
           "externalReceiver",
           "correspondentPartyId"
+        ]
+      },
+      {
+        "key": "recipients-extra",
+        "title": {
+          "en": "Bcc & bulk recipients",
+          "fa": "رونوشت پنهان و افزودن گروهی"
+        },
+        "region": "main",
+        "columns": 1,
+        "presentation": "card",
+        "fields": [
+          "bccEmployeeIds",
+          "contactGroupId",
+          "recipientList"
         ]
       },
       {
@@ -109,7 +122,6 @@
         "columns": 1,
         "presentation": "card",
         "fields": [
-          "templateId",
           "parentReference",
           "subject",
           "body"
@@ -138,6 +150,7 @@
         "columns": 2,
         "presentation": "card",
         "fields": [
+          "templateId",
           "letterNumber",
           "status",
           "letterType",
@@ -419,7 +432,7 @@
         "kind": "select",
         "optionsFrom": "letter-compose-templates-opts",
         "reload": true,
-        "visible": "isEmpty(values.letterId)",
+        "visible": "isEmpty(values.letterId) && values.isReferral != 'true'",
         "span": 2,
         "helpText": {
           "en": "Choose before typing: the template fills the letter.",
@@ -510,7 +523,8 @@
         },
         "kind": "text",
         "maxLength": 250,
-        "visible": "values.letterType == 'Outgoing'"
+        "visible": "values.letterType == 'Outgoing'",
+        "requiredWhen": "values.letterType == 'Outgoing'"
       },
       {
         "name": "correspondentPartyId",
