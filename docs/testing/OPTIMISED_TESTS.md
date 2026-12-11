@@ -2,6 +2,8 @@
 
 Prepared 2026-12-11 against `origin/main` at `0ea98cba` (#1255). Nothing was built or run for this report; the owner runs the build. Runner: `tools/tests/Run-OptimisedTests.ps1`. Parent: SCRUM-1250.
 
+> **Owner rule, 2026-12-11: light tests only.** Until the redesign is finished, every check runs T0 to T2 only: the build plus light tests. T3 (the heavy families, SQL included) runs once, at the very end of the redesign, after rollout wave R17 (`reports/redesign-rollout-plan-2026-12-11.md`). This replaces the heavy run at each batch end.
+
 ## 1. Where we stand
 
 - **Last green build:** #1224 on `b28ee3f4`, which already holds #1222. `dotnet build PEMS.slnx` succeeded and the focused tests passed (360/360).
@@ -162,6 +164,8 @@ The ratchets read their baselines from:
 All of these are present on main.
 
 ### T3: the heavy families, once
+
+Runs only once, at the end of the redesign (after R17); not after the waves.
 
 | Step | What it runs | Expected time |
 |---|---|---|
