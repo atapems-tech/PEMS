@@ -31,7 +31,7 @@ public static class RecordLookups
         for (var i = 0; i < lookups.Count; i++)
             // SCRUM-1203: label may be left out; a choice field then shows its option's title and a status field its stage name (a lookup field still needs it, checked when it runs)
             if (lookups[i] is not JsonObject l || string.IsNullOrWhiteSpace(EntityJson.Str(l["name"])) || !fields.Contains(EntityJson.Str(l["field"]) ?? "")
-                || (l["label"] is { } lb && !Label.IsMatch(EntityJson.Str(lb) ?? "")))
+                || (l["label"] is { } lb && !(Label.IsMatch(EntityJson.Str(lb) ?? "") || Slug.IsValid(EntityJson.Str(lb)))))   // SCRUM-1258: a slug labels from a model
                 errors.Add(new($"/lookups/{i}", "wrong-lookup", "Def_Err_Type", $"A lookup is {{ name, field (a lookup, choice or status field among the {among}), label (a field of the target, or a readable property of a platform entity; optional for a choice or status field) }}."));
     }
 
@@ -61,6 +61,22 @@ public static class RecordLookups
             foreach (var k in new[] { EntityJson.Str(s["key"]), EntityJson.Str(s["businessStatus"]) })
                 if (!string.IsNullOrWhiteSpace(k)) labels[k] = name;
         }
+        return labels;
+    }
+
+    /// <summary>
+    /// SCRUM-1258 (design §3.4d): the titles of the statuses of a model's workflow (key <c>m.x</c>, one per model) by status slug, in the reader's language: <c>{ "statuses": [ { "slug", "title": { fa, en } } ] }</c>.
+    /// Pure, so it is tested without a database.
+    /// </summary>
+    public static Dictionary<string, object?> StatusLabels(string? workflowPayloadJson, string? culture)
+    {
+        var labels = new Dictionary<string, object?>(StringComparer.Ordinal);
+        JsonNode? root;
+        try { root = workflowPayloadJson is null ? null : JsonNode.Parse(workflowPayloadJson); }
+        catch (System.Text.Json.JsonException) { return labels; }
+        foreach (var status in ((root as JsonObject)?["statuses"] as JsonArray ?? []).OfType<JsonObject>())
+            if (EntityJson.Str(status["slug"]) is { Length: > 0 } slug && status["title"] is JsonObject title)
+                labels.TryAdd(slug, new RecordChoice(slug, EntityJson.Str(title["en"]), EntityJson.Str(title["fa"])).Title(culture));
         return labels;
     }
 
@@ -97,7 +113,11 @@ public static class RecordLookups
             if (source is { Type: "choice" or "status" })
             {
                 // SCRUM-1203: a choice shows the title of its option row, a status the name of its workflow stage, in the reader's language
-                var texts = source.Type == "choice"
+                var texts = source.Type == "choice" && source.Choices is { } own
+                    ? own.GroupBy(c => c.Slug, StringComparer.Ordinal).ToDictionary(g => g.Key, g => (object?)g.First().Title(culture), StringComparer.Ordinal)   // SCRUM-1258: a model's choice field holds its own choices
+                    : source.Type == "status" && type.IsModel
+                    ? StatusLabels((await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("workflow", type.Key, "core", ct))?.PayloadJson, culture)   // SCRUM-1258: the statuses of the model's workflow m.x
+                    : source.Type == "choice"
                     ? await ChoiceLabelsAsync(services, db, source, label, rows.Select(r => r.GetValueOrDefault(source.Name)).Where(v => v is not null).Select(v => EntityJson.Show(v)).Where(v => v.Length > 0).Distinct(StringComparer.Ordinal).Take(MaxIds).ToList(), roles, culture, ct)
                     : StageLabels(source.Workflow is null ? null : (await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("workflow", source.Workflow, "core", ct))?.PayloadJson, IsPersian(culture));
                 foreach (var row in rows) row[column] = Labelled(row.GetValueOrDefault(source.Name), texts);
@@ -157,7 +177,8 @@ public static class RecordLookups
         var inList = string.Join(", ", ids.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)));
         // SCRUM-1005: a row of the target the user may not see gives no label
         var visible = RecordRowAccess.Condition(target, roles, userName, v => { p.Add(v); return "@p" + (p.Count - 1).ToString(CultureInfo.InvariantCulture); }) is { } rc ? " AND " + rc : "";
-        var found = await RecordDb.RowsAsync(db, $"SELECT [Id], {RecordFields.Shown(target, label, culture)} FROM {RecordSql.Quoted(target.Key)} WHERE [Id] IN ({inList}){visible};", p, ["id", "label"], ct);
+        var id = RecordSql.Sys(target, "id");   // SCRUM-1258: [id] in a model
+        var found = await RecordDb.RowsAsync(db, $"SELECT {id}, {RecordFields.Shown(target, label, culture)} FROM {RecordSql.Quoted(target.Key)} WHERE {id} IN ({inList}){visible};", p, ["id", "label"], ct);
         foreach (var f in found) labels[(int)f["id"]!] = RecordValues.Shown(f["label"]);
         return labels;
     }

@@ -48,6 +48,16 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
 
     /// <summary>The SQL Server column type; every field column allows null (a column added later has no value in the old rows; required is the handlers' rule).</summary>
     public string SqlType => RecordSql.SqlTypeOf(Type, MaxLength, Multiline, Precision, Scale);
+
+    /// <summary>SCRUM-1258: the choices of a choice field of a model, kept in the model itself (design §3.1: the model owns its list of choices); null for a record type, whose choice field names a value list.</summary>
+    public IReadOnlyList<RecordChoice>? Choices { get; init; }
+}
+
+/// <summary>SCRUM-1258: one choice of a model's choice field: its slug (the stored value) and its title in both languages.</summary>
+public sealed record RecordChoice(string Slug, string? En, string? Fa)
+{
+    /// <summary>The title in the reader's language, the other language when it is missing, else the slug.</summary>
+    public string Title(string? culture) => (culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? Fa ?? En : En ?? Fa) ?? Slug;
 }
 
 /// <summary>A record type as the engines use it: its key, table, fields, title field and who may read and write it.</summary>
@@ -80,6 +90,15 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1233: defaults of the record type (field to value: a literal, "$now", "$utcnow" or "$user") for what a create leaves empty, after the action's own defaults and before the field defaults.</summary>
     public JsonObject? Defaults { get; init; }
 
+    /// <summary>
+    /// SCRUM-1258 (design §3.4d): the module slug when this is a model of the redesign, read and written by the same engine: its key is the slug address <c>m.x</c>, its table <c>[m].[x]</c>, its columns
+    /// the field slugs and the system columns the slugs <c>id</c>, <c>is-active</c>, <c>created-at</c>, <c>created-by</c>, <c>updated-at</c>, <c>updated-by</c>. Null for a record type of schema <c>mod</c>.
+    /// </summary>
+    public string? Module { get; init; }
+
+    /// <summary>SCRUM-1258: a model of the redesign (see <see cref="Module"/>).</summary>
+    public bool IsModel => Module is not null;
+
     public RecordField? Field(string? name) => name is null ? null : Fields.FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.Ordinal));
 
     /// <summary>SCRUM-1003 (bilingual rule): the Persian twin of a text field: the text field <c>{name}Fa</c> next to the text field <c>{name}</c> (English). The record engines show the twin to a
@@ -87,8 +106,8 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     public RecordField? Twin(string? name)
         => name is null || name.EndsWith("Fa", StringComparison.Ordinal) || Field(name) is not { Type: "text" } || Field(name + "Fa") is not { Type: "text" } twin ? null : twin;
 
-    /// <summary>A name a definition may read: a field or a system column (by its camel-case name).</summary>
-    public bool Readable(string? name) => name is not null && (Field(name) is not null || RecordSql.SystemColumns.ContainsKey(name));
+    /// <summary>A name a definition may read: a field or a system column (by its camel-case name; SCRUM-1258: by its slug for a model).</summary>
+    public bool Readable(string? name) => name is not null && (Field(name) is not null || (IsModel ? RecordSql.ModelSystemColumns.Contains(name, StringComparer.Ordinal) : RecordSql.SystemColumns.ContainsKey(name)));
 }
 
 /// <summary>The <c>record-type</c> definition kind (ADR-0017): <c>{ "titleField": "name", "fields": [ { "name": "code", "type": "text", "maxLength": 30, "required": true, "unique": true, "title": { "fa", "en" } } ],
@@ -338,21 +357,63 @@ public static class RecordSql
 
     public static bool IsReserved(string name) => SystemColumns.Keys.Any(k => string.Equals(k, name, StringComparison.OrdinalIgnoreCase)) || string.Equals(name, "rowVersion", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// SCRUM-1258 (design §3.4d): the system columns of a model table, by the slug a definition uses (the column has the same name). A model has no <c>recordKey</c>; <c>row-version</c> is never read.
+    /// </summary>
+    public static readonly IReadOnlyList<string> ModelSystemColumns = ["id", "is-active", "created-at", "created-by", "updated-at", "updated-by"];
+
+    /// <summary>SCRUM-1258: the engine's own name of a system column (the camel-case name of a record type) to the slug of the same column in a model table.</summary>
+    private static readonly IReadOnlyDictionary<string, string> ModelSystemNames = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["id"] = "id", ["isActive"] = "is-active", ["createdAtUtc"] = "created-at", ["createdBy"] = "created-by", ["updatedAtUtc"] = "updated-at", ["updatedBy"] = "updated-by",
+    };
+
     public static string TableName(string key)
     {
         if (!TypeKey.IsMatch(key) || key.Length > 100) throw new ArgumentException($"'{key}' is not a record type key.", nameof(key));
         return key.Replace('-', '_');
     }
 
-    public static string Quoted(string key) => $"[{Schema}].[{TableName(key)}]";
+    /// <summary>The table of a record type key: <c>[mod].[key_with_underscores]</c>; SCRUM-1258: of a model address <c>m.x</c>, its table <c>[m].[x]</c> (<see cref="ModelSql.Table"/>).</summary>
+    public static string Quoted(string key) => IsModelKey(key, out var module, out var model) ? ModelSql.Table(module, model) : $"[{Schema}].[{TableName(key)}]";
 
-    /// <summary>The column of a name a definition uses: a field keeps its name, a system column its Pascal-case name; anything else is refused.</summary>
+    /// <summary>SCRUM-1258: true when <paramref name="key"/> is the slug address of a model, <c>m.x</c> (two valid slugs); a record type key never has a dot.</summary>
+    public static bool IsModelKey(string? key, out string module, out string model)
+    {
+        module = model = "";
+        if (key is null || !key.Contains('.') || !Slug.TryParseKey(SlugKinds.Model, key, out var m, out _, out var x)) return false;
+        module = m; model = x;
+        return true;
+    }
+
+    /// <summary>SCRUM-1258: a key a data source or action may name as its <c>recordType</c>: a record type key or the slug address of a model.</summary>
+    public static bool IsTypeKey(string? key) => key is not null && (TypeKey.IsMatch(key) || IsModelKey(key, out _, out _));
+
+    /// <summary>SCRUM-1258: a name a definition may use for a field: a record field name (camel case) or a slug (a field of a model).</summary>
+    public static bool IsName(string? name) => name is not null && (FieldName.IsMatch(name) || Slug.IsValid(name));
+
+    /// <summary>The column of a name a definition uses: a field keeps its name, a system column its Pascal-case name; anything else is refused. SCRUM-1258: in a model every name is a slug and so is its column.</summary>
     public static string Column(RecordType type, string name)
     {
+        if (type.IsModel)
+        {
+            if (ModelSystemColumns.Contains(name, StringComparer.Ordinal) || (type.Field(name) is not null && Slug.IsValid(name))) return $"[{name}]";
+            throw new ArgumentException($"'{name}' is not a field of {type.Key}.", nameof(name));
+        }
         if (SystemColumns.TryGetValue(name, out var system)) return $"[{system}]";
         if (type.Field(name) is not null && FieldName.IsMatch(name)) return $"[{name}]";
         throw new ArgumentException($"'{name}' is not a field of {type.Key}.", nameof(name));
     }
+
+    /// <summary>
+    /// SCRUM-1258: the name a definition uses for a system column the engine names in camel case (<c>id</c>, <c>isActive</c>, <c>createdAtUtc</c>, <c>createdBy</c>, <c>updatedAtUtc</c>, <c>updatedBy</c>):
+    /// the same name for a record type, the slug (<c>is-active</c> ...) for a model. A model has no <c>recordKey</c>.
+    /// </summary>
+    public static string SystemName(RecordType type, string name)
+        => !type.IsModel ? name : ModelSystemNames.TryGetValue(name, out var slug) ? slug : throw new ArgumentException($"A model has no system column '{name}'.", nameof(name));
+
+    /// <summary>SCRUM-1258: the bracketed column of a system column the engine names in camel case (<see cref="SystemName"/>): <c>[IsActive]</c> in a record type, <c>[is-active]</c> in a model.</summary>
+    public static string Sys(RecordType type, string name) => Column(type, SystemName(type, name));
 
     public static string EnsureSchema => $"IF SCHEMA_ID(N'{Schema}') IS NULL EXEC(N'CREATE SCHEMA [{Schema}]');";
 
@@ -412,11 +473,19 @@ public static class RecordSql
         => (start ? "%" : "") + text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_").Replace("[", "\\[") + (end ? "%" : "");
 }
 
-/// <summary>The record types of the database (published definitions), read through the definition store (cached there and refreshed by its stamp).</summary>
+/// <summary>
+/// The record types of the database (published definitions), read through the definition store (cached there and refreshed by its stamp). SCRUM-1258: a key that is the slug address of a model
+/// (<c>m.x</c>) is the published <c>model</c> of that key, read by the same engine (<see cref="ModelRecords"/>); <see cref="AllAsync"/> stays the record types of schema <c>mod</c>.
+/// </summary>
 public sealed class RecordTypeRegistry(IDefinitionStore store)
 {
     public async Task<RecordType?> GetAsync(string? key, CancellationToken ct)
     {
+        if (RecordSql.IsModelKey(key, out var module, out var model))
+        {
+            var definition = await store.GetPublishedAsync(SlugKinds.Model, key!, "core", ct);
+            return definition is null ? null : ModelRecords.Parse(module, model, definition.PayloadJson);
+        }
         if (key is null || !RecordSql.TypeKey.IsMatch(key)) return null;
         var published = await store.GetPublishedAsync("record-type", key, "core", ct);
         return published is null ? null : RecordTypeKind.Parse(key, published.PayloadJson);
@@ -424,6 +493,57 @@ public sealed class RecordTypeRegistry(IDefinitionStore store)
 
     public async Task<IReadOnlyList<RecordType>> AllAsync(CancellationToken ct)
         => (await store.ListPublishedAsync("record-type", "core", ct)).Where(d => RecordSql.TypeKey.IsMatch(d.Key)).Select(d => RecordTypeKind.Parse(d.Key, d.PayloadJson)).ToList();
+
+    /// <summary>SCRUM-1258: every published model of the redesign (key <c>m.x</c>) as the engine reads it; the admin module's own models included.</summary>
+    public async Task<IReadOnlyList<RecordType>> ModelsAsync(CancellationToken ct)
+        => (await store.ListPublishedAsync(SlugKinds.Model, "core", ct))
+            .Select(d => RecordSql.IsModelKey(d.Key, out var m, out var x) ? ModelRecords.Parse(m, x, d.PayloadJson) : null).OfType<RecordType>().ToList();
+}
+
+/// <summary>
+/// SCRUM-1258 (design §3.1, §3.4, §3.4d): a published <c>model</c> as the record engine reads it. The key is <c>m.x</c>, the table <c>[m].[x]</c>, each field's name and column its slug; a retired
+/// field is hidden (its column and data stay). The model owns its facts: type, size, required, default, range, choices and lookups (<c>target</c> is another model <c>m.y</c>). Who may read is the
+/// permission <c>m.x.read</c>, who may write <c>m.x.write</c> (both checked as Resource.Action with the resource <c>m.x</c>); a model names no roles.
+/// </summary>
+public static class ModelRecords
+{
+    /// <summary>The permission of a model: <c>m.x.read</c>, <c>m.x.write</c> or <c>m.x.{transition}</c>.</summary>
+    public static string Permission(string module, string model, string action) => Slug.Address(module, model, action);
+
+    public static RecordType Parse(string module, string model, string payloadJson)
+    {
+        JsonObject root;
+        try { root = JsonNode.Parse(payloadJson) as JsonObject ?? []; }
+        catch (JsonException) { root = []; }
+        return Parse(module, model, root);
+    }
+
+    public static RecordType Parse(string module, string model, JsonObject root)
+    {
+        static bool? Bool(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) ? b : null;
+        static int? Int(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out var i) ? i : null;
+        static decimal? Dec(JsonNode? n) => n is JsonValue v && v.TryGetValue<decimal>(out var d) ? d : null;
+        var fields = new List<RecordField>();
+        foreach (var f in (root["fields"] as JsonArray ?? []).OfType<JsonObject>())
+        {
+            var slug = EntityJson.Str(f["slug"]);
+            var type = EntityJson.Str(f["type"]) ?? "text";
+            if (!Slug.IsValid(slug) || Slug.IsReserved(SlugKinds.Field, slug!) || Bool(f["retired"]) == true || !RecordTypeKind.FieldTypes.Contains(type)) continue;
+            if (fields.Any(x => x.Name == slug)) continue;
+            var choices = (f["choices"] as JsonArray)?.OfType<JsonObject>()
+                .Select(c => (Slug: EntityJson.Str(c["slug"]), Title: c["title"] as JsonObject))
+                .Where(c => Slug.IsValid(c.Slug))
+                .Select(c => new RecordChoice(c.Slug!, EntityJson.Str(c.Title?["en"]), EntityJson.Str(c.Title?["fa"]))).ToList();
+            fields.Add(new RecordField(slug!, type, Int(f["maxLength"]), Bool(f["multiline"]) ?? false, Int(f["precision"]) ?? 18, Int(f["scale"]) ?? 2,
+                Bool(f["required"]) ?? false, false, type == "lookup" ? EntityJson.Str(f["target"]) : null, null, null, f["default"]?.DeepClone(), Dec(f["min"]), Dec(f["max"]))
+                { Choices = choices, Searchable = type == "text" });
+        }
+        var titleField = EntityJson.Str(root["titleField"]);
+        if (titleField is not null && fields.All(f => f.Name != titleField) && !RecordSql.ModelSystemColumns.Contains(titleField, StringComparer.Ordinal)) titleField = null;
+        var read = Permission(module, model, "read");
+        var write = Permission(module, model, "write");
+        return new RecordType(Slug.Address(module, model), fields, titleField, read, write, write, write, null, null) { Module = module };
+    }
 }
 
 /// <summary>Value conversion and checks shared by the record providers and handlers.</summary>
