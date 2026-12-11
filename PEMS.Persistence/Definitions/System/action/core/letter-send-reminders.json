@@ -23,6 +23,6 @@
       "en": "Done.",
       "fa": "انجام شد."
     },
-    "redirect": "/Letter/Dashboard"
+    "redirect": "/p/letter-dashboard"
   }
 }

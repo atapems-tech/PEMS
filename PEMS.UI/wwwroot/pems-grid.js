@@ -63,7 +63,7 @@
         var stateKey = 'PemsGrid.state.' + root.id;
         var viewsKey = cfg.viewsKey ? 'PemsGrid.views.' + cfg.viewsKey : null;
 
-        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' && cfg.pageSize !== 1 && (c.width || 140) <= 220 ? 'end' : null), align: c.align || null, href: c.href || null, icon: c.icon || null, iconOff: c.iconOff || null, subtitleKey: c.subtitleKey || null, tones: c.tones || null, icons: c.icons || null, labels: c.labels || null, showAvatar: !!c.showAvatar, action: c.action || null, hideZero: !!c.hideZero, inlineActions: c.inlineActions || 1, revealOnHover: !!c.revealOnHover, overdueField: c.overdueField || null }; });
+        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' && cfg.pageSize !== 1 && (c.width || 140) <= 220 ? 'end' : null), align: c.align || null, href: c.href || null, icon: c.icon || null, iconOff: c.iconOff || null, subtitleKey: c.subtitleKey || null, tones: c.tones || null, icons: c.icons || null, labels: c.labels || null, showAvatar: !!c.showAvatar, action: c.action || null, hideZero: !!c.hideZero, inlineActions: c.inlineActions || 3, revealOnHover: !!c.revealOnHover, overdueField: c.overdueField || null }; });
         // SCRUM-947 (R4): a count button per row that opens a small table of the items of an array value of the row; its column is neither sorted nor filtered
         var detail = cfg.rowDetail && cfg.rowDetail.key && Array.isArray(cfg.rowDetail.columns) && cfg.rowDetail.columns.length ? cfg.rowDetail : null;
         if (detail) cols.forEach(function (c) { if (c.key === detail.column) { c.sortable = false; c.filterable = false; } });
@@ -408,14 +408,38 @@
             return { cols: cols.map(function (c) { return { key: c.key, visible: c.visible, pinned: c.pinned, width: c.width }; }), sort: state.sort, filters: state.filters, search: state.search, density: state.density };
         }
         function applyView(v, quiet) {
-            (v.cols || []).forEach(function (s) { var c = cols.filter(function (x) { return x.key === s.key; })[0]; if (c) { c.visible = s.visible; c.pinned = s.pinned; c.width = s.width || c.width; } });
+            if (Array.isArray(v.cols) && v.cols.length) {
+                var byKey = {};
+                cols.forEach(function (c) { byKey[c.key] = c; });
+                var ordered = [];
+                v.cols.forEach(function (s) {
+                    var c = byKey[s.key];
+                    if (c) {
+                        c.visible = s.visible;
+                        c.pinned = s.pinned;
+                        c.width = s.width || c.width;
+                        ordered.push(c);
+                        delete byKey[s.key];
+                    }
+                });
+                cols.forEach(function (c) { if (byKey[c.key]) ordered.push(c); });
+                cols = ordered;
+            }
             if (!quiet) { state.sort = v.sort || []; state.filters = v.filters || {}; state.search = v.search || ''; }
             state.density = v.density || state.density;
         }
         function remember() { store(stateKey, snapshot()); }
-        // SCRUM-929 (baseline "Reset columns"): forget this user's widths, hidden and pinned columns and density; the sort, filters and search stay
+        // SCRUM-929 (baseline "Reset columns"): forget this user's widths, order, hidden and pinned columns and density; the sort, filters and search stay
         function resetColumns() {
-            defaults.cols.forEach(function (d) { var c = cols.filter(function (x) { return x.key === d.key; })[0]; if (c) { c.visible = d.visible; c.pinned = d.pinned; c.width = d.width; } });
+            var byKey = {};
+            cols.forEach(function (c) { byKey[c.key] = c; });
+            var restored = [];
+            defaults.cols.forEach(function (d) {
+                var c = byKey[d.key];
+                if (c) { c.visible = d.visible; c.pinned = d.pinned; c.width = d.width; restored.push(c); delete byKey[d.key]; }
+            });
+            cols.forEach(function (c) { if (byKey[c.key]) restored.push(c); });
+            cols = restored;
             state.density = defaults.density;
             try { window.localStorage.removeItem(stateKey); } catch (e) { /* storage blocked: nothing was remembered */ }
             panel.hidden = true;
@@ -628,6 +652,18 @@
         function alignOf(c) { return c.align || (c.type === 'number' ? 'end' : 'start'); }
 
         // ---- header and filters
+        var dragColKey = null;
+        function reorderCol(fromKey, toKey, placeAfter) {
+            if (!fromKey || !toKey || fromKey === toKey) return;
+            var fromIdx = -1, toIdx = -1;
+            cols.forEach(function (c, i) { if (c.key === fromKey) fromIdx = i; if (c.key === toKey) toIdx = i; });
+            if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return;
+            var moved = cols.splice(fromIdx, 1)[0];
+            if (fromIdx < toIdx) toIdx--;
+            var insertAt = placeAfter ? toIdx + 1 : toIdx;
+            cols.splice(insertAt, 0, moved);
+            offsets = layoutColumns(); buildHeader(); draw(); remember();
+        }
         function buildHeader() {
             head.textContent = ''; filterRow.textContent = '';
             if (cfg.selectable) {
@@ -652,7 +688,45 @@
                 var label = slot(cell, 'label');
                 if (!c.sortable) label.disabled = true;
                 else label.addEventListener('click', function (e) { toggleSort(c.key, e.shiftKey); });
-                slot(cell, 'resize').addEventListener('pointerdown', function (e) { startResize(e, c); });
+                var resizer = slot(cell, 'resize');
+                resizer.addEventListener('pointerdown', function (e) { startResize(e, c); });
+                if (!singleRow && !c.pinned && c.type !== 'actions') {
+                    cell.setAttribute('draggable', 'true');
+                    cell.classList.add('is-draggable');
+                    cell.addEventListener('dragstart', function (e) {
+                        if (e.target === resizer) { e.preventDefault(); return; }
+                        dragColKey = c.key;
+                        cell.classList.add('is-dragging');
+                        if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.key); }
+                    });
+                    cell.addEventListener('dragover', function (e) {
+                        if (!dragColKey || dragColKey === c.key) return;
+                        e.preventDefault();
+                        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+                        var r = cell.getBoundingClientRect();
+                        var rtl = getComputedStyle(root).direction === 'rtl';
+                        var after = rtl ? (e.clientX < r.left + r.width / 2) : (e.clientX > r.left + r.width / 2);
+                        cell.classList.toggle('is-drop-after', after);
+                        cell.classList.toggle('is-drop-before', !after);
+                    });
+                    cell.addEventListener('dragleave', function () {
+                        cell.classList.remove('is-drop-before', 'is-drop-after');
+                    });
+                    cell.addEventListener('drop', function (e) {
+                        e.preventDefault();
+                        var after = cell.classList.contains('is-drop-after');
+                        cell.classList.remove('is-drop-before', 'is-drop-after');
+                        var from = dragColKey || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : null);
+                        dragColKey = null;
+                        reorderCol(from, c.key, after);
+                    });
+                    cell.addEventListener('dragend', function () {
+                        dragColKey = null;
+                        head.querySelectorAll('.is-dragging, .is-drop-before, .is-drop-after').forEach(function (el) {
+                            el.classList.remove('is-dragging', 'is-drop-before', 'is-drop-after');
+                        });
+                    });
+                }
                 head.appendChild(cell);
 
                 var f = tpl('dg-fcell', { input: { attrs: { 'aria-label': T.filter + ': ' + c.header, 'data-key': c.key } } });
@@ -972,7 +1046,7 @@
             });
         }
         // the icon of an action: its own icon, else the one of its key (the words every list uses); no icon: the text button
-        var KEY_ICONS = { edit: 'bi-pencil', change: 'bi-pencil-square', follow: 'bi-bookmark', view: 'bi-eye', details: 'bi-eye', open: 'bi-box-arrow-up-right', show: 'bi-eye', delete: 'bi-trash', remove: 'bi-trash', download: 'bi-download', preview: 'bi-eye', history: 'bi-clock-history', pdf: 'bi-file-earmark-pdf', approve: 'bi-check-lg', reject: 'bi-x-lg', activate: 'bi-toggle-on', deactivate: 'bi-toggle-off', toggle: 'bi-toggle-on', archive: 'bi-archive', reply: 'bi-reply', send: 'bi-send', refer: 'bi-share', comment: 'bi-chat', add: 'bi-plus-lg', create: 'bi-plus-lg', assign: 'bi-person-plus', print: 'bi-printer', upload: 'bi-upload', link: 'bi-link-45deg', copy: 'bi-files' };
+        var KEY_ICONS = { edit: 'bi-pencil', change: 'bi-pencil-square', follow: 'bi-bookmark', view: 'bi-eye', details: 'bi-eye', open: 'bi-box-arrow-up-right', show: 'bi-eye', delete: 'bi-trash', remove: 'bi-trash', discard: 'bi-trash', download: 'bi-download', preview: 'bi-eye', history: 'bi-clock-history', pdf: 'bi-file-earmark-pdf', approve: 'bi-check-lg', reject: 'bi-x-lg', activate: 'bi-toggle-on', deactivate: 'bi-toggle-off', toggle: 'bi-toggle-on', archive: 'bi-archive', reply: 'bi-reply', send: 'bi-send', submit: 'bi-send-check', refer: 'bi-share', 'refer-compose': 'bi-forward', sign: 'bi-pen', response: 'bi-calendar-event', return: 'bi-arrow-return-left', issue: 'bi-patch-check', close: 'bi-check2-circle', 'add-recipient': 'bi-person-plus', tag: 'bi-tag', remind: 'bi-bell', comment: 'bi-chat', add: 'bi-plus-lg', create: 'bi-plus-lg', assign: 'bi-person-plus', print: 'bi-printer', upload: 'bi-upload', link: 'bi-link-45deg', copy: 'bi-files' };
         function iconOf(a) { return a.icon || KEY_ICONS[a.key] || null; }
         // a row opens its details like the old lists: the view/details/open action of the row (a link), when the grid has one
         var ROW_KEYS = ['view', 'details', 'open', 'show'];
@@ -1020,37 +1094,46 @@
             if (item) {
                 var actions = (c.actions || []).filter(function (a) { return holds(a.showWhen, item); });
                 if (singleRow) {
-                    if (actions.length > 0) appendAction(actions[0], box, 'primary');
-                    if (actions.length > 1) {
-                        var more = tpl('dg-row-more', { toggle: { attrs: { title: T.more, 'aria-label': T.more } } });
-                        var tog = slot(more, 'toggle');
-                        tog.classList.remove('pems-grid__icon-btn');
-                        tog.classList.add('btn', 'btn-sm', 'btn-outline-secondary', 'pems-grid__more-btn');
-                        tog.appendChild(document.createTextNode(' ' + (T.more || 'Actions')));
-                        var isFaMenu = (document.documentElement.lang || '').toLowerCase().indexOf('fa') === 0;
-                        function groupOf(a) {
-                            if (a.group) return a.group;
-                            var k = String(a.key || '').toLowerCase();
-                            if (/^edit$/.test(k)) return isFaMenu ? 'ویرایش' : 'Edit';
-                            if (/revision|freeze|hold|delete/.test(k)) return isFaMenu ? 'کنترل سند' : 'Document control';
-                            if (/analyz|ai/.test(k)) return isFaMenu ? 'هوش مصنوعی' : 'AI';
-                            if (/upload|comment|file/.test(k)) return isFaMenu ? 'فایل‌ها و نظرات' : 'Files & comments';
-                            if (/contract|link/.test(k)) return isFaMenu ? 'پیوندها' : 'Links';
-                            return null;
+                    if (root.getAttribute('data-pems-variant') === 'floating-dock') {
+                        actions.forEach(function (a, idx) {
+                            appendAction(a, box, 'icon');
+                            if (idx === 0 && box.lastElementChild && /^(sign|approve|submit|issue|send)$/.test(String(a.key || '').toLowerCase())) {
+                                box.lastElementChild.classList.add('pems-grid__dock-primary');
+                            }
+                        });
+                    } else {
+                        if (actions.length > 0) appendAction(actions[0], box, 'primary');
+                        if (actions.length > 1) {
+                            var more = tpl('dg-row-more', { toggle: { attrs: { title: T.more, 'aria-label': T.more } } });
+                            var tog = slot(more, 'toggle');
+                            tog.classList.remove('pems-grid__icon-btn');
+                            tog.classList.add('btn', 'btn-sm', 'btn-outline-secondary', 'pems-grid__more-btn');
+                            tog.appendChild(document.createTextNode(' ' + (T.more || 'Actions')));
+                            var isFaMenu = (document.documentElement.lang || '').toLowerCase().indexOf('fa') === 0;
+                            function groupOf(a) {
+                                if (a.group) return a.group;
+                                var k = String(a.key || '').toLowerCase();
+                                if (/^edit$/.test(k)) return isFaMenu ? 'ویرایش' : 'Edit';
+                                if (/revision|freeze|hold|delete/.test(k)) return isFaMenu ? 'کنترل سند' : 'Document control';
+                                if (/analyz|ai/.test(k)) return isFaMenu ? 'هوش مصنوعی' : 'AI';
+                                if (/upload|comment|file/.test(k)) return isFaMenu ? 'فایل‌ها و نظرات' : 'Files & comments';
+                                if (/contract|link/.test(k)) return isFaMenu ? 'پیوندها' : 'Links';
+                                return null;
+                            }
+                            var menu = slot(more, 'menu');
+                            var lastGroup = null;
+                            actions.slice(1).forEach(function (a) {
+                                var g = groupOf(a);
+                                if (g && g !== lastGroup) { menu.appendChild(tpl('dg-menu-group', { text: g })); lastGroup = g; }
+                                appendAction(a, menu, 'menu');
+                            });
+                            more.addEventListener('toggle', function () {
+                                if (!more.open) return;
+                                var r = more.getBoundingClientRect(), sr = scroller.getBoundingClientRect();
+                                more.classList.toggle('is-dropup', sr.bottom - r.bottom < 180 && r.top - sr.top > 140);
+                            });
+                            box.appendChild(more);
                         }
-                        var menu = slot(more, 'menu');
-                        var lastGroup = null;
-                        actions.slice(1).forEach(function (a) {
-                            var g = groupOf(a);
-                            if (g && g !== lastGroup) { menu.appendChild(tpl('dg-menu-group', { text: g })); lastGroup = g; }
-                            appendAction(a, menu, 'menu');
-                        });
-                        more.addEventListener('toggle', function () {
-                            if (!more.open) return;
-                            var r = more.getBoundingClientRect(), sr = scroller.getBoundingClientRect();
-                            more.classList.toggle('is-dropup', sr.bottom - r.bottom < 180 && r.top - sr.top > 140);
-                        });
-                        box.appendChild(more);
                     }
                 } else {
                     var inlineCount = Math.max(1, c.inlineActions || 1);

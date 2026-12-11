@@ -46,7 +46,10 @@
         "manualNumber": "field:manualNumber",
         "attachments": "file:attachments",
         "contactGroupId": "field:contactGroupId",
-        "recipientList": "file:recipientList"
+        "recipientList": "file:recipientList",
+        "relatedDocumentId": "field:relatedDocumentId",
+        "relatedMRId": "field:relatedMRId",
+        "contractId": "field:contractId"
       },
       "upload": {
         "profile": "attachment",

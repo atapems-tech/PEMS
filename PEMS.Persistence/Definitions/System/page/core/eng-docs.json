@@ -20,7 +20,7 @@
           "id": "nav",
           "component": "content-blocks",
           "settings": {
-            "variant": "strip"
+            "variant": "floating-strip"
           },
           "inputs": {
             "id": "nav",
@@ -299,7 +299,8 @@
               {
                 "key": "_actions",
                 "type": "actions",
-                "width": 120,
+                "width": 135,
+                "inlineActions": 4,
                 "sortable": false,
                 "filterable": false,
                 "actions": [

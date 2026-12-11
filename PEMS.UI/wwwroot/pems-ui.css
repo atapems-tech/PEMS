@@ -134,6 +134,13 @@
 .pems-sidenav__item--d2 { margin-inline-start: 1.6rem; }
 .pems-sidenav__item--d3 { margin-inline-start: 2.35rem; }
 .pems-sidenav__item--d4 { margin-inline-start: 3.1rem; }
+.pems-sidenav__li--branch { display: flex; align-items: center; }
+.pems-sidenav__li--branch > .pems-sidenav__item { flex: 1 1 auto; min-inline-size: 0; }
+.pems-sidenav__tree-toggle { display: inline-flex; align-items: center; justify-content: center; inline-size: 1.25rem; block-size: 1.5rem; padding: 0; border: 0; background: transparent; color: inherit; opacity: .68; cursor: pointer; flex-shrink: 0; transition: transform 140ms ease, opacity 140ms ease; }
+.pems-sidenav__tree-toggle:hover { opacity: 1; }
+.pems-sidenav__tree-toggle[aria-expanded="false"] .bi { display: inline-block; transform: rotate(-90deg); }
+[dir="rtl"] .pems-sidenav__tree-toggle[aria-expanded="false"] .bi { transform: rotate(90deg); }
+.pems-mailbox.is-rail-collapsed .pems-sidenav__tree-toggle { display: none; }
 .pems-sidenav__label { display: inline-flex; align-items: center; gap: .5rem; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pems-sidenav__icon { font-size: .95rem; opacity: .82; flex-shrink: 0; }
 .pems-sidenav__flag { font-size: .78rem; opacity: .65; flex-shrink: 0; }
@@ -155,7 +162,7 @@
 /* SCRUM-1249: dark cartable rail variant + collapsible 2-column full-width responsive mailbox layout */
 .pems-mailbox { display: grid; grid-template-columns: 13.75rem minmax(0, 1fr); gap: .75rem; align-items: stretch; inline-size: 100%; transition: grid-template-columns .2s ease; }
 .pems-mailbox.is-rail-collapsed { grid-template-columns: 3.5rem minmax(0, 1fr); }
-.pems-mailbox__rail { display: flex; flex-direction: column; gap: .6rem; padding: .65rem .6rem .8rem; border-radius: .65rem; background: var(--pems-sidebar-bg, var(--bs-dark)); color: var(--pems-sidebar-text, var(--bs-light)); min-block-size: calc(100vh - 5.5rem); position: sticky; inset-block-start: .6rem; align-self: start; overflow-x: hidden; }
+.pems-mailbox__rail { display: flex; flex-direction: column; gap: .6rem; padding: .65rem .6rem .8rem; border-radius: .65rem; background: var(--pems-sidebar-bg, var(--bs-dark)); color: var(--pems-sidebar-text, var(--bs-light)); min-block-size: calc(100vh - 5.5rem); position: sticky; inset-block-start: .6rem; align-self: start; overflow: visible; z-index: 15; }
 .pems-mailbox__rail-toggle { align-self: flex-end; display: inline-flex; align-items: center; justify-content: center; inline-size: 1.85rem; block-size: 1.85rem; padding: 0; border: 1px solid color-mix(in srgb, currentColor 16%, transparent); border-radius: .4rem; background: transparent; color: color-mix(in srgb, currentColor 76%, transparent); cursor: pointer; transition: background-color 140ms ease, color 140ms ease; }
 .pems-mailbox__rail-toggle:hover { background: color-mix(in srgb, currentColor 12%, transparent); color: currentColor; }
 .pems-mailbox.is-rail-collapsed .pems-mailbox__rail { padding-inline: .35rem; align-items: center; }
@@ -175,6 +182,7 @@
 .pems-mailbox.is-rail-collapsed .pems-menu[data-pems-variant="cta"] > .btn .bi { font-size: 1rem; margin: 0; }
 .pems-mailbox.is-rail-collapsed .pems-menu[data-pems-variant="cta"] > summary::after,
 .pems-mailbox.is-rail-collapsed .pems-menu[data-pems-variant="cta"] > .btn::after { display: none; }
+.pems-mailbox.is-rail-collapsed .pems-menu[data-pems-variant="cta"] > ul { inset-inline-start: 0; inset-inline-end: auto; min-inline-size: 13rem; z-index: 40; }
 .pems-mailbox__rail-body { display: flex; flex-direction: column; gap: .6rem; flex: 1 1 auto; }
 .pems-mailbox__footer { margin-block-start: auto; padding-block-start: .6rem; border-block-start: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
 .pems-mailbox__main { min-inline-size: 0; inline-size: 100%; display: flex; flex-direction: column; }
@@ -433,7 +441,7 @@
 .pems-h-pct-100 { height: 100%; }
 /* Stat tiles <pems-stat-grid>/<pems-stat> (SCRUM-551): the grid and the label/value work on every page, not only inside .admin-page;
  admin pages keep their own, more specific rules in administration-design-system.css. 4 columns, 2 below 992px, 1 below 576px. */
-.admin-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-block-end: 1rem; }
+.admin-kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: .65rem; margin-block-end: 1rem; }
 .admin-kpi-grid:has([data-pems-variant="minimal"]) { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: .6rem; margin-block-end: 1rem; }
 .kpi-card[data-pems-variant="minimal"] { padding: .65rem .85rem; gap: .7rem; border-radius: .6rem; background: var(--pems-surface); border: 1px solid var(--pems-surface-border); box-shadow: none; position: relative; transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease; }
 .kpi-card[data-pems-variant="minimal"] .kpi-icon { inline-size: 2.1rem; block-size: 2.1rem; border-radius: .5rem; font-size: .95rem; background: color-mix(in srgb, var(--pems-primary) 11%, transparent); color: var(--pems-primary); }
@@ -959,9 +967,9 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
     inline-size: 2px;
 }
 /* SCRUM-1249: theme-aware KPI value tones (replaces Bootstrap .text-* !important for Dark/Turquoise WCAG AA) */
-.kpi-value--danger { color: var(--pems-chart-danger-text, var(--bs-danger-text-emphasis)); }
-.kpi-value--success { color: var(--pems-chart-positive-text, var(--bs-success-text-emphasis)); }
-.kpi-value--warning { color: var(--pems-chart-warning-text, var(--bs-warning-text-emphasis)); }
+.kpi-card .kpi-value.kpi-value--danger { color: var(--pems-chart-danger-text, var(--bs-danger-text-emphasis)); }
+.kpi-card .kpi-value.kpi-value--success { color: var(--pems-chart-positive-text, var(--bs-success-text-emphasis)); }
+.kpi-card .kpi-value.kpi-value--warning { color: var(--pems-chart-warning-text, var(--bs-warning-text-emphasis)); }
 /* SCRUM-1249: compact Summary & collapsible Disclosure form section presentations */
 .pems-form-summary {
     display: flex;
@@ -1042,3 +1050,67 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
 .pems-upload__preview-text { width: 100%; max-height: 72vh; overflow: auto; margin: 0; padding: .75rem; border-radius: .35rem; background: var(--pems-surface-subtle, var(--bs-tertiary-bg)); font-size: .8rem; white-space: pre-wrap; }
 .pems-upload__preview-fallback { display: flex; flex-direction: column; align-items: center; gap: .6rem; padding: 2rem 1rem; text-align: center; color: var(--pems-text-muted); }
 .pems-upload__preview-fallback .bi { font-size: 2.5rem; color: var(--pems-primary); }
+
+/* SCRUM-1249: floating pill back/nav button (zero header height footprint) */
+.pems-btn--floating {
+    position: fixed;
+    inset-block-end: .95rem;
+    inset-inline-start: 1.15rem;
+    z-index: 44;
+    border-radius: 999px;
+    padding: .36rem .85rem;
+    font-size: .78rem;
+    font-weight: 600;
+    background: var(--pems-surface);
+    color: var(--pems-text);
+    border: 1px solid var(--pems-surface-border);
+    box-shadow: 0 6px 18px var(--pems-shadow, rgba(15, 23, 42, .14));
+    text-decoration: none;
+    transition: border-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+.pems-btn--floating:hover {
+    border-color: var(--pems-primary);
+    color: var(--pems-primary);
+    transform: translateY(-1px);
+}
+
+/* SCRUM-1249: floating centered navigation strip (zero top header footprint) */
+.pems-content-blocks[data-pems-variant="floating-strip"] {
+    position: fixed;
+    inset-block-end: .85rem;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    z-index: 44;
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: .25rem;
+    padding: .3rem .45rem;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--pems-surface);
+    border: 1px solid var(--pems-surface-border);
+    box-shadow: 0 10px 28px var(--pems-shadow, rgba(15, 23, 42, .16));
+    max-inline-size: calc(100vw - 1.5rem);
+    overflow-x: auto;
+}
+[dir="rtl"] .pems-content-blocks[data-pems-variant="floating-strip"] {
+    transform: translateX(50%);
+}
+.pems-content-blocks[data-pems-variant="floating-strip"] a {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .32rem .75rem;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--pems-text-muted);
+    text-decoration: none;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+.pems-content-blocks[data-pems-variant="floating-strip"] a:hover {
+    background: color-mix(in srgb, var(--pems-primary) 12%, transparent);
+    color: var(--pems-primary);
+}

@@ -162,6 +162,9 @@
           "senderDepartmentId",
           "projectId",
           "disciplineId",
+          "relatedDocumentId",
+          "relatedMRId",
+          "contractId",
           "manualNumber"
         ]
       },
@@ -723,6 +726,36 @@
         },
         "kind": "select",
         "optionsFrom": "letter-compose-disciplines-opts",
+        "span": 2
+      },
+      {
+        "name": "relatedDocumentId",
+        "label": {
+          "en": "Related engineering document",
+          "fa": "مدرک مهندسی مرتبط"
+        },
+        "kind": "select",
+        "optionsFrom": "letter-compose-documents-opts",
+        "span": 2
+      },
+      {
+        "name": "relatedMRId",
+        "label": {
+          "en": "Related MR",
+          "fa": "MR مرتبط"
+        },
+        "kind": "select",
+        "optionsFrom": "letter-compose-requisitions-opts",
+        "span": 2
+      },
+      {
+        "name": "contractId",
+        "label": {
+          "en": "Related contract / PO",
+          "fa": "قرارداد / PO مرتبط"
+        },
+        "kind": "select",
+        "optionsFrom": "letter-compose-contracts-opts",
         "span": 2
       },
       {
