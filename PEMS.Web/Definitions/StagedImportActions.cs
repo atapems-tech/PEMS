@@ -260,6 +260,9 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
 
         if (!await RecordAccess.CanWriteAsync(scope.ServiceProvider, targetType, targetType.CreatePermission, invocation.Roles, ct))
             return ActionOutcome.Refused(Msg("You do not have permission to import into this register.", "اجازه‌ی ایمپورت در این فهرست را ندارید."));
+        // SCRUM-1263, SCRUM-1260: a column or form value may not fill a field the user may not write (its read and write roles)
+        if (Locked(targetType, (p["columns"] as JsonObject ?? []).Select(c => EntityJson.Str(c.Value)).Concat((p["contextMap"] as JsonObject ?? []).Select(c => EntityJson.Str(c.Value))), invocation.Roles))
+            return ActionOutcome.Refused(Msg("You may not fill some of the imported fields.", "اجازه‌ی پر کردن برخی از فیلدهای ایمپورت را ندارید."));
 
         // Read file bytes once so we can compute SHA-256, store immutably, and parse reliably.
         byte[] bytes;
@@ -401,8 +404,8 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
                     rowErrors.Add($"{req}: required");
 
             var idKey = StagedImportParser.BuildIdentityKey(mapped, identityFields);
-            if (targetType.Field("identityKey") is not null && !string.IsNullOrEmpty(idKey))
-                mapped["identityKey"] = idKey;
+            if (IdentityField(targetType) is { } idName && !string.IsNullOrEmpty(idKey))
+                mapped[idName] = idKey;
 
             string classification;
             if (rowErrors.Count > 0)
@@ -466,6 +469,13 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         return ActionOutcome.Done(message, redirect, returned);
     }
 
+    /// <summary>SCRUM-1260: the field that keeps a row's identity key: <c>identityKey</c> of a record type, <c>identity-key</c> of a model (slugs); null when the target keeps none.</summary>
+    public static string? IdentityField(RecordType type) => (type.Field("identityKey") ?? type.Field("identity-key"))?.Name;
+
+    /// <summary>SCRUM-1263: whether one of <paramref name="names"/> is a field the user may not write.</summary>
+    public static bool Locked(RecordType type, IEnumerable<string?> names, IReadOnlyCollection<string> roles)
+        => names.Any(n => n is not null && type.Field(n) is { } f && !f.CanWrite(roles));
+
     internal static async Task<HashSet<string>> LoadExistingKeysAsync(PEMSDbContext db, RecordType targetType, IReadOnlyList<string> identityFields, IReadOnlyDictionary<string, object?> scopeValues, CancellationToken ct)
     {
         var keys = new HashSet<string>(StringComparer.Ordinal);
@@ -477,10 +487,10 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
             if (v is not null && targetType.Field(k) is not null)
                 filter.Add($"{RecordSql.Column(targetType, k)} = {filter.Param(v)}");
 
-        if (targetType.Field("identityKey") is not null)
+        if (IdentityField(targetType) is { } idName)
         {
             var rows = await RecordDb.RowsAsync(db,
-                $"SELECT {RecordSql.Column(targetType, "identityKey")} FROM {RecordSql.Quoted(targetType.Key)}{filter.Sql};",
+                $"SELECT {RecordSql.Column(targetType, idName)} FROM {RecordSql.Quoted(targetType.Key)}{filter.Sql};",
                 parameters, ["identityKey"], ct);
             foreach (var r in rows)
                 if (r["identityKey"] is string s && s.Length > 0) keys.Add(s);
@@ -574,8 +584,11 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
             [batchId], ["id", "identityKey", "payloadJson"], ct);
 
         var identityFields = EntityJson.Names(p["identityKey"]);
-        var existingKeys = targetType.Field("identityKey") is not null
-            ? await StagedImportStageAction.LoadExistingKeysAsync(db, targetType, ["identityKey"], new Dictionary<string, object?>(), ct)
+        // SCRUM-1263: the committer writes every field the staged rows fill, so none may be a field the committer may not write
+        if (stagedRows.Any(r => r["payloadJson"] is string pj && JsonNode.Parse(pj) is JsonObject po && StagedImportStageAction.Locked(targetType, po.Where(x => x.Value is not null).Select(x => (string?)x.Key), invocation.Roles)))
+            return ActionOutcome.Refused(Msg("You may not fill some of the imported fields.", "اجازه‌ی پر کردن برخی از فیلدهای ایمپورت را ندارید."));
+        var existingKeys = StagedImportStageAction.IdentityField(targetType) is { } identityName
+            ? await StagedImportStageAction.LoadExistingKeysAsync(db, targetType, [identityName], new Dictionary<string, object?>(), ct)
             : await StagedImportStageAction.LoadExistingKeysAsync(db, targetType, identityFields, new Dictionary<string, object?>(), ct);
 
         int committed = 0, skipped = 0;

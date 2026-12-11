@@ -19,6 +19,8 @@ public static class ModuleDataAppliers
         problems.AddRange(await PEMS.Persistence.Definitions.AdminDefinitionSync.SyncAsync(services, ct));
         problems.AddRange(await ModelSchemaApplier.ApplyAsync(services, ct));
         problems.AddRange(await PEMS.Persistence.Definitions.AdminDefinitionSync.SyncAsync(services, ct));
+        // SCRUM-1260: the rollup fields of the models fill the rows that have no total yet (a rollup column the model applier just added)
+        problems.AddRange(await RecordRollups.HealModelsAsync(services, ct));
         // SCRUM-1000: the permission sets of the modules (permissions, roles, default grants), additive only; a grant an administrator switched off stays off
         problems.AddRange(await PermissionSetApplier.ApplyAsync(services, ct));
         // SCRUM-1258: the permissions of the models (m.x.read, m.x.write, m.x.{transition}), additive only, none granted by default

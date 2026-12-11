@@ -528,6 +528,9 @@ public static class ModelRecords
     /// <summary>The permission of a model: <c>m.x.read</c>, <c>m.x.write</c> or <c>m.x.{transition}</c>.</summary>
     public static string Permission(string module, string model, string action) => Slug.Address(module, model, action);
 
+    /// <summary>SCRUM-1260: the address of the list of a model, <c>/m/x</c> (design §3.4d).</summary>
+    public static string Address(string module, string model) => "/" + module + "/" + model;
+
     public static RecordType Parse(string module, string model, string payloadJson)
     {
         JsonObject root;
@@ -559,14 +562,24 @@ public static class ModelRecords
                     Choices = choices, Searchable = type == "text",
                     // SCRUM-1263: a formula is worked out by the engine on every write (as a record type's compute) and stored in the field's column, so it is listed, sorted and exported like any field
                     Compute = ModelDefinitionKind.CanCompute(type) ? EntityJson.Str(f["formula"]) : null,
+                    ComputeSettings = EntityJson.Str(f["formula"]) is null ? null : EntityJson.Str(f["settings"]),
                     ReadRoles = Roles(f["read"]), WriteRoles = Roles(f["write"]),
+                    Rollup = RecordRollups.Parse(f["rollup"]),   // SCRUM-1260: a total of the child rows of a model or record type, written by the engine
                 });
         }
         var titleField = EntityJson.Str(root["titleField"]);
         if (titleField is not null && fields.All(f => f.Name != titleField) && !RecordSql.ModelSystemColumns.Contains(titleField, StringComparer.Ordinal)) titleField = null;
         var read = Permission(module, model, "read");
         var write = Permission(module, model, "write");
-        return new RecordType(Slug.Address(module, model), fields, titleField, read, write, write, write, null, null) { Module = module };
+        // SCRUM-1260: the save rules, the global search and the daily reminders of a model, as a record type's; a hit and a reminder open the model's detail /m/x/{id} unless they say otherwise
+        var detail = Address(module, model) + "/{id}";
+        return new RecordType(Slug.Address(module, model), fields, titleField, read, write, write, write, null, null)
+        {
+            Module = module,
+            Rules = RecordRules.Parse(root["rules"]),
+            Search = RecordSearch.Parse(root["search"], titleField, detail),
+            Reminders = RecordReminders.Parse(root["reminders"], detail),
+        };
     }
 }
 
@@ -593,6 +606,8 @@ public static class RecordValues
         {
             var max = field.Type switch { "text" => field.MaxLength ?? (field.Multiline ? int.MaxValue : 200), "user" => 256, "file" => 400, _ => 100 };
             if (s.Length > max) return new EntityJson.NotConvertible();
+            // SCRUM-1260 (design §3.1: the model owns its list of choices, the reference data inside the model): a model's choice field takes one of its choices' slugs only
+            if (field.Type == "choice" && field.Choices is { Count: > 0 } choices && !choices.Any(c => string.Equals(c.Slug, s, StringComparison.Ordinal))) return new EntityJson.NotConvertible();
         }
         if (value is int or decimal)
         {
