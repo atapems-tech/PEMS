@@ -30,7 +30,7 @@
         if (!frame) return;
         root.setAttribute('data-pems-annotate-ready', '');
         var cfg = JSON.parse(root.getAttribute('data-pems-annotate')), T = cfg.texts || {};
-        var canEdit = !!cfg.saveUrl, base = frame.getAttribute('src') || '';
+        var canEdit = !!cfg.saveUrl, base = frame.getAttribute('src') || frame.getAttribute('data-pems-src') || '';
         var rtl = getComputedStyle(root).direction === 'rtl';
         var page = 1, items = [], annotating = false, ghost = { x: 50, y: 50 }, open = null;
 
@@ -98,7 +98,7 @@
         toggle.addEventListener('click', function () {
             annotating = !annotating;
             toggle.setAttribute('aria-pressed', annotating ? 'true' : 'false');
-            root.classList.toggle('is-annotating', annotating);
+            (stage.closest('.pems-file-preview__modal') || root).classList.toggle('is-annotating', annotating);
             if (annotating) { layer.setAttribute('tabindex', '0'); layer.setAttribute('aria-label', T.annotate || ''); layer.focus(); }
             else { layer.removeAttribute('tabindex'); layer.removeAttribute('aria-label'); close(); }
         });
@@ -123,14 +123,66 @@
             say(T.loading);
             load(cfg.listUrl).then(function (list) { items = list; say(''); draw(); }).catch(function () { say(T.error); });
         }
-        reload();
+        if (root.getAttribute('data-pems-variant') !== 'modal') reload();
         root.pemsAnnotate = { reload: reload, page: function () { return page; } };
     }
 
-    function scan(scope) { (scope || document).querySelectorAll('[data-pems-annotate]').forEach(init); }
+    function initModal(root) {
+        if (root.getAttribute('data-pems-modal-ready') !== null) return;
+        var frame = root.querySelector('iframe');
+        if (!frame) return;
+        root.setAttribute('data-pems-modal-ready', '');
+        var origSrc = frame.getAttribute('src') || frame.getAttribute('data-pems-src') || '';
+        var title = frame.getAttribute('title') || (getComputedStyle(root).direction === 'rtl' ? 'پیش‌نمایش مدرک' : 'Document preview');
+        var triggerText = getComputedStyle(root).direction === 'rtl' ? 'پیش‌نمایش و پین نظر' : 'Preview & annotate';
+        if (origSrc) {
+            frame.setAttribute('data-pems-src', origSrc);
+            frame.removeAttribute('src');
+        }
+        var triggerWrap = tpl('fp-trigger', { label: triggerText });
+        var triggerBtn = slot(triggerWrap, 'btn');
+        triggerBtn.setAttribute('title', title);
+        triggerBtn.setAttribute('aria-label', triggerText + ' — ' + title);
+
+        var modal = tpl('fp-modal', { title: title });
+        var body = slot(modal, 'body');
+        var closeBtn = slot(modal, 'close');
+        var backdrop = slot(modal, 'backdrop');
+
+        while (root.firstChild) body.appendChild(root.firstChild);
+        root.appendChild(triggerWrap);
+        document.body.appendChild(modal);
+
+        var loaded = false;
+        function openModal() {
+            if (!loaded && origSrc) {
+                loaded = true;
+                frame.setAttribute('src', origSrc);
+                if (root.pemsAnnotate && root.pemsAnnotate.reload) root.pemsAnnotate.reload();
+            }
+            modal.hidden = false;
+            if (closeBtn && closeBtn.focus) closeBtn.focus();
+        }
+        function closeModal() {
+            modal.hidden = true;
+            if (triggerBtn && triggerBtn.focus) triggerBtn.focus();
+        }
+        triggerBtn.addEventListener('click', openModal);
+        closeBtn.addEventListener('click', closeModal);
+        backdrop.addEventListener('click', closeModal);
+        modal.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !modal.hidden) { e.stopPropagation(); closeModal(); }
+        });
+    }
+
+    function scan(scope) {
+        var ctx = scope || document;
+        ctx.querySelectorAll('[data-pems-annotate]').forEach(init);
+        ctx.querySelectorAll('.pems-file-preview[data-pems-variant="modal"]').forEach(initModal);
+    }
     function boot() {
         scan(document);
-        new MutationObserver(function (list) { list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.matches && n.matches('[data-pems-annotate]')) init(n); scan(n); } }); }); }).observe(document.body, { childList: true, subtree: true });
+        new MutationObserver(function (list) { list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.matches && n.matches('[data-pems-annotate]')) init(n); if (n.matches && n.matches('.pems-file-preview[data-pems-variant="modal"]')) initModal(n); scan(n); } }); }); }).observe(document.body, { childList: true, subtree: true });
     }
     window.PemsAnnotate = { init: init, scan: scan };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

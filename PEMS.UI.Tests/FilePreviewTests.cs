@@ -51,7 +51,7 @@ public sealed class FilePreviewTests
         Assert.DoesNotContain("innerHTML", js);
         Assert.Contains("RequestVerificationToken", js);
         var razor = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
-        foreach (var name in new[] { "fp-bar", "fp-stage", "fp-layer", "fp-pin", "fp-note" })
+        foreach (var name in new[] { "fp-bar", "fp-stage", "fp-layer", "fp-pin", "fp-note", "fp-trigger", "fp-modal" })
         {
             Assert.Contains("'" + name + "'", js);
             Assert.Contains($"data-pems-template=\"{name}\"", razor);
