@@ -21,6 +21,14 @@
       "close-date",
       "audience"
     ],
-    "sort": "-open-date"
+    "sort": "-open-date",
+    "newLabel": {
+      "fa": "دوره‌ی نظرسنجی جدید",
+      "en": "New survey campaign"
+    },
+    "openLabel": {
+      "fa": "نتایج",
+      "en": "Results"
+    }
   }
 }

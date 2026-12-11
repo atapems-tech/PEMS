@@ -103,6 +103,33 @@ public sealed class ModelDefaultsTests
     }
 
     [Fact]
+    public void A_screen_gives_its_own_texts_to_the_derived_screen()   // SCRUM-1270
+    {
+        var list = ScreenArrangement.From(JsonNode.Parse("""
+            { "purpose": "list", "newLabel": { "fa": "پرسش تازه", "en": "Add a question" }, "openLabel": { "fa": "روند", "en": "Trend" } }
+            """)!.AsObject());
+        var args = ModelDefaults.ListPage(Info(), list)["args"]!;
+        Assert.Equal("Add a question", (string?)args["newLabel"]!["en"]);
+        var open = args["columns"]!.AsArray().Last()!["actions"]!.AsArray().First(a => (string?)a!["key"] == "open")!;
+        Assert.Equal("Trend", (string?)open["label"]!["en"]);
+        Assert.Equal("New", (string?)ModelDefaults.ListPage(Info())["args"]!["newLabel"]!["en"]);   // without, the generic one
+
+        var form = ModelDefaults.Form(Info(), ScreenArrangement.From(JsonNode.Parse("""
+            { "purpose": "form", "titles": { "create": { "fa": "پرسش تازه", "en": "New question" }, "edit": { "fa": "ویرایش: پرسش", "en": "Edit: question" } }, "openIn": "dialog" }
+            """)!.AsObject()));
+        Assert.Equal("New question", (string?)form["title"]!["en"]);
+        Assert.Equal("Edit: question", (string?)form["modes"]![FormModes.Edit]!["title"]!["en"]);
+        Assert.Equal("dialog", (string?)form["openIn"]);
+        Assert.Null(ModelDefaults.Form(Info())["openIn"]);
+
+        var kind = new ScreenDefinitionKind();
+        Assert.Empty(kind.Validate("""{ "purpose": "form", "titles": { "create": { "fa": "الف", "en": "A" } }, "openIn": "page" }""", new DefinitionLimits()));
+        Assert.Contains(kind.Validate("""{ "purpose": "list", "newLabel": { "en": "A" } }""", new DefinitionLimits()), e => e.Pointer == "/newLabel");
+        Assert.Contains(kind.Validate("""{ "purpose": "form", "titles": { "view": { "fa": "الف", "en": "A" } } }""", new DefinitionLimits()), e => e.Pointer == "/titles/view");
+        Assert.Contains(kind.Validate("""{ "purpose": "form", "openIn": "drawer" }""", new DefinitionLimits()), e => e.Pointer == "/openIn");
+    }
+
+    [Fact]
     public async Task The_store_derives_what_is_not_stored_and_a_stored_definition_wins()
     {
         var storedPage = new PublishedDefinition("page", "survey.question", "core", 1, """{ "layout": "list-page" }""", "s1");

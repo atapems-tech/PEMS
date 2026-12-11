@@ -156,6 +156,21 @@ public sealed class ScreenDefinitionKind : IDefinitionKind
         if (root["purpose"] is { } purpose && (KindChecks.Str(purpose) is not { } p || !Purposes.Contains(p)))
             errors.Add(new("/purpose", "unknown-purpose", "Def_Err_Type", "purpose is one of " + string.Join(", ", Purposes) + "."));
         errors.AddRange(ScreenFields.Validate(root));   // SCRUM-1259, design §3.1a: fields by slug only, nothing that belongs to the model; the fields against the model: ScreenFieldsCheck
+        // SCRUM-1270: the screen's own texts (in fa and en) and where a form opens
+        if (root["newLabel"] is { } newLabel) DataSourceDefinitionKind.CheckLabel(newLabel, "/newLabel", errors);
+        if (root["openLabel"] is { } openLabel) DataSourceDefinitionKind.CheckLabel(openLabel, "/openLabel", errors);
+        if (root["titles"] is { } titles)
+        {
+            if (titles is not JsonObject modes) errors.Add(new("/titles", "wrong-type", "Def_Err_Type", "titles is { create, edit }, each a text in fa and en."));
+            else
+                foreach (var (mode, text) in modes)
+                {
+                    if (mode is not ("create" or "edit")) errors.Add(new("/titles/" + mode, "unknown-property", "Def_Err_UnknownProperty", "titles has create and edit."));
+                    else DataSourceDefinitionKind.CheckLabel(text, "/titles/" + mode, errors);
+                }
+        }
+        if (root["openIn"] is { } openIn && (KindChecks.Str(openIn) is not { } where || !ScreenArrangement.OpenIns.Contains(where)))
+            errors.Add(new("/openIn", "wrong-type", "Def_Err_Type", "openIn is " + string.Join(" or ", ScreenArrangement.OpenIns) + "."));
         return errors;
     }
 

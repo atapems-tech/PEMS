@@ -798,15 +798,19 @@
         {
           "key": "audience",
           "header": {
-            "en": "Audience (units, roles or list)",
-            "fa": "مخاطبان (واحد، نقش یا فهرست)"
+            "en": "Audience",
+            "fa": "مخاطبان"
           }
         }
       ],
       "rowActions": [
         {
           "key": "open",
-          "url": "/survey/campaign/{id}"
+          "url": "/survey/campaign/{id}",
+          "label": {
+            "en": "Results",
+            "fa": "نتایج"
+          }
         },
         {
           "key": "edit",
@@ -820,7 +824,11 @@
       ],
       "newUrl": "/survey/campaign/new",
       "exportUrl": "/api/survey/campaign/export",
-      "sort": "-open-date"
+      "sort": "-open-date",
+      "newLabel": {
+        "en": "New survey campaign",
+        "fa": "دوره‌ی نظرسنجی جدید"
+      }
     },
     {
       "address": "/survey/campaign/{id}",
@@ -988,6 +996,13 @@
               "header": {
                 "en": "Date",
                 "fa": "تاریخ"
+              }
+            },
+            {
+              "key": "note",
+              "header": {
+                "en": "Note",
+                "fa": "یادداشت"
               }
             }
           ],
@@ -1723,7 +1738,11 @@
       "rowActions": [
         {
           "key": "open",
-          "url": "/survey/questionnaire/{id}"
+          "url": "/survey/questionnaire/{id}",
+          "label": {
+            "en": "Questions and trend",
+            "fa": "پرسش‌ها و روند"
+          }
         },
         {
           "key": "edit",
@@ -1737,7 +1756,11 @@
       ],
       "newUrl": "/survey/questionnaire/new",
       "exportUrl": "/api/survey/questionnaire/export",
-      "sort": "title"
+      "sort": "title",
+      "newLabel": {
+        "en": "New questionnaire",
+        "fa": "پرسشنامه‌ی جدید"
+      }
     },
     {
       "address": "/survey/questionnaire/{id}",
@@ -1892,7 +1915,7 @@
       "kind": "form",
       "key": "survey.questionnaire",
       "mode": "create",
-      "source": "derived",
+      "source": "screen survey.questionnaire.form",
       "permission": "survey.questionnaire.write",
       "actionKey": "survey.questionnaire.save",
       "fields": [
@@ -1932,14 +1955,19 @@
           },
           "required": false
         }
-      ]
+      ],
+      "title": {
+        "en": "New questionnaire",
+        "fa": "پرسشنامه‌ی جدید"
+      },
+      "openIn": "dialog"
     },
     {
       "address": "/survey/questionnaire/{id}/edit",
       "kind": "form",
       "key": "survey.questionnaire",
       "mode": "edit",
-      "source": "derived",
+      "source": "screen survey.questionnaire.form",
       "permission": "survey.questionnaire.write",
       "actionKey": "survey.questionnaire.save",
       "fields": [
@@ -1979,7 +2007,12 @@
           },
           "required": false
         }
-      ]
+      ],
+      "title": {
+        "en": "Edit: questionnaire",
+        "fa": "ویرایش: پرسشنامه"
+      },
+      "openIn": "dialog"
     },
     {
       "address": "/survey/response",
@@ -1987,8 +2020,8 @@
       "key": "survey.response",
       "source": "screen survey.response.list",
       "title": {
-        "en": "Survey responses",
-        "fa": "پاسخ‌های نظرسنجی"
+        "en": "My survey answers",
+        "fa": "پاسخ‌های من به نظرسنجی"
       },
       "permission": "survey.response.read",
       "template": "entity-list",
@@ -2019,7 +2052,11 @@
       "rowActions": [
         {
           "key": "open",
-          "url": "/survey/response/{id}"
+          "url": "/survey/response/{id}",
+          "label": {
+            "en": "Answers",
+            "fa": "پاسخ‌ها"
+          }
         },
         {
           "key": "edit",
@@ -2033,7 +2070,11 @@
       ],
       "newUrl": "/survey/response/new",
       "exportUrl": "/api/survey/response/export",
-      "sort": "-response-date"
+      "sort": "-response-date",
+      "newLabel": {
+        "en": "Answer a survey",
+        "fa": "پاسخ به نظرسنجی"
+      }
     },
     {
       "address": "/survey/response/{id}",
@@ -2772,8 +2813,8 @@
           "slug": "audience",
           "type": "text",
           "title": {
-            "fa": "مخاطبان (واحد، نقش یا فهرست)",
-            "en": "Audience (units, roles or list)"
+            "fa": "مخاطبان",
+            "en": "Audience"
           },
           "maxLength": 400
         },
@@ -4135,6 +4176,7 @@
     "PEMS.Persistence/Definitions/System/screen/core/survey.question.form.json",
     "PEMS.Persistence/Definitions/System/screen/core/survey.question.list.json",
     "PEMS.Persistence/Definitions/System/screen/core/survey.questionnaire.detail.json",
+    "PEMS.Persistence/Definitions/System/screen/core/survey.questionnaire.form.json",
     "PEMS.Persistence/Definitions/System/screen/core/survey.questionnaire.list.json",
     "PEMS.Persistence/Definitions/System/screen/core/survey.response.detail.json",
     "PEMS.Persistence/Definitions/System/screen/core/survey.response.form.json",

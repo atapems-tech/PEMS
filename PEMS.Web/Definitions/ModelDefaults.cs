@@ -116,18 +116,39 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
 /// <summary>
 /// The arrangement a Screen definition gives a derived screen (design §3.1a: the screen owns only the arrangement): <c>fields</c> (the field slugs shown, in order; a lookup may be followed,
 /// <c>project.code</c> is left to the screen designer), <c>sort</c> (a list's default sort, <c>-slug</c> descending), <c>sections</c> (<c>[ { "slug", "title": { fa, en }, "fields": [...] } ]</c>, form and
-/// detail), <c>columns</c> (the form grid). Unknown names are left out. A screen with <c>page</c> or <c>form</c> replaces the derived screen whole.
+/// detail), <c>columns</c> (the form grid). Unknown names are left out. A screen with <c>page</c> or <c>form</c> replaces the derived screen whole. SCRUM-1270: the screen's own texts, in fa and en:
+/// <c>newLabel</c> (a list's new button), <c>openLabel</c> (a list's open button in each row), <c>titles</c> (<c>{ "create": { fa, en }, "edit": { fa, en } }</c>, a form's titles), and
+/// <c>openIn</c> (<c>dialog</c> or <c>page</c>, where a form opens); the screen's title is the heading of the derived page.
 /// </summary>
 public sealed record ScreenArrangement(IReadOnlyList<string>? Fields, string? Sort, JsonArray? Sections, int? Columns, JsonObject? Page, JsonObject? Form)
 {
     public static readonly ScreenArrangement None = new(null, null, null, null, null, null);
+
+    /// <summary>SCRUM-1270: the new button's label of a list; null for the generic one.</summary>
+    public JsonObject? NewLabel { get; init; }
+
+    /// <summary>SCRUM-1270: the open button's label in each row of a list; null for the generic one.</summary>
+    public JsonObject? OpenLabel { get; init; }
+
+    /// <summary>SCRUM-1270: a form's titles in create and edit mode (<c>create</c>, <c>edit</c>); null for the generic ones.</summary>
+    public JsonObject? Titles { get; init; }
+
+    /// <summary>SCRUM-1270: where a form opens (<c>dialog</c> or <c>page</c>); null for the form's default.</summary>
+    public string? OpenIn { get; init; }
+
+    /// <summary>SCRUM-1270: the values <c>openIn</c> takes.</summary>
+    public static readonly IReadOnlyList<string> OpenIns = ["dialog", "page"];
 
     public static ScreenArrangement From(JsonObject? screen)
     {
         if (screen is null) return None;
         var fields = screen["fields"] is JsonArray list ? list.Select(EntityJson.Str).OfType<string>().ToList() : null;
         var columns = screen["columns"] is JsonValue c && c.TryGetValue<int>(out var n) && n is >= 1 and <= 4 ? n : (int?)null;
-        return new ScreenArrangement(fields, EntityJson.Str(screen["sort"]), screen["sections"] as JsonArray, columns, screen["page"] as JsonObject, screen["form"] as JsonObject);
+        return new ScreenArrangement(fields, EntityJson.Str(screen["sort"]), screen["sections"] as JsonArray, columns, screen["page"] as JsonObject, screen["form"] as JsonObject)
+        {
+            NewLabel = screen["newLabel"] as JsonObject, OpenLabel = screen["openLabel"] as JsonObject, Titles = screen["titles"] as JsonObject,
+            OpenIn = EntityJson.Str(screen["openIn"]) is { } openIn && OpenIns.Contains(openIn) ? openIn : null,
+        };
     }
 
     /// <summary>The fields of <paramref name="model"/> in the order of the arrangement (unknown names left out), else all of them.</summary>
@@ -219,7 +240,9 @@ public static class ModelDefaults
             ["key"] = "_actions", ["type"] = "actions", ["sortable"] = false, ["filterable"] = false,
             ["actions"] = new JsonArray
             {
-                new JsonObject { ["key"] = "open", ["url"] = model.Address + "/{id}", ["method"] = "get" },
+                arrangement.OpenLabel is { } openLabel   // SCRUM-1270: the screen's label of the open button
+                    ? new JsonObject { ["key"] = "open", ["url"] = model.Address + "/{id}", ["method"] = "get", ["label"] = openLabel.DeepClone() }
+                    : new JsonObject { ["key"] = "open", ["url"] = model.Address + "/{id}", ["method"] = "get" },
                 new JsonObject { ["key"] = "edit", ["url"] = model.Address + "/{id}/edit", ["method"] = "get" },
                 new JsonObject
                 {
@@ -241,7 +264,7 @@ public static class ModelDefaults
                 ["viewsKey"] = model.Key,
                 ["columns"] = columns,
                 ["newUrl"] = model.Address + "/new",
-                ["newLabel"] = T("New", "جدید"),
+                ["newLabel"] = arrangement.NewLabel?.DeepClone() ?? T("New", "جدید"),   // SCRUM-1270: the screen's label of the new button
                 ["exportUrl"] = "/api" + model.Address + "/export",
             },
         };
@@ -381,6 +404,14 @@ public static class ModelDefaults
                 [FormModes.Edit] = new JsonObject { ["title"] = T($"Edit {Lang(model.Title, "en")}", $"ویرایش {Lang(model.Title, "fa")}") },
             },
         };
+        // SCRUM-1270: the screen's titles of the two modes, and where the form opens
+        if (arrangement.Titles?["create"] is JsonObject createTitle)
+        {
+            form["title"] = createTitle.DeepClone();
+            ((JsonObject)form["modes"]![FormModes.Create]!)["title"] = createTitle.DeepClone();
+        }
+        if (arrangement.Titles?["edit"] is JsonObject editTitle) ((JsonObject)form["modes"]![FormModes.Edit]!)["title"] = editTitle.DeepClone();
+        if (arrangement.OpenIn is { } openIn) form["openIn"] = openIn;
         if (Sections(arrangement.Sections, shown) is { Count: > 0 } sections) form["sections"] = sections;
         return form;
     }
@@ -546,17 +577,17 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
             case "page" when last is null:
             {
                 var (screen, arrangement) = await ScreenOfAsync(model, "list", appKey, ct);
-                return arrangement.Page is not null ? Whole(kind, key, screen!, model) : Make(kind, key, ModelDefaults.ListPage(model, arrangement), model, model.Title);
+                return arrangement.Page is not null ? Whole(kind, key, screen!, model) : Make(kind, key, ModelDefaults.ListPage(model, arrangement), model, TitleOf(screen) ?? model.Title, screen?.ContentHash);
             }
             case "page" when last == ModelDefaults.DetailSuffix:
             {
                 var (screen, arrangement) = await ScreenOfAsync(model, "detail", appKey, ct);
-                return arrangement.Page is not null ? Whole(kind, key, screen!, model) : Make(kind, key, ModelDefaults.DetailPage(model, arrangement, await HasWorkflowAsync(model, appKey, ct)), model, model.Title);
+                return arrangement.Page is not null ? Whole(kind, key, screen!, model) : Make(kind, key, ModelDefaults.DetailPage(model, arrangement, await HasWorkflowAsync(model, appKey, ct)), model, TitleOf(screen) ?? model.Title, screen?.ContentHash);
             }
             case "form" when last is null:
             {
                 var (screen, arrangement) = await ScreenOfAsync(model, "form", appKey, ct);
-                return arrangement.Form is not null ? Whole(kind, key, screen!, model) : Make(kind, key, ModelDefaults.Form(model, arrangement), model, model.Title);
+                return arrangement.Form is not null ? Whole(kind, key, screen!, model) : Make(kind, key, ModelDefaults.Form(model, arrangement), model, TitleOf(screen) ?? model.Title, screen?.ContentHash);
             }
             case "page" or "form" when last is not null && last != ModelDefaults.DetailSuffix:
             {
@@ -580,6 +611,9 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
                 return null;
         }
     }
+
+    /// <summary>SCRUM-1270: the title of the written screen that arranges a derived one (its heading, as the menu shows it); null without one.</summary>
+    private static JsonNode? TitleOf(PublishedDefinition? screen) => screen is null ? null : ModelTexts.Parse(screen.TitleJson);
 
     private async Task<ModelInfo?> ModelAsync(string module, string slug, string appKey, CancellationToken ct)
         => await inner.GetPublishedAsync(SlugKinds.Model, Slug.Address(module, slug), appKey, ct) is { } definition ? ModelInfo.From(definition, lookup) : null;

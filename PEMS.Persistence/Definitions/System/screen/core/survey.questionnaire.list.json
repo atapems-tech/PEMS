@@ -17,6 +17,14 @@
       "title",
       "title-fa"
     ],
-    "sort": "title"
+    "sort": "title",
+    "newLabel": {
+      "fa": "پرسشنامه‌ی جدید",
+      "en": "New questionnaire"
+    },
+    "openLabel": {
+      "fa": "پرسش‌ها و روند",
+      "en": "Questions and trend"
+    }
   }
 }
