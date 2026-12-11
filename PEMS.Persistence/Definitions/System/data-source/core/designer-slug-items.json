@@ -1,0 +1,28 @@
+{
+  "kind": "data-source",
+  "key": "designer-slug-items",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Designer: items of a slug list",
+    "fa": "طراح: اقلام یک فهرست شناسه‌دار"
+  },
+  "description": {
+    "en": "The fields or choices of a model draft (otherwise the published model) as designer rows: GET /d/designer-slug-items?f.ref=eq:core:model:m.x&f.list=eq:fields (f.item: the field of choices).",
+    "fa": "فیلدها یا گزینه‌های پیش‌نویس یک مدل (وگرنه مدل منتشرشده) به‌صورت ردیف‌های طراح: GET /d/designer-slug-items?f.ref=eq:core:model:m.x&f.list=eq:fields (f.item: فیلدِ گزینه‌ها)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "permission": "Definitions.View",
+    "parameters": {
+      "model": "Designer",
+      "action": "SlugItems",
+      "args": {
+        "reference": "param:ref",
+        "list": "param:list",
+        "item": "param:item"
+      }
+    }
+  }
+}

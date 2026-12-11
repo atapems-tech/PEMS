@@ -1,0 +1,27 @@
+{
+  "kind": "data-source",
+  "key": "designer-model-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Designer: models",
+    "fa": "طراح: مدل‌ها"
+  },
+  "description": {
+    "en": "Every model as a choice for a lookup (value: its address module.model).",
+    "fa": "همه‌ی مدل‌ها به‌عنوان گزینه‌ی یک ارجاع (مقدار: نشانی ماژول.مدل)."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "operation-options",
+    "parameters": {
+      "model": "Designer",
+      "action": "ModelOptions",
+      "args": {
+        "culture": "context:culture"
+      },
+      "value": "value",
+      "label": "label"
+    }
+  }
+}

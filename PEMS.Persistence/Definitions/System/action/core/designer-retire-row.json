@@ -1,0 +1,31 @@
+{
+  "kind": "action",
+  "key": "designer-retire-row",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Retire or restore an item",
+    "fa": "بازنشسته کردن یا بازگرداندن یک مورد"
+  },
+  "description": {
+    "en": "Retire a published item of a designer list (it stays in the table), or bring a retired one back",
+    "fa": "بازنشسته کردن مورد منتشرشده‌ی یک فهرست طراح (در جدول می‌ماند)، یا بازگرداندن مورد بازنشسته"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "success": {
+      "en": "The item was retired or restored in the draft.",
+      "fa": "مورد در پیش‌نویس بازنشسته یا بازگردانده شد."
+    },
+    "redirect": "/p/definition-workbench",
+    "parameters": {
+      "model": "Designer",
+      "action": "RetireRow",
+      "args": {
+        "rowId": "field:id",
+        "actor": "context:userName"
+      }
+    }
+  }
+}

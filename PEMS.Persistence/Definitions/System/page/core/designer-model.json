@@ -1,0 +1,437 @@
+{
+  "kind": "page",
+  "key": "designer-model",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Model designer",
+    "fa": "طراح مدل"
+  },
+  "description": {
+    "en": "The fields of a model (open it with ?ref=core:model:module.model): slug, names, type, size, required, default, choices, lookup, formula and roles",
+    "fa": "فیلدهای یک مدل (با ?ref=core:model:module.model باز کنید): شناسه، نام‌ها، نوع، اندازه، الزامی، پیش‌فرض، گزینه‌ها، ارجاع، فرمول و نقش‌ها"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "designer-model",
+    "permission": "Definitions.View",
+    "regions": {
+      "header": [
+        {
+          "id": "back",
+          "component": "button",
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
+            "label": {
+              "en": "Definition workbench",
+              "fa": "میز کار تعریف‌ها"
+            },
+            "href": "/p/definition-workbench"
+          }
+        },
+        {
+          "id": "add-field",
+          "component": "button",
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
+            "label": {
+              "en": "Add a field",
+              "fa": "افزودن فیلد"
+            },
+            "href": "/f/designer-model-field?ref={{params.ref|url}}"
+          }
+        },
+        {
+          "id": "validate",
+          "component": "action-button",
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
+            "action": "definition-editor-validate",
+            "label": {
+              "en": "Validate",
+              "fa": "اعتبارسنجی"
+            },
+            "values": {
+              "id": "{{params.ref}}"
+            }
+          }
+        },
+        {
+          "id": "publish",
+          "component": "action-button",
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
+            "action": "definition-editor-publish",
+            "label": {
+              "en": "Publish",
+              "fa": "انتشار"
+            },
+            "values": {
+              "id": "{{params.ref}}"
+            },
+            "confirm": {
+              "en": "Publish the draft?",
+              "fa": "پیش‌نویس منتشر شود؟"
+            }
+          }
+        },
+        {
+          "id": "editor",
+          "component": "button",
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
+            "label": {
+              "en": "Open in the definition editor",
+              "fa": "باز کردن در ویرایشگر تعریف"
+            },
+            "href": "/p/definition-editor?ref={{params.ref|url}}&pointer=%2F"
+          }
+        }
+      ],
+      "content": [
+        {
+          "id": "fields-title",
+          "component": "content-blocks",
+          "inputs": {
+            "id": "fields-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": {
+                  "en": "Fields",
+                  "fa": "فیلدها"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "The model owns every fact about its data: type, size, names, required, default, choices, lookups, formulas and who may read or write. A screen only arranges these fields. Edits go to the draft of the model.",
+                  "fa": "مدل صاحب همه‌ی واقعیت‌های داده‌اش است: نوع، اندازه، نام‌ها، الزامی بودن، پیش‌فرض، گزینه‌ها، ارجاع‌ها، فرمول‌ها و اینکه چه کسی بخواند یا بنویسد. صفحه فقط این فیلدها را می‌چیند. ویرایش‌ها به پیش‌نویس مدل می‌روند."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "fields",
+          "component": "data-grid",
+          "settings": {
+            "selectable": false
+          },
+          "inputs": {
+            "id": "fields",
+            "url": "/d/designer-slug-items?f.ref=eq:{{params.ref|url}}&f.list=eq:fields",
+            "idField": "rowId",
+            "columns": [
+              {
+                "key": "slug",
+                "header": {
+                  "en": "Slug",
+                  "fa": "شناسه"
+                },
+                "width": 160,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "en",
+                "header": {
+                  "en": "English",
+                  "fa": "انگلیسی"
+                },
+                "width": 180,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "fa",
+                "header": {
+                  "en": "Persian",
+                  "fa": "فارسی"
+                },
+                "width": 180,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "type",
+                "header": {
+                  "en": "Type",
+                  "fa": "نوع"
+                },
+                "width": 100,
+                "sortable": false,
+                "filterable": false,
+                "type": "badge"
+              },
+              {
+                "key": "size",
+                "header": {
+                  "en": "Size",
+                  "fa": "اندازه"
+                },
+                "width": 80,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "required",
+                "header": {
+                  "en": "Required",
+                  "fa": "الزامی"
+                },
+                "width": 90,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "default",
+                "header": {
+                  "en": "Default",
+                  "fa": "پیش‌فرض"
+                },
+                "width": 120,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "target",
+                "header": {
+                  "en": "Lookup to",
+                  "fa": "ارجاع به"
+                },
+                "width": 160,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "formula",
+                "header": {
+                  "en": "Formula",
+                  "fa": "فرمول"
+                },
+                "width": 180,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "read",
+                "header": {
+                  "en": "Read roles",
+                  "fa": "نقش‌های خواندن"
+                },
+                "width": 150,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "write",
+                "header": {
+                  "en": "Write roles",
+                  "fa": "نقش‌های نوشتن"
+                },
+                "width": 150,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "choices",
+                "header": {
+                  "en": "Choices",
+                  "fa": "گزینه‌ها"
+                },
+                "width": 80,
+                "sortable": false,
+                "filterable": false,
+                "type": "number"
+              },
+              {
+                "key": "published",
+                "header": {
+                  "en": "Published",
+                  "fa": "منتشرشده"
+                },
+                "width": 90,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "retired",
+                "header": {
+                  "en": "Retired",
+                  "fa": "بازنشسته"
+                },
+                "width": 90,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 420,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/designer-model-field?ref={{params.ref|url}}&slug={raw.slug}&formMode=edit",
+                    "method": "get"
+                  },
+                  {
+                    "key": "choices",
+                    "label": {
+                      "en": "Choices",
+                      "fa": "گزینه‌ها"
+                    },
+                    "url": "/p/designer-model-choices?ref={{params.ref|url}}&field={raw.slug}",
+                    "method": "get",
+                    "icon": "bi-list-ul",
+                    "showWhen": "row.type == 'choice' || row.type == 'status'"
+                  },
+                  {
+                    "key": "up",
+                    "url": "/a/designer-move-up",
+                    "method": "post",
+                    "icon": "bi-arrow-up"
+                  },
+                  {
+                    "key": "down",
+                    "url": "/a/designer-move-down",
+                    "method": "post",
+                    "icon": "bi-arrow-down"
+                  },
+                  {
+                    "key": "retire",
+                    "label": {
+                      "en": "Retire or restore",
+                      "fa": "بازنشسته کردن یا بازگرداندن"
+                    },
+                    "url": "/a/designer-retire-row",
+                    "method": "post",
+                    "icon": "bi-archive",
+                    "showWhen": "row.published == true",
+                    "confirm": {
+                      "en": "Retire this published field (its column stays), or bring it back?",
+                      "fa": "این فیلد منتشرشده بازنشسته شود (ستونش می‌ماند) یا بازگردد؟"
+                    }
+                  },
+                  {
+                    "key": "remove",
+                    "url": "/a/designer-remove-row",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Remove this field from the draft? It is not published yet.",
+                      "fa": "این فیلد از پیش‌نویس حذف شود؟ هنوز منتشر نشده است."
+                    },
+                    "showWhen": "row.published == false"
+                  }
+                ]
+              }
+            ],
+            "texts": {
+              "empty": {
+                "en": "The model has no fields yet",
+                "fa": "مدل هنوز فیلدی ندارد"
+              }
+            }
+          }
+        },
+        {
+          "id": "problems-title",
+          "component": "content-blocks",
+          "inputs": {
+            "id": "problems-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": {
+                  "en": "Problems of the draft",
+                  "fa": "مشکلات پیش‌نویس"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "What the check of the kind finds in the draft; publish when the list is empty.",
+                  "fa": "آنچه بررسی نوع تعریف در پیش‌نویس می‌یابد؛ وقتی فهرست خالی است منتشر کنید."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "problems",
+          "component": "data-grid",
+          "settings": {
+            "selectable": false
+          },
+          "inputs": {
+            "id": "problems",
+            "url": "/d/definition-problems-grid?f.ref=eq:{{params.ref|url}}",
+            "idField": "rowId",
+            "columns": [
+              {
+                "key": "pointer",
+                "header": {
+                  "en": "Where",
+                  "fa": "کجا"
+                },
+                "width": 200,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "message",
+                "header": {
+                  "en": "Problem",
+                  "fa": "مشکل"
+                },
+                "width": 420,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 120,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open",
+                    "url": "{raw.openUrl}",
+                    "method": "get",
+                    "showWhen": "row.openUrl != ''",
+                    "icon": "bi-box-arrow-in-down-right"
+                  }
+                ]
+              }
+            ],
+            "texts": {
+              "empty": {
+                "en": "No problems",
+                "fa": "مشکلی نیست"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

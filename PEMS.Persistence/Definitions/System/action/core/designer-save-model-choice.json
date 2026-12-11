@@ -1,0 +1,36 @@
+{
+  "kind": "action",
+  "key": "designer-save-model-choice",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Save a choice of a field",
+    "fa": "ذخیره‌ی گزینه‌ی فیلد"
+  },
+  "description": {
+    "en": "Save a choice of a model field in the draft of the model",
+    "fa": "ذخیره‌ی گزینه‌ی یک فیلد مدل در پیش‌نویس مدل"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "success": {
+      "en": "The choice was saved in the draft of the model.",
+      "fa": "گزینه در پیش‌نویس مدل ذخیره شد."
+    },
+    "redirect": "/p/designer-model-choices?ref={ref}&field={item}",
+    "parameters": {
+      "model": "Designer",
+      "action": "SaveModelChoice",
+      "args": {
+        "reference": "field:ref",
+        "item": "field:item",
+        "self": "field:self",
+        "slug": "field:slug",
+        "titleEn": "field:titleEn",
+        "titleFa": "field:titleFa",
+        "actor": "context:userName"
+      }
+    }
+  }
+}
