@@ -282,6 +282,7 @@
           "inputs": {
             "id": "letter-hero",
             "hero": {
+              "collapsible": true,
               "titleKey": "number",
               "subtitleKey": "subject",
               "metaTemplate": "{{type}} · {{project}} · {{discipline}} · {{category}}",
@@ -408,31 +409,6 @@
           }
         },
         {
-          "id": "approval-stepper",
-          "component": "stepper",
-          "settings": {
-            "variant": "icons"
-          },
-          "inputs": {
-            "label": {
-              "en": "Approval chain",
-              "fa": "زنجیره تأیید"
-            },
-            "hideWhenEmpty": true,
-            "steps": []
-          },
-          "bindings": {
-            "steps": {
-              "source": "/d/letter-steps?f.id={{params.id|url}}",
-              "labelField": "approver",
-              "detailField": "status",
-              "stateField": "stepState"
-            }
-          }
-        }
-      ],
-      "content": [
-        {
           "id": "letter-body",
           "component": "record-view",
           "settings": {
@@ -469,6 +445,31 @@
             }
           }
         },
+        {
+          "id": "approval-stepper",
+          "component": "stepper",
+          "settings": {
+            "variant": "icons"
+          },
+          "inputs": {
+            "label": {
+              "en": "Approval chain",
+              "fa": "زنجیره تأیید"
+            },
+            "hideWhenEmpty": true,
+            "steps": []
+          },
+          "bindings": {
+            "steps": {
+              "source": "/d/letter-steps?f.id={{params.id|url}}",
+              "labelField": "approver",
+              "detailField": "status",
+              "stateField": "stepState"
+            }
+          }
+        }
+      ],
+      "content": [
         {
           "id": "head-details",
           "component": "record-view",

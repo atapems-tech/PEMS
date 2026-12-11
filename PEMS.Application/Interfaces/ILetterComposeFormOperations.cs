@@ -8,7 +8,9 @@ public sealed record LetterComposeFormRow(int? LetterId, string RowVersion, int?
     // SCRUM-845: the baseline composer also showed the sender's e-mail and phone, the letter a reply or referral answers, and the manual number only to who may set it
     string SenderEmail = "", string SenderPhone = "", string ParentReference = "", string CanManualNumber = "false",
     // SCRUM-845 slice 2: the header of the baseline composer showed the number and the status of a saved draft
-    string LetterNumber = "", string Status = "");
+    string LetterNumber = "", string Status = "",
+    // SCRUM-1249: collapsible previous-message thread when replying or referring
+    string ParentThread = "");
 
 /// <summary>The answer of a compose command: NewId is the letter id (for the redirect); Error is the translated refusal (all the errors of the check, one per line).</summary>
 public sealed record LetterComposeCommandResult(bool Success, string? Error, int NewId);

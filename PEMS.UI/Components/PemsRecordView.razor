@@ -9,7 +9,62 @@
 }
 else
 {
-    @if (Options.Hero is { } hero)
+    @if (Options.Hero is { Collapsible: true } chero)
+    {
+        <div class="pems-ws-collapsible-wrap" id="@Options.Id" @attributes="Options.Attributes">
+            <details class="@Join("pems-workspace-head pems-workspace-head--collapsible", Options.Css)">
+                <summary class="pems-ws-collapse-bar">
+                    <span class="pems-ws-collapse-main">
+                        <i class="bi bi-chevron-down pems-ws-collapse-chev" aria-hidden="true"></i>
+                        @if (!string.IsNullOrWhiteSpace(chero.SubtitleKey) && !string.IsNullOrWhiteSpace(Options.Values.GetValueOrDefault(chero.SubtitleKey)))
+                        {
+                            <span class="pems-ws-collapse-title">@Options.Values.GetValueOrDefault(chero.SubtitleKey)</span>
+                        }
+                        <span class="pems-ws-collapse-num" dir="ltr">@(Options.Values.GetValueOrDefault(chero.TitleKey) ?? Locale.Text(Options.Texts.Empty))</span>
+                    </span>
+                    @if (chero.Badges is not null)
+                    {
+                        <span class="pems-ws-collapse-badges">
+                            @foreach (var (bg, bval) in HeroBadges(chero).Take(2))
+                            {
+                                <span class="pems-ws-pill pems-ws-pill--@BadgeTone(bg, bval)">
+                                    @if (!string.IsNullOrWhiteSpace(bg.Icon)) { <i class="bi @bg.Icon" aria-hidden="true"></i> }
+                                    @bval
+                                </span>
+                            }
+                        </span>
+                    }
+                </summary>
+                <div class="pems-ws-collapse-body">
+                    @if (HeroMeta(chero) is { } meta)
+                    {
+                        <div class="pems-ws-meta">@meta</div>
+                    }
+                    @if (Options.Fields.Count > 0)
+                    {
+                        <dl class="pems-info">
+                            @foreach (var f in Options.Fields)
+                            {
+                                @if (string.Equals(f.Type, "chips", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    @ChipsField(f)
+                                }
+                                else
+                                {
+                                    <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
+                                        <dt class="pems-info__label">@Locale.Text(f.Label)</dt>
+                                        <dd class="@(f.Mono ? "pems-info__value pems-info__value--mono" : "pems-info__value")">@ShowField(f)</dd>
+                                    </div>
+                                }
+                            }
+                        </dl>
+                    }
+                </div>
+            </details>
+            @NoticeList(chero.Notices)
+        </div>
+    }
+    else if (Options.Hero is { } hero)
     {
         <div class="@Join("pems-workspace-head", Options.Css)" id="@Options.Id" @attributes="Options.Attributes">
             <div class="pems-ws-head">

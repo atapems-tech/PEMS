@@ -92,7 +92,8 @@
           "toEmployeeIds",
           "ccEmployeeIds",
           "externalReceiver",
-          "correspondentPartyId"
+          "correspondentPartyId",
+          "attachments"
         ]
       },
       {
@@ -111,6 +112,19 @@
         ]
       },
       {
+        "key": "thread-history",
+        "title": {
+          "en": "Previous messages",
+          "fa": "گردش پیام‌های قبلی"
+        },
+        "region": "main",
+        "columns": 1,
+        "presentation": "disclosure",
+        "fields": [
+          "parentThread"
+        ]
+      },
+      {
         "key": "message",
         "title": {
           "en": "Message",
@@ -123,19 +137,6 @@
           "parentReference",
           "subject",
           "body"
-        ]
-      },
-      {
-        "key": "attachments",
-        "title": {
-          "en": "Attachments",
-          "fa": "پیوست‌ها"
-        },
-        "region": "main",
-        "columns": 1,
-        "presentation": "card",
-        "fields": [
-          "attachments"
         ]
       },
       {
@@ -790,6 +791,17 @@
         }
       },
       {
+        "name": "parentThread",
+        "label": {
+          "en": "Previous messages",
+          "fa": "گردش پیام‌های قبلی"
+        },
+        "kind": "richText",
+        "readOnly": true,
+        "span": 2,
+        "visible": "isEmpty(values.parentThread) == false"
+      },
+      {
         "name": "attachments",
         "label": {
           "en": "Attachments",
@@ -799,6 +811,9 @@
         "multiple": true,
         "span": 2,
         "accept": ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.gif,.webp,.zip,.dwg,.dxf",
+        "upload": {
+          "maxMb": 25
+        },
         "helpText": {
           "en": "Up to 25 MB a file. The files are kept with the draft; the files already attached are on the letter page, where the author can remove them.",
           "fa": "حداکثر ۲۵ مگابایت برای هر فایل. فایل‌ها با پیش‌نویس ذخیره می‌شوند؛ پیوست‌های قبلی در صفحه‌ی نامه است و نویسنده می‌تواند آن‌ها را حذف کند."

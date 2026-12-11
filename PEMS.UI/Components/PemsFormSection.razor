@@ -14,15 +14,18 @@
 }
 else if (Options.Presentation == FormSectionPresentation.Disclosure)
 {
-    <details class="pems-form-disclosure" open="@DisclosureOpen()">
-        <summary class="pems-form-disclosure__trigger">
-            <i class="bi bi-chevron-down pems-form-disclosure__chevron" aria-hidden="true"></i>
-            <span>@Locale.Text(Options.Title)</span>
-        </summary>
-        <div class="pems-form-disclosure__body">
-            @Section
-        </div>
-    </details>
+    @if (DisclosureVisible())
+    {
+        <details class="pems-form-disclosure" open="@DisclosureOpen()">
+            <summary class="pems-form-disclosure__trigger">
+                <i class="bi bi-chevron-down pems-form-disclosure__chevron" aria-hidden="true"></i>
+                <span>@Locale.Text(Options.Title)</span>
+            </summary>
+            <div class="pems-form-disclosure__body">
+                @Section
+            </div>
+        </details>
+    }
 }
 else if (Options.Presentation == FormSectionPresentation.Card)
 {
@@ -39,8 +42,11 @@ else
         .Select(f => State.ValueOf(f.Name)?.Trim())
         .Where(v => !string.IsNullOrEmpty(v)));
 
+    private bool DisclosureVisible() => Options.Fields.Count == 0
+        || !Options.Fields.All(f => f.ReadOnly && string.IsNullOrWhiteSpace(State.ValueOf(f.Name)));
+
     private bool DisclosureOpen() => Options.Fields.Any(f =>
-        State.ErrorOf(f.Name) is not null || !string.IsNullOrWhiteSpace(State.ValueOf(f.Name)));
+        State.ErrorOf(f.Name) is not null || (!f.ReadOnly && !string.IsNullOrWhiteSpace(State.ValueOf(f.Name))));
 
     private RenderFragment Section => @<fieldset class="@(Options.Presentation switch { FormSectionPresentation.Card => "pems-form-section pems-form-section--card", FormSectionPresentation.Tab => "pems-form-section pems-form-section--tab", FormSectionPresentation.Disclosure => "pems-form-section pems-form-section--disclosure", _ => "pems-form-section" })">
     @* SCRUM-1015 / SCRUM-1249: in a tab or disclosure the trigger names the section; the legend stays for screen readers *@
