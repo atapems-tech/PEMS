@@ -14,8 +14,11 @@ public static class ModuleDataAppliers
         var problems = new List<string>();
         // SCRUM-38: the tables of the record types (schema mod), additive only; then the data sources and actions that name them are checked. Problems are logged, never a drop.
         problems.AddRange(await RecordSchemaApplier.ApplyAsync(services, ct));
-        // SCRUM-1252: the schemas and tables of the models ([module].[model], the admin module first), additive only, every change in [admin].[schema-ledger]
+        // SCRUM-1252: the [admin] tables of the four kinds take the definitions shipped or changed in the old tables (so the applier reads current models), then the schemas and tables of the
+        // models ([module].[model], the admin module first, additive only, every change in [admin].[schema-ledger]), then once more (on the first start the [admin] tables are new)
+        problems.AddRange(await PEMS.Persistence.Definitions.AdminDefinitionSync.SyncAsync(services, ct));
         problems.AddRange(await ModelSchemaApplier.ApplyAsync(services, ct));
+        problems.AddRange(await PEMS.Persistence.Definitions.AdminDefinitionSync.SyncAsync(services, ct));
         // SCRUM-1000: the permission sets of the modules (permissions, roles, default grants), additive only; a grant an administrator switched off stays off
         problems.AddRange(await PermissionSetApplier.ApplyAsync(services, ct));
         // SCRUM-1001: value lists and sample rows of the modules into their record types (samples only where Definitions:Samples:Apply is true)

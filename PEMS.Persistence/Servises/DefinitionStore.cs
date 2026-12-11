@@ -3,6 +3,7 @@ using Microsoft.Extensions.Caching.Memory;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 
 namespace PEMS.Persistence.Services;
 
@@ -46,7 +47,9 @@ public sealed class DefinitionStore : IDefinitionStore
         if (_cache.TryGetValue(cacheKey, out Entry? hit) && hit!.Stamp == stamp) { DefinitionCacheStats.Hit(); return hit.Value; }
         DefinitionCacheStats.Miss();
 
-        var row = await _db.Definitions.AsNoTracking()
+        // SCRUM-1252: a module, model, screen or workflow is read from its [admin] table first; the old definition tables are the fallback
+        var row = appKey == "core" && AdminDefinitionTables.Holds(kind) ? (await AdminDefinitionTables.ReadAsync(_db, kind, key, ct))?.ToPublished() : null;
+        row ??= await _db.Definitions.AsNoTracking()
             .Where(d => d.AppKey == appKey && d.Kind == kind && d.Key == key && d.PublishedVersionId != null)
             .Select(d => new PublishedDefinition(d.Kind, d.Key, d.AppKey, d.PublishedVersion!.VersionNumber, d.PublishedVersion.PayloadJson, d.PublishedVersion.ContentHash, d.TitleJson))
             .FirstOrDefaultAsync(ct);
@@ -68,6 +71,12 @@ public sealed class DefinitionStore : IDefinitionStore
             .OrderBy(d => d.Key)
             .Select(d => new PublishedDefinition(d.Kind, d.Key, d.AppKey, d.PublishedVersion!.VersionNumber, d.PublishedVersion.PayloadJson, d.PublishedVersion.ContentHash, d.TitleJson))
             .ToListAsync(ct);
+        if (appKey == "core" && AdminDefinitionTables.Holds(kind) && await AdminDefinitionTables.ListAsync(_db, kind, ct) is { Count: > 0 } admin)
+        {
+            // SCRUM-1252: the [admin] rows first; an old row of the same key is the fallback only
+            var keys = admin.Select(a => a.Key).ToHashSet(StringComparer.Ordinal);
+            rows = admin.Select(a => a.ToPublished()).Concat(rows.Where(r => !keys.Contains(r.Key))).OrderBy(d => d.Key, StringComparer.Ordinal).ToList();
+        }
         var all = RegisteredDefinitions.Merge(kind, appKey, rows);   // SCRUM-1245: plus the registered definitions with no row
         _cache.Set(cacheKey, new ListEntry(stamp, all), TimeSpan.FromHours(1));
         return all;
