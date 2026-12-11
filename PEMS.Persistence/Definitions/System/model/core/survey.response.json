@@ -106,7 +106,15 @@
       "columns": {
         "campaignId": "campaign",
         "responseDate": "response-date"
-      }
+      },
+      "views": [
+        {
+          "key": "survey-response",
+          "columns": {
+            "campaignName": "campaign"
+          }
+        }
+      ]
     }
   }
 }

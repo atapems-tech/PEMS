@@ -2824,7 +2824,15 @@
           "titleFa": "title-fa",
           "openDate": "open-date",
           "closeDate": "close-date"
-        }
+        },
+        "views": [
+          {
+            "key": "survey-campaign",
+            "columns": {
+              "questionnaireName": "questionnaire"
+            }
+          }
+        ]
       },
       "permissions": {
         "read": "survey.campaign.read",
@@ -3032,7 +3040,12 @@
         "columns": {
           "titleFa": "title-fa",
           "descriptionFa": "description-fa"
-        }
+        },
+        "views": [
+          {
+            "key": "survey-questionnaire"
+          }
+        ]
       },
       "permissions": {
         "read": "survey.questionnaire.read",
@@ -3131,7 +3144,15 @@
         "columns": {
           "campaignId": "campaign",
           "responseDate": "response-date"
-        }
+        },
+        "views": [
+          {
+            "key": "survey-response",
+            "columns": {
+              "campaignName": "campaign"
+            }
+          }
+        ]
       },
       "permissions": {
         "read": "survey.response.read",

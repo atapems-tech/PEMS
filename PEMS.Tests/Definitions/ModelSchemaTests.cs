@@ -180,6 +180,33 @@ public sealed class ModelSchemaTests
     }
 
     [Fact]
+    public void The_saved_views_of_an_old_list_take_the_models_column_keys()   // SCRUM-1270
+    {
+        const string converted = """
+            { "fields": [
+                { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" } },
+                { "slug": "open-date", "type": "date", "title": { "fa": "گشایش", "en": "Opens" } },
+                { "slug": "questionnaire", "type": "lookup", "target": "survey.questionnaire", "title": { "fa": "پرسشنامه", "en": "Questionnaire" } } ],
+              "legacy": { "recordType": "test-campaign", "columns": { "openDate": "open-date", "questionnaireId": "questionnaire" },
+                          "views": [ { "key": "test-campaign", "columns": { "questionnaireName": "questionnaire" } } ] } }
+            """;
+        Assert.Empty(Check(converted));
+        var table = ModelTable.Parse("survey", "campaign", (JsonObject)JsonNode.Parse(converted)!, 1);
+        var view = Assert.Single(table.Legacy!.Views);
+        var map = ModelLegacyViews.KeyMap(table, table.Legacy, view);
+        var state = (JsonObject)JsonNode.Parse(ModelLegacyViews.Rename("""
+            { "cols": [ { "key": "title", "visible": true }, { "key": "openDate", "width": 120 }, { "key": "questionnaireName", "visible": false }, { "key": "createdAtUtc" } ],
+              "sort": [ { "key": "openDate", "desc": true }, { "key": "questionnaireName" } ], "filters": { "openDate": "2026", "questionnaireName": "x", "title": "a" }, "density": "compact" }
+            """, map))!;
+        Assert.Equal(new[] { "title", "open-date", "questionnaire_label", "created-at" }, ((JsonArray)state["cols"]!).Select(c => (string)c!["key"]!).ToArray());
+        Assert.Equal("open-date", (string)Assert.Single((JsonArray)state["sort"]!)!["key"]!);   // a label column neither sorts nor filters
+        Assert.Equal(new[] { "open-date", "title" }, ((JsonObject)state["filters"]!).Select(f => f.Key).OrderBy(k => k, StringComparer.Ordinal).ToArray());
+        Assert.Equal("compact", (string)state["density"]!);
+        Assert.Equal("not json", ModelLegacyViews.Rename("not json", map));
+        Assert.Contains(Check(converted.Replace("\"questionnaireName\": \"questionnaire\"", "\"questionnaireName\": \"nothing\"", StringComparison.Ordinal)), e => e.Pointer == "/legacy/views/0/columns/questionnaireName");
+    }
+
+    [Fact]
     public void Names_are_slugs_only()
     {
         Assert.Equal("[work-orders].[work-order]", ModelSql.Table("work-orders", "work-order"));

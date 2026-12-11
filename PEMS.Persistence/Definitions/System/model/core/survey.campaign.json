@@ -108,7 +108,15 @@
         "titleFa": "title-fa",
         "openDate": "open-date",
         "closeDate": "close-date"
-      }
+      },
+      "views": [
+        {
+          "key": "survey-campaign",
+          "columns": {
+            "questionnaireName": "questionnaire"
+          }
+        }
+      ]
     }
   }
 }
