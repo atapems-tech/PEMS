@@ -277,4 +277,33 @@ public sealed class PageRendererTests : IDisposable
         Assert.Equal(plain.Html, baseVariant.Html);   // the base variant is the baseline, byte for byte
         Assert.Equal(moded.Html, legacy.Html);   // a definition written before the rename keeps its look
     }
+
+    /// <summary>SCRUM-1270: grants a permission to the roles named for it.</summary>
+    private sealed class Grants(Dictionary<string, string[]> byPermission) : IDefinitionAccess
+    {
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
+            => Task.FromResult(permission is null || byPermission.TryGetValue(permission, out var allowed) && allowed.Any(roles.Contains));
+    }
+
+    [Fact]
+    public async Task A_part_and_a_row_action_that_name_a_permission_are_shown_only_to_who_has_it()   // SCRUM-1270
+    {
+        var provider = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
+        var renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), provider.GetRequiredService<ComponentManifestCatalog>(), _files,
+            access: new Grants(new() { ["m.x.write"] = ["Manager"], ["m.x.delete"] = ["Manager"] }));
+        var gated = "{\"id\":\"new\",\"permission\":\"m.x.write\",\"component\":\"alert\",\"settings\":{\"tone\":\"info\"},\"inputs\":{\"title\":{\"en\":\"NewButton\",\"fa\":\"x\"}}}";
+        var grid = "{\"id\":\"grid\",\"component\":\"data-grid\",\"inputs\":{\"id\":\"g\",\"url\":\"/d/m.x\",\"columns\":[{\"key\":\"name\",\"header\":{\"en\":\"Name\",\"fa\":\"x\"}},"
+            + "{\"key\":\"_actions\",\"type\":\"actions\",\"actions\":[{\"key\":\"look-at-it\",\"url\":\"/m/x/{id}\"},{\"key\":\"remove-it\",\"url\":\"/a/m.x.delete\",\"method\":\"post\",\"permission\":\"m.x.delete\"}]}]}}";
+        var page = Page("{\"content\":[" + gated + "," + grid + "]}");
+        var manager = await renderer.RenderAsync(page, Request("Manager"), En);
+        var analyst = await renderer.RenderAsync(page, Request("Analyst"), En);
+        Assert.Empty(manager.Problems);
+        Assert.Empty(analyst.Problems);
+        Assert.Contains("NewButton", manager.Html);
+        Assert.Contains("remove-it", manager.Html);
+        Assert.DoesNotContain("NewButton", analyst.Html);
+        Assert.DoesNotContain("remove-it", analyst.Html);
+        Assert.Contains("look-at-it", analyst.Html);   // an action without a permission is shown to everyone who sees the page
+        Assert.DoesNotContain("NewButton", (await _renderer.RenderAsync(page, Request("Manager"), En)).Html);   // no access service: a gated part is left out
+    }
 }

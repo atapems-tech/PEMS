@@ -13,6 +13,11 @@
   },
   "payload": {
     "purpose": "list",
+    "buttons": [
+      "new",
+      "edit",
+      "delete"
+    ],
     "sort": "item-order"
   }
 }

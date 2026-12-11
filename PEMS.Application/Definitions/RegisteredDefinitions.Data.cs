@@ -208,6 +208,10 @@ public static partial class RegisteredDefinitions
                   "type": "text",
                   "description": "The label of the edit button"
                 },
+                "editPermission": {
+                  "type": "string",
+                  "description": "SCRUM-1270: the permission the edit button needs (the write permission of the save it leads to); shown to everyone who sees the page without it"
+                },
                 "related": {
                   "type": "array",
                   "description": "Child tables under the record (id, title, url, idField, columns); the url filters a grid data source by the record id, for example /d/children?f.parentId={{params.id|url}}"
@@ -279,6 +283,7 @@ public static partial class RegisteredDefinitions
                   {
                     "id": "edit",
                     "if": "${editUrl}",
+                    "permission": "${editPermission}",
                     "component": "button",
                     "settings": {
                       "tone": "primary"
@@ -291,6 +296,7 @@ public static partial class RegisteredDefinitions
                   {
                     "id": "edit-at",
                     "if": "${editHref}",
+                    "permission": "${editPermission}",
                     "component": "button",
                     "settings": {
                       "tone": "primary"
@@ -502,6 +508,10 @@ public static partial class RegisteredDefinitions
                   "type": "text",
                   "description": "The label of the new button"
                 },
+                "newPermission": {
+                  "type": "string",
+                  "description": "SCRUM-1270: the permission the new button needs (the write permission of the save it leads to); shown to everyone who sees the page without it"
+                },
                 "texts": {
                   "type": "object",
                   "default": {
@@ -691,6 +701,7 @@ public static partial class RegisteredDefinitions
                   {
                     "id": "new",
                     "if": "${newUrl}",
+                    "permission": "${newPermission}",
                     "component": "button",
                     "settings": {
                       "tone": "primary"

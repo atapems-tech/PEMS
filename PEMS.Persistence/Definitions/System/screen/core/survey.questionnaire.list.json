@@ -13,6 +13,11 @@
   },
   "payload": {
     "purpose": "list",
+    "buttons": [
+      "new",
+      "open",
+      "edit"
+    ],
     "fields": [
       "title",
       "title-fa"

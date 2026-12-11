@@ -14,10 +14,7 @@
   "payload": {
     "purpose": "list",
     "buttons": [
-      "export",
-      "open",
-      "edit",
-      "delete"
+      "edit"
     ],
     "sort": "item-order"
   }

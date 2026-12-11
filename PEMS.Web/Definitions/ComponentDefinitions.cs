@@ -19,7 +19,8 @@ namespace PEMS.Web.Definitions;
 public sealed class ComponentDefinitionKind(IPemsComponentRegistry registry) : IDefinitionKind
 {
     private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "parameters", "regions", "instances" };
-    private static readonly HashSet<string> AllowedInstance = new(StringComparer.Ordinal) { "id", "component", "settings", "inputs", "visible", "bindings", "if", "each", "as" };
+    /// <summary>SCRUM-1270: <c>permission</c> (often a parameter, <c>${newPermission}</c>) shows the instance only to a user who has that permission.</summary>
+    private static readonly HashSet<string> AllowedInstance = new(StringComparer.Ordinal) { "id", "component", "settings", "inputs", "visible", "bindings", "if", "each", "as", "permission" };
     private static readonly HashSet<string> AllowedParameter = new(StringComparer.Ordinal) { "type", "required", "default", "description" };
     public static readonly string[] Types = ["string", "number", "boolean", "object", "array", "text", "any"];
     internal static readonly Regex Placeholder = new(@"\$\{([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)\}", RegexOptions.Compiled);
