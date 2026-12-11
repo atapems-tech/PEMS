@@ -24,15 +24,19 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
     private readonly DefinitionLimits _limits;
     private readonly DefinitionStore _store;
     private readonly IReadOnlyList<IDefinitionPublished> _published;
+    private readonly IReadOnlyList<IDefinitionDrafted> _drafted;
 
     /// <param name="published">SCRUM-1252: what follows a publish (the schema of a module or a model); none in the tests that do not need it.</param>
-    public DefinitionService(PEMSDbContext db, IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits, DefinitionStore store, IEnumerable<IDefinitionPublished>? published = null)
+    /// <param name="drafted">SCRUM-1257: what follows a saved or discarded draft (the change set of a module, model, screen or workflow); none in the tests that do not need it.</param>
+    public DefinitionService(PEMSDbContext db, IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits, DefinitionStore store, IEnumerable<IDefinitionPublished>? published = null,
+        IEnumerable<IDefinitionDrafted>? drafted = null)
     {
         _db = db;
         _kinds = kinds.ToDictionary(k => k.Key, StringComparer.Ordinal);
         _limits = limits;
         _store = store;
         _published = published?.ToList() ?? [];
+        _drafted = drafted?.ToList() ?? [];
     }
 
     // ------------------------------------------------------------------ reads
@@ -121,9 +125,11 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
 
         var now = DateTime.UtcNow;
         var def = new Definition { Kind = kind, Key = key, AppKey = appKey, Origin = DefinitionOrigin.Customer, TitleJson = c.TitleJson, DescriptionJson = c.DescriptionJson, CreatedAtUtc = now, CreatedBy = actor };
-        def.Versions.Add(NewVersion(1, canonical!, c.ChangeSummary, now, actor, null));
+        var first = NewVersion(1, canonical!, c.ChangeSummary, now, actor, null);
+        def.Versions.Add(first);
         _db.Definitions.Add(def);
         if (!await SaveAsync(ct)) return DefinitionOutcome<DefinitionDetail>.Fail(DefinitionFailure.Conflict, "duplicate-key");
+        await DraftedAsync(def, first, actor, ct);
         return DefinitionOutcome<DefinitionDetail>.Ok(Detail(def));
     }
 
@@ -157,6 +163,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         draft.Definition = def;
         _db.DefinitionVersions.Add(draft);
         if (!await SaveAsync(ct)) return DefinitionOutcome<DefinitionVersionPayload>.Stale();
+        await DraftedAsync(def, draft, actor, ct);
         return DefinitionOutcome<DefinitionVersionPayload>.Ok(Payload(def, draft));
     }
 
@@ -177,6 +184,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         if (changeSummary != null) draft.ChangeSummary = Trim(changeSummary, 500);
         _db.DefinitionReferences.RemoveRange(_db.DefinitionReferences.Where(r => r.FromVersionId == draft.DefinitionVersionId));
         if (!await SaveAsync(ct)) return DefinitionOutcome<DefinitionVersionPayload>.Stale();
+        await DraftedAsync(def!, draft, actor, ct);
         return DefinitionOutcome<DefinitionVersionPayload>.Ok(Payload(def!, draft));
     }
 
@@ -357,7 +365,9 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         Touch(def, def.Revision);
         _db.DefinitionVersions.Remove(draft);
         def.Versions.Remove(draft);
-        return await SaveDetailAsync(def, ct);
+        var discarded = await SaveDetailAsync(def, ct);
+        if (discarded.Success) await DraftedAsync(def, draft, actor, ct, discarded: true);
+        return discarded;
     }
 
     // ------------------------------------------------------------------ export and import
@@ -421,6 +431,8 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
             pending.Add(def);
         }
         if (!await SaveAsync(ct)) return DefinitionOutcome<DefinitionImportResult>.Stale();
+        foreach (var def in pending)   // SCRUM-1257: an imported draft of the four kinds joins the importer's open change set, so it goes through the same check and publish
+            if (OpenDraft(def) is { } draft) await DraftedAsync(def, draft, actor, ct);
         return DefinitionOutcome<DefinitionImportResult>.Ok(new DefinitionImportResult(created, updated, pending.Select(d => d.DefinitionId).ToList()));
     }
 
@@ -595,9 +607,19 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
             foreach (var hook in _published)
             {
                 try { await hook.PublishedAsync(def.Kind, def.Key, def.AppKey, published.PublishedBy ?? "system", ct); }
-                catch (Exception ex) when (ex is not OperationCanceledException) { }
+                catch (Exception ex) when (ex is not OperationCanceledException) { DefinitionPublishScope.Current?.Fail($"{def.Kind} {def.Key}: {ex.Message}"); }   // SCRUM-1257: inside a change set the set fails
             }
         return DefinitionOutcome<DefinitionDetail>.Ok(Detail(def));
+    }
+
+    /// <summary>SCRUM-1257: what follows a saved or discarded draft (each hook logs its own problems; the draft stands).</summary>
+    private async Task DraftedAsync(Definition def, DefinitionVersion draft, string actor, CancellationToken ct, bool discarded = false)
+    {
+        foreach (var hook in _drafted)
+        {
+            try { await hook.DraftedAsync(new DefinitionDraft(def.Kind, def.Key, def.AppKey, draft.VersionNumber, draft.PayloadJson, draft.ContentHash, draft.ChangeSummary, actor, discarded), ct); }
+            catch (Exception ex) when (ex is not OperationCanceledException) { }
+        }
     }
 
     private DefinitionVersion NewVersion(int number, string canonicalPayload, string? summary, DateTime now, string actor, int? clonedFrom) => new()

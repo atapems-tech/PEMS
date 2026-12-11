@@ -147,11 +147,10 @@ public static class AdminDefinitionTables
     /// <summary>The batch <see cref="WriteAsync"/> runs, with its parameters (@p0 module, @p1 model, @p2 slug, then the values); null when the key is not a slug address. Pure.</summary>
     public static (string Sql, IReadOnlyList<object?> Parameters)? WriteCommand(Published d)
     {
-        if (!Holds(d.Kind) || !Slug.TryParseKey(d.Kind, d.Key, out var module, out var model, out var slug)) return null;
+        if (!TryAddress(d.Kind, d.Key, d.PayloadJson, out var module, out var model, out var slug)) return null;
         JsonObject payload;
         try { payload = JsonNode.Parse(d.PayloadJson) as JsonObject ?? []; }
         catch (JsonException) { payload = []; }
-        if (d.Kind == SlugKinds.Workflow && Str(payload["slug"]) is { } own && Slug.IsValid(own)) slug = own;
 
         var p = new List<object?> { module, model, slug };   // @p0 module, @p1 model, @p2 slug (the names Match uses)
         string P(object? value) { p.Add(value); return "@p" + (p.Count - 1).ToString(CultureInfo.InvariantCulture); }
@@ -202,6 +201,19 @@ public static class AdminDefinitionTables
         return (sb.ToString(), p);
     }
 
+    /// <summary>
+    /// The slugs of the row of one item as <see cref="WriteCommand"/> writes it (module, model, slug): from the key, and for a workflow its own slug from the payload when it has one. False when the
+    /// kind is not kept here or the key is not a slug address. SCRUM-1257: the change set tracker writes a draft's version row under the same slugs, so the publish finds it.
+    /// </summary>
+    public static bool TryAddress(string kind, string key, string? payloadJson, out string module, out string? model, out string slug)
+    {
+        if (!Holds(kind) || !Slug.TryParseKey(kind, key, out module, out model, out slug)) { module = ""; model = null; slug = ""; return false; }
+        if (kind != SlugKinds.Workflow || string.IsNullOrWhiteSpace(payloadJson)) return true;
+        try { if (JsonNode.Parse(payloadJson) is JsonObject payload && Str(payload["slug"]) is { } own && Slug.IsValid(own)) slug = own; }
+        catch (JsonException) { }
+        return true;
+    }
+
     /// <summary>Takes a row out of the published set (its old definition is no longer published); its history stays.</summary>
     public static async Task RetireAsync(PEMSDbContext db, string kind, string key, string actor, CancellationToken ct)
     {
@@ -241,7 +253,11 @@ public sealed class AdminDefinitionWriter(PEMSDbContext db, DefinitionStore stor
             await AdminDefinitionTables.WriteAsync(db, AdminDefinitionSync.From(def, v, actor), ct);
             await AdminDefinitionTables.BumpStampAsync(db, store, kind, ct);
         }
-        catch (DbException ex) { log?.LogError(ex, "The {Kind} {Key} could not be written to the admin tables; the old tables still serve it.", kind, key); }
+        catch (DbException ex)
+        {
+            log?.LogError(ex, "The {Kind} {Key} could not be written to the admin tables; the old tables still serve it.", kind, key);
+            DefinitionPublishScope.Current?.Fail($"{kind} {key}: the admin tables: {ex.Message}");   // SCRUM-1257: inside a change set the whole set fails
+        }
     }
 }
 
