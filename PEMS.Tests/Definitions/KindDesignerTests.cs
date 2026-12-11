@@ -164,6 +164,40 @@ public sealed class KindDesignerTests
     }
 
     [Fact]
+    public async Task The_module_page_creates_modules_unique_system_wide_and_models_unique_within_their_module()
+    {
+        var (designer, service, _) = await WorldAsync(("module", "shop", """{ "enabled": true }"""), ("model", "shop.order", Order), ("workflow", "shop.order", "{}"),
+            ("screen", "shop.order.list", """{ "purpose": "list" }"""), ("model", "stock.item", Order));
+        Assert.True((await designer.CreateModuleAsync(null, "Help desk", "میز کمک", "5", "HD-1", User)).Success);
+        var taken = await designer.CreateModuleAsync("shop", "Shop", "فروشگاه", null, null, User);
+        Assert.False(taken.Success);
+        Assert.Contains("'shop-2' is free", taken.Error);
+        Assert.False((await designer.CreateModuleAsync("admin", "Admin", "مدیریت", null, null, User)).Success);   // reserved
+        Assert.False((await designer.CreateModuleAsync(null, "Bad", "بد", "-1", null, User)).Success);
+
+        Assert.True((await designer.CreateModelAsync("help-desk", "order", "Order", "سفارش", User)).Success);   // another module may use the slug
+        Assert.False((await designer.CreateModelAsync("shop", "order", "Order", "سفارش", User)).Success);
+        Assert.False((await designer.CreateModelAsync("nowhere", null, "Ticket", "تیکت", User)).Success);
+        Assert.Empty(new ModelDefinitionKind().Validate((await DraftAsync(service, "help-desk.order")).ToJsonString(), new DefinitionLimits()));
+
+        var rows = await designer.ModulesAsync();
+        Assert.Equal(["help-desk", "shop"], rows.Select(r => r.Module));   // the numbered one first
+        var shop = Assert.Single(await designer.ModulesAsync("shop"));
+        Assert.Equal((1, 1, 1, true), (shop.Models, shop.Workflows, shop.Screens, shop.Enabled));
+        Assert.Equal(["shop.order"], (await designer.ModulePartsAsync("shop", "model")).Select(r => r.Key));
+        var screen = Assert.Single(await designer.ModulePartsAsync("shop", "screen"));
+        Assert.Equal(("order", "list"), (screen.Model, screen.Slug));
+        Assert.Empty(await designer.ModulePartsAsync("shop", "page"));
+
+        Assert.True((await designer.SaveModuleAsync("help-desk", "Service desk", "میز خدمت", "", "", "", User)).Success);
+        var values = Assert.Single(await designer.ModuleValuesAsync("help-desk"));
+        Assert.Equal(("Service desk", "", "", "", "order"), (values.TitleEn, values.Enabled, values.Order, values.License, values.Models));
+        Assert.Contains("shop", values.Taken.Split(','));
+        Assert.DoesNotContain("help-desk", values.Taken.Split(','));
+        Assert.False(Assert.Single(await designer.ModulesAsync("help-desk")).Enabled);
+    }
+
+    [Fact]
     public void The_model_kind_takes_a_formula_and_the_roles_of_a_field()
     {
         var kind = new ModelDefinitionKind();

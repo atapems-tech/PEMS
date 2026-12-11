@@ -69,7 +69,42 @@ public interface IKindDesigner
     [PEMS.Application.Common.PemsOperation("Designer", "AddWorkflowEffect", "Definitions.Edit")]
     Task<(bool Success, string? Error)> AddWorkflowEffectAsync(string reference, string item, string kind, string? field, string? value, string? model, string? roles, string? function,
         string? textEn, string? textFa, string actor);
+
+    // ---- the module page: a module's models, workflows and screens, its menu order, enabled flag and licence key
+
+    /// <summary>The modules (or the one module <paramref name="module"/>) with their settings (draft first) and how many models, workflows and screens they hold.</summary>
+    [PEMS.Application.Common.PemsOperation("Designer", "Modules", "Definitions.View")]
+    Task<List<ModuleRow>> ModulesAsync(string? module = null, string? culture = null);
+
+    /// <summary>The definitions of one kind (<c>model</c>, <c>workflow</c> or <c>screen</c>) whose key lies in the module <paramref name="module"/>.</summary>
+    [PEMS.Application.Common.PemsOperation("Designer", "ModuleParts", "Definitions.View")]
+    Task<List<ModulePartRow>> ModulePartsAsync(string module, string kind, string? culture = null);
+
+    /// <summary>The values of the module forms: the module's settings (when <paramref name="module"/> is given), the slugs of every module and of the module's models.</summary>
+    [PEMS.Application.Common.PemsOperation("Designer", "ModuleValues", "Definitions.View")]
+    Task<List<ModuleValues>> ModuleValuesAsync(string? module = null);
+
+    /// <summary>Creates a module (its slug unique system-wide, made from the English name when empty), switched on, with its menu order and licence key.</summary>
+    [PEMS.Application.Common.PemsOperation("Designer", "CreateModule", "Definitions.Create")]
+    Task<(bool Success, string? Error)> CreateModuleAsync(string? slug, string titleEn, string titleFa, string? order, string? license, string actor);
+
+    /// <summary>Saves the name of a module and, in its draft, the enabled flag, the menu order and the licence key. The slug of a module does not change.</summary>
+    [PEMS.Application.Common.PemsOperation("Designer", "SaveModule", "Definitions.Edit")]
+    Task<(bool Success, string? Error)> SaveModuleAsync(string module, string titleEn, string titleFa, string? enabled, string? order, string? license, string actor);
+
+    /// <summary>Creates a model in the module (its slug unique within the module, made from the English name when empty), with no fields yet.</summary>
+    [PEMS.Application.Common.PemsOperation("Designer", "CreateModel", "Definitions.Create")]
+    Task<(bool Success, string? Error)> CreateModelAsync(string module, string? slug, string titleEn, string titleFa, string actor);
 }
+
+/// <summary>A module on the module page: its settings (draft first), its counts and whether it is published or has a draft.</summary>
+public sealed record ModuleRow(string Module, string En, string Fa, bool Enabled, string Order, string License, int Models, int Workflows, int Screens, bool Published, bool Draft);
+
+/// <summary>A model, workflow or screen of a module: its key, the model it belongs to (screens), its own slug and name.</summary>
+public sealed record ModulePartRow(string Kind, string Key, string Model, string Slug, string En, string Fa, bool Published, bool Draft);
+
+/// <summary>The values of the module forms; <see cref="Taken"/> lists every module slug, <see cref="Models"/> the model slugs of the module (comma separated).</summary>
+public sealed record ModuleValues(string Module, string TitleEn, string TitleFa, string Enabled, string Order, string License, string Taken, string Models);
 
 /// <summary>
 /// SCRUM-1259: one item of a slug list as a designer row (the names in camel case are the grid columns). <c>Published</c>: the item is in the published version, so its slug is frozen and it is retired

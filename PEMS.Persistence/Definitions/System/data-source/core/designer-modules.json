@@ -1,0 +1,27 @@
+{
+  "kind": "data-source",
+  "key": "designer-modules",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Designer: modules",
+    "fa": "طراح: ماژول‌ها"
+  },
+  "description": {
+    "en": "The modules with their settings (draft first) and how many models, workflows and screens they hold; f.module=eq:slug keeps one.",
+    "fa": "ماژول‌ها با تنظیماتشان (نخست پیش‌نویس) و شمار مدل‌ها، گردش‌کارها و صفحه‌هایشان؛ f.module=eq:slug یکی را نگه می‌دارد."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "permission": "Definitions.View",
+    "parameters": {
+      "model": "Designer",
+      "action": "Modules",
+      "args": {
+        "module": "param:module",
+        "culture": "context:culture"
+      }
+    }
+  }
+}

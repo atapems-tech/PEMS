@@ -1,0 +1,36 @@
+{
+  "kind": "action",
+  "key": "designer-save-module",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Save the settings of a module",
+    "fa": "ذخیره‌ی تنظیمات ماژول"
+  },
+  "description": {
+    "en": "Save the name, enabled flag, menu order and licence key of a module",
+    "fa": "ذخیره‌ی نام، روشن بودن، ترتیب منو و کلید مجوز یک ماژول"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "success": {
+      "en": "The settings were saved in the draft of the module.",
+      "fa": "تنظیمات در پیش‌نویس ماژول ذخیره شد."
+    },
+    "redirect": "/p/designer-module?module={module}",
+    "parameters": {
+      "model": "Designer",
+      "action": "SaveModule",
+      "args": {
+        "module": "field:module",
+        "titleEn": "field:titleEn",
+        "titleFa": "field:titleFa",
+        "enabled": "field:enabled",
+        "order": "field:order",
+        "license": "field:license",
+        "actor": "context:userName"
+      }
+    }
+  }
+}
