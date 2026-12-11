@@ -1238,7 +1238,7 @@ public static partial class RegisteredDefinitions
                             "css": "pems-mailbox__footer",
                             "children": [
                               {
-                                "region": "sideFooter"
+                                "region": "side-footer"
                               }
                             ]
                           }
