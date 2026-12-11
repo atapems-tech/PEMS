@@ -9,8 +9,10 @@ public sealed class RecordReminderTests
 {
     private const string Fields = """
         "titleField": "code",
-        "fields": [ { "name": "code", "type": "text", "maxLength": 30 }, { "name": "description", "type": "text" }, { "name": "descriptionFa", "type": "text" },
-                    { "name": "doer", "type": "user" }, { "name": "owner", "type": "user" }, { "name": "dueOn", "type": "date" }, { "name": "state", "type": "text", "maxLength": 20 } ]
+        "fields": [ { "name": "code", "type": "text", "maxLength": 30, "title": { "fa": "کد", "en": "Code" } }, { "name": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" } },
+                    { "name": "descriptionFa", "type": "text", "title": { "fa": "شرح فارسی", "en": "Persian description" } },
+                    { "name": "doer", "type": "user", "title": { "fa": "انجام‌دهنده", "en": "Doer" } }, { "name": "owner", "type": "user", "title": { "fa": "مالک", "en": "Owner" } },
+                    { "name": "dueOn", "type": "date", "title": { "fa": "سررسید", "en": "Due on" } }, { "name": "state", "type": "text", "maxLength": 20, "title": { "fa": "وضعیت", "en": "State" } } ]
         """;
 
     private const string Overdue = """

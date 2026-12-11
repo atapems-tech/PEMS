@@ -42,7 +42,7 @@ public sealed class RouteDefinitionKind : IDefinitionKind
 
     /// <summary>SCRUM-1270: the query parameters a row fills placeholders from.</summary>
     public static IReadOnlyList<string> FromQuery(JsonObject row)
-        => row["fromQuery"] is JsonArray list ? list.Select(Str).OfType<string>().Where(QueryName.IsMatch).Distinct(StringComparer.Ordinal).ToList() : [];
+        => row["fromQuery"] is JsonArray list ? list.Select(Str).OfType<string>().Where(q => QueryName.IsMatch(q)).Distinct(StringComparer.Ordinal).ToList() : [];
 
     public string Key => "route";
 

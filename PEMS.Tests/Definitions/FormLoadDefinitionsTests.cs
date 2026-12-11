@@ -10,8 +10,11 @@ public class FormLoadDefinitionsTests
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "PEMS.Persistence", "Definitions"))) dir = dir.Parent;
-        var path = Path.Combine(dir!.FullName, "PEMS.Persistence", "Definitions", "System", "form", "core", key + ".json");
-        return JsonNode.Parse(File.ReadAllText(path))!["payload"]!.AsObject();
+        var forms = Path.Combine(dir!.FullName, "PEMS.Persistence", "Definitions", "System", "form", "core");
+        // SCRUM-1225: an old {base}-create / {base}-edit key is now one form with modes; read that form in the mode the old key named
+        if (!File.Exists(Path.Combine(forms, key + ".json")) && PEMS.Application.Definitions.FormModes.TryOldKey(key, out var merged, out var mode))
+            return PEMS.Application.Definitions.FormModes.Apply(JsonNode.Parse(File.ReadAllText(Path.Combine(forms, merged + ".json")))!["payload"]!, mode).AsObject();
+        return JsonNode.Parse(File.ReadAllText(Path.Combine(forms, key + ".json")))!["payload"]!.AsObject();
     }
 
     [Theory]

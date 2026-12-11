@@ -8,7 +8,7 @@ const assert = require('assert');
 
 const source = fs.readFileSync(path.join(__dirname, '..', '..', 'PEMS.UI', 'wwwroot', 'pems-grid.js'), 'utf8');
 const helper = (name) => {
-    const m = source.match(new RegExp('function ' + name + '\([^)]*\) \{.*\}\r?\n'));
+    const m = source.match(new RegExp('function ' + name + '\\([^)]*\\) \\{.*\\}\\r?\\n'));
     assert.ok(m, name + ' is in pems-grid.js');
     return m[0];
 };
@@ -32,7 +32,8 @@ assert.strictEqual(context.linkLabel(null), '');
 
 // the dialog shows the heading and is named by it
 const dialog = context.formDialog('New product');
-assert.deepStrictEqual(filled.pop(), { name: 'dg-modal', values: { title: 'New product' } });
+// the values object is made in the vm realm (other prototype), so compare it as JSON
+assert.strictEqual(JSON.stringify(filled.pop()), JSON.stringify({ name: 'dg-modal', values: { title: 'New product' } }));
 assert.strictEqual(dialog.attrs['aria-label'], 'New product');
 // no label: no empty name is set
 const plain = context.formDialog('');

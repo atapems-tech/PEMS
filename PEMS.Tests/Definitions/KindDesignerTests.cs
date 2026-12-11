@@ -246,7 +246,7 @@ public sealed class KindDesignerTests
     public void The_model_kind_takes_a_formula_and_the_roles_of_a_field()
     {
         var kind = new ModelDefinitionKind();
-        Assert.Empty(kind.Validate("""{ "fields": [ { "slug": "total", "type": "decimal", "title": { "en": "Total", "fa": "جمع" }, "formula": "price * quantity", "read": [ "Shop.Clerk" ], "write": [ "Shop.Manager" ] } ] }""", new DefinitionLimits()));
+        Assert.Empty(kind.Validate("""{ "fields": [ { "slug": "total", "type": "decimal", "title": { "en": "Total", "fa": "جمع" }, "formula": "values.price * values.quantity", "read": [ "Shop.Clerk" ], "write": [ "Shop.Manager" ] } ] }""", new DefinitionLimits()));
         Assert.Contains(kind.Validate("""{ "fields": [ { "slug": "total", "type": "decimal", "title": { "en": "Total", "fa": "جمع" }, "read": "Shop.Clerk" } ] }""", new DefinitionLimits()), e => e.Pointer == "/fields/0/read");
         Assert.Contains(kind.Validate("""{ "fields": [ { "slug": "total", "type": "decimal", "title": { "en": "Total", "fa": "جمع" }, "formula": "" } ] }""", new DefinitionLimits()), e => e.Pointer == "/fields/0/formula");
     }

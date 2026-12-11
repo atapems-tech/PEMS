@@ -6,7 +6,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-451: the harness of the definition kinds. A kind is registered once, and every registered kind has a valid sample: a shipped definition of that kind in the System package, or (for the
+/// SCRUM-451: the harness of the definition kinds. A kind is registered once, and every registered kind has a valid sample: a shipped definition of that kind in the System package or registered in code (SCRUM-1245), or (for the
 /// kinds the package does not ship yet) a named test of its own. A new kind that is registered without either fails here, so a kind cannot be added without a sample.
 /// </summary>
 public sealed class DefinitionKindHarnessTests
@@ -63,7 +63,9 @@ public sealed class DefinitionKindHarnessTests
         var package = Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName);
         foreach (var key in RegisteredKinds())
         {
-            var shipped = Directory.Exists(Path.Combine(package, key)) && Directory.EnumerateFiles(Path.Combine(package, key), "*.json", SearchOption.AllDirectories).Any();
+            var shipped = Directory.Exists(Path.Combine(package, key)) && Directory.EnumerateFiles(Path.Combine(package, key), "*.json", SearchOption.AllDirectories).Any()
+                // SCRUM-1245: the layouts and component templates ship in code (RegisteredDefinitions), each validated by its kind in FileDefinitionStoreTests
+                || PEMS.Application.Definitions.RegisteredDefinitions.All.Any(e => e.Kind == key);
             Assert.True(shipped || KindsWithTestSamples.ContainsKey(key) || key == "reference-data", $"The kind '{key}' has no sample: ship one definition of it or add a test sample.");
         }
     }

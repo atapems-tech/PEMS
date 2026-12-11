@@ -66,13 +66,38 @@ public sealed class PilotPagesTests
             if (System.Text.Json.Nodes.JsonNode.Parse(article.PayloadJson) is System.Text.Json.Nodes.JsonObject root)   // SCRUM-1232: a bundle holds many articles
                 foreach (var a in PEMS.Web.Definitions.HelpArticleKind.Articles(root))
                     if (a["code"]?.GetValue<string>() is { } code) shipped.Add(("help-article", code));
+        // what ships without a file of its own is resolved the way the product resolves it: the definitions registered in code (SCRUM-1245, 1246), the lists of a reference data bundle
+        // (SCRUM-1230), the {recordType}-options data sources (SCRUM-1235), the conventional actions of a record type or model (SCRUM-1236, 1260) and the defaults of a model (SCRUM-1258)
+        var store = new DerivedModelStore(new DerivedDataSourceStore(new PackageStore(package)));
+        var conventions = new ActionConventions(store);
+        bool Resolves(string kind, string key) => kind switch
+        {
+            "reference-data" => ReferenceDataKind.FindAsync(store, key).GetAwaiter().GetResult() is not null,
+            "action" => store.GetPublishedAsync(kind, key).GetAwaiter().GetResult() is not null || conventions.ResolveAsync(key, null).GetAwaiter().GetResult() is not null,
+            _ => store.GetPublishedAsync(kind, key).GetAwaiter().GetResult() is not null,
+        };
         var broken = new List<string>();
         foreach (var d in package)
             foreach (var r in kinds.First(k => k.Key == d.Kind).References(d.PayloadJson))
-                if (r.ToKind != "component" && !shipped.Contains((r.ToKind == "component-definition" ? "component" : r.ToKind, r.ToKey))) broken.Add($"{d.Kind}/{d.Key} -> {r.ToKind}/{r.ToKey}");
-        Assert.Empty(broken);
+            {
+                var kind = r.ToKind == "component-definition" ? "component" : r.ToKind;
+                if (r.ToKind != "component" && !shipped.Contains((kind, r.ToKey)) && !Resolves(kind, r.ToKey)) broken.Add($"{d.Kind}/{d.Key} -> {r.ToKind}/{r.ToKey}");
+            }
+        Assert.True(broken.Count == 0, "Bindings to a definition that does not ship: " + string.Join(", ", broken));
         // the pilot page really binds its grid to the data source and the form to its action and options
         Assert.Contains(kinds.First(k => k.Key == "page").References(package.First(d => d.Key == "departments" && d.Kind == "page").PayloadJson), r => r is { ToKind: "data-source", ToKey: "departments-grid" });
         Assert.Contains(kinds.First(k => k.Key == "form").References(package.First(d => d.Key == "departments" && d.Kind == "form").PayloadJson), r => r is { ToKind: "action", ToKey: "departments-create" });
+    }
+
+    /// <summary>The shipped package as a store, with the definitions registered in code behind it (a shipped one wins, as at run time).</summary>
+    private sealed class PackageStore(IReadOnlyList<ShippedDefinition> package) : IDefinitionStore
+    {
+        private readonly List<PublishedDefinition> definitions = package.Select(d => new PublishedDefinition(d.Kind, d.Key, d.AppKey, 1, d.PayloadJson, d.Kind + ":" + d.Key, d.TitleJson)).ToList();
+
+        public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult(RegisteredDefinitions.Or(definitions.FirstOrDefault(d => d.Kind == kind && d.Key == key && d.AppKey == appKey), kind, key, appKey));
+
+        public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult(RegisteredDefinitions.Merge(kind, appKey, definitions.Where(d => d.Kind == kind && d.AppKey == appKey).ToList()));
     }
 }

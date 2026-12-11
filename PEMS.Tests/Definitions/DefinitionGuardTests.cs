@@ -96,10 +96,34 @@ public class DefinitionGuardTests
             ["/a/"] = ActionKeys(all),
             ["/d/"] = all.Where(x => x.Kind == "data-source").Select(x => x.Key).ToHashSet()
         };
+        // SCRUM-1258: a slug key (module.model, module.model.query, module.model.save, ...) is a stored definition or one the model engine derives; the product's own store answers which
+        var derived = new DerivedModelStore(new ShippedStore(all));
+        var kinds = new Dictionary<string, string> { ["/p/"] = "page", ["/f/"] = "form", ["/a/"] = "action", ["/d/"] = "data-source" };
         var broken = new List<string>();
         foreach (var (kind, key, text) in all)
-            foreach (Match m in Regex.Matches(text, "\"(/[pfad]/)([A-Za-z0-9-]+)"))
-                if (!keys[m.Groups[1].Value].Contains(m.Groups[2].Value)) broken.Add($"{kind}/{key}: {m.Groups[1].Value}{m.Groups[2].Value}");
+            foreach (Match m in Regex.Matches(text, "\"(/[pfad]/)([A-Za-z0-9.-]+)"))
+            {
+                var (prefix, target) = (m.Groups[1].Value, m.Groups[2].Value.TrimEnd('.'));
+                if (keys[prefix].Contains(target)) continue;
+                if (target.Contains('.') && derived.GetPublishedAsync(kinds[prefix], target).GetAwaiter().GetResult() is not null) continue;
+                broken.Add($"{kind}/{key}: {prefix}{target}");
+            }
         Assert.True(broken.Count == 0, "Links to a definition that does not exist: " + string.Join(", ", broken.Distinct()));
+    }
+
+    /// <summary>The shipped definition files as a store (payload and title of each file), for the model engine's derived definitions.</summary>
+    private sealed class ShippedStore(List<(string Kind, string Key, string Text)> all) : PEMS.Application.Definitions.IDefinitionStore
+    {
+        private readonly List<PEMS.Application.Definitions.PublishedDefinition> definitions = all.Select(x =>
+        {
+            var file = JsonNode.Parse(x.Text)!.AsObject();
+            return new PEMS.Application.Definitions.PublishedDefinition(x.Kind, x.Key, "core", 1, file["payload"]!.ToJsonString(), x.Kind + ":" + x.Key, file["title"]?.ToJsonString());
+        }).ToList();
+
+        public Task<PEMS.Application.Definitions.PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult(definitions.FirstOrDefault(d => d.Kind == kind && d.Key == key));
+
+        public Task<IReadOnlyList<PEMS.Application.Definitions.PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<PEMS.Application.Definitions.PublishedDefinition>>(definitions.Where(d => d.Kind == kind).ToList());
     }
 }

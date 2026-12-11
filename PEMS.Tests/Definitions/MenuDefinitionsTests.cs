@@ -110,7 +110,8 @@ public sealed class MenuDefinitionsTests
     public void The_shipped_sidebar_is_the_menu_definition_and_the_visibility_catalogue_reads_it()
     {
         var all = NavigationMenuDefaults.All;
-        Assert.Equal(122, all.Count);
+        Assert.Equal(126, all.Count);   // SCRUM-1197 added the AVL subheading and its three links (entries, versions, imports)
+        Assert.Contains(all, i => i.Key == "proc.avl.entries");
         Assert.Contains(all, i => i.Key == "sec.admin" && i.ActiveArea == "Admin");
         Assert.Contains(all, i => i.Key == "cmms.workorder" && i.ExtraActiveControllers == "WorkOrder" && i.BadgeKey == NavigationBadges.WorkOrdersOpen && i.ExternalPath == "/p/work-orders");
         Assert.Contains(all, i => i.Key == "admin.hangfire" && i.OpenInNewTab && i.ExternalPath == "/hangfire");

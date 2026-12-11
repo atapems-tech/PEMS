@@ -267,6 +267,12 @@
     },
     {
       "kind": "controller",
+      "type": "PEMS.Web.Controllers.ModelApiController",
+      "status": "host",
+      "reason": "the generic slug REST API of every model (SCRUM-1258, design 3.4d: /api/{module}/{model}), an engine endpoint over the derived data sources and actions: code by decision"
+    },
+    {
+      "kind": "controller",
       "type": "PEMS.Web.Controllers.NavigationBadgeController",
       "status": "host",
       "reason": "generic host, sign-in or infrastructure controller: code by decision"
@@ -414,6 +420,12 @@
       "type": "PEMS.Web.BackgroundJobs.LetterReminderBackgroundService",
       "status": "static",
       "reason": "background job: scheduled work is code by decision"
+    },
+    {
+      "kind": "hostedService",
+      "type": "PEMS.Web.Definitions.RecordReminderBackgroundService",
+      "status": "static",
+      "reason": "background job (SCRUM-1210): the daily run of the record reminders the record-type definitions declare; scheduled work is code by decision"
     },
     {
       "kind": "hostedService",

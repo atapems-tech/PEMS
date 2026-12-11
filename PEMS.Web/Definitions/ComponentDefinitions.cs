@@ -161,7 +161,7 @@ public static class ComponentTemplate
     /// SCRUM-1242: a text default may name <see cref="PageToken"/>; it is the key of the page (<paramref name="pageKey"/>), and with no page the default is not there.
     /// SCRUM-1270: <paramref name="registered"/> is the registered definition of the same key when a customised row of it wins (<see cref="RegisteredDefinitions"/>): a parameter the row does not
     /// declare and the registered one does (one a later version added, such as <c>newPermission</c> of <c>entity-list</c>) is declared as the registered one declares it, so a page written for
-    /// the newer template still binds; the row's own regions and declarations stay as they are (they do not use such a parameter).
+    /// the newer template still binds; the row's own regions and declarations stay as they are (they do not use such a parameter, so it is never required of a use of the row).
     /// </summary>
     public static Dictionary<string, JsonNode?> Bind(JsonObject definition, JsonObject? args, string? pageKey = null, JsonObject? registered = null)
     {
@@ -171,7 +171,13 @@ public static class ComponentTemplate
         {
             JsonObject? merged = null;
             foreach (var (name, spec) in newer)
-                if (!declared.ContainsKey(name)) (merged ??= (JsonObject)declared.DeepClone())[name] = spec?.DeepClone();
+                if (!declared.ContainsKey(name))
+                {
+                    // the row's regions do not use a parameter it does not declare, so a use that leaves it out still binds: never required here
+                    var copy = spec?.DeepClone();
+                    if (copy is JsonObject o) o.Remove("required");
+                    (merged ??= (JsonObject)declared.DeepClone())[name] = copy;
+                }
             if (merged is not null) declared = merged;
         }
         // SCRUM-1024: a use written before the rename passes the look as type; it is the variant of a definition that declares variant and not type

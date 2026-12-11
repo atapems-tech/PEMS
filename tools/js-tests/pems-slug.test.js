@@ -15,7 +15,7 @@ for (const v of fixture.valid) expect('valid ' + v, () => assert.strictEqual(Pem
 for (const v of fixture.invalid) expect('invalid ' + JSON.stringify(v), () => assert.strictEqual(PemsSlug.isValid(v), false));
 // every slug the rule makes is a valid slug (or empty when the name has no a-z or 0-9)
 for (const c of fixture.cases) expect('made ' + JSON.stringify(c.name), () => assert.ok(c.slug === '' || PemsSlug.isValid(PemsSlug.make(c.name))));
-expect('limits', () => { assert.strictEqual(PemsSlug.max, 60); assert.strictEqual(PemsSlug.lead, 'n'); });
+expect('limits', () => { assert.strictEqual(PemsSlug.max, 60); assert.strictEqual(PemsSlug.lead, 'x'); });
 
 const total = fixture.cases.length * 2 + fixture.valid.length + fixture.invalid.length + 1;
 if (failed) { console.error(failed + ' of ' + total + ' checks failed'); process.exit(1); }

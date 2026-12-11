@@ -34,7 +34,7 @@ public sealed class FormLinkQueryKeysTests
         }
     }
 
-    /// <summary>The query names each shipped form reads: its field names and the <c>param:</c> sources of its load.</summary>
+    /// <summary>The query names each shipped form reads: its field names, the <c>param:</c> sources of its load and, for a form with modes, <c>formMode</c>.</summary>
     private static Dictionary<string, HashSet<string>> FormsAndTheirKeys()
     {
         var forms = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
@@ -48,6 +48,8 @@ public sealed class FormLinkQueryKeysTests
             if (payload?["load"]?["args"] is JsonObject args)
                 foreach (var (_, source) in args)
                     if (source is JsonValue s && s.TryGetValue<string>(out var text) && text.StartsWith("param:", StringComparison.Ordinal)) keys.Add(text[6..]);
+            // SCRUM-1225: a form with modes also reads formMode, the request value that names its mode (create or edit)
+            if (payload?[PEMS.Application.Definitions.FormModes.Property] is JsonObject) keys.Add(PEMS.Application.Definitions.FormModes.Parameter);
             forms[(string)root["key"]!] = keys;
         }
         return forms;
