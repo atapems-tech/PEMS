@@ -463,9 +463,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         if (redirect is not null)
             foreach (var (k, v) in returned) redirect = redirect.Replace("{" + k + "}", Uri.EscapeDataString(v ?? ""), StringComparison.Ordinal);
 
-        var message = Msg(
-            $"Staged {rawRows.Count} rows: {validCount} valid, {invalidCount} invalid, {duplicateCount} duplicate. Review before commit.",
-            $"{rawRows.Count} ردیف مرحله‌ای ثبت شد: {validCount} معتبر، {invalidCount} نامعتبر، {duplicateCount} تکراری. پیش از ثبت نهایی بازبینی کنید.");
+        var message = DefaultTexts.Format("stagedImport.staged", rawRows.Count, validCount, invalidCount, duplicateCount);   // SCRUM-1279: the texts are in default-texts.json
         return ActionOutcome.Done(message, redirect, returned);
     }
 
@@ -648,9 +646,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
             $"UPDATE {RecordSql.Quoted(StagedImportStageAction.BatchRecordType)} SET [Status] = 'Committed', [CommittedRows] = @p0, [CommittedBy] = @p1, [CommittedAt] = SYSUTCDATETIME(), [ModifiedAtUtc] = SYSUTCDATETIME(), [ModifiedBy] = @p1 WHERE [Id] = @p2;",
             [committed, invocation.UserName, batchId], ct);
 
-        var msg = Msg(
-            $"Committed {committed} approved rows ({skipped} skipped).",
-            $"{committed} ردیف تأییدشده ثبت نهایی شد ({skipped} ردیف رد شد).");
+        var msg = DefaultTexts.Format("stagedImport.committed", committed, skipped);   // SCRUM-1279: the texts are in default-texts.json
         return ActionOutcome.Done(msg, FormatRedirect(p, batchId), new Dictionary<string, string?>
         {
             ["id"] = batchId.ToString(CultureInfo.InvariantCulture),

@@ -402,8 +402,8 @@
         "helpKey": "TechnicalQuery.Index",
         "order": 13,
         "title": {
-          "fa": "TQ / TSR / RFI",
-          "en": "TQ / TSR / RFI"
+          "fa": "پرسش فنی، درخواست خدمات فنی و درخواست اطلاعات (TQ / TSR / RFI)",
+          "en": "Technical query, technical service request and request for information (TQ / TSR / RFI)"
         },
         "summary": {
           "fa": "چرخه‌ی تاییدشده‌ی پرسش-پاسخ، شامل حلقه‌ی بازگشتی Reopen به دیسیپلین پاسخ‌دهنده.",

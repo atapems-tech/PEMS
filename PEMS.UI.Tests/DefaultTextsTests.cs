@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Text.Json;
 using PEMS.UI.Abstractions;
 using PEMS.UI.Components;
@@ -31,5 +32,55 @@ public sealed class DefaultTextsTests
     {
         var json = JsonSerializer.Serialize(Read<GridColumn>("""{"key":"_actions","type":"actions"}"""), PemsJson.Options);
         Assert.Contains("عملیات", json);
+    }
+
+    private static readonly Regex Placeholder = new(@"\{\d+\}", RegexOptions.Compiled);
+    private static readonly Regex Persian = new(@"[؀-ۿ]", RegexOptions.Compiled);
+
+    [Fact]
+    public void Every_engine_text_of_the_resource_is_in_fa_and_en_with_the_same_placeholders()
+    {
+        Assert.NotEmpty(DefaultTexts.Keys);
+        foreach (var key in DefaultTexts.Keys)
+        {
+            var text = DefaultTexts.Text(key);
+            var (en, fa) = (DefaultTexts.In(text, "en"), DefaultTexts.In(text, "fa"));
+            Assert.False(string.IsNullOrWhiteSpace(en), key);
+            Assert.False(string.IsNullOrWhiteSpace(fa), key);
+            Assert.Equal(Placeholder.Matches(en).Select(m => m.Value).Order(), Placeholder.Matches(fa).Select(m => m.Value).Order());
+            Assert.DoesNotMatch(Persian, en);
+            if (Placeholder.Replace(fa, "").Trim().Length > 0) Assert.Matches(Persian, fa);
+        }
+    }
+
+    [Fact]
+    public void A_template_is_filled_in_each_language_and_a_bilingual_argument_gives_each_its_own_text()
+    {
+        var staged = DefaultTexts.Format("stagedImport.committed", 3, 1);
+        Assert.Equal("Committed 3 approved rows (1 skipped).", staged.Texts["en"]);
+        Assert.Equal("3 ردیف تأییدشده ثبت نهایی شد (1 ردیف رد شد).", staged.Texts["fa"]);
+        var created = DefaultTexts.Format("success.created", TranslatableText.Of(("en", "Item"), ("fa", "قلم")));
+        Assert.Equal(("Item saved.", "قلم ثبت شد."), (created.Texts["en"], created.Texts["fa"]));
+        Assert.Equal("""{"en":"New","fa":"جدید"}""", DefaultTexts.Json(DefaultTexts.Text("new")).ToJsonString(new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+        Assert.Null(DefaultTexts.Find("no.such.text"));
+        Assert.Throws<KeyNotFoundException>(() => DefaultTexts.Text("no.such.text"));
+    }
+
+    /// <summary>SCRUM-1279: every key the engines ask for (<c>DefaultTexts.Text/Format/Find</c>, <c>ChangeSetText.Of</c>, the action conventions' <c>Std</c>) is in the resource.
+    /// A key built from a prefix and a value (<c>changeSet.status.*</c>, <c>letters.dashboard.*</c>, <c>migrator.action.*</c>, ...) is checked for every value of its constants
+    /// or enum by <c>PEMS.Tests.Definitions.DefaultTextPrefixKeysTests</c>, which sees the types of PEMS.Web.</summary>
+    [Fact]
+    public void Every_key_the_code_asks_for_is_in_the_resource()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "PEMS.Web", "Views"))) dir = dir.Parent;
+        Assert.NotNull(dir);
+        var call = new Regex(@"(?:DefaultTexts\.(?:Text|Format)|ChangeSetText\.Of|\bStd)\(""([A-Za-z0-9.]+)""");
+        var asked = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var project in new[] { "PEMS.Web", "PEMS.UI", "PEMS.UI.Abstractions" })
+            foreach (var file in Directory.EnumerateFiles(Path.Combine(dir!.FullName, project), "*.cs", SearchOption.AllDirectories))
+                foreach (Match m in call.Matches(File.ReadAllText(file))) asked.Add(m.Groups[1].Value);
+        Assert.Contains("changeSet.published", asked);
+        Assert.Empty(asked.Where(k => DefaultTexts.Find(k) is null));
     }
 }
