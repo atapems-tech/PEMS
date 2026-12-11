@@ -349,6 +349,7 @@ builder.Services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web
 builder.Services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.PdfLayoutProvider>();   // SCRUM-839: the PDF engine (a layout as a data source, served by /x/{key})
 builder.Services.AddScoped<PEMS.Web.Definitions.DataSourceExecutor>();
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionService, PEMS.Persistence.Services.DefinitionService>();
+builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionPublished, PEMS.Persistence.Definitions.AdminDefinitionWriter>();   // SCRUM-1252: a module, model, screen or workflow is written to [admin] (first, so the schema reads it)
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionPublished, PEMS.Web.Definitions.ModelSchemaOnPublish>();   // SCRUM-1252: publishing a module or a model applies its schema
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionShipper>(sp => (PEMS.Persistence.Services.DefinitionService)sp.GetRequiredService<PEMS.Application.Definitions.IDefinitionService>());
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionPreflight>(sp => (PEMS.Persistence.Services.DefinitionService)sp.GetRequiredService<PEMS.Application.Definitions.IDefinitionService>());   // SCRUM-797
