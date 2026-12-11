@@ -110,6 +110,37 @@ public sealed class ModelSchemaTests
     }
 
     [Fact]
+    public void A_converted_model_moves_its_record_table_once_with_every_row()   // SCRUM-1270
+    {
+        const string converted = """
+            { "fields": [
+                { "slug": "survey", "type": "lookup", "target": "survey.survey", "title": { "fa": "پرسشنامه", "en": "Survey" } },
+                { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } },
+                { "slug": "kind", "type": "choice", "title": { "fa": "نوع", "en": "Kind" }, "choices": [ { "slug": "rating", "title": { "fa": "امتیاز", "en": "Rating" } } ] } ],
+              "rowAccess": [ { "roles": ["Admin"] }, { "roles": ["Reader"], "where": { "item-order": 1 } } ],
+              "legacy": { "recordType": "test-question", "columns": { "surveyId": "survey", "itemOrder": "item-order" },
+                          "choices": [ { "column": "kindId", "field": "kind", "recordType": "test-question-kind", "value": "code" } ] } }
+            """;
+        Assert.Empty(Check(converted));
+        var table = ModelTable.Parse("survey", "question", (JsonObject)JsonNode.Parse(converted)!, 1);
+        var move = ModelSchemaPlanner.Move(table, ["Id", "RecordKey", "IsActive", "CreatedAtUtc", "CreatedBy", "UpdatedAtUtc", "UpdatedBy", "RowVersion", "surveyId", "itemOrder", "kindId"]);
+        Assert.Equal("ALTER SCHEMA [survey] TRANSFER [mod].[test_question];", move[0].Sql);
+        Assert.Equal("EXEC sp_rename N'[survey].[test_question]', N'question';", move[1].Sql);
+        Assert.Contains(move, c => c.Sql == "EXEC sp_rename N'[survey].[question].[Id]', N'id', N'COLUMN';");
+        Assert.Contains(move, c => c.Sql == "EXEC sp_rename N'[survey].[question].[CreatedAtUtc]', N'created-at', N'COLUMN';");
+        Assert.Contains(move, c => c.Sql == "EXEC sp_rename N'[survey].[question].[RecordKey]', N'record-key', N'COLUMN';");
+        Assert.Contains(move, c => c.Sql == "EXEC sp_rename N'[survey].[question].[itemOrder]', N'item-order', N'COLUMN';");
+        Assert.DoesNotContain(move, c => c.Sql.Contains("kindId", StringComparison.Ordinal));   // a column the model does not map stays as it is
+        Assert.Equal(12, move.Count);   // move, rename, eight system columns (Id to id is a change of case), two fields
+        var fill = Assert.Single(ModelSchemaPlanner.FillChoices(table));
+        Assert.Equal("UPDATE t SET t.[kind] = LOWER(v.[code]) FROM [survey].[question] t INNER JOIN [mod].[test_question_kind] v ON v.[Id] = t.[kindId] WHERE t.[kind] IS NULL;", fill.Sql);
+        Assert.Empty(ModelSchemaPlanner.Move(Table(), ["Id"]));   // no legacy, no move
+        Assert.Contains(Check("""{ "fields": [ { "slug": "a", "type": "date", "title": { "fa": "الف", "en": "A" } } ], "legacy": { "recordType": "x", "columns": { "aDate": "b" } } }"""), e => e.Pointer == "/legacy/columns/aDate");
+        Assert.Contains(Check("""{ "fields": [ { "slug": "a", "type": "date", "title": { "fa": "الف", "en": "A" } } ], "legacy": { "recordType": "x", "choices": [ { "column": "k", "field": "a", "recordType": "y", "value": "code" } ] } }"""), e => e.Pointer == "/legacy/choices/0/field");
+        Assert.Contains(Check("""{ "fields": [ { "slug": "a", "type": "date", "title": { "fa": "الف", "en": "A" } } ], "rowAccess": [ { "roles": ["R"], "where": { "b": 1 } } ] }"""), e => e.Pointer == "/rowAccess/0/where/b");
+    }
+
+    [Fact]
     public void Names_are_slugs_only()
     {
         Assert.Equal("[work-orders].[work-order]", ModelSql.Table("work-orders", "work-order"));

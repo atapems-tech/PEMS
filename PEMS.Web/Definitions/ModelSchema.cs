@@ -392,9 +392,10 @@ public static class ModelSchemaApplier
                 ExistingTable? existing;
                 try { existing = exists ? await ReadAsync(db, model, ct) : null; }
                 catch (DbException ex) { problems.Add($"model {model.Module}.{model.Slug}: {ex.Message}"); continue; }
-                // SCRUM-1270: a converted model takes over its record table once, with every row; only at start and after a migrator package (a release step), never on a live publish or a plan
+                // SCRUM-1270: a converted model takes over its record table once, with every row, instead of a new empty table: at start, after a migrator package and when a change set publishes
+                // the model (the release step); a plan (dry run) lists the move and leaves the columns the model adds for after it
                 var moved = false;
-                if (existing is null && model.Legacy is not null && onlyModules is null && drafts.Count == 0 && !dryRun && (exists || await SchemaExistsAsync(db, module, ct)))
+                if (existing is null && model.Legacy is not null)
                 {
                     List<string> oldColumns;
                     try { oldColumns = await LegacyColumnsAsync(db, model.Legacy, ct); }
@@ -403,12 +404,15 @@ public static class ModelSchemaApplier
                     {
                         var move = ModelSchemaPlanner.Move(model, oldColumns);
                         planned.AddRange(move);
+                        if (dryRun) continue;
+                        var failed = false;
                         foreach (var change in move)
                             if (await RunAsync(db, change, model.Version, ledger, problems, ct)) applied++;
-                            else break;
+                            else { failed = true; break; }
+                        if (failed) { problems.Add($"model {model.Module}.{model.Slug}: the table of {model.Legacy.RecordType} was not moved; the model's table waits (nothing is created over it)."); continue; }
                         try { existing = await ReadAsync(db, model, ct); }
                         catch (DbException ex) { problems.Add($"model {model.Module}.{model.Slug}: {ex.Message}"); continue; }
-                        if (existing is null) { problems.Add($"model {model.Module}.{model.Slug}: the table of {model.Legacy.RecordType} was not moved; the model's table waits (nothing is created over it)."); continue; }
+                        if (existing is null) { problems.Add($"model {model.Module}.{model.Slug}: the moved table of {model.Legacy.RecordType} is not found; the model's table waits."); continue; }
                         moved = true;
                     }
                 }
@@ -465,9 +469,6 @@ public static class ModelSchemaApplier
         var ledger = results.Select(r => r with { Result = "failed", Error = r.Error ?? "rolled back with its change set" }).ToList();
         await WriteLedgerAsync(db, ledger, actor, changeSet, [], ct);
     }
-
-    private static async Task<bool> SchemaExistsAsync(PEMSDbContext db, string module, CancellationToken ct)
-        => Convert.ToInt32(await RecordDb.ScalarAsync(db, "SELECT CASE WHEN SCHEMA_ID(@p0) IS NULL THEN 0 ELSE 1 END;", [module], ct), CultureInfo.InvariantCulture) == 1;
 
     /// <summary>SCRUM-1270: the columns of the record table a model was converted from; empty when that table does not exist (never moved, or already moved).</summary>
     private static async Task<List<string>> LegacyColumnsAsync(PEMSDbContext db, ModelLegacy legacy, CancellationToken ct)
