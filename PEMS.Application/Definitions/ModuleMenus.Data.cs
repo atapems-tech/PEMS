@@ -59,6 +59,8 @@ public static partial class ModuleMenus
             new(50, Page: "component-catalog", Key: "definition-studio.components", Icon: "bi-grid-3x3-gap"),
             new(60, Key: "definition-studio.import", Icon: "bi-upload", Rule: "Module:Administration&Perm:Definitions.Create", Form: "definition-import", Title: """{"en":"Import a definition","fa":"ورود یک تعریف"}"""),
             new(70, Page: "migrator-history", Key: "definition-studio.migrator", Icon: "bi-box-seam", Rule: "Module:Administration&Perm:Definitions.Create", Title: """{"en":"Migrator center","fa":"مرکز مهاجرت"}"""),
+            new(72, Page: "change-sets", Key: "definition-studio.change-sets", Icon: "bi-stack", Title: """{"en":"Change sets","fa":"بسته‌های تغییر"}"""),   // SCRUM-1257
+            new(74, Page: "change-set-queue", Key: "definition-studio.publish-queue", Icon: "bi-inboxes", Rule: "Module:Administration&Perm:Definitions.Approve", Title: """{"en":"Publish queue","fa":"صف انتشار"}"""),
         ]),
         new("erm", "Perm:Erm.View", 910, """{"fa":"ریسک سازمانی","en":"Enterprise risk"}""", "bi-shield-exclamation", """{"fa":"منوی ریسک سازمانی","en":"Enterprise risk menu"}""", Hidden: true, LinkSuffix: "-link", Items:
         [

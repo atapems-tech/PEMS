@@ -1,0 +1,20 @@
+{
+  "kind": "action",
+  "key": "change-set-ready",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Send a change set to publish",
+    "fa": "فرستادن بستهٔ تغییر برای انتشار"
+  },
+  "description": {
+    "en": "Checks the set and puts it in the administrators' queue",
+    "fa": "بسته را بررسی می‌کند و در صف مدیران می‌گذارد"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "change-set.ready",
+    "permission": "Definitions.Edit",
+    "parameters": {}
+  }
+}

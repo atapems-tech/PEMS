@@ -1,0 +1,20 @@
+{
+  "kind": "action",
+  "key": "change-set-rename",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Rename a change set",
+    "fa": "تغییر نام بستهٔ تغییر"
+  },
+  "description": {
+    "en": "A new name and description of an open or ready set",
+    "fa": "نام و شرح تازه برای بستهٔ باز یا آماده"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "change-set.rename",
+    "permission": "Definitions.Edit",
+    "parameters": {}
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "kind": "action",
+  "key": "change-set-publish",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Publish a change set",
+    "fa": "انتشار بستهٔ تغییر"
+  },
+  "description": {
+    "en": "Publishes every draft of the set and applies its schema in one transaction",
+    "fa": "همهٔ پیش‌نویس‌های بسته را در یک تراکنش منتشر و شِمای آن را اعمال می‌کند"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "change-set.publish",
+    "permission": "Definitions.Approve",
+    "parameters": {}
+  }
+}

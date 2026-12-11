@@ -1,0 +1,20 @@
+{
+  "kind": "action",
+  "key": "change-set-undo",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Undo a change set",
+    "fa": "برگرداندن انتشار بستهٔ تغییر"
+  },
+  "description": {
+    "en": "Publishes the previous versions again; added columns stay and new fields are retired",
+    "fa": "نسخه‌های پیشین را دوباره منتشر می‌کند؛ ستون‌های افزوده می‌مانند و فیلدهای تازه بازنشسته می‌شوند"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "change-set.undo",
+    "permission": "Definitions.Approve",
+    "parameters": {}
+  }
+}

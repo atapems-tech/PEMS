@@ -1,0 +1,20 @@
+{
+  "kind": "data-source",
+  "key": "change-set-check-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Check of a change set",
+    "fa": "بررسی یک بستهٔ تغییر"
+  },
+  "description": {
+    "en": "Check of a change set",
+    "fa": "بررسی یک بستهٔ تغییر"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "change-set-check",
+    "permission": "Definitions.View",
+    "parameters": {}
+  }
+}

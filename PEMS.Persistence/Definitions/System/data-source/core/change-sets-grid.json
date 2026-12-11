@@ -1,0 +1,20 @@
+{
+  "kind": "data-source",
+  "key": "change-sets-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Change sets",
+    "fa": "بسته‌های تغییر"
+  },
+  "description": {
+    "en": "Change sets",
+    "fa": "بسته‌های تغییر"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "change-sets",
+    "permission": "Definitions.View",
+    "parameters": {}
+  }
+}
