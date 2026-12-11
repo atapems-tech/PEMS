@@ -19,6 +19,9 @@ namespace PEMS.Web.Definitions;
 public sealed record ModelField(string Slug, string Type, int? MaxLength, bool Multiline, int Precision, int Scale)
 {
     public string SqlType => RecordSql.SqlTypeOf(Type, MaxLength, Multiline, Precision, Scale);
+
+    /// <summary>SCRUM-1270: the slugs of a choice field's choices (empty for other fields).</summary>
+    public IReadOnlyList<string> Choices { get; init; } = [];
 }
 
 /// <summary>An index of a model on field slugs (system columns included).</summary>
@@ -42,7 +45,10 @@ public sealed record ModelTable(string Module, string Slug, IReadOnlyList<ModelF
         static int? Int(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out var i) ? i : null;
         var fields = (payload["fields"] as JsonArray ?? []).OfType<JsonObject>()
             .Select(f => new ModelField(KindChecks.Str(f["slug"]) ?? "", KindChecks.Str(f["type"]) ?? "text", Int(f["maxLength"]), f["multiline"] is JsonValue m && m.TryGetValue<bool>(out var ml) && ml,
-                Int(f["precision"]) ?? 18, Int(f["scale"]) ?? 2))
+                Int(f["precision"]) ?? 18, Int(f["scale"]) ?? 2)
+            {
+                Choices = (f["choices"] as JsonArray ?? []).OfType<JsonObject>().Select(c => KindChecks.Str(c["slug"])).OfType<string>().ToList(),
+            })
             .Where(f => Slug.IsValid(f.Slug)).ToList();
         var indexes = (payload["indexes"] as JsonArray ?? []).OfType<JsonObject>()
             .Select(i => new ModelIndex((i["fields"] as JsonArray ?? []).Select(KindChecks.Str).OfType<string>().ToList(), i["unique"] is JsonValue u && u.TryGetValue<bool>(out var uq) && uq))
@@ -312,13 +318,17 @@ public static class ModelSchemaPlanner
     public static IEnumerable<ModelLegacyChoice> Fills(ModelTable model, ExistingTable? existing = null)
         => (model.Legacy?.Choices ?? []).Where(c => model.Fields.Any(f => f.Slug == c.Field && f.Type == "choice") && (existing is null || existing.Columns.ContainsKey(c.Column)));
 
-    /// <summary>SCRUM-1270: the fill of one choice field (rows still empty only).</summary>
+    /// <summary>SCRUM-1270: the fill of one choice field (rows still empty only); the value list code in lower case, with '_' and spaces as '-' (so a customer's code can be a choice slug).</summary>
     public static SchemaChange FillChoice(ModelTable model, ModelLegacyChoice c)
     {
         var target = ModelSql.Table(model.Module, model.Slug);
         return new SchemaChange("fill-choice", model.Module, model.Slug, target + "." + ModelSql.Name(c.Field),
-            $"UPDATE t SET t.{ModelSql.Name(c.Field)} = LOWER(v.[{c.Value}]) FROM {target} t INNER JOIN {RecordSql.Quoted(c.RecordType)} v ON v.[Id] = t.[{c.Column}] WHERE t.{ModelSql.Name(c.Field)} IS NULL;");
+            $"UPDATE t SET t.{ModelSql.Name(c.Field)} = LOWER(REPLACE(REPLACE(LTRIM(RTRIM(v.[{c.Value}])), N'_', N'-'), N' ', N'-')) FROM {target} t INNER JOIN {RecordSql.Quoted(c.RecordType)} v ON v.[Id] = t.[{c.Column}] WHERE t.{ModelSql.Name(c.Field)} IS NULL;");
     }
+
+    /// <summary>SCRUM-1270: the distinct values a filled choice field holds (at most 100), to tell the ones that are not among its choices.</summary>
+    public static string HeldChoices(ModelTable model, ModelLegacyChoice choice)
+        => $"SELECT DISTINCT TOP (100) t.{ModelSql.Name(choice.Field)} FROM {ModelSql.Table(model.Module, model.Slug)} t WHERE t.{ModelSql.Name(choice.Field)} IS NOT NULL;";
 
     /// <summary>SCRUM-1270 (recovery): 1 when a row still waits for the fill of <paramref name="choice"/> (its old column points to a value list row, its choice is empty), else 0.</summary>
     public static string ChoicePending(ModelTable model, ModelLegacyChoice choice)
@@ -487,6 +497,17 @@ public static class ModelSchemaApplier
                         if (!pending) continue;
                         planned.Add(fill);
                         if (!dryRun && await RunAsync(db, fill, model.Version, ledger, problems, ct)) applied++;
+                    }
+                // SCRUM-1270: a value a customer added to the value list is kept in the rows (the engine keeps a choice a row holds); it is reported until it is one of the field's choices
+                if (existing is not null && !dryRun)
+                    foreach (var choice in ModelSchemaPlanner.Fills(model, existing))
+                    {
+                        List<string> held;
+                        try { held = (await RecordDb.RowsAsync(db, ModelSchemaPlanner.HeldChoices(model, choice), [], ["value"], ct)).Select(r => Convert.ToString(r["value"], CultureInfo.InvariantCulture) ?? "").ToList(); }
+                        catch (DbException) { continue; }   // the choice column is not there yet: the next start tells
+                        var choices = model.Fields.First(f => f.Slug == choice.Field).Choices;
+                        if (held.Where(v => v.Length > 0 && !choices.Contains(v, StringComparer.Ordinal)).ToList() is { Count: > 0 } extra)
+                            problems.Add($"model {model.Module}.{model.Slug}: the field '{choice.Field}' holds values that are not among its choices: {string.Join(", ", extra)} (rows of the value list {choice.RecordType}, whose titles stay in {RecordSql.Quoted(choice.RecordType)}). The rows keep them; add them as choices of the model in the model designer.");
                     }
             }
             done.AddRange(ledger);

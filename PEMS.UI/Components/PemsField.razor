@@ -199,7 +199,8 @@ else
                     {
                         <option value="" selected="@string.IsNullOrEmpty(Value)">@(placeholderAttr ?? "—")</option>
                     }
-                    @if (!string.IsNullOrEmpty(Descriptor.SearchSource) && !string.IsNullOrEmpty(Value) && (Descriptor.Options ?? []).All(x => x.Value != Value))
+                    @* SCRUM-1270: a value the record holds that is not among the options (a choice removed later, or carried from a value list) stays chosen, shown as it is, so a save does not change it *@
+                    @if (!string.IsNullOrEmpty(Value) && (Descriptor.Options ?? []).All(x => x.Value != Value) && (!string.IsNullOrEmpty(Descriptor.SearchSource) || (Descriptor.Options ?? []).Any()))
                     {
                         <option value="@Value" selected>@Value</option>
                     }

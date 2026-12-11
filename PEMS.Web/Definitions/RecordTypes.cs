@@ -620,6 +620,13 @@ public static class RecordValues
         return value;
     }
 
+    /// <summary>
+    /// SCRUM-1270: a value a row already holds (kept on an edit, or copied from another row): a choice that is not, or no longer, one of the field's choices stays valid (a choice removed from the
+    /// model later, a value a customer added to a value list before the module was converted); every other check is <see cref="Convert"/>'s.
+    /// </summary>
+    public static object? ConvertHeld(RecordField field, string? text, string? userName)
+        => Convert(field.Type == "choice" && field.Choices is not null ? field with { Choices = null } : field, text, userName);
+
     public static object? Default(RecordField field, JsonNode? node, string? userName)
         => node is null ? null : Convert(field, EntityJson.Str(node) ?? node.ToJsonString(), userName);
 
