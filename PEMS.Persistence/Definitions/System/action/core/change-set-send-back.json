@@ -1,0 +1,20 @@
+{
+  "kind": "action",
+  "key": "change-set-send-back",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Send a change set back",
+    "fa": "برگرداندن بستهٔ تغییر"
+  },
+  "description": {
+    "en": "A set that is ready to publish is open again",
+    "fa": "بستهٔ آمادهٔ انتشار دوباره باز می‌شود"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "change-set.send-back",
+    "permission": "Definitions.Edit",
+    "parameters": {}
+  }
+}

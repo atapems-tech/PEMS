@@ -1,0 +1,20 @@
+{
+  "kind": "data-source",
+  "key": "change-set-items-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Definitions of a change set",
+    "fa": "تعریف‌های یک بستهٔ تغییر"
+  },
+  "description": {
+    "en": "Definitions of a change set",
+    "fa": "تعریف‌های یک بستهٔ تغییر"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "change-set-items",
+    "permission": "Definitions.View",
+    "parameters": {}
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "kind": "form",
+  "key": "change-set-rename",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Rename a change set",
+    "fa": "تغییر نام بستهٔ تغییر"
+  },
+  "description": {
+    "en": "Name and description of a change set",
+    "fa": "نام و شرح بستهٔ تغییر"
+  },
+  "payload": {
+    "id": "change-set-rename",
+    "title": {
+      "en": "Rename the change set",
+      "fa": "تغییر نام بستهٔ تغییر"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "change-set-rename",
+    "permission": "Definitions.Edit",
+    "columns": 1,
+    "fields": [
+      {
+        "name": "id",
+        "label": {
+          "en": "Change set",
+          "fa": "بستهٔ تغییر"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 12
+      },
+      {
+        "name": "name",
+        "label": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200,
+        "messages": {
+          "required": {
+            "en": "Name is required.",
+            "fa": "نام الزامی است."
+          }
+        }
+      },
+      {
+        "name": "description",
+        "label": {
+          "en": "Description",
+          "fa": "شرح"
+        },
+        "kind": "textArea",
+        "maxLength": 1000
+      }
+    ]
+  }
+}

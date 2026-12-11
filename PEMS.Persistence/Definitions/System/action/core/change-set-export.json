@@ -1,0 +1,20 @@
+{
+  "kind": "action",
+  "key": "change-set-export",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Export a change set",
+    "fa": "خروجی بستهٔ تغییر"
+  },
+  "description": {
+    "en": "A published set as one definition package file",
+    "fa": "بستهٔ منتشرشده به‌صورت یک فایل بستهٔ تعریف"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "change-set.export",
+    "permission": "Definitions.Approve",
+    "parameters": {}
+  }
+}

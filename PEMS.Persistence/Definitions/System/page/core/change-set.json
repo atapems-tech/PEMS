@@ -1,0 +1,397 @@
+{
+  "kind": "page",
+  "key": "change-set",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Change set",
+    "fa": "بستهٔ تغییر"
+  },
+  "description": {
+    "en": "One change set: its definitions, its check (validation, impact, preview, planned SQL) and its actions",
+    "fa": "یک بستهٔ تغییر: تعریف‌ها، بررسی (اعتبارسنجی، اثر، پیش‌نمایش، SQL برنامه‌ریزی‌شده) و کنش‌های آن"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "change-set",
+    "permission": "Definitions.View",
+    "regions": {
+      "content": [
+        {
+          "id": "filters",
+          "component": "page-filters",
+          "inputs": {
+            "id": "change-set-filters",
+            "resetUrl": "/p/change-sets",
+            "fields": [
+              {
+                "name": "id",
+                "label": {
+                  "en": "Change set",
+                  "fa": "بستهٔ تغییر"
+                },
+                "kind": "text",
+                "value": "{{params.id}}"
+              },
+              {
+                "name": "section",
+                "label": {
+                  "en": "Check section",
+                  "fa": "بخش بررسی"
+                },
+                "kind": "select",
+                "value": "{{params.section}}",
+                "options": [
+                  {
+                    "value": "validation",
+                    "label": {
+                      "en": "Validation",
+                      "fa": "اعتبارسنجی"
+                    }
+                  },
+                  {
+                    "value": "impact",
+                    "label": {
+                      "en": "Impact",
+                      "fa": "اثر"
+                    }
+                  },
+                  {
+                    "value": "preview",
+                    "label": {
+                      "en": "Preview",
+                      "fa": "پیش‌نمایش"
+                    }
+                  },
+                  {
+                    "value": "sql",
+                    "label": {
+                      "en": "Planned SQL",
+                      "fa": "SQL برنامه‌ریزی‌شده"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "ready",
+          "component": "action-button",
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
+            "action": "change-set-ready",
+            "label": {
+              "en": "Send to publish",
+              "fa": "فرستادن برای انتشار"
+            },
+            "values": {
+              "id": "{{params.id}}"
+            },
+            "confirm": {
+              "en": "Check the set and send it to the administrators' queue?",
+              "fa": "بسته بررسی و به صف مدیران فرستاده شود؟"
+            },
+            "icon": "bi-send"
+          }
+        },
+        {
+          "id": "publish",
+          "component": "action-button",
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
+            "action": "change-set-publish",
+            "label": {
+              "en": "Publish",
+              "fa": "انتشار"
+            },
+            "values": {
+              "id": "{{params.id}}"
+            },
+            "confirm": {
+              "en": "Publish every draft of this set and apply its schema now?",
+              "fa": "همهٔ پیش‌نویس‌های این بسته منتشر و شِمای آن اکنون اعمال شود؟"
+            },
+            "icon": "bi-cloud-upload"
+          }
+        },
+        {
+          "id": "send-back",
+          "component": "action-button",
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
+            "action": "change-set-send-back",
+            "label": {
+              "en": "Send back",
+              "fa": "برگرداندن به باز"
+            },
+            "values": {
+              "id": "{{params.id}}"
+            },
+            "confirm": {
+              "en": "Open this set again?",
+              "fa": "این بسته دوباره باز شود؟"
+            },
+            "icon": "bi-arrow-counterclockwise"
+          }
+        },
+        {
+          "id": "undo",
+          "component": "action-button",
+          "settings": {
+            "tone": "danger"
+          },
+          "inputs": {
+            "action": "change-set-undo",
+            "label": {
+              "en": "Undo",
+              "fa": "برگرداندن انتشار"
+            },
+            "values": {
+              "id": "{{params.id}}"
+            },
+            "confirm": {
+              "en": "Publish the previous versions again? Added columns stay and new fields are hidden.",
+              "fa": "نسخه‌های پیشین دوباره منتشر شوند؟ ستون‌های افزوده می‌مانند و فیلدهای تازه پنهان می‌شوند."
+            },
+            "icon": "bi-arrow-return-left"
+          }
+        },
+        {
+          "id": "export",
+          "component": "action-button",
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
+            "action": "change-set-export",
+            "label": {
+              "en": "Export",
+              "fa": "خروجی"
+            },
+            "values": {
+              "id": "{{params.id}}"
+            },
+            "icon": "bi-download"
+          }
+        },
+        {
+          "id": "items-title",
+          "component": "content-blocks",
+          "inputs": {
+            "id": "items-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Definitions in the set",
+                  "fa": "تعریف‌های بسته"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "items",
+          "component": "data-grid",
+          "settings": {
+            "pageSize": 100,
+            "height": 320
+          },
+          "inputs": {
+            "id": "change-set-items",
+            "url": "/d/change-set-items-grid?f.id=eq:{{params.id|url}}",
+            "idField": "itemId",
+            "columns": [
+              {
+                "key": "kind",
+                "header": {
+                  "en": "Kind",
+                  "fa": "نوع"
+                },
+                "width": 100
+              },
+              {
+                "key": "key",
+                "header": {
+                  "en": "Key",
+                  "fa": "کلید"
+                },
+                "width": 240
+              },
+              {
+                "key": "version",
+                "header": {
+                  "en": "Version",
+                  "fa": "نسخه"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "statusText",
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                },
+                "width": 120,
+                "type": "badge"
+              },
+              {
+                "key": "summary",
+                "header": {
+                  "en": "Change",
+                  "fa": "تغییر"
+                },
+                "width": 260
+              },
+              {
+                "key": "createdBy",
+                "header": {
+                  "en": "By",
+                  "fa": "توسط"
+                },
+                "width": 130
+              },
+              {
+                "key": "createdAt",
+                "header": {
+                  "en": "Saved",
+                  "fa": "ذخیره"
+                },
+                "width": 160,
+                "type": "datetime"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 200,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "label": {
+                      "en": "Edit",
+                      "fa": "ویرایش"
+                    },
+                    "url": "{raw.editUrl}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "history",
+                    "label": {
+                      "en": "History",
+                      "fa": "تاریخچه"
+                    },
+                    "url": "{raw.historyUrl}",
+                    "method": "get"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "check-title",
+          "component": "content-blocks",
+          "inputs": {
+            "id": "check-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Check: validation, impact, preview and planned SQL",
+                  "fa": "بررسی: اعتبارسنجی، اثر، پیش‌نمایش و SQL برنامه‌ریزی‌شده"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "check",
+          "component": "data-grid",
+          "settings": {
+            "pageSize": 200,
+            "height": 480
+          },
+          "inputs": {
+            "id": "change-set-check",
+            "url": "/d/change-set-check-grid?f.id=eq:{{params.id|url}}&f.section=eq:{{params.section|url}}",
+            "idField": "n",
+            "columns": [
+              {
+                "key": "sectionText",
+                "header": {
+                  "en": "Section",
+                  "fa": "بخش"
+                },
+                "width": 130
+              },
+              {
+                "key": "item",
+                "header": {
+                  "en": "Definition",
+                  "fa": "تعریف"
+                },
+                "width": 220
+              },
+              {
+                "key": "severityText",
+                "header": {
+                  "en": "Result",
+                  "fa": "نتیجه"
+                },
+                "width": 130,
+                "type": "badge"
+              },
+              {
+                "key": "message",
+                "header": {
+                  "en": "Finding",
+                  "fa": "یافته"
+                },
+                "width": 420
+              },
+              {
+                "key": "sql",
+                "header": {
+                  "en": "SQL",
+                  "fa": "SQL"
+                },
+                "width": 420
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 120,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open-link",
+                    "label": {
+                      "en": "Open",
+                      "fa": "باز کردن"
+                    },
+                    "url": "{raw.link}",
+                    "method": "get",
+                    "showWhen": "row.hasLink == true"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

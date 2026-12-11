@@ -355,8 +355,15 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
     {
         var rolledBack = new List<SchemaResult>();
         ChangeSetOutcome? failure = null;
+        var joined = db.Database.CurrentTransaction is not null;   // inside a steps action: its transaction is the one, and it rolls back on a refusal
         try
         {
+            if (joined)
+            {
+                using var inner = DefinitionPublishScope.Begin(id);
+                failure = await body(inner, rolledBack);
+                return failure;
+            }
             var strategy = db.Database.CreateExecutionStrategy();
             await strategy.ExecuteAsync(async () =>
             {
@@ -377,7 +384,7 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
         }
         finally
         {
-            db.ChangeTracker.Clear();
+            if (!joined) db.ChangeTracker.Clear();
             foreach (var kind in SlugKinds.DefinitionKinds) cache.Forget(kind, items.Where(i => i.Kind == kind).Select(i => i.Key));
         }
         if (failure is not null && rolledBack.Count > 0)

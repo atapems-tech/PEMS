@@ -1,0 +1,178 @@
+{
+  "kind": "page",
+  "key": "change-set-queue",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Publish queue",
+    "fa": "صف انتشار"
+  },
+  "description": {
+    "en": "Change sets that editors sent to publish, for an administrator to publish or send back",
+    "fa": "بسته‌هایی که ویرایشگران برای انتشار فرستاده‌اند، تا مدیر منتشر کند یا برگرداند"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "change-set-queue",
+    "permission": "Definitions.Approve",
+    "regions": {
+      "content": [
+        {
+          "id": "change-set-queue-intro",
+          "component": "content-blocks",
+          "inputs": {
+            "id": "change-set-queue-intro",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": {
+                  "en": "Publish queue",
+                  "fa": "صف انتشار"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "These change sets passed their check and wait for an administrator. Open one to see its check again, then publish it or send it back to its owner.",
+                  "fa": "این بسته‌ها بررسی را گذرانده‌اند و منتظر مدیرند. هر یک را باز کنید تا بررسی آن را دوباره ببینید، سپس منتشر کنید یا به صاحبش برگردانید."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "queue",
+          "component": "data-grid",
+          "settings": {
+            "pageSize": 50,
+            "height": 480
+          },
+          "inputs": {
+            "id": "change-set-queue",
+            "url": "/d/change-sets-grid?f.status=eq:ready",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "id",
+                "header": {
+                  "en": "No.",
+                  "fa": "شماره"
+                },
+                "width": 80,
+                "type": "number"
+              },
+              {
+                "key": "name",
+                "header": {
+                  "en": "Name",
+                  "fa": "نام"
+                },
+                "width": 240
+              },
+              {
+                "key": "owner",
+                "header": {
+                  "en": "Owner",
+                  "fa": "صاحب"
+                },
+                "width": 140
+              },
+              {
+                "key": "statusText",
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                },
+                "width": 140,
+                "type": "badge"
+              },
+              {
+                "key": "items",
+                "header": {
+                  "en": "Definitions",
+                  "fa": "تعریف‌ها"
+                },
+                "width": 100,
+                "type": "number"
+              },
+              {
+                "key": "createdAt",
+                "header": {
+                  "en": "Created",
+                  "fa": "ایجاد"
+                },
+                "width": 160,
+                "type": "datetime"
+              },
+              {
+                "key": "publishedBy",
+                "header": {
+                  "en": "Published by",
+                  "fa": "منتشرکننده"
+                },
+                "width": 140
+              },
+              {
+                "key": "publishedAt",
+                "header": {
+                  "en": "Published",
+                  "fa": "انتشار"
+                },
+                "width": 160,
+                "type": "datetime"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 260,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open",
+                    "label": {
+                      "en": "Open",
+                      "fa": "باز کردن"
+                    },
+                    "url": "/p/change-set?id={id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "publish",
+                    "label": {
+                      "en": "Publish",
+                      "fa": "انتشار"
+                    },
+                    "url": "/a/change-set-publish",
+                    "method": "post",
+                    "tone": "primary",
+                    "confirm": {
+                      "en": "Publish every draft of this set and apply its schema now?",
+                      "fa": "همهٔ پیش‌نویس‌های این بسته منتشر و شِمای آن اکنون اعمال شود؟"
+                    },
+                    "showWhen": "row.canPublish == true"
+                  },
+                  {
+                    "key": "send-back",
+                    "label": {
+                      "en": "Send back",
+                      "fa": "برگرداندن به باز"
+                    },
+                    "url": "/a/change-set-send-back",
+                    "method": "post",
+                    "confirm": {
+                      "en": "Open this set again?",
+                      "fa": "این بسته دوباره باز شود؟"
+                    },
+                    "showWhen": "row.canSendBack == true"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
