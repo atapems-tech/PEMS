@@ -20,7 +20,8 @@
           "id": "back",
           "component": "button",
           "settings": {
-            "tone": "neutral"
+            "tone": "neutral",
+            "css": "pems-btn--floating"
           },
           "inputs": {
             "label": {
@@ -1331,7 +1332,7 @@
           "id": "actions",
           "component": "data-grid",
           "settings": {
-            "variant": "toolbar",
+            "variant": "floating-dock",
             "pageSize": 1,
             "height": 110
           },

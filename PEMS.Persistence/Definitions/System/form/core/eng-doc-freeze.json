@@ -23,7 +23,7 @@
       "fa": "انجماد مدرک"
     },
     "actionKey": "eng-doc-freeze",
-    "columns": 2,
+    "columns": 1,
     "fields": [
       {
         "name": "id",
