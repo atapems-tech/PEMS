@@ -95,6 +95,26 @@ public static class ScreenFields
         return errors;
     }
 
+    /// <summary>The properties of a screen that arrange the fields of its model; a module screen, which has no model, has none of them.</summary>
+    public static readonly IReadOnlyList<string> ArrangementKeys = ["fields", "filters", "sort", "sections", "tabs", "columns"];
+
+    /// <summary>
+    /// SCRUM-1262 (decision): a module screen (<c>m.s</c>, a dashboard or a custom page at <c>/m/s</c>) has no model, so it does not name fields, not even as <c>model.field</c>: the runtime shows only
+    /// its whole <c>page</c> or <c>form</c> (whose parts name their own data sources, such as the grid <c>m.x</c>), and an arrangement would be ignored without a word. So it holds a page or a
+    /// form and no arrangement. Pure; the slug against the models of the module is checked with the key.
+    /// </summary>
+    public static IReadOnlyList<DefinitionFieldError> ModuleScreen(JsonObject screen)
+    {
+        var errors = new List<DefinitionFieldError>();
+        foreach (var name in ArrangementKeys)
+            if (screen.ContainsKey(name))
+                errors.Add(new($"/{name}", "module-screen-arrangement", "Def_Err_Type",
+                    $"A module screen has no model, so it arranges no fields ({name}): it holds a whole page or form, whose parts name their data sources (for example the grid module.model)."));
+        if (screen["page"] is not JsonObject && screen["form"] is not JsonObject)
+            errors.Add(new("", "module-screen-empty", "Def_Err_Type", "A module screen holds a whole page or form (a dashboard); without one there is nothing to show at its address."));
+        return errors;
+    }
+
     /// <summary>A slug, or slugs joined by dots with at most <see cref="MaxHops"/> lookups followed.</summary>
     public static bool IsPath(string? path)
     {

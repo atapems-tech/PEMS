@@ -5,9 +5,11 @@ using PEMS.Application.Interfaces;
 namespace PEMS.Persistence.Services;
 
 /// <summary>The definition workbench (SCRUM-449): resolves a definition by app, kind and key, takes the latest revisions and runs the definition service; see <see cref="IDefinitionWorkbench"/>.</summary>
-/// <remarks>SCRUM-1259: validate and publish also run the keyed checks of the kind (<see cref="IDefinitionKeyedCheck"/>, the fields of a screen against its model) on the draft.</remarks>
-public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinitionImpact impact, Microsoft.Extensions.Configuration.IConfiguration? configuration = null,
-    IEnumerable<IDefinitionKeyedCheck>? keyedChecks = null) : IDefinitionWorkbench
+/// <remarks>
+/// SCRUM-1259, SCRUM-1262: the keyed checks of the kind (<see cref="IDefinitionKeyedCheck"/>, the fields of a screen against its model) run inside <c>IDefinitionService.ValidateAsync</c> and
+/// <c>PublishAsync</c>, so validate and publish here refuse what the REST API and the change sets refuse.
+/// </remarks>
+public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinitionImpact impact, Microsoft.Extensions.Configuration.IConfiguration? configuration = null) : IDefinitionWorkbench
 {
     public async Task<(bool Success, string? Error)> CreateAsync(string kind, string key, string? appKey, string titleEn, string titleFa, string payloadJson, string? changeSummary, string actor)
     {
@@ -39,9 +41,7 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         var draft = await definitions.GetDraftAsync(id.Value);
         if (!draft.Success) return (false, "There is no draft to validate.");
         var validated = await definitions.ValidateAsync(id.Value, draft.Value!.Info.Revision, actor);
-        if (!validated.Success) return Answer(validated);
-        if (await KeyedProblemAsync(reference, draft.Value!.PayloadJson) is { } problem) return (false, problem);
-        return (true, null);
+        return validated.Success ? (true, null) : Answer(validated);
     }
 
     public async Task<(bool Success, string? Error)> PublishAsync(string reference, string actor)
@@ -60,7 +60,6 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         // publishing a draft that was not validated validates it first: one step for the designer, the same checks as the REST API
         var validated = await definitions.ValidateAsync(id.Value, draft.Value!.Info.Revision, actor);
         if (!validated.Success) return Answer(validated);
-        if (await KeyedProblemAsync(reference, draft.Value!.PayloadJson) is { } problem) return (false, problem);
         return Answer(await definitions.PublishAsync(id.Value, validated.Value!.Info.Revision, actor));
     }
 
@@ -120,15 +119,6 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
     }
 
     /// <summary>"appKey:kind:key" to the definition id.</summary>
-    /// <summary>The first finding of the keyed checks of the definition's kind on <paramref name="payloadJson"/>, or null.</summary>
-    private async Task<string?> KeyedProblemAsync(string reference, string payloadJson)
-    {
-        if (keyedChecks is null || (reference ?? "").Split(':', 3) is not [var appKey, var kind, var key]) return null;
-        foreach (var check in keyedChecks.Where(c => c.Kind == kind))
-            if ((await check.CheckAsync(appKey, key, payloadJson)).FirstOrDefault() is { } finding) return $"{finding.Pointer} {finding.Message}".Trim();
-        return null;
-    }
-
     private async Task<(int? Id, string? Error)> ResolveAsync(string reference)
     {
         var parts = (reference ?? "").Split(':', 3);

@@ -17,14 +17,23 @@ public sealed class KindDesignerTests
 
     internal static async Task<(KindDesigner Designer, DefinitionService Service, DefinitionWorkbench Workbench)> WorldAsync(params (string Kind, string Key, string Payload)[] definitions)
     {
+        var (designer, service, workbench, _) = await CheckedWorldAsync(definitions);
+        return (designer, service, workbench);
+    }
+
+    /// <summary>SCRUM-1262: the definition service runs the keyed checks (the fields of a screen against its model) on validate and publish; the check itself for the tests that call it.</summary>
+    internal static async Task<(KindDesigner Designer, DefinitionService Service, DefinitionWorkbench Workbench, ScreenFieldsCheck Check)> CheckedWorldAsync(
+        params (string Kind, string Key, string Payload)[] definitions)
+    {
         var world = new DefinitionTestWorld();
         var db = world.NewContext();
         var store = new DefinitionStore(db, new MemoryCache(new MemoryCacheOptions()));
         var kinds = new IDefinitionKind[] { new ModelDefinitionKind(), new ScreenDefinitionKind(), new ModuleDefinitionKind(), new WorkflowDefinitionKind() };
-        var service = new DefinitionService(db, kinds, new DefinitionLimits(), store);
+        var check = new ScreenFieldsCheck(db);
+        var service = new DefinitionService(db, kinds, new DefinitionLimits(), store, null, null, [check]);
         foreach (var (kind, key, payload) in definitions)
             Assert.True((await service.CreateAsync(new CreateDefinition(kind, key, "core", """{"en":"Item","fa":"مورد"}""", null, payload, "first"), User)).Success);
-        return (new KindDesigner(service), service, new DefinitionWorkbench(service, new DefinitionImpactService(db, []), null, [new ScreenFieldsCheck(service)]));
+        return (new KindDesigner(service), service, new DefinitionWorkbench(service, new DefinitionImpactService(db, [])), check);
     }
 
     private static async Task<JsonObject> DraftAsync(DefinitionService service, string key, string kind = "model")
