@@ -125,7 +125,8 @@ builder.Services.AddSingleton(definitionOwnership);
 builder.Services.AddSingleton(new PEMS.Application.Definitions.ModuleSwitch());
 // one owner per kind: the routed store serves each kind from its owner (files, database) and nothing for the others
 // SCRUM-1235: {recordType}-options data sources with no stored definition are derived from the record type (a stored one wins)
-builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionStore>(sp => new PEMS.Application.Definitions.DerivedDataSourceStore(new PEMS.Application.Definitions.ModuleSwitchDefinitionStore(
+// SCRUM-1258: the list, detail, form, data sources, actions and options of a model m.x with no stored definition are derived from the model (a stored one and a written screen win)
+builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionStore>(sp => new PEMS.Web.Definitions.DerivedModelStore(new PEMS.Application.Definitions.DerivedDataSourceStore(new PEMS.Application.Definitions.ModuleSwitchDefinitionStore(
     new PEMS.Application.Definitions.RoutedDefinitionStore(
         sp.GetRequiredService<PEMS.Application.Definitions.DefinitionOwnership>(),
         new Dictionary<PEMS.Application.Definitions.DefinitionOwner, PEMS.Application.Definitions.IDefinitionStore>
@@ -133,7 +134,8 @@ builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionStore>(sp => 
             [PEMS.Application.Definitions.DefinitionOwner.Files] = sp.GetRequiredService<PEMS.Persistence.Definitions.FileDefinitionStore>(),
             [PEMS.Application.Definitions.DefinitionOwner.Database] = sp.GetRequiredService<PEMS.Persistence.Services.DefinitionStore>()
         }),
-    sp.GetRequiredService<PEMS.Application.Definitions.ModuleSwitch>())));
+    sp.GetRequiredService<PEMS.Application.Definitions.ModuleSwitch>())),
+    PEMS.Web.Definitions.ModelTexts.FromLocalizer(sp.GetRequiredService<Microsoft.Extensions.Localization.IStringLocalizer<PEMS.Web.Resources.SharedResource>>())));
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionGrantStore, PEMS.Persistence.Definitions.EfDefinitionGrantStore>();   // SCRUM-591
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionAccess, PEMS.Persistence.Definitions.PermissionDefinitionAccess>();
 builder.Services.AddScoped<PEMS.Application.Definitions.DefinitionPipeline>();
@@ -1473,6 +1475,7 @@ app.UseMiddleware<PEMS.Web.Localization.LegacyHtmlLocalizationMiddleware>();
 // SCRUM-845: page scripts send the token as RequestVerificationToken; the antiforgery service reads X-CSRF-TOKEN
 PEMS.Web.Security.AntiforgeryHeaderAlias.UseAntiforgeryHeaderAlias(app);
 
+PEMS.Web.Definitions.ModelAddresses.UseModelAddresses(app);   // SCRUM-1258: /m/x, /m/x/new, /m/x/{id}, /m/x/{id}/edit, /m/x/s and /m/s of a published model or screen go to the generic hosts
 app.UseRouting();
 
 // SCRUM-355/356: فقط endpointهایی که [EnableRateLimiting] دارند (صفحه‌های بازیابی) محدود می‌شوند
