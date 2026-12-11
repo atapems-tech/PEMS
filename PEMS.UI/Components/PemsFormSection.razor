@@ -1,7 +1,30 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("form-section", Category = "forms", Icon = "bi-card-heading")]
 @inject IPemsLocale Locale
-@if (Options.Presentation == FormSectionPresentation.Card)
+@if (Options.Presentation == FormSectionPresentation.Summary)
+{
+    <div class="pems-form-summary" role="region" aria-label="@Locale.Text(Options.Title)">
+        <span class="pems-form-summary__title">@Locale.Text(Options.Title):</span>
+        <span class="pems-form-summary__values">@SummaryText()</span>
+        @foreach (var f in Options.Fields)
+        {
+            <input type="hidden" name="@f.Name" value="@State.ValueOf(f.Name)" />
+        }
+    </div>
+}
+else if (Options.Presentation == FormSectionPresentation.Disclosure)
+{
+    <details class="pems-form-disclosure" open="@DisclosureOpen()">
+        <summary class="pems-form-disclosure__trigger">
+            <i class="bi bi-chevron-down pems-form-disclosure__chevron" aria-hidden="true"></i>
+            <span>@Locale.Text(Options.Title)</span>
+        </summary>
+        <div class="pems-form-disclosure__body">
+            @Section
+        </div>
+    </details>
+}
+else if (Options.Presentation == FormSectionPresentation.Card)
 {
     <PemsContentCard Options="@(new ContentCardOptions { As = "section", Css = "pems-form-section-card" })">
         @Section
@@ -12,9 +35,16 @@ else
     @Section
 }
 @code {
-    private RenderFragment Section => @<fieldset class="@(Options.Presentation switch { FormSectionPresentation.Card => "pems-form-section pems-form-section--card", FormSectionPresentation.Tab => "pems-form-section pems-form-section--tab", _ => "pems-form-section" })">
-    @* SCRUM-1015: in a tab the tab names the section; the legend stays for screen readers *@
-    <legend class="@(Options.Presentation == FormSectionPresentation.Tab ? "pems-form-section__title visually-hidden" : "pems-form-section__title")">@Locale.Text(Options.Title)</legend>
+    private string SummaryText() => string.Join(" · ", Options.Fields
+        .Select(f => State.ValueOf(f.Name)?.Trim())
+        .Where(v => !string.IsNullOrEmpty(v)));
+
+    private bool DisclosureOpen() => Options.Fields.Any(f =>
+        State.ErrorOf(f.Name) is not null || !string.IsNullOrWhiteSpace(State.ValueOf(f.Name)));
+
+    private RenderFragment Section => @<fieldset class="@(Options.Presentation switch { FormSectionPresentation.Card => "pems-form-section pems-form-section--card", FormSectionPresentation.Tab => "pems-form-section pems-form-section--tab", FormSectionPresentation.Disclosure => "pems-form-section pems-form-section--disclosure", _ => "pems-form-section" })">
+    @* SCRUM-1015 / SCRUM-1249: in a tab or disclosure the trigger names the section; the legend stays for screen readers *@
+    <legend class="@(Options.Presentation is FormSectionPresentation.Tab or FormSectionPresentation.Disclosure ? "pems-form-section__title visually-hidden" : "pems-form-section__title")">@Locale.Text(Options.Title)</legend>
     @if (Options.Description is not null)
     {
         <p class="pems-form-section__text">@Locale.Text(Options.Description)</p>

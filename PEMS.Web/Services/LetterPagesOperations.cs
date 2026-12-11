@@ -75,12 +75,54 @@ public sealed class LetterPagesOperations(ILetterService letters, ILetterReferra
         return [new LetterDashboardRow(1, d.TotalActive, d.OpenLetters, d.ReceivedLast30Days, d.IssuedLast30Days, d.OpenReferrals, d.OverdueReferrals, d.OverdueResponses, d.AwaitingApproval, d.MyDrafts, d.MyReturnedForRevision, d.MyOpenReferrals, currentUser.Roles.Contains("SystemAdmin"))];
     }
 
-    public async Task<List<LetterBreakdownRow>> DashboardStatusAsync() => (await WorkspaceAsync()).ByStatus.Select(x => new LetterBreakdownRow(x.Key, x.Value)).ToList();
-    public async Task<List<LetterBreakdownRow>> DashboardTypeAsync() => (await WorkspaceAsync()).ByType.Select(x => new LetterBreakdownRow(x.Key, x.Value)).ToList();
-    public async Task<List<LetterBreakdownRow>> DashboardPriorityAsync() => (await WorkspaceAsync()).ByPriority.OrderByDescending(x => x.Value).Select(x => new LetterBreakdownRow(x.Key, x.Value)).ToList();
+    private static bool IsFa() => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("fa", StringComparison.OrdinalIgnoreCase);
 
-    public async Task<List<LetterBreakdownRow>> DashboardAgingAsync() => (await WorkspaceAsync()).Aging.Select(x => new LetterBreakdownRow(x.Key, x.Count)).ToList();
-    public async Task<List<LetterAttentionRow>> AttentionAsync() => (await WorkspaceAsync()).NeedsAttention.Select(a => new LetterAttentionRow(a.LetterId, a.LetterNumber, a.Subject, a.Reason, a.DueDate, a.DaysOverdue)).ToList();
+    private static string LocalizeDashboardKey(string key)
+    {
+        if (!IsFa()) return key;
+        return key switch
+        {
+            "Draft" => "پیش‌نویس",
+            "Registered" => "ثبت‌شده",
+            "Issued" => "صادرشده",
+            "Referred" => "ارجاع‌شده",
+            "Closed" => "بسته‌شده",
+            "UnderReview" => "در دست بررسی",
+            "PendingReview" => "در انتظار بررسی",
+            "PendingApproval" => "در انتظار تأیید",
+            "ReturnedForRevision" => "برگشت برای اصلاح",
+            "Approved" => "تأیید شده",
+            "Sent" => "ارسال شده",
+            "Received" => "دریافت شده",
+            "Archived" => "بایگانی شده",
+            "Rejected" => "رد شده",
+            "Cancelled" => "لغو شده",
+            "Incoming" => "وارده",
+            "Outgoing" => "صادره",
+            "Internal" => "داخلی",
+            "Low" => "کم",
+            "Normal" => "عادی",
+            "High" => "زیاد",
+            "Urgent" => "فوری",
+            "0-7d" => "۰ تا ۷ روز",
+            "8-14d" => "۸ تا ۱۴ روز",
+            "15-30d" => "۱۵ تا ۳۰ روز",
+            "30+d" => "بیش از ۳۰ روز",
+            "OverdueResponse" or "Overdue response" => "پاسخ معوق",
+            "OverdueReferral" or "Overdue referral" => "ارجاع معوق",
+            "AwaitingApproval" or "Awaiting approval" => "در انتظار تأیید",
+            "PendingSignature" => "در انتظار امضا",
+            "Returned for revision" => "برگشت برای اصلاح",
+            _ => key
+        };
+    }
+
+    public async Task<List<LetterBreakdownRow>> DashboardStatusAsync() => (await WorkspaceAsync()).ByStatus.Select(x => new LetterBreakdownRow(LocalizeDashboardKey(x.Key), x.Value)).ToList();
+    public async Task<List<LetterBreakdownRow>> DashboardTypeAsync() => (await WorkspaceAsync()).ByType.Select(x => new LetterBreakdownRow(LocalizeDashboardKey(x.Key), x.Value)).ToList();
+    public async Task<List<LetterBreakdownRow>> DashboardPriorityAsync() => (await WorkspaceAsync()).ByPriority.OrderByDescending(x => x.Value).Select(x => new LetterBreakdownRow(LocalizeDashboardKey(x.Key), x.Value)).ToList();
+
+    public async Task<List<LetterBreakdownRow>> DashboardAgingAsync() => (await WorkspaceAsync()).Aging.Select(x => new LetterBreakdownRow(LocalizeDashboardKey(x.Key), x.Count)).ToList();
+    public async Task<List<LetterAttentionRow>> AttentionAsync() => (await WorkspaceAsync()).NeedsAttention.Select(a => new LetterAttentionRow(a.LetterId, a.LetterNumber, a.Subject, LocalizeDashboardKey(a.Reason), a.DueDate, a.DaysOverdue)).ToList();
 
     public async Task<List<LetterListRow>> MyReferralsAsync()
         => currentUser.UserId == null ? [] : (await referrals.GetMyReferralsAsync(currentUser.UserId.Value)).Select(Row).ToList();

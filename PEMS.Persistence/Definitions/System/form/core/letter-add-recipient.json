@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "letter-add-recipient",
+    "openIn": "dialog",
     "title": {
       "en": "Add a recipient",
       "fa": "افزودن گیرنده"

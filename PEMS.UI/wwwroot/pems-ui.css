@@ -931,3 +931,42 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
 .kpi-value--danger { color: var(--pems-chart-danger-text, var(--bs-danger-text-emphasis)); }
 .kpi-value--success { color: var(--pems-chart-positive-text, var(--bs-success-text-emphasis)); }
 .kpi-value--warning { color: var(--pems-chart-warning-text, var(--bs-warning-text-emphasis)); }
+/* SCRUM-1249: compact Summary & collapsible Disclosure form section presentations */
+.pems-form-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+    padding: .42rem .75rem;
+    margin-block-end: .75rem;
+    border-radius: .45rem;
+    background: var(--bs-tertiary-bg);
+    border: 1px solid var(--pems-border);
+    font-size: .8rem;
+    color: var(--pems-text-muted);
+}
+.pems-form-summary__title { font-weight: 600; color: var(--pems-text); }
+.pems-form-summary__values { color: var(--pems-text-muted); }
+.pems-form-disclosure {
+    margin-block-end: .75rem;
+    border: 1px solid var(--pems-border);
+    border-radius: .5rem;
+    background: var(--pems-surface);
+}
+.pems-form-disclosure__trigger {
+    list-style: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .5rem .8rem;
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--pems-text-muted);
+    user-select: none;
+}
+.pems-form-disclosure__trigger::-webkit-details-marker { display: none; }
+.pems-form-disclosure__trigger:hover { color: var(--pems-text); }
+.pems-form-disclosure__chevron { font-size: .75rem; transition: transform .16s ease; }
+.pems-form-disclosure[open] > .pems-form-disclosure__trigger .pems-form-disclosure__chevron { transform: rotate(180deg); }
+.pems-form-disclosure__body { padding: .25rem .85rem .85rem; border-block-start: 1px solid var(--pems-border); }

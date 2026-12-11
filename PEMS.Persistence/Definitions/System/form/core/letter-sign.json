@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "letter-sign",
+    "openIn": "dialog",
     "title": {
       "en": "Sign / acknowledge",
       "fa": "امضا / تأیید دریافت"

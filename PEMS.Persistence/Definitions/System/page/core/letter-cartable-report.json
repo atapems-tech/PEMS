@@ -197,6 +197,29 @@
           }
         },
         {
+          "id": "sla-gauge",
+          "component": "def:entity-chart",
+          "inputs": {
+            "url": "/d/letter-report?f.from={{params.from|url}}&f.to={{params.to|url}}",
+            "kind": "gauge",
+            "valueField": "onTimePercent",
+            "unit": "%",
+            "decimals": 0,
+            "centerLabel": {
+              "en": "On-time SLA",
+              "fa": "پاسخ به‌موقع"
+            },
+            "emptyText": {
+              "en": "No response data for this period",
+              "fa": "برای این بازه داده‌ای از پاسخ‌ها وجود ندارد"
+            },
+            "ariaLabel": {
+              "en": "On-time SLA rate",
+              "fa": "نرخ پاسخگویی به‌موقع"
+            }
+          }
+        },
+        {
           "id": "sla",
           "component": "def:entity-chart",
           "inputs": {

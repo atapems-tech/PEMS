@@ -18,6 +18,7 @@
       "fa": "قالب نامه"
     },
     "columns": 2,
+    "variant": "card",
     "permission": "Correspondence.Approve",
     "fields": [
       {
@@ -87,6 +88,7 @@
         },
         "kind": "richText",
         "span": 2,
+        "uploadUrl": "/a/letter-editor-image",
         "helpText": {
           "en": "Placeholders you can use. Type a token such as {{Date}} in the subject or body; it is replaced when the template is applied. Unknown tokens are rejected when you save. {{Date}} today's date; {{UserName}} your full name; {{LetterType}} Incoming, Outgoing or Internal; {{SenderName}} your full name; {{SenderTitle}} your job title; {{SenderDepartment}} your department. Only filled on the Reply screen (left as typed when creating a new letter): {{ParentNumber}} number of the letter being answered; {{ParentSubject}} subject of the letter being answered; {{ParentDate}} date of the letter being answered; {{Counterparty}} the other party of that letter; {{ParentProject}} project of that letter.",
           "fa": "نشانه‌های قابل استفاده. نشانه‌ای مانند {{Date}} را در موضوع یا متن بنویسید؛ هنگام اعمال قالب جایگزین می‌شود. نشانه‌ی ناشناخته هنگام ذخیره رد می‌شود. {{Date}} تاریخ امروز؛ {{UserName}} نام کامل شما؛ {{LetterType}} نوع نامه (Incoming/Outgoing/Internal)؛ {{SenderName}} نام کامل شما؛ {{SenderTitle}} سمت شما؛ {{SenderDepartment}} واحد سازمانی شما. فقط در صفحه‌ی پاسخ مقدار می‌گیرند (در ایجاد نامه‌ی جدید همان‌طور که تایپ شده می‌مانند): {{ParentNumber}} شماره‌ی نامه‌ای که به آن پاسخ می‌دهید؛ {{ParentSubject}} موضوع نامه‌ای که به آن پاسخ می‌دهید؛ {{ParentDate}} تاریخ نامه‌ای که به آن پاسخ می‌دهید؛ {{Counterparty}} طرف مقابل آن نامه؛ {{ParentProject}} پروژه‌ی آن نامه."

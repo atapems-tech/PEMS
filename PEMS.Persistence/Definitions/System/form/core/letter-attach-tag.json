@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "letter-attach-tag",
+    "openIn": "dialog",
     "title": {
       "en": "Tag the letter",
       "fa": "برچسب‌گذاری نامه"

@@ -72,13 +72,11 @@
         },
         "region": "main",
         "columns": 2,
-        "presentation": "card",
+        "presentation": "summary",
         "fields": [
           "senderName",
           "senderTitle",
-          "senderDepartment",
-          "senderEmail",
-          "senderPhone"
+          "senderDepartment"
         ]
       },
       {
@@ -105,7 +103,7 @@
         },
         "region": "main",
         "columns": 1,
-        "presentation": "card",
+        "presentation": "disclosure",
         "fields": [
           "bccEmployeeIds",
           "contactGroupId",
@@ -317,7 +315,8 @@
           "fa": "ایمیل"
         },
         "kind": "text",
-        "readOnly": true
+        "readOnly": true,
+        "hidden": true
       },
       {
         "name": "senderPhone",
@@ -326,7 +325,8 @@
           "fa": "تلفن"
         },
         "kind": "text",
-        "readOnly": true
+        "readOnly": true,
+        "hidden": true
       },
       {
         "name": "letterType",
