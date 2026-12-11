@@ -626,6 +626,10 @@ public static class RecordSchemaApplier
         var models = await registry.ModelsAsync(ct);   // SCRUM-1260: the models [m].[x] (their tables are the model schema applier's) join the rules and rollups checks
         if (types.Count == 0 && models.Count == 0) return problems;
         await RecordDb.ExecuteAsync(db, RecordSql.EnsureSchema, [], ct);
+        // SCRUM-1270 (recovery): the record types whose table a model took over (its legacy); a table of theirs that is gone (moved) is not made again, empty, while one is still published
+        var takenOver = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var d in await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Model, "core", ct))
+            if (ModelTable.From(d)?.Legacy is { } legacy) takenOver.TryAdd(legacy.RecordType, d.Key);
         int created = 0, added = 0;
         var addedRollups = new Dictionary<RecordType, List<string>>();   // SCRUM-35: rollup columns added to a table that has rows
         foreach (var type in types)
@@ -634,6 +638,11 @@ public static class RecordSchemaApplier
             {
                 var table = $"{RecordSql.Schema}.{type.Table}";
                 var exists = Convert.ToInt32(await RecordDb.ScalarAsync(db, RecordSql.TableExists.Replace("@table", "@p0"), [table], ct), CultureInfo.InvariantCulture) == 1;
+                if (!exists && takenOver.TryGetValue(type.Key, out var model))
+                {
+                    problems.Add($"record-type {type.Key}: the model {model} took over its table; it is not made again. Retire the record type (its module now runs on models).");
+                    continue;
+                }
                 if (!exists)
                 {
                     await RecordDb.ExecuteAsync(db, RecordSql.CreateTable(type), [], ct);

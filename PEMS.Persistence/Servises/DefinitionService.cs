@@ -662,7 +662,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
     /// <summary>SCRUM-1270: the old kinds whose definitions of a converted module the models replace (a permission set, a route, a menu or a workflow stays until retired by hand).</summary>
     private static readonly HashSet<string> ConvertedKinds = new(StringComparer.Ordinal) { "record-type", "page", "form", "action", "data-source", "reference-data" };
 
-    public async Task<int> RetireSupersededAsync(IReadOnlyList<ShippedDefinition> package, string actor, CancellationToken ct = default)
+    public async Task<int> RetireSupersededAsync(IReadOnlyList<ShippedDefinition> package, string actor, CancellationToken ct = default, ICollection<string>? retiredCustomized = null)
     {
         var shipped = package.Select(p => (p.Kind, p.AppKey, p.Key)).ToHashSet();
         // SCRUM-1270 (design §4): a module whose models the package ships is converted to the four kinds; its old definitions keyed "m-..." of the kinds the models replace (record types, pages,
@@ -677,13 +677,17 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
             var registers = RegisteredDefinitions.All.Any(e => e.Kind == kind.Key);
             if (!package.Any(p => p.Kind == kind.Key) && !registers) continue;
             var candidates = await _db.Definitions.Include(d => d.PublishedVersion)
-                .Where(d => d.Kind == kind.Key && d.Origin == DefinitionOrigin.System && !d.IsCustomized && d.PublishedVersionId != null).ToListAsync(ct);
+                .Where(d => d.Kind == kind.Key && d.Origin == DefinitionOrigin.System && d.PublishedVersionId != null).ToListAsync(ct);
             foreach (var def in candidates)
             {
                 if (shipped.Contains((def.Kind, def.AppKey, def.Key)) || def.PublishedVersion is not { } published) continue;
                 var registered = def.AppKey == RegisteredDefinitions.AppKey && RegisteredDefinitions.Has(def.Kind, def.Key);   // SCRUM-1245/1246: a System row of a template, layout or menu now in code
                 var replacedByModels = ConvertedKinds.Contains(def.Kind) && converted.Any(prefix => def.Key.StartsWith(prefix, StringComparison.Ordinal));   // SCRUM-1270
+                // a customized row still wins over a convention; SCRUM-1270 (recovery): not over a converted module, whose old record table the model took over (a published record type would make
+                // it again, empty) and whose old addresses redirect to the module's screens (a published page would keep answering there, on retired data sources)
+                if (def.IsCustomized && !replacedByModels) continue;
                 if (!registered && !replacedByModels && !kind.SupersededByConvention(def.Key, published.PayloadJson)) continue;
+                if (def.IsCustomized) retiredCustomized?.Add($"{def.Kind} {def.Key}");
                 var now = DateTime.UtcNow;
                 published.Status = DefinitionStatus.Retired;          // the rows stay (history, a roll-back); the engine now derives the definition
                 published.RetiredAtUtc = now;

@@ -193,7 +193,7 @@ public static class ModelSql
         """;
 }
 
-/// <summary>One planned schema change: create-schema, create-table, add-column, add-index or widen-column, with its SQL; SCRUM-1270: move-table, rename-table, rename-column and fill-choice of a converted model.</summary>
+/// <summary>One planned schema change: create-schema, create-table, add-column, add-index or widen-column, with its SQL; SCRUM-1270: move-table, rename-table, rename-column and fill-choice of a converted model, and drop-empty-table (an empty model table made over a half move, only while it has no row).</summary>
 public sealed record SchemaChange(string Change, string Module, string? Model, string Target, string Sql);
 
 /// <summary>SCRUM-1257: one schema change that was run: <c>applied</c> or <c>failed</c> (with the error).</summary>
@@ -253,17 +253,23 @@ public static class ModelSchemaPlanner
     /// SCRUM-1270: the move of the record table a model was converted from (<see cref="ModelLegacy"/>), planned when the model's table does not exist and the old table does: transfer to the module's
     /// schema, rename to the model slug, rename the system columns and the mapped field columns that exist (<paramref name="oldColumns"/>). Every name is checked and bracketed or quoted.
     /// </summary>
-    public static IReadOnlyList<SchemaChange> Move(ModelTable model, IReadOnlyCollection<string> oldColumns)
+    /// <remarks>
+    /// SCRUM-1270 (recovery): <paramref name="transferred"/> is a table already in the module's schema under its old name (a move that stopped after its transfer, before the move ran as one
+    /// transaction): only the renames are planned. <paramref name="replaceEmpty"/> is a model table that exists but is empty (made over such a half move): it is dropped first, and only when it has
+    /// no row (the statement refuses otherwise, so the move as a whole fails and nothing is lost). The applier runs the move in one transaction.
+    /// </remarks>
+    public static IReadOnlyList<SchemaChange> Move(ModelTable model, IReadOnlyCollection<string> oldColumns, bool transferred = false, bool replaceEmpty = false)
     {
         if (model.Legacy is not { } legacy) return [];
-        var old = RecordSql.TableName(legacy.RecordType);
         var target = ModelSql.Table(model.Module, model.Slug);
-        var moved = ModelSql.Name(model.Module) + ".[" + old + "]";
-        var changes = new List<SchemaChange>
-        {
-            new("move-table", model.Module, model.Slug, target, $"ALTER SCHEMA {ModelSql.Name(model.Module)} TRANSFER {RecordSql.Quoted(legacy.RecordType)};"),
-            new("rename-table", model.Module, model.Slug, target, $"EXEC sp_rename N'{moved}', N'{model.Slug}';"),
-        };
+        var moved = TransferredName(model.Module, legacy);
+        var changes = new List<SchemaChange>();
+        if (replaceEmpty)
+            changes.Add(new("drop-empty-table", model.Module, model.Slug, target,
+                $"IF EXISTS (SELECT 1 FROM {target}) THROW 50000, N'{target} has rows; the record table of {legacy.RecordType} is not moved over it.', 1; DROP TABLE {target};"));
+        if (!transferred)
+            changes.Add(new("move-table", model.Module, model.Slug, target, $"ALTER SCHEMA {ModelSql.Name(model.Module)} TRANSFER {RecordSql.Quoted(legacy.RecordType)};"));
+        changes.Add(new("rename-table", model.Module, model.Slug, target, $"EXEC sp_rename N'{moved}', N'{model.Slug}';"));
         var has = oldColumns.ToHashSet(StringComparer.OrdinalIgnoreCase);
         var renames = ModelLegacy.SystemColumns.Select(c => (c.Old, c.Slug)).Concat(legacy.Columns.Select(c => (Old: c.Key, Slug: c.Value)));
         foreach (var (column, slug) in renames)
@@ -274,14 +280,49 @@ public static class ModelSchemaPlanner
         return changes;
     }
 
-    /// <summary>SCRUM-1270: after a move and the columns the model adds, each choice field takes the lower-case value of the value list row its old column pointed to (rows still empty only).</summary>
-    public static IReadOnlyList<SchemaChange> FillChoices(ModelTable model)
+    /// <summary>SCRUM-1270 (recovery): the name a record table has in the module's schema after its transfer and before its rename, <c>[module].[old_name]</c>.</summary>
+    public static string TransferredName(string module, ModelLegacy legacy) => ModelSql.Name(module) + ".[" + RecordSql.TableName(legacy.RecordType) + "]";
+
+    /// <summary>
+    /// SCRUM-1270 (recovery): the column renames a moved table still lacks: a system or mapped column that still has its old name while the slug is missing (a rename that failed or did not run).
+    /// Planned before the columns the model adds, so a field slug is never added empty next to the column that holds its data. A change of case only (Id to id) is not needed again.
+    /// </summary>
+    public static IReadOnlyList<SchemaChange> Resume(ModelTable model, ExistingTable existing)
     {
         if (model.Legacy is not { } legacy) return [];
         var target = ModelSql.Table(model.Module, model.Slug);
-        return legacy.Choices.Where(c => model.Fields.Any(f => f.Slug == c.Field && f.Type == "choice")).Select(c => new SchemaChange("fill-choice", model.Module, model.Slug, target + "." + ModelSql.Name(c.Field),
-            $"UPDATE t SET t.{ModelSql.Name(c.Field)} = LOWER(v.[{c.Value}]) FROM {target} t INNER JOIN {RecordSql.Quoted(c.RecordType)} v ON v.[Id] = t.[{c.Column}] WHERE t.{ModelSql.Name(c.Field)} IS NULL;")).ToList();
+        var renames = ModelLegacy.SystemColumns.Select(c => (c.Old, c.Slug)).Concat(legacy.Columns.Select(c => (Old: c.Key, Slug: c.Value)));
+        var actual = existing.Columns.Keys.ToDictionary(k => k, k => k, StringComparer.OrdinalIgnoreCase);
+        return renames.Where(r => actual.ContainsKey(r.Old) && !actual.ContainsKey(r.Slug))
+            .Select(r => new SchemaChange("rename-column", model.Module, model.Slug, target + "." + ModelSql.Name(r.Slug), $"EXEC sp_rename N'{target}.[{actual[r.Old]}]', N'{r.Slug}', N'COLUMN';"))
+            .ToList();
     }
+
+    /// <summary>
+    /// SCRUM-1270: each choice field takes the lower-case value of the value list row its old column pointed to (rows still empty only, so it is safe to run again). With <paramref name="existing"/>,
+    /// only the fills whose old column the table still has; the applier runs one again at every start until no row waits for it, so a fill that failed is not lost.
+    /// </summary>
+    public static IReadOnlyList<SchemaChange> FillChoices(ModelTable model, ExistingTable? existing = null)
+    {
+        if (model.Legacy is null) return [];
+        return Fills(model, existing).Select(c => FillChoice(model, c)).ToList();
+    }
+
+    /// <summary>SCRUM-1270 (recovery): the choice fills of a converted model into its choice fields; with <paramref name="existing"/>, those whose old column the table still has.</summary>
+    public static IEnumerable<ModelLegacyChoice> Fills(ModelTable model, ExistingTable? existing = null)
+        => (model.Legacy?.Choices ?? []).Where(c => model.Fields.Any(f => f.Slug == c.Field && f.Type == "choice") && (existing is null || existing.Columns.ContainsKey(c.Column)));
+
+    /// <summary>SCRUM-1270: the fill of one choice field (rows still empty only).</summary>
+    public static SchemaChange FillChoice(ModelTable model, ModelLegacyChoice c)
+    {
+        var target = ModelSql.Table(model.Module, model.Slug);
+        return new SchemaChange("fill-choice", model.Module, model.Slug, target + "." + ModelSql.Name(c.Field),
+            $"UPDATE t SET t.{ModelSql.Name(c.Field)} = LOWER(v.[{c.Value}]) FROM {target} t INNER JOIN {RecordSql.Quoted(c.RecordType)} v ON v.[Id] = t.[{c.Column}] WHERE t.{ModelSql.Name(c.Field)} IS NULL;");
+    }
+
+    /// <summary>SCRUM-1270 (recovery): 1 when a row still waits for the fill of <paramref name="choice"/> (its old column points to a value list row, its choice is empty), else 0.</summary>
+    public static string ChoicePending(ModelTable model, ModelLegacyChoice choice)
+        => $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {ModelSql.Table(model.Module, model.Slug)} t INNER JOIN {RecordSql.Quoted(choice.RecordType)} v ON v.[Id] = t.[{choice.Column}] WHERE t.{ModelSql.Name(choice.Field)} IS NULL) THEN 1 ELSE 0 END;";
 
     /// <summary>True when <paramref name="wanted"/> holds every value of <paramref name="declared"/>: a longer text, or a decimal with as many integer digits and as many decimals or more.</summary>
     public static bool Widens(string declared, string wanted)
@@ -393,41 +434,59 @@ public static class ModelSchemaApplier
                 try { existing = exists ? await ReadAsync(db, model, ct) : null; }
                 catch (DbException ex) { problems.Add($"model {model.Module}.{model.Slug}: {ex.Message}"); continue; }
                 // SCRUM-1270: a converted model takes over its record table once, with every row, instead of a new empty table: at start, after a migrator package and when a change set publishes
-                // the model (the release step); a plan (dry run) lists the move and leaves the columns the model adds for after it
-                var moved = false;
-                if (existing is null && model.Legacy is not null)
+                // the model (the release step); a plan (dry run) lists the move and leaves the columns the model adds for after it. Recovery: the move runs as one transaction (all or nothing);
+                // a move that stopped halfway before that (the table transferred but not renamed, an empty model table made over it, a column not renamed, a choice not filled) is finished
+                if (model.Legacy is { } legacy)
                 {
-                    List<string> oldColumns;
-                    try { oldColumns = await LegacyColumnsAsync(db, model.Legacy, ct); }
-                    catch (DbException ex) { problems.Add($"model {model.Module}.{model.Slug}: {ex.Message}"); continue; }
-                    if (oldColumns.Count > 0)
+                    var where = $"model {model.Module}.{model.Slug}";
+                    LegacySource? source;
+                    try { source = await LegacySourceAsync(db, model, legacy, existing is not null, ct); }
+                    catch (DbException ex) { problems.Add($"{where}: {ex.Message}"); continue; }
+                    if (source is { Blocked: true }) { problems.Add($"{where}: both its table and the record table of {legacy.RecordType} have rows; the record table is not moved over it, merge them by hand."); source = null; }
+                    if (source is not null)
                     {
-                        var move = ModelSchemaPlanner.Move(model, oldColumns);
+                        var move = ModelSchemaPlanner.Move(model, source.Columns, source.Transferred, replaceEmpty: existing is not null);
                         planned.AddRange(move);
-                        if (dryRun) continue;
-                        var failed = false;
-                        foreach (var change in move)
-                            if (await RunAsync(db, change, model.Version, ledger, problems, ct)) applied++;
-                            else { failed = true; break; }
-                        if (failed) { problems.Add($"model {model.Module}.{model.Slug}: the table of {model.Legacy.RecordType} was not moved; the model's table waits (nothing is created over it)."); continue; }
+                        if (dryRun) { planned.AddRange(ModelSchemaPlanner.FillChoices(model)); continue; }
+                        var (ok, count) = await RunAllAsync(db, move, model.Version, ledger, problems, ct);
+                        applied += count;
+                        if (!ok) { problems.Add($"{where}: the table of {legacy.RecordType} was not moved (the move was rolled back as a whole); the model's table waits, the move runs again at the next start."); continue; }
                         try { existing = await ReadAsync(db, model, ct); }
-                        catch (DbException ex) { problems.Add($"model {model.Module}.{model.Slug}: {ex.Message}"); continue; }
-                        if (existing is null) { problems.Add($"model {model.Module}.{model.Slug}: the moved table of {model.Legacy.RecordType} is not found; the model's table waits."); continue; }
-                        moved = true;
+                        catch (DbException ex) { problems.Add($"{where}: {ex.Message}"); continue; }
+                        if (existing is null) { problems.Add($"{where}: the moved table of {legacy.RecordType} is not found; the model's table waits."); continue; }
+                    }
+                    if (existing is not null && ModelSchemaPlanner.Resume(model, existing) is { Count: > 0 } resume)
+                    {
+                        planned.AddRange(resume);
+                        if (!dryRun)
+                        {
+                            var (ok, count) = await RunAllAsync(db, resume, model.Version, ledger, problems, ct);
+                            applied += count;
+                            // the slugs are not added empty next to the columns that hold their data
+                            if (!ok) { problems.Add($"{where}: the columns of the moved table were not renamed; the columns the model adds wait for the next start."); continue; }
+                            try { existing = await ReadAsync(db, model, ct); }
+                            catch (DbException ex) { problems.Add($"{where}: {ex.Message}"); continue; }
+                        }
                     }
                 }
                 var (changes, refused) = ModelSchemaPlanner.Plan(model, existing);
                 problems.AddRange(refused);
                 planned.AddRange(changes);
-                if (dryRun) continue;
-                foreach (var change in changes)
-                    if (await RunAsync(db, change, model.Version, ledger, problems, ct)) applied++;
-                    else if (change.Change == "create-table") break;
-                if (moved)
-                    foreach (var change in ModelSchemaPlanner.FillChoices(model))
-                    {
-                        planned.Add(change);
+                if (!dryRun)
+                    foreach (var change in changes)
                         if (await RunAsync(db, change, model.Version, ledger, problems, ct)) applied++;
+                        else if (change.Change == "create-table") break;
+                // SCRUM-1270 (recovery): a choice fill runs while a row waits for it, not only right after the move, so a fill that failed is done at the next start
+                if (existing is not null)
+                    foreach (var choice in ModelSchemaPlanner.Fills(model, existing))
+                    {
+                        var fill = ModelSchemaPlanner.FillChoice(model, choice);
+                        bool pending;
+                        try { pending = await ChoicePendingAsync(db, model, choice, existing, ct); }
+                        catch (DbException ex) { problems.Add($"{fill.Change} {fill.Target}: {ex.Message}"); continue; }
+                        if (!pending) continue;
+                        planned.Add(fill);
+                        if (!dryRun && await RunAsync(db, fill, model.Version, ledger, problems, ct)) applied++;
                     }
             }
             done.AddRange(ledger);
@@ -470,12 +529,73 @@ public static class ModelSchemaApplier
         await WriteLedgerAsync(db, ledger, actor, changeSet, [], ct);
     }
 
-    /// <summary>SCRUM-1270: the columns of the record table a model was converted from; empty when that table does not exist (never moved, or already moved).</summary>
-    private static async Task<List<string>> LegacyColumnsAsync(PEMSDbContext db, ModelLegacy legacy, CancellationToken ct)
+    /// <summary>
+    /// SCRUM-1270: the record table a model takes over: its columns and whether it is already in the module's schema under its old name (a half move); null when there is none to take (never
+    /// there, already moved, or, when the model's table exists, empty). <see cref="LegacySource.Blocked"/>: the model's table exists and both have rows, so nothing is moved.
+    /// </summary>
+    private sealed record LegacySource(IReadOnlyCollection<string> Columns, bool Transferred, bool Blocked = false);
+
+    private static async Task<LegacySource?> LegacySourceAsync(PEMSDbContext db, ModelTable model, ModelLegacy legacy, bool targetExists, CancellationToken ct)
     {
-        var name = RecordSql.Quoted(legacy.RecordType);
-        if (Convert.ToInt32(await RecordDb.ScalarAsync(db, RecordSql.TableExists.Replace("@table", "@p0"), [name], ct), CultureInfo.InvariantCulture) == 0) return [];
-        return (await RecordDb.RowsAsync(db, ModelSql.Columns.Replace("@table", "@p0"), [name], ["name", "type", "max", "precision", "scale"], ct)).Select(r => (string)r["name"]!).ToList();
+        var transferred = ModelSchemaPlanner.TransferredName(model.Module, legacy);
+        var columns = await ColumnsOfAsync(db, transferred, ct);
+        var table = transferred;
+        if (columns.Count == 0) { table = RecordSql.Quoted(legacy.RecordType); columns = await ColumnsOfAsync(db, table, ct); }
+        if (columns.Count == 0) return null;
+        var source = new LegacySource(columns, table == transferred);
+        if (!targetExists) return source;
+        // the model's table exists too: an empty one made over a half move gives way to the old rows; an empty old table (made again by the record schema) is left alone
+        if (!await HasRowsAsync(db, table, ct)) return null;
+        return await HasRowsAsync(db, ModelSql.Table(model.Module, model.Slug), ct) ? source with { Blocked = true } : source;
+    }
+
+    /// <summary>The columns of a table (a bracketed two-part name built from checked keys); empty when the table does not exist.</summary>
+    private static async Task<List<string>> ColumnsOfAsync(PEMSDbContext db, string table, CancellationToken ct)
+    {
+        if (Convert.ToInt32(await RecordDb.ScalarAsync(db, RecordSql.TableExists.Replace("@table", "@p0"), [table], ct), CultureInfo.InvariantCulture) == 0) return [];
+        return (await RecordDb.RowsAsync(db, ModelSql.Columns.Replace("@table", "@p0"), [table], ["name", "type", "max", "precision", "scale"], ct)).Select(r => (string)r["name"]!).ToList();
+    }
+
+    private static async Task<bool> HasRowsAsync(PEMSDbContext db, string table, CancellationToken ct)
+        => Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {table}) THEN 1 ELSE 0 END;", [], ct), CultureInfo.InvariantCulture) == 1;
+
+    /// <summary>SCRUM-1270 (recovery): whether a row still waits for a choice fill; never when the value list's table is gone; always when the choice column is not there yet (a plan, or just added).</summary>
+    private static async Task<bool> ChoicePendingAsync(PEMSDbContext db, ModelTable model, ModelLegacyChoice choice, ExistingTable existing, CancellationToken ct)
+    {
+        if (Convert.ToInt32(await RecordDb.ScalarAsync(db, RecordSql.TableExists.Replace("@table", "@p0"), [RecordSql.Quoted(choice.RecordType)], ct), CultureInfo.InvariantCulture) == 0) return false;
+        if (!existing.Columns.ContainsKey(choice.Field)) return true;
+        return Convert.ToInt32(await RecordDb.ScalarAsync(db, ModelSchemaPlanner.ChoicePending(model, choice), [], ct), CultureInfo.InvariantCulture) == 1;
+    }
+
+    /// <summary>
+    /// SCRUM-1270 (recovery): runs <paramref name="changes"/> as one: in a transaction of its own, or in the running one (a change set's, which fails as a whole). On a failure nothing of them stays:
+    /// the ones that ran are rolled back and written to the ledger as failed. Returns whether all ran and how many were applied.
+    /// </summary>
+    private static async Task<(bool Ok, int Applied)> RunAllAsync(PEMSDbContext db, IReadOnlyList<SchemaChange> changes, int version, List<SchemaResult> ledger, List<string> problems, CancellationToken ct)
+    {
+        var results = new List<SchemaResult>();
+        var ok = true;
+        await using (var own = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null)
+        {
+            foreach (var change in changes)
+                if (!await RunAsync(db, change, version, results, problems, ct)) { ok = false; break; }
+            if (own is not null)
+            {
+                try
+                {
+                    if (ok) await own.CommitAsync(ct);
+                    else await own.RollbackAsync(ct);
+                }
+                catch (Exception ex) when (ex is DbException or InvalidOperationException)
+                {
+                    if (ok) problems.Add($"model schema: the move could not be committed: {ex.Message}");
+                    ok = false;   // a failed rollback: the server has already rolled the transaction back
+                }
+            }
+        }
+        if (!ok) results = results.Select(r => r.Result == "applied" ? r with { Result = "failed", Error = "rolled back: another step of the same move failed" } : r).ToList();
+        ledger.AddRange(results);
+        return (ok, ok ? results.Count : 0);
     }
 
     private static async Task<ExistingTable?> ReadAsync(PEMSDbContext db, ModelTable model, CancellationToken ct)

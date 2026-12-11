@@ -141,6 +141,45 @@ public sealed class ModelSchemaTests
     }
 
     [Fact]
+    public void A_move_that_stopped_halfway_is_finished_not_planned_over()   // SCRUM-1270 (recovery)
+    {
+        const string converted = """
+            { "fields": [
+                { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } },
+                { "slug": "kind", "type": "choice", "title": { "fa": "نوع", "en": "Kind" }, "choices": [ { "slug": "rating", "title": { "fa": "امتیاز", "en": "Rating" } } ] } ],
+              "legacy": { "recordType": "test-question", "columns": { "itemOrder": "item-order" },
+                          "choices": [ { "column": "kindId", "field": "kind", "recordType": "test-question-kind", "value": "code" } ] } }
+            """;
+        var table = ModelTable.Parse("survey", "question", (JsonObject)JsonNode.Parse(converted)!, 1);
+        // the table was transferred but not renamed: only the renames are planned, from its name in the module's schema
+        var renameOnly = ModelSchemaPlanner.Move(table, ["Id", "itemOrder"], transferred: true);
+        Assert.DoesNotContain(renameOnly, c => c.Change == "move-table");
+        Assert.Equal("EXEC sp_rename N'[survey].[test_question]', N'question';", renameOnly[0].Sql);
+        // an empty model table was made over the half move: it is dropped first, only while it has no row
+        var over = ModelSchemaPlanner.Move(table, ["Id", "itemOrder"], transferred: true, replaceEmpty: true);
+        Assert.Equal("drop-empty-table", over[0].Change);
+        Assert.StartsWith("IF EXISTS (SELECT 1 FROM [survey].[question]) THROW 50000,", over[0].Sql, StringComparison.Ordinal);
+        Assert.EndsWith("DROP TABLE [survey].[question];", over[0].Sql, StringComparison.Ordinal);
+        // a rename that did not run is planned again; a change of case only is not; nothing is planned for a column already renamed
+        var halfRenamed = new ExistingTable(new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Id"] = "int", ["record-key"] = "nvarchar(100)", ["IsActive"] = "bit", ["itemOrder"] = "int", ["kindId"] = "int",
+        }, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+        var resume = ModelSchemaPlanner.Resume(table, halfRenamed);
+        Assert.Contains(resume, c => c.Sql == "EXEC sp_rename N'[survey].[question].[itemOrder]', N'item-order', N'COLUMN';");
+        Assert.Contains(resume, c => c.Sql == "EXEC sp_rename N'[survey].[question].[IsActive]', N'is-active', N'COLUMN';");
+        Assert.DoesNotContain(resume, c => c.Sql.Contains("[Id]", StringComparison.Ordinal) || c.Sql.Contains("RecordKey", StringComparison.Ordinal));
+        Assert.Equal(2, resume.Count);
+        // the planner would otherwise add item-order empty next to itemOrder: the applier runs the renames first
+        Assert.Contains(ModelSchemaPlanner.Plan(table, halfRenamed).Changes, c => c.Change == "add-column" && c.Target.EndsWith("[item-order]", StringComparison.Ordinal));
+        // a choice fill is planned while the old column is there (the applier asks whether a row still waits); not on a table without it
+        Assert.Single(ModelSchemaPlanner.FillChoices(table, halfRenamed));
+        Assert.Empty(ModelSchemaPlanner.FillChoices(table, new ExistingTable(new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["id"] = "int" }, new HashSet<string>())));
+        Assert.Equal("SELECT CASE WHEN EXISTS (SELECT 1 FROM [survey].[question] t INNER JOIN [mod].[test_question_kind] v ON v.[Id] = t.[kindId] WHERE t.[kind] IS NULL) THEN 1 ELSE 0 END;",
+            ModelSchemaPlanner.ChoicePending(table, table.Legacy!.Choices[0]));
+    }
+
+    [Fact]
     public void Names_are_slugs_only()
     {
         Assert.Equal("[work-orders].[work-order]", ModelSql.Table("work-orders", "work-order"));
