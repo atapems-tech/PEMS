@@ -31,12 +31,10 @@ document.querySelectorAll('.pems-sidebar .nav-link, .pems-sidebar .nav-section-t
             var rail = box.querySelector(':scope > .pems-mailbox__rail');
             if (!rail || rail.querySelector('.pems-mailbox__rail-toggle')) return;
 
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'pems-mailbox__rail-toggle';
-            var icon = document.createElement('i');
-            icon.setAttribute('aria-hidden', 'true');
-            btn.appendChild(icon);
+            // SCRUM-1280: the button is the shell's mailbox-rail-toggle script template (pems-template.js), not built here
+            if (!window.PemsTemplate) return;
+            var btn = window.PemsTemplate.clone('mailbox-rail-toggle');
+            var icon = btn.querySelector('[data-slot="icon"]');
 
             function apply(collapsed) {
                 box.classList.toggle('is-rail-collapsed', collapsed);

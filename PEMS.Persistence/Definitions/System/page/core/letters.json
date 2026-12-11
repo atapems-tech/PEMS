@@ -285,7 +285,7 @@
           }
         }
       ],
-      "sideFooter": [
+      "side-footer": [
         {
           "id": "rail-footer",
           "component": "side-panel-nav",
