@@ -7,9 +7,11 @@ namespace PEMS.Persistence.Services;
 /// <summary>The definition workbench (SCRUM-449): resolves a definition by app, kind and key, takes the latest revisions and runs the definition service; see <see cref="IDefinitionWorkbench"/>.</summary>
 /// <remarks>
 /// SCRUM-1259, SCRUM-1262: the keyed checks of the kind (<see cref="IDefinitionKeyedCheck"/>, the fields of a screen against its model) run inside <c>IDefinitionService.ValidateAsync</c> and
-/// <c>PublishAsync</c>, so validate and publish here refuse what the REST API and the change sets refuse.
+/// <c>PublishAsync</c>, so validate and publish here refuse what the REST API and the change sets refuse. SCRUM-1261: with <paramref name="sets"/>, a module, model, screen or workflow is
+/// published through the change set that holds its draft (<see cref="IDefinitionSetPublisher"/>), never on its own.
 /// </remarks>
-public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinitionImpact impact, Microsoft.Extensions.Configuration.IConfiguration? configuration = null) : IDefinitionWorkbench
+public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinitionImpact impact, Microsoft.Extensions.Configuration.IConfiguration? configuration = null,
+    IDefinitionSetPublisher? sets = null) : IDefinitionWorkbench
 {
     public async Task<(bool Success, string? Error)> CreateAsync(string kind, string key, string? appKey, string titleEn, string titleFa, string payloadJson, string? changeSummary, string actor)
     {
@@ -60,6 +62,8 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         // publishing a draft that was not validated validates it first: one step for the designer, the same checks as the REST API
         var validated = await definitions.ValidateAsync(id.Value, draft.Value!.Info.Revision, actor);
         if (!validated.Success) return Answer(validated);
+        // SCRUM-1261: the four kinds are published through their change set (one transaction with the schema and the ledger, undone as a set)
+        if (sets is not null && await sets.PublishDefinitionAsync(id.Value, actor) is { } viaSet) return viaSet.Ok ? (true, null) : (false, viaSet.En);
         return Answer(await definitions.PublishAsync(id.Value, validated.Value!.Info.Revision, actor));
     }
 

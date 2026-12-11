@@ -101,6 +101,14 @@ public static class ChangeSetTables
         return true;
     }
 
+    /// <summary>SCRUM-1261: the change set that holds the draft row of one item (its version <paramref name="version"/>), or null when no set holds it.</summary>
+    public static async Task<int?> SetOfDraftAsync(PEMSDbContext db, string kind, string key, string? payloadJson, int version, CancellationToken ct)
+    {
+        if (!AdminDefinitionTables.TryAddress(kind, key, payloadJson, out var module, out var model, out var slug)) return null;
+        var rows = await AdminDb.RowsAsync(db, $"SELECT TOP (1) [change-set] FROM {VersionTable} WHERE {SameItem} AND [version] = @p4 AND [status] = N'draft';", [kind, module, model, slug, version], ct);
+        return rows.Count > 0 && rows[0][0] is { } set ? (int?)Convert.ToInt32(set, CultureInfo.InvariantCulture) : null;
+    }
+
     private const string SetColumns = "s.[id], s.[name], s.[description], s.[owner], s.[status], s.[published-by], s.[published-at], s.[created-at], " +
         "(SELECT COUNT(*) FROM [admin].[definition-version] v WHERE v.[change-set] = s.[id] AND v.[is-active] = 1)";
 

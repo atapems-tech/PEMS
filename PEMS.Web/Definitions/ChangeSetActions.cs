@@ -60,8 +60,9 @@ internal static class ChangeSetRows
 
 /// <summary>
 /// <c>change-sets</c>: the change sets as rows (newest first): <c>id</c>, <c>name</c>, <c>description</c>, <c>owner</c>, <c>status</c>, <c>statusText</c>, <c>items</c>, <c>createdAt</c>,
-/// <c>publishedBy</c>, <c>publishedAt</c> and what may be done (<c>canReady</c>, <c>canPublish</c>, <c>canSendBack</c>, <c>canUndo</c>, <c>canExport</c>). Filters <c>status</c> and <c>owner</c>
-/// (<c>me</c> is the user); the search matches name, owner and description.
+/// <c>publishedBy</c>, <c>publishedAt</c> and what may be done (<c>canReady</c>, <c>canPublish</c>, <c>canSendBack</c>, <c>canUndo</c>, <c>canExport</c>). Filters <c>status</c>, <c>owner</c>
+/// (<c>me</c> is the user) and <c>id</c> (one set, for the buttons of its page); the search matches name, owner and description. SCRUM-1261: what may be done follows the user's rights as the
+/// handlers check them: publish, undo and export need Definitions.Approve; send and send back need the set to be the user's own, or Definitions.Approve.
 /// </summary>
 public sealed class ChangeSetsGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
 {
@@ -77,18 +78,40 @@ public sealed class ChangeSetsGridProvider(IServiceScopeFactory scopes) : IGridD
         var owner = WorkbenchRows.FilterValue(request, "owner");
         if (owner == "me") owner = request.UserName ?? "";
         var sets = await ChangeSetTables.ListAsync(db, status.Length == 0 ? null : status, owner.Length == 0 ? null : owner, ct);
+        if (WorkbenchRows.FilterValue(request, "id") is { Length: > 0 } one) sets = sets.Where(s => ChangeSetRows.Id(one) == s.Id).ToList();
+        var approve = await scope.ServiceProvider.GetRequiredService<IPermissionService>().HasPermissionAsync(request.Roles, "Definitions", "Approve");
         var search = request.Grid.Search?.Trim();
         if (!string.IsNullOrEmpty(search))
             sets = sets.Where(s => s.Name.Contains(search, StringComparison.OrdinalIgnoreCase) || s.Owner.Contains(search, StringComparison.OrdinalIgnoreCase)
                 || (s.Description ?? "").Contains(search, StringComparison.OrdinalIgnoreCase)).ToList();
-        var rows = sets.Select(s => (object)new Dictionary<string, object?>
+        var rows = sets.Select(s =>
         {
-            ["id"] = s.Id, ["name"] = s.Name, ["description"] = s.Description ?? "", ["owner"] = s.Owner, ["status"] = s.Status, ["statusText"] = ChangeSetRows.Status(s.Status, request.Culture),
-            ["items"] = s.Items, ["createdAt"] = ChangeSetRows.Time(s.CreatedAt), ["publishedBy"] = s.PublishedBy ?? "", ["publishedAt"] = ChangeSetRows.Time(s.PublishedAt),
-            ["canReady"] = s.Status == ChangeSetStatus.Open, ["canPublish"] = s.Status is ChangeSetStatus.Open or ChangeSetStatus.Ready, ["canSendBack"] = s.Status == ChangeSetStatus.Ready,
-            ["canUndo"] = s.Status == ChangeSetStatus.Published, ["canExport"] = s.Status == ChangeSetStatus.Published,
+            var row = new Dictionary<string, object?>
+            {
+                ["id"] = s.Id, ["name"] = s.Name, ["description"] = s.Description ?? "", ["owner"] = s.Owner, ["status"] = s.Status, ["statusText"] = ChangeSetRows.Status(s.Status, request.Culture),
+                ["items"] = s.Items, ["createdAt"] = ChangeSetRows.Time(s.CreatedAt), ["publishedBy"] = s.PublishedBy ?? "", ["publishedAt"] = ChangeSetRows.Time(s.PublishedAt),
+            };
+            foreach (var (flag, allowed) in May(s.Status, s.Owner, request.UserName, approve)) row[flag] = allowed;   // SCRUM-1261: a button shows only when it would work
+            return (object)row;
         }).ToList();
         return (ChangeSetRows.Page(rows, request), rows.Count);
+    }
+
+    /// <summary>
+    /// SCRUM-1261: what a user may do with a set in <paramref name="status"/>, as the handlers check it, so a button shows only when it would work: publish, undo and export need
+    /// Definitions.Approve (<paramref name="approve"/>); send and send back need the set to be the user's own, or Definitions.Approve. Pure.
+    /// </summary>
+    public static IReadOnlyDictionary<string, bool> May(string status, string owner, string? user, bool approve)
+    {
+        var mine = approve || string.Equals(owner, user, StringComparison.OrdinalIgnoreCase);
+        return new Dictionary<string, bool>(StringComparer.Ordinal)
+        {
+            ["canReady"] = status == ChangeSetStatus.Open && mine,
+            ["canPublish"] = approve && (status == ChangeSetStatus.Open || status == ChangeSetStatus.Ready),
+            ["canSendBack"] = status == ChangeSetStatus.Ready && mine,
+            ["canUndo"] = approve && status == ChangeSetStatus.Published,
+            ["canExport"] = approve && (status == ChangeSetStatus.Published || status == ChangeSetStatus.Undone),
+        };
     }
 }
 
