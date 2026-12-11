@@ -1,6 +1,13 @@
+using System.Data.Common;
 using System.Globalization;
+using System.Reflection;
 using System.Text.Json.Nodes;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
+using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
@@ -215,5 +222,139 @@ public sealed class ModelFlowSeparationTests
         Assert.All(plain.Statuses, s => Assert.False(s.Responsible));
         Assert.All(plain.Transitions, t => Assert.Null(ModelFlowActors.Refusal(t, new FlowParties(5, 5))));
         Assert.Equal(5, ModelFlowActors.Initiator(plain, [Row("resubmit", 7, "other"), Row(null, 5, "requester")]));   // without start: true a step never moves the initiator
+    }
+
+    // ---- SCRUM-1287 review fix 2: the runtime wiring. ModelFlows.CheckAsync is run itself, through a ServiceCollection, with explicit parties (as MoveAsync and the detail screen pass them),
+    // so dropping the separation check from it, or checking other parties than the given ones, fails here. MoveAsync reads the record over SQL first; its refusal is the heavy test.
+
+    private const string ModelPayload = """
+        { "fields": [
+            { "slug": "title", "type": "text", "maxLength": 120, "title": { "fa": "عنوان", "en": "Title" } },
+            { "slug": "stage", "type": "status", "title": { "fa": "مرحله", "en": "Stage" } } ] }
+        """;
+
+    private static IServiceProvider Services(PEMSDbContext db, string json = Workflow) => new ServiceCollection()
+        .AddSingleton(db)
+        .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("workflow", "desk.ticket", "core", 1, json, "w1")))
+        .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
+        .BuildServiceProvider();
+
+    private static Task<FlowCheck> CheckAsync(IServiceProvider services, string step, FlowParties? parties, string json = Workflow, IReadOnlyCollection<string>? roles = null, object? id = null)
+        => ModelFlows.CheckAsync(services, ModelRecords.Parse("desk", "ticket", ModelPayload), Step(step, json),
+            new Dictionary<string, object?> { ["id"] = id, ["title"] = "Printer", ["stage"] = "approval" }, roles ?? ["Desk.Approver"], "any.login", default, parties);
+
+    private static string? En(FlowCheck check) => check.Reason?.Resolve(CultureInfo.GetCultureInfo("en"));
+
+    [Fact]
+    public async Task CheckAsync_refuses_the_initiator_with_the_given_parties()
+    {
+        await using var db = PemsDbContextFactory.CreateInMemory("flow-sod-" + Guid.NewGuid().ToString("N"));
+        var services = Services(db);
+
+        var refused = await CheckAsync(services, "approve", new FlowParties(5, 5));
+        Assert.Equal((false, true, SeparationEn), (refused.Allowed, refused.Offered, En(refused)));          // offered disabled, with the reason
+        Assert.True((await CheckAsync(services, "approve", new FlowParties(6, 5))).Allowed);                  // another employee
+        Assert.True((await CheckAsync(services, "approve", new FlowParties(null, 5))).Allowed);               // no actor employee: not checked (B2)
+        Assert.True((await CheckAsync(services, "approve", new FlowParties(5, null))).Allowed);               // no initiator employee: not checked
+        Assert.True((await CheckAsync(services, "send-back", new FlowParties(5, 5))).Allowed);               // no forbidInitiator, not a responsible status
+
+        var noRole = await CheckAsync(services, "approve", new FlowParties(5, 5), roles: []);                // the role check comes first: not offered at all
+        Assert.Equal((false, false), (noRole.Allowed, noRole.Offered));
+        Assert.NotEqual(SeparationEn, En(noRole));
+    }
+
+    [Fact]
+    public async Task CheckAsync_refuses_the_initiator_on_a_responsible_status()
+    {
+        var json = Workflow.Replace("""{ "slug": "approval", "title": { "en": "Approval", "fa": "تأیید" } }""",
+            """{ "slug": "approval", "title": { "en": "Approval", "fa": "تأیید" }, "responsible": { "kind": "requester-manager", "level": 1, "skip": "approve" } }""");
+        await using var db = PemsDbContextFactory.CreateInMemory("flow-sod-" + Guid.NewGuid().ToString("N"));
+        var services = Services(db, json);
+
+        var refused = await CheckAsync(services, "send-back", new FlowParties(5, 5), json);
+        Assert.Equal((false, true, "Separation of duties: the workflow initiator cannot act on its approval stages."), (refused.Allowed, refused.Offered, En(refused)));
+        Assert.True((await CheckAsync(services, "send-back", new FlowParties(6, 5), json)).Allowed);
+        Assert.True((await CheckAsync(services, "submit", new FlowParties(5, 5), json)).Allowed);            // leaves a role status
+    }
+
+    [Fact]
+    public async Task CheckAsync_without_parties_never_lets_a_separated_step_through_unchecked()
+    {
+        // no parties given and no record id to read them for: the step is refused, not allowed
+        await using var db = PemsDbContextFactory.CreateInMemory("flow-sod-" + Guid.NewGuid().ToString("N"));
+        var check = await CheckAsync(Services(db), "approve", null);
+        Assert.False(check.Allowed);
+        Assert.True((await CheckAsync(Services(db), "send-back", null)).Allowed);                          // a step without separation reads nothing
+    }
+
+    // ---- SCRUM-1287 review fix 1: the initiator read fails closed. Only "the history table or column is not made yet" (SQL Server 208, 207) means no initiator; any other database error
+    // (a timeout, a deadlock, a lost connection) propagates, so the move fails and nothing is written. The error is thrown where the read opens its connection (no server is reached).
+
+    [Fact]
+    public void Only_a_missing_table_or_column_means_no_initiator_yet()
+    {
+        Assert.True(ModelFlowActors.NotMadeYet(208));    // invalid object name
+        Assert.True(ModelFlowActors.NotMadeYet(207));    // invalid column name
+        Assert.False(ModelFlowActors.NotMadeYet(1205));  // deadlock victim
+        Assert.False(ModelFlowActors.NotMadeYet(-2));    // timeout
+        Assert.False(ModelFlowActors.NotMadeYet(0));
+    }
+
+    [Fact]
+    public async Task The_initiator_read_gives_none_when_the_history_is_not_made_yet()
+    {
+        foreach (var number in new[] { 208, 207 })
+        {
+            await using var db = Failing(SqlError(number));
+            Assert.Null(await ModelFlowActors.InitiatorAsync(db, Flow(), ModelRecords.Parse("desk", "ticket", ModelPayload), 3, default));
+        }
+    }
+
+    [Fact]
+    public async Task The_initiator_read_propagates_every_other_database_error()
+    {
+        foreach (var number in new[] { 1205, -2 })
+        {
+            await using var db = Failing(SqlError(number));
+            // EF may wrap a transient error (deadlock, timeout) for its execution strategy; what counts is that it is not swallowed
+            var thrown = await Assert.ThrowsAnyAsync<Exception>(() => ModelFlowActors.InitiatorAsync(db, Flow(), ModelRecords.Parse("desk", "ticket", ModelPayload), 3, default));
+            var sql = thrown as SqlException ?? thrown.InnerException as SqlException;
+            Assert.Equal(number, sql?.Number);
+        }
+        await using var other = Failing(new LostConnection());
+        await Assert.ThrowsAsync<LostConnection>(() => ModelFlowActors.InitiatorAsync(other, Flow(), ModelRecords.Parse("desk", "ticket", ModelPayload), 3, default));
+    }
+
+    /// <summary>A SQL Server context whose connection fails to open with <paramref name="error"/> (the server name is never resolved).</summary>
+    private static PEMSDbContext Failing(Exception error) => new(new DbContextOptionsBuilder<PEMSDbContext>()
+        .UseSqlServer("Server=flow-sod.invalid;Database=none;Trusted_Connection=True;TrustServerCertificate=True")
+        .AddInterceptors(new FailOpen(error))
+        .Options);
+
+    private sealed class FailOpen(Exception error) : DbConnectionInterceptor
+    {
+        public override ValueTask<InterceptionResult> ConnectionOpeningAsync(DbConnection connection, ConnectionEventData eventData, InterceptionResult result, CancellationToken ct = default) => throw error;
+        public override InterceptionResult ConnectionOpening(DbConnection connection, ConnectionEventData eventData, InterceptionResult result) => throw error;
+    }
+
+    private sealed class LostConnection : DbException
+    {
+        public LostConnection() : base("the connection was lost") { }
+    }
+
+    /// <summary>A SqlException with one error of <paramref name="number"/> (SqlClient makes them only internally, so by reflection).</summary>
+    private static SqlException SqlError(int number)
+    {
+        const BindingFlags Hidden = BindingFlags.NonPublic | BindingFlags.Instance;
+        static object? Default(Type t) => t.IsValueType ? Activator.CreateInstance(t) : t == typeof(string) ? "" : null;
+        var errorCtor = typeof(SqlError).GetConstructors(Hidden).Where(c => c.GetParameters() is [{ ParameterType: var first }, ..] && first == typeof(int)).OrderBy(c => c.GetParameters().Length).First();
+        var args = errorCtor.GetParameters().Select((p, i) => i == 0 ? (object?)number : p.Name == "errorMessage" ? $"synthetic error {number}" : p.HasDefaultValue ? p.DefaultValue : Default(p.ParameterType)).ToArray();
+        var error = (SqlError)errorCtor.Invoke(args);
+        var errors = (SqlErrorCollection)typeof(SqlErrorCollection).GetConstructors(Hidden).Single(c => c.GetParameters().Length == 0).Invoke(null);
+        typeof(SqlErrorCollection).GetMethod("Add", Hidden)!.Invoke(errors, [error]);
+        var create = typeof(SqlException).GetMethods(BindingFlags.NonPublic | BindingFlags.Static)
+            .Where(m => m.Name == "CreateException" && m.GetParameters() is [{ ParameterType: var a }, { ParameterType: var b }, ..] && a == typeof(SqlErrorCollection) && b == typeof(string))
+            .OrderBy(m => m.GetParameters().Length).First();
+        return (SqlException)create.Invoke(null, create.GetParameters().Select((p, i) => i == 0 ? (object?)errors : i == 1 ? "16.0" : p.HasDefaultValue ? p.DefaultValue : Default(p.ParameterType)).ToArray())!;
     }
 }

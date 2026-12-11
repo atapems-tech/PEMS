@@ -62,8 +62,8 @@ public sealed class ModelFlowSeparationSqlTests
 
         var services = new ServiceCollection()
             .AddSingleton(db)
-            .AddSingleton<IDefinitionStore>(new Store(new PublishedDefinition("workflow", "desk.ticket", "core", 1, Workflow, "w1")))
-            .AddSingleton<IDefinitionAccess>(new OpenAccess())
+            .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("workflow", "desk.ticket", "core", 1, Workflow, "w1")))
+            .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
             .BuildServiceProvider();
         return new Seeded(type, flow, id, requester.EmployeeId, approver.EmployeeId, services);
     }
@@ -112,18 +112,5 @@ public sealed class ModelFlowSeparationSqlTests
         // a row already written before the column stays null and gives no initiator
         await db.Database.ExecuteSqlRawAsync("UPDATE [admin].[workflow-history] SET [employee] = NULL WHERE [module] = N'desk' AND [record] = {0} AND [transition] IS NULL;", s.Ticket);
         Assert.Null(await ModelFlowActors.InitiatorAsync(db, s.Flow, s.Type, s.Ticket, default));
-    }
-
-    private sealed class Store(params PublishedDefinition[] definitions) : IDefinitionStore
-    {
-        public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
-            => Task.FromResult(definitions.FirstOrDefault(d => d.Kind == kind && d.Key == key));
-        public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
-            => Task.FromResult<IReadOnlyList<PublishedDefinition>>(definitions.Where(d => d.Kind == kind).ToList());
-    }
-
-    private sealed class OpenAccess : IDefinitionAccess
-    {
-        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(true);
     }
 }

@@ -1,5 +1,5 @@
-using System.Data.Common;
 using System.Globalization;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
@@ -85,7 +85,16 @@ public static class ModelFlowActors
     public static async Task<int?> EmployeeOfAsync(PEMSDbContext db, string? userName, CancellationToken ct)
         => string.IsNullOrEmpty(userName) ? null : await db.Users.Where(u => u.UserName == userName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);
 
-    /// <summary>The initiator of one record from its history (null when the history table or its employee column is not made yet).</summary>
+    /// <summary>
+    /// Whether a SQL Server error number says the history table or one of its columns is not made yet: 208 (invalid object name) or 207 (invalid column name). Only these mean "no
+    /// initiator yet"; any other error (a timeout, a deadlock, a lost connection) is no answer, so the check fails closed and the step is not taken.
+    /// </summary>
+    public static bool NotMadeYet(int sqlErrorNumber) => sqlErrorNumber is 207 or 208;
+
+    /// <summary>
+    /// The initiator of one record from its history: null when the history table or its employee column is not made yet (<see cref="NotMadeYet"/>). Every other database error propagates, so a
+    /// step with separation of duties fails (nothing is written) rather than being let through unchecked (SCRUM-1287 review: the old engine never skips silently).
+    /// </summary>
     public static async Task<int?> InitiatorAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, CancellationToken ct)
     {
         RecordSql.IsModelKey(type.Key, out var module, out var model);
@@ -98,7 +107,7 @@ public static class ModelFlowActors
             var rows = await RecordDb.RowsAsync(db, StartRowsSelect.Replace("{0}", list, StringComparison.Ordinal), parameters, ["transition", "employee", "legacy"], ct);
             return Initiator(flow, rows);
         }
-        catch (DbException) { return null; }
+        catch (SqlException e) when (NotMadeYet(e.Number)) { return null; }
     }
 
     /// <summary>The parties of a step on record <paramref name="id"/> by <paramref name="userName"/>.</summary>
