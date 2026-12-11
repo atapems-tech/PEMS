@@ -7,12 +7,12 @@ namespace PEMS.Tests.Definitions;
 /// <summary>SCRUM-1252 (design §3.4c): the admin module is shipped as definitions and its tables [admin].[...] come from the same schema applier as every module.</summary>
 public sealed class AdminModuleTests
 {
-    private static readonly string[] Expected = ["change-set", "definition-grant", "definition-reference", "definition-version", "model", "module", "schema-ledger", "screen", "workflow"];
+    private static readonly string[] Expected = ["change-set", "definition-grant", "definition-reference", "definition-version", "model", "module", "schema-ledger", "screen", "workflow-history", "workflow"];   // SCRUM-1264: the workflow history (ordinal file order: "-" before ".")
 
     private static Dictionary<string, ModelTable> Tables() => AdminModule.ShippedModels().Select(ModelTable.From).OfType<ModelTable>().ToDictionary(t => t.Slug, StringComparer.Ordinal);
 
     [Fact]
-    public void The_admin_module_ships_its_nine_models_and_each_is_valid()
+    public void The_admin_module_ships_its_models_and_each_is_valid()
     {
         var shipped = AdminModule.ShippedModels();
         Assert.Equal(Expected.Select(s => "admin." + s).ToList(), shipped.Select(d => d.Key).ToList());
@@ -60,5 +60,17 @@ public sealed class AdminModuleTests
         var columns = insert.Split(',').Select(c => c.Trim().Trim('[', ']')).ToList();
         Assert.Equal(10, columns.Count);   // SCRUM-1257: the change set too
         Assert.All(columns, c => Assert.Contains(c, fields));
+    }
+
+    [Fact]
+    public void The_workflow_history_insert_and_select_name_the_columns_of_the_workflow_history_model()
+    {
+        var fields = Tables()["workflow-history"].Fields.Select(f => f.Slug).Concat(Slug.SystemColumns).ToHashSet(StringComparer.Ordinal);
+        var insert = Regex.Match(ModelFlows.HistoryInsert, @"INSERT INTO \[admin\]\.\[workflow-history\] \(([^)]*)\)").Groups[1].Value;
+        var columns = insert.Split(',').Select(c => c.Trim().Trim('[', ']')).ToList();
+        Assert.Equal(9, columns.Count);
+        Assert.All(columns, c => Assert.Contains(c, fields));
+        foreach (Match m in Regex.Matches(ModelFlows.HistorySelect, @"\[([a-z-]+)\]"))
+            if (m.Groups[1].Value != "admin") Assert.Contains(m.Groups[1].Value, fields.Append("workflow-history"));
     }
 }

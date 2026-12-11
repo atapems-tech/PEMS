@@ -9,7 +9,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>
 /// SCRUM-1252 (design §3.4c): <c>admin</c> is a module like any other. Its models are shipped definitions (<c>model/core/admin.*.json</c>: module, model, screen, workflow, definition-version,
-/// definition-reference, definition-grant, change-set, schema-ledger) and the same <see cref="ModelSchemaApplier"/> that makes every module's tables makes <c>[admin].[...]</c>: no EF migration and
+/// definition-reference, definition-grant, change-set, schema-ledger; SCRUM-1264: workflow-history) and the same <see cref="ModelSchemaApplier"/> that makes every module's tables makes <c>[admin].[...]</c>: no EF migration and
 /// no special code for the definition tables. At start the admin module's own models are read from the shipped files (the bootstrap), because the store that reads <c>[admin]</c> needs them first.
 /// </summary>
 public static class AdminModule

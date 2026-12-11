@@ -127,6 +127,8 @@ public static class ModelDefaults
 {
     public const string DetailSuffix = "_detail";
     public const string OptionsSuffix = "options";
+    /// <summary>SCRUM-1264: the data source <c>m.x.workflow</c> (the record's statuses, transitions and history) and the action <c>m.x.transition</c> of a model with a workflow.</summary>
+    public const string WorkflowSuffix = "workflow", TransitionSuffix = "transition";
     public static readonly IReadOnlyList<string> Actions = ["save", "delete", "export"];
 
     private static JsonObject T(string en, string fa) => new() { ["en"] = en, ["fa"] = fa };
@@ -229,8 +231,11 @@ public static class ModelDefaults
         };
     }
 
-    /// <summary>The detail screen <c>/m/x/{id}</c>: the read-only fields (or the arranged ones) of the row of <c>params.id</c>, with back to the list and edit.</summary>
-    public static JsonObject DetailPage(ModelInfo model, ScreenArrangement? arrangement = null)
+    /// <summary>
+    /// The detail screen <c>/m/x/{id}</c>: the read-only fields (or the arranged ones) of the row of <c>params.id</c>, with back to the list and edit. SCRUM-1264: with <paramref name="workflow"/> (the
+    /// model has a workflow that drives its status) also the workflow of the record: its statuses, the buttons of the transitions the user may take, and the history.
+    /// </summary>
+    public static JsonObject DetailPage(ModelInfo model, ScreenArrangement? arrangement = null, bool workflow = false)
     {
         arrangement ??= ScreenArrangement.None;
         var fields = new JsonArray();
@@ -240,7 +245,7 @@ public static class ModelDefaults
             if (f.Multiline) field["wide"] = true;
             fields.Add(field);
         }
-        return new JsonObject
+        var result = new JsonObject
         {
             ["layout"] = "detail-page",
             ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "read"),
@@ -257,7 +262,35 @@ public static class ModelDefaults
                 ["editLabel"] = T("Edit", "ویرایش"),
             },
         };
+        if (workflow && result["args"] is JsonObject args)
+        {
+            args["workflowUrl"] = "/d/" + model.Key + "." + WorkflowSuffix + "?f.id={{params.id|url}}";
+            args["workflowAction"] = "/a/" + model.Key + "." + TransitionSuffix;
+        }
+        return result;
     }
+
+    /// <summary>SCRUM-1264: the data source <c>m.x.workflow</c> of the detail screen: the record's statuses, the transitions the user may take, and its history (<see cref="ModelWorkflowProvider"/>).</summary>
+    public static JsonObject WorkflowSource(ModelInfo model) => new()
+    {
+        ["kind"] = "grid",
+        ["provider"] = "model-workflow",
+        ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "read"),
+        ["parameters"] = new JsonObject { ["recordType"] = model.Key },
+    };
+
+    /// <summary>
+    /// SCRUM-1264: the action <c>m.x.transition</c> the transition buttons post to (<c>workflow.transition</c>); it needs the read right, and each transition its own <c>m.x.{transition}</c>.
+    /// Back to the page it came from.
+    /// </summary>
+    public static JsonObject TransitionAction(ModelInfo model) => new()
+    {
+        ["kind"] = "handler",
+        ["handler"] = "workflow.transition",
+        ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "read"),
+        ["parameters"] = new JsonObject { ["recordType"] = model.Key },
+        ["success"] = T("Step done.", "گام انجام شد."),
+    };
 
     /// <summary>The input of a field in the derived form; null for a field the form does not write (a status belongs to its workflow, a file to an upload action).</summary>
     public static JsonObject? FormField(ModelFieldInfo f)
@@ -436,7 +469,8 @@ public static class ModelDefaults
 /// <item>page <c>m.x</c>: the list (a module screen <c>m.s</c> when <c>m.s</c> is no model); page <c>m.x._detail</c>: the detail; page <c>m.x.s</c>: the screen <c>s</c> of the model;</item>
 /// <item>form <c>m.x</c>: create and edit; form <c>m.x.s</c> or <c>m.s</c>: a screen with purpose form;</item>
 /// <item>data-source <c>m.x</c>: the grid; data-source <c>m.x.options</c>: the options for lookups;</item>
-/// <item>action <c>m.x.save</c>, <c>m.x.delete</c>, <c>m.x.export</c>.</item>
+/// <item>action <c>m.x.save</c>, <c>m.x.delete</c>, <c>m.x.export</c>;</item>
+/// <item>SCRUM-1264, for a model with a workflow: data-source <c>m.x.workflow</c> and action <c>m.x.transition</c>, and the detail screen shows the workflow.</item>
 /// </list>
 /// Lists hold the stored definitions only. <paramref name="lookup"/> gives the text resources of the text keys <c>m.x.f</c>.
 /// </summary>
@@ -475,6 +509,10 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
             }
             case "data-source" when last == ModelDefaults.OptionsSuffix:
                 return Make(kind, key, ModelDefaults.Options(model), model, model.Title);
+            case "data-source" when last == ModelDefaults.WorkflowSuffix:   // SCRUM-1264
+                return await HasWorkflowAsync(model, appKey, ct) ? Make(kind, key, ModelDefaults.WorkflowSource(model), model, model.Title) : null;
+            case "action" when last == ModelDefaults.TransitionSuffix:   // SCRUM-1264
+                return await HasWorkflowAsync(model, appKey, ct) ? Make(kind, key, ModelDefaults.TransitionAction(model), model, model.Title) : null;
             case "action" when last is "save":
                 return Make(kind, key, ModelDefaults.SaveAction(model), model, model.Title);
             case "action" when last is "delete":
@@ -489,7 +527,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
             case "page" when last == ModelDefaults.DetailSuffix:
             {
                 var (screen, arrangement) = await ScreenOfAsync(model, "detail", appKey, ct);
-                return arrangement.Page is not null ? Whole(kind, key, screen!, model) : Make(kind, key, ModelDefaults.DetailPage(model, arrangement), model, model.Title);
+                return arrangement.Page is not null ? Whole(kind, key, screen!, model) : Make(kind, key, ModelDefaults.DetailPage(model, arrangement, await HasWorkflowAsync(model, appKey, ct)), model, model.Title);
             }
             case "form" when last is null:
             {
@@ -504,10 +542,11 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
                 var arrangement = ScreenArrangement.From(payload);
                 var purpose = EntityJson.Str(payload?["purpose"]);
                 if (kind == "page" && arrangement.Page is not null || kind == "form" && arrangement.Form is not null) return Whole(kind, key, screen, model);
+                var workflow = kind == "page" && purpose == "detail" && await HasWorkflowAsync(model, appKey, ct);   // SCRUM-1264
                 var derived = (kind, purpose) switch
                 {
                     ("page", "list") => ModelDefaults.ListPage(model, arrangement),
-                    ("page", "detail") => ModelDefaults.DetailPage(model, arrangement),
+                    ("page", "detail") => ModelDefaults.DetailPage(model, arrangement, workflow),
                     ("form", "form") => ModelDefaults.Form(model, arrangement, key),
                     _ => null,
                 };
@@ -522,6 +561,11 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
         => await inner.GetPublishedAsync(SlugKinds.Model, Slug.Address(module, slug), appKey, ct) is { } definition ? ModelInfo.From(definition, lookup) : null;
 
     private Task<PublishedDefinition?> ScreenAsync(string key, string appKey, CancellationToken ct) => inner.GetPublishedAsync(SlugKinds.Screen, key, appKey, ct);
+
+    /// <summary>SCRUM-1264: true when the model has a published redesign workflow <c>m.x</c> that drives a status field of the model (<see cref="ModelFlow"/>).</summary>
+    private async Task<bool> HasWorkflowAsync(ModelInfo model, string appKey, CancellationToken ct)
+        => model.Fields.Any(f => f.Type == "status")
+           && ModelFlow.Parse(model.Key, (await inner.GetPublishedAsync(SlugKinds.Workflow, model.Key, appKey, ct))?.PayloadJson) is not null;
 
     /// <summary>The written screen of the model with <paramref name="purpose"/> (list, detail or form) that wins over the derived one: the screen <c>m.x.{purpose}</c> when it has that purpose, else the first by key.</summary>
     private async Task<(PublishedDefinition? Screen, ScreenArrangement Arrangement)> ScreenOfAsync(ModelInfo model, string purpose, string appKey, CancellationToken ct)
