@@ -158,6 +158,24 @@
             },
             "href": "/p/letter-cartable-report"
           }
+        },
+        {
+          "id": "send-reminders",
+          "component": "action-button",
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
+            "action": "letter-send-reminders",
+            "label": {
+              "en": "Send overdue reminders now",
+              "fa": "ارسال یادآوری‌های معوق"
+            },
+            "confirm": {
+              "en": "Send overdue response and referral reminders now?",
+              "fa": "یادآوری‌های پاسخ و ارجاع‌های معوق اکنون ارسال شوند؟"
+            }
+          }
         }
       ],
       "main": [

@@ -1066,3 +1066,44 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
     color: var(--pems-primary);
     transform: translateY(-1px);
 }
+
+/* SCRUM-1249: floating centered navigation strip (zero top header footprint) */
+.pems-content-blocks[data-pems-variant="floating-strip"] {
+    position: fixed;
+    inset-block-end: .85rem;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    z-index: 44;
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: .25rem;
+    padding: .3rem .45rem;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--pems-surface);
+    border: 1px solid var(--pems-surface-border);
+    box-shadow: 0 10px 28px var(--pems-shadow, rgba(15, 23, 42, .16));
+    max-inline-size: calc(100vw - 1.5rem);
+    overflow-x: auto;
+}
+[dir="rtl"] .pems-content-blocks[data-pems-variant="floating-strip"] {
+    transform: translateX(50%);
+}
+.pems-content-blocks[data-pems-variant="floating-strip"] a {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .32rem .75rem;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--pems-text-muted);
+    text-decoration: none;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+.pems-content-blocks[data-pems-variant="floating-strip"] a:hover {
+    background: color-mix(in srgb, var(--pems-primary) 12%, transparent);
+    color: var(--pems-primary);
+}
