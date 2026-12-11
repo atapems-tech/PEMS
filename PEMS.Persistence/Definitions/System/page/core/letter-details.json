@@ -21,7 +21,6 @@
           "component": "button",
           "settings": {
             "tone": "neutral",
-            "size": "small",
             "css": "pems-btn--floating"
           },
           "inputs": {
