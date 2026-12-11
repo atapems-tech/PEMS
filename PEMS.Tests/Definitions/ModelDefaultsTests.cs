@@ -268,6 +268,78 @@ public sealed class ModelDefaultsTests
     }
 
     [Fact]
+    public async Task Delete_and_export_are_derived_only_while_a_screen_offers_them()   // SCRUM-1270: the old engine's rule, a key no screen uses is not derived
+    {
+        static async Task<(bool Delete, bool Export)> Derived(params PublishedDefinition[] more)
+        {
+            var store = new DerivedModelStore(new Store([Model(), .. more]));
+            return (await store.GetPublishedAsync("action", "survey.question.delete") is not null, await store.GetPublishedAsync("action", "survey.question.export") is not null);
+        }
+        PublishedDefinition ListScreen(string buttons) => new("screen", "survey.question.list", "core", 1, "{ \"purpose\": \"list\", \"buttons\": " + buttons + " }", "l" + buttons.Length);
+
+        Assert.Equal((true, true), await Derived());   // no screen of its own: the derived list offers every button (the admin models)
+        Assert.Equal((true, true), await Derived(new PublishedDefinition("screen", "survey.question.form", "core", 1, """{ "purpose": "form", "fields": ["title"] }""", "f")));   // the list at /m/x is derived whole
+        Assert.Equal((false, false), await Derived(ListScreen("""["new", "open", "edit"]""")));
+        Assert.Equal((true, false), await Derived(ListScreen("""["new", "edit", "delete"]""")));
+        Assert.Equal((false, true), await Derived(ListScreen("""["export"]""")));
+
+        // a written page of another model that posts to the delete (the question delete of the questionnaire's detail), or a whole list that exports through the API
+        var detail = new PublishedDefinition("screen", "survey.questionnaire.detail", "core", 1, """
+            { "purpose": "detail", "page": { "layout": "detail-page", "regions": { "content": [ { "id": "q", "component": "data-grid", "inputs": { "columns": [ { "key": "_actions", "type": "actions",
+              "actions": [ { "key": "delete", "url": "/a/survey.question.delete", "method": "post" } ] } ] } } ] } } }
+            """, "d");
+        Assert.Equal((true, false), await Derived(ListScreen("[]"), detail));
+        Assert.Equal((false, false), await Derived(ListScreen("[]"), new PublishedDefinition("screen", "survey.questionnaire.detail", "core", 1, """{ "purpose": "detail", "page": { "url": "/a/survey.question.delete-all" } }""", "d2")));
+        var wholeList = new PublishedDefinition("screen", "survey.question.list", "core", 1, """
+            { "purpose": "list", "page": { "layout": "list-page", "template": "entity-list", "args": { "exportUrl": "/api/survey/question/export" } } }
+            """, "w");
+        Assert.Equal((false, true), await Derived(wholeList));
+
+        // the API runs these actions, so DELETE /api/m/x/{id} and GET /api/m/x/export find none either
+        var store = new DerivedModelStore(new Store(Model(), ListScreen("""["new", "open"]""")));
+        Assert.Null(await new ActionExecutor(store, new AllowAll(), [new RecordDeleteAction(null!)]).ResolveAsync("survey.question.delete"));
+    }
+
+    private sealed class AllowAll : IDefinitionAccess
+    {
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(true);
+    }
+
+    [Fact]
+    public async Task The_new_and_edit_buttons_and_addresses_follow_the_modes_the_form_offers()   // SCRUM-1270
+    {
+        // a derived form whose screen leaves create out: create is false (its address is not found), the list has no new button, the detail keeps edit
+        var editOnly = new PublishedDefinition("screen", "survey.question.form", "core", 1, """{ "purpose": "form", "modes": ["edit"] }""", "e1");
+        var store = new DerivedModelStore(new Store(Model(), editOnly));
+        var form = JsonNode.Parse((await store.GetPublishedAsync("form", "survey.question"))!.PayloadJson)!;
+        Assert.False(FormModes.Offers(form, FormModes.Create));
+        Assert.True(FormModes.Offers(form, FormModes.Edit));
+        Assert.Empty(FormModes.CheckShape(form));
+        Assert.Null(JsonNode.Parse((await store.GetPublishedAsync("page", "survey.question"))!.PayloadJson)!["args"]!["newUrl"]);
+        Assert.NotNull(JsonNode.Parse((await store.GetPublishedAsync("page", "survey.question._detail"))!.PayloadJson)!["args"]!["editHref"]);
+
+        // a screen's own whole form with create only: no edit button in the list or the detail, and the form's edit mode is off
+        var createOnly = new PublishedDefinition("screen", "survey.question.form", "core", 1, """
+            { "purpose": "form", "form": { "actionKey": "survey.question.save", "fields": [ { "name": "title", "kind": "text" } ], "modes": { "edit": false } } }
+            """, "c1");
+        store = new DerivedModelStore(new Store(Model(), createOnly));
+        var list = JsonNode.Parse((await store.GetPublishedAsync("page", "survey.question"))!.PayloadJson)!["args"]!;
+        Assert.Equal("/survey/question/new", (string?)list["newUrl"]);
+        Assert.DoesNotContain(list["columns"]!.AsArray().Last()!["actions"]!.AsArray(), a => (string?)a!["key"] == "edit");
+        Assert.Null(JsonNode.Parse((await store.GetPublishedAsync("page", "survey.question._detail"))!.PayloadJson)!["args"]!["editHref"]);
+        var save = JsonNode.Parse((await store.GetPublishedAsync("action", "survey.question.save"))!.PayloadJson)!["parameters"]!;
+        Assert.False((bool)save["update"]!);   // the save follows: no form changes a row
+
+        // the screen's modes hold for its own whole form too
+        var wholeEditOnly = new PublishedDefinition("screen", "survey.question.form", "core", 1, """
+            { "purpose": "form", "modes": ["edit"], "form": { "actionKey": "survey.question.save", "fields": [ { "name": "title", "kind": "text" } ] } }
+            """, "w1");
+        store = new DerivedModelStore(new Store(Model(), wholeEditOnly));
+        Assert.False(FormModes.Offers(JsonNode.Parse((await store.GetPublishedAsync("form", "survey.question"))!.PayloadJson), FormModes.Create));
+        Assert.Null(JsonNode.Parse((await store.GetPublishedAsync("page", "survey.question"))!.PayloadJson)!["args"]!["newUrl"]);
+    }
+
+    [Fact]
     public async Task A_save_refuses_the_mode_no_form_offers()   // SCRUM-1270
     {
         var parameters = JsonNode.Parse("""{ "recordType": "survey.question", "map": { "note": "note" }, "create": false, "update": { "map": { "note": "note" } } }""")!.AsObject();

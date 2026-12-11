@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.Localization;
 using PEMS.Application.Definitions;
 
@@ -86,6 +87,24 @@ public sealed record ModelFieldInfo(string Slug, string Type, JsonObject Label, 
 /// </summary>
 public sealed record SaveExposure(IReadOnlyList<string>? Create, IReadOnlyList<string>? Edit, string? AfterSave = null);
 
+/// <summary>
+/// SCRUM-1270: the modes the form of a model really offers at its new and edit addresses (<c>/m/x/new</c> and <c>/m/x/{id}/edit</c> open the form <c>m.x</c> as it is served: a stored form, a
+/// screen's whole form or the derived one), so the new and edit buttons of the derived list and detail lead only where a form answers.
+/// </summary>
+public sealed record FormOffer(bool Create, bool Edit)
+{
+    public static readonly FormOffer All = new(true, true), None = new(false, false);
+
+    /// <summary>The modes of a form payload (<see cref="FormModes.Offers"/>); none for no form.</summary>
+    public static FormOffer Of(string? payloadJson)
+    {
+        if (string.IsNullOrWhiteSpace(payloadJson)) return None;
+        JsonNode? form;
+        try { form = JsonNode.Parse(payloadJson); } catch (JsonException) { return None; }
+        return form is JsonObject ? new FormOffer(FormModes.Offers(form, FormModes.Create), FormModes.Offers(form, FormModes.Edit)) : None;
+    }
+}
+
 /// <summary>A published model as the derived screens use it: its slugs, title, fields and the hash that versions everything derived from it.</summary>
 public sealed record ModelInfo(string Module, string Slug, JsonObject Title, string? TitleField, IReadOnlyList<ModelFieldInfo> Fields, int Version, string Hash)
 {
@@ -130,7 +149,8 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
 /// <c>newLabel</c> (a list's new button), <c>openLabel</c> (a list's open button in each row), <c>titles</c> (<c>{ "create": { fa, en }, "edit": { fa, en } }</c>, a form's titles), and
 /// <c>openIn</c> (<c>dialog</c> or <c>page</c>, where a form opens); the screen's title is the heading of the derived page. Also SCRUM-1270: <c>afterSave</c> (<c>list</c> or <c>detail</c>, where the
 /// derived save goes, read from the model's form screen) and <c>buttons</c> (the buttons a derived list offers, of <c>new</c>, <c>export</c>, <c>open</c>, <c>edit</c>, <c>delete</c>). Also SCRUM-1270:
-/// <c>modes</c> of a form screen (the modes the derived form and save offer, of <c>create</c> and <c>edit</c>; <c>[]</c>: the model has no derived form and no derived save).
+/// <c>modes</c> of a form screen (the modes the derived form and save offer, of <c>create</c> and <c>edit</c>; <c>[]</c>: the model has no derived form and no derived save; a mode left out
+/// is set to <c>false</c> in the form, so its address is not found, and a screen's own whole form keeps only the modes named too).
 /// </summary>
 public sealed record ScreenArrangement(IReadOnlyList<string>? Fields, string? Sort, JsonArray? Sections, int? Columns, JsonObject? Page, JsonObject? Form)
 {
@@ -172,8 +192,16 @@ public sealed record ScreenArrangement(IReadOnlyList<string>? Fields, string? So
     /// <summary>SCRUM-1270: the values <c>modes</c> takes.</summary>
     public static readonly IReadOnlyList<string> ModeNames = [FormModes.Create, FormModes.Edit];
 
-    /// <summary>SCRUM-1270: true when the model's form offers <paramref name="mode"/>: a screen with its own whole form always does, a derived one unless <c>modes</c> leaves the mode out.</summary>
-    public bool OffersMode(string mode) => Form is not null || Modes is null || Modes.Contains(mode, StringComparer.Ordinal);
+    /// <summary>SCRUM-1270: the modes of <c>create</c> and <c>edit</c> that <c>modes</c> leaves out (none without <c>modes</c>).</summary>
+    public IReadOnlyList<string> ModesLeftOut => Modes is null ? [] : ModeNames.Where(m => !Modes.Contains(m, StringComparer.Ordinal)).ToList();
+
+    /// <summary>SCRUM-1270: sets each mode <c>modes</c> leaves out to <c>false</c> in <paramref name="form"/> (the form does not offer it, <see cref="FormModes.Offers"/>).</summary>
+    public void TurnOffModes(JsonObject form)
+    {
+        if (ModesLeftOut.Count == 0) return;
+        if (form[FormModes.Property] is not JsonObject modes) form[FormModes.Property] = modes = new JsonObject();
+        foreach (var mode in ModesLeftOut) modes[mode] = false;
+    }
 
     public static ScreenArrangement From(JsonObject? screen)
     {
@@ -266,13 +294,13 @@ public static class ModelDefaults
     /// <summary>
     /// The list screen <c>/m/x</c>: the grid of the fields (or the arranged ones) with open, edit and delete in every row, the new button and the export. SCRUM-1270: each button carries the
     /// permission of the action it calls (open <c>m.x.read</c>, new and edit <c>m.x.write</c>, delete <c>m.x.delete</c>), so the page engine shows it only to who may use it; new and edit only
-    /// while the model's form (<paramref name="form"/>, the arrangement of its form screen) offers create and edit. Open carries the permission of the detail screen it leads to
+    /// while the model's form (<paramref name="form"/>, the modes the form <c>m.x</c> really offers) offers create and edit. Open carries the permission of the detail screen it leads to
     /// (<paramref name="detail"/>: a whole page names its own, else <c>m.x.read</c>).
     /// </summary>
-    public static JsonObject ListPage(ModelInfo model, ScreenArrangement? arrangement = null, ScreenArrangement? form = null, ScreenArrangement? detail = null)
+    public static JsonObject ListPage(ModelInfo model, ScreenArrangement? arrangement = null, FormOffer? form = null, ScreenArrangement? detail = null)
     {
         arrangement ??= ScreenArrangement.None;
-        form ??= ScreenArrangement.None;
+        form ??= FormOffer.All;
         var read = ModelRecords.Permission(model.Module, model.Slug, "read");
         var open = EntityJson.Str(detail?.Page?["permission"]) is { Length: > 0 } detailPermission ? detailPermission : read;
         var write = ModelRecords.Permission(model.Module, model.Slug, "write");
@@ -289,7 +317,7 @@ public static class ModelDefaults
             rowActions.Add(arrangement.OpenLabel is { } openLabel   // SCRUM-1270: the screen's label of the open button
                 ? new JsonObject { ["key"] = "open", ["url"] = model.Address + "/{id}", ["method"] = "get", ["label"] = openLabel.DeepClone(), ["permission"] = open }
                 : new JsonObject { ["key"] = "open", ["url"] = model.Address + "/{id}", ["method"] = "get", ["permission"] = open });
-        if (arrangement.Offers("edit") && form.OffersMode(FormModes.Edit))
+        if (arrangement.Offers("edit") && form.Edit)
             rowActions.Add(new JsonObject { ["key"] = "edit", ["url"] = model.Address + "/{id}/edit", ["method"] = "get", ["permission"] = write });
         if (arrangement.Offers("delete"))
             rowActions.Add(new JsonObject
@@ -307,7 +335,7 @@ public static class ModelDefaults
             ["viewsKey"] = model.Key,
             ["columns"] = columns,
         };
-        if (arrangement.Offers("new") && form.OffersMode(FormModes.Create))
+        if (arrangement.Offers("new") && form.Create)
         {
             args["newUrl"] = model.Address + "/new";
             args["newLabel"] = arrangement.NewLabel?.DeepClone() ?? T("New", "جدید");   // SCRUM-1270: the screen's label of the new button
@@ -327,7 +355,7 @@ public static class ModelDefaults
     /// The detail screen <c>/m/x/{id}</c>: the read-only fields (or the arranged ones) of the row of <c>params.id</c>, with back to the list and edit. SCRUM-1264: with <paramref name="workflow"/> (the
     /// model has a workflow that drives its status) also the workflow of the record: its statuses, the buttons of the transitions the user may take, and the history.
     /// </summary>
-    /// <param name="editable">SCRUM-1270: false when the model's form offers no edit (its form screen's <c>modes</c>): then the page has no edit button.</param>
+    /// <param name="editable">SCRUM-1270: false when the model's form <c>m.x</c> offers no edit (<see cref="FormOffer"/>): then the page has no edit button.</param>
     public static JsonObject DetailPage(ModelInfo model, ScreenArrangement? arrangement = null, bool workflow = false, bool editable = true)
     {
         arrangement ??= ScreenArrangement.None;
@@ -453,7 +481,10 @@ public static class ModelDefaults
     public static string AnyRole(IEnumerable<string> roles)
         => string.Join(" or ", roles.Select(r => "'" + r.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("'", "\\'", StringComparison.Ordinal) + "' in user.roles"));
 
-    /// <summary>The create and edit form <c>/m/x/new</c>, <c>/m/x/{id}/edit</c>: one form with the two modes, every field the model lets a form write (or the arranged ones), saved by <c>m.x.save</c>.</summary>
+    /// <summary>
+    /// The create and edit form <c>/m/x/new</c>, <c>/m/x/{id}/edit</c>: one form with the two modes, every field the model lets a form write (or the arranged ones), saved by <c>m.x.save</c>.
+    /// SCRUM-1270: a mode the form screen's <c>modes</c> leaves out is <c>false</c> (not offered).
+    /// </summary>
     public static JsonObject Form(ModelInfo model, ScreenArrangement? arrangement = null, string? id = null)
     {
         arrangement ??= ScreenArrangement.None;
@@ -484,6 +515,7 @@ public static class ModelDefaults
         if (arrangement.Titles?["edit"] is JsonObject editTitle) ((JsonObject)form["modes"]![FormModes.Edit]!)["title"] = editTitle.DeepClone();
         if (arrangement.OpenIn is { } openIn) form["openIn"] = openIn;
         if (Sections(arrangement.Sections, shown) is { Count: > 0 } sections) form["sections"] = sections;
+        arrangement.TurnOffModes(form);   // SCRUM-1270: a mode the form screen leaves out is not offered (its address is not found)
         return form;
     }
 
@@ -621,7 +653,8 @@ public static class ModelDefaults
 /// <item>page <c>m.x</c>: the list (a module screen <c>m.s</c> when <c>m.s</c> is no model); page <c>m.x._detail</c>: the detail; page <c>m.x.s</c>: the screen <c>s</c> of the model;</item>
 /// <item>form <c>m.x</c>: create and edit; form <c>m.x.s</c> or <c>m.s</c>: a screen with purpose form;</item>
 /// <item>data-source <c>m.x</c>: the grid; data-source <c>m.x.options</c>: the options for lookups;</item>
-/// <item>action <c>m.x.save</c>, <c>m.x.delete</c>, <c>m.x.export</c>;</item>
+/// <item>action <c>m.x.save</c>, <c>m.x.delete</c>, <c>m.x.export</c>; SCRUM-1270: as the old engine's rule (<see cref="ActionConventions"/>: a key no screen uses is not derived), delete and
+/// export only while a screen offers them (see <c>OfferedAsync</c>), save only for what the forms offer;</item>
 /// <item>SCRUM-1264, for a model with a workflow: data-source <c>m.x.workflow</c> and action <c>m.x.transition</c>, and the detail screen shows the workflow.</item>
 /// </list>
 /// Lists hold the stored definitions only. <paramref name="lookup"/> gives the text resources of the text keys <c>m.x.f</c>.
@@ -670,26 +703,26 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
                 var (exposure, formsHash) = await ExposureAsync(model, appKey, ct);
                 return ModelDefaults.SaveAction(model, exposure) is { } save ? Make(kind, key, save, model, model.Title, formsHash) : null;
             }
-            case "action" when last is "delete":
-                return Make(kind, key, ModelDefaults.DeleteAction(model), model, model.Title);
-            case "action" when last is "export":
-                return Make(kind, key, ModelDefaults.ExportAction(model), model, model.Title);
+            case "action" when last is "delete" or "export":   // SCRUM-1270: only while a screen offers it
+                return await OfferedAsync(model, last!, appKey, ct)
+                    ? Make(kind, key, last == "delete" ? ModelDefaults.DeleteAction(model) : ModelDefaults.ExportAction(model), model, model.Title)
+                    : null;
             case "page" when last is null:
             {
                 var (screen, arrangement) = await ScreenOfAsync(model, "list", appKey, ct);
                 if (arrangement.Page is not null) return Whole(kind, key, screen!, model);
-                var (formScreen, form) = await ScreenOfAsync(model, "form", appKey, ct);   // SCRUM-1270: new and edit only while the form offers them
+                var (form, formHash) = await FormOfferAsync(model, appKey, ct);   // SCRUM-1270: new and edit only while the form offers them
                 var (detailScreen, detail) = await ScreenOfAsync(model, "detail", appKey, ct);   // SCRUM-1270: open carries the permission of the detail screen
                 return Make(kind, key, ModelDefaults.ListPage(model, arrangement, form, detail), model, TitleOf(screen) ?? model.Title,
-                    screen?.ContentHash + ":" + formScreen?.ContentHash + ":" + detailScreen?.ContentHash);
+                    screen?.ContentHash + ":" + formHash + ":" + detailScreen?.ContentHash);
             }
             case "page" when last == ModelDefaults.DetailSuffix:
             {
                 var (screen, arrangement) = await ScreenOfAsync(model, "detail", appKey, ct);
                 if (arrangement.Page is not null) return Whole(kind, key, screen!, model);
-                var (formScreen, form) = await ScreenOfAsync(model, "form", appKey, ct);   // SCRUM-1270: edit only while the form offers it
-                return Make(kind, key, ModelDefaults.DetailPage(model, arrangement, await HasWorkflowAsync(model, appKey, ct), form.OffersMode(FormModes.Edit)), model, TitleOf(screen) ?? model.Title,
-                    screen?.ContentHash + ":" + formScreen?.ContentHash);
+                var (form, formHash) = await FormOfferAsync(model, appKey, ct);   // SCRUM-1270: edit only while the form offers it
+                return Make(kind, key, ModelDefaults.DetailPage(model, arrangement, await HasWorkflowAsync(model, appKey, ct), form.Edit), model, TitleOf(screen) ?? model.Title,
+                    screen?.ContentHash + ":" + formHash);
             }
             case "form" when last is null:
             {
@@ -707,16 +740,16 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
                 var purpose = EntityJson.Str(payload?["purpose"]);
                 if (kind == "page" && arrangement.Page is not null || kind == "form" && arrangement.Form is not null) return Whole(kind, key, screen, model);
                 var workflow = kind == "page" && purpose == "detail" && await HasWorkflowAsync(model, appKey, ct);   // SCRUM-1264
-                var form = kind == "page" && purpose is "list" or "detail" ? (await ScreenOfAsync(model, "form", appKey, ct)).Arrangement : ScreenArrangement.None;   // SCRUM-1270
+                var (form, formHash) = kind == "page" && purpose is "list" or "detail" ? await FormOfferAsync(model, appKey, ct) : (FormOffer.None, (string?)null);   // SCRUM-1270
                 var detail = kind == "page" && purpose == "list" ? (await ScreenOfAsync(model, "detail", appKey, ct)).Arrangement : ScreenArrangement.None;
                 var derived = (kind, purpose) switch
                 {
                     ("page", "list") => ModelDefaults.ListPage(model, arrangement, form, detail),
-                    ("page", "detail") => ModelDefaults.DetailPage(model, arrangement, workflow, form.OffersMode(FormModes.Edit)),
+                    ("page", "detail") => ModelDefaults.DetailPage(model, arrangement, workflow, form.Edit),
                     ("form", "form") when arrangement.Modes is not { Count: 0 } => ModelDefaults.Form(model, arrangement, key),   // SCRUM-1270: no mode, no form
                     _ => null,
                 };
-                return derived is null ? null : Make(kind, key, derived, model, ModelTexts.Parse(screen.TitleJson) ?? model.Title, screen.ContentHash);
+                return derived is null ? null : Make(kind, key, derived, model, ModelTexts.Parse(screen.TitleJson) ?? model.Title, screen.ContentHash + ":" + formHash);
             }
             default:
                 return null;
@@ -735,6 +768,68 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
     private async Task<bool> HasWorkflowAsync(ModelInfo model, string appKey, CancellationToken ct)
         => model.Fields.Any(f => f.Type == "status")
            && ModelFlow.Parse(model.Key, (await inner.GetPublishedAsync(SlugKinds.Workflow, model.Key, appKey, ct))?.PayloadJson) is not null;
+
+    /// <summary>
+    /// SCRUM-1270: the modes the form <c>m.x</c> really offers at <c>/m/x/new</c> and <c>/m/x/{id}/edit</c>: the form as this store serves it (a stored form, a screen's whole form or the derived
+    /// one; none when the model has no form), and its hash, which versions the pages whose buttons follow it.
+    /// </summary>
+    private async Task<(FormOffer Offer, string? Hash)> FormOfferAsync(ModelInfo model, string appKey, CancellationToken ct)
+    {
+        PublishedDefinition? form;
+        try { form = await GetPublishedAsync("form", model.Key, appKey, ct); }
+        catch (JsonException) { form = null; }
+        return form is null ? (FormOffer.None, "no-form") : (FormOffer.Of(form.PayloadJson), form.ContentHash);
+    }
+
+    /// <summary>
+    /// SCRUM-1270: whether a screen offers the derived action <c>m.x.{verb}</c> (<c>delete</c> or <c>export</c>), the rule the old engine kept (<see cref="ActionConventions"/>: a key no screen
+    /// uses is not derived, so a record type never gains an action it did not offer). A model with no screen of its own offers both, as its derived list does (every button). Otherwise one of:
+    /// <list type="bullet">
+    /// <item>a derived list of the model that offers the button: <c>/m/x</c> while no list screen arranges it (every button), or a list screen of the model without its own page whose
+    /// <c>buttons</c> name it (at <c>/m/x</c> and at its own address), unless a stored page of that key replaces it;</item>
+    /// <item>any written screen, stored page or stored form that names the action: <c>/a/m.x.{verb}</c> or <c>"actionKey": "m.x.{verb}"</c>; for the export also its API address
+    /// <c>/api/m/x/export</c>.</item>
+    /// </list>
+    /// The API routes (<c>DELETE /api/m/x/{id}</c>, <c>GET /api/m/x/export</c>) run these actions, so they follow.
+    /// </summary>
+    private async Task<bool> OfferedAsync(ModelInfo model, string verb, string appKey, CancellationToken ct)
+    {
+        var prefix = model.Key + ".";
+        var screens = await inner.ListPublishedAsync(SlugKinds.Screen, appKey, ct);
+        var lists = new List<(string Key, ScreenArrangement Arrangement)>();
+        var own = false;
+        foreach (var s in screens)
+        {
+            if (!s.Key.StartsWith(prefix, StringComparison.Ordinal) || s.Key.IndexOf('.', prefix.Length) >= 0) continue;
+            own = true;
+            JsonObject? payload;
+            try { payload = JsonNode.Parse(s.PayloadJson) as JsonObject; } catch (JsonException) { continue; }
+            if (payload is not null && EntityJson.Str(payload["purpose"]) == "list") lists.Add((s.Key, ScreenArrangement.From(payload)));
+        }
+        if (!own) return true;   // no screen of its own: the derived list offers every button (the admin models, a model just added)
+
+        // a derived list that offers the button
+        async Task<bool> Served(string pageKey) => await inner.GetPublishedAsync("page", pageKey, appKey, ct) is null;
+        if (lists.Count == 0) { if (await Served(model.Key)) return true; }
+        else
+        {
+            var chosen = lists.OrderBy(l => l.Key == prefix + "list" ? 0 : 1).ThenBy(l => l.Key, StringComparer.Ordinal).First().Key;   // the list at /m/x, as ScreenOfAsync picks it
+            foreach (var (listKey, arrangement) in lists)
+                if (arrangement.Page is null && arrangement.Offers(verb) && (await Served(listKey) || listKey == chosen && await Served(model.Key))) return true;
+        }
+
+        // a screen, page or form that names it
+        var action = model.Key + "." + verb;
+        var names = new List<Regex>
+        {
+            new("/a/" + Regex.Escape(action) + "(?![a-z0-9._-])", RegexOptions.CultureInvariant),
+            new("\"actionKey\"\\s*:\\s*\"" + Regex.Escape(action) + "\"", RegexOptions.CultureInvariant),
+        };
+        if (verb == "export") names.Add(new Regex("/api" + Regex.Escape(model.Address) + "/export(?![a-z0-9._-])", RegexOptions.CultureInvariant));
+        var written = screens.Concat(await inner.ListPublishedAsync("page", appKey, ct)).Concat(await inner.ListPublishedAsync("form", appKey, ct));
+        return written.Any(d => (d.PayloadJson.Contains(action, StringComparison.Ordinal) || d.PayloadJson.Contains(model.Address, StringComparison.Ordinal))
+            && names.Any(n => n.IsMatch(d.PayloadJson)));
+    }
 
     /// <summary>The written screen of the model with <paramref name="purpose"/> (list, detail or form) that wins over the derived one: the screen <c>m.x.{purpose}</c> when it has that purpose, else the first by key.</summary>
     private async Task<(PublishedDefinition? Screen, ScreenArrangement Arrangement)> ScreenOfAsync(ModelInfo model, string purpose, string appKey, CancellationToken ct)
@@ -770,7 +865,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
         {
             foreach (var mode in new[] { FormModes.Create, FormModes.Edit })
             {
-                if (modes is not null && !modes.Contains(mode, StringComparer.Ordinal)) continue;   // SCRUM-1270: a form screen's modes leave a mode out
+                if (modes is not null && !modes.Contains(mode, StringComparer.Ordinal) || !FormModes.Offers(form, mode)) continue;   // SCRUM-1270: a form screen's modes or the form leave a mode out
                 if (FormModes.Apply(form, mode) is not JsonObject effective || EntityJson.Str(effective["actionKey"]) != saveKey) continue;   // a form without modes is the same in both
                 List<string> names;
                 if (mode == FormModes.Create) names = create ??= [];
@@ -788,7 +883,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
             try { payload = JsonNode.Parse(s.PayloadJson) as JsonObject; } catch (JsonException) { continue; }
             if (payload is null) continue;
             var purpose = EntityJson.Str(payload["purpose"]);
-            if (payload["form"] is JsonObject whole) Offer(whole);
+            if (payload["form"] is JsonObject whole) Offer(whole, ScreenArrangement.From(payload).Modes);   // SCRUM-1270: the screen's modes hold for its own form too
             else if (purpose == "form") { var arranged = ScreenArrangement.From(payload); Offer(ModelDefaults.Form(model, arranged, s.Key), arranged.Modes); }
             else continue;
             formScreen |= purpose == "form";
@@ -816,6 +911,13 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
     {
         if (JsonNode.Parse(screen.PayloadJson) is not JsonObject root || root[kind == "page" ? "page" : "form"] is not JsonObject whole) return null;
         var payload = (JsonObject)whole.DeepClone();
+        if (kind == "form")
+        {
+            // SCRUM-1270: the screen's modes hold for its own form too: none is no form, a mode left out is not offered
+            var arrangement = ScreenArrangement.From(root);
+            if (arrangement.Modes is { Count: 0 }) return null;
+            if (payload[FormModes.Property] is null or JsonObject) arrangement.TurnOffModes(payload);
+        }
         if (kind == "form") payload["id"] ??= key;
         if (kind == "form" && model is not null) ModelDefaults.FillChoices(model, payload);   // SCRUM-1270: a form lists the model's choices
         if (model is not null && payload["permission"] is null)

@@ -17,6 +17,8 @@ namespace PEMS.Web.Controllers;
 /// The definitions decide who may (<c>m.x.read</c>, <c>m.x.write</c>); a model that is not published, or whose module is switched off, is a 404. The fixed <c>/api/v1</c> routes win over these.
 /// SCRUM-1270: POST and PUT write what the model's forms offer and nothing more: <c>m.x.save</c> maps only the fields the forms show in that mode, a POST is refused (400) when no form adds rows
 /// through it and a PUT when no form changes them, and a model whose forms post elsewhere has no <c>m.x.save</c> (404); the field write roles are the record engine's (SCRUM-1263).
+/// SCRUM-1270: DELETE and the export run <c>m.x.delete</c> and <c>m.x.export</c>, which exist only while a screen offers them (a model with no screens offers both), so a model whose screens
+/// offer no delete or no export answers 404 here too.
 /// </summary>
 [Route("api/{module}/{model}")]
 public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor actions, ICurrentUserService currentUser) : Controller

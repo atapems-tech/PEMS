@@ -177,9 +177,9 @@ public sealed class ScreenDefinitionKind : IDefinitionKind
             errors.Add(new("/afterSave", "wrong-type", "Def_Err_Type", "afterSave is " + string.Join(" or ", ScreenArrangement.AfterSaves) + ": where a save of the form goes."));
         if (root["buttons"] is { } buttons && (buttons is not JsonArray buttonList || buttonList.Any(b => KindChecks.Str(b) is not { } name || !ScreenArrangement.ButtonNames.Contains(name))))
             errors.Add(new("/buttons", "wrong-type", "Def_Err_Type", "buttons is a list of " + string.Join(", ", ScreenArrangement.ButtonNames) + ": the buttons a list offers."));
-        // SCRUM-1270: the modes the derived form and save offer ([] for none)
+        // SCRUM-1270: the modes the form (derived or the screen's own) and the save offer ([] for none)
         if (root["modes"] is { } modes && (modes is not JsonArray modeList || modeList.Any(m => KindChecks.Str(m) is not { } name || !ScreenArrangement.ModeNames.Contains(name))))
-            errors.Add(new("/modes", "wrong-type", "Def_Err_Type", "modes is a list of " + string.Join(", ", ScreenArrangement.ModeNames) + ": the modes the derived form offers ([] for none)."));
+            errors.Add(new("/modes", "wrong-type", "Def_Err_Type", "modes is a list of " + string.Join(", ", ScreenArrangement.ModeNames) + ": the modes the form offers ([] for none); a mode left out is not offered at its address."));
         return errors;
     }
 

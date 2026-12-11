@@ -2337,7 +2337,7 @@
         "read": "survey.answer.read",
         "create": "survey.answer.write",
         "edit": "survey.answer.write",
-        "delete": "survey.answer.delete"
+        "delete": null
       }
     },
     {
@@ -2489,7 +2489,7 @@
         "read": "survey.campaign-question.read",
         "create": "survey.campaign-question.write",
         "edit": "survey.campaign-question.write",
-        "delete": "survey.campaign-question.delete"
+        "delete": null
       }
     },
     {
@@ -2615,7 +2615,7 @@
         "read": "survey.campaign.read",
         "create": "survey.campaign.write",
         "edit": "survey.campaign.write",
-        "delete": "survey.campaign.delete"
+        "delete": null
       }
     },
     {
@@ -2828,7 +2828,7 @@
         "read": "survey.questionnaire.read",
         "create": "survey.questionnaire.write",
         "edit": "survey.questionnaire.write",
-        "delete": "survey.questionnaire.delete"
+        "delete": null
       }
     },
     {
@@ -2935,7 +2935,7 @@
         "read": "survey.response.read",
         "create": "survey.response.write",
         "edit": "survey.response.write",
-        "delete": "survey.response.delete"
+        "delete": null
       }
     }
   ],
@@ -3296,20 +3296,6 @@
       "permission": "survey.response.read"
     },
     {
-      "address": "/a/survey.answer.delete",
-      "method": "POST",
-      "kind": "action (derived)",
-      "handler": "record.delete",
-      "permission": "survey.answer.delete"
-    },
-    {
-      "address": "/a/survey.answer.export",
-      "method": "POST",
-      "kind": "action (derived)",
-      "handler": "file.export",
-      "permission": "survey.answer.read"
-    },
-    {
       "address": "/d/survey.answer",
       "method": "GET",
       "kind": "data-source (derived grid)",
@@ -3323,22 +3309,8 @@
     },
     {
       "address": "/api/survey/answer",
-      "method": "GET DELETE",
+      "method": "GET",
       "kind": "api (derived)"
-    },
-    {
-      "address": "/a/survey.campaign-question.delete",
-      "method": "POST",
-      "kind": "action (derived)",
-      "handler": "record.delete",
-      "permission": "survey.campaign-question.delete"
-    },
-    {
-      "address": "/a/survey.campaign-question.export",
-      "method": "POST",
-      "kind": "action (derived)",
-      "handler": "file.export",
-      "permission": "survey.campaign-question.read"
     },
     {
       "address": "/d/survey.campaign-question",
@@ -3354,7 +3326,7 @@
     },
     {
       "address": "/api/survey/campaign-question",
-      "method": "GET DELETE",
+      "method": "GET",
       "kind": "api (derived)"
     },
     {
@@ -3376,20 +3348,6 @@
       "redirect": "/survey/campaign"
     },
     {
-      "address": "/a/survey.campaign.delete",
-      "method": "POST",
-      "kind": "action (derived)",
-      "handler": "record.delete",
-      "permission": "survey.campaign.delete"
-    },
-    {
-      "address": "/a/survey.campaign.export",
-      "method": "POST",
-      "kind": "action (derived)",
-      "handler": "file.export",
-      "permission": "survey.campaign.read"
-    },
-    {
       "address": "/d/survey.campaign",
       "method": "GET",
       "kind": "data-source (derived grid)",
@@ -3403,7 +3361,7 @@
     },
     {
       "address": "/api/survey/campaign",
-      "method": "GET PUT DELETE",
+      "method": "GET PUT",
       "kind": "api (derived)"
     },
     {
@@ -3412,13 +3370,6 @@
       "kind": "action (derived)",
       "handler": "record.delete",
       "permission": "survey.question.delete"
-    },
-    {
-      "address": "/a/survey.question.export",
-      "method": "POST",
-      "kind": "action (derived)",
-      "handler": "file.export",
-      "permission": "survey.question.read"
     },
     {
       "address": "/d/survey.question",
@@ -3458,20 +3409,6 @@
       "redirect": "/survey/questionnaire"
     },
     {
-      "address": "/a/survey.questionnaire.delete",
-      "method": "POST",
-      "kind": "action (derived)",
-      "handler": "record.delete",
-      "permission": "survey.questionnaire.delete"
-    },
-    {
-      "address": "/a/survey.questionnaire.export",
-      "method": "POST",
-      "kind": "action (derived)",
-      "handler": "file.export",
-      "permission": "survey.questionnaire.read"
-    },
-    {
       "address": "/d/survey.questionnaire",
       "method": "GET",
       "kind": "data-source (derived grid)",
@@ -3485,22 +3422,8 @@
     },
     {
       "address": "/api/survey/questionnaire",
-      "method": "GET POST PUT DELETE",
+      "method": "GET POST PUT",
       "kind": "api (derived)"
-    },
-    {
-      "address": "/a/survey.response.delete",
-      "method": "POST",
-      "kind": "action (derived)",
-      "handler": "record.delete",
-      "permission": "survey.response.delete"
-    },
-    {
-      "address": "/a/survey.response.export",
-      "method": "POST",
-      "kind": "action (derived)",
-      "handler": "file.export",
-      "permission": "survey.response.read"
     },
     {
       "address": "/d/survey.response",
@@ -3516,7 +3439,7 @@
     },
     {
       "address": "/api/survey/response",
-      "method": "GET DELETE",
+      "method": "GET",
       "kind": "api (derived)"
     },
     {
@@ -3917,20 +3840,20 @@
           "read": true,
           "create": true,
           "edit": true,
-          "delete": true,
+          "delete": false,
           "rows": "all"
         },
         "survey.campaign-question": {
           "read": true,
           "create": true,
           "edit": true,
-          "delete": true
+          "delete": false
         },
         "survey.campaign": {
           "read": true,
           "create": true,
           "edit": true,
-          "delete": true
+          "delete": false
         },
         "survey.question": {
           "read": true,
@@ -3942,13 +3865,13 @@
           "read": true,
           "create": true,
           "edit": true,
-          "delete": true
+          "delete": false
         },
         "survey.response": {
           "read": true,
           "create": true,
           "edit": true,
-          "delete": true,
+          "delete": false,
           "rows": "all"
         }
       },

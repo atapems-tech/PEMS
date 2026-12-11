@@ -99,4 +99,26 @@ public sealed class FormModesTests
         var missing = await pipeline.RunAsync(new PipelineRequest("form", "other-edit", "core", "en", ["Admin"]));
         Assert.Equal(PipelineStatus.NotFound, missing.Status);
     }
+
+    [Fact]
+    public async Task A_mode_set_to_false_is_not_offered_and_its_address_is_not_found()   // SCRUM-1270
+    {
+        const string editOnly = """
+            {"id":"asset","title":{"en":"Asset","fa":"دارایی"},"actionKey":"asset-save","fields":[{"name":"assetNumber","kind":"text"}],"modes":{"create":false}}
+            """;
+        var payload = JsonNode.Parse(editOnly)!;
+        Assert.False(FormModes.Offers(payload, FormModes.Create));
+        Assert.True(FormModes.Offers(payload, FormModes.Edit));
+        Assert.Equal(new[] { "edit" }, FormModes.Offered(payload));
+        Assert.True(FormModes.Offers(JsonNode.Parse("""{"fields":[]}"""), FormModes.Create));   // a form without modes offers both
+        Assert.Empty(FormModes.CheckShape(payload));
+        Assert.Contains(FormModes.CheckShape(JsonNode.Parse("""{"fields":[],"modes":{"create":false,"edit":false}}""")), e => e.Pointer == "/modes");
+        Assert.Contains(FormModes.CheckShape(JsonNode.Parse("""{"fields":[],"modes":{"create":true}}""")), e => e.Pointer == "/modes/create");
+
+        var pipeline = new DefinitionPipeline(new Store(new PublishedDefinition("form", "asset", "core", 1, editOnly, "h")), new AllowAll(), []);
+        Assert.Equal(PipelineStatus.NotFound, (await pipeline.RunAsync(new PipelineRequest("form", "asset", "core", "en", ["Admin"]))).Status);   // the new address
+        var edit = await pipeline.RunAsync(new PipelineRequest("form", "asset", "core", "en", ["Admin"], Parameters: new Dictionary<string, string> { ["id"] = "5" }));
+        Assert.Equal(PipelineStatus.Ok, edit.Status);
+        Assert.Equal("asset-save", (string?)edit.Resolved!.Payload["actionKey"]);
+    }
 }

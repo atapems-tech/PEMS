@@ -159,11 +159,21 @@ public static class ComponentTemplate
     /// <summary>
     /// Resolves the arguments against the declared parameters: required ones must be present and fit their type, the others take their default.
     /// SCRUM-1242: a text default may name <see cref="PageToken"/>; it is the key of the page (<paramref name="pageKey"/>), and with no page the default is not there.
+    /// SCRUM-1270: <paramref name="registered"/> is the registered definition of the same key when a customised row of it wins (<see cref="RegisteredDefinitions"/>): a parameter the row does not
+    /// declare and the registered one does (one a later version added, such as <c>newPermission</c> of <c>entity-list</c>) is declared as the registered one declares it, so a page written for
+    /// the newer template still binds; the row's own regions and declarations stay as they are (they do not use such a parameter).
     /// </summary>
-    public static Dictionary<string, JsonNode?> Bind(JsonObject definition, JsonObject? args, string? pageKey = null)
+    public static Dictionary<string, JsonNode?> Bind(JsonObject definition, JsonObject? args, string? pageKey = null, JsonObject? registered = null)
     {
         var bound = new Dictionary<string, JsonNode?>(StringComparer.Ordinal);
         var declared = definition["parameters"] as JsonObject ?? new JsonObject();
+        if (registered is not null && !ReferenceEquals(registered, definition) && registered["parameters"] is JsonObject newer)
+        {
+            JsonObject? merged = null;
+            foreach (var (name, spec) in newer)
+                if (!declared.ContainsKey(name)) (merged ??= (JsonObject)declared.DeepClone())[name] = spec?.DeepClone();
+            if (merged is not null) declared = merged;
+        }
         // SCRUM-1024: a use written before the rename passes the look as type; it is the variant of a definition that declares variant and not type
         if (args is not null && !declared.ContainsKey(PEMS.UI.Rendering.ComponentLook.LegacyVariant) && declared.ContainsKey(PEMS.UI.Rendering.ComponentLook.Variant) && args.ContainsKey(PEMS.UI.Rendering.ComponentLook.LegacyVariant))
         {
@@ -268,17 +278,17 @@ public static class ComponentTemplate
         return node;
     }
 
-    /// <summary>The regions of a page template for the arguments.</summary>
-    public static JsonObject ExpandRegions(JsonObject definition, JsonObject? args, string? pageKey = null)
+    /// <summary>The regions of a page template for the arguments (SCRUM-1270: <paramref name="registered"/> as in <see cref="Bind"/>).</summary>
+    public static JsonObject ExpandRegions(JsonObject definition, JsonObject? args, string? pageKey = null, JsonObject? registered = null)
     {
-        var values = Bind(definition, args, pageKey);
+        var values = Bind(definition, args, pageKey, registered);
         return (JsonObject?)Substitute(definition["regions"] ?? new JsonObject(), values) ?? new JsonObject();
     }
 
     /// <summary>The instances of an inline component for the arguments; child ids are prefixed with the id of the instance that uses the component, so two uses never collide.</summary>
-    public static JsonArray ExpandInstances(JsonObject definition, JsonObject? args, string idPrefix)
+    public static JsonArray ExpandInstances(JsonObject definition, JsonObject? args, string idPrefix, JsonObject? registered = null)
     {
-        var values = Bind(definition, args);
+        var values = Bind(definition, args, registered: registered);   // SCRUM-1270: registered as in Bind
         JsonArray list;
         if (definition["instances"] is null && definition["regions"] is JsonObject)
         {
