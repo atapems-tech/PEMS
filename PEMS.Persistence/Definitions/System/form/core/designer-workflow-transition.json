@@ -1,0 +1,201 @@
+{
+  "kind": "form",
+  "key": "designer-workflow-transition",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Workflow transition",
+    "fa": "گذار گردش‌کار"
+  },
+  "description": {
+    "en": "Add or edit a transition of a workflow (workflow designer)",
+    "fa": "افزودن یا ویرایش گذار یک گردش‌کار (طراح گردش‌کار)"
+  },
+  "payload": {
+    "id": "designer-workflow-transition",
+    "title": {
+      "en": "Add a transition",
+      "fa": "افزودن گذار"
+    },
+    "submitLabel": {
+      "en": "Save in the draft",
+      "fa": "ذخیره در پیش‌نویس"
+    },
+    "actionKey": "designer-save-workflow-transition",
+    "permission": "Definitions.Edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "load": {
+      "model": "Designer",
+      "action": "SlugItem",
+      "args": {
+        "reference": "param:ref",
+        "list": "literal:transitions",
+        "slug": "param:slug"
+      }
+    },
+    "fields": [
+      {
+        "name": "ref",
+        "label": {
+          "en": "Definition",
+          "fa": "تعریف"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 300
+      },
+      {
+        "name": "module",
+        "label": {
+          "en": "Module",
+          "fa": "ماژول"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 60
+      },
+      {
+        "name": "model",
+        "label": {
+          "en": "Model slug",
+          "fa": "شناسه‌ی مدل"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 60
+      },
+      {
+        "name": "self",
+        "label": {
+          "en": "Transition being edited",
+          "fa": "گذار در حال ویرایش"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 60
+      },
+      {
+        "name": "taken",
+        "label": {
+          "en": "Slugs of the other transitions",
+          "fa": "شناسه‌ی گذارهای دیگر"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 4000
+      },
+      {
+        "name": "titleEn",
+        "label": {
+          "en": "Name (English)",
+          "fa": "نام (انگلیسی)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200,
+        "autoFocus": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "en": "Name (Persian)",
+          "fa": "نام (فارسی)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "slug",
+        "label": {
+          "en": "Slug",
+          "fa": "شناسه"
+        },
+        "kind": "text",
+        "maxLength": 60,
+        "helpText": {
+          "en": "Made from the English name; unique among the transitions of this workflow. It names the permission module.model.transition, so it is fixed once published.",
+          "fa": "از نام انگلیسی ساخته می‌شود و در میان گذارهای همین گردش‌کار یکتاست. نام مجوز ماژول.مدل.گذار است، پس پس از انتشار ثابت می‌ماند."
+        },
+        "slugFrom": "titleEn",
+        "slugCheck": {
+          "url": "/d/slug-available?f.kind=eq:transition",
+          "scope": {
+            "module": "module",
+            "model": "model",
+            "taken": "taken"
+          }
+        }
+      },
+      {
+        "name": "from",
+        "label": {
+          "en": "From the statuses",
+          "fa": "از وضعیت‌های"
+        },
+        "kind": "multiSelect",
+        "required": true,
+        "optionsFrom": "designer-status-options",
+        "optionsArgs": {
+          "ref": "ref"
+        }
+      },
+      {
+        "name": "to",
+        "label": {
+          "en": "To the status",
+          "fa": "به وضعیت"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "designer-status-options",
+        "optionsArgs": {
+          "ref": "ref"
+        }
+      },
+      {
+        "name": "roles",
+        "label": {
+          "en": "Roles that may run it",
+          "fa": "نقش‌هایی که می‌توانند اجرا کنند"
+        },
+        "kind": "tags",
+        "maxLength": 4000,
+        "span": 2,
+        "helpText": {
+          "en": "Empty: whoever has the permission of the transition.",
+          "fa": "خالی: هر کس که مجوز این گذار را دارد."
+        }
+      },
+      {
+        "name": "condition",
+        "label": {
+          "en": "Condition",
+          "fa": "شرط"
+        },
+        "kind": "textArea",
+        "maxLength": 2000,
+        "span": 2,
+        "dir": "ltr",
+        "helpText": {
+          "en": "An expression over record and user that must be true, for example record.total > 0. Empty: always.",
+          "fa": "عبارتی روی record و user که باید درست باشد، مثلاً record.total > 0. خالی: همیشه."
+        }
+      }
+    ],
+    "modes": {
+      "edit": {
+        "title": {
+          "en": "Edit a transition",
+          "fa": "ویرایش گذار"
+        },
+        "fields": {
+          "slug": {
+            "slugFrozen": true
+          }
+        }
+      }
+    }
+  }
+}

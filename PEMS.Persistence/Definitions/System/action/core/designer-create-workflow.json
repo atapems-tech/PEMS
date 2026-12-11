@@ -1,0 +1,34 @@
+{
+  "kind": "action",
+  "key": "designer-create-workflow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Create the workflow of a model",
+    "fa": "ساخت گردش‌کار مدل"
+  },
+  "description": {
+    "en": "Create the one workflow of a model",
+    "fa": "ساخت تنها گردش‌کار یک مدل"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "success": {
+      "en": "The workflow was created as a draft.",
+      "fa": "گردش‌کار به‌صورت پیش‌نویس ساخته شد."
+    },
+    "redirect": "/p/designer-workflow?key={module}.{model}",
+    "parameters": {
+      "model": "Designer",
+      "action": "CreateWorkflow",
+      "args": {
+        "reference": "field:ref",
+        "slug": "field:slug",
+        "titleEn": "field:titleEn",
+        "titleFa": "field:titleFa",
+        "actor": "context:userName"
+      }
+    }
+  }
+}

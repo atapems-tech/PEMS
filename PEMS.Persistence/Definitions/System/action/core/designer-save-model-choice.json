@@ -18,7 +18,7 @@
       "en": "The choice was saved in the draft of the model.",
       "fa": "گزینه در پیش‌نویس مدل ذخیره شد."
     },
-    "redirect": "/p/designer-model-choices?ref={ref}&field={item}",
+    "redirect": "/p/designer-model-choices?key={module}.{model}&field={item}",
     "parameters": {
       "model": "Designer",
       "action": "SaveModelChoice",

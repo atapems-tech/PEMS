@@ -15,7 +15,8 @@ namespace PEMS.Web.Definitions;
 // `status` field equal to the business status of the current stage (the stage key unless the document names another), "completed" or "rejected" at the end.
 
 /// <summary>The <c>workflow</c> definition kind: <c>{ "module": "ToolLoans", "context": "LoanApproval", "name": "Tool loan approval", "stages": [ { "key": "requested", "name": "Requested", "nameFa": "...",
-/// "order": 1, "responsibleRole": "ToolLoans.StoreKeeper" } ], "transitions": [ { "from": null, "to": "requested", "action": "Start" } ] }</c>.</summary>
+/// "order": 1, "responsibleRole": "ToolLoans.StoreKeeper" } ], "transitions": [ { "from": null, "to": "requested", "action": "Start" } ] }</c>.
+/// SCRUM-1255: a workflow of the redesign (key <c>module.model</c>, statuses and transitions by slug) is checked by <see cref="SlugWorkflowShape"/>; the document above stays valid.</summary>
 public sealed class WorkflowDefinitionKind : IDefinitionKind
 {
     private static readonly Regex StageKey = new("^[a-z][a-z0-9]*(-[a-z0-9]+)*$", RegexOptions.Compiled);
@@ -30,6 +31,7 @@ public sealed class WorkflowDefinitionKind : IDefinitionKind
     {
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A workflow is an object.")];
+        if (SlugWorkflowShape.IsSlugShape(root)) return SlugWorkflowShape.Validate(root);   // SCRUM-1255: the redesign workflow of one model (statuses and transitions by slug)
         foreach (var p in root) if (!Root.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a workflow."));
         if (!PermissionSetKind.ModuleName.IsMatch(EntityJson.Str(root["module"]) ?? "")) errors.Add(new("/module", "required", "Def_Err_Required", "module is the module name in PascalCase."));
         var stages = root["stages"] as JsonArray ?? [];
@@ -55,7 +57,9 @@ public sealed class WorkflowDefinitionKind : IDefinitionKind
         return errors;
     }
 
-    public IReadOnlyList<DefinitionRef> References(string payloadJson) => [];
+    /// <summary>SCRUM-1255: the models the effects of a redesign workflow create records of; the old document refers to nothing.</summary>
+    public IReadOnlyList<DefinitionRef> References(string payloadJson)
+        => JsonNode.Parse(payloadJson) is JsonObject root && SlugWorkflowShape.IsSlugShape(root) ? SlugWorkflowShape.References(root) : [];
 
     /// <summary>The module and context of a workflow definition (what the runtime resolves an instance by).</summary>
     public static (string? Module, string? Context) Identity(string payloadJson)

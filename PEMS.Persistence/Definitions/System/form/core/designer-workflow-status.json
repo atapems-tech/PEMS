@@ -1,0 +1,162 @@
+{
+  "kind": "form",
+  "key": "designer-workflow-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Workflow status",
+    "fa": "وضعیت گردش‌کار"
+  },
+  "description": {
+    "en": "Add or edit a status of a workflow (workflow designer)",
+    "fa": "افزودن یا ویرایش وضعیت یک گردش‌کار (طراح گردش‌کار)"
+  },
+  "payload": {
+    "id": "designer-workflow-status",
+    "title": {
+      "en": "Add a status",
+      "fa": "افزودن وضعیت"
+    },
+    "submitLabel": {
+      "en": "Save in the draft",
+      "fa": "ذخیره در پیش‌نویس"
+    },
+    "actionKey": "designer-save-workflow-status",
+    "permission": "Definitions.Edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "load": {
+      "model": "Designer",
+      "action": "SlugItem",
+      "args": {
+        "reference": "param:ref",
+        "list": "literal:statuses",
+        "slug": "param:slug"
+      }
+    },
+    "fields": [
+      {
+        "name": "ref",
+        "label": {
+          "en": "Definition",
+          "fa": "تعریف"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 300
+      },
+      {
+        "name": "module",
+        "label": {
+          "en": "Module",
+          "fa": "ماژول"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 60
+      },
+      {
+        "name": "model",
+        "label": {
+          "en": "Model slug",
+          "fa": "شناسه‌ی مدل"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 60
+      },
+      {
+        "name": "self",
+        "label": {
+          "en": "Status being edited",
+          "fa": "وضعیت در حال ویرایش"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 60
+      },
+      {
+        "name": "taken",
+        "label": {
+          "en": "Slugs of the other statuses",
+          "fa": "شناسه‌ی وضعیت‌های دیگر"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 4000
+      },
+      {
+        "name": "titleEn",
+        "label": {
+          "en": "Name (English)",
+          "fa": "نام (انگلیسی)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200,
+        "autoFocus": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "en": "Name (Persian)",
+          "fa": "نام (فارسی)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "slug",
+        "label": {
+          "en": "Slug",
+          "fa": "شناسه"
+        },
+        "kind": "text",
+        "maxLength": 60,
+        "helpText": {
+          "en": "Made from the English name; unique among the statuses of this workflow. It is the stored status, so it is fixed once published.",
+          "fa": "از نام انگلیسی ساخته می‌شود و در میان وضعیت‌های همین گردش‌کار یکتاست. وضعیتِ ذخیره‌شده است، پس پس از انتشار ثابت می‌ماند."
+        },
+        "slugFrom": "titleEn",
+        "slugCheck": {
+          "url": "/d/slug-available?f.kind=eq:status",
+          "scope": {
+            "module": "module",
+            "model": "model",
+            "taken": "taken"
+          }
+        }
+      },
+      {
+        "name": "initial",
+        "label": {
+          "en": "Initial status (a new record starts here)",
+          "fa": "وضعیت آغازین (رکورد تازه از اینجا شروع می‌شود)"
+        },
+        "kind": "switch"
+      },
+      {
+        "name": "final",
+        "label": {
+          "en": "Final status (the record is closed)",
+          "fa": "وضعیت پایانی (رکورد بسته است)"
+        },
+        "kind": "switch"
+      }
+    ],
+    "modes": {
+      "edit": {
+        "title": {
+          "en": "Edit a status",
+          "fa": "ویرایش وضعیت"
+        },
+        "fields": {
+          "slug": {
+            "slugFrozen": true
+          }
+        }
+      }
+    }
+  }
+}

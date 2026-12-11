@@ -1,0 +1,29 @@
+{
+  "kind": "data-source",
+  "key": "designer-status-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Designer: statuses of a workflow",
+    "fa": "طراح: وضعیت‌های یک گردش‌کار"
+  },
+  "description": {
+    "en": "The statuses of a workflow draft as choices (the form passes ref).",
+    "fa": "وضعیت‌های پیش‌نویس یک گردش‌کار به‌عنوان گزینه (فرم ref را می‌فرستد)."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "operation-options",
+    "parameters": {
+      "model": "Designer",
+      "action": "SlugOptions",
+      "args": {
+        "reference": "param:ref",
+        "list": "literal:statuses",
+        "culture": "context:culture"
+      },
+      "value": "value",
+      "label": "label"
+    }
+  }
+}

@@ -18,7 +18,7 @@
       "en": "The field was saved in the draft of the model.",
       "fa": "فیلد در پیش‌نویس مدل ذخیره شد."
     },
-    "redirect": "/p/designer-model?ref={ref}",
+    "redirect": "/p/designer-model?key={module}.{model}",
     "parameters": {
       "model": "Designer",
       "action": "SaveModelField",

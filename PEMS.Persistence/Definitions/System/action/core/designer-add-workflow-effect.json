@@ -1,0 +1,40 @@
+{
+  "kind": "action",
+  "key": "designer-add-workflow-effect",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Add an effect to a transition",
+    "fa": "افزودن اثر به گذار"
+  },
+  "description": {
+    "en": "Add an effect to a transition in the draft of a workflow",
+    "fa": "افزودن یک اثر به گذار در پیش‌نویس گردش‌کار"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "success": {
+      "en": "The effect was added to the transition.",
+      "fa": "اثر به گذار افزوده شد."
+    },
+    "redirect": "/p/designer-workflow-effects?key={module}.{model}&transition={item}",
+    "parameters": {
+      "model": "Designer",
+      "action": "AddWorkflowEffect",
+      "args": {
+        "reference": "field:ref",
+        "item": "field:item",
+        "kind": "field:kind",
+        "field": "field:field",
+        "value": "field:value",
+        "model": "field:target",
+        "roles": "field:roles",
+        "function": "field:function",
+        "textEn": "field:textEn",
+        "textFa": "field:textFa",
+        "actor": "context:userName"
+      }
+    }
+  }
+}

@@ -8,8 +8,8 @@
     "fa": "طراح مدل"
   },
   "description": {
-    "en": "The fields of a model (open it with ?ref=core:model:module.model): slug, names, type, size, required, default, choices, lookup, formula and roles",
-    "fa": "فیلدهای یک مدل (با ?ref=core:model:module.model باز کنید): شناسه، نام‌ها، نوع، اندازه، الزامی، پیش‌فرض، گزینه‌ها، ارجاع، فرمول و نقش‌ها"
+    "en": "The fields of a model (open it with ?key=module.model): slug, names, type, size, required, default, choices, lookup, formula and roles",
+    "fa": "فیلدهای یک مدل (با ?key=module.model باز کنید): شناسه، نام‌ها، نوع، اندازه، الزامی، پیش‌فرض، گزینه‌ها، ارجاع، فرمول و نقش‌ها"
   },
   "payload": {
     "layout": "detail-page",
@@ -42,7 +42,21 @@
               "en": "Add a field",
               "fa": "افزودن فیلد"
             },
-            "href": "/f/designer-model-field?ref={{params.ref|url}}"
+            "href": "/f/designer-model-field?ref=core:model:{{params.key|url}}"
+          }
+        },
+        {
+          "id": "workflow",
+          "component": "button",
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
+            "label": {
+              "en": "Workflow of the model",
+              "fa": "گردش‌کار مدل"
+            },
+            "href": "/p/designer-workflow?key={{params.key|url}}"
           }
         },
         {
@@ -58,7 +72,7 @@
               "fa": "اعتبارسنجی"
             },
             "values": {
-              "id": "{{params.ref}}"
+              "id": "core:model:{{params.key}}"
             }
           }
         },
@@ -75,7 +89,7 @@
               "fa": "انتشار"
             },
             "values": {
-              "id": "{{params.ref}}"
+              "id": "core:model:{{params.key}}"
             },
             "confirm": {
               "en": "Publish the draft?",
@@ -94,7 +108,7 @@
               "en": "Open in the definition editor",
               "fa": "باز کردن در ویرایشگر تعریف"
             },
-            "href": "/p/definition-editor?ref={{params.ref|url}}&pointer=%2F"
+            "href": "/p/definition-editor?ref=core:model:{{params.key|url}}&pointer=%2F"
           }
         }
       ],
@@ -131,7 +145,7 @@
           },
           "inputs": {
             "id": "fields",
-            "url": "/d/designer-slug-items?f.ref=eq:{{params.ref|url}}&f.list=eq:fields",
+            "url": "/d/designer-slug-items?f.ref=eq:core:model:{{params.key|url}}&f.list=eq:fields",
             "idField": "rowId",
             "columns": [
               {
@@ -288,7 +302,7 @@
                 "actions": [
                   {
                     "key": "edit",
-                    "url": "/f/designer-model-field?ref={{params.ref|url}}&slug={raw.slug}&formMode=edit",
+                    "url": "/f/designer-model-field?ref=core:model:{{params.key|url}}&slug={raw.slug}&formMode=edit",
                     "method": "get"
                   },
                   {
@@ -297,7 +311,7 @@
                       "en": "Choices",
                       "fa": "گزینه‌ها"
                     },
-                    "url": "/p/designer-model-choices?ref={{params.ref|url}}&field={raw.slug}",
+                    "url": "/p/designer-model-choices?key={{params.key|url}}&field={raw.slug}",
                     "method": "get",
                     "icon": "bi-list-ul",
                     "showWhen": "row.type == 'choice' || row.type == 'status'"
@@ -383,7 +397,7 @@
           },
           "inputs": {
             "id": "problems",
-            "url": "/d/definition-problems-grid?f.ref=eq:{{params.ref|url}}",
+            "url": "/d/definition-problems-grid?f.ref=eq:core:model:{{params.key|url}}",
             "idField": "rowId",
             "columns": [
               {

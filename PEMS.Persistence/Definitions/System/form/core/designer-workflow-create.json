@@ -1,0 +1,111 @@
+{
+  "kind": "form",
+  "key": "designer-workflow-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Create the workflow of a model",
+    "fa": "ساخت گردش‌کار مدل"
+  },
+  "description": {
+    "en": "Create the one workflow of a model (workflow designer)",
+    "fa": "ساخت تنها گردش‌کار یک مدل (طراح گردش‌کار)"
+  },
+  "payload": {
+    "id": "designer-workflow-create",
+    "title": {
+      "en": "Create the workflow of the model",
+      "fa": "ساخت گردش‌کار مدل"
+    },
+    "submitLabel": {
+      "en": "Create",
+      "fa": "ساختن"
+    },
+    "actionKey": "designer-create-workflow",
+    "permission": "Definitions.Create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "load": {
+      "model": "Designer",
+      "action": "SlugItem",
+      "args": {
+        "reference": "param:ref",
+        "list": "literal:fields"
+      }
+    },
+    "fields": [
+      {
+        "name": "ref",
+        "label": {
+          "en": "Definition",
+          "fa": "تعریف"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 300
+      },
+      {
+        "name": "module",
+        "label": {
+          "en": "Module",
+          "fa": "ماژول"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 60
+      },
+      {
+        "name": "model",
+        "label": {
+          "en": "Model slug",
+          "fa": "شناسه‌ی مدل"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 60
+      },
+      {
+        "name": "titleEn",
+        "label": {
+          "en": "Name (English)",
+          "fa": "نام (انگلیسی)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200,
+        "autoFocus": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "en": "Name (Persian)",
+          "fa": "نام (فارسی)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "slug",
+        "label": {
+          "en": "Slug",
+          "fa": "شناسه"
+        },
+        "kind": "text",
+        "maxLength": 60,
+        "helpText": {
+          "en": "Made from the English name. A model has one workflow; its statuses are the values of the model's status.",
+          "fa": "از نام انگلیسی ساخته می‌شود. هر مدل یک گردش‌کار دارد و وضعیت‌هایش مقدارهای وضعیت مدل‌اند."
+        },
+        "slugFrom": "titleEn",
+        "slugCheck": {
+          "url": "/d/slug-available?f.kind=eq:workflow",
+          "scope": {
+            "module": "module",
+            "model": "model"
+          }
+        }
+      }
+    ]
+  }
+}

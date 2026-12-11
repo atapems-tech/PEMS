@@ -125,6 +125,45 @@ public sealed class KindDesignerTests
     }
 
     [Fact]
+    public async Task SCRUM_1255_a_model_gets_one_workflow_whose_statuses_and_transitions_are_named_by_slug()
+    {
+        var (designer, service, workbench) = await WorldAsync(("model", "shop.order", Order));
+        Assert.True((await designer.CreateWorkflowAsync(Model, null, "Order life", "چرخه‌ی سفارش", User)).Success);
+        Assert.Equal("order-life", (string?)(await DraftAsync(service, "shop.order"))["workflow"]);
+        var again = await designer.CreateWorkflowAsync(Model, null, "Second", "دوم", User);
+        Assert.False(again.Success);
+        Assert.Contains("one workflow per model", again.Error);
+
+        const string Flow = "core:workflow:shop.order";
+        Assert.True((await designer.SaveWorkflowStatusAsync(Flow, null, null, "Draft", "پیش‌نویس", "true", null, User)).Success);
+        Assert.True((await designer.SaveWorkflowStatusAsync(Flow, null, null, "Done", "انجام‌شده", "on", "true", User)).Success);   // the new initial one clears the first
+        Assert.False((await designer.SaveWorkflowStatusAsync(Flow, null, "done", "Done", "انجام‌شده", null, null, User)).Success);
+        var bad = await designer.SaveWorkflowTransitionAsync(Flow, null, null, "Finish", "پایان", "draft", "closed", null, null, User);
+        Assert.False(bad.Success);
+        Assert.Contains("'closed'", bad.Error);
+        Assert.False((await designer.SaveWorkflowTransitionAsync(Flow, null, null, "Finish", "پایان", "draft", "done", null, "record.total >", User)).Success);
+        var done = await designer.SaveWorkflowTransitionAsync(Flow, null, null, "Finish", "پایان", "draft, done", "done", "Shop.Manager", "record.total > 0", User);
+        Assert.True(done.Success, done.Error);
+        Assert.True((await designer.AddWorkflowEffectAsync(Flow, "finish", "notify", null, null, null, "Shop.Clerk", null, "Done", "انجام شد", User)).Success);
+        Assert.True((await designer.AddWorkflowEffectAsync(Flow, "finish", "call", null, null, null, null, "shop.close-order", null, null, User)).Success);
+        Assert.False((await designer.AddWorkflowEffectAsync(Flow, "finish", "call", null, null, null, null, "Close Order", null, null, User)).Success);
+
+        var flow = await DraftAsync(service, "shop.order", "workflow");
+        Assert.Equal(("order-life", "order"), ((string?)flow["slug"], (string?)flow["model"]));
+        var statuses = (JsonArray)flow["statuses"]!;
+        Assert.False(((JsonObject)statuses[0]!).ContainsKey("initial"));
+        Assert.True((bool)statuses[1]!["initial"]! && (bool)statuses[1]!["final"]!);
+        Assert.Empty(new WorkflowDefinitionKind().Validate(flow.ToJsonString(), new DefinitionLimits()));
+
+        var transition = Assert.Single(await designer.SlugItemsAsync(Flow, "transitions"));
+        Assert.Equal(("finish", "draft, done", "done", "Shop.Manager", 2), (transition.Slug, transition.From, transition.To, transition.Roles, transition.Effects));
+        Assert.Equal(["notify", "call"], (await designer.SlugItemsAsync(Flow, "effects", "finish")).Select(r => r.Slug));
+        Assert.Equal("draft,done", Assert.Single(await designer.SlugItemAsync(Flow, "transitions", "finish")).From);
+        Assert.Equal(["code"], (await designer.SlugOptionsAsync(Flow, "fields")).Select(o => o.Value));   // the fields of a workflow are its model's
+        Assert.True((await workbench.PublishAsync(Flow, User)).Success);
+    }
+
+    [Fact]
     public void The_model_kind_takes_a_formula_and_the_roles_of_a_field()
     {
         var kind = new ModelDefinitionKind();

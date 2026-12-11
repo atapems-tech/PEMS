@@ -8,8 +8,8 @@
     "fa": "طراح مدل: گزینه‌های یک فیلد"
   },
   "description": {
-    "en": "The choices of one field of a model (open it with ?ref=core:model:module.model&field=slug)",
-    "fa": "گزینه‌های یک فیلد مدل (با ?ref=core:model:module.model&field=slug باز کنید)"
+    "en": "The choices of one field of a model (open it with ?key=module.model&field=slug)",
+    "fa": "گزینه‌های یک فیلد مدل (با ?key=module.model&field=slug باز کنید)"
   },
   "payload": {
     "layout": "detail-page",
@@ -28,7 +28,7 @@
               "en": "Back to the model",
               "fa": "بازگشت به مدل"
             },
-            "href": "/p/designer-model?ref={{params.ref|url}}"
+            "href": "/p/designer-model?key={{params.key|url}}"
           }
         },
         {
@@ -42,7 +42,7 @@
               "en": "Add a choice",
               "fa": "افزودن گزینه"
             },
-            "href": "/f/designer-model-choice?ref={{params.ref|url}}&item={{params.field|url}}"
+            "href": "/f/designer-model-choice?ref=core:model:{{params.key|url}}&item={{params.field|url}}"
           }
         }
       ],
@@ -79,7 +79,7 @@
           },
           "inputs": {
             "id": "choices",
-            "url": "/d/designer-slug-items?f.ref=eq:{{params.ref|url}}&f.list=eq:choices&f.item=eq:{{params.field|url}}",
+            "url": "/d/designer-slug-items?f.ref=eq:core:model:{{params.key|url}}&f.list=eq:choices&f.item=eq:{{params.field|url}}",
             "idField": "rowId",
             "columns": [
               {
@@ -132,7 +132,7 @@
                 "actions": [
                   {
                     "key": "edit",
-                    "url": "/f/designer-model-choice?ref={{params.ref|url}}&item={{params.field|url}}&slug={raw.slug}&formMode=edit",
+                    "url": "/f/designer-model-choice?ref=core:model:{{params.key|url}}&item={{params.field|url}}&slug={raw.slug}&formMode=edit",
                     "method": "get"
                   },
                   {
