@@ -272,6 +272,10 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
         return (ok, error, args);
     }
 
+    /// <summary>SCRUM-1272: a result object with <c>MessageFa</c> (the migrator center's answers) carries the Persian text of its message itself.</summary>
+    private static TranslatableText WithFa(TranslatableText text, object answer) =>
+        answer.GetType().GetProperty("MessageFa")?.GetValue(answer) is string fa && fa.Length > 0 ? text.With("fa", fa) : text;
+
     private static TranslatableText ResultMessage(IServiceProvider services, (bool Success, string? Error, object?[] Args) result)
     {
         var key = result.Error ?? "The operation was refused.";
@@ -456,7 +460,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
             int created => ActionOutcome.Done(returned: new Dictionary<string, string?> { ["result"] = created.ToString(System.Globalization.CultureInfo.InvariantCulture) }),   // SCRUM-760: the id a command created is {result} in the redirect
             _ when answer is not null && SecretOf(scope.ServiceProvider, answer) is { } secret => ActionOutcome.Revealed(secret),
             _ when answer is not null && FileOf(answer) is { } produced => ActionOutcome.Download(produced),
-            _ when answer is not null && ResultOf(answer) is { } result => result.Success ? ActionOutcome.Done(result.Error is null ? null : ResultMessage(scope.ServiceProvider, result), returned: ReturnedOf(answer)) : ActionOutcome.Refused(ResultMessage(scope.ServiceProvider, result)),
+            _ when answer is not null && ResultOf(answer) is { } result => result.Success ? ActionOutcome.Done(result.Error is null ? null : WithFa(ResultMessage(scope.ServiceProvider, result), answer), returned: ReturnedOf(answer)) : ActionOutcome.Refused(WithFa(ResultMessage(scope.ServiceProvider, result), answer)),
             _ => ActionOutcome.Done()
         };
         if (outcome.Ok && sectionPlan is not null)

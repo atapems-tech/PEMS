@@ -8,8 +8,8 @@
     "fa": "خروجی یک نسخه تعریف"
   },
   "description": {
-    "en": "The package of one version as a JSON file",
-    "fa": "بسته یک نسخه به‌صورت فایل JSON"
+    "en": "The package of one version as a definitions package (.zip)",
+    "fa": "بستهٔ یک نسخه به‌صورت بستهٔ تعریف (‎.zip)"
   },
   "payload": {
     "kind": "handler",

@@ -9,19 +9,27 @@ namespace PEMS.Application.Migration;
 // SCRUM-581: one signed package (a zip) carries an install, an update or a feed. The migrator reads it, verifies the signature and the checksums, and the detector says what to do with it.
 // Layout: manifest.json at the root, every other file listed in the manifest's "files" with its SHA-256 (definitions/*.json, data/*.json, migrations/*.json).
 // The vendor's public keys are configuration (Migrator:TrustedKeys, never a file of the repository); the private key never leaves the vendor tool (SCRUM-584).
+// SCRUM-1272 (decision 9 of the redesign): a definitions package is the same zip with the kind "definitions" and only definitions/*.json. It may be unsigned (a customer's site has no vendor key):
+// its files are still checked against their checksums, and its definitions only become drafts in the importer's open change set, so the check and the admin publish are its trust, not a signature.
 
 /// <summary>What the package asks for. The detector may answer with another action (a feed whose hash was fed before is a refeed).</summary>
-public enum PackageKind { Install, Update, Feed }
+public enum PackageKind { Install, Update, Feed, Definitions }
 
-/// <summary>What the migrator will do after detection.</summary>
-public enum PackageAction { Install, Update, Feed, Refeed, Refused }
+/// <summary>What the migrator will do after detection (<see cref="Import"/>: the definitions of a definitions package become drafts in the open change set).</summary>
+public enum PackageAction { Install, Update, Feed, Refeed, Refused, Import }
 
 public sealed record PackageDataSet(string Entity, string Mode, string File, int Rows);
 
-/// <summary>The manifest of a package: <c>FormatVersion</c> 1, <c>Kind</c>, product versions, the schema level (last migration id the package needs), the shipped definitions, the data sets and the checksums of every other file.</summary>
+/// <summary>
+/// The manifest of a package: <c>FormatVersion</c> 1, <c>Kind</c>, product versions, the schema level (last migration id the package needs), the shipped definitions, the data sets and the checksums of every other file.
+/// <c>SignerKeyId</c> and <c>Signature</c> are empty for an unsigned definitions package (<see cref="IsSigned"/>).
+/// </summary>
 public sealed record PackageManifest(
     int FormatVersion, PackageKind Kind, string? FromVersion, string ToVersion, string? SchemaLevel,
-    IReadOnlyList<string> Definitions, IReadOnlyList<PackageDataSet> DataSets, IReadOnlyDictionary<string, string> Files, string SignerKeyId, string Signature);
+    IReadOnlyList<string> Definitions, IReadOnlyList<PackageDataSet> DataSets, IReadOnlyDictionary<string, string> Files, string SignerKeyId, string Signature)
+{
+    public bool IsSigned => !string.IsNullOrWhiteSpace(Signature);
+}
 
 /// <summary>The state of the database the detector compares the package with.</summary>
 public sealed record DatabaseState(bool IsEmpty, string? ProductVersion, string? SchemaLevel, IReadOnlySet<string> AppliedPackageHashes);
@@ -37,6 +45,8 @@ public sealed class PackageRefusedException(string message) : Exception(message)
 public static class MigrationPackage
 {
     public const string ManifestName = "manifest.json";
+    /// <summary>The folder of the definition files of every kind of package: one exported item (kind, key, app, title, description, payload, content hash, version) per file.</summary>
+    public const string DefinitionsFolder = "definitions/";
     private const long MaxEntryBytes = 200L * 1024 * 1024;
 
     /// <summary>The bytes the vendor signs: the manifest with the <c>signature</c> property removed, written compact in its own property order.</summary>
@@ -49,7 +59,10 @@ public static class MigrationPackage
 
     public static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
 
-    /// <summary>Reads and verifies a package: the zip shape, the manifest, the signature against the trusted keys, the checksum of every file, and no file the manifest does not list. Throws <see cref="PackageRefusedException"/> for anything wrong.</summary>
+    /// <summary>
+    /// Reads and verifies a package: the zip shape, the manifest, the signature against the trusted keys, the checksum of every file, and no file the manifest does not list. Throws <see cref="PackageRefusedException"/> for anything wrong.
+    /// An unsigned definitions package skips only the signature (SCRUM-1272); a signed one is verified like any other.
+    /// </summary>
     public static (PackageManifest Manifest, IReadOnlyDictionary<string, byte[]> Files, string PackageHash) Read(byte[] package, TrustedKeys trust)
     {
         var entries = new Dictionary<string, byte[]>(StringComparer.Ordinal);
@@ -73,8 +86,12 @@ public static class MigrationPackage
         var manifestJson = Encoding.UTF8.GetString(manifestBytes);
         var manifest = ParseManifest(manifestJson);
 
-        if (!trust.PublicKeys.TryGetValue(manifest.SignerKeyId, out var publicKey)) throw new PackageRefusedException($"The signer '{manifest.SignerKeyId}' is not trusted.");
-        if (!VerifySignature(SignedBytes(manifestJson), manifest.Signature, publicKey)) throw new PackageRefusedException("The signature does not match: the package was changed or is not from the vendor.");
+        if (manifest.IsSigned)
+        {
+            if (trust.PublicKeys.Count == 0) throw new PackageRefusedException("No vendor key is configured (Migrator:TrustedKeys), so a package cannot be trusted.");
+            if (!trust.PublicKeys.TryGetValue(manifest.SignerKeyId, out var publicKey)) throw new PackageRefusedException($"The signer '{manifest.SignerKeyId}' is not trusted.");
+            if (!VerifySignature(SignedBytes(manifestJson), manifest.Signature, publicKey)) throw new PackageRefusedException("The signature does not match: the package was changed or is not from the vendor.");
+        }
 
         foreach (var (path, expected) in manifest.Files)
         {
@@ -98,12 +115,14 @@ public static class MigrationPackage
         var format = root["formatVersion"]?.GetValue<int>() ?? 0;
         if (format != 1) throw new PackageRefusedException($"The package format {format} is not known (this product reads format 1).");
         var kindText = root["kind"]?.GetValue<string>();
-        if (!Enum.TryParse<PackageKind>(kindText, ignoreCase: true, out var kind)) throw new PackageRefusedException($"The package kind '{kindText}' is not known (install, update or feed).");
+        if (!Enum.TryParse<PackageKind>(kindText, ignoreCase: true, out var kind) || int.TryParse(kindText, out _)) throw new PackageRefusedException($"The package kind '{kindText}' is not known (install, update, feed or definitions).");
         var to = root["toVersion"]?.GetValue<string>();
         if (string.IsNullOrWhiteSpace(to)) throw new PackageRefusedException("The manifest has no toVersion.");
         var signer = root["signerKeyId"]?.GetValue<string>();
         var signature = root["signature"]?.GetValue<string>();
-        if (string.IsNullOrWhiteSpace(signer) || string.IsNullOrWhiteSpace(signature)) throw new PackageRefusedException("The package is not signed.");
+        var signed = !string.IsNullOrWhiteSpace(signer) && !string.IsNullOrWhiteSpace(signature);
+        if (!signed && kind != PackageKind.Definitions) throw new PackageRefusedException("The package is not signed.");   // only a definitions package may be unsigned (SCRUM-1272)
+        if (!signed) { signer = ""; signature = ""; }
 
         var definitions = (root["definitions"] as JsonArray)?.Select(n => n!.GetValue<string>()).ToList() ?? [];
         var dataSets = (root["dataSets"] as JsonArray)?.Select(n =>
@@ -116,7 +135,9 @@ public static class MigrationPackage
         var files = new Dictionary<string, string>(StringComparer.Ordinal);
         if (root["files"] is JsonObject fo) foreach (var p in fo) files[p.Key] = p.Value!.GetValue<string>();
 
-        return new PackageManifest(format, kind, root["fromVersion"]?.GetValue<string>(), to, root["schemaLevel"]?.GetValue<string>(), definitions, dataSets, files, signer, signature);
+        if (kind == PackageKind.Definitions && (dataSets.Count > 0 || files.Keys.Any(f => !f.StartsWith(DefinitionsFolder, StringComparison.Ordinal))))
+            throw new PackageRefusedException("A definitions package carries only definitions/*.json.");
+        return new PackageManifest(format, kind, root["fromVersion"]?.GetValue<string>(), to, root["schemaLevel"]?.GetValue<string>(), definitions, dataSets, files, signer!, signature!);
     }
 
     private static bool VerifySignature(byte[] data, string signatureBase64, string publicKeyBase64)
@@ -148,6 +169,10 @@ public static class MigrationPackage
                     return Refuse($"This update is from version {manifest.FromVersion}; the database is at {db.ProductVersion ?? "an unknown version"}.");
                 if (CompareVersions(manifest.ToVersion, manifest.FromVersion) <= 0) return Refuse("The update does not go to a newer version.");
                 return new(PackageAction.Update, $"Update from {manifest.FromVersion} to {manifest.ToVersion}.", packageHash, manifest);
+            case PackageKind.Definitions:   // SCRUM-1272: nothing is published; the drafts go through the check and the admin publish of the change set
+                if (db.IsEmpty) return Refuse("The database is empty; install first, then import definitions.");
+                if (manifest.Definitions.Count == 0) return Refuse("The package has no definitions.");
+                return new(PackageAction.Import, "The definitions become drafts in your open change set; nothing is published until the set is checked and published.", packageHash, manifest);
             case PackageKind.Feed:
                 if (db.IsEmpty) return Refuse("The database is empty; install first, then feed.");
                 if (manifest.DataSets.Count == 0 && manifest.Definitions.Count == 0) return Refuse("The feed has nothing to feed.");
@@ -175,11 +200,16 @@ public static class MigrationPackage
     }
 }
 
-/// <summary>Builds and signs a package (SCRUM-584 uses it from the vendor tool). The private key is passed in by the caller; nothing here stores a key.</summary>
+/// <summary>
+/// Builds and signs a package (SCRUM-584 uses it from the vendor tool). The private key is passed in by the caller; nothing here stores a key. A definitions package may be built without a key
+/// (<paramref name="signerKeyId"/> and <paramref name="privateKey"/> null, SCRUM-1272): it is then unsigned and only checksummed.
+/// </summary>
 public static class MigrationPackageBuilder
 {
-    public static byte[] Build(PackageKind kind, string? fromVersion, string toVersion, string? schemaLevel, IReadOnlyList<string> definitions, IReadOnlyList<PackageDataSet> dataSets, IReadOnlyDictionary<string, byte[]> files, string signerKeyId, ECDsa privateKey)
+    public static byte[] Build(PackageKind kind, string? fromVersion, string toVersion, string? schemaLevel, IReadOnlyList<string> definitions, IReadOnlyList<PackageDataSet> dataSets, IReadOnlyDictionary<string, byte[]> files, string? signerKeyId, ECDsa? privateKey)
     {
+        var signed = !string.IsNullOrWhiteSpace(signerKeyId) && privateKey is not null;
+        if (!signed && kind != PackageKind.Definitions) throw new ArgumentException("Only a definitions package may be built without a signing key.", nameof(privateKey));
         var manifest = new JsonObject
         {
             ["formatVersion"] = 1,
@@ -190,10 +220,12 @@ public static class MigrationPackageBuilder
             ["definitions"] = new JsonArray(definitions.Select(d => (JsonNode?)JsonValue.Create(d)).ToArray()),
             ["dataSets"] = new JsonArray(dataSets.Select(d => (JsonNode?)new JsonObject { ["entity"] = d.Entity, ["mode"] = d.Mode, ["file"] = d.File, ["rows"] = d.Rows }).ToArray()),
             ["files"] = new JsonObject(files.OrderBy(f => f.Key, StringComparer.Ordinal).Select(f => KeyValuePair.Create(f.Key, (JsonNode?)JsonValue.Create(MigrationPackage.Hash(f.Value))))),
-            ["signerKeyId"] = signerKeyId
         };
-        var signature = Convert.ToBase64String(privateKey.SignData(MigrationPackage.SignedBytes(manifest.ToJsonString()), HashAlgorithmName.SHA256));
-        manifest["signature"] = signature;
+        if (signed)
+        {
+            manifest["signerKeyId"] = signerKeyId;
+            manifest["signature"] = Convert.ToBase64String(privateKey!.SignData(MigrationPackage.SignedBytes(manifest.ToJsonString()), HashAlgorithmName.SHA256));
+        }
 
         using var output = new MemoryStream();
         using (var zip = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true))
