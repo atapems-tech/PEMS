@@ -307,6 +307,8 @@ def snapshot(root, module):
             out["permissions"]["names"] = [x["name"] for x in p.get("permissions", [])]
             out["permissions"]["roles"] = [x["name"] for x in p.get("roles", [])]
             out["permissions"]["grants"] = p.get("grants", [])
+            if p.get("replaces"):   # SCRUM-1270: the old permissions whose grants are carried to the derived ones
+                out["permissions"]["replaces"] = p["replaces"]
     for d in defs(root, "workflow"):
         if is_mine(d["key"], module) and "." not in d["key"]:
             p = d["payload"]
