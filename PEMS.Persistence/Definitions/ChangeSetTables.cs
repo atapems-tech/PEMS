@@ -4,7 +4,9 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using PEMS.Application.Definitions;
+using PEMS.Domain.Entities.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
 namespace PEMS.Persistence.Definitions;
 
@@ -147,6 +149,29 @@ public static class ChangeSetTables
     {
         var (sql, parameters) = StatusCommand(id, from, to, actor);
         return await AdminDb.ExecuteAsync(db, sql, parameters, ct) == 1;
+    }
+
+    /// <summary>
+    /// The undo of a definition a change set published first (it had no published version before): it is published no more, in the old tables and in its <c>[admin]</c> row; its versions stay
+    /// (the history). The table of a model stays with its data. False when it has no published version.
+    /// </summary>
+    public static async Task<bool> UnpublishAsync(PEMSDbContext db, DefinitionStore store, string kind, string key, string actor, CancellationToken ct)
+    {
+        var def = await db.Definitions.Include(d => d.PublishedVersion).FirstOrDefaultAsync(d => d.AppKey == "core" && d.Kind == kind && d.Key == key, ct);
+        if (def?.PublishedVersion is not { } published) return false;
+        published.Status = DefinitionStatus.Retired;
+        published.RetiredAtUtc = DateTime.UtcNow;
+        def.PublishedVersion = null;
+        def.PublishedVersionId = null;
+        db.Entry(def).Property(d => d.Revision).OriginalValue = def.Revision;
+        def.Revision++;
+        await db.SaveChangesAsync(ct);
+        if (AdminDefinitionTables.TryAddress(kind, key, published.PayloadJson, out var module, out var model, out var slug))
+            await AdminDb.ExecuteAsync(db, $"UPDATE {VersionTable} SET [status] = N'retired', [updated-at] = SYSUTCDATETIME(), [updated-by] = @p4 WHERE {SameItem} AND [status] = N'published';",
+                [kind, module, model, slug, actor], ct);
+        await AdminDefinitionTables.RetireAsync(db, kind, key, actor, ct);
+        await AdminDefinitionTables.BumpStampAsync(db, store, kind, ct);
+        return true;
     }
 
     /// <summary>A new name and description of an open or ready set.</summary>

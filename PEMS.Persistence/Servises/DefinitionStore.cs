@@ -100,4 +100,15 @@ public sealed class DefinitionStore : IDefinitionStore
         DefinitionCacheStats.Evict();
         _cache.Remove("defstamp:" + kind);
     }
+
+    /// <summary>
+    /// SCRUM-1257: forgets what this instance cached of a kind (its stamp, its list and the given keys). After the one transaction of a change set, committed or rolled back, an entry read inside
+    /// it could carry a stamp the database no longer has (a rolled-back stamp comes back with the next publish), so it is dropped, not trusted.
+    /// </summary>
+    public void Forget(string kind, IEnumerable<string> keys, string appKey = "core")
+    {
+        Evict(kind);
+        _cache.Remove($"deflist:{appKey}:{kind}");
+        foreach (var key in keys) _cache.Remove($"def:{appKey}:{kind}:{key}");
+    }
 }
