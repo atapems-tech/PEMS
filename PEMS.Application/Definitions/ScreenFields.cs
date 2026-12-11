@@ -25,7 +25,7 @@ public static class ScreenFields
     /// <summary>The properties that belong to the model; a screen that sets one on itself, a section, a tab or a field is refused.</summary>
     public static readonly IReadOnlyList<string> ModelOwned =
     [
-        "type", "label", "help", "helpText", "required", "requiredWhen", "rule", "rules", "validation", "pattern", "default", "choices", "options", "optionsFrom", "lookup", "target",
+        "type", "label", "shortTitle", "help", "helpText", "required", "requiredWhen", "rule", "rules", "validation", "pattern", "default", "choices", "options", "optionsFrom", "lookup", "target",
         "maxLength", "precision", "scale", "min", "max", "formula", "read", "write",
     ];
 
@@ -92,6 +92,32 @@ public static class ScreenFields
                 at = target;
             }
         }
+        return errors;
+    }
+
+    /// <summary>
+    /// SCRUM-1270 (design §3.1a: the model owns the choices): a field of a screen's whole form that names a choice field of the model (<paramref name="model"/>, its payload) lists no options of
+    /// its own, in the form or in a mode: the engine gives it the model's choices, so a choice added to the model is offered at once and the screen never repeats them.
+    /// </summary>
+    public static IReadOnlyList<DefinitionFieldError> RepeatedChoices(JsonObject screen, JsonObject model)
+    {
+        var errors = new List<DefinitionFieldError>();
+        if (screen["form"] is not JsonObject form) return errors;
+        var choices = (model["fields"] as JsonArray ?? []).OfType<JsonObject>().Where(f => Str(f["type"]) == "choice").Select(f => Str(f["slug"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        if (choices.Count == 0) return errors;
+        void Check(JsonObject field, string name, string at)
+        {
+            foreach (var own in new[] { "options", "optionsFrom" })
+                if (field.ContainsKey(own))
+                    errors.Add(new($"{at}/{own}", "model-owned", "Def_Err_Overlap",
+                        $"The choices of '{name}' belong to the model: the form lists the model's choices; change them in the model and every form follows."));
+        }
+        var fields = form["fields"] as JsonArray ?? [];
+        for (var i = 0; i < fields.Count; i++)
+            if (fields[i] is JsonObject field && Str(field["name"]) is { } name && choices.Contains(name)) Check(field, name, $"/form/fields/{i}");
+        foreach (var (mode, patch) in form["modes"] as JsonObject ?? [])
+            foreach (var (name, fieldPatch) in patch?["fields"] as JsonObject ?? [])
+                if (choices.Contains(name) && fieldPatch is JsonObject p) Check(p, name, $"/form/modes/{mode}/fields/{name}");
         return errors;
     }
 

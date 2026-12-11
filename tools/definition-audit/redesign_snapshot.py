@@ -189,7 +189,7 @@ def pick(model, names, keep_system=False):
 
 def derived_list(model, screen):
     names = screen["payload"].get("fields") if screen else None
-    cols = [{"key": label_column(f), "header": text(f.get("title"))} for f in pick(model, names, keep_system=True) if not f.get("multiline")]
+    cols = [{"key": label_column(f), "header": text(f.get("shortTitle") or f.get("title"))} for f in pick(model, names, keep_system=True) if not f.get("multiline")]   # SCRUM-1270: the short title
     sort = (screen["payload"].get("sort") if screen else None) or "-created-at"
     sp = screen["payload"] if screen else {}
     open_action = {"key": "open", "url": model["address"] + "/{id}"}
@@ -255,10 +255,15 @@ def whole_page(address, key, screen, permission):
     return item
 
 
-def whole_form(model_address, key, screen, permission):
+def whole_form(model_address, key, screen, permission, model=None):
     form = screen["payload"]["form"]
     out = []
+    choices = {f["slug"]: [c["slug"] for c in f.get("choices", [])] for f in (model or {}).get("fields", []) if f.get("type") == "choice"}
     for f in form_screens(key, "screen " + screen["key"] + " (whole form)", form, screen.get("title"), permission):
+        for field in f.get("fields", []):   # SCRUM-1270: a choice field of the model lists the model's choices (ModelDefaults.FillChoices)
+            raw = next((x for x in form.get("fields", []) if x.get("name") == field["name"]), {})
+            if field["name"] in choices and "options" not in raw and not raw.get("optionsFrom"):
+                field["choices"] = choices[field["name"]]
         if f.get("mode") == "single":   # one form for both: the new and the edit address
             out.append(dict(f, address=model_address + "/new", mode="create"))
             out.append(dict(f, address=model_address + "/{id}/edit", mode="edit"))
@@ -405,7 +410,7 @@ def snapshot(root, module):
             par = p.get("parameters", {})
             out["addresses"].append({"address": "/d/" + d["key"], "method": "GET", "kind": "data-source", "provider": p.get("provider"), "recordType": par.get("recordType"),
                                      "fields": par.get("fields"), "groupBy": par.get("groupBy"), "measures": [m.get("name") for m in par.get("measures", [])] or None,
-                                     "filterable": par.get("filterable")})
+                                     "filterable": par.get("filterable"), "permission": p.get("permission")})   # SCRUM-1270: who may read it (none: the record type's or model's read)
     for d in defs(root, "reference-data"):
         if is_mine(d["key"], module):
             for lst in d["payload"].get("lists", [d["payload"]]):
@@ -448,7 +453,7 @@ def snapshot(root, module):
             out["screens"].append(whole_page(m["address"] + "/{id}", m["key"] + "._detail", det, m["key"] + ".read"))
         else:
             out["screens"].append(derived_detail(m, det))
-        out["screens"].extend(whole_form(m["address"], m["key"], frm, m["key"] + ".write") if frm and "form" in frm["payload"] else derived_form(m, frm))
+        out["screens"].extend(whole_form(m["address"], m["key"], frm, m["key"] + ".write", m) if frm and "form" in frm["payload"] else derived_form(m, frm))
         # SCRUM-1270: the save writes what the forms offer it, mode by mode; none when they all post elsewhere
         exposure = save_exposure(m, screens, defs(root, "form"))
         if exposure["create"] is not None or exposure["edit"] is not None:

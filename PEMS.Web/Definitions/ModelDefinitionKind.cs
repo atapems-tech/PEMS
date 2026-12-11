@@ -7,7 +7,7 @@ namespace PEMS.Web.Definitions;
 /// SCRUM-1252 (W1-A of SCRUM-1250, design §3.1, §3.4d): a model, one of the four definition kinds. Key <c>module.model</c> (slugs); its table is always <c>[module].[model]</c>, made by
 /// <see cref="ModelSchemaApplier"/>. Payload: <c>fields</c> (each with <c>slug</c>, <c>type</c>, <c>title</c> in fa and en, and its size), <c>indexes</c>, <c>titleField</c>, <c>workflow</c>.
 /// The model owns every fact about the data; a screen only arranges it. SCRUM-1259: a field may also carry <c>formula</c> (a computed field) and <c>read</c> and <c>write</c> (the roles that may read or
-/// write it), edited by the model designer. SCRUM-1270: <c>rowAccess</c> (the rows each role sees, as a record type's) and <c>legacy</c> (the record type it was converted from, <see cref="ModelLegacy"/>).
+/// write it), edited by the model designer. SCRUM-1270: a field's <c>shortTitle</c> (fa and en, the header of its list column; the title otherwise), <c>rowAccess</c> (the rows each role sees, as a record type's) and <c>legacy</c> (the record type it was converted from, <see cref="ModelLegacy"/>).
 /// </summary>
 public sealed class ModelDefinitionKind : IDefinitionKind
 {
@@ -17,7 +17,7 @@ public sealed class ModelDefinitionKind : IDefinitionKind
 
     private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy" };
     private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal)
-        { "slug", "type", "title", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup" };
+        { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup" };
     private static readonly HashSet<string> ChoiceProperties = new(StringComparer.Ordinal) { "slug", "title" };
     private static readonly HashSet<string> IndexProperties = new(StringComparer.Ordinal) { "fields", "unique" };
 
@@ -51,6 +51,7 @@ public sealed class ModelDefinitionKind : IDefinitionKind
             if (type is null || !Types.Contains(type)) errors.Add(new(at + "/type", "unknown-type", "Def_Err_Type", "type is one of " + string.Join(", ", Types.Order(StringComparer.Ordinal)) + "."));
             if (!KindChecks.IsText(f["title"])) errors.Add(new(at + "/title", "required", "Def_Err_Required", "title is a text in fa and en."));
             if (f["help"] is { } help && !KindChecks.IsText(help)) errors.Add(new(at + "/help", "wrong-type", "Def_Err_Type", "help is a text in fa and en."));
+            if (f["shortTitle"] is { } shortTitle && !KindChecks.IsText(shortTitle)) errors.Add(new(at + "/shortTitle", "wrong-type", "Def_Err_Type", "shortTitle is a text in fa and en: the header of the field's list column."));   // SCRUM-1270
             var maxLength = Int(f["maxLength"]);
             if (f["maxLength"] is not null && maxLength is not (>= 1 and <= 4000)) errors.Add(new(at + "/maxLength", "range", "Def_Err_Type", "maxLength is a whole number from 1 to 4000."));
             var precision = Int(f["precision"]) ?? 18;

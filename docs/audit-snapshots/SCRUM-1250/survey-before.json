@@ -2384,7 +2384,8 @@
       ],
       "groupBy": null,
       "measures": null,
-      "filterable": null
+      "filterable": null,
+      "permission": null
     },
     {
       "address": "/d/survey-campaign-grid",
@@ -2403,7 +2404,8 @@
       ],
       "groupBy": null,
       "measures": null,
-      "filterable": null
+      "filterable": null,
+      "permission": null
     },
     {
       "address": "/d/survey-question-grid",
@@ -2424,7 +2426,8 @@
       ],
       "groupBy": null,
       "measures": null,
-      "filterable": null
+      "filterable": null,
+      "permission": null
     },
     {
       "address": "/d/survey-questionnaire-grid",
@@ -2439,7 +2442,8 @@
       ],
       "groupBy": null,
       "measures": null,
-      "filterable": null
+      "filterable": null,
+      "permission": null
     },
     {
       "address": "/d/survey-response-grid",
@@ -2455,7 +2459,8 @@
       ],
       "groupBy": null,
       "measures": null,
-      "filterable": null
+      "filterable": null,
+      "permission": null
     },
     {
       "address": "/d/survey-response-score",
@@ -2475,7 +2480,8 @@
       ],
       "filterable": [
         "responseId"
-      ]
+      ],
+      "permission": null
     },
     {
       "address": "/d/survey-responses-by-campaign",
@@ -2488,7 +2494,8 @@
       "measures": [
         "responses"
       ],
-      "filterable": null
+      "filterable": null,
+      "permission": null
     },
     {
       "address": "/d/survey-results-by-campaign",
@@ -2508,7 +2515,8 @@
       ],
       "filterable": [
         "questionnaireId"
-      ]
+      ],
+      "permission": null
     },
     {
       "address": "/d/survey-results-by-group",
@@ -2531,7 +2539,8 @@
       ],
       "filterable": [
         "campaignId"
-      ]
+      ],
+      "permission": null
     },
     {
       "address": "/d/survey-results-by-question",
@@ -2548,7 +2557,8 @@
       ],
       "filterable": [
         "campaignId"
-      ]
+      ],
+      "permission": null
     },
     {
       "address": "/d/survey-results-overall",
@@ -2568,7 +2578,8 @@
       ],
       "filterable": [
         "campaignId"
-      ]
+      ],
+      "permission": null
     },
     {
       "address": "/p/survey-campaign",

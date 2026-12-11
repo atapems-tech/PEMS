@@ -14,7 +14,7 @@
   "payload": {
     "kind": "grid",
     "provider": "record-aggregate",
-    "permission": "survey.results.read",
+    "permission": "survey.answer.read",
     "parameters": {
       "recordType": "survey.answer",
       "groupBy": "question",

@@ -130,6 +130,52 @@ public sealed class ModelDefaultsTests
     }
 
     [Fact]
+    public void A_short_title_heads_the_list_column_and_the_title_stays_everywhere_else()   // SCRUM-1270
+    {
+        var payload = ModelPayload.Replace("""{ "fa": "عنوان", "en": "Title" } }""", """{ "fa": "عنوان کامل پرسش", "en": "Title of the question" }, "shortTitle": { "fa": "عنوان", "en": "Title" } }""", StringComparison.Ordinal);
+        var info = ModelInfo.From(new PublishedDefinition("model", "survey.question", "core", 3, payload, "h9", """{ "fa": "پرسش", "en": "Question" }"""))!;
+        var header = ModelDefaults.ListPage(info)["args"]!["columns"]!.AsArray().First(c => (string?)c!["key"] == "title")!["header"]!;
+        Assert.Equal(("Title", "عنوان"), ((string?)header["en"], (string?)header["fa"]));
+        Assert.Equal("Title of the question", (string?)ModelDefaults.FormField(info.Field("title")!)!["label"]!["en"]);
+        Assert.Equal("Title of the question", (string?)ModelDefaults.ExportAction(info)["parameters"]!["columns"]![0]!["header"]!["en"]);
+        Assert.Null(Info().Field("title")!.ShortLabel);
+        Assert.Empty(new ModelDefinitionKind().Validate(payload, new DefinitionLimits()).Where(e => e.Pointer.EndsWith("/shortTitle", StringComparison.Ordinal)));
+        Assert.Contains(new ModelDefinitionKind().Validate(payload.Replace("""{ "fa": "عنوان", "en": "Title" } }""", "\"Title\" }", StringComparison.Ordinal), new DefinitionLimits()),
+            e => e.Pointer == "/fields/0/shortTitle");
+    }
+
+    [Fact]
+    public async Task A_written_form_lists_the_choices_of_the_model()   // SCRUM-1270
+    {
+        var screen = new PublishedDefinition("screen", "survey.question.form", "core", 1, """
+            { "purpose": "form", "form": { "actionKey": "survey.question.save", "fields": [ { "name": "kind", "kind": "select", "required": true }, { "name": "title", "kind": "text" } ] } }
+            """, "f1");
+        var form = JsonNode.Parse((await new DerivedModelStore(new Store(Model(), screen)).GetPublishedAsync("form", "survey.question"))!.PayloadJson)!;
+        var kind = form["fields"]!.AsArray().First(f => (string?)f!["name"] == "kind")!;
+        Assert.Equal(new[] { "open" }, kind["options"]!.AsArray().Select(o => (string?)o!["value"]));
+        Assert.Equal("Open", (string?)kind["options"]![0]!["label"]!["en"]);
+        Assert.Null(form["fields"]!.AsArray().First(f => (string?)f!["name"] == "title")!["options"]);
+
+        // a choice added to the model is offered at once
+        var more = new PublishedDefinition("model", "survey.question", "core", 4,
+            ModelPayload.Replace("""[ { "slug": "open", "title": { "fa": "باز", "en": "Open" } } ]""", """[ { "slug": "open", "title": { "fa": "باز", "en": "Open" } }, { "slug": "scale", "title": { "fa": "مقیاس", "en": "Scale" } } ]""", StringComparison.Ordinal),
+            "h2", """{ "fa": "پرسش", "en": "Question" }""");
+        var after = JsonNode.Parse((await new DerivedModelStore(new Store(more, screen)).GetPublishedAsync("form", "survey.question"))!.PayloadJson)!;
+        Assert.Equal(new[] { "open", "scale" }, after["fields"]![0]!["options"]!.AsArray().Select(o => (string?)o!["value"]));
+
+        // the screen never repeats the choices
+        var model = JsonNode.Parse(ModelPayload)!.AsObject();
+        Assert.Empty(ScreenFields.RepeatedChoices(JsonNode.Parse(screen.PayloadJson)!.AsObject(), model));
+        var repeated = JsonNode.Parse("""
+            { "purpose": "form", "form": { "fields": [ { "name": "kind", "kind": "select", "options": [ { "value": "open", "label": { "fa": "باز", "en": "Open" } } ] } ],
+              "modes": { "edit": { "fields": { "kind": { "optionsFrom": "survey.kinds" } } } } } }
+            """)!.AsObject();
+        var errors = ScreenFields.RepeatedChoices(repeated, model);
+        Assert.Contains(errors, e => e.Pointer == "/form/fields/0/options");
+        Assert.Contains(errors, e => e.Pointer == "/form/modes/edit/fields/kind/optionsFrom");
+    }
+
+    [Fact]
     public void A_list_screen_names_the_buttons_it_offers()   // SCRUM-1270
     {
         var args = ModelDefaults.ListPage(Info(), ScreenArrangement.From(JsonNode.Parse("""{ "purpose": "list", "buttons": ["open", "delete"] }""")!.AsObject()))["args"]!;

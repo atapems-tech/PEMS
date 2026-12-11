@@ -57,6 +57,10 @@
         "slug": "audience",
         "type": "text",
         "title": {
+          "fa": "مخاطبان (واحد، نقش یا فهرست)",
+          "en": "Audience (units, roles or list)"
+        },
+        "shortTitle": {
           "fa": "مخاطبان",
           "en": "Audience"
         },
