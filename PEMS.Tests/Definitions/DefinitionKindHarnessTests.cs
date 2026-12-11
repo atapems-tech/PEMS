@@ -21,6 +21,8 @@ public sealed class DefinitionKindHarnessTests
         ["permission-set"] = typeof(PermissionSetTests),
         ["workflow"] = typeof(WorkflowDefinitionKindTests),
         ["help-article"] = typeof(HelpArticleKindTests),
+        ["model"] = typeof(ModelSchemaTests),    // SCRUM-1252; the admin module ships models too
+        ["screen"] = typeof(ModelSchemaTests),   // SCRUM-1252
     };
 
     private static List<string> RegisteredKinds()
@@ -50,6 +52,8 @@ public sealed class DefinitionKindHarnessTests
         nameof(WorkflowDefinitionKind) => "workflow",
         nameof(HelpArticleKind) => "help-article",
         nameof(ModuleDefinitionKind) => "module",   // SCRUM-1030; shipped in module/core (SCRUM-1037)
+        nameof(ModelDefinitionKind) => "model",     // SCRUM-1252
+        nameof(ScreenDefinitionKind) => "screen",   // SCRUM-1252
         _ => throw new InvalidOperationException($"The harness does not know the key of {kind.Name}: add it to KeyOf and give the kind a sample."),
     };
 

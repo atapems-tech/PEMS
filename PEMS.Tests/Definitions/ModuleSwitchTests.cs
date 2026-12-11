@@ -103,6 +103,8 @@ public sealed class ModuleSwitchTests
     [InlineData("""{}""", false)]
     [InlineData("""{ "enabled": "no" }""", false)]
     [InlineData("""{ "enabled": true, "color": "red" }""", false)]
+    [InlineData("""{ "enabled": true, "order": 2, "license": "km" }""", true)]   // SCRUM-1252: a module of the redesign
+    [InlineData("""{ "enabled": true, "order": -1 }""", false)]
     public void A_module_definition_has_only_enabled(string payload, bool valid)
         => Assert.Equal(valid, new ModuleDefinitionKind().Validate(payload, new DefinitionLimits()).Count == 0);
 

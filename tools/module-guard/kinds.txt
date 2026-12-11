@@ -15,3 +15,5 @@ permission-set
 workflow
 help-article
 module
+model
+screen

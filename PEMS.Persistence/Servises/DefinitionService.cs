@@ -23,13 +23,16 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
     private readonly IReadOnlyDictionary<string, IDefinitionKind> _kinds;
     private readonly DefinitionLimits _limits;
     private readonly DefinitionStore _store;
+    private readonly IReadOnlyList<IDefinitionPublished> _published;
 
-    public DefinitionService(PEMSDbContext db, IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits, DefinitionStore store)
+    /// <param name="published">SCRUM-1252: what follows a publish (the schema of a module or a model); none in the tests that do not need it.</param>
+    public DefinitionService(PEMSDbContext db, IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits, DefinitionStore store, IEnumerable<IDefinitionPublished>? published = null)
     {
         _db = db;
         _kinds = kinds.ToDictionary(k => k.Key, StringComparer.Ordinal);
         _limits = limits;
         _store = store;
+        _published = published?.ToList() ?? [];
     }
 
     // ------------------------------------------------------------------ reads
@@ -588,6 +591,12 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
     {
         if (!await SaveAsync(ct)) return DefinitionOutcome<DefinitionDetail>.Stale();
         if (evictKind != null) _store.Evict(evictKind);
+        if (evictKind != null && def.PublishedVersion is { } published)   // a publish or a rollback: SCRUM-1252, what follows it (each hook logs its own problems; the publish stands)
+            foreach (var hook in _published)
+            {
+                try { await hook.PublishedAsync(def.Kind, def.Key, def.AppKey, published.PublishedBy ?? "system", ct); }
+                catch (Exception ex) when (ex is not OperationCanceledException) { }
+            }
         return DefinitionOutcome<DefinitionDetail>.Ok(Detail(def));
     }
 
