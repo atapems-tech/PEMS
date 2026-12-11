@@ -1,0 +1,39 @@
+{
+  "kind": "screen",
+  "key": "survey.campaign.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دوره‌های نظرسنجی",
+    "en": "Survey campaigns"
+  },
+  "description": {
+    "fa": "دوره‌های نظرسنجی",
+    "en": "Survey campaigns"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "open",
+      "edit"
+    ],
+    "fields": [
+      "title",
+      "questionnaire",
+      "period",
+      "open-date",
+      "close-date",
+      "audience"
+    ],
+    "sort": "-open-date",
+    "newLabel": {
+      "fa": "دوره‌ی نظرسنجی جدید",
+      "en": "New survey campaign"
+    },
+    "openLabel": {
+      "fa": "نتایج",
+      "en": "Results"
+    }
+  }
+}

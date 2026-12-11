@@ -8,7 +8,7 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1258 (W2-C of SCRUM-1250, design §3.4d): the permissions of a model, named by its slugs: <c>m.x.read</c>, <c>m.x.write</c> and one <c>m.x.{transition}</c> per transition of its
+/// SCRUM-1258 (W2-C of SCRUM-1250, design §3.4d): the permissions of a model, named by its slugs: <c>m.x.read</c>, <c>m.x.write</c>, <c>m.x.delete</c> (SCRUM-1270) and one <c>m.x.{transition}</c> per transition of its
 /// workflow <c>m.x</c>. They are rows of the permission table (resource <c>m.x</c>, action the last slug), so the roles screen grants them like any other and the access check, the sidebar
 /// (<c>Perm:m.x.read</c>) and the derived screens read the same rows. Additive only: a missing permission is added; none is renamed, switched off or removed, and none is granted by default
 /// (a system administrator may do everything; anyone else needs a grant).
@@ -29,7 +29,9 @@ public static class ModelPermissions
         var list = new List<Entry>
         {
             new(ModelRecords.Permission(module, model, "read"), modelKey, "read", $"Read the rows of {name}"),
-            new(ModelRecords.Permission(module, model, "write"), modelKey, "write", $"Add, change and delete the rows of {name}"),
+            new(ModelRecords.Permission(module, model, "write"), modelKey, "write", $"Add and change the rows of {name}"),
+            // SCRUM-1270: delete has its own permission, so a role may add and change rows without deleting them (a model that had only write gets the grants of write once)
+            new(ModelRecords.Permission(module, model, "delete"), modelKey, "delete", $"Delete the rows of {name}"),
         };
         JsonObject? workflow = null;
         try { workflow = string.IsNullOrWhiteSpace(workflowPayloadJson) ? null : JsonNode.Parse(workflowPayloadJson) as JsonObject; }
@@ -42,6 +44,14 @@ public static class ModelPermissions
             list.Add(new(ModelRecords.Permission(module, model, slug!), modelKey, slug!, $"{label}: a transition of {name}"));
         }
         return list;
+    }
+
+    /// <summary>SCRUM-1270: the permission of a module screen <c>m.s</c> (a screen that is not a model): <c>m.s.read</c>, which its page names to be opened and its menu link to be seen.</summary>
+    public static Entry? OfScreen(string screenKey, string? title)
+    {
+        if (!RecordSql.IsModelKey(screenKey, out var module, out var screen)) return null;
+        var name = string.IsNullOrWhiteSpace(title) ? screenKey : title;
+        return new(ModelRecords.Permission(module, screen, "read"), screenKey, "read", $"Open the screen {name}");
     }
 
     /// <summary>The English title of a definition (its title JSON in fa and en, or a plain text); null for none.</summary>
@@ -66,24 +76,50 @@ public static class ModelPermissions
         IReadOnlyList<PublishedDefinition> models;
         if (onlyModel is null) models = await store.ListPublishedAsync(SlugKinds.Model, "core", ct);
         else models = await store.GetPublishedAsync(SlugKinds.Model, onlyModel, "core", ct) is { } one ? new[] { one } : Array.Empty<PublishedDefinition>();
+        var entries = new List<Entry>();
         foreach (var model in models)
         {
             if (!RecordSql.IsModelKey(model.Key, out _, out _)) continue;
             if (model.Key.Length > MaxResource) { problems.Add($"model {model.Key}: the key is longer than {MaxResource} characters; its permissions are not added."); continue; }
             var workflow = await store.GetPublishedAsync(SlugKinds.Workflow, model.Key, "core", ct);
-            foreach (var entry in Of(model.Key, TitleEn(model.TitleJson), workflow?.PayloadJson))
+            entries.AddRange(Of(model.Key, TitleEn(model.TitleJson), workflow?.PayloadJson));
+        }
+        // SCRUM-1270: a module screen m.s (not a model) is opened with m.s.read
+        if (onlyModel is null)
+        {
+            var modelKeys = models.Select(m => m.Key).ToHashSet(StringComparer.Ordinal);
+            foreach (var screen in await store.ListPublishedAsync(SlugKinds.Screen, "core", ct))
+                if (!modelKeys.Contains(screen.Key) && screen.Key.Length <= MaxResource && OfScreen(screen.Key, TitleEn(screen.TitleJson)) is { } entry) entries.Add(entry);
+        }
+        var copies = new List<(Permission Delete, string Write)>();
+        foreach (var entry in entries)
+        {
+            if (await db.Permissions.AnyAsync(x => x.Name == entry.Name, ct)) continue;
+            var row = new Permission
             {
-                if (await db.Permissions.AnyAsync(x => x.Name == entry.Name, ct)) continue;
-                db.Permissions.Add(new Permission
-                {
-                    Name = entry.Name, ResourceName = entry.Resource, ActionName = entry.Action, IsActive = true, CreatedDate = DateTime.Now,
-                    Description = entry.Description.Length > 500 ? entry.Description[..500] : entry.Description,
-                });
-                added++;
-            }
+                Name = entry.Name, ResourceName = entry.Resource, ActionName = entry.Action, IsActive = true, CreatedDate = DateTime.Now,
+                Description = entry.Description.Length > 500 ? entry.Description[..500] : entry.Description,
+            };
+            db.Permissions.Add(row);
+            if (entry.Action == "delete") copies.Add((row, entry.Resource + ".write"));
+            added++;
         }
         if (added > 0) await db.SaveChangesAsync(ct);
-        log?.LogInformation("Model permissions: {Added} added.", added);
+        // SCRUM-1270: a delete permission added to a model whose write is already granted takes the grants of write once (before, write also deleted), so no role loses access
+        var copied = 0;
+        foreach (var (delete, write) in copies)
+        {
+            var writeId = await db.Permissions.Where(x => x.Name == write).Select(x => (int?)x.PermissionId).FirstOrDefaultAsync(ct);
+            if (writeId is null) continue;
+            foreach (var roleId in await db.RolePermissionGrants.Where(g => g.PermissionId == writeId && g.IsActive).Select(g => g.RoleId).Distinct().ToListAsync(ct))
+            {
+                if (await db.RolePermissionGrants.AnyAsync(g => g.PermissionId == delete.PermissionId && g.RoleId == roleId, ct)) continue;
+                db.RolePermissionGrants.Add(new RolePermissionGrant { RoleId = roleId, PermissionId = delete.PermissionId, IsActive = true, CreatedDate = DateTime.Now });
+                copied++;
+            }
+        }
+        if (copied > 0) await db.SaveChangesAsync(ct);
+        log?.LogInformation("Model permissions: {Added} added, {Copied} grants of write given to delete.", added, copied);
         foreach (var p in problems) log?.LogWarning("Model permission problem: {Problem}", p);
         return problems;
     }

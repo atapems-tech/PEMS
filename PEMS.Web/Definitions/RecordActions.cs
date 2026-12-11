@@ -84,6 +84,8 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
     {
         foreach (var (formField, target) in p["map"] as JsonObject ?? [])
         {
+            // SCRUM-1270: a change of a model row keeps a field the form or the call does not carry (a screen that arranges a few fields, a PUT of some of them); a form carries every field it declares
+            if (current is not null && type.IsModel && !invocation.Values.ContainsKey(formField)) continue;
             var field = RecordFields.Of(type, EntityJson.Str(target))!;
             var locked = type.Field(field.Name) is { } own && !own.CanWrite(invocation.Roles);
             if (locked && !invocation.Values.ContainsKey(formField)) continue;
@@ -93,6 +95,9 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
                 if (value is not EntityJson.NotConvertible && Same(value, current?.GetValueOrDefault(field.Name))) continue;
                 return ActionOutcome.Refused(formField, Msg("You may not change this field.", "اجازه‌ی تغییر این فیلد را ندارید."));
             }
+            // SCRUM-1270: a choice the row already holds is kept although it is not one of the field's choices (removed later, or carried from a customer's value list); a new value must be one
+            if (value is EntityJson.NotConvertible && current is not null && field.Type == "choice" && Same(invocation.Values.GetValueOrDefault(formField), current.GetValueOrDefault(field.Name)))
+                value = RecordValues.ConvertHeld(field, invocation.Values.GetValueOrDefault(formField), invocation.UserName);
             if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(formField, Msg("The value is not valid.", "مقدار معتبر نیست."));
             row[field.Name] = value;
         }
@@ -308,7 +313,8 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
         {
             var field = RecordFields.Of(child, EntityJson.Str(target));
             if (field is null) return from;
-            var value = RecordValues.Convert(field, EntityJson.Show(RecordValues.Shown(source.GetValueOrDefault(from))) is { Length: > 0 } text ? text : null, userName);
+            // SCRUM-1270: a copied value is one a row holds: a choice outside the field's choices is copied as it is
+            var value = RecordValues.ConvertHeld(field, EntityJson.Show(RecordValues.Shown(source.GetValueOrDefault(from))) is { Length: > 0 } text ? text : null, userName);
             if (value is EntityJson.NotConvertible) return from;
             row[field.Name] = value;
         }
@@ -420,7 +426,8 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
 
 /// <summary>
 /// SCRUM-1258 (design §3.2): <c>record.save</c>, the one save of a derived model form: with a posted <c>id</c> it is <c>record.update</c> of that row, without one <c>record.create</c>. Same parameters,
-/// same checks and rights as the two (create needs the create permission, update the edit permission; for a model both are <c>m.x.write</c>).
+/// same checks and rights as the two (create needs the create permission, update the edit permission; for a model both are <c>m.x.write</c>). SCRUM-1270: creating stays apart from changing:
+/// <c>"create"</c> and <c>"update"</c> may each be <c>false</c> (that mode is refused: no form offers it) or <c>{ "map": {...} }</c> (that mode writes only these fields, in place of <c>map</c>).
 /// </summary>
 public sealed class RecordSaveAction(IServiceScopeFactory scopes) : IActionHandler
 {
@@ -430,12 +437,51 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : IActionHandl
     public string Key => "record.save";
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters) => _create.ValidateParameters(parameters);
+    /// <summary>SCRUM-1270: the parameters that set one mode apart.</summary>
+    public static readonly IReadOnlyList<string> Modes = ["create", "update"];
+
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        if (parameters is null) return _create.ValidateParameters(parameters);
+        var shared = (JsonObject)parameters.DeepClone();
+        foreach (var mode in Modes) shared.Remove(mode);
+        var errors = _create.ValidateParameters(shared).ToList();
+        foreach (var mode in Modes)
+        {
+            switch (parameters[mode])
+            {
+                case null:
+                case JsonValue v when v.TryGetValue<bool>(out _):
+                    break;
+                case JsonObject own when own.All(p => p.Key == "map") && own["map"] is JsonObject map:
+                    RecordFields.CheckNames(map.Select(x => EntityJson.Str(x.Value) ?? ""), $"/{mode}/map", errors);
+                    break;
+                default:
+                    errors.Add(new($"/{mode}", "wrong-type", "Def_Err_Type", mode + " is true, false (no form offers it) or { map } (the fields it writes)."));
+                    break;
+            }
+        }
+        return errors;
+    }
 
     public Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
-        => int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0
-            ? _update.ExecuteAsync(invocation, ct)
-            : _create.ExecuteAsync(invocation, ct);
+    {
+        var update = int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0;
+        var p = invocation.Parameters;
+        var own = p?[update ? "update" : "create"];
+        if (own is JsonValue v && v.TryGetValue<bool>(out var offered) && !offered)
+            return Task.FromResult(ActionOutcome.Refused(update
+                ? TranslatableText.Of(("en", "This record cannot be changed here."), ("fa", "این رکورد اینجا تغییر نمی‌کند."))
+                : TranslatableText.Of(("en", "A record cannot be added here."), ("fa", "اینجا رکوردی افزوده نمی‌شود."))));
+        if (p is not null)
+        {
+            var effective = (JsonObject)p.DeepClone();
+            foreach (var mode in Modes) effective.Remove(mode);
+            if (own is JsonObject o && o["map"] is JsonObject map) effective["map"] = map.DeepClone();
+            invocation = invocation with { Parameters = effective };
+        }
+        return update ? _update.ExecuteAsync(invocation, ct) : _create.ExecuteAsync(invocation, ct);
+    }
 }
 
 public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWriteAction(scopes, "record.delete")

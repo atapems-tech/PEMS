@@ -73,7 +73,7 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
         var errors = FormModes.CheckShape(node).Select(e => new DefinitionFieldError(e.Pointer, "invalid-mode", "Def_Err_Form", e.Message)).ToList();
         if (errors.Count > 0) return errors;
         var seen = new HashSet<DefinitionFieldError>();
-        foreach (var mode in new[] { FormModes.Create, FormModes.Edit })
+        foreach (var mode in FormModes.Offered(node))   // SCRUM-1270: a mode the form does not offer is not checked
             foreach (var e in ValidateOne(FormModes.Apply(node, mode).ToJsonString()))
                 if (seen.Add(e)) errors.Add(e with { Message = $"({mode}) {e.Message}" });
         return errors;
@@ -123,7 +123,7 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
     {
         // SCRUM-1225: a form with modes refers to what either mode refers to
         if (ModesOf(payloadJson) is { } node && FormModes.HasModes(node))
-            return new[] { FormModes.Create, FormModes.Edit }.SelectMany(m => ReferencesOne(FormModes.Apply(node, m).ToJsonString())).Distinct().ToList();
+            return FormModes.Offered(node).SelectMany(m => ReferencesOne(FormModes.Apply(node, m).ToJsonString())).Distinct().ToList();   // SCRUM-1270: the modes it offers
         return ReferencesOne(payloadJson);
     }
 
@@ -152,7 +152,8 @@ public sealed class PageDefinitionKind : IDefinitionKind
     /// <summary>The variables an expression of a page can read: the signed-in user, the request (culture, route values), the hydrated values of the page and the current item.</summary>
     internal static readonly string[] PageExpressionRoots = ["user", "request", "values", "item", "params"];
 
-    private static readonly HashSet<string> AllowedInstance = new(StringComparer.Ordinal) { "id", "component", "settings", "inputs", "visible", "bindings", "tab", "col", "row", "card" };
+    /// <summary>SCRUM-1270: <c>permission</c> shows the instance only to a user who has that permission (as a page's own <c>permission</c>).</summary>
+    private static readonly HashSet<string> AllowedInstance = new(StringComparer.Ordinal) { "id", "component", "settings", "inputs", "visible", "bindings", "tab", "col", "row", "card", "permission" };
 
     /// <summary>SCRUM-1217: the group (settings or inputs) an error pointer into the merged options of a component belongs to, by its first segment.</summary>
     private static string GroupOf(string component, string pointer)
@@ -207,6 +208,9 @@ public sealed class PageDefinitionKind : IDefinitionKind
                 var id = inst["id"] is JsonValue idv && idv.GetValueKind() == JsonValueKind.String ? (string?)idv : null;
                 if (string.IsNullOrWhiteSpace(id)) errors.Add(new(at + "/id", "required", "Def_Err_Required", "An instance needs an id."));
                 else if (!ids.Add(id)) errors.Add(new(at + "/id", "duplicate", "Def_Err_Duplicate", $"The instance id '{id}' is used twice on this page."));
+
+                if (inst["permission"] is { } instPermission && !(instPermission is JsonValue ipv && ipv.GetValueKind() == JsonValueKind.String))
+                    errors.Add(new(at + "/permission", "wrong-type", "Def_Err_Type", "The permission of an instance must be text."));   // SCRUM-1270
 
                 var component = inst["component"] is JsonValue cv && cv.GetValueKind() == JsonValueKind.String ? (string?)cv : null;
                 if (string.IsNullOrWhiteSpace(component)) { errors.Add(new(at + "/component", "required", "Def_Err_Required", "An instance needs a component key.")); continue; }

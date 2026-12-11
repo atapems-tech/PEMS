@@ -156,9 +156,11 @@ public interface IDefinitionShipper
     /// <summary>
     /// SCRUM-1236: after the whole System package has shipped, retires the published version of every System definition that is not in <paramref name="package"/>, that nobody customized, and that
     /// its kind derives from a convention (<see cref="IDefinitionKind.SupersededByConvention"/>). A customized row stays published (it still wins over the convention); a customer's row is never
-    /// touched. Only for the full package (the seeder): a partial package (a feed) does not say what the product no longer ships. Returns how many were retired.
+    /// touched. Only for the full package (the seeder): a partial package (a feed) does not say what the product no longer ships. Returns how many were retired. SCRUM-1270: also the old definitions
+    /// (record types, pages, forms, actions, data sources, reference data keyed <c>m-...</c>) of a module whose models the package ships, customized ones included (the module's models, screens and
+    /// routes now serve them; the customized version stays as a retired version, and its key is added to <paramref name="retiredCustomized"/> so the seeder can say so).
     /// </summary>
-    Task<int> RetireSupersededAsync(IReadOnlyList<ShippedDefinition> package, string actor, CancellationToken ct = default) => Task.FromResult(0);
+    Task<int> RetireSupersededAsync(IReadOnlyList<ShippedDefinition> package, string actor, CancellationToken ct = default, ICollection<string>? retiredCustomized = null) => Task.FromResult(0);
 }
 
 /// <summary>One reason a product update cannot be applied to a customised form (SCRUM-515, 797): the form, the field, the code and the readable reason.</summary>

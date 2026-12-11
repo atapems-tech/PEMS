@@ -1,0 +1,49 @@
+{
+  "kind": "data-source",
+  "key": "survey.answer.results-by-question",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نتایج نظرسنجی به تفکیک پرسش",
+    "en": "Survey results by question"
+  },
+  "description": {
+    "fa": "نتایج نظرسنجی به تفکیک پرسش",
+    "en": "Survey results by question"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "permission": "survey.answer.read",
+    "parameters": {
+      "recordType": "survey.answer",
+      "groupBy": "question",
+      "measures": [
+        {
+          "name": "answers",
+          "fn": "count"
+        },
+        {
+          "name": "avgRating",
+          "fn": "avg",
+          "field": "rating"
+        },
+        {
+          "name": "avgPct",
+          "fn": "avg",
+          "field": "pct"
+        }
+      ],
+      "lookups": [
+        {
+          "name": "questionName",
+          "field": "question",
+          "label": "text"
+        }
+      ],
+      "filterable": [
+        "campaign"
+      ]
+    }
+  }
+}

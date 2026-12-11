@@ -174,7 +174,7 @@ public sealed class ActionConventions(IDefinitionStore store)
             JsonNode? payload;
             try { payload = JsonNode.Parse(form.PayloadJson); } catch (System.Text.Json.JsonException) { continue; }
             if (payload is not JsonObject) continue;
-            var effective = FormModes.HasModes(payload) ? new[] { FormModes.Apply(payload, FormModes.Create), FormModes.Apply(payload, FormModes.Edit) } : new[] { payload };
+            var effective = FormModes.HasModes(payload) ? FormModes.Offered(payload).Select(m => FormModes.Apply(payload, m)).ToArray() : new[] { payload };   // SCRUM-1270: the modes the form offers
             foreach (var f in effective.OfType<JsonObject>())
             {
                 if (EntityJson.Str(f["actionKey"]) is not { } action) continue;

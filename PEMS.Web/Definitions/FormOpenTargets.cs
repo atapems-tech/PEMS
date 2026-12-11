@@ -45,7 +45,7 @@ public static class FormOpenTargets
         try { if (!string.IsNullOrWhiteSpace(payloadJson)) node = System.Text.Json.Nodes.JsonNode.Parse(payloadJson); }
         catch (JsonException) { }
         if (!FormModes.HasModes(node)) { if (OpensInDialog(payloadJson)) yield return key; yield break; }
-        var dialogModes = new[] { FormModes.Create, FormModes.Edit }.Where(m => OpensInDialog(FormModes.Apply(node!, m).ToJsonString())).ToList();
+        var dialogModes = FormModes.Offered(node).Where(m => OpensInDialog(FormModes.Apply(node!, m).ToJsonString())).ToList();   // SCRUM-1270: of the modes the form offers
         if (dialogModes.Count == 2) yield return key;
         foreach (var mode in dialogModes)
         {

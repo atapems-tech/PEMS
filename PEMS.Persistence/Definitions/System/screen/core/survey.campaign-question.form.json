@@ -1,0 +1,18 @@
+{
+  "kind": "screen",
+  "key": "survey.campaign-question.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پرسش‌های دوره: بدون فرم",
+    "en": "Campaign questions: no form"
+  },
+  "description": {
+    "fa": "پرسش‌های دوره را ساخت دوره از پرسش‌های پرسشنامه می‌سازد؛ هیچ صفحه‌ای آن‌ها را جداگانه نمی‌سازد یا ویرایش نمی‌کند، پس مدل فرم و ذخیره‌ی پیش‌فرض ندارد.",
+    "en": "Campaign questions are made by the campaign create from the questionnaire's questions; no screen creates or edits them on their own, so the model has no derived form or save."
+  },
+  "payload": {
+    "purpose": "form",
+    "modes": []
+  }
+}

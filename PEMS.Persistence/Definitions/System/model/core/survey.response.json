@@ -1,0 +1,120 @@
+{
+  "kind": "model",
+  "key": "survey.response",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ‌های نظرسنجی",
+    "en": "Survey responses"
+  },
+  "description": {
+    "en": "Survey responses. Converted from the record type survey-response (SCRUM-1270): its table [mod].[survey_response] moves to [survey].[response] once, with every row.",
+    "fa": "پاسخ‌های نظرسنجی. برگردانده از نوع رکورد survey-response (SCRUM-1270): جدول آن یک بار با همه‌ی ردیف‌ها به [survey].[response] می‌رود."
+  },
+  "payload": {
+    "titleField": "respondent",
+    "fields": [
+      {
+        "slug": "campaign",
+        "type": "lookup",
+        "title": {
+          "fa": "دوره",
+          "en": "Campaign"
+        },
+        "required": true,
+        "target": "survey.campaign"
+      },
+      {
+        "slug": "respondent",
+        "type": "user",
+        "title": {
+          "fa": "پاسخ‌دهنده",
+          "en": "Respondent"
+        },
+        "default": "$user"
+      },
+      {
+        "slug": "response-date",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "default": "$now"
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "maxLength": 1000,
+        "multiline": true
+      }
+    ],
+    "rules": [
+      {
+        "when": "diffDays(today(), lookups.campaign['open-date']) < 0 || diffDays(lookups.campaign['close-date'], today()) < 0",
+        "field": "campaign",
+        "lookups": {
+          "campaign": "campaign"
+        },
+        "message": {
+          "fa": "دوره‌ی نظرسنجی امروز باز نیست.",
+          "en": "The campaign is not open today."
+        }
+      },
+      {
+        "when": "counts.mine >= 1",
+        "field": "campaign",
+        "counts": {
+          "mine": {
+            "recordType": "survey.response",
+            "match": {
+              "campaign": "campaign",
+              "respondent": "respondent"
+            }
+          }
+        },
+        "message": {
+          "fa": "به این دوره پاسخ داده‌اید؛ پاسخ خود را از فهرست باز کنید.",
+          "en": "You have already answered this campaign; open your response from the list."
+        }
+      }
+    ],
+    "rowAccess": [
+      {
+        "roles": [
+          "SystemAdmin",
+          "Admin",
+          "Survey.Manager",
+          "Survey.Analyst"
+        ]
+      },
+      {
+        "roles": [
+          "Survey.Respondent"
+        ],
+        "where": {
+          "respondent": "$user"
+        }
+      }
+    ],
+    "legacy": {
+      "recordType": "survey-response",
+      "columns": {
+        "campaignId": "campaign",
+        "responseDate": "response-date"
+      },
+      "views": [
+        {
+          "key": "survey-response",
+          "columns": {
+            "campaignName": "campaign"
+          }
+        }
+      ]
+    }
+  }
+}

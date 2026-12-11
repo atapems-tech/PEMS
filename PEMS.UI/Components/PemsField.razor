@@ -53,6 +53,11 @@ else
                    disabled="@Descriptor.ReadOnly" aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)" />
             @label
         </label>
+        @* SCRUM-1270: an unchecked box is not posted; the form says it carries the field, so a direct action post clears it (a read-only box carries nothing) *@
+        @if (!Descriptor.ReadOnly)
+        {
+            <input type="hidden" name="@CarriedFields" value="@Descriptor.Name" />
+        }
     }
     else if (Descriptor.Kind == FieldKind.Radio)
     {
@@ -117,6 +122,11 @@ else
                         <input type="checkbox" name="@Descriptor.Name" value="@o.Value" checked="@IsChosen(o.Value)" disabled="@Descriptor.ReadOnly" />
                         @Locale.Text(o.Label)
                     </label>
+                }
+                @* SCRUM-1270: no box checked posts nothing; the form says it carries the field *@
+                @if (!Descriptor.ReadOnly)
+                {
+                    <input type="hidden" name="@CarriedFields" value="@Descriptor.Name" />
                 }
             }
         </fieldset>
@@ -199,7 +209,8 @@ else
                     {
                         <option value="" selected="@string.IsNullOrEmpty(Value)">@(placeholderAttr ?? "—")</option>
                     }
-                    @if (!string.IsNullOrEmpty(Descriptor.SearchSource) && !string.IsNullOrEmpty(Value) && (Descriptor.Options ?? []).All(x => x.Value != Value))
+                    @* SCRUM-1270: a value the record holds that is not among the options (a choice removed later, or carried from a value list) stays chosen, shown as it is, so a save does not change it *@
+                    @if (!string.IsNullOrEmpty(Value) && (Descriptor.Options ?? []).All(x => x.Value != Value) && (!string.IsNullOrEmpty(Descriptor.SearchSource) || (Descriptor.Options ?? []).Any()))
                     {
                         <option value="@Value" selected>@Value</option>
                     }
@@ -286,6 +297,9 @@ else
 
     private bool IsChecked(string row, string column) => Values?.Contains(row + "|" + column) == true;
     // SCRUM-932: the texts of the checkbox matrix tools
+    /// <summary>SCRUM-1270: the name under which a form lists the fields it carries that a browser may not post (an unchecked box); read by the action endpoint.</summary>
+    public const string CarriedFields = "__fields";
+
     private static readonly TranslatableText MatrixSelectAll = TranslatableText.Of(("en", "Select all"), ("fa", "انتخاب همه"));
     private static readonly TranslatableText MatrixFilterRows = TranslatableText.Of(("en", "Filter rows"), ("fa", "فیلتر ردیف‌ها"));
 

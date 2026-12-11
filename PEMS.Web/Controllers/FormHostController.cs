@@ -27,6 +27,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
     public async Task<IActionResult> Index(string key, string? id, CancellationToken ct)
     {
         var loaded = await LoadAsync(key, id, ct);
+        if (loaded.Early is NotFoundResult && await RouteTableExtensions.MovedAsync(this, ct) is { } moved) return moved;   // SCRUM-1270: an old form address the route table moved
         if (loaded.Early is not null) return loaded.Early;
         var values = loaded.Form!.Fields.Where(f => !string.IsNullOrEmpty(f.Name)).ToDictionary(f => f.Name, f => (string?)null, StringComparer.Ordinal);
         var routeId = Request.RouteValues.TryGetValue("id", out var rv) ? rv?.ToString() : null;
@@ -166,6 +167,20 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
 {
     private static readonly Regex KeyShape = new("^[a-z0-9][a-z0-9._-]{0,80}$", RegexOptions.Compiled);
 
+    /// <summary>
+    /// The values of an HTML form post: every posted field as text. SCRUM-1270: a field the form lists in <c>__fields</c> (<see cref="PEMS.UI.Components.PemsField.CarriedFields"/>) and the browser
+    /// did not post (an unchecked box, no box of a list checked) is posted empty, so a change of a model row clears it; a field the form does not carry is kept (RecordWriteAction.Apply).
+    /// </summary>
+    public static Dictionary<string, string?> FormValues(IFormCollection form)
+    {
+        const string carried = PEMS.UI.Components.PemsField.CarriedFields;
+        var values = form.Where(p => p.Key is not ("__RequestVerificationToken" or "returnUrl" or carried)).ToDictionary(p => p.Key, p => (string?)p.Value.ToString(), StringComparer.Ordinal);
+        if (form.TryGetValue(carried, out var names))
+            foreach (var name in names.SelectMany(n => (n ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)))
+                values.TryAdd(name, null);
+        return values;
+    }
+
     [HttpPost("")]
     [PEMS.Web.Security.Uploads.DefinitionUploadPolicy]   // SCRUM-596: files of an action are checked by file.upload with the profile the definition names
     [ValidateAntiForgeryToken]
@@ -175,7 +190,7 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
         // the values of the action: form fields, or a JSON object (a kanban card move or a calendar drag posts { "id": ..., "to": ... }); only scalars, every value as text (SCRUM-620/772)
         var values = Request.HasJsonContentType()
             ? ActionValues.FromJson(await ReadJsonAsync(ct))
-            : Request.Form.Where(p => p.Key != "__RequestVerificationToken" && p.Key != "returnUrl").ToDictionary(p => p.Key, p => (string?)p.Value.ToString(), StringComparer.Ordinal);
+            : FormValues(Request.Form);
         var roles = User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList();
         var result = await actions.RunAsync(key, new ActionInvocation(values, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, roles, currentUser.UserName, null, HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString(), HostFiles.From(Request)), "core", ct);
         if (result.Status == ActionStatus.Ok && result.Outcome?.File is { } produced) return File(produced.Bytes, produced.ContentType, produced.FileName);   // SCRUM-615: an export or a download

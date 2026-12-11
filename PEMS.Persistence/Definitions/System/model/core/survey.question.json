@@ -1,0 +1,141 @@
+{
+  "kind": "model",
+  "key": "survey.question",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پرسش‌ها",
+    "en": "Questions"
+  },
+  "description": {
+    "en": "Questions. Converted from the record type survey-question (SCRUM-1270): its table [mod].[survey_question] moves to [survey].[question] once, with every row.",
+    "fa": "پرسش‌ها. برگردانده از نوع رکورد survey-question (SCRUM-1270): جدول آن یک بار با همه‌ی ردیف‌ها به [survey].[question] می‌رود."
+  },
+  "payload": {
+    "titleField": "text",
+    "fields": [
+      {
+        "slug": "questionnaire",
+        "type": "lookup",
+        "title": {
+          "fa": "پرسشنامه",
+          "en": "Questionnaire"
+        },
+        "required": true,
+        "target": "survey.questionnaire"
+      },
+      {
+        "slug": "item-order",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      },
+      {
+        "slug": "group-name",
+        "type": "text",
+        "title": {
+          "fa": "گروه",
+          "en": "Group"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "group-name-fa",
+        "type": "text",
+        "title": {
+          "fa": "گروه فارسی",
+          "en": "Persian group"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "text",
+        "type": "text",
+        "title": {
+          "fa": "پرسش",
+          "en": "Question"
+        },
+        "maxLength": 400,
+        "required": true
+      },
+      {
+        "slug": "text-fa",
+        "type": "text",
+        "title": {
+          "fa": "پرسش فارسی",
+          "en": "Persian question"
+        },
+        "maxLength": 400
+      },
+      {
+        "slug": "kind",
+        "type": "choice",
+        "title": {
+          "fa": "نوع",
+          "en": "Kind"
+        },
+        "choices": [
+          {
+            "slug": "rating",
+            "title": {
+              "fa": "امتیاز روی مقیاس",
+              "en": "Rating on a scale"
+            }
+          },
+          {
+            "slug": "text",
+            "title": {
+              "fa": "متن آزاد",
+              "en": "Free text"
+            }
+          }
+        ],
+        "required": true
+      },
+      {
+        "slug": "scale-max",
+        "type": "number",
+        "title": {
+          "fa": "مقیاس (بیشترین امتیاز)",
+          "en": "Scale (highest score)"
+        },
+        "default": 5,
+        "min": 2,
+        "max": 10
+      },
+      {
+        "slug": "weight",
+        "type": "decimal",
+        "title": {
+          "fa": "وزن",
+          "en": "Weight"
+        },
+        "precision": 6,
+        "scale": 2,
+        "default": 1,
+        "min": 0
+      }
+    ],
+    "legacy": {
+      "recordType": "survey-question",
+      "columns": {
+        "questionnaireId": "questionnaire",
+        "itemOrder": "item-order",
+        "groupName": "group-name",
+        "groupNameFa": "group-name-fa",
+        "textFa": "text-fa",
+        "scaleMax": "scale-max"
+      },
+      "choices": [
+        {
+          "column": "kindId",
+          "field": "kind",
+          "recordType": "survey-question-kind",
+          "value": "code"
+        }
+      ]
+    }
+  }
+}

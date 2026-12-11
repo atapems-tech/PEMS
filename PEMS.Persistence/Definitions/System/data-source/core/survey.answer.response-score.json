@@ -1,0 +1,57 @@
+{
+  "kind": "data-source",
+  "key": "survey.answer.response-score",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "امتیاز یک پاسخ نظرسنجی",
+    "en": "Score of a survey response"
+  },
+  "description": {
+    "fa": "امتیاز یک پاسخ نظرسنجی",
+    "en": "Score of a survey response"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "permission": "survey.answer.read",
+    "parameters": {
+      "recordType": "survey.answer",
+      "measures": [
+        {
+          "name": "answers",
+          "fn": "count"
+        },
+        {
+          "name": "avgRating",
+          "fn": "avg",
+          "field": "rating"
+        },
+        {
+          "name": "avgPct",
+          "fn": "avg",
+          "field": "pct"
+        },
+        {
+          "name": "sumWeighted",
+          "fn": "sum",
+          "field": "weighted-score"
+        },
+        {
+          "name": "sumWeight",
+          "fn": "sum",
+          "field": "answered-weight"
+        },
+        {
+          "name": "weightedPct",
+          "fn": "ratio",
+          "of": "sumWeighted",
+          "by": "sumWeight"
+        }
+      ],
+      "filterable": [
+        "response"
+      ]
+    }
+  }
+}

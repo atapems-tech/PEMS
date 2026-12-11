@@ -204,12 +204,12 @@ public static partial class ModuleMenus
             new(18, Page: "supply-progress-steps", Rule: "Perm:Supply.Admin"),
             new(19, Page: "supply-codes", Rule: "Perm:Supply.Admin"),
         ]),
-        new("survey", "Perm:Survey.Respond", 960, """{"fa":"نظرسنجی","en":"Surveys"}""", "bi-ui-checks", """{"fa":"منوی نظرسنجی","en":"Surveys menu"}""", Hidden: false, LinkSuffix: "", Items:
-        [
-            new(10, Page: "survey-response", Icon: "bi-pencil-square"),
-            new(20, Page: "survey-campaign", Icon: "bi-calendar-range", Rule: "Perm:Survey.View"),
-            new(30, Page: "survey-results", Icon: "bi-bar-chart", Rule: "Perm:Survey.View"),
-            new(40, Page: "survey-questionnaire", Icon: "bi-list-check", Rule: "Perm:Survey.Manage"),
+        new("survey", "Perm:survey.response.read", 960, """{"fa":"نظرسنجی","en":"Surveys"}""", "bi-ui-checks", """{"fa":"منوی نظرسنجی","en":"Surveys menu"}""", Hidden: false, LinkSuffix: "", Items:
+        [   // SCRUM-1270: the survey models' addresses and permissions (survey.x.read, survey.results.read); the link keys stay, so the sidebar keeps its order and customisations
+            new(10, Key: "survey-response", Icon: "bi-pencil-square", Url: "/survey/response", Title: """{"fa":"پاسخ‌های من به نظرسنجی","en":"My survey answers"}"""),
+            new(20, Key: "survey-campaign", Icon: "bi-calendar-range", Rule: "Perm:survey.results.read", Url: "/survey/campaign", Title: """{"fa":"دوره‌های نظرسنجی","en":"Survey campaigns"}"""),
+            new(30, Key: "survey-results", Icon: "bi-bar-chart", Rule: "Perm:survey.results.read", Url: "/survey/results", Title: """{"fa":"نتایج نظرسنجی","en":"Survey results"}"""),
+            new(40, Key: "survey-questionnaire", Icon: "bi-list-check", Rule: "Perm:survey.questionnaire.write", Url: "/survey/questionnaire", Title: """{"fa":"پرسشنامه‌ها","en":"Questionnaires"}"""),
         ]),
     ];
 }

@@ -1,0 +1,35 @@
+{
+  "kind": "screen",
+  "key": "survey.response.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ‌های من به نظرسنجی",
+    "en": "My survey answers"
+  },
+  "description": {
+    "fa": "پاسخ‌های من به نظرسنجی",
+    "en": "My survey answers"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "open"
+    ],
+    "fields": [
+      "campaign",
+      "response-date",
+      "respondent"
+    ],
+    "sort": "-response-date",
+    "newLabel": {
+      "fa": "پاسخ به نظرسنجی",
+      "en": "Answer a survey"
+    },
+    "openLabel": {
+      "fa": "پاسخ‌ها",
+      "en": "Answers"
+    }
+  }
+}

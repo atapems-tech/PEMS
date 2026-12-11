@@ -1,0 +1,197 @@
+{
+  "kind": "screen",
+  "key": "survey.questionnaire.detail",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پرسشنامه: پرسش‌ها و روند",
+    "en": "Questionnaire: questions and trend"
+  },
+  "description": {
+    "fa": "پرسشنامه: پرسش‌ها و روند",
+    "en": "Questionnaire: questions and trend"
+  },
+  "payload": {
+    "purpose": "detail",
+    "page": {
+      "layout": "detail-page",
+      "permission": "survey.questionnaire.write",
+      "regions": {
+        "content": [
+          {
+            "id": "actions",
+            "component": "content-blocks",
+            "inputs": {
+              "id": "actions",
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/survey/question/new?questionnaire={{params.id}}",
+                  "text": {
+                    "fa": "افزودن پرسش",
+                    "en": "Add a question"
+                  }
+                },
+                {
+                  "type": "link",
+                  "href": "/survey/questionnaire",
+                  "text": {
+                    "fa": "بازگشت به فهرست",
+                    "en": "Back to the list"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "questions",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "questions",
+              "title": {
+                "fa": "پرسش‌ها",
+                "en": "Questions"
+              },
+              "url": "/d/survey.question?f.questionnaire={{params.id|url}}",
+              "idField": "id",
+              "columns": [
+                {
+                  "key": "item-order",
+                  "header": {
+                    "fa": "ترتیب",
+                    "en": "Order"
+                  },
+                  "width": 70,
+                  "type": "number"
+                },
+                {
+                  "key": "text",
+                  "header": {
+                    "fa": "پرسش",
+                    "en": "Question"
+                  },
+                  "width": 280
+                },
+                {
+                  "key": "text-fa",
+                  "header": {
+                    "fa": "پرسش فارسی",
+                    "en": "Persian question"
+                  },
+                  "width": 280
+                },
+                {
+                  "key": "kind_label",
+                  "header": {
+                    "fa": "نوع",
+                    "en": "Kind"
+                  },
+                  "width": 120
+                },
+                {
+                  "key": "group-name",
+                  "header": {
+                    "fa": "گروه",
+                    "en": "Group"
+                  },
+                  "width": 120
+                },
+                {
+                  "key": "scale-max",
+                  "header": {
+                    "fa": "مقیاس",
+                    "en": "Scale"
+                  },
+                  "width": 80,
+                  "type": "number"
+                },
+                {
+                  "key": "weight",
+                  "header": {
+                    "fa": "وزن",
+                    "en": "Weight"
+                  },
+                  "width": 80,
+                  "type": "number"
+                },
+                {
+                  "key": "_actions",
+                  "type": "actions",
+                  "width": 180,
+                  "sortable": false,
+                  "filterable": false,
+                  "actions": [
+                    {
+                      "key": "edit",
+                      "url": "/survey/question/{id}/edit",
+                      "method": "get"
+                    },
+                    {
+                      "key": "delete",
+                      "url": "/a/survey.question.delete",
+                      "method": "post",
+                      "confirm": {
+                        "fa": "این پرسش حذف شود؟ دوره‌های ساخته‌شده نسخه‌ی خود را نگه می‌دارند.",
+                        "en": "Delete this question? Campaigns already created keep their own copy."
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "trend",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "trend",
+              "title": {
+                "fa": "روند به تفکیک دوره",
+                "en": "Trend by campaign"
+              },
+              "url": "/d/survey.answer.results-by-campaign?f.questionnaire={{params.id|url}}",
+              "idField": "campaign",
+              "columns": [
+                {
+                  "key": "campaignName",
+                  "header": {
+                    "fa": "دوره",
+                    "en": "Campaign"
+                  },
+                  "width": 240
+                },
+                {
+                  "key": "answers",
+                  "header": {
+                    "fa": "پاسخ‌ها",
+                    "en": "Answers"
+                  },
+                  "width": 90,
+                  "type": "number"
+                },
+                {
+                  "key": "avgPct",
+                  "header": {
+                    "fa": "میانگین ٪",
+                    "en": "Average %"
+                  },
+                  "width": 110,
+                  "type": "number"
+                },
+                {
+                  "key": "weightedPct",
+                  "header": {
+                    "fa": "درصد وزنی",
+                    "en": "Weighted %"
+                  },
+                  "width": 110,
+                  "type": "number"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "kind": "screen",
+  "key": "survey.questionnaire.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پرسشنامه‌ها",
+    "en": "Questionnaires"
+  },
+  "description": {
+    "fa": "پرسشنامه‌ها",
+    "en": "Questionnaires"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "open",
+      "edit"
+    ],
+    "fields": [
+      "title",
+      "title-fa"
+    ],
+    "sort": "title",
+    "newLabel": {
+      "fa": "پرسشنامه‌ی جدید",
+      "en": "New questionnaire"
+    },
+    "openLabel": {
+      "fa": "پرسش‌ها و روند",
+      "en": "Questions and trend"
+    }
+  }
+}

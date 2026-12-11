@@ -1,0 +1,60 @@
+{
+  "kind": "screen",
+  "key": "survey.response.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ به نظرسنجی",
+    "en": "Answer a survey"
+  },
+  "description": {
+    "fa": "پاسخ به نظرسنجی",
+    "en": "Answer a survey"
+  },
+  "payload": {
+    "purpose": "form",
+    "modes": ["create"],
+    "form": {
+      "openIn": "dialog",
+      "columns": 2,
+      "warnOnLeave": true,
+      "cancelUrl": "/survey/response",
+      "fields": [
+        {
+          "name": "campaign",
+          "label": {
+            "fa": "دوره",
+            "en": "Campaign"
+          },
+          "kind": "select",
+          "optionsFrom": "survey.campaign.options",
+          "required": true,
+          "span": 2
+        },
+        {
+          "name": "note",
+          "label": {
+            "fa": "توضیح",
+            "en": "Note"
+          },
+          "kind": "textarea",
+          "maxLength": 1000,
+          "span": 2
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "fa": "پاسخ به نظرسنجی",
+            "en": "Answer a survey"
+          },
+          "submitLabel": {
+            "fa": "شروع",
+            "en": "Start"
+          },
+          "actionKey": "survey.response.create"
+        }
+      }
+    }
+  }
+}

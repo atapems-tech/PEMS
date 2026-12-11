@@ -7,7 +7,7 @@ namespace PEMS.Web.Definitions;
 /// SCRUM-1252 (W1-A of SCRUM-1250, design §3.1, §3.4d): a model, one of the four definition kinds. Key <c>module.model</c> (slugs); its table is always <c>[module].[model]</c>, made by
 /// <see cref="ModelSchemaApplier"/>. Payload: <c>fields</c> (each with <c>slug</c>, <c>type</c>, <c>title</c> in fa and en, and its size), <c>indexes</c>, <c>titleField</c>, <c>workflow</c>.
 /// The model owns every fact about the data; a screen only arranges it. SCRUM-1259: a field may also carry <c>formula</c> (a computed field) and <c>read</c> and <c>write</c> (the roles that may read or
-/// write it), edited by the model designer.
+/// write it), edited by the model designer. SCRUM-1270: a field's <c>shortTitle</c> (fa and en, the header of its list column; the title otherwise), <c>rowAccess</c> (the rows each role sees, as a record type's) and <c>legacy</c> (the record type it was converted from, <see cref="ModelLegacy"/>).
 /// </summary>
 public sealed class ModelDefinitionKind : IDefinitionKind
 {
@@ -15,9 +15,9 @@ public sealed class ModelDefinitionKind : IDefinitionKind
 
     public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { "text", "number", "decimal", "date", "datetime", "bool", "user", "file", "choice", "status", "lookup" };
 
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders" };
+    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy" };
     private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal)
-        { "slug", "type", "title", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup" };
+        { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup" };
     private static readonly HashSet<string> ChoiceProperties = new(StringComparer.Ordinal) { "slug", "title" };
     private static readonly HashSet<string> IndexProperties = new(StringComparer.Ordinal) { "fields", "unique" };
 
@@ -51,6 +51,7 @@ public sealed class ModelDefinitionKind : IDefinitionKind
             if (type is null || !Types.Contains(type)) errors.Add(new(at + "/type", "unknown-type", "Def_Err_Type", "type is one of " + string.Join(", ", Types.Order(StringComparer.Ordinal)) + "."));
             if (!KindChecks.IsText(f["title"])) errors.Add(new(at + "/title", "required", "Def_Err_Required", "title is a text in fa and en."));
             if (f["help"] is { } help && !KindChecks.IsText(help)) errors.Add(new(at + "/help", "wrong-type", "Def_Err_Type", "help is a text in fa and en."));
+            if (f["shortTitle"] is { } shortTitle && !KindChecks.IsText(shortTitle)) errors.Add(new(at + "/shortTitle", "wrong-type", "Def_Err_Type", "shortTitle is a text in fa and en: the header of the field's list column."));   // SCRUM-1270
             var maxLength = Int(f["maxLength"]);
             if (f["maxLength"] is not null && maxLength is not (>= 1 and <= 4000)) errors.Add(new(at + "/maxLength", "range", "Def_Err_Type", "maxLength is a whole number from 1 to 4000."));
             var precision = Int(f["precision"]) ?? 18;
@@ -98,6 +99,10 @@ public sealed class ModelDefinitionKind : IDefinitionKind
         RecordRules.Validate(root["rules"], parsed, errors);
         RecordSearch.Validate(root["search"], parsed, errors);
         RecordReminders.Validate(root["reminders"], parsed, errors);
+        // SCRUM-1270: the rows each role sees (as a record type's rowAccess), and the record type the model was converted from (its table moves once, ModelSchemaApplier)
+        RecordRowAccess.Validate(root["rowAccess"], parsed, errors);
+        ModelLegacy.Validate(root["legacy"], fields.OfType<JsonObject>().Select(f => (Slug: KindChecks.Str(f["slug"]), Type: KindChecks.Str(f["type"]))).Where(f => f.Slug is not null)
+            .GroupBy(f => f.Slug!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Type, StringComparer.Ordinal), errors);
 
         var known = slugs.Concat(Slug.SystemColumns).ToHashSet(StringComparer.Ordinal);
         if (root["titleField"] is { } tf && (KindChecks.Str(tf) is not { } title || !known.Contains(title))) errors.Add(new("/titleField", "unknown-field", "Def_Err_UnknownField", "titleField is the slug of a field."));
@@ -152,6 +157,29 @@ public sealed class ScreenDefinitionKind : IDefinitionKind
         if (root["purpose"] is { } purpose && (KindChecks.Str(purpose) is not { } p || !Purposes.Contains(p)))
             errors.Add(new("/purpose", "unknown-purpose", "Def_Err_Type", "purpose is one of " + string.Join(", ", Purposes) + "."));
         errors.AddRange(ScreenFields.Validate(root));   // SCRUM-1259, design §3.1a: fields by slug only, nothing that belongs to the model; the fields against the model: ScreenFieldsCheck
+        // SCRUM-1270: the screen's own texts (in fa and en) and where a form opens
+        if (root["newLabel"] is { } newLabel) DataSourceDefinitionKind.CheckLabel(newLabel, "/newLabel", errors);
+        if (root["openLabel"] is { } openLabel) DataSourceDefinitionKind.CheckLabel(openLabel, "/openLabel", errors);
+        if (root["titles"] is { } titles)
+        {
+            if (titles is not JsonObject modes) errors.Add(new("/titles", "wrong-type", "Def_Err_Type", "titles is { create, edit }, each a text in fa and en."));
+            else
+                foreach (var (mode, text) in modes)
+                {
+                    if (mode is not ("create" or "edit")) errors.Add(new("/titles/" + mode, "unknown-property", "Def_Err_UnknownProperty", "titles has create and edit."));
+                    else DataSourceDefinitionKind.CheckLabel(text, "/titles/" + mode, errors);
+                }
+        }
+        if (root["openIn"] is { } openIn && (KindChecks.Str(openIn) is not { } where || !ScreenArrangement.OpenIns.Contains(where)))
+            errors.Add(new("/openIn", "wrong-type", "Def_Err_Type", "openIn is " + string.Join(" or ", ScreenArrangement.OpenIns) + "."));
+        // SCRUM-1270: where the derived save goes, and the buttons a derived list offers
+        if (root["afterSave"] is { } afterSave && (KindChecks.Str(afterSave) is not { } after || !ScreenArrangement.AfterSaves.Contains(after)))
+            errors.Add(new("/afterSave", "wrong-type", "Def_Err_Type", "afterSave is " + string.Join(" or ", ScreenArrangement.AfterSaves) + ": where a save of the form goes."));
+        if (root["buttons"] is { } buttons && (buttons is not JsonArray buttonList || buttonList.Any(b => KindChecks.Str(b) is not { } name || !ScreenArrangement.ButtonNames.Contains(name))))
+            errors.Add(new("/buttons", "wrong-type", "Def_Err_Type", "buttons is a list of " + string.Join(", ", ScreenArrangement.ButtonNames) + ": the buttons a list offers."));
+        // SCRUM-1270: the modes the form (derived or the screen's own) and the save offer ([] for none)
+        if (root["modes"] is { } modes && (modes is not JsonArray modeList || modeList.Any(m => KindChecks.Str(m) is not { } name || !ScreenArrangement.ModeNames.Contains(name))))
+            errors.Add(new("/modes", "wrong-type", "Def_Err_Type", "modes is a list of " + string.Join(", ", ScreenArrangement.ModeNames) + ": the modes the form offers ([] for none); a mode left out is not offered at its address."));
         return errors;
     }
 

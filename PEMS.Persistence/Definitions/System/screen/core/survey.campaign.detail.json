@@ -1,0 +1,246 @@
+{
+  "kind": "screen",
+  "key": "survey.campaign.detail",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دوره‌ی نظرسنجی: نتایج",
+    "en": "Survey campaign: results"
+  },
+  "description": {
+    "fa": "دوره‌ی نظرسنجی: نتایج",
+    "en": "Survey campaign: results"
+  },
+  "payload": {
+    "purpose": "detail",
+    "page": {
+      "layout": "detail-page",
+      "permission": "survey.results.read",
+      "regions": {
+        "content": [
+          {
+            "id": "actions",
+            "component": "content-blocks",
+            "inputs": {
+              "id": "actions",
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/survey/campaign",
+                  "text": {
+                    "fa": "بازگشت به فهرست",
+                    "en": "Back to the list"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "overall",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "overall",
+              "title": {
+                "fa": "نتیجه‌ی کلی",
+                "en": "Overall"
+              },
+              "url": "/d/survey.answer.results-overall?f.campaign={{params.id|url}}",
+              "idField": "answers",
+              "columns": [
+                {
+                  "key": "answers",
+                  "header": {
+                    "fa": "پاسخ‌ها",
+                    "en": "Answers"
+                  },
+                  "width": 90,
+                  "type": "number"
+                },
+                {
+                  "key": "avgPct",
+                  "header": {
+                    "fa": "میانگین ٪",
+                    "en": "Average %"
+                  },
+                  "width": 110,
+                  "type": "number"
+                },
+                {
+                  "key": "weightedPct",
+                  "header": {
+                    "fa": "درصد وزنی",
+                    "en": "Weighted %"
+                  },
+                  "width": 110,
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          {
+            "id": "by-group",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "by-group",
+              "title": {
+                "fa": "به تفکیک گروه",
+                "en": "By group"
+              },
+              "url": "/d/survey.answer.results-by-group?f.campaign={{params.id|url}}",
+              "idField": "group-name",
+              "columns": [
+                {
+                  "key": "group-name",
+                  "header": {
+                    "fa": "گروه",
+                    "en": "Group"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "group-name-fa",
+                  "header": {
+                    "fa": "گروه فارسی",
+                    "en": "Persian group"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "answers",
+                  "header": {
+                    "fa": "پاسخ‌ها",
+                    "en": "Answers"
+                  },
+                  "width": 90,
+                  "type": "number"
+                },
+                {
+                  "key": "avgPct",
+                  "header": {
+                    "fa": "میانگین ٪",
+                    "en": "Average %"
+                  },
+                  "width": 110,
+                  "type": "number"
+                },
+                {
+                  "key": "weightedPct",
+                  "header": {
+                    "fa": "درصد وزنی",
+                    "en": "Weighted %"
+                  },
+                  "width": 110,
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          {
+            "id": "by-question",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "by-question",
+              "title": {
+                "fa": "به تفکیک پرسش",
+                "en": "By question"
+              },
+              "url": "/d/survey.answer.results-by-question?f.campaign={{params.id|url}}",
+              "idField": "question",
+              "columns": [
+                {
+                  "key": "questionName",
+                  "header": {
+                    "fa": "پرسش",
+                    "en": "Question"
+                  },
+                  "width": 320
+                },
+                {
+                  "key": "answers",
+                  "header": {
+                    "fa": "پاسخ‌ها",
+                    "en": "Answers"
+                  },
+                  "width": 90,
+                  "type": "number"
+                },
+                {
+                  "key": "avgRating",
+                  "header": {
+                    "fa": "میانگین امتیاز",
+                    "en": "Average score"
+                  },
+                  "width": 120,
+                  "type": "number"
+                },
+                {
+                  "key": "avgPct",
+                  "header": {
+                    "fa": "میانگین ٪",
+                    "en": "Average %"
+                  },
+                  "width": 110,
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          {
+            "id": "responses",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "responses",
+              "title": {
+                "fa": "پاسخ‌ها",
+                "en": "Responses"
+              },
+              "url": "/d/survey.response?f.campaign={{params.id|url}}",
+              "idField": "id",
+              "columns": [
+                {
+                  "key": "respondent",
+                  "header": {
+                    "fa": "پاسخ‌دهنده",
+                    "en": "Respondent"
+                  },
+                  "width": 180
+                },
+                {
+                  "key": "response-date",
+                  "header": {
+                    "fa": "تاریخ",
+                    "en": "Date"
+                  },
+                  "width": 120,
+                  "type": "date"
+                },
+                {
+                  "key": "note",
+                  "width": 260
+                },
+                {
+                  "key": "_actions",
+                  "type": "actions",
+                  "width": 140,
+                  "sortable": false,
+                  "filterable": false,
+                  "actions": [
+                    {
+                      "key": "answers",
+                      "label": {
+                        "fa": "پاسخ‌ها",
+                        "en": "Answers"
+                      },
+                      "url": "/survey/response/{id}",
+                      "method": "get"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

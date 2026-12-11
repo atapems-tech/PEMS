@@ -19,12 +19,15 @@ public static class ModuleDataAppliers
         problems.AddRange(await PEMS.Persistence.Definitions.AdminDefinitionSync.SyncAsync(services, ct));
         problems.AddRange(await ModelSchemaApplier.ApplyAsync(services, ct));
         problems.AddRange(await PEMS.Persistence.Definitions.AdminDefinitionSync.SyncAsync(services, ct));
+        // SCRUM-1270: the saved grid views of a converted module's old lists move to the lists of its models
+        problems.AddRange(await ModelLegacyViews.ApplyAsync(services, ct));
         // SCRUM-1260: the rollup fields of the models fill the rows that have no total yet (a rollup column the model applier just added)
         problems.AddRange(await RecordRollups.HealModelsAsync(services, ct));
+        // SCRUM-1258: the permissions of the models (m.x.read, m.x.write, m.x.delete, m.x.{transition}) and of the module screens (m.s.read), additive only, none granted by default;
+        // SCRUM-1270: before the permission sets, so a set can grant them to its roles
+        problems.AddRange(await ModelPermissions.ApplyAsync(services, null, ct));
         // SCRUM-1000: the permission sets of the modules (permissions, roles, default grants), additive only; a grant an administrator switched off stays off
         problems.AddRange(await PermissionSetApplier.ApplyAsync(services, ct));
-        // SCRUM-1258: the permissions of the models (m.x.read, m.x.write, m.x.{transition}), additive only, none granted by default
-        problems.AddRange(await ModelPermissions.ApplyAsync(services, null, ct));
         // SCRUM-1001: value lists and sample rows of the modules into their record types (samples only where Definitions:Samples:Apply is true)
         problems.AddRange(await RecordReferenceDataApplier.ApplyAsync(services, ct));
         // SCRUM-999: the workflow definitions of the modules (new: published; changed: upstream draft for review)

@@ -69,6 +69,18 @@ public sealed class PermissionSetTests
     public void A_wrong_keepActive_or_separation_of_duties_is_refused(string payload, string pointer, string code)
         => Assert.Contains(Check(payload), e => e.Pointer == pointer && e.Code == code);
 
+    [Fact]
+    public void A_set_of_a_module_on_the_four_kinds_grants_the_permissions_its_models_derive()   // SCRUM-1270
+    {
+        Assert.Empty(Check("""{ "module": "ToolLoans", "roles": [ { "name": "ToolLoans.Keeper", "title": { "fa": "انباردار", "en": "Keeper" } } ], "grants": [ { "permission": "tool-loans.loan.read", "roles": ["ToolLoans.Keeper"] }, { "permission": "tool-loans.board.read", "roles": ["Admin"] } ] }"""));
+        Assert.Contains(Check("""{ "module": "ToolLoans", "grants": [ { "permission": "survey.loan.read", "roles": ["Admin"] } ] }"""), e => e.Pointer == "/grants/0/permission" && e.Code == "not-declared");
+        Assert.Contains(Check("""{ "module": "ToolLoans", "grants": [ { "permission": "tool-loans.Loan.read", "roles": ["Admin"] } ] }"""), e => e.Pointer == "/grants/0/permission" && e.Code == "not-declared");
+        Assert.Equal("tool-loans", PermissionSetKind.ModuleSlug("ToolLoans"));
+        Assert.Equal("survey", PermissionSetKind.ModuleSlug("Survey"));
+        Assert.True(PermissionSetKind.IsDerived("Survey", "survey.campaign.delete"));
+        Assert.False(PermissionSetKind.IsDerived("Survey", "Survey.View"));
+    }
+
     private static async Task ApplyAsync(PEMSDbContext db, string payload)
     {
         var folder = Path.Combine(Path.GetTempPath(), "pems-permission-set-" + Guid.NewGuid().ToString("N"));
@@ -153,5 +165,61 @@ public sealed class PermissionSetTests
 
         Assert.False((await db.SoDPolicies.SingleAsync(x => x.SoDPolicyId == first.SoDPolicyId)).IsActive);
         Assert.Equal(1, await db.SoDPolicies.CountAsync(x => x.IsActive));
+    }
+
+    [Fact]
+    public void A_replacement_names_an_old_permission_and_what_replaces_it()   // SCRUM-1270
+    {
+        Assert.Empty(Check("""{ "module": "ToolLoans", "grants": [ { "permission": "tool-loans.loan.read", "roles": ["Admin"] } ], "replaces": [ { "permission": "ToolLoans.View", "by": ["tool-loans.loan.read"] } ] }"""));
+        Assert.Contains(Check("""{ "module": "ToolLoans", "grants": [ { "permission": "tool-loans.loan.read", "roles": ["Admin"] } ], "replaces": [ { "permission": "Survey.View", "by": ["tool-loans.loan.read"] } ] }"""), e => e.Pointer == "/replaces/0/permission" && e.Code == "invalid-name");
+        Assert.Contains(Check("""{ "module": "ToolLoans", "grants": [ { "permission": "tool-loans.loan.read", "roles": ["Admin"] } ], "replaces": [ { "permission": "ToolLoans.View", "by": ["survey.loan.read"] } ] }"""), e => e.Pointer == "/replaces/0/by" && e.Code == "not-declared");
+        Assert.Contains(Check("""{ "module": "ToolLoans", "grants": [ { "permission": "tool-loans.loan.read", "roles": ["Admin"] } ], "replaces": [ { "permission": "ToolLoans.View", "by": [] } ] }"""), e => e.Pointer == "/replaces/0/by" && e.Code == "required");
+        Assert.Contains(Check("""{ "module": "ToolLoans", "grants": [ { "permission": "tool-loans.loan.read", "roles": ["Admin"] } ], "replaces": [ { "permission": "ToolLoans.View", "by": ["tool-loans.loan.read"], "to": 1 } ] }"""), e => e.Pointer == "/replaces/0/to" && e.Code == "unknown-property");
+    }
+
+    [Fact]
+    public async Task The_grants_of_a_replaced_permission_go_to_every_role_and_a_switched_off_one_stays_off()   // SCRUM-1270
+    {
+        var db = await WithAdminAsync(nameof(The_grants_of_a_replaced_permission_go_to_every_role_and_a_switched_off_one_stays_off));
+        await ApplyAsync(db, """
+            { "module": "ToolLoans",
+              "permissions": [ { "name": "ToolLoans.View", "title": { "fa": "مشاهده", "en": "View" } }, { "name": "ToolLoans.Manage", "title": { "fa": "مدیریت", "en": "Manage" } } ],
+              "roles": [ { "name": "ToolLoans.Keeper", "title": { "fa": "انباردار", "en": "Keeper" } }, { "name": "ToolLoans.Clerk", "title": { "fa": "کارمند", "en": "Clerk" } } ],
+              "grants": [ { "permission": "ToolLoans.View", "roles": ["ToolLoans.Keeper", "ToolLoans.Clerk"] }, { "permission": "ToolLoans.Manage", "roles": ["ToolLoans.Keeper"] } ] }
+            """);
+        // an administrator gave View to a role of their own and switched it off for the clerk
+        db.Roles.Add(new ApplicationRole("Auditor") { NormalizedName = "AUDITOR" });
+        await db.SaveChangesAsync();
+        int Role(string name) => db.Roles.Single(r => r.Name == name).Id;
+        int Perm(string name) => db.Permissions.Single(p => p.Name == name).PermissionId;
+        var view = Perm("ToolLoans.View");
+        var clerk = Role("ToolLoans.Clerk");
+        db.RolePermissionGrants.Add(new RolePermissionGrant { RoleId = Role("Auditor"), PermissionId = view, IsActive = true });
+        (await db.RolePermissionGrants.SingleAsync(g => g.RoleId == clerk && g.PermissionId == view)).IsActive = false;
+        // the models of the converted module derive their permissions (ModelPermissions runs before the sets)
+        foreach (var (name, action) in new[] { ("tool-loans.loan.read", "read"), ("tool-loans.loan.write", "write") })
+            db.Permissions.Add(new Permission { Name = name, ResourceName = "tool-loans.loan", ActionName = action, IsActive = true, CreatedDate = DateTime.Now });
+        await db.SaveChangesAsync();
+
+        const string converted = """
+            { "module": "ToolLoans",
+              "roles": [ { "name": "ToolLoans.Keeper", "title": { "fa": "انباردار", "en": "Keeper" } }, { "name": "ToolLoans.Clerk", "title": { "fa": "کارمند", "en": "Clerk" } } ],
+              "replaces": [ { "permission": "ToolLoans.View", "by": ["tool-loans.loan.read"] }, { "permission": "ToolLoans.Manage", "by": ["tool-loans.loan.write"] } ],
+              "grants": [ { "permission": "tool-loans.loan.read", "roles": ["ToolLoans.Keeper", "ToolLoans.Clerk"] }, { "permission": "tool-loans.loan.write", "roles": ["ToolLoans.Keeper"] } ] }
+            """;
+        await ApplyAsync(db, converted);
+        await ApplyAsync(db, converted);   // idempotent
+
+        bool? Grant(string role, string permission)
+        {
+            var roleId = Role(role);
+            var permissionId = Perm(permission);
+            return db.RolePermissionGrants.AsNoTracking().Where(g => g.RoleId == roleId && g.PermissionId == permissionId).Select(g => (bool?)g.IsActive).SingleOrDefault();
+        }
+        Assert.True(Grant("Auditor", "tool-loans.loan.read"));           // a custom role keeps its access
+        Assert.Null(Grant("Auditor", "tool-loans.loan.write"));
+        Assert.False(Grant("ToolLoans.Clerk", "tool-loans.loan.read"));  // switched off before, switched off now
+        Assert.True(Grant("ToolLoans.Keeper", "tool-loans.loan.read"));
+        Assert.True(Grant("ToolLoans.Keeper", "tool-loans.loan.write"));
     }
 }
