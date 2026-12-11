@@ -134,6 +134,13 @@
 .pems-sidenav__item--d2 { margin-inline-start: 1.6rem; }
 .pems-sidenav__item--d3 { margin-inline-start: 2.35rem; }
 .pems-sidenav__item--d4 { margin-inline-start: 3.1rem; }
+.pems-sidenav__li--branch { display: flex; align-items: center; }
+.pems-sidenav__li--branch > .pems-sidenav__item { flex: 1 1 auto; min-inline-size: 0; }
+.pems-sidenav__tree-toggle { display: inline-flex; align-items: center; justify-content: center; inline-size: 1.25rem; block-size: 1.5rem; padding: 0; border: 0; background: transparent; color: inherit; opacity: .68; cursor: pointer; flex-shrink: 0; transition: transform 140ms ease, opacity 140ms ease; }
+.pems-sidenav__tree-toggle:hover { opacity: 1; }
+.pems-sidenav__tree-toggle[aria-expanded="false"] .bi { display: inline-block; transform: rotate(-90deg); }
+[dir="rtl"] .pems-sidenav__tree-toggle[aria-expanded="false"] .bi { transform: rotate(90deg); }
+.pems-mailbox.is-rail-collapsed .pems-sidenav__tree-toggle { display: none; }
 .pems-sidenav__label { display: inline-flex; align-items: center; gap: .5rem; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pems-sidenav__icon { font-size: .95rem; opacity: .82; flex-shrink: 0; }
 .pems-sidenav__flag { font-size: .78rem; opacity: .65; flex-shrink: 0; }
