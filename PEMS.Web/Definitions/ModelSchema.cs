@@ -66,6 +66,9 @@ public static class ModelSql
     /// <summary>The table of a model: <c>[module].[model]</c>.</summary>
     public static string Table(string module, string model) => Name(module) + "." + Name(model);
 
+    /// <summary>SCRUM-1256: what an administrator does when the login of the application may not create schemas (docs/deployment/CODE_FIRST_DATABASE.md, "Rights of the database login").</summary>
+    public const string NoSchemaRight = "the database login may not create schemas; make it db_owner of this database (ALTER ROLE db_owner ADD MEMBER [login-user]) or GRANT CREATE SCHEMA TO [login-user]. The module's tables wait until then; nothing else is affected.";
+
     public static string EnsureSchema(string module) => $"IF SCHEMA_ID(N'{Slugged(module)}') IS NULL EXEC(N'CREATE SCHEMA {Name(module)}');";
 
     private static string Slugged(string slug) => Slug.IsValid(slug) ? slug : throw new ArgumentException($"'{slug}' is not a slug.", nameof(slug));
@@ -257,12 +260,19 @@ public static class ModelSchemaApplier
         if (onlyModules is not null) modules.AddRange(onlyModules.Where(m => !modules.Contains(m)).OrderBy(m => m, StringComparer.Ordinal));
         var ledger = new List<SchemaResult>();
         int applied = 0;
+        bool? canCreateSchema = null;   // SCRUM-1256: asked once, only when a schema is missing
         foreach (var module in modules)
         {
             var schema = new SchemaChange("create-schema", module, null, ModelSql.Name(module), ModelSql.EnsureSchema(module));
             var exists = Convert.ToInt32(await RecordDb.ScalarAsync(db, "SELECT CASE WHEN SCHEMA_ID(@p0) IS NULL THEN 0 ELSE 1 END;", [module], ct), CultureInfo.InvariantCulture) == 1;
             if (!exists)
             {
+                canCreateSchema ??= await CanCreateSchemaAsync(db, ct);
+                if (canCreateSchema == false)
+                {
+                    problems.Add($"create-schema {ModelSql.Name(module)}: {ModelSql.NoSchemaRight}");
+                    continue;
+                }
                 planned.Add(schema);
                 if (!dryRun && !await RunAsync(db, schema, 0, ledger, problems, ct)) continue;
                 if (!dryRun) applied++;
@@ -286,6 +296,13 @@ public static class ModelSchemaApplier
         if (applied > 0) log?.LogInformation("Models: {Modules} modules, {Changes} schema changes applied.", modules.Count, applied);
         if (!dryRun) foreach (var p in problems) log?.LogError("Model schema problem: {Problem}", p);
         return new SchemaRun(planned, done, problems);
+    }
+
+    /// <summary>SCRUM-1256: whether the login of the application may create a schema in this database (HAS_PERMS_BY_NAME; db_owner, or CREATE SCHEMA granted). An unknown answer counts as yes, so the statement itself reports its error.</summary>
+    private static async Task<bool> CanCreateSchemaAsync(PEMSDbContext db, CancellationToken ct)
+    {
+        try { return Convert.ToInt32(await RecordDb.ScalarAsync(db, "SELECT ISNULL(HAS_PERMS_BY_NAME(NULL, N'DATABASE', N'CREATE SCHEMA'), 1);", [], ct), CultureInfo.InvariantCulture) == 1; }
+        catch (DbException) { return true; }
     }
 
     private static async Task<bool> RunAsync(PEMSDbContext db, SchemaChange change, int version, List<SchemaResult> ledger, List<string> problems, CancellationToken ct)
