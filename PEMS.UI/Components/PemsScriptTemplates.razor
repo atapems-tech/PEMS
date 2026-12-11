@@ -173,6 +173,8 @@
         <template data-pems-template="col-resize-handle"><span class="pems-col-resize-handle" aria-hidden="true"></span></template>
         @* SCRUM-1280: the collapse toggle pems-sidebar.js puts at the top of a mailbox rail (layout mailbox-page) *@
         <template data-pems-template="mailbox-rail-toggle"><button type="button" class="pems-mailbox__rail-toggle" aria-expanded="true"><i class="bi" aria-hidden="true" data-slot="icon"></i></button></template>
+        @* SCRUM-1291: the expand/collapse toggle pems-sidebar.js puts before a parent node of a hierarchical side-panel-nav list (SCRUM-1249) *@
+        <template data-pems-template="sidenav-tree-toggle"><button type="button" class="pems-sidenav__tree-toggle" aria-expanded="true"><i class="bi bi-chevron-down" aria-hidden="true"></i></button></template>
         <template data-pems-template="sel-no-results"><div class="no-results" data-slot="text"></div></template>
         <template data-pems-template="ts-item"><li class="pems-tree-select__item" role="treeitem" tabindex="-1"><div class="pems-tree-select__row"><span class="pems-tree-select__toggle" aria-hidden="true" data-slot="toggle"></span><span class="pems-tree-select__spacer" aria-hidden="true" data-slot="spacer"></span><span class="pems-tree-select__label" data-slot="label"></span><small class="pems-tree-select__sub text-muted" data-slot="sub"></small></div><ul class="pems-tree-select__group" role="group" hidden data-slot="group"></ul></li></template>
         <template data-pems-template="ts-more"><li class="pems-tree-select__more-item" role="none"><button type="button" class="pems-tree-select__more btn btn-link btn-sm" data-slot="button"></button></li></template>
