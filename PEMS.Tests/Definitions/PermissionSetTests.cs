@@ -69,6 +69,18 @@ public sealed class PermissionSetTests
     public void A_wrong_keepActive_or_separation_of_duties_is_refused(string payload, string pointer, string code)
         => Assert.Contains(Check(payload), e => e.Pointer == pointer && e.Code == code);
 
+    [Fact]
+    public void A_set_of_a_module_on_the_four_kinds_grants_the_permissions_its_models_derive()   // SCRUM-1270
+    {
+        Assert.Empty(Check("""{ "module": "ToolLoans", "roles": [ { "name": "ToolLoans.Keeper", "title": { "fa": "انباردار", "en": "Keeper" } } ], "grants": [ { "permission": "tool-loans.loan.read", "roles": ["ToolLoans.Keeper"] }, { "permission": "tool-loans.board.read", "roles": ["Admin"] } ] }"""));
+        Assert.Contains(Check("""{ "module": "ToolLoans", "grants": [ { "permission": "survey.loan.read", "roles": ["Admin"] } ] }"""), e => e.Pointer == "/grants/0/permission" && e.Code == "not-declared");
+        Assert.Contains(Check("""{ "module": "ToolLoans", "grants": [ { "permission": "tool-loans.Loan.read", "roles": ["Admin"] } ] }"""), e => e.Pointer == "/grants/0/permission" && e.Code == "not-declared");
+        Assert.Equal("tool-loans", PermissionSetKind.ModuleSlug("ToolLoans"));
+        Assert.Equal("survey", PermissionSetKind.ModuleSlug("Survey"));
+        Assert.True(PermissionSetKind.IsDerived("Survey", "survey.campaign.delete"));
+        Assert.False(PermissionSetKind.IsDerived("Survey", "Survey.View"));
+    }
+
     private static async Task ApplyAsync(PEMSDbContext db, string payload)
     {
         var folder = Path.Combine(Path.GetTempPath(), "pems-permission-set-" + Guid.NewGuid().ToString("N"));

@@ -8,34 +8,11 @@
     "en": "Surveys: permissions and roles"
   },
   "description": {
-    "fa": "نظرسنجی: مجوزها و نقش‌ها",
-    "en": "Surveys: permissions and roles"
+    "fa": "نظرسنجی: نقش‌ها و آنچه هر کدام می‌تواند، با مجوزهایی که مدل‌های نظرسنجی می‌سازند (survey.x.read، write، delete و survey.results.read).",
+    "en": "Surveys: the roles and what each may do, through the permissions the survey models derive (survey.x.read, write, delete; survey.results.read)."
   },
   "payload": {
     "module": "Survey",
-    "permissions": [
-      {
-        "name": "Survey.View",
-        "title": {
-          "fa": "مشاهده‌ی دوره‌ها و نتایج نظرسنجی",
-          "en": "View survey campaigns and results"
-        }
-      },
-      {
-        "name": "Survey.Respond",
-        "title": {
-          "fa": "پاسخ به نظرسنجی",
-          "en": "Answer surveys"
-        }
-      },
-      {
-        "name": "Survey.Manage",
-        "title": {
-          "fa": "مدیریت پرسشنامه‌ها و دوره‌ها",
-          "en": "Manage questionnaires and campaigns"
-        }
-      }
-    ],
     "roles": [
       {
         "name": "Survey.Manager",
@@ -61,14 +38,7 @@
     ],
     "grants": [
       {
-        "permission": "Survey.View",
-        "roles": [
-          "Survey.Manager",
-          "Survey.Analyst"
-        ]
-      },
-      {
-        "permission": "Survey.Respond",
+        "permission": "survey.questionnaire.read",
         "roles": [
           "Survey.Manager",
           "Survey.Analyst",
@@ -76,9 +46,126 @@
         ]
       },
       {
-        "permission": "Survey.Manage",
+        "permission": "survey.question.read",
+        "roles": [
+          "Survey.Manager",
+          "Survey.Analyst",
+          "Survey.Respondent"
+        ]
+      },
+      {
+        "permission": "survey.campaign.read",
+        "roles": [
+          "Survey.Manager",
+          "Survey.Analyst",
+          "Survey.Respondent"
+        ]
+      },
+      {
+        "permission": "survey.campaign-question.read",
+        "roles": [
+          "Survey.Manager",
+          "Survey.Analyst",
+          "Survey.Respondent"
+        ]
+      },
+      {
+        "permission": "survey.response.read",
+        "roles": [
+          "Survey.Manager",
+          "Survey.Analyst",
+          "Survey.Respondent"
+        ]
+      },
+      {
+        "permission": "survey.answer.read",
+        "roles": [
+          "Survey.Manager",
+          "Survey.Analyst",
+          "Survey.Respondent"
+        ]
+      },
+      {
+        "permission": "survey.response.write",
+        "roles": [
+          "Survey.Manager",
+          "Survey.Analyst",
+          "Survey.Respondent"
+        ]
+      },
+      {
+        "permission": "survey.answer.write",
+        "roles": [
+          "Survey.Manager",
+          "Survey.Analyst",
+          "Survey.Respondent"
+        ]
+      },
+      {
+        "permission": "survey.questionnaire.write",
         "roles": [
           "Survey.Manager"
+        ]
+      },
+      {
+        "permission": "survey.question.write",
+        "roles": [
+          "Survey.Manager"
+        ]
+      },
+      {
+        "permission": "survey.campaign.write",
+        "roles": [
+          "Survey.Manager"
+        ]
+      },
+      {
+        "permission": "survey.campaign-question.write",
+        "roles": [
+          "Survey.Manager"
+        ]
+      },
+      {
+        "permission": "survey.questionnaire.delete",
+        "roles": [
+          "Survey.Manager"
+        ]
+      },
+      {
+        "permission": "survey.question.delete",
+        "roles": [
+          "Survey.Manager"
+        ]
+      },
+      {
+        "permission": "survey.campaign.delete",
+        "roles": [
+          "Survey.Manager"
+        ]
+      },
+      {
+        "permission": "survey.campaign-question.delete",
+        "roles": [
+          "Survey.Manager"
+        ]
+      },
+      {
+        "permission": "survey.response.delete",
+        "roles": [
+          "Survey.Manager"
+        ]
+      },
+      {
+        "permission": "survey.answer.delete",
+        "roles": [
+          "Survey.Manager"
+        ]
+      },
+      {
+        "permission": "survey.results.read",
+        "roles": [
+          "Survey.Manager",
+          "Survey.Analyst"
         ]
       }
     ]

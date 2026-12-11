@@ -316,7 +316,7 @@ public static class ModelDefaults
         switch (f.Type)
         {
             case "text":
-                field["kind"] = f.MaxLength is null && f.Multiline ? "textArea" : "text";
+                field["kind"] = f.Multiline ? "textArea" : "text";   // SCRUM-1270: a multiline text with a size is a text area too (a note of 1000 characters)
                 int? maxLength = f.MaxLength ?? (f.Multiline ? null : 200);   // the size of the column (nvarchar(200) when none is given)
                 if (maxLength is { } n) field["maxLength"] = n;
                 break;
@@ -420,7 +420,7 @@ public static class ModelDefaults
     {
         ["kind"] = "handler",
         ["handler"] = "record.delete",
-        ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "write"),
+        ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "delete"),   // SCRUM-1270: its own permission
         ["parameters"] = new JsonObject { ["recordType"] = model.Key },
         ["success"] = T("Row deleted.", "ردیف حذف شد."),
     };

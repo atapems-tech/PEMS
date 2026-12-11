@@ -1,0 +1,167 @@
+{
+  "kind": "screen",
+  "key": "survey.response.detail",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ نظرسنجی: پاسخ‌ها",
+    "en": "Survey response: answers"
+  },
+  "description": {
+    "fa": "پاسخ نظرسنجی: پاسخ‌ها",
+    "en": "Survey response: answers"
+  },
+  "payload": {
+    "purpose": "detail",
+    "page": {
+      "layout": "detail-page",
+      "regions": {
+        "content": [
+          {
+            "id": "actions",
+            "component": "content-blocks",
+            "inputs": {
+              "id": "actions",
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/survey/response",
+                  "text": {
+                    "fa": "بازگشت به فهرست",
+                    "en": "Back to the list"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "score",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "score",
+              "title": {
+                "fa": "امتیاز",
+                "en": "Score"
+              },
+              "url": "/d/survey.answer.response-score?f.response={{params.id|url}}",
+              "idField": "answers",
+              "columns": [
+                {
+                  "key": "answers",
+                  "header": {
+                    "fa": "پاسخ‌ها",
+                    "en": "Answers"
+                  },
+                  "width": 90,
+                  "type": "number"
+                },
+                {
+                  "key": "avgPct",
+                  "header": {
+                    "fa": "میانگین ٪",
+                    "en": "Average %"
+                  },
+                  "width": 110,
+                  "type": "number"
+                },
+                {
+                  "key": "weightedPct",
+                  "header": {
+                    "fa": "درصد وزنی",
+                    "en": "Weighted %"
+                  },
+                  "width": 110,
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          {
+            "id": "answers",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "answers",
+              "title": {
+                "fa": "پاسخ‌ها",
+                "en": "Answers"
+              },
+              "url": "/d/survey.answer?f.response={{params.id|url}}",
+              "idField": "id",
+              "columns": [
+                {
+                  "key": "item-order",
+                  "header": {
+                    "fa": "ردیف",
+                    "en": "No."
+                  },
+                  "width": 60,
+                  "type": "number"
+                },
+                {
+                  "key": "question_label",
+                  "header": {
+                    "fa": "پرسش",
+                    "en": "Question"
+                  },
+                  "width": 320
+                },
+                {
+                  "key": "group-name",
+                  "header": {
+                    "fa": "گروه",
+                    "en": "Group"
+                  },
+                  "width": 120
+                },
+                {
+                  "key": "scale-max",
+                  "header": {
+                    "fa": "مقیاس",
+                    "en": "Scale"
+                  },
+                  "width": 80,
+                  "type": "number"
+                },
+                {
+                  "key": "rating",
+                  "header": {
+                    "fa": "امتیاز",
+                    "en": "Score"
+                  },
+                  "width": 80,
+                  "type": "number"
+                },
+                {
+                  "key": "comment",
+                  "header": {
+                    "fa": "پاسخ یا توضیح",
+                    "en": "Answer or comment"
+                  },
+                  "width": 260
+                },
+                {
+                  "key": "_actions",
+                  "type": "actions",
+                  "width": 120,
+                  "sortable": false,
+                  "filterable": false,
+                  "actions": [
+                    {
+                      "key": "edit",
+                      "label": {
+                        "fa": "پاسخ",
+                        "en": "Answer"
+                      },
+                      "url": "/survey/answer/{id}/edit",
+                      "method": "get"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

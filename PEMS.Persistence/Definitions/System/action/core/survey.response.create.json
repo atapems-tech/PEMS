@@ -1,0 +1,74 @@
+{
+  "kind": "action",
+  "key": "survey.response.create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ به نظرسنجی",
+    "en": "Answer a survey"
+  },
+  "description": {
+    "fa": "پاسخ به نظرسنجی",
+    "en": "Answer a survey"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "permission": "survey.response.write",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "head",
+          "parameters": {
+            "recordType": "survey.response",
+            "map": {
+              "campaign": "campaign",
+              "note": "note"
+            },
+            "required": [
+              "campaign"
+            ]
+          }
+        },
+        {
+          "handler": "record.createFrom",
+          "as": "answers",
+          "parameters": {
+            "recordType": "survey.answer",
+            "source": {
+              "recordType": "survey.campaign-question",
+              "match": {
+                "campaign": "campaign"
+              },
+              "order": "item-order"
+            },
+            "map": {
+              "id": "question",
+              "campaign": "campaign",
+              "questionnaire": "questionnaire",
+              "item-order": "item-order",
+              "group-name": "group-name",
+              "group-name-fa": "group-name-fa",
+              "kind": "kind",
+              "scale-max": "scale-max",
+              "weight": "weight"
+            },
+            "parent": "response",
+            "defaults": {
+              "respondent": "$user"
+            }
+          },
+          "values": {
+            "parentId": "step:head.id"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ثبت شد. از «پاسخ‌ها» به هر پرسش امتیاز دهید.",
+      "en": "Saved. Open Answers to score each question."
+    },
+    "redirect": "/survey/response"
+  }
+}

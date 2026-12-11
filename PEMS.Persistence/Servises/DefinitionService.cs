@@ -659,9 +659,16 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         try { var n = JsonNode.Parse(json); return n is JsonObject or JsonValue; } catch (JsonException) { return false; }
     }
 
+    /// <summary>SCRUM-1270: the old kinds whose definitions of a converted module the models replace (a permission set, a route, a menu or a workflow stays until retired by hand).</summary>
+    private static readonly HashSet<string> ConvertedKinds = new(StringComparer.Ordinal) { "record-type", "page", "form", "action", "data-source", "reference-data" };
+
     public async Task<int> RetireSupersededAsync(IReadOnlyList<ShippedDefinition> package, string actor, CancellationToken ct = default)
     {
         var shipped = package.Select(p => (p.Kind, p.AppKey, p.Key)).ToHashSet();
+        // SCRUM-1270 (design §4): a module whose models the package ships is converted to the four kinds; its old definitions keyed "m-..." of the kinds the models replace (record types, pages,
+        // forms, actions, data sources, reference data) that the package no longer ships are retired like a convention's, since the models, their derived screens and its screens now serve them
+        var converted = package.Where(p => p.Kind == SlugKinds.Model && p.Key.IndexOf('.') > 0).Select(p => p.Key[..p.Key.IndexOf('.')])
+            .Where(m => m != Slug.AdminModule).Select(m => m + "-").ToHashSet(StringComparer.Ordinal);
         var retired = 0;
         var touched = new HashSet<string>(StringComparer.Ordinal);
         foreach (var kind in _kinds.Values)
@@ -675,7 +682,8 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
             {
                 if (shipped.Contains((def.Kind, def.AppKey, def.Key)) || def.PublishedVersion is not { } published) continue;
                 var registered = def.AppKey == RegisteredDefinitions.AppKey && RegisteredDefinitions.Has(def.Kind, def.Key);   // SCRUM-1245/1246: a System row of a template, layout or menu now in code
-                if (!registered && !kind.SupersededByConvention(def.Key, published.PayloadJson)) continue;
+                var replacedByModels = ConvertedKinds.Contains(def.Kind) && converted.Any(prefix => def.Key.StartsWith(prefix, StringComparison.Ordinal));   // SCRUM-1270
+                if (!registered && !replacedByModels && !kind.SupersededByConvention(def.Key, published.PayloadJson)) continue;
                 var now = DateTime.UtcNow;
                 published.Status = DefinitionStatus.Retired;          // the rows stay (history, a roll-back); the engine now derives the definition
                 published.RetiredAtUtc = now;

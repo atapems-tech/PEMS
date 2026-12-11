@@ -1,0 +1,18 @@
+{
+  "kind": "screen",
+  "key": "survey.answer.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ پرسش‌ها",
+    "en": "Survey answers"
+  },
+  "description": {
+    "fa": "پاسخ پرسش‌ها",
+    "en": "Survey answers"
+  },
+  "payload": {
+    "purpose": "list",
+    "sort": "item-order"
+  }
+}

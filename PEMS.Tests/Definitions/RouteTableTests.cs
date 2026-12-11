@@ -51,6 +51,30 @@ public sealed class RouteTableTests
     }
 
     [Fact]
+    public async Task An_old_page_or_form_address_moves_to_the_slug_address_of_a_model()   // SCRUM-1270
+    {
+        const string rows = """
+            { "routes": [
+              { "pattern": "p/survey-campaign-details", "fromQuery": ["id"], "target": "/survey/campaign/{id}", "permanent": true },
+              { "pattern": "p/survey-campaign", "target": "/survey/campaign", "permanent": true },
+              { "pattern": "f/survey-campaign/{id}", "target": "/survey/campaign/{id}/edit", "permanent": true },
+              { "pattern": "survey-campaign", "target": "/survey/campaign" } ] }
+            """;
+        Assert.Empty(Validate(rows));
+        Assert.Empty(Kind.References(rows));
+        var table = new RouteTable(new Store(("route", "legacy-redirects", rows)));
+        Assert.Equal("/survey/campaign/7?tab=a", (await table.MatchAsync("/p/survey-campaign-details", "?id=7&tab=a", convention: false))!.Location);
+        Assert.Null(await table.MatchAsync("/p/survey-campaign-details", "?tab=a", convention: false));   // no id: the row does not match
+        Assert.Equal("/survey/campaign", (await table.MatchAsync("/p/survey-campaign", null))!.Location);
+        Assert.Equal("/survey/campaign/3/edit", (await table.MatchAsync("/f/survey-campaign/3", null))!.Location);
+        Assert.Equal("/survey/campaign", (await table.MatchAsync("/survey-campaign", null))!.Location);
+        Assert.Contains(Validate("""{ "pattern": "p/{key}", "target": "/survey/campaign" }"""), e => e.Pointer == "/pattern");                 // only a literal old address
+        Assert.Contains(Validate("""{ "pattern": "p/x", "target": "/api/survey/campaign" }"""), e => e.Pointer == "/target");                // not a reserved prefix
+        Assert.Contains(Validate("""{ "pattern": "p/x", "target": "/survey/campaign/{id}" }"""), e => e.Pointer == "/target");             // id is neither in the pattern nor fromQuery
+        Assert.Contains(Validate("""{ "pattern": "p/x", "fromQuery": [], "target": "/survey/campaign" }"""), e => e.Pointer == "/fromQuery");
+    }
+
+    [Fact]
     public async Task A_permanent_route_is_marked_and_an_unknown_url_resolves_to_nothing()
     {
         var table = new RouteTable(new Store(("route", "old", "{\"pattern\":\"OldList\",\"target\":\"/p/new-list\",\"permanent\":true}")));

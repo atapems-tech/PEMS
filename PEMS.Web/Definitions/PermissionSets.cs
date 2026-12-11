@@ -24,6 +24,29 @@ public sealed class PermissionSetKind : IDefinitionKind
 
     public string Key => "permission-set";
 
+    /// <summary>SCRUM-1270: the slug of a module named in PascalCase (<c>Survey</c> to <c>survey</c>, <c>ToolLoans</c> to <c>tool-loans</c>).</summary>
+    public static string ModuleSlug(string module)
+    {
+        var sb = new System.Text.StringBuilder();
+        for (var i = 0; i < module.Length; i++)
+        {
+            if (i > 0 && char.IsUpper(module[i])) sb.Append('-');
+            sb.Append(char.ToLowerInvariant(module[i]));
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// SCRUM-1270 (design §3.4d): a permission the module's models and screens derive, <c>m.x.read</c>, <c>m.x.write</c>, <c>m.x.delete</c>, <c>m.x.{transition}</c> or <c>m.s.read</c>, with
+    /// <c>m</c> the module's slug. A set grants it to its roles without declaring it (the model adds the permission, <see cref="ModelPermissions"/>).
+    /// </summary>
+    public static bool IsDerived(string? module, string? name)
+    {
+        if (module is null || name is null) return false;
+        var parts = name.Split('.');
+        return parts.Length == 3 && parts.All(Slug.IsValid) && parts[0] == ModuleSlug(module);
+    }
+
     public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
     {
         var errors = new List<DefinitionFieldError>();
@@ -33,7 +56,12 @@ public sealed class PermissionSetKind : IDefinitionKind
         if (module is null || !ModuleName.IsMatch(module)) { errors.Add(new("/module", "required", "Def_Err_Required", "module is the module name in PascalCase (the first part of every permission and role name).")); return errors; }
 
         var declared = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        if (root["permissions"] is not JsonArray permissions || permissions.Count == 0) errors.Add(new("/permissions", "required", "Def_Err_Required", "A permission set declares at least one permission."));
+        // SCRUM-1270: a set of a module on the four kinds may declare none and grant only the permissions its models derive
+        if (root["permissions"] is not JsonArray permissions || permissions.Count == 0)
+        {
+            if (root["permissions"] is { } notList && notList is not JsonArray) errors.Add(new("/permissions", "wrong-type", "Def_Err_Type", "permissions is a list."));
+            else if (root["grants"] is not JsonArray { Count: > 0 }) errors.Add(new("/permissions", "required", "Def_Err_Required", "A permission set declares at least one permission, or grants the permissions its module's models derive."));
+        }
         else for (var i = 0; i < permissions.Count; i++)
         {
             var at = $"/permissions/{i}";
@@ -73,7 +101,8 @@ public sealed class PermissionSetKind : IDefinitionKind
                 if (grants[i] is not JsonObject grant) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A grant is an object { permission, roles }.")); continue; }
                 foreach (var x in grant) if (x.Key is not ("permission" or "roles" or "keepActive")) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a grant."));
                 if (grant["keepActive"] is { } k && !(k is JsonValue kv && kv.TryGetValue<bool>(out _))) errors.Add(new($"{at}/keepActive", "wrong-type", "Def_Err_Type", "keepActive is true or false."));
-                if (!declared.Contains(EntityJson.Str(grant["permission"]) ?? "")) errors.Add(new($"{at}/permission", "not-declared", "Def_Err_Unknown", "A set grants only the permissions it declares."));
+                if (!declared.Contains(EntityJson.Str(grant["permission"]) ?? "") && !IsDerived(module, EntityJson.Str(grant["permission"])))
+                    errors.Add(new($"{at}/permission", "not-declared", "Def_Err_Unknown", $"A set grants only the permissions it declares, or those its module's models derive ({ModuleSlug(module)}.model.action)."));
                 var names = EntityJson.Names(grant["roles"]);
                 if (names.Count == 0 || names.Any(n => !RoleName.IsMatch(n))) errors.Add(new($"{at}/roles", "required", "Def_Err_Required", "A grant names one or more roles (of this set or existing ones)."));
             }
@@ -90,8 +119,8 @@ public sealed class PermissionSetKind : IDefinitionKind
                 foreach (var x in pair) if (x.Key is not ("first" or "second" or "description")) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a separation of duties."));
                 var first = EntityJson.Str(pair["first"]);
                 var second = EntityJson.Str(pair["second"]);
-                if (!declared.Contains(first ?? "")) errors.Add(new($"{at}/first", "not-declared", "Def_Err_Unknown", "A separation of duties names permissions the set declares."));
-                if (!declared.Contains(second ?? "")) errors.Add(new($"{at}/second", "not-declared", "Def_Err_Unknown", "A separation of duties names permissions the set declares."));
+                if (!declared.Contains(first ?? "") && !IsDerived(module, first)) errors.Add(new($"{at}/first", "not-declared", "Def_Err_Unknown", "A separation of duties names permissions the set declares."));
+                if (!declared.Contains(second ?? "") && !IsDerived(module, second)) errors.Add(new($"{at}/second", "not-declared", "Def_Err_Unknown", "A separation of duties names permissions the set declares."));
                 else if (string.Equals(first, second, StringComparison.OrdinalIgnoreCase)) errors.Add(new($"{at}/second", "duplicate", "Def_Err_Duplicate", "A separation of duties names two different permissions."));
                 DataSourceDefinitionKind.CheckLabel(pair["description"], $"{at}/description", errors);
             }
@@ -115,6 +144,7 @@ public static class PermissionSetApplier
         foreach (var set in await store.ListPublishedAsync("permission-set", "core", ct))
         {
             if (JsonNode.Parse(set.PayloadJson) is not JsonObject root) continue;
+            var module = EntityJson.Str(root["module"]);
             var declared = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var p in (root["permissions"] as JsonArray ?? []).OfType<JsonObject>())
             {
@@ -142,9 +172,14 @@ public static class PermissionSetApplier
             foreach (var g in (root["grants"] as JsonArray ?? []).OfType<JsonObject>())
             {
                 var permissionName = EntityJson.Str(g["permission"]);
-                if (permissionName is null || !declared.Contains(permissionName)) { problems.Add($"permission-set {set.Key}: '{permissionName}' is not declared by the set; not granted."); continue; }
+                var derived = PermissionSetKind.IsDerived(module, permissionName);   // SCRUM-1270: a permission a model of the module derives
+                if (permissionName is null || (!declared.Contains(permissionName) && !derived)) { problems.Add($"permission-set {set.Key}: '{permissionName}' is not declared by the set; not granted."); continue; }
                 var permissionId = await db.Permissions.Where(x => x.Name == permissionName).Select(x => (int?)x.PermissionId).FirstOrDefaultAsync(ct);
-                if (permissionId is null) continue;
+                if (permissionId is null)
+                {
+                    if (derived) problems.Add($"permission-set {set.Key}: '{permissionName}' is not a permission of a published model or module screen yet; not granted.");
+                    continue;
+                }
                 var keepActive = g["keepActive"] is JsonValue ka && ka.TryGetValue<bool>(out var keep) && keep;
                 foreach (var roleName in EntityJson.Names(g["roles"]))
                 {
@@ -168,7 +203,7 @@ public static class PermissionSetApplier
             {
                 var first = EntityJson.Str(pair["first"]);
                 var second = EntityJson.Str(pair["second"]);
-                if (first is null || second is null || !declared.Contains(first) || !declared.Contains(second)) { problems.Add($"permission-set {set.Key}: the separation of duties '{first}' / '{second}' names a permission the set does not declare; not added."); continue; }
+                if (first is null || second is null || !(declared.Contains(first) || PermissionSetKind.IsDerived(module, first)) || !(declared.Contains(second) || PermissionSetKind.IsDerived(module, second))) { problems.Add($"permission-set {set.Key}: the separation of duties '{first}' / '{second}' names a permission the set does not declare; not added."); continue; }
                 var a = await db.Permissions.Where(x => x.Name == first).Select(x => (int?)x.PermissionId).FirstOrDefaultAsync(ct);
                 var b = await db.Permissions.Where(x => x.Name == second).Select(x => (int?)x.PermissionId).FirstOrDefaultAsync(ct);
                 if (a is null || b is null) continue;

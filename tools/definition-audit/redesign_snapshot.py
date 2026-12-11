@@ -238,6 +238,10 @@ def whole_form(model_address, key, screen, permission):
     form = screen["payload"]["form"]
     out = []
     for f in form_screens(key, "screen " + screen["key"] + " (whole form)", form, screen.get("title"), permission):
+        if f.get("mode") == "single":   # one form for both: the new and the edit address
+            out.append(dict(f, address=model_address + "/new", mode="create"))
+            out.append(dict(f, address=model_address + "/{id}/edit", mode="edit"))
+            continue
         f["address"] = (model_address + "/{id}/edit") if f.get("mode") == "edit" else (model_address + "/new")
         out.append(f)
     return out
@@ -354,10 +358,6 @@ def snapshot(root, module):
             out["screens"].append({"address": "/" + parts[0] + "/" + parts[1] + "/" + parts[2], "kind": "screen", "key": s["key"], "purpose": s["payload"].get("purpose")})
     if models:
         out["permissions"]["derived"] = sorted(set(new_permissions))
-        if modules:
-            mp = modules[0]["payload"]
-            out["permissions"]["roles"] = [r["name"] for r in mp.get("roles", [])] or out["permissions"].get("roles")
-            out["permissions"]["grants"] = mp.get("grants", [])
     for d in defs(root, "workflow"):
         if d["key"].startswith(module + "."):
             p = d["payload"]

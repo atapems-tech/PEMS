@@ -1,0 +1,150 @@
+{
+  "kind": "screen",
+  "key": "survey.question.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پرسش",
+    "en": "Question"
+  },
+  "description": {
+    "fa": "پرسش",
+    "en": "Question"
+  },
+  "payload": {
+    "purpose": "form",
+    "form": {
+      "openIn": "dialog",
+      "columns": 2,
+      "warnOnLeave": true,
+      "fields": [
+        {
+          "name": "questionnaire",
+          "label": {
+            "fa": "پرسشنامه",
+            "en": "Questionnaire"
+          },
+          "kind": "number",
+          "required": true,
+          "hidden": true
+        },
+        {
+          "name": "item-order",
+          "label": {
+            "fa": "ترتیب",
+            "en": "Order"
+          },
+          "kind": "number"
+        },
+        {
+          "name": "kind",
+          "label": {
+            "fa": "نوع",
+            "en": "Kind"
+          },
+          "kind": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "rating",
+              "label": {
+                "fa": "امتیاز روی مقیاس",
+                "en": "Rating on a scale"
+              }
+            },
+            {
+              "value": "text",
+              "label": {
+                "fa": "متن آزاد",
+                "en": "Free text"
+              }
+            }
+          ]
+        },
+        {
+          "name": "text",
+          "label": {
+            "fa": "پرسش",
+            "en": "Question"
+          },
+          "kind": "text",
+          "maxLength": 400,
+          "required": true,
+          "span": 2
+        },
+        {
+          "name": "text-fa",
+          "label": {
+            "fa": "پرسش فارسی",
+            "en": "Persian question"
+          },
+          "kind": "text",
+          "maxLength": 400,
+          "span": 2
+        },
+        {
+          "name": "group-name",
+          "label": {
+            "fa": "گروه",
+            "en": "Group"
+          },
+          "kind": "text",
+          "maxLength": 100
+        },
+        {
+          "name": "group-name-fa",
+          "label": {
+            "fa": "گروه فارسی",
+            "en": "Persian group"
+          },
+          "kind": "text",
+          "maxLength": 100
+        },
+        {
+          "name": "scale-max",
+          "label": {
+            "fa": "مقیاس (بیشترین امتیاز، ۲ تا ۱۰)",
+            "en": "Scale (highest score, 2 to 10)"
+          },
+          "kind": "number",
+          "min": 2,
+          "max": 10,
+          "default": 5
+        },
+        {
+          "name": "weight",
+          "label": {
+            "fa": "وزن",
+            "en": "Weight"
+          },
+          "kind": "number",
+          "min": 0,
+          "default": 1
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "fa": "افزودن پرسش",
+            "en": "Add a question"
+          },
+          "submitLabel": {
+            "fa": "افزودن",
+            "en": "Add"
+          },
+          "actionKey": "survey.question.save-back"
+        },
+        "edit": {
+          "title": {
+            "fa": "ویرایش پرسش",
+            "en": "Edit a question"
+          },
+          "actionKey": "survey.question.save-back",
+          "fields": {
+            "questionnaire": null
+          }
+        }
+      }
+    }
+  }
+}

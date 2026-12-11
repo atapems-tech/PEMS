@@ -525,7 +525,7 @@ public sealed class RecordTypeRegistry(IDefinitionStore store)
 /// </summary>
 public static class ModelRecords
 {
-    /// <summary>The permission of a model: <c>m.x.read</c>, <c>m.x.write</c> or <c>m.x.{transition}</c>.</summary>
+    /// <summary>The permission of a model: <c>m.x.read</c>, <c>m.x.write</c>, <c>m.x.delete</c> or <c>m.x.{transition}</c>.</summary>
     public static string Permission(string module, string model, string action) => Slug.Address(module, model, action);
 
     /// <summary>SCRUM-1260: the address of the list of a model, <c>/m/x</c> (design §3.4d).</summary>
@@ -573,9 +573,12 @@ public static class ModelRecords
         var write = Permission(module, model, "write");
         // SCRUM-1260: the save rules, the global search and the daily reminders of a model, as a record type's; a hit and a reminder open the model's detail /m/x/{id} unless they say otherwise
         var detail = Address(module, model) + "/{id}";
-        return new RecordType(Slug.Address(module, model), fields, titleField, read, write, write, write, null, null)
+        // SCRUM-1270: a model deletes with its own permission m.x.delete, and limits the rows a role sees with rowAccess, as a record type does
+        return new RecordType(Slug.Address(module, model), fields, titleField, read, write, write, Permission(module, model, "delete"), null, null)
         {
             Module = module,
+            RowAccess = RecordRowAccess.Parse(root["rowAccess"]),
+            RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]),
             Rules = RecordRules.Parse(root["rules"]),
             Search = RecordSearch.Parse(root["search"], titleField, detail),
             Reminders = RecordReminders.Parse(root["reminders"], detail),

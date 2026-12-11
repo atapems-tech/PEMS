@@ -84,6 +84,8 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
     {
         foreach (var (formField, target) in p["map"] as JsonObject ?? [])
         {
+            // SCRUM-1270: a change of a model row keeps a field the form or the call does not carry (a screen that arranges a few fields, a PUT of some of them); a form carries every field it declares
+            if (current is not null && type.IsModel && !invocation.Values.ContainsKey(formField)) continue;
             var field = RecordFields.Of(type, EntityJson.Str(target))!;
             var locked = type.Field(field.Name) is { } own && !own.CanWrite(invocation.Roles);
             if (locked && !invocation.Values.ContainsKey(formField)) continue;

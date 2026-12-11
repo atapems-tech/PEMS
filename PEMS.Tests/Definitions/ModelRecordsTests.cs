@@ -38,7 +38,7 @@ public sealed class ModelRecordsTests
         Assert.Equal("survey.question.read", t.ReadPermission);
         Assert.Equal("survey.question.write", t.CreatePermission);
         Assert.Equal("survey.question.write", t.EditPermission);
-        Assert.Equal("survey.question.write", t.DeletePermission);
+        Assert.Equal("survey.question.delete", t.DeletePermission);   // SCRUM-1270
     }
 
     [Fact]

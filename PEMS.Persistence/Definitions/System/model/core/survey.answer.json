@@ -1,0 +1,256 @@
+{
+  "kind": "model",
+  "key": "survey.answer",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ پرسش‌ها",
+    "en": "Survey answers"
+  },
+  "description": {
+    "en": "Survey answers. Converted from the record type survey-answer (SCRUM-1270): its table [mod].[survey_answer] moves to [survey].[answer] once, with every row.",
+    "fa": "پاسخ پرسش‌ها. برگردانده از نوع رکورد survey-answer (SCRUM-1270): جدول آن یک بار با همه‌ی ردیف‌ها به [survey].[answer] می‌رود."
+  },
+  "payload": {
+    "titleField": "comment",
+    "fields": [
+      {
+        "slug": "response",
+        "type": "lookup",
+        "title": {
+          "fa": "پاسخ",
+          "en": "Response"
+        },
+        "required": true,
+        "target": "survey.response"
+      },
+      {
+        "slug": "campaign",
+        "type": "lookup",
+        "title": {
+          "fa": "دوره",
+          "en": "Campaign"
+        },
+        "target": "survey.campaign"
+      },
+      {
+        "slug": "questionnaire",
+        "type": "lookup",
+        "title": {
+          "fa": "پرسشنامه",
+          "en": "Questionnaire"
+        },
+        "target": "survey.questionnaire"
+      },
+      {
+        "slug": "question",
+        "type": "lookup",
+        "title": {
+          "fa": "پرسش",
+          "en": "Question"
+        },
+        "target": "survey.campaign-question"
+      },
+      {
+        "slug": "item-order",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      },
+      {
+        "slug": "group-name",
+        "type": "text",
+        "title": {
+          "fa": "گروه",
+          "en": "Group"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "group-name-fa",
+        "type": "text",
+        "title": {
+          "fa": "گروه فارسی",
+          "en": "Persian group"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "kind",
+        "type": "choice",
+        "title": {
+          "fa": "نوع",
+          "en": "Kind"
+        },
+        "choices": [
+          {
+            "slug": "rating",
+            "title": {
+              "fa": "امتیاز روی مقیاس",
+              "en": "Rating on a scale"
+            }
+          },
+          {
+            "slug": "text",
+            "title": {
+              "fa": "متن آزاد",
+              "en": "Free text"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "scale-max",
+        "type": "number",
+        "title": {
+          "fa": "مقیاس (بیشترین امتیاز)",
+          "en": "Scale (highest score)"
+        }
+      },
+      {
+        "slug": "weight",
+        "type": "decimal",
+        "title": {
+          "fa": "وزن",
+          "en": "Weight"
+        },
+        "precision": 6,
+        "scale": 2
+      },
+      {
+        "slug": "respondent",
+        "type": "user",
+        "title": {
+          "fa": "پاسخ‌دهنده",
+          "en": "Respondent"
+        },
+        "default": "$user"
+      },
+      {
+        "slug": "rating",
+        "type": "number",
+        "title": {
+          "fa": "امتیاز",
+          "en": "Score"
+        },
+        "min": 1,
+        "max": 10
+      },
+      {
+        "slug": "comment",
+        "type": "text",
+        "title": {
+          "fa": "پاسخ یا توضیح",
+          "en": "Answer or comment"
+        },
+        "maxLength": 2000,
+        "multiline": true
+      },
+      {
+        "slug": "pct",
+        "type": "decimal",
+        "title": {
+          "fa": "درصد از بیشترین امتیاز",
+          "en": "Percent of the highest score"
+        },
+        "precision": 5,
+        "scale": 1,
+        "formula": "if(values.rating == null, null, round(values.rating * 100 / coalesce(values['scale-max'], 5), 1))"
+      },
+      {
+        "slug": "weighted-score",
+        "type": "decimal",
+        "title": {
+          "fa": "درصد وزنی",
+          "en": "Weighted percent"
+        },
+        "precision": 12,
+        "scale": 2,
+        "formula": "if(values.rating == null, null, round(values.rating * 100 / coalesce(values['scale-max'], 5), 1) * coalesce(values.weight, 1))"
+      },
+      {
+        "slug": "answered-weight",
+        "type": "decimal",
+        "title": {
+          "fa": "وزن پرسش پاسخ‌داده",
+          "en": "Weight of an answered question"
+        },
+        "precision": 6,
+        "scale": 2,
+        "formula": "if(values.rating == null, null, coalesce(values.weight, 1))"
+      }
+    ],
+    "rules": [
+      {
+        "when": "values.rating != null && values.rating > coalesce(values['scale-max'], 5)",
+        "field": "rating",
+        "message": {
+          "fa": "امتیاز از مقیاس پرسش بیشتر است.",
+          "en": "The score is higher than the scale of the question."
+        }
+      },
+      {
+        "when": "values.rating != null && values.kind == 'text'",
+        "field": "rating",
+        "message": {
+          "fa": "این پرسش با متن پاسخ داده می‌شود، بدون امتیاز.",
+          "en": "This question is answered in text, without a score."
+        }
+      },
+      {
+        "when": "diffDays(today(), lookups.campaign['open-date']) < 0 || diffDays(lookups.campaign['close-date'], today()) < 0",
+        "field": "rating",
+        "lookups": {
+          "campaign": "campaign"
+        },
+        "message": {
+          "fa": "دوره‌ی نظرسنجی امروز باز نیست.",
+          "en": "The campaign is not open today."
+        }
+      }
+    ],
+    "rowAccess": [
+      {
+        "roles": [
+          "SystemAdmin",
+          "Admin",
+          "Survey.Manager",
+          "Survey.Analyst"
+        ]
+      },
+      {
+        "roles": [
+          "Survey.Respondent"
+        ],
+        "where": {
+          "respondent": "$user"
+        }
+      }
+    ],
+    "legacy": {
+      "recordType": "survey-answer",
+      "columns": {
+        "responseId": "response",
+        "campaignId": "campaign",
+        "questionnaireId": "questionnaire",
+        "questionId": "question",
+        "itemOrder": "item-order",
+        "groupName": "group-name",
+        "groupNameFa": "group-name-fa",
+        "scaleMax": "scale-max",
+        "weightedScore": "weighted-score",
+        "answeredWeight": "answered-weight"
+      },
+      "choices": [
+        {
+          "column": "kindId",
+          "field": "kind",
+          "recordType": "survey-question-kind",
+          "value": "code"
+        }
+      ]
+    }
+  }
+}

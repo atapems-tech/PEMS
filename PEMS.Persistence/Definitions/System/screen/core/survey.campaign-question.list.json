@@ -1,0 +1,18 @@
+{
+  "kind": "screen",
+  "key": "survey.campaign-question.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پرسش‌های دوره",
+    "en": "Campaign questions"
+  },
+  "description": {
+    "fa": "پرسش‌های دوره",
+    "en": "Campaign questions"
+  },
+  "payload": {
+    "purpose": "list",
+    "sort": "item-order"
+  }
+}

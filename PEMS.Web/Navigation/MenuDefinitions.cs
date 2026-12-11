@@ -216,9 +216,11 @@ public static class SidebarMenuSync
             if (modules?.IsDisabled(generated.Key) != true) menus.Add(generated);
         // SCRUM-1258: plus one menu m.menu per module with models: the module's section and a link to /m/x for every model (shown to who may read it); a stored m.menu wins
         var models = (await store.ListPublishedAsync(SlugKinds.Model, ct: ct)).Select(d => PEMS.Web.Definitions.ModelInfo.From(d)).OfType<PEMS.Web.Definitions.ModelInfo>().ToList();
+        // SCRUM-1270: a module that keeps a written menu section (m-menu, stored or in ModuleMenus) gets no derived one, so its links are not shown twice
+        var written = menus.Select(m => m.Key).ToHashSet(StringComparer.Ordinal);
         if (models.Count > 0)
             foreach (var generated in PEMS.Web.Definitions.ModelDefaults.Menus(await store.ListPublishedAsync(SlugKinds.Module, ct: ct), models, stored))
-                if (modules?.IsDisabled(generated.Key) != true) menus.Add(generated);
+                if (modules?.IsDisabled(generated.Key) != true && !written.Contains(generated.Key.Split('.')[0] + "-menu")) menus.Add(generated);
         var items = MenuDefinitions.From(menus)
             .GroupBy(f => f.Key, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
         return await services.GetRequiredService<PEMS.Application.Interfaces.INavigationMenuService>().SyncDefaultsAsync(items, ct, NavigationMenuDefaults.RetiredKeys);

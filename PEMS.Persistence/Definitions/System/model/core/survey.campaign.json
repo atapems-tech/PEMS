@@ -1,0 +1,114 @@
+{
+  "kind": "model",
+  "key": "survey.campaign",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دوره‌های نظرسنجی",
+    "en": "Survey campaigns"
+  },
+  "description": {
+    "en": "Survey campaigns. Converted from the record type survey-campaign (SCRUM-1270): its table [mod].[survey_campaign] moves to [survey].[campaign] once, with every row.",
+    "fa": "دوره‌های نظرسنجی. برگردانده از نوع رکورد survey-campaign (SCRUM-1270): جدول آن یک بار با همه‌ی ردیف‌ها به [survey].[campaign] می‌رود."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "slug": "questionnaire",
+        "type": "lookup",
+        "title": {
+          "fa": "پرسشنامه",
+          "en": "Questionnaire"
+        },
+        "required": true,
+        "target": "survey.questionnaire"
+      },
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "title-fa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "period",
+        "type": "text",
+        "title": {
+          "fa": "دوره",
+          "en": "Period"
+        },
+        "maxLength": 30,
+        "required": true
+      },
+      {
+        "slug": "audience",
+        "type": "text",
+        "title": {
+          "fa": "مخاطبان (واحد، نقش یا فهرست)",
+          "en": "Audience (units, roles or list)"
+        },
+        "maxLength": 400
+      },
+      {
+        "slug": "open-date",
+        "type": "date",
+        "title": {
+          "fa": "شروع",
+          "en": "Opens"
+        },
+        "required": true
+      },
+      {
+        "slug": "close-date",
+        "type": "date",
+        "title": {
+          "fa": "پایان",
+          "en": "Closes"
+        },
+        "required": true
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "maxLength": 1000,
+        "multiline": true
+      }
+    ],
+    "rules": [
+      {
+        "when": "diffDays(values['close-date'], values['open-date']) < 0",
+        "field": "close-date",
+        "message": {
+          "fa": "تاریخ پایان دوره پیش از شروع آن است.",
+          "en": "The campaign closes before it opens."
+        }
+      }
+    ],
+    "legacy": {
+      "recordType": "survey-campaign",
+      "columns": {
+        "questionnaireId": "questionnaire",
+        "titleFa": "title-fa",
+        "openDate": "open-date",
+        "closeDate": "close-date"
+      }
+    }
+  }
+}

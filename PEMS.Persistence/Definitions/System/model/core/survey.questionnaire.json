@@ -1,0 +1,65 @@
+{
+  "kind": "model",
+  "key": "survey.questionnaire",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پرسشنامه‌ها",
+    "en": "Questionnaires"
+  },
+  "description": {
+    "en": "Questionnaires. Converted from the record type survey-questionnaire (SCRUM-1270): its table [mod].[survey_questionnaire] moves to [survey].[questionnaire] once, with every row.",
+    "fa": "پرسشنامه‌ها. برگردانده از نوع رکورد survey-questionnaire (SCRUM-1270): جدول آن یک بار با همه‌ی ردیف‌ها به [survey].[questionnaire] می‌رود."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "title-fa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "maxLength": 1000,
+        "multiline": true
+      },
+      {
+        "slug": "description-fa",
+        "type": "text",
+        "title": {
+          "fa": "شرح فارسی",
+          "en": "Persian description"
+        },
+        "maxLength": 1000,
+        "multiline": true
+      }
+    ],
+    "legacy": {
+      "recordType": "survey-questionnaire",
+      "columns": {
+        "titleFa": "title-fa",
+        "descriptionFa": "description-fa"
+      }
+    }
+  }
+}

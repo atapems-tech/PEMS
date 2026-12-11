@@ -19,13 +19,30 @@ namespace PEMS.Web.Definitions;
 /// A route definition: <c>{ "pattern": "WorkOrder/Details/{id}", "target": "/p/work-order-details?id={id}", "permanent": false }</c>. The pattern is an ASP.NET route template (no leading slash);
 /// the target is a path of a generic host (<c>/p/</c>, <c>/f/</c>, <c>/d/</c>) whose <c>{name}</c> placeholders are the captured values; the query string of the request is carried over.
 /// SCRUM-1231: a route definition may instead hold a list of such rows, <c>{ "routes": [ { "pattern", "target", "permanent" } ] }</c>, each validated alone; the single shape stays valid.
+/// SCRUM-1270 (design §4, one legacy redirect table): a target may also be the slug address of a model or module screen (<c>/survey/campaign/{id}</c>); a row may name <c>fromQuery</c>, query
+/// parameters that fill placeholders the pattern has not (<c>p/survey-campaign-details</c> with <c>?id=7</c> to <c>/survey/campaign/7</c>); and a pattern may be the old address of a page or form
+/// (<c>p/key</c>, <c>f/key</c>, <c>f/key/{id}</c>), asked by the page and form hosts only when that page or form no longer exists, so a row can never shadow a published one.
 /// </summary>
 public sealed class RouteDefinitionKind : IDefinitionKind
 {
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "pattern", "target", "permanent" };
+    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "pattern", "target", "permanent", "fromQuery" };
     private static readonly HashSet<string> ListAllowed = new(StringComparer.Ordinal) { "routes" };
     public static readonly string[] HostPrefixes = ["/p/", "/f/", "/d/", "/x/", "/Files/Download/"];
     private static readonly Regex Placeholder = new(@"\{([A-Za-z_][A-Za-z0-9_]*)\}", RegexOptions.Compiled);
+
+    /// <summary>SCRUM-1270: the slug address of a model or module screen, <c>/m/x</c>, <c>/m/x/new</c>, <c>/m/x/{id}</c>, <c>/m/x/{id}/edit</c>, <c>/m/s</c> (slugs or placeholders after the module).</summary>
+    private static readonly Regex SlugAddress = new(@"^/[a-z](?:[a-z0-9]|-(?=[a-z0-9]))*(?:/(?:\{[A-Za-z_][A-Za-z0-9_]*\}|[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9]))*))+$", RegexOptions.Compiled);
+
+    /// <summary>SCRUM-1270: a query parameter a row may read (<c>fromQuery</c>).</summary>
+    private static readonly Regex QueryName = new("^[A-Za-z_][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
+
+    /// <summary>SCRUM-1270: true when <paramref name="target"/> is a slug address whose first segment is not a reserved prefix (a host, the API, the files).</summary>
+    public static bool IsSlugAddress(string target)
+        => SlugAddress.IsMatch(target) && target.Split('/', 3)[1] is not ("api" or "hubs" or "p" or "f" or "a" or "d" or "x" or "files" or "lib" or "css" or "js");
+
+    /// <summary>SCRUM-1270: the query parameters a row fills placeholders from.</summary>
+    public static IReadOnlyList<string> FromQuery(JsonObject row)
+        => row["fromQuery"] is JsonArray list ? list.Select(Str).OfType<string>().Where(QueryName.IsMatch).Distinct(StringComparer.Ordinal).ToList() : [];
 
     public string Key => "route";
 
@@ -57,18 +74,22 @@ public sealed class RouteDefinitionKind : IDefinitionKind
         if (string.IsNullOrWhiteSpace(pattern)) errors.Add(new(at + "/pattern", "required", "Def_Err_Required", "A route needs a pattern."));
         else
         {
-            var bad = PatternProblem(pattern);
+            var bad = PatternProblem(pattern, hostAddress: true);
             if (bad is not null) errors.Add(new(at + "/pattern", "invalid-pattern", "Def_Err_Pattern", bad));
         }
         if (string.IsNullOrWhiteSpace(target)) errors.Add(new(at + "/target", "required", "Def_Err_Required", "A route needs a target."));
-        else if (!HostPrefixes.Any(h => target.StartsWith(h, StringComparison.Ordinal))) errors.Add(new(at + "/target", "invalid-target", "Def_Err_Target", "The target must start with /p/, /f/ or /d/ (a generic host)."));
-        else if (!string.IsNullOrWhiteSpace(pattern) && PatternProblem(pattern) is null)
+        else if (!HostPrefixes.Any(h => target.StartsWith(h, StringComparison.Ordinal)) && !IsSlugAddress(target.Split('?', 2)[0]))
+            errors.Add(new(at + "/target", "invalid-target", "Def_Err_Target", "The target must start with /p/, /f/ or /d/ (a generic host), or be the slug address of a model or module screen (/module/model...)."));
+        else if (!string.IsNullOrWhiteSpace(pattern) && PatternProblem(pattern, hostAddress: true) is null)
         {
             var names = Parameters(pattern);
+            names.UnionWith(FromQuery(root));   // SCRUM-1270
             foreach (Match m in Placeholder.Matches(target))
                 if (!names.Contains(m.Groups[1].Value)) errors.Add(new(at + "/target", "unknown-placeholder", "Def_Err_Placeholder", $"'{{{m.Groups[1].Value}}}' is not a parameter of the pattern."));
         }
         if (root["permanent"] is { } perm && !(perm is JsonValue pv && pv.GetValueKind() is JsonValueKind.True or JsonValueKind.False)) errors.Add(new(at + "/permanent", "wrong-type", "Def_Err_Type", "permanent is true or false."));
+        if (root["fromQuery"] is { } fq && (fq is not JsonArray fql || fql.Count == 0 || fql.Any(n => Str(n) is not { } q || !QueryName.IsMatch(q))))
+            errors.Add(new(at + "/fromQuery", "wrong-type", "Def_Err_Type", "fromQuery is a list of query parameter names."));
     }
 
     public IReadOnlyList<DefinitionRef> References(string payloadJson)
@@ -91,16 +112,23 @@ public sealed class RouteDefinitionKind : IDefinitionKind
     public static IEnumerable<JsonObject> Rows(JsonObject root)
         => root["routes"] is JsonArray rows ? rows.OfType<JsonObject>() : new[] { root };
 
-    /// <summary>Why a pattern is refused; null when it is a plain relative route template.</summary>
-    internal static string? PatternProblem(string pattern)
+    /// <summary>
+    /// Why a pattern is refused; null when it is a plain relative route template. SCRUM-1270: with <paramref name="hostAddress"/> (a row of the route table) the old address of a page or form
+    /// (<c>p/key</c>, <c>f/key</c>, <c>f/key/{id}</c>) is allowed too.
+    /// </summary>
+    internal static string? PatternProblem(string pattern, bool hostAddress = false)
     {
         if (pattern.StartsWith('/') || pattern.StartsWith('~')) return "The pattern is relative: no leading slash.";
         if (pattern.Contains("//") || pattern.Contains("..") || pattern.Contains('?') || pattern.Contains('#')) return "The pattern may not contain '//', '..', '?' or '#'.";
         var first = pattern.Split('/', 2)[0].ToLowerInvariant();
+        if (hostAddress && first is "p" or "f" && OldHostAddress.IsMatch(pattern)) first = "";
         if (first is "api" or "hubs" or "p" or "f" or "a" or "d" or "files" or "lib" or "css" or "js" or "_framework") return $"'{first}' is a reserved prefix.";
         try { TemplateParser.Parse(pattern); } catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return "Not a valid route template: " + ex.Message; }
         return null;
     }
+
+    /// <summary>SCRUM-1270: the old address of a page or form: <c>p/key</c>, <c>f/key</c> or <c>f/key/{id}</c>.</summary>
+    private static readonly Regex OldHostAddress = new(@"^(?:p/[a-z0-9][a-z0-9._-]*|f/[a-z0-9][a-z0-9._-]*(?:/\{[A-Za-z_][A-Za-z0-9_]*\})?)$", RegexOptions.Compiled);
 
     internal static HashSet<string> Parameters(string pattern)
         => TemplateParser.Parse(pattern).Parameters.Select(p => p.Name!).ToHashSet(StringComparer.Ordinal);
@@ -113,24 +141,38 @@ public sealed record RouteMatch(string Location, bool Permanent);
 /// <summary>The compiled table: matches a request path and builds the target location. Rebuilt only when the published routes change (the signature of their content hashes).</summary>
 public sealed class RouteTable(IDefinitionStore store)
 {
-    private sealed record Entry(string Pattern, TemplateMatcher Matcher, string Target, bool Permanent, string Key);
+    private sealed record Entry(string Pattern, TemplateMatcher Matcher, string Target, bool Permanent, string Key, IReadOnlyList<string>? FromQuery = null);
     private sealed record Compiled(string Signature, IReadOnlyList<Entry> Entries, RouteConvention Convention);
     private volatile Compiled _compiled = new("", [], RouteConvention.Empty);
 
-    public async Task<RouteMatch?> MatchAsync(string path, string? queryString, string appKey = "core", CancellationToken ct = default)
+    /// <summary>
+    /// The location an old address moved to, or null. SCRUM-1270: <paramref name="convention"/> false asks the rows only (the page and form hosts, for an address under <c>/p/</c> or <c>/f/</c>);
+    /// a row with <c>fromQuery</c> matches only when the request has those parameters, which fill the placeholders and are not carried over.
+    /// </summary>
+    public async Task<RouteMatch?> MatchAsync(string path, string? queryString, string appKey = "core", CancellationToken ct = default, bool convention = true)
     {
         var table = await CompileAsync(appKey, ct);
         var trimmed = path.Trim('/');
         var segments = new RouteValueDictionary();
+        var query = string.IsNullOrEmpty(queryString) ? null : Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(queryString);
         // exact patterns first (no parameters), then the more specific templates; the order is the key order of the definitions
         foreach (var e in table.Entries)
         {
             segments.Clear();
             if (!e.Matcher.TryMatch("/" + trimmed, segments)) continue;
+            var carried = queryString;
+            if (e.FromQuery is { Count: > 0 } names)
+            {
+                if (query is not { } values || names.Any(n => !values.TryGetValue(n, out var qv) || string.IsNullOrEmpty(qv.ToString()))) continue;
+                foreach (var n in names) segments[n] = values[n].ToString();
+                var rest = values.Where(q => !names.Contains(q.Key, StringComparer.Ordinal)).SelectMany(q => q.Value.Select(v => new KeyValuePair<string, string?>(q.Key, v))).ToList();
+                carried = rest.Count == 0 ? null : Microsoft.AspNetCore.Http.QueryString.Create(rest).Value;
+            }
             var target = Regex.Replace(e.Target, @"\{([A-Za-z_][A-Za-z0-9_]*)\}", m => segments.TryGetValue(m.Groups[1].Value, out var v) ? Uri.EscapeDataString(v?.ToString() ?? "") : "");
-            return new RouteMatch(WithQuery(target, queryString), e.Permanent);
+            return new RouteMatch(WithQuery(target, carried), e.Permanent);
         }
         // SCRUM-1231: no row matched, so the naming rule may still know the address
+        if (!convention) return null;
         return table.Convention.Resolve(trimmed) is { } derived ? new RouteMatch(WithQuery(derived, queryString), false) : null;
     }
 
@@ -154,8 +196,9 @@ public sealed class RouteTable(IDefinitionStore store)
             {
                 if (o["pattern"] is not JsonValue pj || pj.GetValueKind() != JsonValueKind.String || o["target"] is not JsonValue tj || tj.GetValueKind() != JsonValueKind.String) continue;
                 var pattern = (string)pj!; var target = (string)tj!;
-                if (RouteDefinitionKind.PatternProblem(pattern) is not null) continue;
-                entries.Add(new Entry(pattern, new TemplateMatcher(TemplateParser.Parse(pattern), new RouteValueDictionary()), target, o["permanent"] is JsonValue pv && pv.GetValueKind() == JsonValueKind.True, r.Key));
+                if (RouteDefinitionKind.PatternProblem(pattern, hostAddress: true) is not null) continue;
+                entries.Add(new Entry(pattern, new TemplateMatcher(TemplateParser.Parse(pattern), new RouteValueDictionary()), target, o["permanent"] is JsonValue pv && pv.GetValueKind() == JsonValueKind.True, r.Key,
+                    RouteDefinitionKind.FromQuery(o)));
             }
         }
         // a page may declare its own public route: /{route} shows /p/{key}
@@ -267,4 +310,17 @@ public static class RouteTableExtensions
         }
         await next();
     });
+
+    /// <summary>
+    /// SCRUM-1270: the page and form hosts ask this when their definition does not exist: a row of the route table for the old address (<c>p/key</c>, <c>f/key/{id}</c>) redirects to where the
+    /// screen moved (a model's slug address); null when no row knows it (the host answers not found). GET only; the naming rule is not asked.
+    /// </summary>
+    public static async Task<Microsoft.AspNetCore.Mvc.IActionResult?> MovedAsync(Microsoft.AspNetCore.Mvc.ControllerBase controller, CancellationToken ct)
+    {
+        var context = controller.HttpContext;
+        if (context is null || !HttpMethods.IsGet(context.Request.Method) || context.RequestServices?.GetService<RouteTable>() is not { } table || !context.Request.Path.HasValue) return null;
+        var match = await table.MatchAsync(context.Request.Path.Value!, context.Request.QueryString.Value, ct: ct, convention: false);
+        if (match is null) return null;
+        return match.Permanent ? controller.RedirectPermanent(match.Location) : controller.Redirect(match.Location);
+    }
 }

@@ -1,0 +1,65 @@
+{
+  "kind": "data-source",
+  "key": "survey.answer.results-by-campaign",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نتایج نظرسنجی به تفکیک دوره (روند)",
+    "en": "Survey results by campaign (trend)"
+  },
+  "description": {
+    "fa": "نتایج نظرسنجی به تفکیک دوره (روند)",
+    "en": "Survey results by campaign (trend)"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "permission": "survey.results.read",
+    "parameters": {
+      "recordType": "survey.answer",
+      "groupBy": "campaign",
+      "measures": [
+        {
+          "name": "answers",
+          "fn": "count"
+        },
+        {
+          "name": "avgRating",
+          "fn": "avg",
+          "field": "rating"
+        },
+        {
+          "name": "avgPct",
+          "fn": "avg",
+          "field": "pct"
+        },
+        {
+          "name": "sumWeighted",
+          "fn": "sum",
+          "field": "weighted-score"
+        },
+        {
+          "name": "sumWeight",
+          "fn": "sum",
+          "field": "answered-weight"
+        },
+        {
+          "name": "weightedPct",
+          "fn": "ratio",
+          "of": "sumWeighted",
+          "by": "sumWeight"
+        }
+      ],
+      "lookups": [
+        {
+          "name": "campaignName",
+          "field": "campaign",
+          "label": "title"
+        }
+      ],
+      "filterable": [
+        "questionnaire"
+      ]
+    }
+  }
+}

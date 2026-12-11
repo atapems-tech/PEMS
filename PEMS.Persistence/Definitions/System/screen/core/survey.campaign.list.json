@@ -1,0 +1,26 @@
+{
+  "kind": "screen",
+  "key": "survey.campaign.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دوره‌های نظرسنجی",
+    "en": "Survey campaigns"
+  },
+  "description": {
+    "fa": "دوره‌های نظرسنجی",
+    "en": "Survey campaigns"
+  },
+  "payload": {
+    "purpose": "list",
+    "fields": [
+      "title",
+      "questionnaire",
+      "period",
+      "open-date",
+      "close-date",
+      "audience"
+    ],
+    "sort": "-open-date"
+  }
+}

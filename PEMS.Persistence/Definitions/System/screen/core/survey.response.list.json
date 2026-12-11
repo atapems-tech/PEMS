@@ -1,0 +1,23 @@
+{
+  "kind": "screen",
+  "key": "survey.response.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ‌های من به نظرسنجی",
+    "en": "My survey answers"
+  },
+  "description": {
+    "fa": "پاسخ‌های من به نظرسنجی",
+    "en": "My survey answers"
+  },
+  "payload": {
+    "purpose": "list",
+    "fields": [
+      "campaign",
+      "response-date",
+      "respondent"
+    ],
+    "sort": "-response-date"
+  }
+}

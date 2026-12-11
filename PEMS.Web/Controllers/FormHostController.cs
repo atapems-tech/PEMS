@@ -27,6 +27,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
     public async Task<IActionResult> Index(string key, string? id, CancellationToken ct)
     {
         var loaded = await LoadAsync(key, id, ct);
+        if (loaded.Early is NotFoundResult && await RouteTableExtensions.MovedAsync(this, ct) is { } moved) return moved;   // SCRUM-1270: an old form address the route table moved
         if (loaded.Early is not null) return loaded.Early;
         var values = loaded.Form!.Fields.Where(f => !string.IsNullOrEmpty(f.Name)).ToDictionary(f => f.Name, f => (string?)null, StringComparer.Ordinal);
         var routeId = Request.RouteValues.TryGetValue("id", out var rv) ? rv?.ToString() : null;

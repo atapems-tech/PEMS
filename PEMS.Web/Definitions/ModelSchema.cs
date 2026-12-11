@@ -47,9 +47,85 @@ public sealed record ModelTable(string Module, string Slug, IReadOnlyList<ModelF
         var indexes = (payload["indexes"] as JsonArray ?? []).OfType<JsonObject>()
             .Select(i => new ModelIndex((i["fields"] as JsonArray ?? []).Select(KindChecks.Str).OfType<string>().ToList(), i["unique"] is JsonValue u && u.TryGetValue<bool>(out var uq) && uq))
             .Where(i => i.Fields.Count > 0).ToList();
-        return new ModelTable(module, slug, fields, indexes, version);
+        return new ModelTable(module, slug, fields, indexes, version) { Legacy = ModelLegacy.Parse(payload["legacy"]) };
+    }
+
+    /// <summary>SCRUM-1270: the record type table this model takes over once (a converted module, design §4), or null.</summary>
+    public ModelLegacy? Legacy { get; init; }
+}
+
+/// <summary>
+/// SCRUM-1270 (W3 pilot of SCRUM-1250, design §4): the record type a model was converted from. Its table <c>[mod].[key_with_underscores]</c> is moved to <c>[module].[model]</c> once, when the model's
+/// table does not exist yet, with every row: the system columns take their slugs (<c>Id</c> to <c>id</c> ...; <c>RecordKey</c> to <c>record-key</c>, kept for the shipped rows), the
+/// <see cref="Columns"/> (old field name to field slug) are renamed, and each <see cref="Choices"/> fills a choice field from the row of a value list the old column pointed to. A column the
+/// model does not name stays as it is. Nothing is dropped.
+/// </summary>
+public sealed record ModelLegacy(string RecordType, IReadOnlyDictionary<string, string> Columns, IReadOnlyList<ModelLegacyChoice> Choices)
+{
+    /// <summary>The system columns of a record table and the slug each takes in the model table.</summary>
+    public static IReadOnlyList<(string Old, string Slug)> SystemColumns { get; } =
+    [
+        ("Id", "id"), ("RecordKey", "record-key"), ("IsActive", "is-active"), ("CreatedAtUtc", "created-at"), ("CreatedBy", "created-by"), ("UpdatedAtUtc", "updated-at"), ("UpdatedBy", "updated-by"),
+        ("RowVersion", "row-version"),
+    ];
+
+    private static readonly HashSet<string> LegacyProperties = new(StringComparer.Ordinal) { "recordType", "columns", "choices" };
+    private static readonly HashSet<string> ChoiceProperties = new(StringComparer.Ordinal) { "column", "field", "recordType", "value" };
+
+    /// <summary>The <c>legacy</c> of a model payload; null when it has none or it is not well formed (the model kind reports why, <see cref="Validate"/>).</summary>
+    public static ModelLegacy? Parse(JsonNode? node)
+    {
+        if (node is not JsonObject o || KindChecks.Str(o["recordType"]) is not { } recordType || !RecordSql.TypeKey.IsMatch(recordType)) return null;
+        var columns = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (old, slug) in o["columns"] as JsonObject ?? [])
+            if (RecordSql.FieldName.IsMatch(old) && KindChecks.Str(slug) is { } s && Slug.IsValid(s)) columns[old] = s;
+        var choices = (o["choices"] as JsonArray ?? []).OfType<JsonObject>()
+            .Select(c => new ModelLegacyChoice(KindChecks.Str(c["column"]) ?? "", KindChecks.Str(c["field"]) ?? "", KindChecks.Str(c["recordType"]) ?? "", KindChecks.Str(c["value"]) ?? ""))
+            .Where(c => RecordSql.FieldName.IsMatch(c.Column) && Slug.IsValid(c.Field) && RecordSql.TypeKey.IsMatch(c.RecordType) && RecordSql.FieldName.IsMatch(c.Value)).ToList();
+        return new ModelLegacy(recordType, columns, choices);
+    }
+
+    /// <summary>The check of <c>legacy</c> in a model: the record type, old column names to field slugs of the model, and choice fills into choice fields.</summary>
+    public static void Validate(JsonNode? node, IReadOnlyDictionary<string, string?> fieldTypes, List<DefinitionFieldError> errors)
+    {
+        if (node is null) return;
+        if (node is not JsonObject o) { errors.Add(new("/legacy", "wrong-type", "Def_Err_Type", "legacy is an object { recordType, columns, choices }.")); return; }
+        KindChecks.UnknownProperties(o, "/legacy", LegacyProperties, errors);
+        if (KindChecks.Str(o["recordType"]) is not { } rt || !RecordSql.TypeKey.IsMatch(rt)) errors.Add(new("/legacy/recordType", "required", "Def_Err_Required", "recordType is the key of the record type the model was converted from."));
+        if (o["columns"] is { } cols)
+        {
+            if (cols is not JsonObject map) errors.Add(new("/legacy/columns", "wrong-type", "Def_Err_Type", "columns maps an old field name to a field slug of the model."));
+            else
+            {
+                var targets = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var (old, slug) in map)
+                {
+                    var at = "/legacy/columns/" + old;
+                    if (!RecordSql.FieldName.IsMatch(old) || RecordSql.IsReserved(old)) errors.Add(new(at, "invalid-name", "Def_Err_Key", $"'{old}' is not a field name of a record type (system columns are renamed by themselves)."));
+                    if (KindChecks.Str(slug) is not { } s || !fieldTypes.ContainsKey(s)) errors.Add(new(at, "unknown-field", "Def_Err_UnknownField", "A column is renamed to a field slug of the model."));
+                    else if (!targets.Add(s)) errors.Add(new(at, "duplicate", "Def_Err_Duplicate", $"Two columns are renamed to '{s}'."));
+                }
+            }
+        }
+        if (o["choices"] is { } ch)
+        {
+            if (ch is not JsonArray list) { errors.Add(new("/legacy/choices", "wrong-type", "Def_Err_Type", "choices is a list.")); return; }
+            for (var i = 0; i < list.Count; i++)
+            {
+                var at = $"/legacy/choices/{i}";
+                if (list[i] is not JsonObject c) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A choice fill is { column, field, recordType, value }.")); continue; }
+                KindChecks.UnknownProperties(c, at, ChoiceProperties, errors);
+                if (KindChecks.Str(c["column"]) is not { } col || !RecordSql.FieldName.IsMatch(col)) errors.Add(new(at + "/column", "required", "Def_Err_Required", "column is the old field that held the id of a value list row."));
+                if (KindChecks.Str(c["field"]) is not { } f || !fieldTypes.TryGetValue(f, out var type) || type != "choice") errors.Add(new(at + "/field", "unknown-field", "Def_Err_UnknownField", "field is a choice field of the model."));
+                if (KindChecks.Str(c["recordType"]) is not { } source || !RecordSql.TypeKey.IsMatch(source)) errors.Add(new(at + "/recordType", "required", "Def_Err_Required", "recordType is the record type of the value list."));
+                if (KindChecks.Str(c["value"]) is not { } v || !RecordSql.FieldName.IsMatch(v)) errors.Add(new(at + "/value", "required", "Def_Err_Required", "value is the field of the value list row whose text, in lower case, is the choice slug."));
+            }
+        }
     }
 }
+
+/// <summary>SCRUM-1270: a choice field filled from a value list: the old <see cref="Column"/> held the id of a row of <see cref="RecordType"/>, whose <see cref="Value"/> in lower case is the choice slug.</summary>
+public sealed record ModelLegacyChoice(string Column, string Field, string RecordType, string Value);
 
 /// <summary>The SQL of the model tables (SQL Server). Every name is a valid slug in brackets; anything else is refused.</summary>
 public static class ModelSql
@@ -117,7 +193,7 @@ public static class ModelSql
         """;
 }
 
-/// <summary>One planned schema change: create-schema, create-table, add-column, add-index or widen-column, with its SQL.</summary>
+/// <summary>One planned schema change: create-schema, create-table, add-column, add-index or widen-column, with its SQL; SCRUM-1270: move-table, rename-table, rename-column and fill-choice of a converted model.</summary>
 public sealed record SchemaChange(string Change, string Module, string? Model, string Target, string Sql);
 
 /// <summary>SCRUM-1257: one schema change that was run: <c>applied</c> or <c>failed</c> (with the error).</summary>
@@ -171,6 +247,40 @@ public static class ModelSchemaPlanner
             changes.Add(new SchemaChange("add-index", model.Module, model.Slug, ModelSql.Table(model.Module, model.Slug) + " " + ModelSql.IndexName(index), ModelSql.CreateIndex(model, index)));
         }
         return (changes, problems);
+    }
+
+    /// <summary>
+    /// SCRUM-1270: the move of the record table a model was converted from (<see cref="ModelLegacy"/>), planned when the model's table does not exist and the old table does: transfer to the module's
+    /// schema, rename to the model slug, rename the system columns and the mapped field columns that exist (<paramref name="oldColumns"/>). Every name is checked and bracketed or quoted.
+    /// </summary>
+    public static IReadOnlyList<SchemaChange> Move(ModelTable model, IReadOnlyCollection<string> oldColumns)
+    {
+        if (model.Legacy is not { } legacy) return [];
+        var old = RecordSql.TableName(legacy.RecordType);
+        var target = ModelSql.Table(model.Module, model.Slug);
+        var moved = ModelSql.Name(model.Module) + ".[" + old + "]";
+        var changes = new List<SchemaChange>
+        {
+            new("move-table", model.Module, model.Slug, target, $"ALTER SCHEMA {ModelSql.Name(model.Module)} TRANSFER {RecordSql.Quoted(legacy.RecordType)};"),
+            new("rename-table", model.Module, model.Slug, target, $"EXEC sp_rename N'{moved}', N'{model.Slug}';"),
+        };
+        var has = oldColumns.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var renames = ModelLegacy.SystemColumns.Select(c => (c.Old, c.Slug)).Concat(legacy.Columns.Select(c => (Old: c.Key, Slug: c.Value)));
+        foreach (var (column, slug) in renames)
+        {
+            if (!has.Contains(column) || (has.Contains(slug) && !string.Equals(column, slug, StringComparison.OrdinalIgnoreCase))) continue;   // Id to id is a change of case only
+            changes.Add(new("rename-column", model.Module, model.Slug, target + "." + ModelSql.Name(slug), $"EXEC sp_rename N'{target}.[{column}]', N'{slug}', N'COLUMN';"));
+        }
+        return changes;
+    }
+
+    /// <summary>SCRUM-1270: after a move and the columns the model adds, each choice field takes the lower-case value of the value list row its old column pointed to (rows still empty only).</summary>
+    public static IReadOnlyList<SchemaChange> FillChoices(ModelTable model)
+    {
+        if (model.Legacy is not { } legacy) return [];
+        var target = ModelSql.Table(model.Module, model.Slug);
+        return legacy.Choices.Where(c => model.Fields.Any(f => f.Slug == c.Field && f.Type == "choice")).Select(c => new SchemaChange("fill-choice", model.Module, model.Slug, target + "." + ModelSql.Name(c.Field),
+            $"UPDATE t SET t.{ModelSql.Name(c.Field)} = LOWER(v.[{c.Value}]) FROM {target} t INNER JOIN {RecordSql.Quoted(c.RecordType)} v ON v.[Id] = t.[{c.Column}] WHERE t.{ModelSql.Name(c.Field)} IS NULL;")).ToList();
     }
 
     /// <summary>True when <paramref name="wanted"/> holds every value of <paramref name="declared"/>: a longer text, or a decimal with as many integer digits and as many decimals or more.</summary>
@@ -282,6 +392,26 @@ public static class ModelSchemaApplier
                 ExistingTable? existing;
                 try { existing = exists ? await ReadAsync(db, model, ct) : null; }
                 catch (DbException ex) { problems.Add($"model {model.Module}.{model.Slug}: {ex.Message}"); continue; }
+                // SCRUM-1270: a converted model takes over its record table once, with every row; only at start and after a migrator package (a release step), never on a live publish or a plan
+                var moved = false;
+                if (existing is null && model.Legacy is not null && onlyModules is null && drafts.Count == 0 && !dryRun && (exists || await SchemaExistsAsync(db, module, ct)))
+                {
+                    List<string> oldColumns;
+                    try { oldColumns = await LegacyColumnsAsync(db, model.Legacy, ct); }
+                    catch (DbException ex) { problems.Add($"model {model.Module}.{model.Slug}: {ex.Message}"); continue; }
+                    if (oldColumns.Count > 0)
+                    {
+                        var move = ModelSchemaPlanner.Move(model, oldColumns);
+                        planned.AddRange(move);
+                        foreach (var change in move)
+                            if (await RunAsync(db, change, model.Version, ledger, problems, ct)) applied++;
+                            else break;
+                        try { existing = await ReadAsync(db, model, ct); }
+                        catch (DbException ex) { problems.Add($"model {model.Module}.{model.Slug}: {ex.Message}"); continue; }
+                        if (existing is null) { problems.Add($"model {model.Module}.{model.Slug}: the table of {model.Legacy.RecordType} was not moved; the model's table waits (nothing is created over it)."); continue; }
+                        moved = true;
+                    }
+                }
                 var (changes, refused) = ModelSchemaPlanner.Plan(model, existing);
                 problems.AddRange(refused);
                 planned.AddRange(changes);
@@ -289,6 +419,12 @@ public static class ModelSchemaApplier
                 foreach (var change in changes)
                     if (await RunAsync(db, change, model.Version, ledger, problems, ct)) applied++;
                     else if (change.Change == "create-table") break;
+                if (moved)
+                    foreach (var change in ModelSchemaPlanner.FillChoices(model))
+                    {
+                        planned.Add(change);
+                        if (await RunAsync(db, change, model.Version, ledger, problems, ct)) applied++;
+                    }
             }
             done.AddRange(ledger);
             if (!dryRun) await WriteLedgerAsync(db, ledger, actor, changeSet, problems, ct);   // per module: the admin module's ledger table exists after its own first pass
@@ -328,6 +464,17 @@ public static class ModelSchemaApplier
         if (results.Count == 0 || !db.Database.IsSqlServer()) return;
         var ledger = results.Select(r => r with { Result = "failed", Error = r.Error ?? "rolled back with its change set" }).ToList();
         await WriteLedgerAsync(db, ledger, actor, changeSet, [], ct);
+    }
+
+    private static async Task<bool> SchemaExistsAsync(PEMSDbContext db, string module, CancellationToken ct)
+        => Convert.ToInt32(await RecordDb.ScalarAsync(db, "SELECT CASE WHEN SCHEMA_ID(@p0) IS NULL THEN 0 ELSE 1 END;", [module], ct), CultureInfo.InvariantCulture) == 1;
+
+    /// <summary>SCRUM-1270: the columns of the record table a model was converted from; empty when that table does not exist (never moved, or already moved).</summary>
+    private static async Task<List<string>> LegacyColumnsAsync(PEMSDbContext db, ModelLegacy legacy, CancellationToken ct)
+    {
+        var name = RecordSql.Quoted(legacy.RecordType);
+        if (Convert.ToInt32(await RecordDb.ScalarAsync(db, RecordSql.TableExists.Replace("@table", "@p0"), [name], ct), CultureInfo.InvariantCulture) == 0) return [];
+        return (await RecordDb.RowsAsync(db, ModelSql.Columns.Replace("@table", "@p0"), [name], ["name", "type", "max", "precision", "scale"], ct)).Select(r => (string)r["name"]!).ToList();
     }
 
     private static async Task<ExistingTable?> ReadAsync(PEMSDbContext db, ModelTable model, CancellationToken ct)

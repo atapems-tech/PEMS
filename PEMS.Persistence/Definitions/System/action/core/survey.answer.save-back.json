@@ -1,0 +1,32 @@
+{
+  "kind": "action",
+  "key": "survey.answer.save-back",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ به پرسش",
+    "en": "Answer a question"
+  },
+  "description": {
+    "fa": "پاسخ به پرسش",
+    "en": "Answer a question"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "permission": "survey.answer.write",
+    "parameters": {
+      "recordType": "survey.answer",
+      "map": {
+        "rating": "rating",
+        "comment": "comment"
+      }
+    },
+    "success": {
+      "fa": "پاسخ ثبت شد.",
+      "en": "Answer saved."
+    },
+    "redirect": "/survey/response",
+    "redirectBack": true
+  }
+}

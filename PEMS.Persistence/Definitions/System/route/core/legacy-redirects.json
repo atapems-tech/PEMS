@@ -852,6 +852,142 @@
       {
         "pattern": "Warehouse/WarehouseIntake/Details/{id}",
         "target": "/p/warehouse-intake?id={id}"
+      },
+      {
+        "pattern": "p/survey-campaign",
+        "target": "/survey/campaign",
+        "permanent": false
+      },
+      {
+        "pattern": "survey-campaign",
+        "target": "/survey/campaign",
+        "permanent": false
+      },
+      {
+        "pattern": "p/survey-questionnaire",
+        "target": "/survey/questionnaire",
+        "permanent": false
+      },
+      {
+        "pattern": "survey-questionnaire",
+        "target": "/survey/questionnaire",
+        "permanent": false
+      },
+      {
+        "pattern": "p/survey-response",
+        "target": "/survey/response",
+        "permanent": false
+      },
+      {
+        "pattern": "survey-response",
+        "target": "/survey/response",
+        "permanent": false
+      },
+      {
+        "pattern": "p/survey-results",
+        "target": "/survey/results",
+        "permanent": false
+      },
+      {
+        "pattern": "survey-results",
+        "target": "/survey/results",
+        "permanent": false
+      },
+      {
+        "pattern": "p/survey-campaign-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/survey/campaign/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "survey-campaign-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/survey/campaign/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/survey-questionnaire-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/survey/questionnaire/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "survey-questionnaire-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/survey/questionnaire/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/survey-response-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/survey/response/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "survey-response-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/survey/response/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "f/survey-campaign",
+        "target": "/survey/campaign/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/survey-campaign/{id}",
+        "target": "/survey/campaign/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/survey-questionnaire",
+        "target": "/survey/questionnaire/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/survey-questionnaire/{id}",
+        "target": "/survey/questionnaire/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/survey-question",
+        "fromQuery": [
+          "questionnaireId"
+        ],
+        "target": "/survey/question/new?questionnaire={questionnaireId}",
+        "permanent": false
+      },
+      {
+        "pattern": "f/survey-question",
+        "target": "/survey/question/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/survey-question/{id}",
+        "target": "/survey/question/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/survey-response-create",
+        "target": "/survey/response/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/survey-answer-edit/{id}",
+        "target": "/survey/answer/{id}/edit",
+        "permanent": false
       }
     ]
   }
