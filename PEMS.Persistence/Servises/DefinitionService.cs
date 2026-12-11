@@ -25,11 +25,14 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
     private readonly DefinitionStore _store;
     private readonly IReadOnlyList<IDefinitionPublished> _published;
     private readonly IReadOnlyList<IDefinitionDrafted> _drafted;
+    private readonly IReadOnlyList<IDefinitionKeyedCheck> _keyedChecks;
 
     /// <param name="published">SCRUM-1252: what follows a publish (the schema of a module or a model); none in the tests that do not need it.</param>
     /// <param name="drafted">SCRUM-1257: what follows a saved or discarded draft (the change set of a module, model, screen or workflow); none in the tests that do not need it.</param>
+    /// <param name="keyedChecks">SCRUM-1262: the checks that need the key and other definitions (the fields of a screen against its model), run on validate and publish after the kind's own
+    /// validation, so the REST API, the migrator, the workbench and the change sets refuse the same drafts; none in the tests that do not need them.</param>
     public DefinitionService(PEMSDbContext db, IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits, DefinitionStore store, IEnumerable<IDefinitionPublished>? published = null,
-        IEnumerable<IDefinitionDrafted>? drafted = null)
+        IEnumerable<IDefinitionDrafted>? drafted = null, IEnumerable<IDefinitionKeyedCheck>? keyedChecks = null)
     {
         _db = db;
         _kinds = kinds.ToDictionary(k => k.Key, StringComparer.Ordinal);
@@ -37,6 +40,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         _store = store;
         _published = published?.ToList() ?? [];
         _drafted = drafted?.ToList() ?? [];
+        _keyedChecks = keyedChecks?.ToList() ?? [];
     }
 
     // ------------------------------------------------------------------ reads
@@ -194,6 +198,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         if (miss != null) return miss;
         if (draft!.Revision != expectedDraftRevision) return DefinitionOutcome<DefinitionVersionPayload>.Stale();
         var errors = Check(def!.Kind, draft.PayloadJson).Concat(OwnershipErrors(def, draft.PayloadJson)).ToList();
+        if (errors.Count == 0) errors.AddRange(await KeyedErrorsAsync(def, draft.PayloadJson, ct));   // SCRUM-1262
         if (errors.Count > 0) return DefinitionOutcome<DefinitionVersionPayload>.Invalid(errors);
 
         Touch(draft, expectedDraftRevision);
@@ -209,6 +214,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         if (miss != null) return miss;
         if (draft!.Revision != expectedDraftRevision) return DefinitionOutcome<DefinitionDetail>.Stale();
         var errors = Check(def!.Kind, draft.PayloadJson).Concat(OwnershipErrors(def, draft.PayloadJson)).ToList();
+        if (errors.Count == 0) errors.AddRange(await KeyedErrorsAsync(def, draft.PayloadJson, ct));   // SCRUM-1262
         if (errors.Count > 0) return DefinitionOutcome<DefinitionDetail>.Invalid(errors);
 
         Touch(draft, expectedDraftRevision);
@@ -541,6 +547,15 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
 
     private IReadOnlyList<DefinitionFieldError> Check(string kind, string canonicalPayload) =>
         _kinds.TryGetValue(kind, out var k) ? k.Validate(canonicalPayload, _limits) : new[] { Err("/kind", "unknown-kind", "Def_Err_UnknownKind", $"'{kind}' is not a registered definition kind.") };
+
+    /// <summary>SCRUM-1262: the findings of the keyed checks of the definition's kind (<see cref="IDefinitionKeyedCheck"/>) on <paramref name="payloadJson"/>.</summary>
+    private async Task<IReadOnlyList<DefinitionFieldError>> KeyedErrorsAsync(Definition def, string payloadJson, CancellationToken ct)
+    {
+        var found = new List<DefinitionFieldError>();
+        foreach (var check in _keyedChecks.Where(c => c.Kind == def.Kind))
+            found.AddRange(await check.CheckAsync(def.AppKey, def.Key, payloadJson, ct));
+        return found;
+    }
 
     private static void MarkValidated(DefinitionVersion v, string actor)
     {

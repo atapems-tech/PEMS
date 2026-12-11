@@ -49,7 +49,7 @@ public sealed record ChangeSetOutcome(bool Ok, ChangeSetText Message)
 
 /// <summary>Check, send, publish and undo of one change set; see the note at the top of the file. Scoped: it shares the request's database context (and so its transaction).</summary>
 public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db, IDefinitionService definitions, IDefinitionImpact impact, IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits,
-    PEMS.Persistence.Services.DefinitionStore cache, ILogger<ChangeSetService> log)
+    PEMS.Persistence.Services.DefinitionStore cache, ILogger<ChangeSetService> log, IEnumerable<IDefinitionKeyedCheck> keyedChecks)
 {
     private readonly IReadOnlyDictionary<string, IDefinitionKind> _kinds = kinds.GroupBy(k => k.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
 
@@ -83,9 +83,14 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
             }
             var payload = draft.Value!.PayloadJson;
 
-            // 1. validation: the kind's rules, and a parent that is neither published nor in the set
-            IReadOnlyList<DefinitionFieldError> errors = _kinds.TryGetValue(d.Kind, out var kind) ? kind.Validate(payload, limits)
-                : [new DefinitionFieldError("/kind", "unknown-kind", "Def_Err_UnknownKind", $"'{d.Kind}' is not a registered definition kind.")];
+            // 1. validation: the kind's rules, then the keyed checks of the kind (SCRUM-1262: the fields of a screen against its model, whose draft in this set counts, as the definition service
+            //    reads a model's open draft first; a module screen holds a page or form), and a parent that is neither published nor in the set
+            var errors = new List<DefinitionFieldError>();
+            if (_kinds.TryGetValue(d.Kind, out var kind)) errors.AddRange(kind.Validate(payload, limits));
+            else errors.Add(new DefinitionFieldError("/kind", "unknown-kind", "Def_Err_UnknownKind", $"'{d.Kind}' is not a registered definition kind."));
+            if (errors.Count == 0)
+                foreach (var check in keyedChecks.Where(c => c.Kind == d.Kind))
+                    errors.AddRange(await check.CheckAsync("core", d.Key, payload, ct));
             foreach (var e in errors)
                 findings.Add(new(ChangeSetSections.Validation, item, "blocked", new($"{e.Pointer} {e.Message}".Trim(), $"نادرست در {e.Pointer}: {e.Message}")));
             foreach (var (parentKind, parentKey) in Parents(d))
