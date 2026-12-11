@@ -1,0 +1,421 @@
+#!/usr/bin/env python3
+"""SCRUM-1270 (W3 pilot of SCRUM-1250): the resolved shape of one module, before or after its conversion to the redesign.
+
+Reads the shipped definitions (PEMS.Persistence/Definitions/System) and the module menus (PEMS.Application/Definitions/ModuleMenus.Data.cs) of a checkout and writes one JSON
+file with the screens, fields, permissions, workflow statuses and transitions, addresses and menu of the module, so a verifier can compare a before and an after file.
+
+* Old kinds (record-type, page, form, action, data-source, reference-data, permission-set, workflow, route) are read as they are.
+* New kinds (module, model, screen, workflow) are resolved the way the engine derives them (PEMS.Web/Definitions/ModelDefaults.cs: list, detail and form screens, the save, delete
+  and export actions, the grid, the options, the addresses /m/x, /m/x/new, /m/x/{id}, /m/x/{id}/edit, /api/m/x and the permissions m.x.read, m.x.write, m.x.delete, m.s.read).
+  A written screen wins: an arrangement (fields, sort) changes the derived screen, a whole page or form replaces it.
+
+Usage: python tools/definition-audit/redesign_snapshot.py --root <checkout> --module survey --out docs/audit-snapshots/SCRUM-1250/survey-before.json
+Synthetic data only: nothing is read from a database.
+"""
+import argparse
+import glob
+import json
+import os
+import re
+import sys
+
+OLD_KINDS = ["record-type", "page", "form", "action", "data-source", "reference-data", "permission-set", "workflow"]
+SYSTEM_COLUMNS = ["id", "is-active", "created-at", "created-by", "updated-at", "updated-by", "row-version"]
+
+
+def load(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def defs(root, kind):
+    folder = os.path.join(root, "PEMS.Persistence", "Definitions", "System", kind)
+    out = []
+    for path in sorted(glob.glob(os.path.join(folder, "*", "*.json"))):
+        d = load(path)
+        d["_file"] = os.path.relpath(path, root).replace("\\", "/")
+        out.append(d)
+    return out
+
+
+def text(t):
+    if isinstance(t, dict):
+        return {"en": t.get("en"), "fa": t.get("fa")}
+    return t
+
+
+def is_mine(key, module):
+    return key == module or key.startswith(module + "-") or key.startswith(module + ".")
+
+
+# ------------------------------------------------------------------ old kinds
+
+def old_fields(rt):
+    out = []
+    for f in rt["payload"].get("fields", []):
+        item = {"name": f["name"], "type": f.get("type"), "title": text(f.get("title"))}
+        for k in ("required", "maxLength", "multiline", "precision", "scale", "min", "max", "default", "target", "unique", "compute", "searchable", "sortable", "rollup"):
+            if k in f:
+                item["formula" if k == "compute" else k] = f[k]
+        out.append(item)
+    return out
+
+
+def columns_of(args):
+    cols = []
+    for c in args.get("columns", []):
+        if c.get("key") == "_actions":
+            continue
+        cols.append({"key": c.get("key"), "header": text(c.get("header"))})
+    return cols
+
+
+def row_actions(args):
+    for c in args.get("columns", []):
+        if c.get("key") == "_actions":
+            return [{"key": a.get("key"), "url": a.get("url"), "method": a.get("method"), "label": text(a.get("label"))} for a in c.get("actions", [])]
+    return []
+
+
+def regions(payload):
+    out = []
+    for region in (payload.get("regions") or {}).values():
+        for part in region:
+            inputs = part.get("inputs", {})
+            item = {"id": part.get("id"), "component": part.get("component")}
+            if "url" in inputs:
+                item["url"] = inputs["url"]
+            if "title" in inputs:
+                item["title"] = text(inputs["title"])
+            if "columns" in inputs:
+                item["columns"] = columns_of(inputs)
+                item["rowActions"] = row_actions(inputs)
+            if "blocks" in inputs:
+                item["links"] = [{"href": b.get("href"), "text": text(b.get("text"))} for b in inputs["blocks"] if b.get("type") == "link"]
+            out.append(item)
+    return out
+
+
+def old_page(d, key, payload, title):
+    screen = {"address": "/p/" + key, "kind": "page", "key": key, "source": d["_file"], "title": text(title), "permission": payload.get("permission"), "layout": payload.get("layout")}
+    if payload.get("route"):
+        screen["publicRoute"] = "/" + payload["route"]
+    if payload.get("template") == "entity-list":
+        args = payload.get("args", {})
+        screen.update({"template": "entity-list", "dataSource": args.get("url"), "columns": columns_of(args), "rowActions": row_actions(args), "newUrl": args.get("newUrl"), "newLabel": text(args.get("newLabel"))})
+    else:
+        screen["parts"] = regions(payload)
+    return screen
+
+
+def form_fields(payload):
+    return [{"name": f.get("name"), "kind": f.get("kind"), "label": text(f.get("label")), "required": f.get("required", False), "hidden": f.get("hidden", False),
+             "optionsFrom": f.get("optionsFrom"), "min": f.get("min"), "max": f.get("max"), "maxLength": f.get("maxLength")} for f in payload.get("fields", [])]
+
+
+def form_screens(address_key, source, payload, title, permission=None):
+    base = {"address": "/f/" + address_key, "kind": "form", "key": address_key, "source": source, "openIn": payload.get("openIn"), "permission": payload.get("permission", permission)}
+    modes = payload.get("modes")
+    if not modes:
+        return [dict(base, mode="single", title=text(payload.get("title") or title), actionKey=payload.get("actionKey"), fields=form_fields(payload))]
+    out = []
+    for mode, over in modes.items():
+        fields = [f for f in form_fields(payload) if not (over.get("fields") and f["name"] in over["fields"] and over["fields"][f["name"]] is None)]
+        addr = base["address"] + ("/{id}" if mode == "edit" else "")
+        out.append(dict(base, address=addr, mode=mode, title=text(over.get("title") or payload.get("title") or title), actionKey=over.get("actionKey") or payload.get("actionKey"), fields=fields))
+    return out
+
+
+def menu_items(root, module):
+    path = os.path.join(root, "PEMS.Application", "Definitions", "ModuleMenus.Data.cs")
+    if not os.path.exists(path):
+        return None
+    src = open(path, encoding="utf-8").read()
+    m = re.search(r'new\("' + re.escape(module) + r'",\s*"([^"]*)",\s*(\d+),\s*"""(.*?)""".*?Items:\s*\[(.*?)\]\),', src, re.S)
+    if not m:
+        return None
+    items = []
+    for line in m.group(4).splitlines():
+        line = line.strip()
+        if not line.startswith("new("):
+            continue
+        item = {"order": int(re.match(r"new\((\d+)", line).group(1))}
+        for name in ("Page", "Url", "Rule", "Icon", "Key", "Form"):
+            v = re.search(name + r':\s*"([^"]*)"', line)
+            if v:
+                item[name.lower()] = v.group(1)
+        t = re.search(r'Title:\s*"""(.*?)"""', line)
+        if t:
+            item["title"] = json.loads(t.group(1))
+        items.append(item)
+    return {"section": module, "rule": m.group(1), "order": int(m.group(2)), "title": json.loads(m.group(3)), "items": items}
+
+
+def redirect_rows(root, module):
+    rows = []
+    for d in defs(root, "route"):
+        payload = d["payload"]
+        for r in payload.get("routes", [payload]):
+            target = r.get("target", "")
+            if module in r.get("pattern", "") or target.startswith("/" + module + "/") or ("/" + module + "-") in target or ("/" + module + ".") in target:
+                rows.append({"pattern": "/" + r.get("pattern", ""), "target": target, "query": r.get("query"), "permanent": r.get("permanent", False)})
+    return rows
+
+
+# ------------------------------------------------------------------ new kinds (resolved as ModelDefaults derives them)
+
+def label_column(f):
+    return f["slug"] + "_label" if f["type"] in ("lookup", "choice", "status") else f["slug"]
+
+
+def model_info(d):
+    module, slug = d["key"].split(".", 1)
+    fields = [f for f in d["payload"].get("fields", []) if not f.get("retired")]
+    return {"module": module, "slug": slug, "key": d["key"], "title": text(d.get("title")), "payload": d["payload"], "fields": fields, "address": "/" + module + "/" + slug}
+
+
+def pick(model, names, keep_system=False):
+    if names is None:
+        return list(model["fields"])
+    out = []
+    for n in names:
+        f = next((x for x in model["fields"] if x["slug"] == n), None)
+        if f is not None:
+            out.append(f)
+        elif keep_system and n in ("created-at", "updated-at"):
+            out.append({"slug": n, "type": "datetime", "title": {"en": "Created" if n == "created-at" else "Changed", "fa": "ایجاد" if n == "created-at" else "تغییر"}})
+    return out
+
+
+def derived_list(model, screen):
+    names = screen["payload"].get("fields") if screen else None
+    cols = [{"key": label_column(f), "header": text(f.get("title"))} for f in pick(model, names, keep_system=True) if not f.get("multiline")]
+    sort = (screen["payload"].get("sort") if screen else None) or "-created-at"
+    return {"address": model["address"], "kind": "page", "key": model["key"], "source": ("screen " + screen["key"]) if screen else "derived",
+            "title": model["title"], "permission": model["key"] + ".read", "template": "entity-list", "dataSource": "/d/" + model["key"], "columns": cols,
+            "rowActions": [{"key": "open", "url": model["address"] + "/{id}"}, {"key": "edit", "url": model["address"] + "/{id}/edit"},
+                           {"key": "delete", "url": "/a/" + model["key"] + ".delete", "method": "post"}],
+            "newUrl": model["address"] + "/new", "exportUrl": "/api" + model["address"] + "/export", "sort": sort}
+
+
+def derived_detail(model, screen):
+    names = screen["payload"].get("fields") if screen else None
+    return {"address": model["address"] + "/{id}", "kind": "page", "key": model["key"] + "._detail", "source": ("screen " + screen["key"]) if screen else "derived",
+            "title": model["title"], "permission": model["key"] + ".read", "template": "entity-details",
+            "fields": [{"key": label_column(f), "label": text(f.get("title"))} for f in pick(model, names)], "edit": model["address"] + "/{id}/edit", "back": model["address"]}
+
+
+def derived_form(model, screen):
+    names = screen["payload"].get("fields") if screen else None
+    fields = []
+    for f in pick(model, names):
+        if f["type"] in ("status", "file"):
+            continue
+        item = {"name": f["slug"], "type": f["type"], "label": text(f.get("title")), "required": bool(f.get("required")) and not f.get("formula") and not f.get("rollup")}
+        if f.get("formula") or f.get("rollup"):
+            item["readOnly"] = True
+        fields.append(item)
+    out = []
+    for mode, addr in (("create", model["address"] + "/new"), ("edit", model["address"] + "/{id}/edit")):
+        out.append({"address": addr, "kind": "form", "key": model["key"], "mode": mode, "source": ("screen " + screen["key"]) if screen else "derived",
+                    "permission": model["key"] + ".write", "actionKey": model["key"] + ".save", "fields": fields})
+    return out
+
+
+def whole_page(address, key, screen, permission):
+    page = screen["payload"]["page"]
+    item = {"address": address, "kind": "page", "key": key, "source": "screen " + screen["key"] + " (whole page)", "title": text(screen.get("title")),
+            "permission": page.get("permission", permission), "layout": page.get("layout")}
+    if page.get("template") == "entity-list":
+        args = page.get("args", {})
+        item.update({"template": "entity-list", "dataSource": args.get("url"), "columns": columns_of(args), "rowActions": row_actions(args), "newUrl": args.get("newUrl")})
+    else:
+        item["parts"] = regions(page)
+    return item
+
+
+def whole_form(model_address, key, screen, permission):
+    form = screen["payload"]["form"]
+    out = []
+    for f in form_screens(key, "screen " + screen["key"] + " (whole form)", form, screen.get("title"), permission):
+        f["address"] = (model_address + "/{id}/edit") if f.get("mode") == "edit" else (model_address + "/new")
+        out.append(f)
+    return out
+
+
+def screen_of(screens, model_key, purpose):
+    candidates = [s for s in screens if s["key"].startswith(model_key + ".") and s["key"].count(".") == 2 and s["payload"].get("purpose") == purpose]
+    candidates.sort(key=lambda s: (0 if s["key"] == model_key + "." + purpose else 1, s["key"]))
+    return candidates[0] if candidates else None
+
+
+# ------------------------------------------------------------------ the snapshot
+
+def snapshot(root, module):
+    out = {"module": module, "tool": "tools/definition-audit/redesign_snapshot.py", "screens": [], "data": [], "permissions": {}, "workflows": [], "addresses": [], "menu": None,
+           "referenceData": [], "redirects": [], "files": []}
+
+    # old kinds
+    for kind in OLD_KINDS:
+        for d in defs(root, kind):
+            if is_mine(d["key"], module):
+                out["files"].append(d["_file"])
+    for d in defs(root, "record-type"):
+        if not is_mine(d["key"], module):
+            continue
+        p = d["payload"]
+        out["data"].append({"key": d["key"], "kind": "record-type", "table": "[mod].[" + d["key"].replace("-", "_") + "]", "title": text(d.get("title")), "titleField": p.get("titleField"),
+                            "fields": old_fields(d), "rules": [{"when": r.get("when"), "field": r.get("field"), "message": text(r.get("message"))} for r in p.get("rules", [])],
+                            "rowAccess": p.get("rowAccess"), "defaults": p.get("defaults"), "permissions": p.get("permissions"), "listPage": p.get("listPage")})
+    for d in defs(root, "page"):
+        if not is_mine(d["key"], module):
+            continue
+        out["screens"].append(old_page(d, d["key"], d["payload"], d.get("title")))
+        det = d["payload"].get("details")
+        if det:
+            dk = d["key"] + "-details"
+            screen = old_page(d, dk, det["payload"], det.get("title"))
+            screen["address"] = "/p/" + dk + "?id={id}"
+            out["screens"].append(screen)
+    for d in defs(root, "form"):
+        if is_mine(d["key"], module):
+            out["screens"].extend(form_screens(d["key"], d["_file"], d["payload"], d.get("title")))
+    for d in defs(root, "action"):
+        if is_mine(d["key"], module):
+            p = d["payload"]
+            out["addresses"].append({"address": "/a/" + d["key"], "method": "POST", "kind": "action", "handler": p.get("handler") or p.get("kind"), "redirect": p.get("redirect"),
+                                     "redirectBack": p.get("redirectBack", False), "permission": p.get("permission")})
+    for d in defs(root, "data-source"):
+        if is_mine(d["key"], module):
+            p = d["payload"]
+            par = p.get("parameters", {})
+            out["addresses"].append({"address": "/d/" + d["key"], "method": "GET", "kind": "data-source", "provider": p.get("provider"), "recordType": par.get("recordType"),
+                                     "fields": par.get("fields"), "groupBy": par.get("groupBy"), "measures": [m.get("name") for m in par.get("measures", [])] or None,
+                                     "filterable": par.get("filterable")})
+    for d in defs(root, "reference-data"):
+        if is_mine(d["key"], module):
+            for lst in d["payload"].get("lists", [d["payload"]]):
+                out["referenceData"].append({"list": lst.get("key"), "recordType": lst.get("recordType"), "sample": lst.get("sample", False), "rows": [r.get("key") for r in lst.get("rows", [])]})
+    for d in defs(root, "permission-set"):
+        if is_mine(d["key"], module):
+            p = d["payload"]
+            out["permissions"]["set"] = d["key"]
+            out["permissions"]["names"] = [x["name"] for x in p.get("permissions", [])]
+            out["permissions"]["roles"] = [x["name"] for x in p.get("roles", [])]
+            out["permissions"]["grants"] = p.get("grants", [])
+    for d in defs(root, "workflow"):
+        if is_mine(d["key"], module) and "." not in d["key"]:
+            p = d["payload"]
+            out["workflows"].append({"key": d["key"], "statuses": [s.get("key") or s.get("slug") for s in p.get("statuses", p.get("states", []))],
+                                     "transitions": [t.get("key") or t.get("slug") for t in p.get("transitions", [])]})
+
+    # new kinds
+    modules = [d for d in defs(root, "module") if d["key"] == module]
+    if modules:
+        out["moduleDefinition"] = {"file": modules[0]["_file"], "payload": modules[0]["payload"]}
+    models = [model_info(d) for d in defs(root, "model") if d["key"].startswith(module + ".")]
+    screens = [d for d in defs(root, "screen") if d["key"].startswith(module + ".")]
+    for d in defs(root, "model") + defs(root, "screen") + defs(root, "action") + defs(root, "data-source"):
+        if d["key"].startswith(module + ".") and d["_file"] not in out["files"]:
+            out["files"].append(d["_file"])
+    new_permissions = []
+    for m in models:
+        p = m["payload"]
+        out["data"].append({"key": m["key"], "kind": "model", "table": "[" + m["module"] + "].[" + m["slug"] + "]", "title": m["title"], "titleField": p.get("titleField"),
+                            "fields": [{k: v for k, v in f.items()} for f in m["fields"]], "rules": [{"when": r.get("when"), "field": r.get("field"), "message": text(r.get("message"))} for r in p.get("rules", [])],
+                            "rowAccess": p.get("rowAccess"), "legacy": p.get("legacy"),
+                            "permissions": {"read": m["key"] + ".read", "create": m["key"] + ".write", "edit": m["key"] + ".write", "delete": m["key"] + ".delete"}})
+        new_permissions += [m["key"] + ".read", m["key"] + ".write", m["key"] + ".delete"]
+        lst, det, frm = screen_of(screens, m["key"], "list"), screen_of(screens, m["key"], "detail"), screen_of(screens, m["key"], "form")
+        out["screens"].append(whole_page(m["address"], m["key"], lst, m["key"] + ".read") if lst and "page" in lst["payload"] else derived_list(m, lst))
+        if det and "page" in det["payload"]:
+            out["screens"].append(whole_page(m["address"] + "/{id}", m["key"] + "._detail", det, m["key"] + ".read"))
+        else:
+            out["screens"].append(derived_detail(m, det))
+        out["screens"].extend(whole_form(m["address"], m["key"], frm, m["key"] + ".write") if frm and "form" in frm["payload"] else derived_form(m, frm))
+        for verb, handler in (("save", "record.save"), ("delete", "record.delete"), ("export", "file.export")):
+            out["addresses"].append({"address": "/a/" + m["key"] + "." + verb, "method": "POST", "kind": "action (derived)", "handler": handler,
+                                     "permission": m["key"] + (".read" if verb == "export" else ".delete" if verb == "delete" else ".write")})
+        out["addresses"].append({"address": "/d/" + m["key"], "method": "GET", "kind": "data-source (derived grid)", "permission": m["key"] + ".read"})
+        out["addresses"].append({"address": "/d/" + m["key"] + ".options", "method": "GET", "kind": "data-source (derived options)", "label": p.get("titleField")})
+        out["addresses"].append({"address": "/api" + m["address"], "method": "GET POST PUT DELETE", "kind": "api (derived)"})
+        for f in m["fields"]:
+            if f.get("choices"):
+                out["referenceData"].append({"choicesOf": m["key"] + "." + f["slug"], "choices": [c["slug"] for c in f["choices"]]})
+    model_keys = {m["key"] for m in models}
+    for s in screens:
+        parts = s["key"].split(".")
+        if len(parts) == 2 and s["key"] not in model_keys:   # a module screen m.s
+            perm = s["key"] + ".read"
+            new_permissions.append(perm)
+            if "page" in s["payload"]:
+                out["screens"].append(whole_page("/" + parts[0] + "/" + parts[1], s["key"], s, perm))
+        elif len(parts) == 3 and parts[2] not in ("list", "detail", "form"):
+            out["screens"].append({"address": "/" + parts[0] + "/" + parts[1] + "/" + parts[2], "kind": "screen", "key": s["key"], "purpose": s["payload"].get("purpose")})
+    if models:
+        out["permissions"]["derived"] = sorted(set(new_permissions))
+        if modules:
+            mp = modules[0]["payload"]
+            out["permissions"]["roles"] = [r["name"] for r in mp.get("roles", [])] or out["permissions"].get("roles")
+            out["permissions"]["grants"] = mp.get("grants", [])
+    for d in defs(root, "workflow"):
+        if d["key"].startswith(module + "."):
+            p = d["payload"]
+            out["workflows"].append({"key": d["key"], "statuses": [s.get("slug") for s in p.get("statuses", [])], "transitions": [t.get("slug") for t in p.get("transitions", [])]})
+    for s in out["screens"]:
+        out["addresses"].append({"address": s["address"], "method": "GET", "kind": s["kind"], "key": s["key"]})
+        if s.get("publicRoute"):
+            out["addresses"].append({"address": s["publicRoute"], "method": "GET", "kind": "public route", "target": "/p/" + s["key"]})
+    out["menu"] = menu_items(root, module)
+    out["redirects"] = redirect_rows(root, module)
+    out["files"].sort()
+    out["access"] = access(out)
+    return out
+
+
+def access(out):
+    """What each role of the module may do: per table read, create, edit and delete, per screen open, per menu link see (SystemAdmin may do everything and is left out)."""
+    held = {}
+    for g in out["permissions"].get("grants", []):
+        for r in g.get("roles", []):
+            held.setdefault(r, set()).add(g["permission"])
+    result = {}
+    for role in out["permissions"].get("roles") or []:
+        mine = held.get(role, set())
+        tables = {}
+        for d in out["data"]:
+            perms = d.get("permissions") or {}
+            tables[d["key"]] = {verb: perms.get(verb) in mine for verb in ("read", "create", "edit", "delete")}
+            if d.get("rowAccess"):
+                rules = d["rowAccess"] if isinstance(d["rowAccess"], list) else d["rowAccess"].get("rules", [])
+                rule = next((r for r in rules if role in r.get("roles", [])), None)
+                tables[d["key"]]["rows"] = "none" if rule is None else ("all" if not rule.get("where") else rule["where"])
+        screens = {}
+        for s in out["screens"]:
+            p = s.get("permission")
+            screens[s["address"]] = True if p is None else p in mine
+        menu = {}
+        if out.get("menu"):
+            for item in out["menu"]["items"]:
+                rule = item.get("rule") or out["menu"]["rule"]
+                menu[item.get("url") or item.get("page")] = rule.startswith("Perm:") and rule[5:] in mine
+        result[role] = {"tables": tables, "screens": screens, "menu": menu}
+    return result
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--root", required=True)
+    ap.add_argument("--module", required=True)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    data = snapshot(a.root, a.module)
+    os.makedirs(os.path.dirname(a.out), exist_ok=True)
+    with open(a.out, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    print(f"{a.out}: {len(data['screens'])} screens, {len(data['data'])} data, {len(data['addresses'])} addresses", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
