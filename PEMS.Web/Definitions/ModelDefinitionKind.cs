@@ -17,11 +17,17 @@ public sealed class ModelDefinitionKind : IDefinitionKind
 
     private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow" };
     private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal)
-        { "slug", "type", "title", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "read", "write" };
+        { "slug", "type", "title", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write" };
     private static readonly HashSet<string> ChoiceProperties = new(StringComparer.Ordinal) { "slug", "title" };
     private static readonly HashSet<string> IndexProperties = new(StringComparer.Ordinal) { "fields", "unique" };
 
     public string Key => Kind;
+
+    /// <summary>SCRUM-1263: the roots a formula reads (the computed fields of the record engine, <see cref="RecordComputed"/>).</summary>
+    public static IReadOnlyCollection<string> FormulaRoots => RecordComputed.Roots;
+
+    /// <summary>SCRUM-1263: a field type a formula can fill (not a lookup, user, file or status: those name rows, people, files and workflow states).</summary>
+    public static bool CanCompute(string type) => type is not ("lookup" or "user" or "file" or "status");
 
     public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
     {
@@ -54,6 +60,17 @@ public sealed class ModelDefinitionKind : IDefinitionKind
                 errors.Add(new(at + "/target", "required", "Def_Err_Required", "A lookup names the model it points to as module.model (slugs)."));
             // SCRUM-1259 (W2-B): a computed field's formula, and the roles that may read or write the field (the model owns them, design §3.1a)
             if (f["formula"] is { } formula && KindChecks.Str(formula) is not { Length: > 0 and <= 2000 }) errors.Add(new(at + "/formula", "wrong-type", "Def_Err_Type", "formula is a text of at most 2000 characters."));
+            // SCRUM-1263: the engine works the formula out on every write (root values: the row; a slug with a dash is read as values['due-date']), so it compiles and fits a field it can fill
+            else if (KindChecks.Str(f["formula"]) is { } source)
+            {
+                if (type is not null && !CanCompute(type)) errors.Add(new(at + "/formula", "wrong-type", "Def_Err_Type", "A formula is for a text, number, decimal, date, datetime, bool or choice field."));
+                else if (!PEMS.Application.Expressions.ExpressionCompiler.TryCompile(source, out _, out var ex, FormulaRoots)) errors.Add(new(at + "/formula", "invalid-expression", "Def_Err_Expression", "formula does not compile: " + ex!.Message));
+                if (f["default"] is not null) errors.Add(new(at + "/default", "overlap", "Def_Err_Type", "A field with a formula is worked out by the engine, so it has no default."));
+                if (source.Contains("settings.", StringComparison.Ordinal) && f["settings"] is null) errors.Add(new(at + "/settings", "required", "Def_Err_Required", "The formula reads settings, so it names the settings record type or model (settings)."));
+            }
+            // SCRUM-1263: the settings a formula reads, the newest active row of a record type or a model (as a record type's computed field, SCRUM-1027)
+            if (f["settings"] is { } settings && (f["formula"] is null || !RecordSql.IsTypeKey(KindChecks.Str(settings))))
+                errors.Add(new(at + "/settings", "wrong-type", "Def_Err_Type", "settings is the key of a record type or the address of a model (module.model), for a field with a formula."));
             foreach (var access in new[] { "read", "write" })
                 if (f[access] is { } roles && (roles is not JsonArray roleList || roleList.Count == 0 || roleList.Any(r => KindChecks.Str(r) is not { Length: > 0 and <= 256 })))
                     errors.Add(new(at + "/" + access, "wrong-type", "Def_Err_Type", access + " is a list of role names."));
