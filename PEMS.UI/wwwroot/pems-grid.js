@@ -408,14 +408,38 @@
             return { cols: cols.map(function (c) { return { key: c.key, visible: c.visible, pinned: c.pinned, width: c.width }; }), sort: state.sort, filters: state.filters, search: state.search, density: state.density };
         }
         function applyView(v, quiet) {
-            (v.cols || []).forEach(function (s) { var c = cols.filter(function (x) { return x.key === s.key; })[0]; if (c) { c.visible = s.visible; c.pinned = s.pinned; c.width = s.width || c.width; } });
+            if (Array.isArray(v.cols) && v.cols.length) {
+                var byKey = {};
+                cols.forEach(function (c) { byKey[c.key] = c; });
+                var ordered = [];
+                v.cols.forEach(function (s) {
+                    var c = byKey[s.key];
+                    if (c) {
+                        c.visible = s.visible;
+                        c.pinned = s.pinned;
+                        c.width = s.width || c.width;
+                        ordered.push(c);
+                        delete byKey[s.key];
+                    }
+                });
+                cols.forEach(function (c) { if (byKey[c.key]) ordered.push(c); });
+                cols = ordered;
+            }
             if (!quiet) { state.sort = v.sort || []; state.filters = v.filters || {}; state.search = v.search || ''; }
             state.density = v.density || state.density;
         }
         function remember() { store(stateKey, snapshot()); }
-        // SCRUM-929 (baseline "Reset columns"): forget this user's widths, hidden and pinned columns and density; the sort, filters and search stay
+        // SCRUM-929 (baseline "Reset columns"): forget this user's widths, order, hidden and pinned columns and density; the sort, filters and search stay
         function resetColumns() {
-            defaults.cols.forEach(function (d) { var c = cols.filter(function (x) { return x.key === d.key; })[0]; if (c) { c.visible = d.visible; c.pinned = d.pinned; c.width = d.width; } });
+            var byKey = {};
+            cols.forEach(function (c) { byKey[c.key] = c; });
+            var restored = [];
+            defaults.cols.forEach(function (d) {
+                var c = byKey[d.key];
+                if (c) { c.visible = d.visible; c.pinned = d.pinned; c.width = d.width; restored.push(c); delete byKey[d.key]; }
+            });
+            cols.forEach(function (c) { if (byKey[c.key]) restored.push(c); });
+            cols = restored;
             state.density = defaults.density;
             try { window.localStorage.removeItem(stateKey); } catch (e) { /* storage blocked: nothing was remembered */ }
             panel.hidden = true;
@@ -628,6 +652,18 @@
         function alignOf(c) { return c.align || (c.type === 'number' ? 'end' : 'start'); }
 
         // ---- header and filters
+        var dragColKey = null;
+        function reorderCol(fromKey, toKey, placeAfter) {
+            if (!fromKey || !toKey || fromKey === toKey) return;
+            var fromIdx = -1, toIdx = -1;
+            cols.forEach(function (c, i) { if (c.key === fromKey) fromIdx = i; if (c.key === toKey) toIdx = i; });
+            if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return;
+            var moved = cols.splice(fromIdx, 1)[0];
+            if (fromIdx < toIdx) toIdx--;
+            var insertAt = placeAfter ? toIdx + 1 : toIdx;
+            cols.splice(insertAt, 0, moved);
+            offsets = layoutColumns(); buildHeader(); draw(); remember();
+        }
         function buildHeader() {
             head.textContent = ''; filterRow.textContent = '';
             if (cfg.selectable) {
@@ -652,7 +688,45 @@
                 var label = slot(cell, 'label');
                 if (!c.sortable) label.disabled = true;
                 else label.addEventListener('click', function (e) { toggleSort(c.key, e.shiftKey); });
-                slot(cell, 'resize').addEventListener('pointerdown', function (e) { startResize(e, c); });
+                var resizer = slot(cell, 'resize');
+                resizer.addEventListener('pointerdown', function (e) { startResize(e, c); });
+                if (!singleRow && !c.pinned && c.type !== 'actions') {
+                    cell.setAttribute('draggable', 'true');
+                    cell.classList.add('is-draggable');
+                    cell.addEventListener('dragstart', function (e) {
+                        if (e.target === resizer) { e.preventDefault(); return; }
+                        dragColKey = c.key;
+                        cell.classList.add('is-dragging');
+                        if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.key); }
+                    });
+                    cell.addEventListener('dragover', function (e) {
+                        if (!dragColKey || dragColKey === c.key) return;
+                        e.preventDefault();
+                        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+                        var r = cell.getBoundingClientRect();
+                        var rtl = getComputedStyle(root).direction === 'rtl';
+                        var after = rtl ? (e.clientX < r.left + r.width / 2) : (e.clientX > r.left + r.width / 2);
+                        cell.classList.toggle('is-drop-after', after);
+                        cell.classList.toggle('is-drop-before', !after);
+                    });
+                    cell.addEventListener('dragleave', function () {
+                        cell.classList.remove('is-drop-before', 'is-drop-after');
+                    });
+                    cell.addEventListener('drop', function (e) {
+                        e.preventDefault();
+                        var after = cell.classList.contains('is-drop-after');
+                        cell.classList.remove('is-drop-before', 'is-drop-after');
+                        var from = dragColKey || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : null);
+                        dragColKey = null;
+                        reorderCol(from, c.key, after);
+                    });
+                    cell.addEventListener('dragend', function () {
+                        dragColKey = null;
+                        head.querySelectorAll('.is-dragging, .is-drop-before, .is-drop-after').forEach(function (el) {
+                            el.classList.remove('is-dragging', 'is-drop-before', 'is-drop-after');
+                        });
+                    });
+                }
                 head.appendChild(cell);
 
                 var f = tpl('dg-fcell', { input: { attrs: { 'aria-label': T.filter + ': ' + c.header, 'data-key': c.key } } });

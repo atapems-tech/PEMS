@@ -155,7 +155,7 @@
 /* SCRUM-1249: dark cartable rail variant + collapsible 2-column full-width responsive mailbox layout */
 .pems-mailbox { display: grid; grid-template-columns: 13.75rem minmax(0, 1fr); gap: .75rem; align-items: stretch; inline-size: 100%; transition: grid-template-columns .2s ease; }
 .pems-mailbox.is-rail-collapsed { grid-template-columns: 3.5rem minmax(0, 1fr); }
-.pems-mailbox__rail { display: flex; flex-direction: column; gap: .6rem; padding: .65rem .6rem .8rem; border-radius: .65rem; background: var(--pems-sidebar-bg, var(--bs-dark)); color: var(--pems-sidebar-text, var(--bs-light)); min-block-size: calc(100vh - 5.5rem); position: sticky; inset-block-start: .6rem; align-self: start; overflow-x: hidden; }
+.pems-mailbox__rail { display: flex; flex-direction: column; gap: .6rem; padding: .65rem .6rem .8rem; border-radius: .65rem; background: var(--pems-sidebar-bg, var(--bs-dark)); color: var(--pems-sidebar-text, var(--bs-light)); min-block-size: calc(100vh - 5.5rem); position: sticky; inset-block-start: .6rem; align-self: start; overflow: visible; z-index: 15; }
 .pems-mailbox__rail-toggle { align-self: flex-end; display: inline-flex; align-items: center; justify-content: center; inline-size: 1.85rem; block-size: 1.85rem; padding: 0; border: 1px solid color-mix(in srgb, currentColor 16%, transparent); border-radius: .4rem; background: transparent; color: color-mix(in srgb, currentColor 76%, transparent); cursor: pointer; transition: background-color 140ms ease, color 140ms ease; }
 .pems-mailbox__rail-toggle:hover { background: color-mix(in srgb, currentColor 12%, transparent); color: currentColor; }
 .pems-mailbox.is-rail-collapsed .pems-mailbox__rail { padding-inline: .35rem; align-items: center; }
@@ -175,6 +175,7 @@
 .pems-mailbox.is-rail-collapsed .pems-menu[data-pems-variant="cta"] > .btn .bi { font-size: 1rem; margin: 0; }
 .pems-mailbox.is-rail-collapsed .pems-menu[data-pems-variant="cta"] > summary::after,
 .pems-mailbox.is-rail-collapsed .pems-menu[data-pems-variant="cta"] > .btn::after { display: none; }
+.pems-mailbox.is-rail-collapsed .pems-menu[data-pems-variant="cta"] > ul { inset-inline-start: 0; inset-inline-end: auto; min-inline-size: 13rem; z-index: 40; }
 .pems-mailbox__rail-body { display: flex; flex-direction: column; gap: .6rem; flex: 1 1 auto; }
 .pems-mailbox__footer { margin-block-start: auto; padding-block-start: .6rem; border-block-start: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
 .pems-mailbox__main { min-inline-size: 0; inline-size: 100%; display: flex; flex-direction: column; }
@@ -433,7 +434,7 @@
 .pems-h-pct-100 { height: 100%; }
 /* Stat tiles <pems-stat-grid>/<pems-stat> (SCRUM-551): the grid and the label/value work on every page, not only inside .admin-page;
  admin pages keep their own, more specific rules in administration-design-system.css. 4 columns, 2 below 992px, 1 below 576px. */
-.admin-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-block-end: 1rem; }
+.admin-kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: .65rem; margin-block-end: 1rem; }
 .admin-kpi-grid:has([data-pems-variant="minimal"]) { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: .6rem; margin-block-end: 1rem; }
 .kpi-card[data-pems-variant="minimal"] { padding: .65rem .85rem; gap: .7rem; border-radius: .6rem; background: var(--pems-surface); border: 1px solid var(--pems-surface-border); box-shadow: none; position: relative; transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease; }
 .kpi-card[data-pems-variant="minimal"] .kpi-icon { inline-size: 2.1rem; block-size: 2.1rem; border-radius: .5rem; font-size: .95rem; background: color-mix(in srgb, var(--pems-primary) 11%, transparent); color: var(--pems-primary); }
@@ -959,9 +960,9 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
     inline-size: 2px;
 }
 /* SCRUM-1249: theme-aware KPI value tones (replaces Bootstrap .text-* !important for Dark/Turquoise WCAG AA) */
-.kpi-value--danger { color: var(--pems-chart-danger-text, var(--bs-danger-text-emphasis)); }
-.kpi-value--success { color: var(--pems-chart-positive-text, var(--bs-success-text-emphasis)); }
-.kpi-value--warning { color: var(--pems-chart-warning-text, var(--bs-warning-text-emphasis)); }
+.kpi-card .kpi-value.kpi-value--danger { color: var(--pems-chart-danger-text, var(--bs-danger-text-emphasis)); }
+.kpi-card .kpi-value.kpi-value--success { color: var(--pems-chart-positive-text, var(--bs-success-text-emphasis)); }
+.kpi-card .kpi-value.kpi-value--warning { color: var(--pems-chart-warning-text, var(--bs-warning-text-emphasis)); }
 /* SCRUM-1249: compact Summary & collapsible Disclosure form section presentations */
 .pems-form-summary {
     display: flex;
