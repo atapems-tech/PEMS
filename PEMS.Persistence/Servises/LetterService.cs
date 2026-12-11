@@ -1677,10 +1677,10 @@ public class LetterService : ILetterService
         int Age(DateTime date) => Math.Max(0, (int)(today - date.Date).TotalDays);
         d.Aging = new List<LetterAgingBucketDto>
         {
-            new() { Key = "0-7", Count = open.Count(x => Age(x.LetterDate) <= 7) },
-            new() { Key = "8-30", Count = open.Count(x => Age(x.LetterDate) is > 7 and <= 30) },
-            new() { Key = "31-90", Count = open.Count(x => Age(x.LetterDate) is > 30 and <= 90) },
-            new() { Key = "90+", Count = open.Count(x => Age(x.LetterDate) > 90) }
+            new() { Key = LetterAgingBuckets.UpTo7, Count = open.Count(x => Age(x.LetterDate) <= 7) },
+            new() { Key = LetterAgingBuckets.UpTo30, Count = open.Count(x => Age(x.LetterDate) is > 7 and <= 30) },
+            new() { Key = LetterAgingBuckets.UpTo90, Count = open.Count(x => Age(x.LetterDate) is > 30 and <= 90) },
+            new() { Key = LetterAgingBuckets.Over90, Count = open.Count(x => Age(x.LetterDate) > 90) }
         };
 
         var overdueResponses = letters
@@ -1696,7 +1696,7 @@ public class LetterService : ILetterService
             var l = byId[g.Key];
             attention.Add(new LetterAttentionItemDto
             {
-                LetterId = l.LetterId, LetterNumber = l.LetterNumber, Subject = l.Subject, Reason = "OverdueReferral",
+                LetterId = l.LetterId, LetterNumber = l.LetterNumber, Subject = l.Subject, Reason = LetterAttentionReasons.OverdueReferral,
                 DueDate = due, DaysOverdue = Math.Max(1, (int)(today - due.Date).TotalDays)
             });
         }
@@ -1704,7 +1704,7 @@ public class LetterService : ILetterService
         {
             attention.Add(new LetterAttentionItemDto
             {
-                LetterId = l.LetterId, LetterNumber = l.LetterNumber, Subject = l.Subject, Reason = "OverdueResponse",
+                LetterId = l.LetterId, LetterNumber = l.LetterNumber, Subject = l.Subject, Reason = LetterAttentionReasons.OverdueResponse,
                 DueDate = l.ResponseDueDate!.Value, DaysOverdue = Math.Max(1, (int)(today - l.ResponseDueDate!.Value.Date).TotalDays)
             });
         }

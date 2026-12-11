@@ -1,73 +1,87 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+
 namespace PEMS.UI.Abstractions;
 
 /// <summary>
 /// SCRUM-1247 (Robust Flexible DEC, option C of the 2026-12-09 definitions report): the standard texts the engines give a place whose meaning they know, so a definition
 /// does not repeat them. A text written in the definition always wins; these are used only when it is left out. The validation messages have their own home
 /// (ValidationMessages in PEMS.Web, by constraint code). Every text here is in both languages; changing one changes every screen that relies on it.
+/// SCRUM-1279 (ADR-0008, guideline 10 section 7a): the texts are data, <c>default-texts.json</c> next to this file (an embedded resource), not literals in code;
+/// the engine messages of the change sets, the migrator and the staged import live there too, by key.
 /// </summary>
 public static class DefaultTexts
 {
-    private static TranslatableText T(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
+    private const string Resource = "PEMS.UI.Abstractions.default-texts.json";
+
+    /// <summary>The languages every text of the resource has.</summary>
+    public static IReadOnlyList<string> Languages { get; } = ["en", "fa"];
+
+    private static readonly (Dictionary<string, TranslatableText> Columns, Dictionary<string, TranslatableText> RowActions, Dictionary<string, TranslatableText> Texts) Data = Load();
 
     /// <summary>The main submit button of a form (<see cref="FormDefinition.SubmitLabel"/>).</summary>
-    public static TranslatableText Save { get; } = T("Save", "ذخیره");
+    public static TranslatableText Save { get; } = Text("save");
 
     /// <summary>The header of a grid column of type <c>actions</c>.</summary>
-    public static TranslatableText ActionsColumn { get; } = T("Actions", "عملیات");
-
-    /// <summary>Grid column headers by column key (the field the column shows).</summary>
-    private static readonly IReadOnlyDictionary<string, TranslatableText> Columns = new Dictionary<string, TranslatableText>(StringComparer.Ordinal)
-    {
-        ["status"] = T("Status", "وضعیت"),
-        ["code"] = T("Code", "کد"),
-        ["isActive"] = T("Active", "فعال"),
-        ["title"] = T("Title", "عنوان"),
-        ["name"] = T("Name", "نام"),
-        ["description"] = T("Description", "توضیحات"),
-        ["priority"] = T("Priority", "اولویت"),
-        ["unit"] = T("Unit", "واحد"),
-        ["titleFa"] = T("Title (Persian)", "عنوان (فارسی)"),
-        ["titleEn"] = T("Title (English)", "عنوان (انگلیسی)"),
-        ["discipline"] = T("Discipline", "دیسیپلین"),
-        ["reason"] = T("Reason", "دلیل"),
-        ["count"] = T("Count", "تعداد"),
-        ["key"] = T("Key", "کلید"),
-        ["tagNumber"] = T("Tag", "تگ"),
-        ["number"] = T("Number", "شماره"),
-        ["type"] = T("Type", "نوع"),
-        ["note"] = T("Note", "توضیح"),
-        ["order"] = T("Order", "ترتیب"),
-        ["sortOrder"] = T("Order", "ترتیب"),
-        ["date"] = T("Date", "تاریخ"),
-        ["project"] = T("Project", "پروژه"),
-        ["equipment"] = T("Equipment", "تجهیز"),
-        ["vendor"] = T("Vendor", "فروشنده"),
-    };
-
-    /// <summary>Grid row action labels by action key.</summary>
-    private static readonly IReadOnlyDictionary<string, TranslatableText> RowActions = new Dictionary<string, TranslatableText>(StringComparer.Ordinal)
-    {
-        ["edit"] = T("Edit", "ویرایش"),
-        ["toggle"] = T("Activate / deactivate", "فعال / غیرفعال"),
-        ["open"] = T("Open", "باز کردن"),
-        ["delete"] = T("Delete", "حذف"),
-        ["remove"] = T("Remove", "حذف"),
-        ["details"] = T("Details", "جزئیات"),
-        ["reject"] = T("Reject", "رد"),
-        ["approve"] = T("Approve", "تأیید"),
-        ["review"] = T("Review", "بازبینی"),
-        ["deactivate"] = T("Deactivate", "غیرفعال‌سازی"),
-        ["up"] = T("Up", "بالا"),
-        ["down"] = T("Down", "پایین"),
-    };
+    public static TranslatableText ActionsColumn { get; } = Text("actionsColumn");
 
     /// <summary>The header of a grid column left out of its definition: <c>actions</c> columns, then the column key; null when there is no standard text.</summary>
     public static TranslatableText? ColumnHeader(string? key, string? type)
-        => type == "actions" ? ActionsColumn : key is not null && Columns.TryGetValue(key, out var t) ? t : null;
+        => type == "actions" ? ActionsColumn : key is not null && Data.Columns.TryGetValue(key, out var t) ? t : null;
 
     /// <summary>The label of a grid row action left out of its definition, by action key; null when there is no standard text.</summary>
-    public static TranslatableText? RowActionLabel(string? key) => key is not null && RowActions.TryGetValue(key, out var t) ? t : null;
+    public static TranslatableText? RowActionLabel(string? key) => key is not null && Data.RowActions.TryGetValue(key, out var t) ? t : null;
 
     /// <summary>The last resort when a definition leaves out a text that has no standard: the key itself in both languages (the definition stays valid; the editor shows it).</summary>
     public static TranslatableText Fallback(string? key) => TranslatableText.Literal(key);
+
+    /// <summary>The keys of the engine texts (<see cref="Text"/>), for the tests.</summary>
+    public static IReadOnlyCollection<string> Keys => Data.Texts.Keys;
+
+    /// <summary>The engine text of the key, in both languages; an unknown key is a programming error.</summary>
+    public static TranslatableText Text(string key)
+        => Data.Texts.TryGetValue(key, out var t) ? t : throw new KeyNotFoundException($"'{key}' is not a text of {Resource}.");
+
+    /// <summary>The engine text of the key, or null when the resource has no such key (a value shown as is).</summary>
+    public static TranslatableText? Find(string key) => Data.Texts.TryGetValue(key, out var t) ? t : null;
+
+    /// <summary>
+    /// The engine text of the key with its placeholders {0}, {1}, ... filled, in each language (numbers in the invariant culture). An argument that is a
+    /// <see cref="TranslatableText"/> gives each language its own text.
+    /// </summary>
+    public static TranslatableText Format(string key, params object?[] args)
+    {
+        var template = Text(key);
+        return TranslatableText.Of(Languages.Select(lang => (lang, (string?)string.Format(CultureInfo.InvariantCulture, In(template, lang),
+            args.Select(a => a is TranslatableText t ? In(t, lang) : a).ToArray()))).ToArray());
+    }
+
+    /// <summary>The text in one language (the slug, e.g. <c>fa</c>); when the language is missing, the text <see cref="TranslatableText.Resolve"/> picks.</summary>
+    public static string In(TranslatableText text, string language)
+        => text.Texts.TryGetValue(language, out var hit) ? hit : text.Resolve(CultureInfo.InvariantCulture, language);
+
+    /// <summary>The text as the JSON map a definition writes, <c>{ "en": ..., "fa": ... }</c>.</summary>
+    public static JsonObject Json(TranslatableText text)
+    {
+        var json = new JsonObject();
+        foreach (var (lang, value) in text.Texts) json[lang] = value;
+        return json;
+    }
+
+    private static (Dictionary<string, TranslatableText>, Dictionary<string, TranslatableText>, Dictionary<string, TranslatableText>) Load()
+    {
+        using var stream = typeof(DefaultTexts).Assembly.GetManifestResourceStream(Resource)
+            ?? throw new InvalidOperationException("The embedded default-texts.json is missing.");
+        var root = JsonNode.Parse(stream)!.AsObject();
+        Dictionary<string, TranslatableText> Group(string name)
+        {
+            var map = new Dictionary<string, TranslatableText>(StringComparer.Ordinal);
+            if (root[name] is JsonObject group)
+                foreach (var (key, value) in group)
+                    map[key] = TranslatableText.Of(Languages.Select(lang => (lang, (string?)(value?[lang]?.GetValue<string>()
+                        ?? throw new InvalidOperationException($"default-texts.json: {name}.{key} has no '{lang}' text.")))).ToArray());
+            return map;
+        }
+        return (Group("columns"), Group("rowActions"), Group("texts"));
+    }
 }

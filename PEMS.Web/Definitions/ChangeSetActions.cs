@@ -16,34 +16,15 @@ namespace PEMS.Web.Definitions;
 
 internal static class ChangeSetRows
 {
-    public static string Status(string status, string culture) => (status switch
-    {
-        ChangeSetStatus.Open => new ChangeSetText("Open", "باز"),
-        ChangeSetStatus.Ready => new ChangeSetText("Ready to publish", "آمادهٔ انتشار"),
-        ChangeSetStatus.Published => new ChangeSetText("Published", "منتشرشده"),
-        ChangeSetStatus.Undone => new ChangeSetText("Undone", "برگردانده‌شده"),
-        "draft" => new ChangeSetText("Draft", "پیش‌نویس"),
-        "retired" => new ChangeSetText("Replaced", "جایگزین‌شده"),
-        _ => new ChangeSetText(status, status),
-    }).In(culture);
+    // SCRUM-1279: the names are engine texts of default-texts.json (changeSet.status.*, changeSet.section.*, changeSet.severity.*); an unknown value shows as is
+    public static string Status(string status, string culture) => Name("changeSet.status.", status, culture);
 
-    public static string Section(string section, string culture) => (section switch
-    {
-        ChangeSetSections.Validation => new ChangeSetText("Validation", "اعتبارسنجی"),
-        ChangeSetSections.Impact => new ChangeSetText("Impact", "اثر"),
-        ChangeSetSections.Preview => new ChangeSetText("Preview", "پیش‌نمایش"),
-        ChangeSetSections.Sql => new ChangeSetText("Planned SQL", "SQL برنامه‌ریزی‌شده"),
-        _ => new ChangeSetText(section, section),
-    }).In(culture);
+    public static string Section(string section, string culture) => Name("changeSet.section.", section, culture);
 
-    public static string Severity(string severity, string culture) => (severity switch
-    {
-        "ok" => new ChangeSetText("OK", "درست"),
-        "info" => new ChangeSetText("Info", "آگاهی"),
-        "warning" => new ChangeSetText("Warning", "هشدار"),
-        "blocked" => new ChangeSetText("Blocks the publish", "مانع انتشار"),
-        _ => new ChangeSetText(severity, severity),
-    }).In(culture);
+    public static string Severity(string severity, string culture) => Name("changeSet.severity.", severity, culture);
+
+    private static string Name(string prefix, string value, string culture)
+        => DefaultTexts.Find(prefix + value) is { } text ? ChangeSetText.From(text).In(culture) : value;
 
     public static int? Id(string? text) => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0 ? id : null;
 
@@ -232,7 +213,7 @@ public sealed class ChangeSetExportAction(IServiceScopeFactory scopes) : IAction
         if (set is null) return ChangeSetRows.NoSet;
         if (set.Status is not (ChangeSetStatus.Published or ChangeSetStatus.Undone))
             return ActionOutcome.Refused("id", TranslatableText.Of(("en", "Only a published change set can be exported."), ("fa", "فقط بستهٔ منتشرشده خروجی می‌گیرد.")));
-        var versions = (await ChangeSetTables.ItemsAsync(db, id, ct)).Where(i => i.Status != "draft").Select(i => new DefinitionVersionRef(i.Reference, i.Version)).ToList();
+        var versions = (await ChangeSetTables.ItemsAsync(db, id, ct)).Where(i => i.Status != ChangeSetItemStatus.Draft).Select(i => new DefinitionVersionRef(i.Reference, i.Version)).ToList();
         if (versions.Count == 0) return ActionOutcome.Refused("id", TranslatableText.Of(("en", "The change set published nothing."), ("fa", "این بسته چیزی منتشر نکرده است.")));
         var package = await scope.ServiceProvider.GetRequiredService<IDefinitionPackages>().ExportAsync(versions, $"change-set-{id}", ct);
         return package.Ok ? ActionOutcome.Download(new FileResult(package.Bytes!, package.FileName, package.ContentType)) : ActionOutcome.Refused("id", PEMS.Web.Services.DefinitionPackages.Text(package.Problem!));
