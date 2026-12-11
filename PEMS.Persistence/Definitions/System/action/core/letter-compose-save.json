@@ -47,7 +47,10 @@
         "attachments": "file:attachments",
         "contactGroupId": "field:contactGroupId",
         "recipientList": "file:recipientList",
-        "autoSave": "field:autoSave"
+        "autoSave": "field:autoSave",
+        "relatedDocumentId": "field:relatedDocumentId",
+        "relatedMRId": "field:relatedMRId",
+        "contractId": "field:contractId"
       },
       "upload": {
         "profile": "attachment",
