@@ -191,17 +191,25 @@ def derived_list(model, screen):
     names = screen["payload"].get("fields") if screen else None
     cols = [{"key": label_column(f), "header": text(f.get("title"))} for f in pick(model, names, keep_system=True) if not f.get("multiline")]
     sort = (screen["payload"].get("sort") if screen else None) or "-created-at"
-    return {"address": model["address"], "kind": "page", "key": model["key"], "source": ("screen " + screen["key"]) if screen else "derived",
-            "title": model["title"], "permission": model["key"] + ".read", "template": "entity-list", "dataSource": "/d/" + model["key"], "columns": cols,
-            "rowActions": [{"key": "open", "url": model["address"] + "/{id}"}, {"key": "edit", "url": model["address"] + "/{id}/edit"},
-                           {"key": "delete", "url": "/a/" + model["key"] + ".delete", "method": "post"}],
-            "newUrl": model["address"] + "/new", "exportUrl": "/api" + model["address"] + "/export", "sort": sort}
+    sp = screen["payload"] if screen else {}
+    open_action = {"key": "open", "url": model["address"] + "/{id}"}
+    if sp.get("openLabel"):   # SCRUM-1270: the screen's texts (its title is the heading, newLabel and openLabel the buttons)
+        open_action["label"] = text(sp["openLabel"])
+    out = {"address": model["address"], "kind": "page", "key": model["key"], "source": ("screen " + screen["key"]) if screen else "derived",
+           "title": text(screen.get("title")) if screen and screen.get("title") else model["title"], "permission": model["key"] + ".read", "template": "entity-list",
+           "dataSource": "/d/" + model["key"], "columns": cols,
+           "rowActions": [open_action, {"key": "edit", "url": model["address"] + "/{id}/edit"},
+                          {"key": "delete", "url": "/a/" + model["key"] + ".delete", "method": "post"}],
+           "newUrl": model["address"] + "/new", "exportUrl": "/api" + model["address"] + "/export", "sort": sort}
+    if sp.get("newLabel"):
+        out["newLabel"] = text(sp["newLabel"])
+    return out
 
 
 def derived_detail(model, screen):
     names = screen["payload"].get("fields") if screen else None
     return {"address": model["address"] + "/{id}", "kind": "page", "key": model["key"] + "._detail", "source": ("screen " + screen["key"]) if screen else "derived",
-            "title": model["title"], "permission": model["key"] + ".read", "template": "entity-details",
+            "title": text(screen.get("title")) if screen and screen.get("title") else model["title"], "permission": model["key"] + ".read", "template": "entity-details",
             "fields": [{"key": label_column(f), "label": text(f.get("title"))} for f in pick(model, names)], "edit": model["address"] + "/{id}/edit", "back": model["address"]}
 
 
@@ -216,9 +224,15 @@ def derived_form(model, screen):
             item["readOnly"] = True
         fields.append(item)
     out = []
+    sp = screen["payload"] if screen else {}
     for mode, addr in (("create", model["address"] + "/new"), ("edit", model["address"] + "/{id}/edit")):
-        out.append({"address": addr, "kind": "form", "key": model["key"], "mode": mode, "source": ("screen " + screen["key"]) if screen else "derived",
-                    "permission": model["key"] + ".write", "actionKey": model["key"] + ".save", "fields": fields})
+        item = {"address": addr, "kind": "form", "key": model["key"], "mode": mode, "source": ("screen " + screen["key"]) if screen else "derived",
+                "permission": model["key"] + ".write", "actionKey": model["key"] + ".save", "fields": fields}
+        if (sp.get("titles") or {}).get(mode):   # SCRUM-1270: the screen's titles of the two modes, and where the form opens
+            item["title"] = text(sp["titles"][mode])
+        if sp.get("openIn"):
+            item["openIn"] = sp["openIn"]
+        out.append(item)
     return out
 
 

@@ -215,6 +215,14 @@
                   "type": "date"
                 },
                 {
+                  "key": "note",
+                  "header": {
+                    "fa": "یادداشت",
+                    "en": "Note"
+                  },
+                  "width": 260
+                },
+                {
                   "key": "_actions",
                   "type": "actions",
                   "width": 140,

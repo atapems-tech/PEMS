@@ -1,0 +1,28 @@
+{
+  "kind": "screen",
+  "key": "survey.questionnaire.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پرسشنامه‌ی جدید",
+    "en": "New questionnaire"
+  },
+  "description": {
+    "fa": "پرسشنامه‌ی جدید / ویرایش: پرسشنامه (یک فرم، حالت ایجاد و ویرایش، در پنجره)",
+    "en": "New questionnaire / Edit: questionnaire (one form, create and edit modes, in a dialog)"
+  },
+  "payload": {
+    "purpose": "form",
+    "titles": {
+      "create": {
+        "fa": "پرسشنامه‌ی جدید",
+        "en": "New questionnaire"
+      },
+      "edit": {
+        "fa": "ویرایش: پرسشنامه",
+        "en": "Edit: questionnaire"
+      }
+    },
+    "openIn": "dialog"
+  }
+}
