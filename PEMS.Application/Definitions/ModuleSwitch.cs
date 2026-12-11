@@ -35,7 +35,8 @@ public sealed class ModuleSwitch
         _disabled = Normalize((disabled ?? "").Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
     }
 
-    private static string[] Normalize(IEnumerable<string> keys) => keys.Where(k => !string.IsNullOrWhiteSpace(k)).Select(m => m.Trim().ToLowerInvariant()).Distinct().ToArray();
+    /// <summary>The keys in lower case, once each. SCRUM-1254: never the system module <c>admin</c>, which defines the system itself (and whose sidebar keys are <c>admin.*</c>).</summary>
+    private static string[] Normalize(IEnumerable<string> keys) => keys.Where(k => !string.IsNullOrWhiteSpace(k)).Select(m => m.Trim().ToLowerInvariant()).Where(m => m != Slug.AdminModule).Distinct().ToArray();
 
     /// <summary>The switched-off module keys, in lower case.</summary>
     public IReadOnlyList<string> Disabled => _disabled;
@@ -63,18 +64,25 @@ public sealed class ModuleSwitch
     /// <summary>The module definitions changed (the system seeder shipped them, an administrator published one): the next use reads them again.</summary>
     public void Changed() => Interlocked.Exchange(ref _readAtTicks, 0);
 
-    /// <summary>True when the key is a switched-off module key or starts with one followed by a hyphen ("supply" hides "supply-menu", not "supplyx").</summary>
+    /// <summary>
+    /// True when the key is a switched-off module key or starts with one followed by a hyphen ("supply" hides "supply-menu", not "supplyx"). SCRUM-1254: or by a dot, the slug
+    /// address of the redesign (design §3.4d): "survey" hides the model "survey.question", the screens "survey.question.board" and "survey.home", and the workflow "survey.question".
+    /// </summary>
     public bool IsDisabled(string? key)
     {
         var disabled = _disabled;
         if (disabled.Length == 0 || string.IsNullOrWhiteSpace(key)) return false;
         var k = key.Trim().ToLowerInvariant();
         foreach (var m in disabled)
-            if (k == m || k.StartsWith(m + "-", StringComparison.Ordinal)) return true;
+            if (k == m || k.StartsWith(m + "-", StringComparison.Ordinal) || k.StartsWith(m + ".", StringComparison.Ordinal)) return true;
         return false;
     }
 
-    /// <summary>True when a link points at a definition of a switched-off module (/p/, /f/, /a/, /d/ followed by its key; query and fragment ignored).</summary>
+    /// <summary>
+    /// True when a link points at a definition of a switched-off module (/p/, /f/, /a/, /d/ followed by its key; query and fragment ignored). SCRUM-1254 (SCRUM-1258): also a slug address
+    /// of a module, <c>/m</c>, <c>/m/x</c>, <c>/m/x/new</c>, <c>/m/x/{id}</c>, <c>/m/x/&lt;screen&gt;</c>, <c>/m/&lt;screen&gt;</c>, and its API <c>/api/m/x</c>: the first segment (after <c>/api</c>) is
+    /// the module slug. Slug addresses are lower case, so an old address such as <c>/Supply/Index</c> is not one.
+    /// </summary>
     public bool IsDisabledPath(string? path)
     {
         if (_disabled.Length == 0 || string.IsNullOrWhiteSpace(path)) return false;
@@ -88,7 +96,17 @@ public sealed class ModuleSwitch
             var key = p[(at + prefix.Length)..].Split('/', 2)[0];
             return IsDisabled(Uri.UnescapeDataString(key));
         }
-        return false;
+        return ModuleOfAddress(p) is { } module && _disabled.Contains(module, StringComparer.Ordinal);
+    }
+
+    /// <summary>SCRUM-1254: the module slug of a slug address (<c>/m/...</c> or <c>/api/m/...</c>), or null when the path is not one (a reserved prefix, an upper-case segment, no slug).</summary>
+    public static string? ModuleOfAddress(string? path)
+    {
+        if (string.IsNullOrEmpty(path) || !path.StartsWith('/') || path.StartsWith("//", StringComparison.Ordinal)) return null;
+        var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length == 0) return null;
+        var first = segments[0] == "api" ? (segments.Length > 1 ? segments[1] : null) : segments[0];
+        return first is not null && Slug.IsValid(first) && !Slug.IsReserved(SlugKinds.Module, first) ? first : null;
     }
 }
 

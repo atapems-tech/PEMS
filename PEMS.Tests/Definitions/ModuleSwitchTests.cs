@@ -11,6 +11,7 @@ public sealed class ModuleSwitchTests
     [InlineData("", 0)]
     [InlineData("supply", 1)]
     [InlineData(" Supply , erm;supply ", 2)]
+    [InlineData("admin, supply", 1)]   // SCRUM-1254: the system module is never switched off
     public void The_setting_is_a_list_of_module_keys(string? setting, int count)
         => Assert.Equal(count, new ModuleSwitch(setting).Disabled.Count);
 
@@ -21,6 +22,12 @@ public sealed class ModuleSwitchTests
     [InlineData("supplyx-list", false)]
     [InlineData("services-menu", false)]
     [InlineData("", false)]
+    [InlineData("supply.vendor", true)]          // SCRUM-1254: a model m.x
+    [InlineData("supply.vendor.board", true)]    // a screen of a model m.x.s
+    [InlineData("supply.home", true)]            // a module screen m.s
+    [InlineData("supply.vendor._detail", true)]  // SCRUM-1258: a derived page of a model
+    [InlineData("supplyx.vendor", false)]
+    [InlineData("services.vendor", false)]
     public void A_key_belongs_to_a_switched_off_module(string key, bool hidden)
         => Assert.Equal(hidden, new ModuleSwitch("supply").IsDisabled(key));
 
@@ -32,6 +39,16 @@ public sealed class ModuleSwitchTests
     [InlineData("/p/services-dashboard", false)]
     [InlineData("/Supply/Index", false)]
     [InlineData(null, false)]
+    [InlineData("/supply", true)]                   // SCRUM-1254: the slug addresses of a module (SCRUM-1258)
+    [InlineData("/supply/vendor", true)]
+    [InlineData("/supply/vendor/new", true)]
+    [InlineData("/supply/vendor/7/edit?tab=2", true)]
+    [InlineData("/supply/home", true)]
+    [InlineData("/api/supply/vendor/7", true)]
+    [InlineData("/p/supply.vendor", true)]
+    [InlineData("/services/vendor", false)]
+    [InlineData("/api/services/vendor", false)]
+    [InlineData("/supplyx/vendor", false)]
     public void A_link_points_at_a_switched_off_module(string? path, bool hidden)
         => Assert.Equal(hidden, new ModuleSwitch("supply").IsDisabledPath(path));
 
