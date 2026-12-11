@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "letter-complete-referral",
+    "openIn": "dialog",
     "title": {
       "en": "Complete the referral",
       "fa": "تکمیل ارجاع"

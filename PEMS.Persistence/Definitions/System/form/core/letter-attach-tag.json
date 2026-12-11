@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "letter-attach-tag",
+    "openIn": "dialog",
     "title": {
       "en": "Tag the letter",
       "fa": "برچسب‌گذاری نامه"
@@ -63,50 +64,50 @@
           {
             "value": "secondary",
             "label": {
-              "en": "secondary",
-              "fa": "secondary"
+              "en": "Gray",
+              "fa": "خاکستری"
             }
           },
           {
             "value": "primary",
             "label": {
-              "en": "primary",
-              "fa": "primary"
+              "en": "Blue",
+              "fa": "آبی"
             }
           },
           {
             "value": "success",
             "label": {
-              "en": "success",
-              "fa": "success"
+              "en": "Green",
+              "fa": "سبز"
             }
           },
           {
             "value": "danger",
             "label": {
-              "en": "danger",
-              "fa": "danger"
+              "en": "Red",
+              "fa": "قرمز"
             }
           },
           {
             "value": "warning",
             "label": {
-              "en": "warning",
-              "fa": "warning"
+              "en": "Amber",
+              "fa": "نارنجی"
             }
           },
           {
             "value": "info",
             "label": {
-              "en": "info",
-              "fa": "info"
+              "en": "Cyan",
+              "fa": "فیروزه‌ای"
             }
           },
           {
             "value": "dark",
             "label": {
-              "en": "dark",
-              "fa": "dark"
+              "en": "Dark",
+              "fa": "تیره"
             }
           }
         ]

@@ -1,23 +1,79 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("side-panel-nav", Category = "navigation", Icon = "bi-layout-sidebar")]
 @inject IPemsLocale Locale
-<nav class="pems-sidenav" aria-label="@Locale.Text(Options.Label)">
-    <ul class="pems-sidenav__list">
-        @foreach (var item in Options.Items.Select(WithCurrent))
-        {
-            <li>
-                <a class="@(item.Active ? "pems-sidenav__item pems-sidenav__item--active" : "pems-sidenav__item")" href="@item.Href" aria-current="@(item.Active ? "page" : null)">
-                    <span>@Locale.Text(item.Label)</span>
-                    @if (item.Count is { } n && !(Options.HideZero && n == 0))
-                    {
-                        <span class="pems-sidenav__count">@Locale.Format(n)</span>
-                    }
+<nav class="pems-sidenav" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" aria-label="@Locale.Text(Options.Label)">
+    @if (Options.ShowHeading)
+    {
+        <div class="pems-sidenav__head">
+            <span class="pems-sidenav__heading">@Locale.Text(Options.Label)</span>
+            @if (SafeHref(Options.HeadingHref) is { } hHref)
+            {
+                <a class="pems-sidenav__head-action" href="@hHref" aria-label="@Locale.Text(Options.Label)">
+                    <i class="bi @(string.IsNullOrWhiteSpace(Options.HeadingIcon) ? "bi-gear" : Options.HeadingIcon)" aria-hidden="true"></i>
                 </a>
-            </li>
-        }
-    </ul>
+            }
+        </div>
+    }
+    @if (VisibleItems().Count == 0 && Options.EmptyText is not null)
+    {
+        <p class="pems-sidenav__empty">@Locale.Text(Options.EmptyText)</p>
+    }
+    else
+    {
+        <ul class="pems-sidenav__list">
+            @foreach (var item in VisibleItems())
+            {
+                <li>
+                    <a class="@ItemCss(item)" href="@item.Href" aria-current="@(item.Active ? "page" : null)">
+                        <span class="pems-sidenav__label">
+                            @if (!string.IsNullOrWhiteSpace(item.DotColor))
+                            {
+                                <span class="pems-sidenav__dot pems-sidenav__dot--@SafeToken(item.DotColor)" aria-hidden="true"></span>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(item.Icon))
+                            {
+                                <i class="bi @item.Icon pems-sidenav__icon" aria-hidden="true"></i>
+                            }
+                            <span>@Locale.Text(item.Label)</span>
+                            @if (!string.IsNullOrWhiteSpace(item.FlagIcon))
+                            {
+                                <i class="bi @item.FlagIcon pems-sidenav__flag" aria-hidden="true"></i>
+                            }
+                        </span>
+                        @if (item.Count is { } n && !(Options.HideZero && n == 0))
+                        {
+                            <span class="@CountCss(item)">@Locale.Format(n)</span>
+                        }
+                    </a>
+                </li>
+            }
+        </ul>
+    }
 </nav>
 @code {
-    private NavItem WithCurrent(NavItem each) => each with { Active = each.Active || (!string.IsNullOrEmpty(Options.Current) && string.Equals(each.Key, Options.Current, StringComparison.OrdinalIgnoreCase)) };
+    private List<NavItem> VisibleItems() => Options.Items
+        .Where(i => !(i.HideWhenZero && (i.Count is null or <= 0)))
+        .Select(WithCurrent)
+        .ToList();
+    private static string ItemCss(NavItem item)
+    {
+        var depth = Math.Clamp(item.Depth, 0, 4);
+        var css = item.Active ? "pems-sidenav__item pems-sidenav__item--active" : "pems-sidenav__item";
+        return depth > 0 ? $"{css} pems-sidenav__item--d{depth}" : css;
+    }
+    private static string CountCss(NavItem item) => string.IsNullOrWhiteSpace(item.CountTone)
+        ? "pems-sidenav__count"
+        : $"pems-sidenav__count pems-sidenav__count--{SafeToken(item.CountTone)}";
+    private NavItem WithCurrent(NavItem each)
+    {
+        var activeKey = !string.IsNullOrEmpty(Options.Current) ? Options.Current : Options.DefaultKey;
+        return each with { Active = each.Active || (!string.IsNullOrEmpty(activeKey) && string.Equals(each.Key, activeKey, StringComparison.OrdinalIgnoreCase)) };
+    }
+    private static string? SafeHref(string? href) => !string.IsNullOrWhiteSpace(href) && href.StartsWith('/') && !href.StartsWith("//", StringComparison.Ordinal) && !href.Contains('\\') ? href : null;
+    private static string SafeToken(string token) => token.ToLowerInvariant() switch
+    {
+        "primary" or "secondary" or "success" or "danger" or "warning" or "info" or "dark" or "accent" or "neutral" => token.ToLowerInvariant(),
+        _ => "neutral"
+    };
     [Parameter, EditorRequired] public SidePanelNavOptions Options { get; set; } = default!;
 }

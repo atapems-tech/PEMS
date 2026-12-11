@@ -4,7 +4,7 @@
 @if (Options.Items is { Count: > 0 } items)
 {
     @* R2 of the Typed Baseline: the tile is the summary of a disclosure; its rows open under it (no script) *@
-    <details class="@Join(Css, "kpi-popover")" @attributes="Options.Attributes">
+    <details class="@Join(Css, "kpi-popover")" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" @attributes="Options.Attributes">
         <summary class="kpi-popover__summary" title="@(string.IsNullOrEmpty(HintText) ? null : HintText)">@Body</summary>
         <ul class="kpi-popover__list list-unstyled mb-0">
             @foreach (var item in items)
@@ -29,11 +29,11 @@
 }
 else if (!string.IsNullOrEmpty(Options.Href))
 {
-    <a class="@Css" href="@Options.Href" title="@(string.IsNullOrEmpty(HintText) ? null : HintText)" @attributes="Options.Attributes">@Body</a>
+    <a class="@Css" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" href="@Options.Href" title="@(string.IsNullOrEmpty(HintText) ? null : HintText)" @attributes="Options.Attributes">@Body</a>
 }
 else
 {
-    <div class="@Css" title="@(string.IsNullOrEmpty(HintText) ? null : HintText)" @attributes="Options.Attributes">@Body</div>
+    <div class="@Css" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" title="@(string.IsNullOrEmpty(HintText) ? null : HintText)" @attributes="Options.Attributes">@Body</div>
 }
 @code {
     [Parameter, EditorRequired] public KpiTileOptions Options { get; set; } = default!;
@@ -60,7 +60,7 @@ else
     private string ValueText => string.IsNullOrWhiteSpace(Options.Value)
         ? (Options.EmptyText is null ? "-" : Locale.Text(Options.EmptyText))
         : Options.Format == "percent" && !Options.Value.TrimEnd().EndsWith('%') ? Options.Value.Trim() + "%" : Options.Value;
-    private string ValueCss => Options.Tone is "danger" or "success" or "warning" ? "kpi-value text-" + Options.Tone : "kpi-value";
+    private string ValueCss => Options.Tone is "danger" or "success" or "warning" ? "kpi-value kpi-value--" + Options.Tone : "kpi-value";
     private RenderFragment Body => b =>
     {
         if (!string.IsNullOrEmpty(Options.Icon))

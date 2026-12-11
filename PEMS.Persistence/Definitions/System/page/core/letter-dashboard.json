@@ -12,188 +12,155 @@
     "fa": "داشبورد مکاتبات"
   },
   "payload": {
-    "layout": "list-page",
+    "layout": "dashboard-page",
+    "template": "entity-dashboard",
+    "args": {
+      "url": "/d/letter-dashboard",
+      "idField": "id",
+      "rowId": "1",
+      "variant": "minimal",
+      "tiles": [
+        {
+          "key": "totalActive",
+          "label": {
+            "en": "Active letters",
+            "fa": "نامه‌های فعال"
+          },
+          "icon": "bi-envelope",
+          "href": "/p/letters"
+        },
+        {
+          "key": "openLetters",
+          "label": {
+            "en": "Open",
+            "fa": "باز"
+          },
+          "icon": "bi-folder2-open",
+          "href": "/p/letters"
+        },
+        {
+          "key": "received30",
+          "label": {
+            "en": "Received (30d)",
+            "fa": "دریافتی (۳۰ روز)"
+          },
+          "icon": "bi-inbox",
+          "href": "/p/letters?folder=Inbox"
+        },
+        {
+          "key": "issued30",
+          "label": {
+            "en": "Issued (30d)",
+            "fa": "صادره (۳۰ روز)"
+          },
+          "icon": "bi-send",
+          "href": "/p/letters?folder=Sent"
+        },
+        {
+          "key": "awaitingApproval",
+          "label": {
+            "en": "Awaiting approval",
+            "fa": "در انتظار تأیید"
+          },
+          "icon": "bi-hourglass-split",
+          "tone": "warning",
+          "href": "/p/letters?folder=All&status=PendingApproval"
+        },
+        {
+          "key": "myDrafts",
+          "label": {
+            "en": "My drafts",
+            "fa": "پیش‌نویس‌های من"
+          },
+          "icon": "bi-file-earmark",
+          "href": "/p/letters?folder=Drafts"
+        },
+        {
+          "key": "myReturned",
+          "label": {
+            "en": "Returned",
+            "fa": "برگشت‌خورده"
+          },
+          "icon": "bi-arrow-return-left",
+          "tone": "danger",
+          "href": "/p/letters?folder=All&status=ReturnedForRevision"
+        },
+        {
+          "key": "myOpenReferrals",
+          "label": {
+            "en": "My referrals",
+            "fa": "ارجاع‌های من"
+          },
+          "icon": "bi-people",
+          "href": "/p/letter-my-referrals"
+        },
+        {
+          "key": "overdueReferrals",
+          "label": {
+            "en": "Overdue referrals",
+            "fa": "ارجاع‌های معوق"
+          },
+          "icon": "bi-exclamation-triangle",
+          "tone": "danger",
+          "href": "/p/letters?folder=All&overdueReferral=true"
+        },
+        {
+          "key": "overdueResponses",
+          "label": {
+            "en": "Overdue responses",
+            "fa": "پاسخ‌های معوق"
+          },
+          "icon": "bi-clock-history",
+          "tone": "danger",
+          "href": "/p/letters?folder=All&overdueResponse=true"
+        }
+      ]
+    },
     "route": "letter-dashboard",
     "regions": {
-      "content": [
+      "header": [
         {
-          "id": "nav",
-          "component": "content-blocks",
+          "id": "bklit-host",
+          "component": "script-island",
           "inputs": {
-            "id": "nav",
-            "blocks": [
-              {
-                "type": "link",
-                "href": "/p/letters",
-                "text": {
-                  "en": "Correspondence",
-                  "fa": "مکاتبات"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/letter-my-referrals",
-                "text": {
-                  "en": "My referrals",
-                  "fa": "ارجاع‌های من"
-                }
-              }
+            "id": "letter-dashboard-charts",
+            "bootId": "letter-dashboard-boot",
+            "module": "/dist/dashboards/dashboards.js",
+            "styles": [
+              "/dist/dashboards/dashboards.css"
             ]
           }
         },
         {
-          "id": "letter-dashboard",
-          "component": "data-grid",
+          "id": "back-letters",
+          "component": "button",
           "settings": {
-            "pageSize": 1,
-            "height": 90
+            "tone": "neutral"
           },
           "inputs": {
-            "id": "letter-dashboard",
-            "url": "/d/letter-dashboard",
-            "idField": "id",
-            "columns": [
-              {
-                "key": "totalActive",
-                "width": 100,
-                "type": "number",
-                "header": {
-                  "en": "Total active",
-                  "fa": "کل فعال"
-                }
-              },
-              {
-                "key": "openLetters",
-                "width": 100,
-                "type": "number",
-                "header": {
-                  "en": "Open letters",
-                  "fa": "نامه‌های باز"
-                }
-              },
-              {
-                "key": "received30",
-                "width": 130,
-                "type": "number",
-                "header": {
-                  "en": "Received in 30 days",
-                  "fa": "دریافتی ۳۰ روز"
-                }
-              },
-              {
-                "key": "issued30",
-                "width": 130,
-                "type": "number",
-                "header": {
-                  "en": "Issued in 30 days",
-                  "fa": "صادرشده در ۳۰ روز"
-                }
-              },
-              {
-                "key": "openReferrals",
-                "width": 120,
-                "type": "number",
-                "header": {
-                  "en": "Open referrals",
-                  "fa": "ارجاع‌های باز"
-                }
-              },
-              {
-                "key": "overdueReferrals",
-                "width": 130,
-                "type": "number",
-                "header": {
-                  "en": "Overdue referrals",
-                  "fa": "ارجاع‌های عقب‌افتاده"
-                }
-              },
-              {
-                "key": "overdueResponses",
-                "width": 140,
-                "type": "number",
-                "header": {
-                  "en": "Overdue responses",
-                  "fa": "پاسخ‌های عقب‌افتاده"
-                }
-              },
-              {
-                "key": "awaitingApproval",
-                "width": 140,
-                "type": "number",
-                "header": {
-                  "en": "Awaiting approval",
-                  "fa": "در انتظار تأیید"
-                }
-              },
-              {
-                "key": "myDrafts",
-                "width": 100,
-                "type": "number",
-                "header": {
-                  "en": "My drafts",
-                  "fa": "پیش‌نویس‌های من"
-                }
-              },
-              {
-                "key": "myReturned",
-                "width": 110,
-                "type": "number",
-                "header": {
-                  "en": "My returned",
-                  "fa": "برگشتی‌های من"
-                }
-              },
-              {
-                "key": "myOpenReferrals",
-                "width": 140,
-                "type": "number",
-                "header": {
-                  "en": "My open referrals",
-                  "fa": "ارجاع‌های باز من"
-                }
-              },
-              {
-                "key": "_actions",
-                "type": "actions",
-                "width": 220,
-                "sortable": false,
-                "filterable": false,
-                "actions": [
-                  {
-                    "key": "remind",
-                    "url": "/a/letter-send-reminders",
-                    "method": "post",
-                    "showWhen": "row.canRunReminders == true",
-                    "confirm": {
-                      "en": "Send overdue reminders now? Reminders already sent today are not repeated.",
-                      "fa": "یادآوری‌های معوق اکنون ارسال شود؟ یادآوری‌هایی که امروز فرستاده شده‌اند تکرار نمی‌شوند."
-                    },
-                    "label": {
-                      "en": "Send overdue reminders now",
-                      "fa": "ارسال یادآوری‌های معوق"
-                    }
-                  }
-                ]
-              }
-            ]
+            "label": {
+              "en": "Correspondence",
+              "fa": "مکاتبات"
+            },
+            "href": "/p/letters"
           }
         },
         {
-          "id": "scope-note",
-          "component": "content-blocks",
+          "id": "go-report",
+          "component": "button",
+          "settings": {
+            "tone": "neutral"
+          },
           "inputs": {
-            "id": "scope-note",
-            "blocks": [
-              {
-                "type": "paragraph",
-                "text": {
-                  "en": "Counts include only the letters you are allowed to see.",
-                  "fa": "شمارش‌ها فقط نامه‌هایی را شامل می‌شوند که اجازه‌ی دیدنشان را دارید."
-                }
-              }
-            ]
+            "label": {
+              "en": "Cartable report",
+              "fa": "گزارش کارتابل"
+            },
+            "href": "/p/letter-cartable-report"
           }
-        },
+        }
+      ],
+      "main": [
         {
           "id": "h-status",
           "component": "content-blocks",
@@ -212,25 +179,37 @@
           }
         },
         {
-          "id": "status",
-          "component": "def:related-table",
+          "id": "status-chart",
+          "component": "def:entity-chart",
           "inputs": {
-            "id": "status",
             "url": "/d/letter-dashboard-status",
-            "idField": "id",
-            "columns": [
+            "labelField": "key",
+            "series": [
               {
-                "key": "key",
-                "width": 220
-              },
-              {
-                "key": "count",
-                "width": 100,
-                "type": "number"
+                "field": "count",
+                "name": {
+                  "en": "Letters",
+                  "fa": "نامه‌ها"
+                }
               }
-            ]
+            ],
+            "kind": "donut",
+            "centerLabel": {
+              "en": "Total",
+              "fa": "مجموع"
+            },
+            "emptyText": {
+              "en": "No letters",
+              "fa": "نامه‌ای وجود ندارد"
+            },
+            "ariaLabel": {
+              "en": "Letters by status",
+              "fa": "نامه‌ها بر اساس وضعیت"
+            }
           }
-        },
+        }
+      ],
+      "middle": [
         {
           "id": "h-type",
           "component": "content-blocks",
@@ -249,23 +228,29 @@
           }
         },
         {
-          "id": "type",
-          "component": "def:related-table",
+          "id": "type-chart",
+          "component": "def:entity-chart",
           "inputs": {
-            "id": "type",
             "url": "/d/letter-dashboard-type",
-            "idField": "id",
-            "columns": [
+            "labelField": "key",
+            "series": [
               {
-                "key": "key",
-                "width": 220
-              },
-              {
-                "key": "count",
-                "width": 100,
-                "type": "number"
+                "field": "count",
+                "name": {
+                  "en": "Letters",
+                  "fa": "نامه‌ها"
+                }
               }
-            ]
+            ],
+            "kind": "hbar",
+            "emptyText": {
+              "en": "No letters",
+              "fa": "نامه‌ای وجود ندارد"
+            },
+            "ariaLabel": {
+              "en": "Letters by type",
+              "fa": "نامه‌ها بر اساس نوع"
+            }
           }
         },
         {
@@ -286,26 +271,33 @@
           }
         },
         {
-          "id": "priority",
-          "component": "def:related-table",
+          "id": "priority-chart",
+          "component": "def:entity-chart",
           "inputs": {
-            "id": "priority",
             "url": "/d/letter-dashboard-priority",
-            "idField": "id",
-            "columns": [
+            "labelField": "key",
+            "series": [
               {
-                "key": "key",
-                "width": 220,
-                "href": "/p/letters?folder=All&priority={value}"
-              },
-              {
-                "key": "count",
-                "width": 100,
-                "type": "number"
+                "field": "count",
+                "name": {
+                  "en": "Letters",
+                  "fa": "نامه‌ها"
+                }
               }
-            ]
+            ],
+            "kind": "hbar",
+            "emptyText": {
+              "en": "No letters",
+              "fa": "نامه‌ای وجود ندارد"
+            },
+            "ariaLabel": {
+              "en": "Letters by priority",
+              "fa": "نامه‌ها بر اساس اولویت"
+            }
           }
-        },
+        }
+      ],
+      "side": [
         {
           "id": "h-aging",
           "component": "content-blocks",
@@ -316,40 +308,41 @@
                 "type": "heading",
                 "level": 6,
                 "text": {
-                  "en": "Aging",
-                  "fa": "سن نامه‌ها"
-                }
-              },
-              {
-                "type": "paragraph",
-                "text": {
-                  "en": "Days since the letter date; closed, rejected and issued letters are excluded.",
-                  "fa": "روزهای گذشته از تاریخ نامه؛ نامه‌های بسته، ردشده و صادرشده حساب نمی‌شوند."
+                  "en": "Open aging",
+                  "fa": "عمر نامه‌های باز"
                 }
               }
             ]
           }
         },
         {
-          "id": "aging",
-          "component": "def:related-table",
+          "id": "aging-chart",
+          "component": "def:entity-chart",
           "inputs": {
-            "id": "aging",
             "url": "/d/letter-dashboard-aging",
-            "idField": "id",
-            "columns": [
+            "labelField": "key",
+            "series": [
               {
-                "key": "key",
-                "width": 220
-              },
-              {
-                "key": "count",
-                "width": 100,
-                "type": "number"
+                "field": "count",
+                "name": {
+                  "en": "Open",
+                  "fa": "باز"
+                }
               }
-            ]
+            ],
+            "kind": "bar",
+            "emptyText": {
+              "en": "No open letters",
+              "fa": "نامه بازی وجود ندارد"
+            },
+            "ariaLabel": {
+              "en": "Open letters aging",
+              "fa": "عمر نامه‌های باز"
+            }
           }
-        },
+        }
+      ],
+      "footer": [
         {
           "id": "h-attention",
           "component": "content-blocks",
@@ -378,11 +371,16 @@
               {
                 "key": "number",
                 "width": 140,
-                "href": "/Letter/Details/{id}"
+                "href": "/p/letter-details?id={id}",
+                "header": {
+                  "en": "Letter no.",
+                  "fa": "شماره نامه"
+                }
               },
               {
                 "key": "subject",
                 "width": 320,
+                "href": "/p/letter-details?id={id}",
                 "header": {
                   "en": "Subject",
                   "fa": "موضوع"
@@ -390,12 +388,17 @@
               },
               {
                 "key": "reason",
-                "width": 160
+                "width": 160,
+                "type": "badge",
+                "header": {
+                  "en": "Reason",
+                  "fa": "علت"
+                }
               },
               {
                 "key": "due",
-                "width": 110,
-                "type": "date",
+                "width": 130,
+                "type": "due-date",
                 "header": {
                   "en": "Due",
                   "fa": "سررسید"
@@ -403,10 +406,10 @@
               },
               {
                 "key": "daysOverdue",
-                "width": 110,
+                "width": 115,
                 "type": "number",
                 "header": {
-                  "en": "Days Overdue",
+                  "en": "Days overdue",
                   "fa": "روز عقب‌افتادگی"
                 }
               }

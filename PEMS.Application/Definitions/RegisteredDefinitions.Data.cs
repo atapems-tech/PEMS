@@ -131,6 +131,11 @@ public static partial class RegisteredDefinitions
                   "type": "array",
                   "required": true,
                   "description": "The tiles: { key (row property), label, icon, iconClass, tone, href }"
+                },
+                "variant": {
+                  "type": "string",
+                  "required": false,
+                  "description": "Optional Typed Baseline look variant for the KPI tiles (e.g. minimal)"
                 }
               },
               "regions": {
@@ -142,7 +147,8 @@ public static partial class RegisteredDefinitions
                     "component": "kpi-tile",
                     "settings": {
                       "iconClass": "${tile.iconClass}",
-                      "tone": "${tile.tone}"
+                      "tone": "${tile.tone}",
+                      "variant": "${variant}"
                     },
                     "inputs": {
                       "label": "${tile.label}",
@@ -635,6 +641,14 @@ public static partial class RegisteredDefinitions
                   "type": "string",
                   "description": "A row property; rows where it is true are drawn with emphasis (bold), e.g. unread"
                 },
+                "rowToneField": {
+                  "type": "string",
+                  "description": "A row property naming a semantic row tone (danger, warning, muted, strikethrough)"
+                },
+                "bulkPosition": {
+                  "type": "string",
+                  "description": "Bulk bar placement: top (default) or bottom (persistent minimal bottom bar)"
+                },
                 "keys": {
                   "type": "array",
                   "description": "Keyboard shortcuts (key, label, and one of action: a row action key, href: a path, command: next, prev, select, open, search, density, clear, help)"
@@ -691,6 +705,8 @@ public static partial class RegisteredDefinitions
                       "exportUrl": "${exportUrl}",
                       "bulkActions": "${bulkActions}",
                       "emphasisField": "${emphasisField}",
+                      "rowToneField": "${rowToneField}",
+                      "bulkPosition": "${bulkPosition}",
                       "keys": "${keys}",
                       "facets": "${facets}",
                       "dockLinks": "${dockLinks}"
@@ -1201,21 +1217,36 @@ public static partial class RegisteredDefinitions
                   },
                   {
                     "tag": "div",
-                    "css": "row g-3",
+                    "css": "pems-mailbox",
                     "children": [
                       {
                         "tag": "aside",
-                        "css": "col-lg-3",
+                        "css": "pems-mailbox__rail",
                         "children": [
                           {
-                            "region": "side",
-                            "required": true
+                            "tag": "div",
+                            "css": "pems-mailbox__rail-body",
+                            "children": [
+                              {
+                                "region": "side",
+                                "required": true
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "css": "pems-mailbox__footer",
+                            "children": [
+                              {
+                                "region": "sideFooter"
+                              }
+                            ]
                           }
                         ]
                       },
                       {
                         "tag": "div",
-                        "css": "col-lg-9",
+                        "css": "pems-mailbox__main",
                         "children": [
                           {
                             "tag": "section",

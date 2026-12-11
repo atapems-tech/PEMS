@@ -1,0 +1,101 @@
+{
+  "kind": "page",
+  "key": "letter-settings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Cartable settings",
+    "fa": "تنظیمات کارتابل"
+  },
+  "description": {
+    "en": "Personal display preferences and keyboard shortcuts for correspondence",
+    "fa": "تنظیمات شخصی نمایش و میانبرهای صفحه‌کلید در بخش مکاتبات"
+  },
+  "payload": {
+    "layout": "mailbox-page",
+    "route": "letter-settings",
+    "regions": {
+      "side": [
+        {
+          "id": "back",
+          "component": "button",
+          "settings": {
+            "tone": "neutral",
+            "css": "w-100"
+          },
+          "inputs": {
+            "label": {
+              "en": "Back to correspondence",
+              "fa": "بازگشت به مکاتبات"
+            },
+            "href": "/p/letters"
+          }
+        },
+        {
+          "id": "settings",
+          "component": "side-panel-nav",
+          "settings": {
+            "variant": "rail"
+          },
+          "inputs": {
+            "label": {
+              "en": "Cartable settings",
+              "fa": "تنظیمات کارتابل"
+            },
+            "showHeading": true,
+            "current": "display",
+            "items": [
+              { "label": { "en": "Display & preferences", "fa": "نمایش و ترجیحات" }, "href": "/p/letter-settings", "key": "display", "icon": "bi-sliders" },
+              { "label": { "en": "Tags", "fa": "برچسب‌ها" }, "href": "/p/letter-tags", "key": "tags", "icon": "bi-tags" },
+              { "label": { "en": "Delegation", "fa": "تفویض" }, "href": "/p/letter-delegations", "key": "delegation", "icon": "bi-person-badge" },
+              { "label": { "en": "Routing rules", "fa": "قوانین مسیریابی" }, "href": "/p/letter-rules", "key": "rules", "icon": "bi-signpost-split" },
+              { "label": { "en": "Contact groups", "fa": "گروه‌های مخاطبین" }, "href": "/p/letter-contact-groups", "key": "contacts", "icon": "bi-people" },
+              { "label": { "en": "Reminders", "fa": "یادآورها" }, "href": "/p/letter-reminders", "key": "reminders", "icon": "bi-bell" }
+            ]
+          }
+        }
+      ],
+      "content": [
+        {
+          "id": "open-settings",
+          "component": "button",
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
+            "label": {
+              "en": "Edit display & behavior preferences",
+              "fa": "ویرایش تنظیمات نمایش و رفتار کارتابل"
+            },
+            "href": "/f/cartable-settings"
+          }
+        },
+        {
+          "id": "shortcuts-info",
+          "component": "content-blocks",
+          "inputs": {
+            "id": "shortcuts-info",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 5,
+                "text": {
+                  "en": "Keyboard shortcuts (English & Persian layouts)",
+                  "fa": "میانبرهای صفحه‌کلید (فعال در چیدمان فارسی و انگلیسی)"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "J / K — Next / previous letter  |  Enter — Open letter  |  X — Select row  |  S — Star  |  E — Archive for me  |  C — Compose  |  / — Search  |  Esc — Close panel",
+                  "fa": "J / K — نامه‌ی بعدی / قبلی  |  Enter — باز کردن نامه  |  X — انتخاب ردیف  |  S — ستاره  |  E — بایگانی برای من  |  C — ایجاد نامه  |  / — جستجو  |  Esc — بستن پنل"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "permission": "Correspondence.View"
+  }
+}

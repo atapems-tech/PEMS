@@ -22,9 +22,51 @@
       "fa": "ثبت"
     },
     "actionKey": "letter-register-incoming",
+    "cancelUrl": "/p/letters",
     "columns": 2,
+    "variant": "card",
+    "stickyActions": true,
     "warnOnLeave": true,
     "permission": "Correspondence.Create",
+    "sections": [
+      {
+        "key": "main-details",
+        "title": {
+          "en": "Incoming letter details",
+          "fa": "مشخصات نامه‌ی وارده"
+        },
+        "columns": 2,
+        "presentation": "card",
+        "fields": [
+          "templateId",
+          "letterDate",
+          "sender",
+          "subject",
+          "body",
+          "responseRequired",
+          "responseDueDate"
+        ]
+      },
+      {
+        "key": "more-details",
+        "title": {
+          "en": "Classification, numbering & links",
+          "fa": "طبقه‌بندی، شماره‌گذاری و پیوندها"
+        },
+        "columns": 2,
+        "presentation": "disclosure",
+        "fields": [
+          "letterNumber",
+          "useManualNumber",
+          "priority",
+          "confidentialityLevel",
+          "projectId",
+          "disciplineId",
+          "relatedDocumentId",
+          "relatedMRId"
+        ]
+      }
+    ],
     "load": {
       "model": "LetterCompose",
       "action": "IncomingRecord",
@@ -33,6 +75,16 @@
       }
     },
     "fields": [
+      {
+        "name": "templateId",
+        "label": {
+          "en": "Template",
+          "fa": "قالب نامه"
+        },
+        "kind": "select",
+        "optionsFrom": "letter-compose-templates-opts",
+        "reload": true
+      },
       {
         "name": "letterDate",
         "label": {

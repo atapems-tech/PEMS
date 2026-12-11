@@ -18,71 +18,39 @@
       "side": [
         {
           "id": "back",
-          "component": "content-blocks",
+          "component": "button",
+          "settings": {
+            "tone": "neutral",
+            "css": "w-100"
+          },
           "inputs": {
-            "id": "back",
-            "blocks": [
-              {
-                "type": "link",
-                "href": "/p/letters",
-                "text": {
-                  "en": "Back to correspondence",
-                  "fa": "بازگشت به مکاتبات"
-                }
-              }
-            ]
+            "label": {
+              "en": "Back to correspondence",
+              "fa": "بازگشت به مکاتبات"
+            },
+            "href": "/p/letters"
           }
         },
         {
           "id": "settings",
           "component": "side-panel-nav",
+          "settings": {
+            "variant": "rail"
+          },
           "inputs": {
             "label": {
               "en": "Cartable settings",
               "fa": "تنظیمات کارتابل"
             },
+            "showHeading": true,
             "current": "reminders",
             "items": [
-              {
-                "label": {
-                  "en": "Tags",
-                  "fa": "برچسب‌ها"
-                },
-                "href": "/p/letter-tags",
-                "key": "tags"
-              },
-              {
-                "label": {
-                  "en": "Delegation",
-                  "fa": "تفویض"
-                },
-                "href": "/p/letter-delegations",
-                "key": "delegation"
-              },
-              {
-                "label": {
-                  "en": "Routing rules",
-                  "fa": "قوانین مسیریابی"
-                },
-                "href": "/p/letter-rules",
-                "key": "rules"
-              },
-              {
-                "label": {
-                  "en": "Contact groups",
-                  "fa": "گروه‌های مخاطبین"
-                },
-                "href": "/p/letter-contact-groups",
-                "key": "contacts"
-              },
-              {
-                "label": {
-                  "en": "Reminders",
-                  "fa": "یادآورها"
-                },
-                "href": "/p/letter-reminders",
-                "key": "reminders"
-              }
+              { "label": { "en": "Display & preferences", "fa": "نمایش و ترجیحات" }, "href": "/p/letter-settings", "key": "display", "icon": "bi-sliders" },
+              { "label": { "en": "Tags", "fa": "برچسب‌ها" }, "href": "/p/letter-tags", "key": "tags", "icon": "bi-tags" },
+              { "label": { "en": "Delegation", "fa": "تفویض" }, "href": "/p/letter-delegations", "key": "delegation", "icon": "bi-person-badge" },
+              { "label": { "en": "Routing rules", "fa": "قوانین مسیریابی" }, "href": "/p/letter-rules", "key": "rules", "icon": "bi-signpost-split" },
+              { "label": { "en": "Contact groups", "fa": "گروه‌های مخاطبین" }, "href": "/p/letter-contact-groups", "key": "contacts", "icon": "bi-people" },
+              { "label": { "en": "Reminders", "fa": "یادآورها" }, "href": "/p/letter-reminders", "key": "reminders", "icon": "bi-bell" }
             ]
           }
         }
@@ -92,6 +60,8 @@
           "id": "reminders",
           "component": "data-grid",
           "settings": {
+            "variant": "minimal",
+            "fit": "viewport",
             "pageSize": 100,
             "height": 520
           },
@@ -135,12 +105,20 @@
               },
               {
                 "key": "isDue",
-                "width": 80,
+                "width": 100,
                 "header": {
-                  "en": "Due",
-                  "fa": "سررسیده"
+                  "en": "Status",
+                  "fa": "وضعیت"
                 },
-                "type": "bool"
+                "type": "badge",
+                "tones": {
+                  "true": "danger",
+                  "false": "neutral"
+                },
+                "labels": {
+                  "true": { "en": "Due", "fa": "سررسیده" },
+                  "false": { "en": "Upcoming", "fa": "آینده" }
+                }
               },
               {
                 "key": "_actions",
@@ -151,7 +129,7 @@
                 "actions": [
                   {
                     "key": "open",
-                    "url": "/Letter/Details/{raw.letterId}",
+                    "url": "/p/letter-details?id={raw.letterId}",
                     "method": "get",
                     "icon": "bi-envelope-open",
                     "label": {

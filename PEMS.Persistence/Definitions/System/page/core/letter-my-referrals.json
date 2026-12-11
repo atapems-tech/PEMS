@@ -21,6 +21,8 @@
           "component": "def:entity-list",
           "inputs": {
             "id": "letter-my-referrals",
+            "variant": "minimal",
+            "fit": "viewport",
             "url": "/d/letter-my-referrals",
             "idField": "id",
             "viewsKey": "letter-my-referrals",
@@ -101,16 +103,40 @@
             "columns": [
               {
                 "key": "type",
-                "width": 90
+                "type": "badge",
+                "width": 105,
+                "header": {
+                  "en": "Type",
+                  "fa": "نوع"
+                },
+                "tones": {
+                  "Incoming": "info",
+                  "Outgoing": "primary",
+                  "Internal": "neutral"
+                },
+                "icons": {
+                  "Incoming": "bi-box-arrow-in-down",
+                  "Outgoing": "bi-send",
+                  "Internal": "bi-building"
+                },
+                "labels": {
+                  "Incoming": { "en": "Incoming", "fa": "وارده" },
+                  "Outgoing": { "en": "Outgoing", "fa": "صادره" },
+                  "Internal": { "en": "Internal", "fa": "داخلی" }
+                }
               },
               {
                 "key": "number",
-                "width": 130
+                "width": 130,
+                "header": {
+                  "en": "Number",
+                  "fa": "شماره"
+                }
               },
               {
                 "key": "subject",
                 "width": 360,
-                "href": "/Letter/Details/{id}",
+                "href": "/p/letter-details?id={id}",
                 "header": {
                   "en": "Subject",
                   "fa": "موضوع"
@@ -118,12 +144,41 @@
               },
               {
                 "key": "date",
-                "width": 100,
-                "type": "date"
+                "width": 105,
+                "type": "date",
+                "header": {
+                  "en": "Date",
+                  "fa": "تاریخ"
+                }
               },
               {
                 "key": "status",
-                "width": 110
+                "type": "badge",
+                "width": 140,
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                },
+                "tones": {
+                  "Draft": "neutral",
+                  "PendingApproval": "warning",
+                  "ReturnedForRevision": "danger",
+                  "Approved": "success",
+                  "Issued": "primary",
+                  "Sent": "info",
+                  "Closed": "neutral",
+                  "Rejected": "danger"
+                },
+                "labels": {
+                  "Draft": { "en": "Draft", "fa": "پیش‌نویس" },
+                  "PendingApproval": { "en": "Pending approval", "fa": "در انتظار تأیید" },
+                  "ReturnedForRevision": { "en": "Returned", "fa": "برگشت‌خورده" },
+                  "Approved": { "en": "Approved", "fa": "تأییدشده" },
+                  "Issued": { "en": "Issued", "fa": "صادرشده" },
+                  "Sent": { "en": "Sent", "fa": "ارسال‌شده" },
+                  "Closed": { "en": "Closed", "fa": "بسته‌شده" },
+                  "Rejected": { "en": "Rejected", "fa": "ردشده" }
+                }
               },
               {
                 "key": "_actions",
@@ -134,7 +189,7 @@
                 "actions": [
                   {
                     "key": "open",
-                    "url": "/Letter/Details/{id}",
+                    "url": "/p/letter-details?id={id}",
                     "method": "get"
                   }
                 ]

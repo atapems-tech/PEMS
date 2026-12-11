@@ -117,7 +117,7 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
             input.Priority, input.ConfidentialityLevel, input.LetterDate, input.ReferenceNumber ?? "", input.ProjectId, input.DisciplineId, input.RelatedDepartmentId, input.SenderDepartmentId, Join(input.ToEmployeeIds), Join(input.CcEmployeeIds),
             Join(input.BccEmployeeIds), input.ExternalReceiver ?? "", input.CorrespondentPartyId, input.ResponseRequired ? "true" : "false", input.ResponseDueDate, input.ApprovalRequired ? "true" : "false", Join(input.ApproverUserIds), input.ManualNumber ?? "",
             sender.FullName, sender.Title ?? "", sender.DepartmentName ?? "", sender.Email ?? "", sender.Phone ?? "", await ParentReferenceAsync(input.ParentLetterId), actor.CanManualNumber ? "true" : "false",
-            head?.LetterNumber ?? "", head?.Status ?? "")];
+            head?.LetterNumber ?? "", head?.Status ?? "", await ParentThreadAsync(input.ParentLetterId))];
     }
 
     // SCRUM-845: "replying to / referring: number - subject" of the baseline composer
@@ -126,6 +126,32 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
         if (!parentId.HasValue) return "";
         var parent = await context.Letters.AsNoTracking().Where(l => l.LetterId == parentId.Value).Select(l => new { l.LetterNumber, l.Subject }).FirstOrDefaultAsync();
         return parent is null ? "" : $"{parent.LetterNumber} - {parent.Subject}";
+    }
+
+    // SCRUM-1249: previous message chain (up to 10 ancestors) for collapsible thread history in compose
+    private async Task<string> ParentThreadAsync(int? parentId)
+    {
+        if (!parentId.HasValue) return "";
+        var sb = new StringBuilder();
+        var seen = new HashSet<int>();
+        var cur = parentId;
+        while (cur.HasValue && seen.Add(cur.Value) && seen.Count <= 10)
+        {
+            var row = await context.Letters.AsNoTracking()
+                .Where(l => l.LetterId == cur.Value)
+                .Select(l => new { l.LetterId, l.ParentLetterId, l.LetterNumber, l.Subject, l.Sender, l.LetterDate, l.Body })
+                .FirstOrDefaultAsync();
+            if (row is null) break;
+            if (sb.Length > 0) sb.Append("<hr />");
+            var num = System.Net.WebUtility.HtmlEncode(row.LetterNumber ?? "");
+            var subj = System.Net.WebUtility.HtmlEncode(row.Subject ?? "");
+            var from = System.Net.WebUtility.HtmlEncode(row.Sender ?? "");
+            var dt = row.LetterDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            sb.Append($"<p><strong>{subj}</strong> — <span>{num}</span> · <span>{from}</span> · <span>{dt}</span></p>");
+            if (!string.IsNullOrWhiteSpace(row.Body)) sb.Append(row.Body);
+            cur = row.ParentLetterId;
+        }
+        return sb.ToString();
     }
 
     // SCRUM-845: the files of the composer go to the saved draft with the baseline rules (type and size); a refused file stops the command before anything is saved

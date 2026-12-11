@@ -10,7 +10,7 @@ public sealed record LetterReferralRow(int Id, string To, string? Instructions, 
 public sealed record LetterConversationRow(int Id, string Sender, string Kind, string Tone, DateTime Date, string Text);
 /// <remarks>SCRUM-845: <paramref name="CanRemove"/> is true for the author of a letter still being written (draft or returned), who could remove a file in the baseline composer.</remarks>
 public sealed record LetterAttachmentRow(int Id, string File, int LetterId = 0, bool CanRemove = false);
-public sealed record LetterStepRow(int Id, int Order, string Approver, string Status, DateTime? Decided, string? Comment, bool Current, bool CanReassign);
+public sealed record LetterStepRow(int Id, int Order, string Approver, string Status, DateTime? Decided, string? Comment, bool Current, bool CanReassign, string StepState = "upcoming");
 public sealed record LetterReviewRow(int Id, string? Reviewer, string Decision, string? Comment, DateTime Created);
 public sealed record LetterTimelineRow(int Id, DateTime When, string Type, string Description, string? By);
 public sealed record LetterTagRow(int Id, string Name);

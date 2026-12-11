@@ -30,9 +30,25 @@ public sealed record GridColumn
     public string? IconOff { get; init; }
     /// <summary>SCRUM-889: a row property shown under the value as a smaller second line (the project under a document title); empty draws the value alone.</summary>
     public string? SubtitleKey { get; init; }
-    /// <summary>For a column of type <c>badge</c>: the tone by value (<c>Alert</c> to danger, <c>DueSoon</c> to warning); success, danger, warning, info or neutral.
+    /// <summary>For a column of type <c>badge</c>: the tone by value (<c>Alert</c> to danger, <c>DueSoon</c> to warning); success, danger, warning, info, primary, accent or neutral.
     /// A value without an entry keeps the tone guessed from its word, as before.</summary>
     public IReadOnlyDictionary<string, string>? Tones { get; init; }
+    /// <summary>SCRUM-1249: optional map of cell value to Bootstrap icon class (e.g. Urgent -> bi-flag-fill).</summary>
+    public IReadOnlyDictionary<string, string>? Icons { get; init; }
+    /// <summary>SCRUM-1249: optional map of cell value to localized display label (en/fa).</summary>
+    public IReadOnlyDictionary<string, TranslatableText>? Labels { get; init; }
+    /// <summary>SCRUM-1249: when true, renders a deterministic colored initials circle beside the cell text.</summary>
+    public bool ShowAvatar { get; init; }
+    /// <summary>SCRUM-1249: for a column of type <c>icon</c>, the key of a <c>post</c> row action invoked on click.</summary>
+    public string? Action { get; init; }
+    /// <summary>SCRUM-1249: for a column of type <c>number</c>, suppresses zero values (renders an em dash instead).</summary>
+    public bool HideZero { get; init; }
+    /// <summary>SCRUM-1249: for a column of type <c>actions</c>, number of inline icon buttons shown before the overflow menu (default 1).</summary>
+    public int InlineActions { get; init; } = 1;
+    /// <summary>SCRUM-1249: for a column of type <c>actions</c>, dims inline icons until row hover or focus.</summary>
+    public bool RevealOnHover { get; init; }
+    /// <summary>SCRUM-1249: for a column of type <c>due-date</c>, optional boolean row field indicating the item is overdue.</summary>
+    public string? OverdueField { get; init; }
 }
 
 /// <summary>A button of the bulk bar: it posts the selected ids (or "all matching" with the query) as JSON to <see cref="Url"/>.</summary>
@@ -68,6 +84,12 @@ public sealed record GridBulkAction
     public string? FormUrl { get; init; }
     public TranslatableText? Confirm { get; init; }
     public string Tone { get; init; } = "primary";
+    /// <summary>SCRUM-1249: optional Bootstrap icon class for compact icon-button bulk bars (e.g. <c>bi-trash3</c>).</summary>
+    public string? Icon { get; init; }
+    /// <summary>SCRUM-1249: when true, places this bulk action inside the <c>More</c> dropdown of a bottom bulk bar.</summary>
+    public bool Overflow { get; init; }
+    /// <summary>SCRUM-1249: optional query-param visibility condition (<c>folder=Trash</c>, <c>folder!=Trash&amp;folder!=Archive</c>); hidden when it does not match.</summary>
+    public string? WhenParam { get; init; }
 }
 
 /// <summary>
@@ -102,6 +124,8 @@ public sealed record GridTexts
     public TranslatableText Error { get; init; } = TranslatableText.Of(("en", "Could not load"), ("fa", "بارگذاری نشد"));
     public TranslatableText Rows { get; init; } = TranslatableText.Of(("en", "{0} rows"), ("fa", "{0} ردیف"));
     public TranslatableText Selected { get; init; } = TranslatableText.Of(("en", "{0} selected"), ("fa", "{0} انتخاب شد"));
+    /// <summary>SCRUM-1249: muted prompt shown in a persistent bottom bulk bar when no rows are selected.</summary>
+    public TranslatableText SelectRows { get; init; } = TranslatableText.Of(("en", "Select rows to act on them"), ("fa", "برای انجام عملیات، ردیف‌ها را انتخاب کنید"));
     public TranslatableText SelectAllMatching { get; init; } = TranslatableText.Of(("en", "Select all {0}"), ("fa", "انتخاب همه {0}"));
     public TranslatableText ClearSelection { get; init; } = TranslatableText.Of(("en", "Clear"), ("fa", "پاک کردن"));
     public TranslatableText Filter { get; init; } = TranslatableText.Of(("en", "Filter"), ("fa", "فیلتر"));
@@ -174,6 +198,10 @@ public sealed record DataGridOptions : FrameOptions
     /// <summary>SCRUM-947 (R4, the baseline MRS import review "original Excel headers"): a button in each row with the count of the items of an array value of the row,
     /// which opens and closes a small table of those items under the row; null shows no such button and the grid behaves as before.</summary>
     public GridRowDetail? RowDetail { get; init; }
+    /// <summary>SCRUM-1249: optional row field holding a semantic row tone (<c>danger</c>, <c>warning</c>, <c>muted</c>, <c>strikethrough</c>).</summary>
+    public string? RowToneField { get; init; }
+    /// <summary>SCRUM-1249: <c>bottom</c> pins a minimal persistent bulk action bar at the bottom of the grid (matching reference cartable); null/<c>top</c> keeps baseline.</summary>
+    public string? BulkPosition { get; init; }
 }
 
 /// <summary>
@@ -185,6 +213,10 @@ public sealed record GridSettings
 {
     /// <summary>The page the reading pane shows for a row, <c>{id}</c> and <c>{raw.field}</c> replaced as in a row action (a path of this site); empty: the row's own view, details or open link.</summary>
     public string? PreviewUrl { get; init; }
+    /// <summary>SCRUM-1249: optional row field displayed as the reading pane header title.</summary>
+    public string? TitleField { get; init; }
+    /// <summary>SCRUM-1249: optional row-action keys (e.g. reply, refer) surfaced directly in the reading pane header.</summary>
+    public IReadOnlyList<string>? PaneActions { get; init; }
     /// <summary>The reading pane a user starts with: <c>off</c> (a row opens its page, as before) or <c>side</c> (a row opens beside the list).</summary>
     public string Pane { get; init; } = "off";
     /// <summary>The key of a <c>post</c> row action run quietly when a row is opened (in its page or in the pane), e.g. <c>read</c>; the row loses its emphasis. Empty: no such choice.</summary>

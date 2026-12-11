@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "letter-upload-attachment",
+    "openIn": "dialog",
     "title": {
       "en": "Upload an attachment",
       "fa": "بارگذاری پیوست"

@@ -80,6 +80,13 @@
                 }
               }
             ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/letter-history-head",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
           }
         },
         {

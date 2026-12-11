@@ -448,6 +448,9 @@
               },
               "additionalProperties": false
             }
+          },
+          "collapsible": {
+            "type": "boolean"
           }
         },
         "required": [

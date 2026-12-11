@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "letter-return-revision",
+    "openIn": "dialog",
     "title": {
       "en": "Return for revision",
       "fa": "بازگشت برای اصلاح"
