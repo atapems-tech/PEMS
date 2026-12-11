@@ -1,0 +1,20 @@
+{
+  "kind": "data-source",
+  "key": "slug-available",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Slug available",
+    "fa": "شناسهٔ آزاد"
+  },
+  "description": {
+    "en": "Whether a slug is free among its siblings, and the first free slug (GET /d/slug-available with f.kind, f.module, f.model, f.parent, f.slug, f.name, f.self, f.taken).",
+    "fa": "آیا شناسه در میان هم‌سطح‌هایش آزاد است، و نخستین شناسهٔ آزاد (GET /d/slug-available با f.kind، f.module، f.model، f.parent، f.slug، f.name، f.self، f.taken)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "slug-available",
+    "permission": "Definitions.Edit",
+    "parameters": {}
+  }
+}
