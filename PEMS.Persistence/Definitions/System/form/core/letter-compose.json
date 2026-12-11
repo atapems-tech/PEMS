@@ -112,19 +112,6 @@
         ]
       },
       {
-        "key": "thread-history",
-        "title": {
-          "en": "Previous messages",
-          "fa": "گردش پیام‌های قبلی"
-        },
-        "region": "main",
-        "columns": 1,
-        "presentation": "disclosure",
-        "fields": [
-          "parentThread"
-        ]
-      },
-      {
         "key": "message",
         "title": {
           "en": "Message",
@@ -137,6 +124,19 @@
           "parentReference",
           "subject",
           "body"
+        ]
+      },
+      {
+        "key": "thread-history",
+        "title": {
+          "en": "Previous messages",
+          "fa": "گردش پیام‌های قبلی"
+        },
+        "region": "main",
+        "columns": 1,
+        "presentation": "disclosure",
+        "fields": [
+          "parentThread"
         ]
       },
       {
