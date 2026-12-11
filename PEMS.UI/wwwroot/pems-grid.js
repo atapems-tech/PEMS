@@ -1046,7 +1046,7 @@
             });
         }
         // the icon of an action: its own icon, else the one of its key (the words every list uses); no icon: the text button
-        var KEY_ICONS = { edit: 'bi-pencil', change: 'bi-pencil-square', follow: 'bi-bookmark', view: 'bi-eye', details: 'bi-eye', open: 'bi-box-arrow-up-right', show: 'bi-eye', delete: 'bi-trash', remove: 'bi-trash', download: 'bi-download', preview: 'bi-eye', history: 'bi-clock-history', pdf: 'bi-file-earmark-pdf', approve: 'bi-check-lg', reject: 'bi-x-lg', activate: 'bi-toggle-on', deactivate: 'bi-toggle-off', toggle: 'bi-toggle-on', archive: 'bi-archive', reply: 'bi-reply', send: 'bi-send', refer: 'bi-share', comment: 'bi-chat', add: 'bi-plus-lg', create: 'bi-plus-lg', assign: 'bi-person-plus', print: 'bi-printer', upload: 'bi-upload', link: 'bi-link-45deg', copy: 'bi-files' };
+        var KEY_ICONS = { edit: 'bi-pencil', change: 'bi-pencil-square', follow: 'bi-bookmark', view: 'bi-eye', details: 'bi-eye', open: 'bi-box-arrow-up-right', show: 'bi-eye', delete: 'bi-trash', remove: 'bi-trash', discard: 'bi-trash', download: 'bi-download', preview: 'bi-eye', history: 'bi-clock-history', pdf: 'bi-file-earmark-pdf', approve: 'bi-check-lg', reject: 'bi-x-lg', activate: 'bi-toggle-on', deactivate: 'bi-toggle-off', toggle: 'bi-toggle-on', archive: 'bi-archive', reply: 'bi-reply', send: 'bi-send', submit: 'bi-send-check', refer: 'bi-share', 'refer-compose': 'bi-forward', sign: 'bi-pen', response: 'bi-calendar-event', return: 'bi-arrow-return-left', issue: 'bi-patch-check', close: 'bi-check2-circle', 'add-recipient': 'bi-person-plus', tag: 'bi-tag', remind: 'bi-bell', comment: 'bi-chat', add: 'bi-plus-lg', create: 'bi-plus-lg', assign: 'bi-person-plus', print: 'bi-printer', upload: 'bi-upload', link: 'bi-link-45deg', copy: 'bi-files' };
         function iconOf(a) { return a.icon || KEY_ICONS[a.key] || null; }
         // a row opens its details like the old lists: the view/details/open action of the row (a link), when the grid has one
         var ROW_KEYS = ['view', 'details', 'open', 'show'];
@@ -1094,37 +1094,46 @@
             if (item) {
                 var actions = (c.actions || []).filter(function (a) { return holds(a.showWhen, item); });
                 if (singleRow) {
-                    if (actions.length > 0) appendAction(actions[0], box, 'primary');
-                    if (actions.length > 1) {
-                        var more = tpl('dg-row-more', { toggle: { attrs: { title: T.more, 'aria-label': T.more } } });
-                        var tog = slot(more, 'toggle');
-                        tog.classList.remove('pems-grid__icon-btn');
-                        tog.classList.add('btn', 'btn-sm', 'btn-outline-secondary', 'pems-grid__more-btn');
-                        tog.appendChild(document.createTextNode(' ' + (T.more || 'Actions')));
-                        var isFaMenu = (document.documentElement.lang || '').toLowerCase().indexOf('fa') === 0;
-                        function groupOf(a) {
-                            if (a.group) return a.group;
-                            var k = String(a.key || '').toLowerCase();
-                            if (/^edit$/.test(k)) return isFaMenu ? 'ویرایش' : 'Edit';
-                            if (/revision|freeze|hold|delete/.test(k)) return isFaMenu ? 'کنترل سند' : 'Document control';
-                            if (/analyz|ai/.test(k)) return isFaMenu ? 'هوش مصنوعی' : 'AI';
-                            if (/upload|comment|file/.test(k)) return isFaMenu ? 'فایل‌ها و نظرات' : 'Files & comments';
-                            if (/contract|link/.test(k)) return isFaMenu ? 'پیوندها' : 'Links';
-                            return null;
+                    if (root.getAttribute('data-pems-variant') === 'floating-dock') {
+                        actions.forEach(function (a, idx) {
+                            appendAction(a, box, 'icon');
+                            if (idx === 0 && box.lastElementChild && /^(sign|approve|submit|issue|send)$/.test(String(a.key || '').toLowerCase())) {
+                                box.lastElementChild.classList.add('pems-grid__dock-primary');
+                            }
+                        });
+                    } else {
+                        if (actions.length > 0) appendAction(actions[0], box, 'primary');
+                        if (actions.length > 1) {
+                            var more = tpl('dg-row-more', { toggle: { attrs: { title: T.more, 'aria-label': T.more } } });
+                            var tog = slot(more, 'toggle');
+                            tog.classList.remove('pems-grid__icon-btn');
+                            tog.classList.add('btn', 'btn-sm', 'btn-outline-secondary', 'pems-grid__more-btn');
+                            tog.appendChild(document.createTextNode(' ' + (T.more || 'Actions')));
+                            var isFaMenu = (document.documentElement.lang || '').toLowerCase().indexOf('fa') === 0;
+                            function groupOf(a) {
+                                if (a.group) return a.group;
+                                var k = String(a.key || '').toLowerCase();
+                                if (/^edit$/.test(k)) return isFaMenu ? 'ویرایش' : 'Edit';
+                                if (/revision|freeze|hold|delete/.test(k)) return isFaMenu ? 'کنترل سند' : 'Document control';
+                                if (/analyz|ai/.test(k)) return isFaMenu ? 'هوش مصنوعی' : 'AI';
+                                if (/upload|comment|file/.test(k)) return isFaMenu ? 'فایل‌ها و نظرات' : 'Files & comments';
+                                if (/contract|link/.test(k)) return isFaMenu ? 'پیوندها' : 'Links';
+                                return null;
+                            }
+                            var menu = slot(more, 'menu');
+                            var lastGroup = null;
+                            actions.slice(1).forEach(function (a) {
+                                var g = groupOf(a);
+                                if (g && g !== lastGroup) { menu.appendChild(tpl('dg-menu-group', { text: g })); lastGroup = g; }
+                                appendAction(a, menu, 'menu');
+                            });
+                            more.addEventListener('toggle', function () {
+                                if (!more.open) return;
+                                var r = more.getBoundingClientRect(), sr = scroller.getBoundingClientRect();
+                                more.classList.toggle('is-dropup', sr.bottom - r.bottom < 180 && r.top - sr.top > 140);
+                            });
+                            box.appendChild(more);
                         }
-                        var menu = slot(more, 'menu');
-                        var lastGroup = null;
-                        actions.slice(1).forEach(function (a) {
-                            var g = groupOf(a);
-                            if (g && g !== lastGroup) { menu.appendChild(tpl('dg-menu-group', { text: g })); lastGroup = g; }
-                            appendAction(a, menu, 'menu');
-                        });
-                        more.addEventListener('toggle', function () {
-                            if (!more.open) return;
-                            var r = more.getBoundingClientRect(), sr = scroller.getBoundingClientRect();
-                            more.classList.toggle('is-dropup', sr.bottom - r.bottom < 180 && r.top - sr.top > 140);
-                        });
-                        box.appendChild(more);
                     }
                 } else {
                     var inlineCount = Math.max(1, c.inlineActions || 1);
