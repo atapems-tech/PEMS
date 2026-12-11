@@ -1,0 +1,413 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
+using PEMS.Application.Definitions;
+using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
+using PEMS.UI.Abstractions;
+
+namespace PEMS.Web.Definitions;
+
+// SCRUM-1257 (W2-A of SCRUM-1250, design §3.4a): the change set, checked as a whole, published in one transaction, undone as a whole. Check: the validation of every draft together (a reference or a
+// parent that is in the same set counts), the impact report, preview links and the planned SQL (the applier's dry run). Publish: every draft published, the schema of every module the set touches
+// applied, the ledger written with the set and the set marked published, in one database transaction; when any part fails nothing is published and the caches drop what they read inside it.
+// Undo: the version each definition had before the set is published again; a definition the set published first is published no more; a field the set added to a model stays as a retired
+// (hidden) field, so its column and data are kept. Who may do what is the permission of each action definition (Definitions.Edit to check and send, Definitions.Approve to publish, undo, export).
+
+/// <summary>A text of the change sets in both languages.</summary>
+public sealed record ChangeSetText(string En, string Fa)
+{
+    public TranslatableText Text => TranslatableText.Of(("en", En), ("fa", Fa));
+
+    public string In(string? culture) => culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? Fa : En;
+}
+
+/// <summary>The sections of the check page.</summary>
+public static class ChangeSetSections
+{
+    public const string Validation = "validation", Impact = "impact", Preview = "preview", Sql = "sql";
+}
+
+/// <summary>One line of the check: its section, the item (kind and key, or the SQL target), <c>ok</c>, <c>info</c>, <c>warning</c> or <c>blocked</c>, the message, a link and the SQL.</summary>
+public sealed record ChangeSetFinding(string Section, string Item, string Severity, ChangeSetText Message, string? Link = null, string? Sql = null);
+
+/// <summary>What the check of a set found; a finding that is <c>blocked</c> stops the publish.</summary>
+public sealed record ChangeSetCheck(ChangeSetRow Set, IReadOnlyList<ChangeSetItem> Items, IReadOnlyList<ChangeSetFinding> Findings)
+{
+    public IReadOnlyList<ChangeSetItem> Drafts => Items.Where(i => i.Status == "draft").ToList();
+
+    public bool Blocked => Findings.Any(f => f.Severity == "blocked");
+}
+
+/// <summary>What an action on a set did, in both languages.</summary>
+public sealed record ChangeSetOutcome(bool Ok, ChangeSetText Message)
+{
+    public static ChangeSetOutcome Done(string en, string fa) => new(true, new(en, fa));
+
+    public static ChangeSetOutcome Refused(string en, string fa) => new(false, new(en, fa));
+}
+
+/// <summary>Check, send, publish and undo of one change set; see the note at the top of the file. Scoped: it shares the request's database context (and so its transaction).</summary>
+public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db, IDefinitionService definitions, IDefinitionImpact impact, IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits,
+    PEMS.Persistence.Services.DefinitionStore cache, ILogger<ChangeSetService> log)
+{
+    private readonly IReadOnlyDictionary<string, IDefinitionKind> _kinds = kinds.GroupBy(k => k.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+
+    private static readonly ChangeSetOutcome Missing = ChangeSetOutcome.Refused("The change set does not exist.", "بستهٔ تغییر وجود ندارد.");
+    private static readonly ChangeSetOutcome Nothing = ChangeSetOutcome.Refused("The change set holds no draft: there is nothing to publish.", "این بسته پیش‌نویسی ندارد؛ چیزی برای انتشار نیست.");
+    private static readonly ChangeSetOutcome Moved = ChangeSetOutcome.Refused("The change set was changed by someone else meanwhile; open it again.", "بسته در این فاصله به دست کس دیگری تغییر کرد؛ دوباره بازش کنید.");
+
+    // ------------------------------------------------------------------ check
+
+    public async Task<ChangeSetCheck?> CheckAsync(int id, CancellationToken ct = default)
+    {
+        var set = await ChangeSetTables.GetAsync(db, id, ct);
+        if (set is null) return null;
+        var items = await ChangeSetTables.ItemsAsync(db, id, ct);
+        var drafts = items.Where(i => i.Status == "draft").ToList();
+        var findings = new List<ChangeSetFinding>();
+        if (drafts.Count == 0) findings.Add(new(ChangeSetSections.Validation, "", "info", Nothing.Message));
+        var members = drafts.Select(d => (d.Kind, d.Key)).ToHashSet();
+        var modules = new HashSet<string>(StringComparer.Ordinal);
+        var draftModels = new List<PublishedDefinition>();
+        foreach (var d in drafts)
+        {
+            var item = $"{d.Kind} {d.Key}";
+            var defId = await FindAsync(d.Kind, d.Key, ct);
+            var draft = defId is null ? null : await definitions.GetDraftAsync(defId.Value, ct);
+            if (draft is not { Success: true })
+            {
+                findings.Add(new(ChangeSetSections.Validation, item, "blocked", new("There is no open draft any more: it was published or discarded outside the set.",
+                    "دیگر پیش‌نویس بازی نیست: بیرون از بسته منتشر یا کنار گذاشته شد.")));
+                continue;
+            }
+            var payload = draft.Value!.PayloadJson;
+
+            // 1. validation: the kind's rules, and a parent that is neither published nor in the set
+            IReadOnlyList<DefinitionFieldError> errors = _kinds.TryGetValue(d.Kind, out var kind) ? kind.Validate(payload, limits)
+                : [new DefinitionFieldError("/kind", "unknown-kind", "Def_Err_UnknownKind", $"'{d.Kind}' is not a registered definition kind.")];
+            foreach (var e in errors)
+                findings.Add(new(ChangeSetSections.Validation, item, "blocked", new($"{e.Pointer} {e.Message}".Trim(), $"نادرست در {e.Pointer}: {e.Message}")));
+            foreach (var (parentKind, parentKey) in Parents(d))
+                if (!members.Contains((parentKind, parentKey)) && await cache.GetPublishedAsync(parentKind, parentKey, "core", ct) is null)
+                    findings.Add(new(ChangeSetSections.Validation, item, "blocked", new($"The {parentKind} '{parentKey}' is neither published nor in this change set.",
+                        $"{parentKind} «{parentKey}» نه منتشر شده و نه در این بسته است.")));
+            if (errors.Count == 0) findings.Add(new(ChangeSetSections.Validation, item, "ok", new("The draft is valid.", "پیش‌نویس معتبر است.")));
+
+            // 2. impact: the publish precheck (a reference to another draft of the set counts as there), a field taken out of a model, and who uses the definition
+            var report = await impact.PrecheckPublishAsync(defId!.Value, ct);
+            foreach (var i in report.Items.Where(i => i.Severity != "safe" && !InSet(i.Path, members)))
+                findings.Add(new(ChangeSetSections.Impact, item, i.Severity == "blocked" ? "blocked" : "warning", new($"{i.Path}: {i.Message}", $"{i.Path}: {i.Message}")));
+            foreach (var field in await RemovedFieldsAsync(d, payload, ct))
+                findings.Add(new(ChangeSetSections.Impact, item, "warning", new($"The field '{field}' is no longer in the model; its column and data stay. To hide it, mark it retired instead.",
+                    $"فیلد «{field}» دیگر در مدل نیست؛ ستون و داده‌اش می‌ماند. برای پنهان کردن، آن را بازنشسته (retired) کنید.")));
+            var users = await impact.UsedByAsync(d.Kind, d.Key, ct);
+            foreach (var u in users.Take(20))
+                findings.Add(new(ChangeSetSections.Impact, item, "info", new($"Used by {u.Kind} {u.Key} ({u.Role}).", $"به کار رفته در {u.Kind} {u.Key} ({u.Role}).")));
+            if (users.Count > 20)
+                findings.Add(new(ChangeSetSections.Impact, item, "info", new($"And {users.Count - 20} more users.", $"و {users.Count - 20} مورد دیگر.")));
+
+            // 3. preview: the draft in the editor, and its address once published
+            findings.Add(new(ChangeSetSections.Preview, item, "info", new("Open the draft in the editor.", "باز کردن پیش‌نویس در ویرایشگر."),
+                $"/p/definition-editor?ref={Uri.EscapeDataString(d.Reference)}&pointer=%2F"));
+            if (Address(d) is { } address)
+                findings.Add(new(ChangeSetSections.Preview, item, "info", new($"Its address once published: {address}", $"نشانی آن پس از انتشار: {address}"), address));
+
+            if (d.Kind is SlugKinds.Module or SlugKinds.Model) modules.Add(d.Module);
+            if (d.Kind == SlugKinds.Model) draftModels.Add(new PublishedDefinition(d.Kind, d.Key, "core", d.Version, payload, draft.Value.Info.ContentHash));
+        }
+
+        // 4. the planned SQL: the applier's plan for every module the set touches, nothing is run
+        if (modules.Count > 0)
+        {
+            var plan = await ModelSchemaApplier.PlanAsync(services, modules, draftModels, ct);
+            foreach (var change in plan.Planned)
+                findings.Add(new(ChangeSetSections.Sql, change.Target, "info", SqlNote(change.Change), Sql: change.Sql));
+            foreach (var problem in plan.Problems)
+                findings.Add(new(ChangeSetSections.Sql, "", "warning", new($"Not done live: {problem}", $"به‌صورت زنده انجام نمی‌شود: {problem}")));
+            if (plan.Planned.Count == 0) findings.Add(new(ChangeSetSections.Sql, "", "ok", new("No schema change.", "تغییری در شِما نیست.")));
+        }
+        return new ChangeSetCheck(set, items, findings);
+    }
+
+    /// <summary>The definitions a draft hangs on: a module for every model, screen and workflow, and the model of a model screen and of a workflow.</summary>
+    public static IEnumerable<(string Kind, string Key)> Parents(ChangeSetItem d)
+    {
+        if (d.Kind == SlugKinds.Module) yield break;
+        yield return (SlugKinds.Module, d.Module);
+        if (d.Kind is SlugKinds.Screen or SlugKinds.Workflow && !string.IsNullOrEmpty(d.Model)) yield return (SlugKinds.Model, Slug.Address(d.Module, d.Model));
+    }
+
+    /// <summary>True when an impact finding is a missing reference (<c>/references/kind/key</c>) to another draft of the same set.</summary>
+    public static bool InSet(string path, IReadOnlySet<(string Kind, string Key)> members)
+    {
+        const string prefix = "/references/";
+        if (!path.StartsWith(prefix, StringComparison.Ordinal)) return false;
+        var rest = path[prefix.Length..];
+        var slash = rest.IndexOf('/');
+        return slash > 0 && members.Contains((rest[..slash], rest[(slash + 1)..]));
+    }
+
+    /// <summary>The address of a definition once published (design §3.4d): <c>/m</c>, <c>/m/x</c>, <c>/m/x/s</c> or <c>/m/s</c>; a workflow at its model.</summary>
+    public static string? Address(ChangeSetItem d) => d.Kind switch
+    {
+        SlugKinds.Module => "/" + d.Module,
+        SlugKinds.Model => $"/{d.Module}/{d.Slug}",
+        SlugKinds.Screen => string.IsNullOrEmpty(d.Model) ? $"/{d.Module}/{d.Slug}" : $"/{d.Module}/{d.Model}/{d.Slug}",
+        SlugKinds.Workflow when !string.IsNullOrEmpty(d.Model) => $"/{d.Module}/{d.Model}",
+        _ => null,
+    };
+
+    public static ChangeSetText SqlNote(string change) => change switch
+    {
+        "create-schema" => new("Creates the schema of the module.", "شِمای ماژول را می‌سازد."),
+        "create-table" => new("Creates the table of the model.", "جدول مدل را می‌سازد."),
+        "add-column" => new("Adds a column (empty for the rows there are).", "ستونی می‌افزاید (برای ردیف‌های موجود خالی)."),
+        "add-index" => new("Adds an index.", "نمایه‌ای می‌افزاید."),
+        "widen-column" => new("Widens a column; no value is lost.", "ستونی را پهن‌تر می‌کند؛ مقداری از دست نمی‌رود."),
+        _ => new(change, change),
+    };
+
+    /// <summary>The fields of the published model that its draft no longer has (a removal waits for a release; the design retires a field instead).</summary>
+    private async Task<IReadOnlyList<string>> RemovedFieldsAsync(ChangeSetItem d, string payload, CancellationToken ct)
+    {
+        if (d.Kind != SlugKinds.Model || await cache.GetPublishedAsync(SlugKinds.Model, d.Key, "core", ct) is not { } published) return [];
+        try
+        {
+            var now = Slug.SlugsIn((JsonNode.Parse(payload) as JsonObject)?["fields"]).ToHashSet(StringComparer.Ordinal);
+            return Slug.SlugsIn((JsonNode.Parse(published.PayloadJson) as JsonObject)?["fields"]).Where(f => !now.Contains(f)).ToList();
+        }
+        catch (JsonException) { return []; }
+    }
+
+    // ------------------------------------------------------------------ send and send back
+
+    /// <summary>A non-admin editor sends an open set that passes the check to the administrators' queue (status ready).</summary>
+    public async Task<ChangeSetOutcome> MarkReadyAsync(int id, string actor, CancellationToken ct = default)
+    {
+        var check = await CheckAsync(id, ct);
+        if (check is null) return Missing;
+        if (check.Set.Status != ChangeSetStatus.Open) return ChangeSetOutcome.Refused("Only an open change set can be sent to be published.", "فقط بستهٔ باز را می‌توان برای انتشار فرستاد.");
+        if (check.Drafts.Count == 0) return Nothing;
+        if (check.Blocked) return BlockedBy(check);
+        return await ChangeSetTables.SetStatusAsync(db, id, [ChangeSetStatus.Open], ChangeSetStatus.Ready, actor, ct)
+            ? ChangeSetOutcome.Done("The change set is ready to publish and waits in the administrators' queue.", "بسته آمادهٔ انتشار است و در صف مدیران منتظر است.")
+            : Moved;
+    }
+
+    /// <summary>A ready set goes back to open (its author changes it, or an administrator sends it back).</summary>
+    public async Task<ChangeSetOutcome> SendBackAsync(int id, string actor, CancellationToken ct = default)
+    {
+        if (await ChangeSetTables.GetAsync(db, id, ct) is null) return Missing;
+        return await ChangeSetTables.SetStatusAsync(db, id, [ChangeSetStatus.Ready], ChangeSetStatus.Open, actor, ct)
+            ? ChangeSetOutcome.Done("The change set is open again.", "بسته دوباره باز است.")
+            : ChangeSetOutcome.Refused("Only a change set that is ready to publish can be sent back.", "فقط بستهٔ آمادهٔ انتشار را می‌توان برگرداند.");
+    }
+
+    // ------------------------------------------------------------------ publish
+
+    /// <summary>
+    /// Publishes every draft of an open or ready set that passes the check, applies the schema of the modules it touches, writes the ledger with the set and marks it published, in one
+    /// transaction; when any part fails nothing is published. An administrator may publish a set they edited themselves.
+    /// </summary>
+    public async Task<ChangeSetOutcome> PublishAsync(int id, string actor, CancellationToken ct = default)
+    {
+        var check = await CheckAsync(id, ct);
+        if (check is null) return Missing;
+        if (check.Set.Status is not (ChangeSetStatus.Open or ChangeSetStatus.Ready))
+            return ChangeSetOutcome.Refused("Only an open or ready change set can be published.", "فقط بستهٔ باز یا آماده منتشر می‌شود.");
+        var drafts = check.Drafts.OrderBy(d => ChangeSetTables.Order(d.Kind)).ToList();
+        if (drafts.Count == 0) return Nothing;
+        if (check.Blocked) return BlockedBy(check);
+        var modules = drafts.Where(d => d.Kind is SlugKinds.Module or SlugKinds.Model).Select(d => d.Module).Distinct(StringComparer.Ordinal).ToList();
+
+        var failure = await InTransactionAsync(id, actor, drafts, async (scope, rolledBack) =>
+        {
+            foreach (var d in drafts)
+            {
+                var defId = await FindAsync(d.Kind, d.Key, ct);
+                var draft = defId is null ? null : await definitions.GetDraftAsync(defId.Value, ct);
+                if (draft is not { Success: true }) return ChangeSetOutcome.Refused($"{d.Reference}: the draft is gone.", $"{d.Reference}: پیش‌نویس دیگر نیست.");
+                if (Refusal(d, await definitions.PublishAsync(defId!.Value, draft.Value!.Info.Revision, actor, ct)) is { } refused) return refused;
+                if (ScopeRefusal(scope) is { } failed) return failed;
+            }
+            var run = await ModelSchemaApplier.ApplyModulesAsync(services, modules, actor, id, ct);
+            if (run.Failed)
+            {
+                rolledBack.AddRange(run.Done);
+                var first = run.Done.First(r => r.Result == "failed");
+                return ChangeSetOutcome.Refused($"The schema could not be changed ({first.Change.Change} {first.Change.Target}: {first.Error}); nothing was published.",
+                    $"شِما تغییر نکرد ({first.Change.Change} {first.Change.Target}: {first.Error})؛ چیزی منتشر نشد.");
+            }
+            return await ChangeSetTables.SetStatusAsync(db, id, [ChangeSetStatus.Open, ChangeSetStatus.Ready], ChangeSetStatus.Published, actor, ct) ? null : Moved;
+        }, ct);
+        return failure ?? ChangeSetOutcome.Done($"The change set was published: {drafts.Count} definition(s), with the schema of {modules.Count} module(s).",
+            $"بسته منتشر شد: {drafts.Count} تعریف، همراه با شِمای {modules.Count} ماژول.");
+    }
+
+    // ------------------------------------------------------------------ undo
+
+    /// <summary>
+    /// Publishes again the version each definition of a published set had before it; a definition the set published first is published no more; a model keeps the fields the set added as retired
+    /// (hidden) fields, so no column and no data is lost. Refused when a definition was published again after the set or has an open draft.
+    /// </summary>
+    public async Task<ChangeSetOutcome> UndoAsync(int id, string actor, CancellationToken ct = default)
+    {
+        var set = await ChangeSetTables.GetAsync(db, id, ct);
+        if (set is null) return Missing;
+        if (set.Status != ChangeSetStatus.Published) return ChangeSetOutcome.Refused("Only a published change set can be undone.", "فقط بستهٔ منتشرشده را می‌توان برگرداند.");
+        var items = (await ChangeSetTables.ItemsAsync(db, id, ct)).Where(i => i.Status is "published" or "retired").OrderByDescending(i => ChangeSetTables.Order(i.Kind)).ToList();
+        if (items.Count == 0) return ChangeSetOutcome.Refused("The change set published nothing to undo.", "این بسته چیزی منتشر نکرده که برگردانده شود.");
+
+        var steps = new List<(ChangeSetItem Item, int DefId, long Revision, int? Previous)>();
+        var refusals = new List<ChangeSetText>();
+        foreach (var item in items)
+        {
+            var defId = await FindAsync(item.Kind, item.Key, ct);
+            var detail = defId is null ? null : await definitions.GetAsync(defId.Value, ct);
+            if (detail is not { Success: true }) { refusals.Add(new($"{item.Reference} no longer exists.", $"{item.Reference} دیگر وجود ندارد.")); continue; }
+            var summary = detail.Value!.Summary;
+            if (summary.PublishedVersion != item.Version)
+            {
+                refusals.Add(new($"{item.Reference}: version {summary.PublishedVersion?.ToString() ?? "-"} is published now, not version {item.Version} of this set; undo or change that first.",
+                    $"{item.Reference}: اکنون نسخهٔ {summary.PublishedVersion?.ToString() ?? "-"} منتشر است، نه نسخهٔ {item.Version} این بسته؛ نخست آن را برگردانید یا تغییر دهید."));
+                continue;
+            }
+            if (summary.HasDraft)
+            {
+                refusals.Add(new($"{item.Reference} has an open draft; publish or discard it first.", $"{item.Reference} پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید."));
+                continue;
+            }
+            var previous = detail.Value.Versions.Where(v => v.Number < item.Version && v.PublishedAtUtc is not null)
+                .OrderByDescending(v => v.PublishedAtUtc).ThenByDescending(v => v.Number).Select(v => (int?)v.Number).FirstOrDefault();
+            steps.Add((item, defId!.Value, summary.Revision, previous));
+        }
+        if (refusals.Count > 0)
+            return new ChangeSetOutcome(false, new(string.Join(" ", refusals.Select(r => r.En)), string.Join(" ", refusals.Select(r => r.Fa))));
+
+        var note = $"Undo of change set {id}";
+        var failure = await InTransactionAsync(id, actor, items, async (scope, _) =>
+        {
+            foreach (var (item, defId, revision, previous) in steps)
+            {
+                ChangeSetOutcome? refused;
+                if (previous is not { } back)
+                    refused = await ChangeSetTables.UnpublishAsync(db, cache, item.Kind, item.Key, actor, ct) ? null
+                        : ChangeSetOutcome.Refused($"{item.Reference} could not be taken out of the published set.", $"{item.Reference} از تعریف‌های منتشرشده بیرون برده نشد.");
+                else if (item.Kind == SlugKinds.Model) refused = await UndoModelAsync(item, defId, revision, back, actor, note, ct);
+                else refused = Refusal(item, await definitions.RollbackAsync(defId, back, revision, actor, ct, note));
+                if (refused is not null) return refused;
+                if (ScopeRefusal(scope) is { } failed) return failed;
+            }
+            return await ChangeSetTables.SetStatusAsync(db, id, [ChangeSetStatus.Published], ChangeSetStatus.Undone, actor, ct) ? null : Moved;
+        }, ct);
+        return failure ?? ChangeSetOutcome.Done("The change set was undone: the previous versions are published again. Added columns stay and the new fields are retired (hidden); no data was lost.",
+            "بسته برگردانده شد: نسخه‌های پیشین دوباره منتشر شدند. ستون‌های افزوده می‌مانند و فیلدهای تازه بازنشسته (پنهان) شدند؛ داده‌ای از دست نرفت.");
+    }
+
+    /// <summary>A model goes back to its previous version plus the fields the set added, retired; without added fields it is a plain rollback.</summary>
+    private async Task<ChangeSetOutcome?> UndoModelAsync(ChangeSetItem item, int defId, long revision, int previous, string actor, string note, CancellationToken ct)
+    {
+        var before = await definitions.GetVersionAsync(defId, previous, ct);
+        var mine = await definitions.GetVersionAsync(defId, item.Version, ct);
+        if (!before.Success || !mine.Success) return ChangeSetOutcome.Refused($"{item.Reference}: a version is missing.", $"{item.Reference}: نسخه‌ای پیدا نشد.");
+        var merged = RetireNewFields(before.Value!.PayloadJson, mine.Value!.PayloadJson);
+        if (merged is null) return Refusal(item, await definitions.RollbackAsync(defId, previous, revision, actor, ct, note));
+        var draft = await definitions.CreateDraftAsync(defId, previous, revision, actor, ct);
+        if (Refusal(item, draft) is { } notOpened) return notOpened;
+        var saved = await definitions.SaveDraftAsync(defId, merged, note, draft.Value!.Info.Revision, actor, ct);
+        if (Refusal(item, saved) is { } notSaved) return notSaved;
+        return Refusal(item, await definitions.PublishAsync(defId, saved.Value!.Info.Revision, actor, ct));
+    }
+
+    /// <summary>
+    /// The payload of the previous model with the fields <paramref name="setJson"/> added appended as retired fields (not required, so a hidden field never blocks a save); null when the set added
+    /// no field. Pure.
+    /// </summary>
+    public static string? RetireNewFields(string beforeJson, string setJson)
+    {
+        JsonObject? before, mine;
+        try { before = JsonNode.Parse(beforeJson) as JsonObject; mine = JsonNode.Parse(setJson) as JsonObject; }
+        catch (JsonException) { return null; }
+        if (before is null || mine is null) return null;
+        var had = Slug.SlugsIn(before["fields"]).ToHashSet(StringComparer.Ordinal);
+        var added = (mine["fields"] as JsonArray ?? []).OfType<JsonObject>().Where(f => KindChecks.Str(f["slug"]) is { } s && !had.Contains(s)).ToList();
+        if (added.Count == 0) return null;
+        if (before["fields"] is not JsonArray fields) { fields = new JsonArray(); before["fields"] = fields; }
+        foreach (var field in added)
+        {
+            var copy = (JsonObject)field.DeepClone();
+            copy.Remove("required");
+            copy["retired"] = true;
+            fields.Add(copy);
+        }
+        return before.ToJsonString();
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    /// <summary>
+    /// Runs <paramref name="body"/> in one database transaction (inside the execution strategy) with the publish scope of the set: a refusal or an exception rolls everything back. Afterwards the
+    /// definition caches drop what they read inside it; a schema change that was rolled back is written to the ledger as failed.
+    /// </summary>
+    private async Task<ChangeSetOutcome?> InTransactionAsync(int id, string actor, IReadOnlyList<ChangeSetItem> items, Func<DefinitionPublishScope, List<SchemaResult>, Task<ChangeSetOutcome?>> body,
+        CancellationToken ct)
+    {
+        var rolledBack = new List<SchemaResult>();
+        ChangeSetOutcome? failure = null;
+        try
+        {
+            var strategy = db.Database.CreateExecutionStrategy();
+            await strategy.ExecuteAsync(async () =>
+            {
+                rolledBack.Clear();
+                db.ChangeTracker.Clear();
+                await using var tx = await db.Database.BeginTransactionAsync(ct);
+                using var scope = DefinitionPublishScope.Begin(id);
+                failure = await body(scope, rolledBack);
+                if (failure is null) { await tx.CommitAsync(ct); return; }
+                try { await tx.RollbackAsync(ct); }
+                catch (Exception ex) when (ex is InvalidOperationException or System.Data.Common.DbException) { }   // the server rolled it back already
+            });
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogError(ex, "Change set {Id}: the transaction failed and was rolled back.", id);
+            failure = ChangeSetOutcome.Refused($"Nothing was changed: {ex.Message}", $"هیچ چیز تغییر نکرد: {ex.Message}");
+        }
+        finally
+        {
+            db.ChangeTracker.Clear();
+            foreach (var kind in SlugKinds.DefinitionKinds) cache.Forget(kind, items.Where(i => i.Kind == kind).Select(i => i.Key));
+        }
+        if (failure is not null && rolledBack.Count > 0)
+        {
+            try { await ModelSchemaApplier.WriteFailedAsync(services, rolledBack, actor, id, ct); }
+            catch (Exception ex) when (ex is not OperationCanceledException) { log.LogError(ex, "Change set {Id}: the failed schema changes could not be written to the ledger.", id); }
+        }
+        if (failure is not null) log.LogWarning("Change set {Id} was not changed: {Reason}", id, failure.Message.En);
+        return failure;
+    }
+
+    private async Task<int?> FindAsync(string kind, string key, CancellationToken ct)
+        => await db.Definitions.AsNoTracking().Where(d => d.AppKey == "core" && d.Kind == kind && d.Key == key).Select(d => (int?)d.DefinitionId).FirstOrDefaultAsync(ct);
+
+    private static ChangeSetOutcome? Refusal<T>(ChangeSetItem item, DefinitionOutcome<T> outcome)
+    {
+        if (outcome.Success) return null;
+        var first = outcome.Errors?.FirstOrDefault();
+        var reason = first is null ? outcome.Code ?? "refused" : $"{first.Pointer} {first.Message}".Trim();
+        return ChangeSetOutcome.Refused($"{item.Reference}: {reason}; nothing was changed.", $"{item.Reference}: {reason}؛ چیزی تغییر نکرد.");
+    }
+
+    private static ChangeSetOutcome? ScopeRefusal(DefinitionPublishScope scope)
+        => scope.Problems.Count == 0 ? null : ChangeSetOutcome.Refused($"{scope.Problems[0]}; nothing was changed.", $"{scope.Problems[0]}؛ چیزی تغییر نکرد.");
+
+    private static ChangeSetOutcome BlockedBy(ChangeSetCheck check)
+    {
+        var blocked = check.Findings.Where(f => f.Severity == "blocked").ToList();
+        var first = blocked[0];
+        return ChangeSetOutcome.Refused($"The check found {blocked.Count} problem(s) that stop the publish; the first: {first.Item} {first.Message.En}",
+            $"بررسی {blocked.Count} مشکل یافت که مانع انتشار است؛ نخستین: {first.Item} {first.Message.Fa}");
+    }
+}
