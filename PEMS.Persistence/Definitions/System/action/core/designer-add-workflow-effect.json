@@ -18,7 +18,7 @@
       "en": "The effect was added to the transition.",
       "fa": "اثر به گذار افزوده شد."
     },
-    "redirect": "/p/designer-workflow-effects?key={module}.{model}&transition={item}",
+    "redirect": "/p/designer-workflow-effects?key={module}.{model}&module={module}&transition={item}",
     "parameters": {
       "model": "Designer",
       "action": "AddWorkflowEffect",

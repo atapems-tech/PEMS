@@ -28,7 +28,7 @@
               "en": "Back to the workflow",
               "fa": "بازگشت به گردش‌کار"
             },
-            "href": "/p/designer-workflow?key={{params.key|url}}"
+            "href": "/p/designer-workflow?key={{params.key|url}}&module={{params.module|url}}"
           }
         },
         {

@@ -1,0 +1,100 @@
+{
+  "kind": "form",
+  "key": "designer-module-model",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Create a model in a module",
+    "fa": "ساخت مدل در ماژول"
+  },
+  "description": {
+    "en": "Create a model in a module (module page)",
+    "fa": "ساخت یک مدل در ماژول (صفحه‌ی ماژول)"
+  },
+  "payload": {
+    "id": "designer-module-model",
+    "title": {
+      "en": "Create a model",
+      "fa": "ساخت مدل"
+    },
+    "submitLabel": {
+      "en": "Create",
+      "fa": "ساختن"
+    },
+    "actionKey": "designer-create-model",
+    "permission": "Definitions.Create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "load": {
+      "model": "Designer",
+      "action": "ModuleValues",
+      "args": {
+        "module": "param:module"
+      }
+    },
+    "fields": [
+      {
+        "name": "module",
+        "label": {
+          "en": "Module",
+          "fa": "ماژول"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 60
+      },
+      {
+        "name": "models",
+        "label": {
+          "en": "Slugs of the models of the module",
+          "fa": "شناسه‌ی مدل‌های ماژول"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 8000
+      },
+      {
+        "name": "titleEn",
+        "label": {
+          "en": "Name (English)",
+          "fa": "نام (انگلیسی)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200,
+        "autoFocus": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "en": "Name (Persian)",
+          "fa": "نام (فارسی)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "slug",
+        "label": {
+          "en": "Slug",
+          "fa": "شناسه"
+        },
+        "kind": "text",
+        "maxLength": 60,
+        "helpText": {
+          "en": "Made from the English name; unique among the models of this module. It names the table and the addresses of the model, so it is fixed once published.",
+          "fa": "از نام انگلیسی ساخته می‌شود و در میان مدل‌های همین ماژول یکتاست. نام جدول و نشانی‌های مدل است، پس پس از انتشار ثابت می‌ماند."
+        },
+        "slugFrom": "titleEn",
+        "slugCheck": {
+          "url": "/d/slug-available?f.kind=eq:model",
+          "scope": {
+            "module": "module",
+            "taken": "models"
+          }
+        }
+      }
+    ]
+  }
+}

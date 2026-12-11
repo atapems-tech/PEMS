@@ -1,0 +1,201 @@
+using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
+using PEMS.Web.Definitions;
+using PEMS.Web.Navigation;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>
+/// SCRUM-1258 (W2-C of SCRUM-1250, design §3.1a, §3.2, §3.4d): a published model with no screen of its own gets its list, detail and form, its save, delete and export actions, its option source
+/// and a menu entry, all from its slugs; a written screen wins; a stored definition of the same key wins. Synthetic data only.
+/// </summary>
+public sealed class ModelDefaultsTests
+{
+    private const string ModelPayload = """
+        { "titleField": "title",
+          "fields": [
+            { "slug": "title", "type": "text", "maxLength": 120, "required": true, "title": { "fa": "عنوان", "en": "Title" } },
+            { "slug": "note", "type": "text", "multiline": true, "title": { "fa": "یادداشت", "en": "Note" } },
+            { "slug": "score", "type": "decimal", "precision": 9, "scale": 2, "title": { "fa": "امتیاز", "en": "Score" } },
+            { "slug": "kind", "type": "choice", "title": { "fa": "نوع", "en": "Kind" }, "choices": [ { "slug": "open", "title": { "fa": "باز", "en": "Open" } } ] },
+            { "slug": "project", "type": "lookup", "target": "survey.project", "title": { "fa": "پروژه", "en": "Project" } } ] }
+        """;
+
+    private static PublishedDefinition Model(string key = "survey.question") => new("model", key, "core", 3, ModelPayload, "h1", """{ "fa": "پرسش", "en": "Question" }""");
+
+    private static ModelInfo Info() => ModelInfo.From(Model())!;
+
+    private sealed class Store(params PublishedDefinition[] definitions) : IDefinitionStore
+    {
+        public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult(definitions.FirstOrDefault(d => d.Kind == kind && d.Key == key));
+        public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<PublishedDefinition>>(definitions.Where(d => d.Kind == kind).ToList());
+    }
+
+    [Fact]
+    public void The_model_gives_its_titles_and_the_text_resources_win()
+    {
+        var info = Info();
+        Assert.Equal(("survey.question", "/survey/question"), (info.Key, info.Address));
+        Assert.Equal("Question", (string?)info.Title["en"]);
+        Assert.Equal("عنوان", (string?)info.Field("title")!.Label["fa"]);
+        var texts = ModelInfo.From(Model(), (key, language) => key == "survey.question.title" && language == "en" ? "Heading" : null)!;
+        Assert.Equal(("Heading", "عنوان"), ((string?)texts.Field("title")!.Label["en"], (string?)texts.Field("title")!.Label["fa"]));
+        Assert.Null(ModelInfo.From(Model("km-category")));
+    }
+
+    [Fact]
+    public void The_list_shows_the_fields_with_open_edit_delete_new_and_export()
+    {
+        var page = ModelDefaults.ListPage(Info());
+        var args = page["args"]!.AsObject();
+        Assert.Equal(("entity-list", "survey.question.read"), ((string?)page["template"], (string?)page["permission"]));
+        Assert.Equal(("/d/survey.question", "/survey/question/new", "/api/survey/question/export"), ((string?)args["url"], (string?)args["newUrl"], (string?)args["exportUrl"]));
+        var keys = args["columns"]!.AsArray().Select(c => (string?)c!["key"]).ToList();
+        Assert.Equal(new[] { "title", "score", "kind_label", "project_label", "_actions" }, keys);   // a multiline text stays out of the list
+        var actions = args["columns"]!.AsArray().Last()!["actions"]!.AsArray().Select(a => (string?)a!["url"]).ToList();
+        Assert.Equal(new[] { "/survey/question/{id}", "/survey/question/{id}/edit", "/a/survey.question.delete" }, actions);
+    }
+
+    [Fact]
+    public void The_grid_reads_every_field_with_the_labels_of_lookups_and_choices()
+    {
+        var grid = ModelDefaults.Grid(Info(), null, new Dictionary<string, string?> { ["survey.project"] = "name" });
+        var p = grid["parameters"]!.AsObject();
+        Assert.Equal("survey.question", (string?)p["recordType"]);
+        Assert.Contains("is-active", p["fields"]!.AsArray().Select(f => (string?)f));
+        Assert.Equal("-created-at", (string?)p["sort"]![0]);
+        Assert.Equal(new[] { "title", "note" }, p["search"]!.AsArray().Select(f => (string?)f));
+        var lookups = p["lookups"]!.AsArray();
+        Assert.Equal("name", (string?)lookups.Single(l => (string?)l!["field"] == "project")!["label"]);
+        Assert.Null(lookups.Single(l => (string?)l!["field"] == "kind")!["label"]);
+        Assert.Empty(new RecordGridProvider(null!).ValidateParameters(p));
+    }
+
+    [Fact]
+    public void The_form_writes_the_fields_by_their_types_and_saves_through_one_action()
+    {
+        var form = ModelDefaults.Form(Info());
+        Assert.Equal(("survey.question.save", "survey.question.write"), ((string?)form["actionKey"], (string?)form["permission"]));
+        var fields = form["fields"]!.AsArray().Select(f => f!.AsObject()).ToDictionary(f => (string)f["name"]!);
+        Assert.Equal(("text", 120, true), ((string?)fields["title"]["kind"], (int?)fields["title"]["maxLength"], (bool?)fields["title"]["required"]));
+        Assert.Equal("textArea", (string?)fields["note"]["kind"]);
+        Assert.Equal("0.01", (string?)fields["score"]["step"]);
+        Assert.Equal("open", (string?)fields["kind"]["options"]![0]!["value"]);
+        Assert.Equal("survey.project.options", (string?)fields["project"]["optionsFrom"]);
+        Assert.NotNull(form["modes"]!["create"]);
+        Assert.NotNull(form["modes"]!["edit"]);
+
+        var save = ModelDefaults.SaveAction(Info());
+        Assert.Equal(("record.save", "/survey/question/{id}"), ((string?)save["handler"], (string?)save["redirect"]));
+        Assert.Empty(new RecordSaveAction(null!).ValidateParameters(save["parameters"]!.AsObject()));
+        Assert.Equal("survey.question", (string?)ModelDefaults.ExportAction(Info())["parameters"]!["dataSource"]);
+    }
+
+    [Fact]
+    public void A_screen_arranges_the_derived_screen()
+    {
+        var arrangement = ScreenArrangement.From(JsonNode.Parse("""{ "purpose": "list", "fields": ["kind", "title", "missing"], "sort": "title" }""")!.AsObject());
+        var keys = ModelDefaults.ListPage(Info(), arrangement)["args"]!["columns"]!.AsArray().Select(c => (string?)c!["key"]).ToList();
+        Assert.Equal(new[] { "kind_label", "title", "_actions" }, keys);
+        Assert.Equal("title", (string?)ModelDefaults.Grid(Info(), arrangement)["parameters"]!["sort"]![0]);
+    }
+
+    [Fact]
+    public async Task The_store_derives_what_is_not_stored_and_a_stored_definition_wins()
+    {
+        var storedPage = new PublishedDefinition("page", "survey.question", "core", 1, """{ "layout": "list-page" }""", "s1");
+        var store = new DerivedModelStore(new Store(Model(), storedPage));
+        Assert.Same(storedPage, await store.GetPublishedAsync("page", "survey.question"));
+        Assert.Equal("entity-details", (string?)JsonNode.Parse((await store.GetPublishedAsync("page", "survey.question._detail"))!.PayloadJson)!["template"]);
+        Assert.NotNull(await store.GetPublishedAsync("form", "survey.question"));
+        Assert.NotNull(await store.GetPublishedAsync("data-source", "survey.question"));
+        Assert.NotNull(await store.GetPublishedAsync("data-source", "survey.question.options"));
+        foreach (var action in ModelDefaults.Actions) Assert.NotNull(await store.GetPublishedAsync("action", "survey.question." + action));
+        Assert.Null(await store.GetPublishedAsync("page", "survey.other"));
+        Assert.Null(await store.GetPublishedAsync("page", "survey.question.board"));   // no such screen
+        Assert.Empty(await store.ListPublishedAsync("data-source"));                    // lists hold the stored definitions only
+    }
+
+    [Fact]
+    public async Task A_written_screen_wins_over_the_derived_one()
+    {
+        var screen = new PublishedDefinition("screen", "survey.question.list", "core", 1, """{ "purpose": "list", "fields": ["title"] }""", "c1");
+        var board = new PublishedDefinition("screen", "survey.question.board", "core", 1, """{ "purpose": "dashboard", "page": { "layout": "dashboard" } }""", "c2");
+        var store = new DerivedModelStore(new Store(Model(), screen, board));
+        var list = JsonNode.Parse((await store.GetPublishedAsync("page", "survey.question"))!.PayloadJson)!;
+        Assert.Equal(new[] { "title", "_actions" }, list["args"]!["columns"]!.AsArray().Select(c => (string?)c!["key"]));
+        var whole = JsonNode.Parse((await store.GetPublishedAsync("page", "survey.question.board"))!.PayloadJson)!;
+        Assert.Equal(("dashboard", "survey.question.read"), ((string?)whole["layout"], (string?)whole["permission"]));
+    }
+
+    [Fact]
+    public void Every_module_with_models_gets_a_menu_section_with_a_link_per_model()
+    {
+        var module = new PublishedDefinition("module", "survey", "core", 1, """{ "order": 40 }""", "m1", """{ "fa": "نظرسنجی", "en": "Surveys" }""");
+        var menus = ModelDefaults.Menus([module], [Info()], new HashSet<string>());
+        var menu = Assert.Single(menus);
+        Assert.Equal("survey.menu", menu.Key);
+        Assert.Empty(new MenuDefinitionKind().Validate(menu.PayloadJson, new DefinitionLimits()));
+        var items = MenuDefinitions.From(menus);
+        var link = items.Single(i => i.Key == "survey.question");
+        Assert.Equal(("/survey/question", "survey-module", "Perm:survey.question.read"), (link.ExternalPath, link.ParentKey, link.VisibilityRule));
+        Assert.Empty(ModelDefaults.Menus([module], [Info()], new HashSet<string> { "survey.menu" }));   // a stored menu wins
+        Assert.Empty(ModelDefaults.Menus([], [Info()], new HashSet<string>()));                          // no published module, no menu
+    }
+
+    [Theory]
+    [InlineData("Perm:survey.question.read", true)]
+    [InlineData("Perm:Stock.View", true)]
+    [InlineData("Perm:survey..read", false)]
+    [InlineData("Perm:read", false)]
+    public void A_menu_rule_may_name_a_slug_permission(string rule, bool valid)
+    {
+        Assert.Equal(valid, NavigationRuleEvaluator.Validate(rule).Count == 0);
+        if (valid) Assert.Equal(rule == "Perm:Stock.View" ? ("Stock", "View") : ("survey.question", "read"), NavigationRuleEvaluator.PermParts(rule[5..])!.Value);
+    }
+
+    [Theory]
+    [InlineData("/survey/question", "/p/survey.question")]
+    [InlineData("/survey/question/", "/p/survey.question")]
+    [InlineData("/survey/question/new", "/f/survey.question")]
+    [InlineData("/survey/question/7", "/p/survey.question._detail?id=7")]
+    [InlineData("/survey/question/7/edit", "/f/survey.question/7")]
+    [InlineData("/survey/question/board", "/p/survey.question.board")]
+    [InlineData("/survey/question/entry", "/f/survey.question.entry")]
+    [InlineData("/survey/home", "/p/survey.home")]
+    [InlineData("/survey/question/9/delete", null)]
+    [InlineData("/survey/question/missing", null)]
+    [InlineData("/survey/other", null)]
+    public async Task A_slug_address_goes_to_the_generic_host(string path, string? expected)
+    {
+        var models = new HashSet<string> { "survey.question" };
+        var screens = new Dictionary<string, bool> { ["survey.question.board"] = false, ["survey.question.entry"] = true, ["survey.home"] = false };
+        var segments = ModelAddresses.Segments(path);
+        Assert.NotNull(segments);
+        var target = await ModelAddresses.RewriteAsync(segments!, key => Task.FromResult(models.Contains(key)),
+            key => Task.FromResult(screens.TryGetValue(key, out var form) ? (true, form) : (false, false)));
+        Assert.Equal(expected, target);
+    }
+
+    [Theory]
+    [InlineData("/p/survey.question")]
+    [InlineData("/api/survey/question")]
+    [InlineData("/admin/model")]
+    [InlineData("/account/login")]
+    [InlineData("/Home/Index")]
+    [InlineData("/survey")]
+    [InlineData("/css/site.css")]
+    [InlineData("/survey/new")]
+    public void Reserved_and_other_paths_are_never_slug_addresses(string path) => Assert.Null(ModelAddresses.Segments(path));
+
+    [Fact]
+    public void A_screen_is_a_form_by_its_purpose_or_its_own_form()
+    {
+        Assert.True(ModelAddresses.IsForm("""{ "purpose": "form" }"""));
+        Assert.True(ModelAddresses.IsForm("""{ "purpose": "custom", "form": { "fields": [] } }"""));
+        Assert.False(ModelAddresses.IsForm("""{ "purpose": "list" }"""));
+        Assert.False(ModelAddresses.IsForm("not json"));
+    }
+}

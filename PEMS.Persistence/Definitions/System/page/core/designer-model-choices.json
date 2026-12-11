@@ -28,7 +28,7 @@
               "en": "Back to the model",
               "fa": "بازگشت به مدل"
             },
-            "href": "/p/designer-model?key={{params.key|url}}"
+            "href": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}"
           }
         },
         {

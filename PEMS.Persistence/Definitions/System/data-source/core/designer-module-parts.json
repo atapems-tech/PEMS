@@ -1,0 +1,28 @@
+{
+  "kind": "data-source",
+  "key": "designer-module-parts",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Designer: parts of a module",
+    "fa": "طراح: اجزای یک ماژول"
+  },
+  "description": {
+    "en": "The models, workflows or screens of a module (f.module=eq:slug&f.kind=eq:model|workflow|screen).",
+    "fa": "مدل‌ها، گردش‌کارها یا صفحه‌های یک ماژول (f.module=eq:slug&f.kind=eq:model|workflow|screen)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "permission": "Definitions.View",
+    "parameters": {
+      "model": "Designer",
+      "action": "ModuleParts",
+      "args": {
+        "module": "param:module",
+        "kind": "param:kind",
+        "culture": "context:culture"
+      }
+    }
+  }
+}

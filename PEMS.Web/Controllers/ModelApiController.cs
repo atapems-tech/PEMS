@@ -1,0 +1,122 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Mvc;
+using PEMS.Application.Definitions;
+using PEMS.Web.Definitions;
+using PEMS.Web.Security;
+
+namespace PEMS.Web.Controllers;
+
+/// <summary>
+/// SCRUM-1258 (W2-C of SCRUM-1250, design §3.4d): the API of a model, <c>/api/{module}/{model}</c>, over the same definitions as its screens (derived from the model unless written):
+/// <list type="bullet">
+/// <item><c>GET /api/m/x</c>: the rows of the grid data source <c>m.x</c> with the standard grid query (page, pageSize, sort, q, f.field=op:value), <c>{ items, total }</c>;</item>
+/// <item><c>GET /api/m/x/{id}</c>: one row; <c>GET /api/m/x/export</c>: the rows as a file (action <c>m.x.export</c>, narrowed by the same query);</item>
+/// <item><c>POST /api/m/x</c>: a new row (action <c>m.x.save</c>), <c>PUT /api/m/x/{id}</c>: a change, <c>DELETE /api/m/x/{id}</c>: a delete (action <c>m.x.delete</c>), with the antiforgery token.</item>
+/// </list>
+/// The definitions decide who may (<c>m.x.read</c>, <c>m.x.write</c>); a model that is not published, or whose module is switched off, is a 404. The fixed <c>/api/v1</c> routes win over these.
+/// </summary>
+[Route("api/{module}/{model}")]
+public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor actions, ICurrentUserService currentUser) : Controller
+{
+    private const int MaxBody = 65536;
+
+    private List<string> Roles() => User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList();
+
+    private static string? KeyOf(string module, string model)
+        => Slug.IsValid(module) && !Slug.IsReserved(SlugKinds.Module, module) && Slug.IsValid(model) && !Slug.IsReserved(SlugKinds.Model, model) ? Slug.Address(module, model) : null;
+
+    [HttpGet("")]
+    public async Task<IActionResult> List(string module, string model, CancellationToken ct)
+    {
+        if (KeyOf(module, model) is not { } key) return NotFound();
+        var query = Request.Query.Select(q => new KeyValuePair<string, string?>(q.Key, q.Value.ToString()));
+        return Answer(await data.QueryAsync(key, query, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, Roles(), currentUser.UserName, "core", ct), all: true);
+    }
+
+    [HttpGet("{id:int:min(1)}")]
+    public async Task<IActionResult> One(string module, string model, int id, CancellationToken ct)
+    {
+        if (KeyOf(module, model) is not { } key) return NotFound();
+        var query = new[] { new KeyValuePair<string, string?>("f.id", "eq:" + id.ToString(CultureInfo.InvariantCulture)), new KeyValuePair<string, string?>("pageSize", "1") };
+        return Answer(await data.QueryAsync(key, query, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, Roles(), currentUser.UserName, "core", ct), all: false);
+    }
+
+    [HttpGet("export")]
+    public async Task<IActionResult> Export(string module, string model, CancellationToken ct)
+    {
+        if (KeyOf(module, model) is not { } key) return NotFound();
+        var values = Request.Query.Where(q => q.Key.Length <= 64).Take(100).ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.Ordinal);
+        return await RunAsync(key + ".export", values, ct);
+    }
+
+    [HttpPost("")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(string module, string model, CancellationToken ct)
+    {
+        if (KeyOf(module, model) is not { } key) return NotFound();
+        var values = await ValuesAsync(ct);
+        values.Remove("id");   // a new row; the id is the database's
+        return await RunAsync(key + ".save", values, ct);
+    }
+
+    [HttpPut("{id:int:min(1)}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Update(string module, string model, int id, CancellationToken ct)
+    {
+        if (KeyOf(module, model) is not { } key) return NotFound();
+        var values = await ValuesAsync(ct);
+        values["id"] = id.ToString(CultureInfo.InvariantCulture);
+        return await RunAsync(key + ".save", values, ct);
+    }
+
+    [HttpDelete("{id:int:min(1)}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(string module, string model, int id, CancellationToken ct)
+    {
+        if (KeyOf(module, model) is not { } key) return NotFound();
+        return await RunAsync(key + ".delete", new Dictionary<string, string?>(StringComparer.Ordinal) { ["id"] = id.ToString(CultureInfo.InvariantCulture) }, ct);
+    }
+
+    private IActionResult Answer(DataResult result, bool all) => result.Status switch
+    {
+        DataStatus.Ok when all => Json(new { items = result.Items, total = result.Total }),
+        DataStatus.Ok => result.Items is { Count: > 0 } items ? Json(items[0]) : NotFound(),
+        DataStatus.Forbidden => Forbid(),
+        DataStatus.Invalid => BadRequest(new { error = result.Error }),
+        _ => NotFound(),
+    };
+
+    private async Task<Dictionary<string, string?>> ValuesAsync(CancellationToken ct)
+    {
+        if (!Request.HasJsonContentType())
+            return Request.HasFormContentType
+                ? Request.Form.Where(p => p.Key != "__RequestVerificationToken").Take(100).ToDictionary(p => p.Key, p => (string?)p.Value.ToString(), StringComparer.Ordinal)
+                : new Dictionary<string, string?>(StringComparer.Ordinal);
+        using var limited = new MemoryStream();
+        await Request.Body.CopyToAsync(limited, ct);
+        if (limited.Length is 0 or > MaxBody) return new Dictionary<string, string?>(StringComparer.Ordinal);
+        limited.Position = 0;
+        try
+        {
+            using var document = await System.Text.Json.JsonDocument.ParseAsync(limited, cancellationToken: ct);
+            return ActionValues.FromJson(document.RootElement.Clone());
+        }
+        catch (System.Text.Json.JsonException) { return new Dictionary<string, string?>(StringComparer.Ordinal); }
+    }
+
+    private async Task<IActionResult> RunAsync(string actionKey, Dictionary<string, string?> values, CancellationToken ct)
+    {
+        var result = await actions.RunAsync(actionKey, new ActionInvocation(values, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, Roles(), currentUser.UserName, null,
+            HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString()), "core", ct);
+        if (result.Status == ActionStatus.Ok && result.Outcome?.File is { } produced) return File(produced.Bytes, produced.ContentType, produced.FileName);
+        var text = (result.Status == ActionStatus.Ok ? result.Message : result.Outcome?.FormError ?? result.Outcome?.FieldErrors?.Values.FirstOrDefault())?.Resolve(CultureInfo.CurrentUICulture);
+        return result.Status switch
+        {
+            ActionStatus.Ok => Json(new { ok = true, message = text, id = result.Outcome?.Returned?.GetValueOrDefault("id") }),
+            ActionStatus.Refused => BadRequest(new { ok = false, error = text, errors = ErrorShape.FromOutcome(result.Outcome!, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName) }),
+            ActionStatus.StepUpRequired => StatusCode(428, new { ok = false, stepUp = true, options = result.StepUpOptionsJson, error = text }),
+            ActionStatus.Forbidden => StatusCode(403, new { ok = false }),
+            _ => NotFound(new { ok = false }),
+        };
+    }
+}

@@ -1,0 +1,104 @@
+{
+  "kind": "form",
+  "key": "designer-module-settings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Module settings",
+    "fa": "تنظیمات ماژول"
+  },
+  "description": {
+    "en": "The name, enabled flag, menu order and licence key of a module (module page)",
+    "fa": "نام، روشن بودن، ترتیب منو و کلید مجوز یک ماژول (صفحه‌ی ماژول)"
+  },
+  "payload": {
+    "id": "designer-module-settings",
+    "title": {
+      "en": "Module settings",
+      "fa": "تنظیمات ماژول"
+    },
+    "submitLabel": {
+      "en": "Save in the draft",
+      "fa": "ذخیره در پیش‌نویس"
+    },
+    "actionKey": "designer-save-module",
+    "permission": "Definitions.Edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "load": {
+      "model": "Designer",
+      "action": "ModuleValues",
+      "args": {
+        "module": "param:module"
+      }
+    },
+    "fields": [
+      {
+        "name": "module",
+        "label": {
+          "en": "Module",
+          "fa": "ماژول"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 60
+      },
+      {
+        "name": "titleEn",
+        "label": {
+          "en": "Name (English)",
+          "fa": "نام (انگلیسی)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200,
+        "autoFocus": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "en": "Name (Persian)",
+          "fa": "نام (فارسی)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "enabled",
+        "label": {
+          "en": "Enabled (its pages and menu are shown)",
+          "fa": "روشن (صفحه‌ها و منویش نمایش داده می‌شوند)"
+        },
+        "kind": "switch",
+        "span": 2
+      },
+      {
+        "name": "order",
+        "label": {
+          "en": "Menu order",
+          "fa": "ترتیب در منو"
+        },
+        "kind": "number",
+        "helpText": {
+          "en": "A whole number, 0 or more; smaller comes first. Empty: after the numbered ones.",
+          "fa": "عددی درست، ۰ یا بیشتر؛ کوچک‌تر زودتر می‌آید. خالی: پس از شماره‌دارها."
+        }
+      },
+      {
+        "name": "license",
+        "label": {
+          "en": "Licence key",
+          "fa": "کلید مجوز"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "dir": "ltr",
+        "helpText": {
+          "en": "The licence the module needs; empty: no licence.",
+          "fa": "مجوزی که ماژول لازم دارد؛ خالی: بدون مجوز."
+        }
+      }
+    ]
+  }
+}

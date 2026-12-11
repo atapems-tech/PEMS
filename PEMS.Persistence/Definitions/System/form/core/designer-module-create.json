@@ -1,0 +1,115 @@
+{
+  "kind": "form",
+  "key": "designer-module-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Create a module",
+    "fa": "ساخت ماژول"
+  },
+  "description": {
+    "en": "Create a module (module page)",
+    "fa": "ساخت یک ماژول (صفحه‌ی ماژول)"
+  },
+  "payload": {
+    "id": "designer-module-create",
+    "title": {
+      "en": "Create a module",
+      "fa": "ساخت ماژول"
+    },
+    "submitLabel": {
+      "en": "Create",
+      "fa": "ساختن"
+    },
+    "actionKey": "designer-create-module",
+    "permission": "Definitions.Create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "load": {
+      "model": "Designer",
+      "action": "ModuleValues",
+      "args": {
+        "module": "param:module"
+      }
+    },
+    "fields": [
+      {
+        "name": "taken",
+        "label": {
+          "en": "Slugs of the other modules",
+          "fa": "شناسه‌ی ماژول‌های دیگر"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 8000
+      },
+      {
+        "name": "titleEn",
+        "label": {
+          "en": "Name (English)",
+          "fa": "نام (انگلیسی)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200,
+        "autoFocus": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "en": "Name (Persian)",
+          "fa": "نام (فارسی)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "slug",
+        "label": {
+          "en": "Slug",
+          "fa": "شناسه"
+        },
+        "kind": "text",
+        "maxLength": 60,
+        "helpText": {
+          "en": "Made from the English name; unique in the whole system. It is the first part of every address of the module, so it is fixed once published.",
+          "fa": "از نام انگلیسی ساخته می‌شود و در کل سامانه یکتاست. بخش نخست هر نشانی ماژول است، پس پس از انتشار ثابت می‌ماند."
+        },
+        "slugFrom": "titleEn",
+        "slugCheck": {
+          "url": "/d/slug-available?f.kind=eq:module",
+          "scope": {
+            "taken": "taken"
+          }
+        }
+      },
+      {
+        "name": "order",
+        "label": {
+          "en": "Menu order",
+          "fa": "ترتیب در منو"
+        },
+        "kind": "number",
+        "helpText": {
+          "en": "A whole number, 0 or more; smaller comes first. Empty: after the numbered ones.",
+          "fa": "عددی درست، ۰ یا بیشتر؛ کوچک‌تر زودتر می‌آید. خالی: پس از شماره‌دارها."
+        }
+      },
+      {
+        "name": "license",
+        "label": {
+          "en": "Licence key",
+          "fa": "کلید مجوز"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "dir": "ltr",
+        "helpText": {
+          "en": "The licence the module needs; empty: no licence.",
+          "fa": "مجوزی که ماژول لازم دارد؛ خالی: بدون مجوز."
+        }
+      }
+    ]
+  }
+}

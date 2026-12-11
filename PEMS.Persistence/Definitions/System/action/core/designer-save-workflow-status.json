@@ -18,7 +18,7 @@
       "en": "The status was saved in the draft of the workflow.",
       "fa": "وضعیت در پیش‌نویس گردش‌کار ذخیره شد."
     },
-    "redirect": "/p/designer-workflow?key={module}.{model}",
+    "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
     "parameters": {
       "model": "Designer",
       "action": "SaveWorkflowStatus",

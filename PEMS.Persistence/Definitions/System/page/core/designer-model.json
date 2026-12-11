@@ -25,10 +25,10 @@
           },
           "inputs": {
             "label": {
-              "en": "Definition workbench",
-              "fa": "میز کار تعریف‌ها"
+              "en": "Back to the module",
+              "fa": "بازگشت به ماژول"
             },
-            "href": "/p/definition-workbench"
+            "href": "/p/designer-module?module={{params.module|url}}"
           }
         },
         {
@@ -56,7 +56,7 @@
               "en": "Workflow of the model",
               "fa": "گردش‌کار مدل"
             },
-            "href": "/p/designer-workflow?key={{params.key|url}}"
+            "href": "/p/designer-workflow?key={{params.key|url}}&module={{params.module|url}}"
           }
         },
         {
@@ -311,7 +311,7 @@
                       "en": "Choices",
                       "fa": "گزینه‌ها"
                     },
-                    "url": "/p/designer-model-choices?key={{params.key|url}}&field={raw.slug}",
+                    "url": "/p/designer-model-choices?key={{params.key|url}}&module={{params.module|url}}&field={raw.slug}",
                     "method": "get",
                     "icon": "bi-list-ul",
                     "showWhen": "row.type == 'choice' || row.type == 'status'"

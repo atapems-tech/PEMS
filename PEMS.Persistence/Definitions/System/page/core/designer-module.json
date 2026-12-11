@@ -1,0 +1,697 @@
+{
+  "kind": "page",
+  "key": "designer-module",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Module page",
+    "fa": "صفحه‌ی ماژول"
+  },
+  "description": {
+    "en": "One module (open it with ?module=slug): its models, workflows and screens, its menu order, enabled flag and licence key",
+    "fa": "یک ماژول (با ?module=slug باز کنید): مدل‌ها، گردش‌کارها و صفحه‌هایش، ترتیب منو، روشن بودن و کلید مجوز"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "designer-module",
+    "permission": "Definitions.View",
+    "regions": {
+      "header": [
+        {
+          "id": "back",
+          "component": "button",
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
+            "label": {
+              "en": "Back to the modules",
+              "fa": "بازگشت به ماژول‌ها"
+            },
+            "href": "/p/designer-modules"
+          }
+        },
+        {
+          "id": "settings",
+          "component": "button",
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
+            "label": {
+              "en": "Settings",
+              "fa": "تنظیمات"
+            },
+            "href": "/f/designer-module-settings?module={{params.module|url}}"
+          }
+        },
+        {
+          "id": "add-model",
+          "component": "button",
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
+            "label": {
+              "en": "Create a model",
+              "fa": "ساخت مدل"
+            },
+            "href": "/f/designer-module-model?module={{params.module|url}}"
+          }
+        },
+        {
+          "id": "validate",
+          "component": "action-button",
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
+            "action": "definition-editor-validate",
+            "label": {
+              "en": "Validate",
+              "fa": "اعتبارسنجی"
+            },
+            "values": {
+              "id": "core:module:{{params.module}}"
+            }
+          }
+        },
+        {
+          "id": "publish",
+          "component": "action-button",
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
+            "action": "definition-editor-publish",
+            "label": {
+              "en": "Publish",
+              "fa": "انتشار"
+            },
+            "values": {
+              "id": "core:module:{{params.module}}"
+            },
+            "confirm": {
+              "en": "Publish the draft?",
+              "fa": "پیش‌نویس منتشر شود؟"
+            }
+          }
+        },
+        {
+          "id": "editor",
+          "component": "button",
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
+            "label": {
+              "en": "Open in the definition editor",
+              "fa": "باز کردن در ویرایشگر تعریف"
+            },
+            "href": "/p/definition-editor?ref=core:module:{{params.module|url}}&pointer=%2F"
+          }
+        }
+      ],
+      "content": [
+        {
+          "id": "module",
+          "component": "data-grid",
+          "settings": {
+            "selectable": false
+          },
+          "inputs": {
+            "id": "module",
+            "url": "/d/designer-modules?f.module=eq:{{params.module|url}}",
+            "idField": "module",
+            "columns": [
+              {
+                "key": "module",
+                "header": {
+                  "en": "Slug",
+                  "fa": "شناسه"
+                },
+                "width": 150,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "en",
+                "header": {
+                  "en": "English",
+                  "fa": "انگلیسی"
+                },
+                "width": 200,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "fa",
+                "header": {
+                  "en": "Persian",
+                  "fa": "فارسی"
+                },
+                "width": 200,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "enabled",
+                "header": {
+                  "en": "Enabled",
+                  "fa": "روشن"
+                },
+                "width": 80,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "order",
+                "header": {
+                  "en": "Menu order",
+                  "fa": "ترتیب منو"
+                },
+                "width": 100,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "license",
+                "header": {
+                  "en": "Licence key",
+                  "fa": "کلید مجوز"
+                },
+                "width": 140,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "published",
+                "header": {
+                  "en": "Published",
+                  "fa": "منتشرشده"
+                },
+                "width": 90,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "draft",
+                "header": {
+                  "en": "Draft",
+                  "fa": "پیش‌نویس"
+                },
+                "width": 90,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              }
+            ],
+            "texts": {
+              "empty": {
+                "en": "There is no such module",
+                "fa": "چنین ماژولی نیست"
+              }
+            }
+          }
+        },
+        {
+          "id": "models-title",
+          "component": "content-blocks",
+          "inputs": {
+            "id": "models-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": {
+                  "en": "Models",
+                  "fa": "مدل‌ها"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "A model owns every fact about its data: fields, types, sizes, rules and roles. Its slug is unique within this module.",
+                  "fa": "مدل صاحب همه‌ی واقعیت‌های داده‌اش است: فیلدها، نوع‌ها، اندازه‌ها، قاعده‌ها و نقش‌ها. شناسه‌اش در همین ماژول یکتاست."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "models",
+          "component": "data-grid",
+          "settings": {
+            "selectable": false
+          },
+          "inputs": {
+            "id": "models",
+            "url": "/d/designer-module-parts?f.module=eq:{{params.module|url}}&f.kind=eq:model",
+            "idField": "key",
+            "columns": [
+              {
+                "key": "slug",
+                "header": {
+                  "en": "Slug",
+                  "fa": "شناسه"
+                },
+                "width": 150,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "key",
+                "header": {
+                  "en": "Address",
+                  "fa": "نشانی"
+                },
+                "width": 180,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "en",
+                "header": {
+                  "en": "English",
+                  "fa": "انگلیسی"
+                },
+                "width": 200,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "fa",
+                "header": {
+                  "en": "Persian",
+                  "fa": "فارسی"
+                },
+                "width": 200,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "published",
+                "header": {
+                  "en": "Published",
+                  "fa": "منتشرشده"
+                },
+                "width": 90,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "draft",
+                "header": {
+                  "en": "Draft",
+                  "fa": "پیش‌نویس"
+                },
+                "width": 90,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 200,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "fields",
+                    "label": {
+                      "en": "Fields",
+                      "fa": "فیلدها"
+                    },
+                    "url": "/p/designer-model?key={raw.key}&module={{params.module|url}}",
+                    "method": "get",
+                    "icon": "bi-list-columns"
+                  },
+                  {
+                    "key": "workflow",
+                    "label": {
+                      "en": "Workflow",
+                      "fa": "گردش‌کار"
+                    },
+                    "url": "/p/designer-workflow?key={raw.key}&module={{params.module|url}}",
+                    "method": "get",
+                    "icon": "bi-diagram-3"
+                  }
+                ]
+              }
+            ],
+            "texts": {
+              "empty": {
+                "en": "The module has no models yet",
+                "fa": "ماژول هنوز مدلی ندارد"
+              }
+            }
+          }
+        },
+        {
+          "id": "workflows-title",
+          "component": "content-blocks",
+          "inputs": {
+            "id": "workflows-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": {
+                  "en": "Workflows",
+                  "fa": "گردش‌کارها"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "One workflow per model: the statuses and transitions of its records.",
+                  "fa": "برای هر مدل یک گردش‌کار: وضعیت‌ها و گذارهای رکوردهایش."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "workflows",
+          "component": "data-grid",
+          "settings": {
+            "selectable": false
+          },
+          "inputs": {
+            "id": "workflows",
+            "url": "/d/designer-module-parts?f.module=eq:{{params.module|url}}&f.kind=eq:workflow",
+            "idField": "key",
+            "columns": [
+              {
+                "key": "slug",
+                "header": {
+                  "en": "Slug",
+                  "fa": "شناسه"
+                },
+                "width": 150,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "key",
+                "header": {
+                  "en": "Address",
+                  "fa": "نشانی"
+                },
+                "width": 180,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "en",
+                "header": {
+                  "en": "English",
+                  "fa": "انگلیسی"
+                },
+                "width": 200,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "fa",
+                "header": {
+                  "en": "Persian",
+                  "fa": "فارسی"
+                },
+                "width": 200,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "published",
+                "header": {
+                  "en": "Published",
+                  "fa": "منتشرشده"
+                },
+                "width": 90,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "draft",
+                "header": {
+                  "en": "Draft",
+                  "fa": "پیش‌نویس"
+                },
+                "width": 90,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 200,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open",
+                    "label": {
+                      "en": "Open",
+                      "fa": "باز کردن"
+                    },
+                    "url": "/p/designer-workflow?key={raw.key}&module={{params.module|url}}",
+                    "method": "get",
+                    "icon": "bi-box-arrow-in-right"
+                  }
+                ]
+              }
+            ],
+            "texts": {
+              "empty": {
+                "en": "The module has no workflows yet",
+                "fa": "ماژول هنوز گردش‌کاری ندارد"
+              }
+            }
+          }
+        },
+        {
+          "id": "screens-title",
+          "component": "content-blocks",
+          "inputs": {
+            "id": "screens-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": {
+                  "en": "Screens",
+                  "fa": "صفحه‌ها"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "A screen shows the fields of a model by slug; it never redefines them.",
+                  "fa": "صفحه فیلدهای یک مدل را با شناسه نشان می‌دهد و هرگز آن‌ها را دوباره تعریف نمی‌کند."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "screens",
+          "component": "data-grid",
+          "settings": {
+            "selectable": false
+          },
+          "inputs": {
+            "id": "screens",
+            "url": "/d/designer-module-parts?f.module=eq:{{params.module|url}}&f.kind=eq:screen",
+            "idField": "key",
+            "columns": [
+              {
+                "key": "slug",
+                "header": {
+                  "en": "Slug",
+                  "fa": "شناسه"
+                },
+                "width": 150,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "model",
+                "header": {
+                  "en": "Model",
+                  "fa": "مدل"
+                },
+                "width": 130,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "key",
+                "header": {
+                  "en": "Address",
+                  "fa": "نشانی"
+                },
+                "width": 180,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "en",
+                "header": {
+                  "en": "English",
+                  "fa": "انگلیسی"
+                },
+                "width": 200,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "fa",
+                "header": {
+                  "en": "Persian",
+                  "fa": "فارسی"
+                },
+                "width": 200,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "published",
+                "header": {
+                  "en": "Published",
+                  "fa": "منتشرشده"
+                },
+                "width": 90,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "draft",
+                "header": {
+                  "en": "Draft",
+                  "fa": "پیش‌نویس"
+                },
+                "width": 90,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 200,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open",
+                    "label": {
+                      "en": "Open in the definition editor",
+                      "fa": "باز کردن در ویرایشگر تعریف"
+                    },
+                    "url": "/p/definition-editor?ref=core:screen:{raw.key}&pointer=%2F",
+                    "method": "get",
+                    "icon": "bi-box-arrow-in-right"
+                  }
+                ]
+              }
+            ],
+            "texts": {
+              "empty": {
+                "en": "The module has no screens yet",
+                "fa": "ماژول هنوز صفحه‌ای ندارد"
+              }
+            }
+          }
+        },
+        {
+          "id": "problems-title",
+          "component": "content-blocks",
+          "inputs": {
+            "id": "problems-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": {
+                  "en": "Problems of the draft",
+                  "fa": "مشکلات پیش‌نویس"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "What the check of the kind finds in the draft; publish when the list is empty.",
+                  "fa": "آنچه بررسی نوع تعریف در پیش‌نویس می‌یابد؛ وقتی فهرست خالی است منتشر کنید."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "problems",
+          "component": "data-grid",
+          "settings": {
+            "selectable": false
+          },
+          "inputs": {
+            "id": "problems",
+            "url": "/d/definition-problems-grid?f.ref=eq:core:module:{{params.module|url}}",
+            "idField": "rowId",
+            "columns": [
+              {
+                "key": "pointer",
+                "header": {
+                  "en": "Where",
+                  "fa": "کجا"
+                },
+                "width": 200,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "message",
+                "header": {
+                  "en": "Problem",
+                  "fa": "مشکل"
+                },
+                "width": 420,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 120,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open",
+                    "url": "{raw.openUrl}",
+                    "method": "get",
+                    "showWhen": "row.openUrl != ''",
+                    "icon": "bi-box-arrow-in-down-right"
+                  }
+                ]
+              }
+            ],
+            "texts": {
+              "empty": {
+                "en": "No problems",
+                "fa": "مشکلی نیست"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
