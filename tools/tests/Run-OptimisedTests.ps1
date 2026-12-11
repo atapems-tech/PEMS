@@ -43,7 +43,8 @@ param(
     [int]$TimeoutMinutes = 20,
     [double]$MinFreeGB = 1.5,
     [string]$ResultsRoot = 'C:\titan-wt\test-results',
-    [string]$GuardBase = 'origin/main'
+    [string]$GuardBase = 'origin/main',
+    [string]$PrBodyFile = ''
 )
 
 $ErrorActionPreference = 'Continue'
@@ -113,10 +114,23 @@ $T1Ui = @(
 )
 $T1Node = @('pems-slug.test.js')
 
+# G needs the PR description for its `engine-change: SCRUM-n` rule. Order: -PrBodyFile, then $env:PR_BODY, else a body
+# that declares the key of the current branch (feature/SCRUM-n-...). CI still checks the real PR description.
+$GuardBodyNote = ''
+if (-not $PrBodyFile -and -not $env:PR_BODY) {
+    $branch = (git -C $repo rev-parse --abbrev-ref HEAD 2>$null)
+    if ($branch -match 'SCRUM-(\d+)') {
+        $PrBodyFile = Join-Path ([IO.Path]::GetTempPath()) ("pems-guard-body-" + $Matches[1] + ".md")
+        Set-Content -Path $PrBodyFile -Value ("engine-change: SCRUM-" + $Matches[1]) -Encoding utf8
+        $GuardBodyNote = "engine-change assumed from branch $branch (SCRUM-$($Matches[1])); the PR description must declare it, CI checks it"
+    }
+}
+$GuardArgs = "--base $GuardBase" + $(if ($PrBodyFile) { " --body-file `"$PrBodyFile`"" } else { '' })
+
 # G (SCRUM-1281): the module guard, run from the repository root with Python; every line must pass
 $GuardChecks = @(
     [pscustomobject]@{ Name = 'guard self-test'; Script = 'tools/module-guard/guard.py'; Args = '--self-test' },
-    [pscustomobject]@{ Name = 'guard'; Script = 'tools/module-guard/guard.py'; Args = "--base $GuardBase" },
+    [pscustomobject]@{ Name = 'guard'; Script = 'tools/module-guard/guard.py'; Args = $GuardArgs },
     [pscustomobject]@{ Name = 'g3 self-test'; Script = 'tools/module-guard/g3_literals.py'; Args = '--self-test' },
     [pscustomobject]@{ Name = 'g3 literals'; Script = 'tools/module-guard/g3_literals.py'; Args = '' },
     [pscustomobject]@{ Name = 'rest-inventory classification'; Script = 'tools/rest-inventory/classify.py'; Args = '--check' }
@@ -317,7 +331,7 @@ function Write-Summary([string]$buildLine) {
         "- Tier: $Tier$(if ($Only) { ' (only)' }), filter: $(if ($Filter) { $Filter } else { 'none' }), SQL: $(if ($IncludeSql) { 'included, groups of 5' } else { 'excluded' })",
         "- SQL Server classes found: $($script:SqlClasses.Count)",
         "- T0 build: $buildLine",
-        "- G module guard (must pass): $script:GuardLine", '',
+        "- G module guard (must pass): $script:GuardLine$(if ($GuardBodyNote) { '; ' + $GuardBodyNote })", '',
         '| Tier | Step | Result | Detail |', '|---|---|---|---|')
     foreach ($r in $script:Rows) { $lines += "| $($r.Tier) | $($r.Step) | $($r.Result) | $(($r.Detail -replace '\|', '/')) |" }
     $todo = @($script:Rows | Where-Object { $_.Result -in @('not done', 'timeout', 'failed') -and $_.Command })
