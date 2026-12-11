@@ -1,0 +1,144 @@
+{
+  "$comment": "SCRUM-1247, SCRUM-1279 (ADR-0008, guideline 10 section 7a): the standard texts of the engines, each in fa and en, read by DefaultTexts (an embedded resource). columns: grid column headers by column key; rowActions: grid row action labels by action key; texts: other engine texts by key. A text with {0}, {1}, ... is a template: both languages have the same placeholders (DefaultTexts.Format). A text written in a definition always wins over these.",
+  "columns": {
+    "status": { "en": "Status", "fa": "وضعیت" },
+    "code": { "en": "Code", "fa": "کد" },
+    "isActive": { "en": "Active", "fa": "فعال" },
+    "title": { "en": "Title", "fa": "عنوان" },
+    "name": { "en": "Name", "fa": "نام" },
+    "description": { "en": "Description", "fa": "توضیحات" },
+    "priority": { "en": "Priority", "fa": "اولویت" },
+    "unit": { "en": "Unit", "fa": "واحد" },
+    "titleFa": { "en": "Title (Persian)", "fa": "عنوان (فارسی)" },
+    "titleEn": { "en": "Title (English)", "fa": "عنوان (انگلیسی)" },
+    "discipline": { "en": "Discipline", "fa": "دیسیپلین" },
+    "reason": { "en": "Reason", "fa": "دلیل" },
+    "count": { "en": "Count", "fa": "تعداد" },
+    "key": { "en": "Key", "fa": "کلید" },
+    "tagNumber": { "en": "Tag", "fa": "تگ" },
+    "number": { "en": "Number", "fa": "شماره" },
+    "type": { "en": "Type", "fa": "نوع" },
+    "note": { "en": "Note", "fa": "توضیح" },
+    "order": { "en": "Order", "fa": "ترتیب" },
+    "sortOrder": { "en": "Order", "fa": "ترتیب" },
+    "date": { "en": "Date", "fa": "تاریخ" },
+    "project": { "en": "Project", "fa": "پروژه" },
+    "equipment": { "en": "Equipment", "fa": "تجهیز" },
+    "vendor": { "en": "Vendor", "fa": "فروشنده" }
+  },
+  "rowActions": {
+    "edit": { "en": "Edit", "fa": "ویرایش" },
+    "toggle": { "en": "Activate / deactivate", "fa": "فعال / غیرفعال" },
+    "open": { "en": "Open", "fa": "باز کردن" },
+    "delete": { "en": "Delete", "fa": "حذف" },
+    "remove": { "en": "Remove", "fa": "حذف" },
+    "details": { "en": "Details", "fa": "جزئیات" },
+    "reject": { "en": "Reject", "fa": "رد" },
+    "approve": { "en": "Approve", "fa": "تأیید" },
+    "review": { "en": "Review", "fa": "بازبینی" },
+    "deactivate": { "en": "Deactivate", "fa": "غیرفعال‌سازی" },
+    "up": { "en": "Up", "fa": "بالا" },
+    "down": { "en": "Down", "fa": "پایین" }
+  },
+  "texts": {
+    "save": { "en": "Save", "fa": "ذخیره" },
+    "actionsColumn": { "en": "Actions", "fa": "عملیات" },
+    "new": { "en": "New", "fa": "جدید" },
+    "success.toggle": { "en": "Status changed.", "fa": "وضعیت تغییر کرد." },
+    "success.delete": { "en": "Row deleted.", "fa": "ردیف حذف شد." },
+    "success.saved": { "en": "Saved.", "fa": "ذخیره شد." },
+    "success.created": { "en": "{0} saved.", "fa": "{0} ثبت شد." },
+    "workflow.started": { "en": "Started", "fa": "شروع شد" },
+
+    "changeSet.status.open": { "en": "Open", "fa": "باز" },
+    "changeSet.status.ready": { "en": "Ready to publish", "fa": "آمادهٔ انتشار" },
+    "changeSet.status.published": { "en": "Published", "fa": "منتشرشده" },
+    "changeSet.status.undone": { "en": "Undone", "fa": "برگردانده‌شده" },
+    "changeSet.status.draft": { "en": "Draft", "fa": "پیش‌نویس" },
+    "changeSet.status.retired": { "en": "Replaced", "fa": "جایگزین‌شده" },
+    "changeSet.section.validation": { "en": "Validation", "fa": "اعتبارسنجی" },
+    "changeSet.section.impact": { "en": "Impact", "fa": "اثر" },
+    "changeSet.section.preview": { "en": "Preview", "fa": "پیش‌نمایش" },
+    "changeSet.section.sql": { "en": "Planned SQL", "fa": "SQL برنامه‌ریزی‌شده" },
+    "changeSet.severity.ok": { "en": "OK", "fa": "درست" },
+    "changeSet.severity.info": { "en": "Info", "fa": "آگاهی" },
+    "changeSet.severity.warning": { "en": "Warning", "fa": "هشدار" },
+    "changeSet.severity.blocked": { "en": "Blocks the publish", "fa": "مانع انتشار" },
+    "changeSet.noDraft": {
+      "en": "There is no open draft any more: it was published or discarded outside the set.",
+      "fa": "دیگر پیش‌نویس بازی نیست: بیرون از بسته منتشر یا کنار گذاشته شد."
+    },
+    "changeSet.invalid": { "en": "{0} {1}", "fa": "نادرست در {0}: {1}" },
+    "changeSet.parentMissing": {
+      "en": "The {0} '{1}' is neither published nor in this change set.",
+      "fa": "{0} «{1}» نه منتشر شده و نه در این بسته است."
+    },
+    "changeSet.fieldRemoved": {
+      "en": "The field '{0}' is no longer in the model; its column and data stay. To hide it, mark it retired instead.",
+      "fa": "فیلد «{0}» دیگر در مدل نیست؛ ستون و داده‌اش می‌ماند. برای پنهان کردن، آن را بازنشسته (retired) کنید."
+    },
+    "changeSet.schemaFailed": {
+      "en": "The schema could not be changed ({0} {1}: {2}); nothing was published.",
+      "fa": "شِما تغییر نکرد ({0} {1}: {2})؛ چیزی منتشر نشد."
+    },
+    "changeSet.published": {
+      "en": "The change set was published: {0} definition(s), with the schema of {1} module(s).",
+      "fa": "بسته منتشر شد: {0} تعریف، همراه با شِمای {1} ماژول."
+    },
+    "changeSet.inAnotherSet": {
+      "en": "The draft of {0} {1} is in change set {2} with {3} other draft(s), and a change set is published as a whole: check and publish it at /p/change-set?id={2}.",
+      "fa": "پیش‌نویس {0} {1} با {3} پیش‌نویس دیگر در بستهٔ تغییر {2} است و بسته یک‌جا منتشر می‌شود: آن را در ‎/p/change-set?id={2}‎ بررسی و منتشر کنید."
+    },
+    "changeSet.versionMoved": {
+      "en": "{0}: version {1} is published now, not version {2} of this set; undo or change that first.",
+      "fa": "{0}: اکنون نسخهٔ {1} منتشر است، نه نسخهٔ {2} این بسته؛ نخست آن را برگردانید یا تغییر دهید."
+    },
+    "changeSet.undone": {
+      "en": "The change set was undone: the previous versions are published again. Added columns stay and the new fields are retired (hidden); no data was lost.",
+      "fa": "بسته برگردانده شد: نسخه‌های پیشین دوباره منتشر شدند. ستون‌های افزوده می‌مانند و فیلدهای تازه بازنشسته (پنهان) شدند؛ داده‌ای از دست نرفت."
+    },
+    "changeSet.blocked": {
+      "en": "The check found {0} problem(s) that stop the publish; the first: {1} {2}",
+      "fa": "بررسی {0} مشکل یافت که مانع انتشار است؛ نخستین: {1} {2}"
+    },
+
+    "stagedImport.staged": {
+      "en": "Staged {0} rows: {1} valid, {2} invalid, {3} duplicate. Review before commit.",
+      "fa": "{0} ردیف مرحله‌ای ثبت شد: {1} معتبر، {2} نامعتبر، {3} تکراری. پیش از ثبت نهایی بازبینی کنید."
+    },
+    "stagedImport.committed": {
+      "en": "Committed {0} approved rows ({1} skipped).",
+      "fa": "{0} ردیف تأییدشده ثبت نهایی شد ({1} ردیف رد شد)."
+    },
+
+    "package.refused": { "en": "The package was not accepted: {0}", "fa": "بسته پذیرفته نشد: {0}" },
+    "package.imported": {
+      "en": "Imported as drafts: {0} new, {1} with a new draft; nothing is published.",
+      "fa": "به‌صورت پیش‌نویس وارد شد: {0} تازه، {1} با پیش‌نویس تازه؛ چیزی منتشر نشده است."
+    },
+    "package.checkChangeSet": {
+      "en": "Check and publish change set {0} (/p/change-set?id={0}).",
+      "fa": "بستهٔ تغییر {0} را بررسی و منتشر کنید (/p/change-set?id={0})."
+    },
+    "package.publishOthers": {
+      "en": "Publish the other drafts in the definition workbench.",
+      "fa": "پیش‌نویس‌های دیگر را در میزکار تعریف‌ها منتشر کنید."
+    },
+
+    "migrator.refused": { "en": "The package is not run: {0}", "fa": "بسته اجرا نمی‌شود: {0}" },
+    "migrator.summary": { "en": "{0} {1} file(s), {2} definition(s).", "fa": "{0} {1} فایل، {2} تعریف." },
+    "migrator.action.install": { "en": "First install.", "fa": "نصب نخست." },
+    "migrator.action.update": { "en": "Update.", "fa": "به‌روزرسانی." },
+    "migrator.action.feed": { "en": "Data feed.", "fa": "تغذیهٔ داده." },
+    "migrator.action.refeed": { "en": "Feed again (what is there does not change).", "fa": "تغذیهٔ دوباره (چیزی که هست تغییر نمی‌کند)." },
+    "migrator.action.import": { "en": "Definitions imported as drafts.", "fa": "ورود تعریف‌ها به‌صورت پیش‌نویس." },
+    "migrator.draftsNote": {
+      "en": "Its definitions become drafts in your open change set; nothing is published until the set is checked and published.",
+      "fa": "تعریف‌های آن پیش‌نویس‌هایی در بستهٔ تغییر باز شما می‌شوند؛ تا بسته بررسی و منتشر نشود چیزی منتشر نمی‌شود."
+    },
+    "migrator.converted": {
+      "en": "{0} definition versions converted to settings and inputs.",
+      "fa": "{0} نسخهٔ تعریف به تنظیمات و ورودی‌ها تبدیل شد."
+    }
+  }
+}

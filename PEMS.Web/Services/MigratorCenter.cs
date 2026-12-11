@@ -4,6 +4,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Application.Migration;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Services;
@@ -30,25 +31,24 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
         var lines = new List<string> { $"{plan.Action}: {plan.Reason}", $"Package {manifest.Kind} to version {manifest.ToVersion}, {read.Files.Count} files, {read.Definitions.Count} definitions." };
         lines.AddRange(manifest.DataSets.Select(d => $"Data set {d.Entity}: {d.Rows} rows, mode {d.Mode}."));
         var en = string.Join(" ", lines);
-        var fa = plan.Action == PackageAction.Refused ? $"بسته اجرا نمی‌شود: {plan.Reason}" : $"{FaAction(plan.Action)} {read.Files.Count} فایل، {read.Definitions.Count} تعریف. {en}";
+        // SCRUM-1279: the texts are in default-texts.json; the Persian summary is followed by the English details of the package
+        var fa = plan.Action == PackageAction.Refused
+            ? Fa(DefaultTexts.Format("migrator.refused", plan.Reason))
+            : $"{Fa(DefaultTexts.Format("migrator.summary", ActionText(plan.Action), read.Files.Count, read.Definitions.Count))} {en}";
         if (read.Definitions.Count > 0 && plan.Action != PackageAction.Refused)
         {
-            en += " Its definitions become drafts in your open change set; nothing is published until the set is checked and published.";
-            fa += " تعریف‌های آن پیش‌نویس‌هایی در بستهٔ تغییر باز شما می‌شوند؛ تا بسته بررسی و منتشر نشود چیزی منتشر نمی‌شود.";
+            var note = DefaultTexts.Text("migrator.draftsNote");
+            en += " " + DefaultTexts.In(note, "en");
+            fa += " " + Fa(note);
         }
         log.LogInformation("Migrator inspect by {Actor}: {Action} package {Hash}", actor, plan.Action, hash[..12]);
         return new(plan.Action != PackageAction.Refused, en, fa);
     }
 
-    private static string FaAction(PackageAction action) => action switch
-    {
-        PackageAction.Install => "نصب نخست.",
-        PackageAction.Update => "به‌روزرسانی.",
-        PackageAction.Feed => "تغذیهٔ داده.",
-        PackageAction.Refeed => "تغذیهٔ دوباره (چیزی که هست تغییر نمی‌کند).",
-        PackageAction.Import => "ورود تعریف‌ها به‌صورت پیش‌نویس.",
-        _ => "",
-    };
+    /// <summary>The text of a package action (migrator.action.*), empty for an action with none.</summary>
+    private static TranslatableText ActionText(PackageAction action) => DefaultTexts.Find("migrator.action." + action.ToString().ToLowerInvariant()) ?? TranslatableText.Empty;
+
+    private static string Fa(TranslatableText text) => DefaultTexts.In(text, "fa");
 
     private async Task<PackagePlan> PlanAsync(PackageManifest manifest, string hash)
     {
@@ -73,7 +73,7 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
         var files = read.Files;
         var hash = read.PackageHash!;
         var plan = await PlanAsync(manifest, hash);
-        if (plan.Action == PackageAction.Refused) return new(false, plan.Reason, $"بسته اجرا نمی‌شود: {plan.Reason}");
+        if (plan.Action == PackageAction.Refused) { var refused = DefaultTexts.Format("migrator.refused", plan.Reason); return new(false, DefaultTexts.In(refused, "en"), Fa(refused)); }
 
         string? backup = null;
         try
@@ -112,8 +112,9 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
             var converted = await shipper.UpgradeStoredAsync();   // SCRUM-1217: customer definitions get settings and inputs
             if (converted > 0)
             {
-                en = Join(en, $"{converted} definition versions converted to settings and inputs.");
-                fa = Join(fa, $"{converted} نسخهٔ تعریف به تنظیمات و ورودی‌ها تبدیل شد.");
+                var done = DefaultTexts.Format("migrator.converted", converted);
+                en = Join(en, DefaultTexts.In(done, "en"));
+                fa = Join(fa, Fa(done));
             }
             return await RecordAsync(hash, manifest, actor, backup, true, en, fa);
         }

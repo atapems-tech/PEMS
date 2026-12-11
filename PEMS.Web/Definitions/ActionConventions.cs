@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -119,9 +120,9 @@ public sealed class ActionConventions(IDefinitionStore store)
     {
         if (verb != "create") return verb switch
         {
-            "toggle" => Text("Status changed.", "وضعیت تغییر کرد."),
-            "delete" => Text("Row deleted.", "ردیف حذف شد."),
-            _ => Text("Saved.", "ذخیره شد."),
+            "toggle" => Std("success.toggle"),
+            "delete" => Std("success.delete"),
+            _ => Std("success.saved"),
         };
         string? en = null, fa = null;
         try
@@ -131,10 +132,11 @@ public sealed class ActionConventions(IDefinitionStore store)
             else if (title is JsonValue v && v.TryGetValue<string>(out var s)) en = fa = s;
         }
         catch (System.Text.Json.JsonException) { }
-        return string.IsNullOrWhiteSpace(en) || string.IsNullOrWhiteSpace(fa) ? Text("Saved.", "ذخیره شد.") : Text($"{en} saved.", $"{fa} ثبت شد.");
+        return string.IsNullOrWhiteSpace(en) || string.IsNullOrWhiteSpace(fa) ? Std("success.saved") : Std("success.created", TranslatableText.Of(("en", en), ("fa", fa)));
     }
 
-    private static JsonObject Text(string en, string fa) => new() { ["en"] = en, ["fa"] = fa };
+    /// <summary>SCRUM-1279: an engine text of default-texts.json (fa and en) as the JSON map of the action result.</summary>
+    private static JsonObject Std(string key, params object?[] args) => DefaultTexts.Json(DefaultTexts.Format(key, args));
 
     // ------------------------------------------------------------------ the forms and pages that use an action
 

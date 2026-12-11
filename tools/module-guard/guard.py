@@ -11,7 +11,7 @@ Checks a branch against its base:
                        no script, event handler, inline style or external address.
   4. bilingual       - (SCRUM-1003) the envelope title is a fa/en text; a Persian twin {x}Fa has its English {x} (record-type text fields,
                        list rows; a list of a record type fills both of every twin); a workflow stage has name and nameFa, a transition
-                       label and labelFa together; a help article has title, summary and body in fa and en.
+                       label and labelFa together; a help article (one, or each of a bundle) has title, summary and body in fa and en.
 
 Standard library only. Usage:
   python tools/module-guard/guard.py --base origin/main [--body-file pr.md]   (PR description also read from $PR_BODY)
@@ -178,9 +178,18 @@ def check_bilingual(kind: str, payload: dict, bad, twins: dict[str, set[str]]) -
             if isinstance(t, dict) and _filled(t.get("label")) != _filled(t.get("labelFa")):
                 bad(f"/payload/transitions/{i}/labelFa", "label (en) and labelFa (fa) are given together")
     elif kind == "help-article":
-        for name in ("title", "summary", "body"):
-            if not isinstance(payload.get(name), dict):
-                bad(f"/payload/{name}", f"{name} is a text in fa and en")
+        # SCRUM-1232/1279: a payload is one article or a bundle { category, categoryTitle, ..., articles: [...] } (HelpArticleKind.Articles)
+        articles = payload.get("articles")
+        if isinstance(articles, list):
+            if not isinstance(payload.get("categoryTitle"), dict):
+                bad("/payload/categoryTitle", "categoryTitle is a text in fa and en")
+            items = [(f"/payload/articles/{i}", a) for i, a in enumerate(articles) if isinstance(a, dict)]
+        else:
+            items = [("/payload", payload)]
+        for at, article in items:
+            for name in ("title", "summary", "body"):
+                if not isinstance(article.get(name), dict):
+                    bad(f"{at}/{name}", f"{name} is a text in fa and en")
 
 
 def check_definition(rel: str, text: str, known: set[str], content: bool, twins: dict[str, set[str]] | None = None) -> list[str]:
@@ -320,6 +329,10 @@ def self_test() -> int:
     expect(len(check_definition("workflow/m/a.json", json.dumps(wf), known_all, True)) == 2, "stage nameFa and transition labelFa refused")
     ha = dict(good, kind="help-article", payload={"title": {"fa": "ع", "en": "T"}, "summary": "only one language", "body": {"fa": "ب", "en": "B"}})
     expect(any("/summary" in p for p in check_definition("help-article/m/a.json", json.dumps(ha), known_all, True)), "a help text in one language refused")
+    art = {"code": "a", "title": {"fa": "ع", "en": "T"}, "summary": {"fa": "خ", "en": "S"}, "body": {"fa": "ب", "en": "B"}}
+    bundle = lambda *arts: dict(good, kind="help-article", payload={"category": "c", "categoryTitle": {"fa": "د", "en": "C"}, "articles": list(arts)})
+    expect(check_definition("help-article/m/a.json", json.dumps(bundle(art)), known_all, True) == [], "a bundle of bilingual help articles passes (SCRUM-1232)")
+    expect(any("/articles/1/body" in p for p in check_definition("help-article/m/a.json", json.dumps(bundle(art, dict(art, body="only one language"))), known_all, True)), "a bundled help text in one language refused")
     for f in fails:
         print("SELF-TEST FAIL:", f)
     print("self-test:", "ok" if not fails else f"{len(fails)} failure(s)")
