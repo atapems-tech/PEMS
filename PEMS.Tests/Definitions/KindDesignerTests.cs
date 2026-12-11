@@ -24,7 +24,7 @@ public sealed class KindDesignerTests
         var service = new DefinitionService(db, kinds, new DefinitionLimits(), store);
         foreach (var (kind, key, payload) in definitions)
             Assert.True((await service.CreateAsync(new CreateDefinition(kind, key, "core", """{"en":"Item","fa":"مورد"}""", null, payload, "first"), User)).Success);
-        return (new KindDesigner(service), service, new DefinitionWorkbench(service, new DefinitionImpactService(db, [])));
+        return (new KindDesigner(service), service, new DefinitionWorkbench(service, new DefinitionImpactService(db, []), null, [new ScreenFieldsCheck(service)]));
     }
 
     private static async Task<JsonObject> DraftAsync(DefinitionService service, string key, string kind = "model")

@@ -111,7 +111,8 @@ public sealed class ModelDefinitionKind : IDefinitionKind
 
 /// <summary>
 /// SCRUM-1252: a screen, one of the four definition kinds, written only where the default from the model is not good enough. Key <c>module.model.screen</c>, or <c>module.screen</c> for a module
-/// screen. It arranges the model's fields and owns nothing about the data; its arrangement is checked by the screen designer of wave 2. Here: <c>purpose</c> is list, detail, form, dashboard or custom.
+/// screen. It arranges the model's fields and owns nothing about the data. Here: <c>purpose</c> is list, detail, form, dashboard or custom; SCRUM-1259 (design §3.1a): fields are named by slug
+(lookup paths allowed) and a property that belongs to the model is refused (<see cref="ScreenFields"/>); the fields against the model are checked with the key by <c>ScreenFieldsCheck</c>.
 /// </summary>
 public sealed class ScreenDefinitionKind : IDefinitionKind
 {
@@ -123,9 +124,11 @@ public sealed class ScreenDefinitionKind : IDefinitionKind
     public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
     {
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A screen is an object.")];
+        var errors = new List<DefinitionFieldError>();
         if (root["purpose"] is { } purpose && (KindChecks.Str(purpose) is not { } p || !Purposes.Contains(p)))
-            return [new("/purpose", "unknown-purpose", "Def_Err_Type", "purpose is one of " + string.Join(", ", Purposes) + ".")];
-        return [];
+            errors.Add(new("/purpose", "unknown-purpose", "Def_Err_Type", "purpose is one of " + string.Join(", ", Purposes) + "."));
+        errors.AddRange(ScreenFields.Validate(root));   // SCRUM-1259, design §3.1a: fields by slug only, nothing that belongs to the model; the fields against the model: ScreenFieldsCheck
+        return errors;
     }
 
     public IReadOnlyList<DefinitionRef> References(string payloadJson) => [];
