@@ -103,9 +103,9 @@ else
                     }
                 </select>
             }
-            else if (Descriptor.Ordered)
+            else if (Descriptor.Ordered || Descriptor.Searchable)
             {
-                @* SCRUM-845: an ordered choice (an approval chain): the searchable list keeps the chosen options first, in the order of the value, and posts them in the order they are chosen *@
+                @* SCRUM-845 / SCRUM-1249: searchable or ordered multi-select renders as a Tom Select multi-select with tags/pills *@
                 <select id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" multiple data-pems-select
                         required="@Descriptor.Required" disabled="@Descriptor.ReadOnly" aria-label="@label" aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)">
                     @foreach (var o in OrderedOptions())
