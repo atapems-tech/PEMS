@@ -277,8 +277,10 @@ It stays in its own table, `admin.Workflows`, keyed by (module, model), so it ca
 3. **Slugs.** Each slug is made from the English name in a read-only field, is unique among its siblings only, and is frozen once published.
 4. **Workflows.** A workflow belongs to one model, one per model for now.
 5. **Publishing.** Publishing from the UI goes through change sets. Only an admin publishes, and an admin may publish their own edits.
-6. **Schema changes from the UI.** Additive changes and widening are applied on publish. A rename changes only the title, a removal retires the field, and columns are dropped only in a release. **This rule has been written up, but the owner has not confirmed it as written.**
+6. **Schema changes from the UI (confirmed by the owner, 2026-12-11).** Additive changes and widening are applied live on publish: create a schema or table, add a nullable column, add an index, widen a column. Narrowing, a type change, a rename or a drop never run live. A rename changes the title only, and a removal retires the field (hidden, data kept). A release script, after a backup, drops retired columns and moves tables from `mod` or `dbo` to `[module]`.
 7. **Still open:** is the named function the only escape hatch for code, and is `survey` the pilot? Both are assumed as yes.
+8. **Module overlaps (owner, 2026-12-11).** For now the rollout uses the module slugs proposed in the rollout plan. SCRUM-1271 audits and proposes improvements separately, at low priority.
+9. **Export and import (owner, 2026-12-11).** One migrator service builds and reads packages. The change-set export and the migrator center both use it. Importing a package puts its definitions into the importer's open change set, so they go through the same check and admin publish.
 
 ## 6. Expected result
 
