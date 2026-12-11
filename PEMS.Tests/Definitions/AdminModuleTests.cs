@@ -1,0 +1,64 @@
+using System.Text.RegularExpressions;
+using PEMS.Application.Definitions;
+using PEMS.Web.Definitions;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>SCRUM-1252 (design §3.4c): the admin module is shipped as definitions and its tables [admin].[...] come from the same schema applier as every module.</summary>
+public sealed class AdminModuleTests
+{
+    private static readonly string[] Expected = ["change-set", "definition-grant", "definition-reference", "definition-version", "model", "module", "schema-ledger", "screen", "workflow"];
+
+    private static Dictionary<string, ModelTable> Tables() => AdminModule.ShippedModels().Select(ModelTable.From).OfType<ModelTable>().ToDictionary(t => t.Slug, StringComparer.Ordinal);
+
+    [Fact]
+    public void The_admin_module_ships_its_nine_models_and_each_is_valid()
+    {
+        var shipped = AdminModule.ShippedModels();
+        Assert.Equal(Expected.Select(s => "admin." + s).ToList(), shipped.Select(d => d.Key).ToList());
+        foreach (var d in shipped) Assert.Empty(new ModelDefinitionKind().Validate(d.PayloadJson, new DefinitionLimits()));
+    }
+
+    [Fact]
+    public void Every_admin_table_is_admin_dot_slug_made_by_the_general_applier()
+    {
+        foreach (var (slug, table) in Tables())
+        {
+            Assert.Equal("admin", table.Module);
+            var (changes, problems) = ModelSchemaPlanner.Plan(table, null);
+            Assert.Empty(problems);
+            Assert.StartsWith($"CREATE TABLE [admin].[{slug}] ([id] int IDENTITY", changes[0].Sql, StringComparison.Ordinal);
+            Assert.All(changes.Skip(1), c => Assert.Equal("add-index", c.Change));
+        }
+    }
+
+    [Theory]
+    [InlineData("module", "order,is-enabled,license")]
+    [InlineData("model", "workflow")]
+    [InlineData("screen", "model,purpose")]
+    [InlineData("workflow", "model")]
+    public void The_four_definition_tables_have_the_common_columns_and_their_own(string slug, string own)
+    {
+        var fields = Tables()[slug].Fields.Select(f => f.Slug).ToHashSet(StringComparer.Ordinal);
+        foreach (var column in new[] { "slug", "module", "title", "origin", "is-customized", "payload", "version" }.Concat(own.Split(',')))
+            Assert.Contains(column, fields);
+    }
+
+    [Theory]
+    [InlineData("module", "slug")]
+    [InlineData("model", "module,slug")]
+    [InlineData("screen", "module,model,slug")]
+    [InlineData("workflow", "module,model")]
+    public void The_unique_keys_follow_the_slug_scopes(string slug, string unique)
+        => Assert.Contains(Tables()[slug].Indexes, i => i.Unique && string.Join(",", i.Fields) == unique);
+
+    [Fact]
+    public void The_ledger_insert_names_the_columns_of_the_schema_ledger_model()
+    {
+        var fields = Tables()["schema-ledger"].Fields.Select(f => f.Slug).Concat(Slug.SystemColumns).ToHashSet(StringComparer.Ordinal);
+        var insert = Regex.Match(ModelSql.Ledger, @"INSERT INTO \[admin\]\.\[schema-ledger\] \(([^)]*)\)").Groups[1].Value;
+        var columns = insert.Split(',').Select(c => c.Trim().Trim('[', ']')).ToList();
+        Assert.Equal(9, columns.Count);
+        Assert.All(columns, c => Assert.Contains(c, fields));
+    }
+}

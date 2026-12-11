@@ -1,0 +1,167 @@
+{
+  "kind": "model",
+  "key": "admin.schema-ledger",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دفتر تغییرات شِما",
+    "en": "Schema ledger"
+  },
+  "description": {
+    "fa": "هر تغییر شِمای پایگاه داده با بستهٔ تغییر، مدل، نسخه، SQL، انجام‌دهنده، زمان و نتیجه.",
+    "en": "Each database schema change with its change set, model, version, SQL, who, when and result."
+  },
+  "payload": {
+    "fields": [
+      {
+        "slug": "change-set",
+        "type": "lookup",
+        "title": {
+          "fa": "بستهٔ تغییر",
+          "en": "Change set"
+        },
+        "target": "admin.change-set"
+      },
+      {
+        "slug": "module",
+        "type": "text",
+        "title": {
+          "fa": "ماژول",
+          "en": "Module"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "model",
+        "type": "text",
+        "title": {
+          "fa": "مدل",
+          "en": "Model"
+        },
+        "maxLength": 60
+      },
+      {
+        "slug": "version",
+        "type": "number",
+        "title": {
+          "fa": "نسخه",
+          "en": "Version"
+        }
+      },
+      {
+        "slug": "change",
+        "type": "choice",
+        "title": {
+          "fa": "تغییر",
+          "en": "Change"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "create-schema",
+            "title": {
+              "fa": "ساخت شِما",
+              "en": "Create schema"
+            }
+          },
+          {
+            "slug": "create-table",
+            "title": {
+              "fa": "ساخت جدول",
+              "en": "Create table"
+            }
+          },
+          {
+            "slug": "add-column",
+            "title": {
+              "fa": "افزودن ستون",
+              "en": "Add column"
+            }
+          },
+          {
+            "slug": "add-index",
+            "title": {
+              "fa": "افزودن نمایه",
+              "en": "Add index"
+            }
+          },
+          {
+            "slug": "widen-column",
+            "title": {
+              "fa": "پهن‌کردن ستون",
+              "en": "Widen column"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "target",
+        "type": "text",
+        "title": {
+          "fa": "هدف",
+          "en": "Target"
+        },
+        "maxLength": 400,
+        "required": true
+      },
+      {
+        "slug": "sql",
+        "type": "text",
+        "title": {
+          "fa": "SQL",
+          "en": "SQL"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "slug": "result",
+        "type": "choice",
+        "title": {
+          "fa": "نتیجه",
+          "en": "Result"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "applied",
+            "title": {
+              "fa": "اعمال شد",
+              "en": "Applied"
+            }
+          },
+          {
+            "slug": "failed",
+            "title": {
+              "fa": "ناموفق",
+              "en": "Failed"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "error",
+        "type": "text",
+        "title": {
+          "fa": "خطا",
+          "en": "Error"
+        },
+        "multiline": true
+      }
+    ],
+    "indexes": [
+      {
+        "fields": [
+          "module",
+          "model"
+        ]
+      },
+      {
+        "fields": [
+          "change-set"
+        ]
+      }
+    ]
+  }
+}

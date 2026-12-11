@@ -1,0 +1,18 @@
+{
+  "kind": "module",
+  "key": "admin",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مدیریت سامانه",
+    "en": "System administration"
+  },
+  "description": {
+    "fa": "ماژول سیستمی که خود سامانه را تعریف می‌کند: ماژول‌ها، مدل‌ها، صفحه‌ها، گردش‌کارها، نسخه‌ها، بسته‌های تغییر و دفتر تغییرات شِما. جدول‌هایش در شِمای [admin] ساخته می‌شوند.",
+    "en": "The system module that defines the system itself: modules, models, screens, workflows, versions, change sets and the schema ledger. Its tables are made in schema [admin]."
+  },
+  "payload": {
+    "enabled": true,
+    "order": 0
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "kind": "model",
+  "key": "admin.definition-reference",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارجاع‌های تعریف",
+    "en": "Definition references"
+  },
+  "description": {
+    "fa": "کدام تعریف از کدام استفاده می‌کند، برای گزارش اثر.",
+    "en": "Which definition uses which, for the impact report."
+  },
+  "payload": {
+    "fields": [
+      {
+        "slug": "kind",
+        "type": "choice",
+        "title": {
+          "fa": "نوع تعریف",
+          "en": "Definition kind"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "module",
+            "title": {
+              "fa": "ماژول",
+              "en": "Module"
+            }
+          },
+          {
+            "slug": "model",
+            "title": {
+              "fa": "مدل",
+              "en": "Model"
+            }
+          },
+          {
+            "slug": "screen",
+            "title": {
+              "fa": "صفحه",
+              "en": "Screen"
+            }
+          },
+          {
+            "slug": "workflow",
+            "title": {
+              "fa": "گردش‌کار",
+              "en": "Workflow"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "module",
+        "type": "text",
+        "title": {
+          "fa": "ماژول",
+          "en": "Module"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "model",
+        "type": "text",
+        "title": {
+          "fa": "مدل",
+          "en": "Model"
+        },
+        "maxLength": 60
+      },
+      {
+        "slug": "slug",
+        "type": "text",
+        "title": {
+          "fa": "شناسه",
+          "en": "Slug"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "version",
+        "type": "number",
+        "title": {
+          "fa": "نسخه",
+          "en": "Version"
+        }
+      },
+      {
+        "slug": "to-kind",
+        "type": "text",
+        "title": {
+          "fa": "نوع مقصد",
+          "en": "Target kind"
+        },
+        "maxLength": 40,
+        "required": true
+      },
+      {
+        "slug": "to-key",
+        "type": "text",
+        "title": {
+          "fa": "کلید مقصد",
+          "en": "Target key"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "role",
+        "type": "text",
+        "title": {
+          "fa": "نقش ارجاع",
+          "en": "Reference role"
+        },
+        "maxLength": 40
+      }
+    ],
+    "indexes": [
+      {
+        "fields": [
+          "to-kind",
+          "to-key"
+        ]
+      },
+      {
+        "fields": [
+          "kind",
+          "module",
+          "model",
+          "slug"
+        ]
+      }
+    ]
+  }
+}
