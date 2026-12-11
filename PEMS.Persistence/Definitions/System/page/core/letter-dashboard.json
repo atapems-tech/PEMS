@@ -18,6 +18,7 @@
       "url": "/d/letter-dashboard",
       "idField": "id",
       "rowId": "1",
+      "variant": "minimal",
       "tiles": [
         {
           "key": "totalActive",

@@ -1077,7 +1077,7 @@
               },
               {
                 "key": "subject",
-                "width": 280,
+                "width": 320,
                 "href": "/p/letter-details?id={id}",
                 "subtitleKey": "snippet",
                 "header": {

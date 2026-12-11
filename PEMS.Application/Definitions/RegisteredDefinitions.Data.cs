@@ -131,6 +131,11 @@ public static partial class RegisteredDefinitions
                   "type": "array",
                   "required": true,
                   "description": "The tiles: { key (row property), label, icon, iconClass, tone, href }"
+                },
+                "variant": {
+                  "type": "string",
+                  "required": false,
+                  "description": "Optional Typed Baseline look variant for the KPI tiles (e.g. minimal)"
                 }
               },
               "regions": {
@@ -142,7 +147,8 @@ public static partial class RegisteredDefinitions
                     "component": "kpi-tile",
                     "settings": {
                       "iconClass": "${tile.iconClass}",
-                      "tone": "${tile.tone}"
+                      "tone": "${tile.tone}",
+                      "variant": "${variant}"
                     },
                     "inputs": {
                       "label": "${tile.label}",

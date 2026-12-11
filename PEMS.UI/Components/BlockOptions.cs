@@ -106,6 +106,8 @@ public sealed record KpiTileOptions
     public bool Compact { get; init; }
     /// <summary>danger, success or warning colours the value.</summary>
     public string? Tone { get; init; }
+    /// <summary>Typed Baseline look variant (e.g. minimal).</summary>
+    public string? Variant { get; init; }
     public string? Css { get; init; }
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
     /// <summary>How <see cref="Value"/> is shown: empty as given; <c>percent</c> adds a percent sign (the baseline reliability KPIs).</summary>

@@ -250,11 +250,26 @@
         }
 
         // ---- SCRUM-845 (R2 F-e): the Settings button and the reading pane (the scroller and the pane side by side in a body box)
-        var pane = null, paneBox = null, paneFrame = null, paneOpen = null, paneTitle = null, paneActiveId = null;
+        var pane = null, paneBox = null, paneFrame = null, paneOpen = null, paneTitle = null, paneActiveId = null, paneBtn = null;
         if (S && !singleRow) {
+            var toolsEl = shell.querySelector('.pems-grid__tools');
+            if (S.previewUrl && toolsEl) {
+                paneBtn = slot(tpl('dg-pane-btn', { button: { attrs: { title: S.texts.readingPane, 'aria-label': S.texts.readingPane } } }), 'button');
+                if (!look.iconTools) { paneBtn.textContent = S.texts.readingPane; paneBtn.classList.remove('pems-grid__tool-icon'); paneBtn.removeAttribute('title'); }
+                paneBtn.addEventListener('click', function () {
+                    if (pane && !pane.hidden) {
+                        prefs.pane = 'off'; savePrefs(); closePane();
+                    } else {
+                        prefs.pane = 'side'; savePrefs();
+                        var targetItem = (cursor >= 0 ? rowAt(cursor) : null) || rowAt(0);
+                        if (targetItem && previewOf(targetItem)) showPane(targetItem);
+                        else if (paneBtn) paneBtn.setAttribute('aria-pressed', 'true');
+                    }
+                });
+                toolsEl.appendChild(paneBtn);
+            }
             var setBtn = slot(tpl('dg-settings-btn', { button: { attrs: { title: S.texts.settings, 'aria-label': S.texts.settings } } }), 'button');
             if (!look.iconTools) { setBtn.textContent = S.texts.settings; setBtn.classList.remove('pems-grid__tool-icon'); setBtn.removeAttribute('title'); }
-            var toolsEl = shell.querySelector('.pems-grid__tools');
             if (toolsEl) toolsEl.appendChild(setBtn);
             paneBox = tpl('dg-body');
             scroller.parentNode.insertBefore(paneBox, scroller);
@@ -280,6 +295,7 @@
             if (paneTitle) paneTitle.textContent = (S.titleField && item && item[S.titleField] != null) ? String(item[S.titleField]) : '';
             paneFrame.setAttribute('src', href);
             paneOpen.setAttribute('href', rowTarget(item) || href);
+            if (paneBtn) paneBtn.setAttribute('aria-pressed', 'true');
             if (pane.hidden) { pane.hidden = false; paneBox.classList.add('has-pane'); offsets = layoutColumns(); buildHeader(); }
             draw();
         }
@@ -287,6 +303,7 @@
             if (!pane || pane.hidden) return;
             paneActiveId = null;
             pane.hidden = true; paneFrame.removeAttribute('src'); paneBox.classList.remove('has-pane');
+            if (paneBtn) paneBtn.setAttribute('aria-pressed', 'false');
             offsets = layoutColumns(); buildHeader(); draw();
         }
         // the action of the row action column with this key
@@ -388,7 +405,11 @@
             var btn = slot(shell, 'columnsBtn'); if (btn && btn.focus) btn.focus();
         }
 
-        function rowHeight() { return state.density === 'compact' ? Math.round(cfg.rowHeight * 0.72) : cfg.rowHeight; }
+        function hasSubtitleCol() { return cols.some(function (c) { return c.visible && !!c.subtitleKey; }); }
+        function rowHeight() {
+            if (hasSubtitleCol()) return state.density === 'compact' ? 46 : 56;
+            return state.density === 'compact' ? Math.round(cfg.rowHeight * 0.72) : cfg.rowHeight;
+        }
         function visibleCols() { return cols.filter(function (c) { return c.visible; }); }
 
         // ---- the column template and the pinned offsets (with global horizontal auto-fit)
@@ -415,7 +436,8 @@
                     var scale = targetFlex / flexSum;
                     effWidths = vc.map(function (c, idx) {
                         if (c.type === 'actions' || c.pinned) return rawWidths[idx];
-                        var minW = c.type === 'icon' ? 42
+                        var minW = c.subtitleKey ? Math.max(240, Math.min(c.width || 280, 320))
+                            : c.type === 'icon' ? 42
                             : (c.type === 'number' || c.type === 'bool' || c.type === 'boolean') ? 56
                             : c.type === 'badge' ? 92
                             : (c.type === 'date' || c.type === 'due-date') ? 98
@@ -1008,6 +1030,20 @@
                 } else {
                     var inlineCount = Math.max(1, c.inlineActions || 1);
                     if (c.revealOnHover) box.classList.add('pems-grid__actions--hover');
+                    if (pane && previewOf(item)) {
+                        var pv = tpl('dg-row-button'), pvBtn = slot(pv, 'button');
+                        pvBtn.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi bi-eye', 'aria-hidden': 'true' } } }));
+                        pvBtn.setAttribute('title', S.texts.readingPane);
+                        pvBtn.setAttribute('aria-label', S.texts.readingPane);
+                        pvBtn.classList.add('pems-grid__icon-btn', 'text-primary');
+                        pvBtn.addEventListener('click', function (ev) {
+                            ev.stopPropagation();
+                            markRead(item);
+                            prefs.pane = 'side'; savePrefs();
+                            showPane(item);
+                        });
+                        box.appendChild(pv);
+                    }
                     actions.slice(0, inlineCount).forEach(function (a) { appendAction(a, box, 'icon'); });
                     if (actions.length > inlineCount) {
                         var more2 = tpl('dg-row-more', { toggle: { attrs: { title: T.more, 'aria-label': T.more } } });
