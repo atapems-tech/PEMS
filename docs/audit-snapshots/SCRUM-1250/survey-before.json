@@ -1,0 +1,3040 @@
+{
+  "module": "survey",
+  "tool": "tools/definition-audit/redesign_snapshot.py",
+  "screens": [
+    {
+      "address": "/p/survey-campaign",
+      "kind": "page",
+      "key": "survey-campaign",
+      "source": "PEMS.Persistence/Definitions/System/page/core/survey-campaign.json",
+      "title": {
+        "en": "Survey campaigns",
+        "fa": "دوره‌های نظرسنجی"
+      },
+      "permission": null,
+      "layout": "list-page",
+      "publicRoute": "/survey-campaign",
+      "template": "entity-list",
+      "dataSource": "/d/survey-campaign-grid",
+      "columns": [
+        {
+          "key": "title",
+          "header": null
+        },
+        {
+          "key": "questionnaireName",
+          "header": {
+            "en": "Questionnaire",
+            "fa": "پرسشنامه"
+          }
+        },
+        {
+          "key": "period",
+          "header": {
+            "en": "Period",
+            "fa": "دوره"
+          }
+        },
+        {
+          "key": "openDate",
+          "header": {
+            "en": "Opens",
+            "fa": "شروع"
+          }
+        },
+        {
+          "key": "closeDate",
+          "header": {
+            "en": "Closes",
+            "fa": "پایان"
+          }
+        },
+        {
+          "key": "audience",
+          "header": {
+            "en": "Audience",
+            "fa": "مخاطبان"
+          }
+        }
+      ],
+      "rowActions": [
+        {
+          "key": "results",
+          "url": "/p/survey-campaign-details?id={id}",
+          "method": "get",
+          "label": {
+            "en": "Results",
+            "fa": "نتایج"
+          }
+        },
+        {
+          "key": "edit",
+          "url": "/f/survey-campaign/{id}",
+          "method": "get",
+          "label": null
+        }
+      ],
+      "newUrl": "/f/survey-campaign",
+      "newLabel": {
+        "en": "New survey campaign",
+        "fa": "دوره‌ی نظرسنجی جدید"
+      }
+    },
+    {
+      "address": "/p/survey-campaign-details?id={id}",
+      "kind": "page",
+      "key": "survey-campaign-details",
+      "source": "PEMS.Persistence/Definitions/System/page/core/survey-campaign.json",
+      "title": {
+        "en": "Survey campaign: results",
+        "fa": "دوره‌ی نظرسنجی: نتایج"
+      },
+      "permission": "Survey.View",
+      "layout": "detail-page",
+      "publicRoute": "/survey-campaign-details",
+      "parts": [
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "links": [
+            {
+              "href": "/p/survey-campaign",
+              "text": {
+                "en": "Back to the list",
+                "fa": "بازگشت به فهرست"
+              }
+            }
+          ]
+        },
+        {
+          "id": "overall",
+          "component": "def:related-table",
+          "url": "/d/survey-results-overall?f.campaignId={{params.id|url}}",
+          "title": {
+            "en": "Overall",
+            "fa": "نتیجه‌ی کلی"
+          },
+          "columns": [
+            {
+              "key": "answers",
+              "header": {
+                "en": "Answers",
+                "fa": "پاسخ‌ها"
+              }
+            },
+            {
+              "key": "avgPct",
+              "header": {
+                "en": "Average %",
+                "fa": "میانگین ٪"
+              }
+            },
+            {
+              "key": "weightedPct",
+              "header": {
+                "en": "Weighted %",
+                "fa": "درصد وزنی"
+              }
+            }
+          ],
+          "rowActions": []
+        },
+        {
+          "id": "by-group",
+          "component": "def:related-table",
+          "url": "/d/survey-results-by-group?f.campaignId={{params.id|url}}",
+          "title": {
+            "en": "By group",
+            "fa": "به تفکیک گروه"
+          },
+          "columns": [
+            {
+              "key": "groupName",
+              "header": {
+                "en": "Group",
+                "fa": "گروه"
+              }
+            },
+            {
+              "key": "groupNameFa",
+              "header": {
+                "en": "Persian group",
+                "fa": "گروه فارسی"
+              }
+            },
+            {
+              "key": "answers",
+              "header": {
+                "en": "Answers",
+                "fa": "پاسخ‌ها"
+              }
+            },
+            {
+              "key": "avgPct",
+              "header": {
+                "en": "Average %",
+                "fa": "میانگین ٪"
+              }
+            },
+            {
+              "key": "weightedPct",
+              "header": {
+                "en": "Weighted %",
+                "fa": "درصد وزنی"
+              }
+            }
+          ],
+          "rowActions": []
+        },
+        {
+          "id": "by-question",
+          "component": "def:related-table",
+          "url": "/d/survey-results-by-question?f.campaignId={{params.id|url}}",
+          "title": {
+            "en": "By question",
+            "fa": "به تفکیک پرسش"
+          },
+          "columns": [
+            {
+              "key": "questionName",
+              "header": {
+                "en": "Question",
+                "fa": "پرسش"
+              }
+            },
+            {
+              "key": "answers",
+              "header": {
+                "en": "Answers",
+                "fa": "پاسخ‌ها"
+              }
+            },
+            {
+              "key": "avgRating",
+              "header": {
+                "en": "Average score",
+                "fa": "میانگین امتیاز"
+              }
+            },
+            {
+              "key": "avgPct",
+              "header": {
+                "en": "Average %",
+                "fa": "میانگین ٪"
+              }
+            }
+          ],
+          "rowActions": []
+        },
+        {
+          "id": "responses",
+          "component": "def:related-table",
+          "url": "/d/survey-response-grid?f.campaignId={{params.id|url}}",
+          "title": {
+            "en": "Responses",
+            "fa": "پاسخ‌ها"
+          },
+          "columns": [
+            {
+              "key": "respondent",
+              "header": {
+                "en": "Respondent",
+                "fa": "پاسخ‌دهنده"
+              }
+            },
+            {
+              "key": "responseDate",
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              }
+            },
+            {
+              "key": "note",
+              "header": null
+            }
+          ],
+          "rowActions": [
+            {
+              "key": "answers",
+              "url": "/p/survey-response-details?id={id}",
+              "method": "get",
+              "label": {
+                "en": "Answers",
+                "fa": "پاسخ‌ها"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "address": "/p/survey-questionnaire",
+      "kind": "page",
+      "key": "survey-questionnaire",
+      "source": "PEMS.Persistence/Definitions/System/page/core/survey-questionnaire.json",
+      "title": {
+        "en": "Questionnaires",
+        "fa": "پرسشنامه‌ها"
+      },
+      "permission": null,
+      "layout": "list-page",
+      "publicRoute": "/survey-questionnaire",
+      "template": "entity-list",
+      "dataSource": "/d/survey-questionnaire-grid",
+      "columns": [
+        {
+          "key": "title",
+          "header": null
+        },
+        {
+          "key": "titleFa",
+          "header": {
+            "en": "Persian title",
+            "fa": "عنوان فارسی"
+          }
+        },
+        {
+          "key": "createdAtUtc",
+          "header": {
+            "en": "Created",
+            "fa": "ایجاد"
+          }
+        }
+      ],
+      "rowActions": [
+        {
+          "key": "details",
+          "url": "/p/survey-questionnaire-details?id={id}",
+          "method": "get",
+          "label": {
+            "en": "Questions and trend",
+            "fa": "پرسش‌ها و روند"
+          }
+        },
+        {
+          "key": "edit",
+          "url": "/f/survey-questionnaire/{id}",
+          "method": "get",
+          "label": null
+        }
+      ],
+      "newUrl": "/f/survey-questionnaire",
+      "newLabel": {
+        "en": "New questionnaire",
+        "fa": "پرسشنامه‌ی جدید"
+      }
+    },
+    {
+      "address": "/p/survey-questionnaire-details?id={id}",
+      "kind": "page",
+      "key": "survey-questionnaire-details",
+      "source": "PEMS.Persistence/Definitions/System/page/core/survey-questionnaire.json",
+      "title": {
+        "en": "Questionnaire: questions and trend",
+        "fa": "پرسشنامه: پرسش‌ها و روند"
+      },
+      "permission": "Survey.Manage",
+      "layout": "detail-page",
+      "publicRoute": "/survey-questionnaire-details",
+      "parts": [
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "links": [
+            {
+              "href": "/f/survey-question?questionnaireId={{params.id}}",
+              "text": {
+                "en": "Add a question",
+                "fa": "افزودن پرسش"
+              }
+            },
+            {
+              "href": "/p/survey-questionnaire",
+              "text": {
+                "en": "Back to the list",
+                "fa": "بازگشت به فهرست"
+              }
+            }
+          ]
+        },
+        {
+          "id": "questions",
+          "component": "def:related-table",
+          "url": "/d/survey-question-grid?f.questionnaireId={{params.id|url}}",
+          "title": {
+            "en": "Questions",
+            "fa": "پرسش‌ها"
+          },
+          "columns": [
+            {
+              "key": "itemOrder",
+              "header": {
+                "en": "Order",
+                "fa": "ترتیب"
+              }
+            },
+            {
+              "key": "text",
+              "header": {
+                "en": "Question",
+                "fa": "پرسش"
+              }
+            },
+            {
+              "key": "textFa",
+              "header": {
+                "en": "Persian question",
+                "fa": "پرسش فارسی"
+              }
+            },
+            {
+              "key": "kindName",
+              "header": {
+                "en": "Kind",
+                "fa": "نوع"
+              }
+            },
+            {
+              "key": "groupName",
+              "header": {
+                "en": "Group",
+                "fa": "گروه"
+              }
+            },
+            {
+              "key": "scaleMax",
+              "header": {
+                "en": "Scale",
+                "fa": "مقیاس"
+              }
+            },
+            {
+              "key": "weight",
+              "header": {
+                "en": "Weight",
+                "fa": "وزن"
+              }
+            }
+          ],
+          "rowActions": [
+            {
+              "key": "edit",
+              "url": "/f/survey-question/{id}",
+              "method": "get",
+              "label": null
+            },
+            {
+              "key": "delete",
+              "url": "/a/survey-question-delete",
+              "method": "post",
+              "label": null
+            }
+          ]
+        },
+        {
+          "id": "trend",
+          "component": "def:related-table",
+          "url": "/d/survey-results-by-campaign?f.questionnaireId={{params.id|url}}",
+          "title": {
+            "en": "Trend by campaign",
+            "fa": "روند به تفکیک دوره"
+          },
+          "columns": [
+            {
+              "key": "campaignName",
+              "header": {
+                "en": "Campaign",
+                "fa": "دوره"
+              }
+            },
+            {
+              "key": "answers",
+              "header": {
+                "en": "Answers",
+                "fa": "پاسخ‌ها"
+              }
+            },
+            {
+              "key": "avgPct",
+              "header": {
+                "en": "Average %",
+                "fa": "میانگین ٪"
+              }
+            },
+            {
+              "key": "weightedPct",
+              "header": {
+                "en": "Weighted %",
+                "fa": "درصد وزنی"
+              }
+            }
+          ],
+          "rowActions": []
+        }
+      ]
+    },
+    {
+      "address": "/p/survey-response",
+      "kind": "page",
+      "key": "survey-response",
+      "source": "PEMS.Persistence/Definitions/System/page/core/survey-response.json",
+      "title": {
+        "en": "My survey answers",
+        "fa": "پاسخ‌های من به نظرسنجی"
+      },
+      "permission": null,
+      "layout": "list-page",
+      "publicRoute": "/survey-response",
+      "template": "entity-list",
+      "dataSource": "/d/survey-response-grid",
+      "columns": [
+        {
+          "key": "campaignName",
+          "header": {
+            "en": "Campaign",
+            "fa": "دوره"
+          }
+        },
+        {
+          "key": "responseDate",
+          "header": {
+            "en": "Date",
+            "fa": "تاریخ"
+          }
+        },
+        {
+          "key": "respondent",
+          "header": {
+            "en": "Respondent",
+            "fa": "پاسخ‌دهنده"
+          }
+        },
+        {
+          "key": "note",
+          "header": null
+        }
+      ],
+      "rowActions": [
+        {
+          "key": "answers",
+          "url": "/p/survey-response-details?id={id}",
+          "method": "get",
+          "label": {
+            "en": "Answers",
+            "fa": "پاسخ‌ها"
+          }
+        }
+      ],
+      "newUrl": "/f/survey-response-create",
+      "newLabel": {
+        "en": "Answer a survey",
+        "fa": "پاسخ به نظرسنجی"
+      }
+    },
+    {
+      "address": "/p/survey-response-details?id={id}",
+      "kind": "page",
+      "key": "survey-response-details",
+      "source": "PEMS.Persistence/Definitions/System/page/core/survey-response.json",
+      "title": {
+        "en": "Survey response: answers",
+        "fa": "پاسخ نظرسنجی: پاسخ‌ها"
+      },
+      "permission": "Survey.Respond",
+      "layout": "detail-page",
+      "publicRoute": "/survey-response-details",
+      "parts": [
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "links": [
+            {
+              "href": "/p/survey-response",
+              "text": {
+                "en": "Back to the list",
+                "fa": "بازگشت به فهرست"
+              }
+            }
+          ]
+        },
+        {
+          "id": "score",
+          "component": "def:related-table",
+          "url": "/d/survey-response-score?f.responseId={{params.id|url}}",
+          "title": {
+            "en": "Score",
+            "fa": "امتیاز"
+          },
+          "columns": [
+            {
+              "key": "answers",
+              "header": {
+                "en": "Answers",
+                "fa": "پاسخ‌ها"
+              }
+            },
+            {
+              "key": "avgPct",
+              "header": {
+                "en": "Average %",
+                "fa": "میانگین ٪"
+              }
+            },
+            {
+              "key": "weightedPct",
+              "header": {
+                "en": "Weighted %",
+                "fa": "درصد وزنی"
+              }
+            }
+          ],
+          "rowActions": []
+        },
+        {
+          "id": "answers",
+          "component": "def:related-table",
+          "url": "/d/survey-answer-grid?f.responseId={{params.id|url}}",
+          "title": {
+            "en": "Answers",
+            "fa": "پاسخ‌ها"
+          },
+          "columns": [
+            {
+              "key": "itemOrder",
+              "header": {
+                "en": "No.",
+                "fa": "ردیف"
+              }
+            },
+            {
+              "key": "questionName",
+              "header": {
+                "en": "Question",
+                "fa": "پرسش"
+              }
+            },
+            {
+              "key": "groupName",
+              "header": {
+                "en": "Group",
+                "fa": "گروه"
+              }
+            },
+            {
+              "key": "scaleMax",
+              "header": {
+                "en": "Scale",
+                "fa": "مقیاس"
+              }
+            },
+            {
+              "key": "rating",
+              "header": {
+                "en": "Score",
+                "fa": "امتیاز"
+              }
+            },
+            {
+              "key": "comment",
+              "header": {
+                "en": "Answer or comment",
+                "fa": "پاسخ یا توضیح"
+              }
+            }
+          ],
+          "rowActions": [
+            {
+              "key": "edit",
+              "url": "/f/survey-answer-edit/{id}",
+              "method": "get",
+              "label": {
+                "en": "Answer",
+                "fa": "پاسخ"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "address": "/p/survey-results",
+      "kind": "page",
+      "key": "survey-results",
+      "source": "PEMS.Persistence/Definitions/System/page/core/survey-results.json",
+      "title": {
+        "en": "Survey results",
+        "fa": "نتایج نظرسنجی"
+      },
+      "permission": "Survey.View",
+      "layout": "detail-page",
+      "publicRoute": "/survey-results",
+      "parts": [
+        {
+          "id": "by-campaign",
+          "component": "def:related-table",
+          "url": "/d/survey-results-by-campaign",
+          "title": {
+            "en": "Results by campaign",
+            "fa": "نتایج به تفکیک دوره"
+          },
+          "columns": [
+            {
+              "key": "campaignName",
+              "header": {
+                "en": "Campaign",
+                "fa": "دوره"
+              }
+            },
+            {
+              "key": "answers",
+              "header": {
+                "en": "Answers",
+                "fa": "پاسخ‌ها"
+              }
+            },
+            {
+              "key": "avgPct",
+              "header": {
+                "en": "Average %",
+                "fa": "میانگین ٪"
+              }
+            },
+            {
+              "key": "weightedPct",
+              "header": {
+                "en": "Weighted %",
+                "fa": "درصد وزنی"
+              }
+            }
+          ],
+          "rowActions": []
+        },
+        {
+          "id": "responses",
+          "component": "def:related-table",
+          "url": "/d/survey-responses-by-campaign",
+          "title": {
+            "en": "Responses by campaign",
+            "fa": "پاسخ‌ها به تفکیک دوره"
+          },
+          "columns": [
+            {
+              "key": "campaignName",
+              "header": {
+                "en": "Campaign",
+                "fa": "دوره"
+              }
+            },
+            {
+              "key": "responses",
+              "header": {
+                "en": "Responses",
+                "fa": "پاسخ‌ها"
+              }
+            }
+          ],
+          "rowActions": []
+        }
+      ]
+    },
+    {
+      "address": "/f/survey-answer-edit",
+      "kind": "form",
+      "key": "survey-answer-edit",
+      "source": "PEMS.Persistence/Definitions/System/form/core/survey-answer-edit.json",
+      "openIn": "dialog",
+      "permission": null,
+      "mode": "single",
+      "title": {
+        "en": "Answer a question",
+        "fa": "پاسخ به پرسش"
+      },
+      "actionKey": "survey-answer-edit",
+      "fields": [
+        {
+          "name": "rating",
+          "kind": "number",
+          "label": {
+            "en": "Score (1 to the scale of the question; empty for a text question)",
+            "fa": "امتیاز (۱ تا مقیاس پرسش؛ برای پرسش متنی خالی)"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": 1,
+          "max": 10,
+          "maxLength": null
+        },
+        {
+          "name": "comment",
+          "kind": "textarea",
+          "label": {
+            "en": "Answer or comment",
+            "fa": "پاسخ یا توضیح"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 2000
+        }
+      ]
+    },
+    {
+      "address": "/f/survey-campaign",
+      "kind": "form",
+      "key": "survey-campaign",
+      "source": "PEMS.Persistence/Definitions/System/form/core/survey-campaign.json",
+      "openIn": "dialog",
+      "permission": null,
+      "mode": "create",
+      "title": {
+        "en": "New survey campaign",
+        "fa": "دوره‌ی نظرسنجی جدید"
+      },
+      "actionKey": "survey-campaign-create",
+      "fields": [
+        {
+          "name": "questionnaireId",
+          "kind": "select",
+          "label": {
+            "en": "Questionnaire",
+            "fa": "پرسشنامه"
+          },
+          "required": true,
+          "hidden": false,
+          "optionsFrom": "survey-questionnaire-options",
+          "min": null,
+          "max": null,
+          "maxLength": null
+        },
+        {
+          "name": "title",
+          "kind": "text",
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "required": true,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 200
+        },
+        {
+          "name": "titleFa",
+          "kind": "text",
+          "label": {
+            "en": "Persian title",
+            "fa": "عنوان فارسی"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 200
+        },
+        {
+          "name": "period",
+          "kind": "text",
+          "label": {
+            "en": "Period (for example 1405-Q1)",
+            "fa": "دوره (مثلاً ۱۴۰۵-فصل۱)"
+          },
+          "required": true,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 30
+        },
+        {
+          "name": "audience",
+          "kind": "text",
+          "label": {
+            "en": "Audience (units, roles or list)",
+            "fa": "مخاطبان (واحد، نقش یا فهرست)"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 400
+        },
+        {
+          "name": "openDate",
+          "kind": "date",
+          "label": {
+            "en": "Opens",
+            "fa": "شروع"
+          },
+          "required": true,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": null
+        },
+        {
+          "name": "closeDate",
+          "kind": "date",
+          "label": {
+            "en": "Closes",
+            "fa": "پایان"
+          },
+          "required": true,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": null
+        },
+        {
+          "name": "note",
+          "kind": "textarea",
+          "label": {
+            "en": "Note",
+            "fa": "توضیح"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 1000
+        }
+      ]
+    },
+    {
+      "address": "/f/survey-campaign/{id}",
+      "kind": "form",
+      "key": "survey-campaign",
+      "source": "PEMS.Persistence/Definitions/System/form/core/survey-campaign.json",
+      "openIn": "dialog",
+      "permission": null,
+      "mode": "edit",
+      "title": {
+        "en": "Edit: survey campaign",
+        "fa": "ویرایش: دوره‌ی نظرسنجی"
+      },
+      "actionKey": "survey-campaign-edit",
+      "fields": [
+        {
+          "name": "title",
+          "kind": "text",
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "required": true,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 200
+        },
+        {
+          "name": "titleFa",
+          "kind": "text",
+          "label": {
+            "en": "Persian title",
+            "fa": "عنوان فارسی"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 200
+        },
+        {
+          "name": "period",
+          "kind": "text",
+          "label": {
+            "en": "Period (for example 1405-Q1)",
+            "fa": "دوره (مثلاً ۱۴۰۵-فصل۱)"
+          },
+          "required": true,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 30
+        },
+        {
+          "name": "audience",
+          "kind": "text",
+          "label": {
+            "en": "Audience (units, roles or list)",
+            "fa": "مخاطبان (واحد، نقش یا فهرست)"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 400
+        },
+        {
+          "name": "openDate",
+          "kind": "date",
+          "label": {
+            "en": "Opens",
+            "fa": "شروع"
+          },
+          "required": true,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": null
+        },
+        {
+          "name": "closeDate",
+          "kind": "date",
+          "label": {
+            "en": "Closes",
+            "fa": "پایان"
+          },
+          "required": true,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": null
+        },
+        {
+          "name": "note",
+          "kind": "textarea",
+          "label": {
+            "en": "Note",
+            "fa": "توضیح"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 1000
+        }
+      ]
+    },
+    {
+      "address": "/f/survey-question",
+      "kind": "form",
+      "key": "survey-question",
+      "source": "PEMS.Persistence/Definitions/System/form/core/survey-question.json",
+      "openIn": "dialog",
+      "permission": null,
+      "mode": "create",
+      "title": {
+        "en": "Add a question",
+        "fa": "افزودن پرسش"
+      },
+      "actionKey": "survey-question-create",
+      "fields": [
+        {
+          "name": "questionnaireId",
+          "kind": "number",
+          "label": {
+            "en": "Questionnaire",
+            "fa": "پرسشنامه"
+          },
+          "required": true,
+          "hidden": true,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": null
+        },
+        {
+          "name": "itemOrder",
+          "kind": "number",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": null
+        },
+        {
+          "name": "kindId",
+          "kind": "select",
+          "label": {
+            "en": "Kind",
+            "fa": "نوع"
+          },
+          "required": true,
+          "hidden": false,
+          "optionsFrom": "survey-question-kind-options",
+          "min": null,
+          "max": null,
+          "maxLength": null
+        },
+        {
+          "name": "text",
+          "kind": "text",
+          "label": {
+            "en": "Question",
+            "fa": "پرسش"
+          },
+          "required": true,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 400
+        },
+        {
+          "name": "textFa",
+          "kind": "text",
+          "label": {
+            "en": "Persian question",
+            "fa": "پرسش فارسی"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 400
+        },
+        {
+          "name": "groupName",
+          "kind": "text",
+          "label": {
+            "en": "Group",
+            "fa": "گروه"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 100
+        },
+        {
+          "name": "groupNameFa",
+          "kind": "text",
+          "label": {
+            "en": "Persian group",
+            "fa": "گروه فارسی"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 100
+        },
+        {
+          "name": "scaleMax",
+          "kind": "number",
+          "label": {
+            "en": "Scale (highest score, 2 to 10)",
+            "fa": "مقیاس (بیشترین امتیاز، ۲ تا ۱۰)"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": 2,
+          "max": 10,
+          "maxLength": null
+        },
+        {
+          "name": "weight",
+          "kind": "number",
+          "label": {
+            "en": "Weight",
+            "fa": "وزن"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": 0,
+          "max": null,
+          "maxLength": null
+        }
+      ]
+    },
+    {
+      "address": "/f/survey-question/{id}",
+      "kind": "form",
+      "key": "survey-question",
+      "source": "PEMS.Persistence/Definitions/System/form/core/survey-question.json",
+      "openIn": "dialog",
+      "permission": null,
+      "mode": "edit",
+      "title": {
+        "en": "Edit a question",
+        "fa": "ویرایش پرسش"
+      },
+      "actionKey": "survey-question-edit",
+      "fields": [
+        {
+          "name": "itemOrder",
+          "kind": "number",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": null
+        },
+        {
+          "name": "kindId",
+          "kind": "select",
+          "label": {
+            "en": "Kind",
+            "fa": "نوع"
+          },
+          "required": true,
+          "hidden": false,
+          "optionsFrom": "survey-question-kind-options",
+          "min": null,
+          "max": null,
+          "maxLength": null
+        },
+        {
+          "name": "text",
+          "kind": "text",
+          "label": {
+            "en": "Question",
+            "fa": "پرسش"
+          },
+          "required": true,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 400
+        },
+        {
+          "name": "textFa",
+          "kind": "text",
+          "label": {
+            "en": "Persian question",
+            "fa": "پرسش فارسی"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 400
+        },
+        {
+          "name": "groupName",
+          "kind": "text",
+          "label": {
+            "en": "Group",
+            "fa": "گروه"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 100
+        },
+        {
+          "name": "groupNameFa",
+          "kind": "text",
+          "label": {
+            "en": "Persian group",
+            "fa": "گروه فارسی"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 100
+        },
+        {
+          "name": "scaleMax",
+          "kind": "number",
+          "label": {
+            "en": "Scale (highest score, 2 to 10)",
+            "fa": "مقیاس (بیشترین امتیاز، ۲ تا ۱۰)"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": 2,
+          "max": 10,
+          "maxLength": null
+        },
+        {
+          "name": "weight",
+          "kind": "number",
+          "label": {
+            "en": "Weight",
+            "fa": "وزن"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": 0,
+          "max": null,
+          "maxLength": null
+        }
+      ]
+    },
+    {
+      "address": "/f/survey-questionnaire",
+      "kind": "form",
+      "key": "survey-questionnaire",
+      "source": "PEMS.Persistence/Definitions/System/form/core/survey-questionnaire.json",
+      "openIn": "dialog",
+      "permission": null,
+      "mode": "create",
+      "title": {
+        "en": "New questionnaire",
+        "fa": "پرسشنامه‌ی جدید"
+      },
+      "actionKey": "survey-questionnaire-create",
+      "fields": [
+        {
+          "name": "title",
+          "kind": "text",
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "required": true,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 200
+        },
+        {
+          "name": "titleFa",
+          "kind": "text",
+          "label": {
+            "en": "Persian title",
+            "fa": "عنوان فارسی"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 200
+        },
+        {
+          "name": "description",
+          "kind": "textarea",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 1000
+        },
+        {
+          "name": "descriptionFa",
+          "kind": "textarea",
+          "label": {
+            "en": "Persian description",
+            "fa": "شرح فارسی"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 1000
+        }
+      ]
+    },
+    {
+      "address": "/f/survey-questionnaire/{id}",
+      "kind": "form",
+      "key": "survey-questionnaire",
+      "source": "PEMS.Persistence/Definitions/System/form/core/survey-questionnaire.json",
+      "openIn": "dialog",
+      "permission": null,
+      "mode": "edit",
+      "title": {
+        "en": "Edit: questionnaire",
+        "fa": "ویرایش: پرسشنامه"
+      },
+      "actionKey": "survey-questionnaire-edit",
+      "fields": [
+        {
+          "name": "title",
+          "kind": "text",
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "required": true,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 200
+        },
+        {
+          "name": "titleFa",
+          "kind": "text",
+          "label": {
+            "en": "Persian title",
+            "fa": "عنوان فارسی"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 200
+        },
+        {
+          "name": "description",
+          "kind": "textarea",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 1000
+        },
+        {
+          "name": "descriptionFa",
+          "kind": "textarea",
+          "label": {
+            "en": "Persian description",
+            "fa": "شرح فارسی"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 1000
+        }
+      ]
+    },
+    {
+      "address": "/f/survey-response-create",
+      "kind": "form",
+      "key": "survey-response-create",
+      "source": "PEMS.Persistence/Definitions/System/form/core/survey-response-create.json",
+      "openIn": "dialog",
+      "permission": null,
+      "mode": "single",
+      "title": {
+        "en": "Answer a survey",
+        "fa": "پاسخ به نظرسنجی"
+      },
+      "actionKey": "survey-response-create",
+      "fields": [
+        {
+          "name": "campaignId",
+          "kind": "select",
+          "label": {
+            "en": "Campaign",
+            "fa": "دوره"
+          },
+          "required": true,
+          "hidden": false,
+          "optionsFrom": "survey-campaign-options",
+          "min": null,
+          "max": null,
+          "maxLength": null
+        },
+        {
+          "name": "note",
+          "kind": "textarea",
+          "label": {
+            "en": "Note",
+            "fa": "توضیح"
+          },
+          "required": false,
+          "hidden": false,
+          "optionsFrom": null,
+          "min": null,
+          "max": null,
+          "maxLength": 1000
+        }
+      ]
+    }
+  ],
+  "data": [
+    {
+      "key": "survey-answer",
+      "kind": "record-type",
+      "table": "[mod].[survey_answer]",
+      "title": {
+        "en": "Survey answers",
+        "fa": "پاسخ پرسش‌ها"
+      },
+      "titleField": "comment",
+      "fields": [
+        {
+          "name": "responseId",
+          "type": "lookup",
+          "title": {
+            "en": "Response",
+            "fa": "پاسخ"
+          },
+          "required": true,
+          "target": "survey-response"
+        },
+        {
+          "name": "campaignId",
+          "type": "lookup",
+          "title": {
+            "en": "Campaign",
+            "fa": "دوره"
+          },
+          "target": "survey-campaign"
+        },
+        {
+          "name": "questionnaireId",
+          "type": "lookup",
+          "title": {
+            "en": "Questionnaire",
+            "fa": "پرسشنامه"
+          },
+          "target": "survey-questionnaire"
+        },
+        {
+          "name": "questionId",
+          "type": "lookup",
+          "title": {
+            "en": "Question",
+            "fa": "پرسش"
+          },
+          "target": "survey-campaign-question"
+        },
+        {
+          "name": "itemOrder",
+          "type": "number",
+          "title": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "sortable": "asc"
+        },
+        {
+          "name": "groupName",
+          "type": "text",
+          "title": {
+            "en": "Group",
+            "fa": "گروه"
+          },
+          "maxLength": 100,
+          "searchable": true
+        },
+        {
+          "name": "groupNameFa",
+          "type": "text",
+          "title": {
+            "en": "Persian group",
+            "fa": "گروه فارسی"
+          },
+          "maxLength": 100
+        },
+        {
+          "name": "kindId",
+          "type": "lookup",
+          "title": {
+            "en": "Kind",
+            "fa": "نوع"
+          },
+          "target": "survey-question-kind"
+        },
+        {
+          "name": "scaleMax",
+          "type": "number",
+          "title": {
+            "en": "Scale (highest score)",
+            "fa": "مقیاس (بیشترین امتیاز)"
+          }
+        },
+        {
+          "name": "weight",
+          "type": "decimal",
+          "title": {
+            "en": "Weight",
+            "fa": "وزن"
+          },
+          "precision": 6,
+          "scale": 2
+        },
+        {
+          "name": "respondent",
+          "type": "user",
+          "title": {
+            "en": "Respondent",
+            "fa": "پاسخ‌دهنده"
+          },
+          "default": "$user"
+        },
+        {
+          "name": "rating",
+          "type": "number",
+          "title": {
+            "en": "Score",
+            "fa": "امتیاز"
+          },
+          "min": 1,
+          "max": 10
+        },
+        {
+          "name": "comment",
+          "type": "text",
+          "title": {
+            "en": "Answer or comment",
+            "fa": "پاسخ یا توضیح"
+          },
+          "maxLength": 2000,
+          "multiline": true,
+          "searchable": true
+        },
+        {
+          "name": "pct",
+          "type": "decimal",
+          "title": {
+            "en": "Percent of the highest score",
+            "fa": "درصد از بیشترین امتیاز"
+          },
+          "precision": 5,
+          "scale": 1,
+          "formula": "if(values.rating == null, null, round(values.rating * 100 / coalesce(values.scaleMax, 5), 1))"
+        },
+        {
+          "name": "weightedScore",
+          "type": "decimal",
+          "title": {
+            "en": "Weighted percent",
+            "fa": "درصد وزنی"
+          },
+          "precision": 12,
+          "scale": 2,
+          "formula": "if(values.rating == null, null, round(values.rating * 100 / coalesce(values.scaleMax, 5), 1) * coalesce(values.weight, 1))"
+        },
+        {
+          "name": "answeredWeight",
+          "type": "decimal",
+          "title": {
+            "en": "Weight of an answered question",
+            "fa": "وزن پرسش پاسخ‌داده"
+          },
+          "precision": 6,
+          "scale": 2,
+          "formula": "if(values.rating == null, null, coalesce(values.weight, 1))"
+        }
+      ],
+      "rules": [
+        {
+          "when": "values.rating != null && values.rating > coalesce(values.scaleMax, 5)",
+          "field": "rating",
+          "message": {
+            "en": "The score is higher than the scale of the question.",
+            "fa": "امتیاز از مقیاس پرسش بیشتر است."
+          }
+        },
+        {
+          "when": "values.rating != null && lookups.kind.recordKey == 'TEXT'",
+          "field": "rating",
+          "message": {
+            "en": "This question is answered in text, without a score.",
+            "fa": "این پرسش با متن پاسخ داده می‌شود، بدون امتیاز."
+          }
+        },
+        {
+          "when": "diffDays(today(), lookups.campaign.openDate) < 0 || diffDays(lookups.campaign.closeDate, today()) < 0",
+          "field": "rating",
+          "message": {
+            "en": "The campaign is not open today.",
+            "fa": "دوره‌ی نظرسنجی امروز باز نیست."
+          }
+        }
+      ],
+      "rowAccess": [
+        {
+          "roles": [
+            "SystemAdmin",
+            "Admin",
+            "Survey.Manager",
+            "Survey.Analyst"
+          ]
+        },
+        {
+          "roles": [
+            "Survey.Respondent"
+          ],
+          "where": {
+            "respondent": "$user"
+          }
+        }
+      ],
+      "defaults": {
+        "respondent": "$user"
+      },
+      "permissions": {
+        "read": "Survey.Respond",
+        "create": "Survey.Respond",
+        "edit": "Survey.Respond",
+        "delete": "Survey.Manage"
+      },
+      "listPage": "/p/survey-response"
+    },
+    {
+      "key": "survey-campaign-question",
+      "kind": "record-type",
+      "table": "[mod].[survey_campaign_question]",
+      "title": {
+        "en": "Campaign questions",
+        "fa": "پرسش‌های دوره"
+      },
+      "titleField": "text",
+      "fields": [
+        {
+          "name": "campaignId",
+          "type": "lookup",
+          "title": {
+            "en": "Campaign",
+            "fa": "دوره"
+          },
+          "required": true,
+          "target": "survey-campaign"
+        },
+        {
+          "name": "questionnaireId",
+          "type": "lookup",
+          "title": {
+            "en": "Questionnaire",
+            "fa": "پرسشنامه"
+          },
+          "target": "survey-questionnaire"
+        },
+        {
+          "name": "itemOrder",
+          "type": "number",
+          "title": {
+            "en": "Order",
+            "fa": "ترتیب"
+          }
+        },
+        {
+          "name": "groupName",
+          "type": "text",
+          "title": {
+            "en": "Group",
+            "fa": "گروه"
+          },
+          "maxLength": 100
+        },
+        {
+          "name": "groupNameFa",
+          "type": "text",
+          "title": {
+            "en": "Persian group",
+            "fa": "گروه فارسی"
+          },
+          "maxLength": 100
+        },
+        {
+          "name": "text",
+          "type": "text",
+          "title": {
+            "en": "Question",
+            "fa": "پرسش"
+          },
+          "required": true,
+          "maxLength": 400
+        },
+        {
+          "name": "textFa",
+          "type": "text",
+          "title": {
+            "en": "Persian question",
+            "fa": "پرسش فارسی"
+          },
+          "maxLength": 400
+        },
+        {
+          "name": "kindId",
+          "type": "lookup",
+          "title": {
+            "en": "Kind",
+            "fa": "نوع"
+          },
+          "required": true,
+          "target": "survey-question-kind"
+        },
+        {
+          "name": "scaleMax",
+          "type": "number",
+          "title": {
+            "en": "Scale (highest score)",
+            "fa": "مقیاس (بیشترین امتیاز)"
+          },
+          "min": 2,
+          "max": 10,
+          "default": 5
+        },
+        {
+          "name": "weight",
+          "type": "decimal",
+          "title": {
+            "en": "Weight",
+            "fa": "وزن"
+          },
+          "precision": 6,
+          "scale": 2,
+          "min": 0,
+          "default": 1
+        }
+      ],
+      "rules": [],
+      "rowAccess": null,
+      "defaults": null,
+      "permissions": {
+        "read": "Survey.Respond",
+        "create": "Survey.Manage",
+        "edit": "Survey.Manage",
+        "delete": "Survey.Manage"
+      },
+      "listPage": null
+    },
+    {
+      "key": "survey-campaign",
+      "kind": "record-type",
+      "table": "[mod].[survey_campaign]",
+      "title": {
+        "en": "Survey campaigns",
+        "fa": "دوره‌های نظرسنجی"
+      },
+      "titleField": "title",
+      "fields": [
+        {
+          "name": "questionnaireId",
+          "type": "lookup",
+          "title": {
+            "en": "Questionnaire",
+            "fa": "پرسشنامه"
+          },
+          "required": true,
+          "target": "survey-questionnaire"
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "title": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "required": true,
+          "maxLength": 200,
+          "searchable": true
+        },
+        {
+          "name": "titleFa",
+          "type": "text",
+          "title": {
+            "en": "Persian title",
+            "fa": "عنوان فارسی"
+          },
+          "maxLength": 200,
+          "searchable": true
+        },
+        {
+          "name": "period",
+          "type": "text",
+          "title": {
+            "en": "Period",
+            "fa": "دوره"
+          },
+          "required": true,
+          "maxLength": 30,
+          "searchable": true
+        },
+        {
+          "name": "audience",
+          "type": "text",
+          "title": {
+            "en": "Audience (units, roles or list)",
+            "fa": "مخاطبان (واحد، نقش یا فهرست)"
+          },
+          "maxLength": 400,
+          "searchable": true
+        },
+        {
+          "name": "openDate",
+          "type": "date",
+          "title": {
+            "en": "Opens",
+            "fa": "شروع"
+          },
+          "required": true,
+          "sortable": "desc"
+        },
+        {
+          "name": "closeDate",
+          "type": "date",
+          "title": {
+            "en": "Closes",
+            "fa": "پایان"
+          },
+          "required": true
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "title": {
+            "en": "Note",
+            "fa": "توضیح"
+          },
+          "maxLength": 1000,
+          "multiline": true
+        }
+      ],
+      "rules": [
+        {
+          "when": "diffDays(values.closeDate, values.openDate) < 0",
+          "field": "closeDate",
+          "message": {
+            "en": "The campaign closes before it opens.",
+            "fa": "تاریخ پایان دوره پیش از شروع آن است."
+          }
+        }
+      ],
+      "rowAccess": null,
+      "defaults": null,
+      "permissions": {
+        "read": "Survey.Respond",
+        "create": "Survey.Manage",
+        "edit": "Survey.Manage",
+        "delete": "Survey.Manage"
+      },
+      "listPage": null
+    },
+    {
+      "key": "survey-question-kind",
+      "kind": "record-type",
+      "table": "[mod].[survey_question_kind]",
+      "title": {
+        "en": "Question kinds",
+        "fa": "نوع پرسش"
+      },
+      "titleField": "title",
+      "fields": [
+        {
+          "name": "code",
+          "type": "text",
+          "title": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "required": true,
+          "maxLength": 30,
+          "unique": true
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "title": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "required": true,
+          "maxLength": 100
+        },
+        {
+          "name": "titleFa",
+          "type": "text",
+          "title": {
+            "en": "Persian title",
+            "fa": "عنوان فارسی"
+          },
+          "maxLength": 100
+        },
+        {
+          "name": "displayOrder",
+          "type": "number",
+          "title": {
+            "en": "Order",
+            "fa": "ترتیب"
+          }
+        }
+      ],
+      "rules": [],
+      "rowAccess": null,
+      "defaults": null,
+      "permissions": {
+        "read": "Survey.Respond",
+        "create": "Survey.Manage",
+        "edit": "Survey.Manage",
+        "delete": "Survey.Manage"
+      },
+      "listPage": null
+    },
+    {
+      "key": "survey-question",
+      "kind": "record-type",
+      "table": "[mod].[survey_question]",
+      "title": {
+        "en": "Questions",
+        "fa": "پرسش‌ها"
+      },
+      "titleField": "text",
+      "fields": [
+        {
+          "name": "questionnaireId",
+          "type": "lookup",
+          "title": {
+            "en": "Questionnaire",
+            "fa": "پرسشنامه"
+          },
+          "required": true,
+          "target": "survey-questionnaire"
+        },
+        {
+          "name": "itemOrder",
+          "type": "number",
+          "title": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "sortable": "asc"
+        },
+        {
+          "name": "groupName",
+          "type": "text",
+          "title": {
+            "en": "Group",
+            "fa": "گروه"
+          },
+          "maxLength": 100,
+          "searchable": true
+        },
+        {
+          "name": "groupNameFa",
+          "type": "text",
+          "title": {
+            "en": "Persian group",
+            "fa": "گروه فارسی"
+          },
+          "maxLength": 100
+        },
+        {
+          "name": "text",
+          "type": "text",
+          "title": {
+            "en": "Question",
+            "fa": "پرسش"
+          },
+          "required": true,
+          "maxLength": 400,
+          "searchable": true
+        },
+        {
+          "name": "textFa",
+          "type": "text",
+          "title": {
+            "en": "Persian question",
+            "fa": "پرسش فارسی"
+          },
+          "maxLength": 400,
+          "searchable": true
+        },
+        {
+          "name": "kindId",
+          "type": "lookup",
+          "title": {
+            "en": "Kind",
+            "fa": "نوع"
+          },
+          "required": true,
+          "target": "survey-question-kind"
+        },
+        {
+          "name": "scaleMax",
+          "type": "number",
+          "title": {
+            "en": "Scale (highest score)",
+            "fa": "مقیاس (بیشترین امتیاز)"
+          },
+          "min": 2,
+          "max": 10,
+          "default": 5
+        },
+        {
+          "name": "weight",
+          "type": "decimal",
+          "title": {
+            "en": "Weight",
+            "fa": "وزن"
+          },
+          "precision": 6,
+          "scale": 2,
+          "min": 0,
+          "default": 1
+        }
+      ],
+      "rules": [],
+      "rowAccess": null,
+      "defaults": null,
+      "permissions": {
+        "read": "Survey.Respond",
+        "create": "Survey.Manage",
+        "edit": "Survey.Manage",
+        "delete": "Survey.Manage"
+      },
+      "listPage": "/p/survey-questionnaire"
+    },
+    {
+      "key": "survey-questionnaire",
+      "kind": "record-type",
+      "table": "[mod].[survey_questionnaire]",
+      "title": {
+        "en": "Questionnaires",
+        "fa": "پرسشنامه‌ها"
+      },
+      "titleField": "title",
+      "fields": [
+        {
+          "name": "title",
+          "type": "text",
+          "title": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "required": true,
+          "maxLength": 200,
+          "searchable": true,
+          "sortable": "asc"
+        },
+        {
+          "name": "titleFa",
+          "type": "text",
+          "title": {
+            "en": "Persian title",
+            "fa": "عنوان فارسی"
+          },
+          "maxLength": 200,
+          "searchable": true
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "title": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "maxLength": 1000,
+          "multiline": true
+        },
+        {
+          "name": "descriptionFa",
+          "type": "text",
+          "title": {
+            "en": "Persian description",
+            "fa": "شرح فارسی"
+          },
+          "maxLength": 1000,
+          "multiline": true
+        }
+      ],
+      "rules": [],
+      "rowAccess": null,
+      "defaults": null,
+      "permissions": {
+        "read": "Survey.Respond",
+        "create": "Survey.Manage",
+        "edit": "Survey.Manage",
+        "delete": "Survey.Manage"
+      },
+      "listPage": null
+    },
+    {
+      "key": "survey-response",
+      "kind": "record-type",
+      "table": "[mod].[survey_response]",
+      "title": {
+        "en": "Survey responses",
+        "fa": "پاسخ‌های نظرسنجی"
+      },
+      "titleField": "respondent",
+      "fields": [
+        {
+          "name": "campaignId",
+          "type": "lookup",
+          "title": {
+            "en": "Campaign",
+            "fa": "دوره"
+          },
+          "required": true,
+          "target": "survey-campaign"
+        },
+        {
+          "name": "respondent",
+          "type": "user",
+          "title": {
+            "en": "Respondent",
+            "fa": "پاسخ‌دهنده"
+          },
+          "default": "$user"
+        },
+        {
+          "name": "responseDate",
+          "type": "date",
+          "title": {
+            "en": "Date",
+            "fa": "تاریخ"
+          },
+          "default": "$now",
+          "sortable": "desc"
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "title": {
+            "en": "Note",
+            "fa": "توضیح"
+          },
+          "maxLength": 1000,
+          "multiline": true,
+          "searchable": true
+        }
+      ],
+      "rules": [
+        {
+          "when": "diffDays(today(), lookups.campaign.openDate) < 0 || diffDays(lookups.campaign.closeDate, today()) < 0",
+          "field": "campaignId",
+          "message": {
+            "en": "The campaign is not open today.",
+            "fa": "دوره‌ی نظرسنجی امروز باز نیست."
+          }
+        },
+        {
+          "when": "counts.mine >= 1",
+          "field": "campaignId",
+          "message": {
+            "en": "You have already answered this campaign; open your response from the list.",
+            "fa": "به این دوره پاسخ داده‌اید؛ پاسخ خود را از فهرست باز کنید."
+          }
+        }
+      ],
+      "rowAccess": [
+        {
+          "roles": [
+            "SystemAdmin",
+            "Admin",
+            "Survey.Manager",
+            "Survey.Analyst"
+          ]
+        },
+        {
+          "roles": [
+            "Survey.Respondent"
+          ],
+          "where": {
+            "respondent": "$user"
+          }
+        }
+      ],
+      "defaults": null,
+      "permissions": {
+        "read": "Survey.Respond",
+        "create": "Survey.Respond",
+        "edit": "Survey.Respond",
+        "delete": "Survey.Manage"
+      },
+      "listPage": null
+    }
+  ],
+  "permissions": {
+    "set": "survey-access",
+    "names": [
+      "Survey.View",
+      "Survey.Respond",
+      "Survey.Manage"
+    ],
+    "roles": [
+      "Survey.Manager",
+      "Survey.Analyst",
+      "Survey.Respondent"
+    ],
+    "grants": [
+      {
+        "permission": "Survey.View",
+        "roles": [
+          "Survey.Manager",
+          "Survey.Analyst"
+        ]
+      },
+      {
+        "permission": "Survey.Respond",
+        "roles": [
+          "Survey.Manager",
+          "Survey.Analyst",
+          "Survey.Respondent"
+        ]
+      },
+      {
+        "permission": "Survey.Manage",
+        "roles": [
+          "Survey.Manager"
+        ]
+      }
+    ]
+  },
+  "workflows": [],
+  "addresses": [
+    {
+      "address": "/a/survey-answer-edit",
+      "method": "POST",
+      "kind": "action",
+      "handler": "convention",
+      "redirect": null,
+      "redirectBack": true,
+      "permission": null
+    },
+    {
+      "address": "/a/survey-campaign-create",
+      "method": "POST",
+      "kind": "action",
+      "handler": "action.steps",
+      "redirect": "/p/survey-campaign",
+      "redirectBack": false,
+      "permission": null
+    },
+    {
+      "address": "/a/survey-question-create",
+      "method": "POST",
+      "kind": "action",
+      "handler": "convention",
+      "redirect": null,
+      "redirectBack": true,
+      "permission": null
+    },
+    {
+      "address": "/a/survey-question-delete",
+      "method": "POST",
+      "kind": "action",
+      "handler": "convention",
+      "redirect": null,
+      "redirectBack": true,
+      "permission": null
+    },
+    {
+      "address": "/a/survey-question-edit",
+      "method": "POST",
+      "kind": "action",
+      "handler": "convention",
+      "redirect": null,
+      "redirectBack": true,
+      "permission": null
+    },
+    {
+      "address": "/a/survey-response-create",
+      "method": "POST",
+      "kind": "action",
+      "handler": "action.steps",
+      "redirect": "/p/survey-response",
+      "redirectBack": false,
+      "permission": null
+    },
+    {
+      "address": "/d/survey-answer-grid",
+      "method": "GET",
+      "kind": "data-source",
+      "provider": "record",
+      "recordType": "survey-answer",
+      "fields": [
+        "responseId",
+        "campaignId",
+        "itemOrder",
+        "questionId",
+        "groupName",
+        "groupNameFa",
+        "kindId",
+        "scaleMax",
+        "rating",
+        "pct",
+        "comment"
+      ],
+      "groupBy": null,
+      "measures": null,
+      "filterable": null
+    },
+    {
+      "address": "/d/survey-campaign-grid",
+      "method": "GET",
+      "kind": "data-source",
+      "provider": "record",
+      "recordType": "survey-campaign",
+      "fields": [
+        "questionnaireId",
+        "title",
+        "titleFa",
+        "period",
+        "openDate",
+        "closeDate",
+        "audience"
+      ],
+      "groupBy": null,
+      "measures": null,
+      "filterable": null
+    },
+    {
+      "address": "/d/survey-question-grid",
+      "method": "GET",
+      "kind": "data-source",
+      "provider": "record",
+      "recordType": "survey-question",
+      "fields": [
+        "questionnaireId",
+        "itemOrder",
+        "groupName",
+        "groupNameFa",
+        "text",
+        "textFa",
+        "kindId",
+        "scaleMax",
+        "weight"
+      ],
+      "groupBy": null,
+      "measures": null,
+      "filterable": null
+    },
+    {
+      "address": "/d/survey-questionnaire-grid",
+      "method": "GET",
+      "kind": "data-source",
+      "provider": "record",
+      "recordType": "survey-questionnaire",
+      "fields": [
+        "title",
+        "titleFa",
+        "createdAtUtc"
+      ],
+      "groupBy": null,
+      "measures": null,
+      "filterable": null
+    },
+    {
+      "address": "/d/survey-response-grid",
+      "method": "GET",
+      "kind": "data-source",
+      "provider": "record",
+      "recordType": "survey-response",
+      "fields": [
+        "campaignId",
+        "respondent",
+        "responseDate",
+        "note"
+      ],
+      "groupBy": null,
+      "measures": null,
+      "filterable": null
+    },
+    {
+      "address": "/d/survey-response-score",
+      "method": "GET",
+      "kind": "data-source",
+      "provider": "record-aggregate",
+      "recordType": "survey-answer",
+      "fields": null,
+      "groupBy": null,
+      "measures": [
+        "answers",
+        "avgRating",
+        "avgPct",
+        "sumWeighted",
+        "sumWeight",
+        "weightedPct"
+      ],
+      "filterable": [
+        "responseId"
+      ]
+    },
+    {
+      "address": "/d/survey-responses-by-campaign",
+      "method": "GET",
+      "kind": "data-source",
+      "provider": "record-aggregate",
+      "recordType": "survey-response",
+      "fields": null,
+      "groupBy": "campaignId",
+      "measures": [
+        "responses"
+      ],
+      "filterable": null
+    },
+    {
+      "address": "/d/survey-results-by-campaign",
+      "method": "GET",
+      "kind": "data-source",
+      "provider": "record-aggregate",
+      "recordType": "survey-answer",
+      "fields": null,
+      "groupBy": "campaignId",
+      "measures": [
+        "answers",
+        "avgRating",
+        "avgPct",
+        "sumWeighted",
+        "sumWeight",
+        "weightedPct"
+      ],
+      "filterable": [
+        "questionnaireId"
+      ]
+    },
+    {
+      "address": "/d/survey-results-by-group",
+      "method": "GET",
+      "kind": "data-source",
+      "provider": "record-aggregate",
+      "recordType": "survey-answer",
+      "fields": null,
+      "groupBy": [
+        "groupName",
+        "groupNameFa"
+      ],
+      "measures": [
+        "answers",
+        "avgRating",
+        "avgPct",
+        "sumWeighted",
+        "sumWeight",
+        "weightedPct"
+      ],
+      "filterable": [
+        "campaignId"
+      ]
+    },
+    {
+      "address": "/d/survey-results-by-question",
+      "method": "GET",
+      "kind": "data-source",
+      "provider": "record-aggregate",
+      "recordType": "survey-answer",
+      "fields": null,
+      "groupBy": "questionId",
+      "measures": [
+        "answers",
+        "avgRating",
+        "avgPct"
+      ],
+      "filterable": [
+        "campaignId"
+      ]
+    },
+    {
+      "address": "/d/survey-results-overall",
+      "method": "GET",
+      "kind": "data-source",
+      "provider": "record-aggregate",
+      "recordType": "survey-answer",
+      "fields": null,
+      "groupBy": null,
+      "measures": [
+        "answers",
+        "avgRating",
+        "avgPct",
+        "sumWeighted",
+        "sumWeight",
+        "weightedPct"
+      ],
+      "filterable": [
+        "campaignId"
+      ]
+    },
+    {
+      "address": "/p/survey-campaign",
+      "method": "GET",
+      "kind": "page",
+      "key": "survey-campaign"
+    },
+    {
+      "address": "/survey-campaign",
+      "method": "GET",
+      "kind": "public route",
+      "target": "/p/survey-campaign"
+    },
+    {
+      "address": "/p/survey-campaign-details?id={id}",
+      "method": "GET",
+      "kind": "page",
+      "key": "survey-campaign-details"
+    },
+    {
+      "address": "/survey-campaign-details",
+      "method": "GET",
+      "kind": "public route",
+      "target": "/p/survey-campaign-details"
+    },
+    {
+      "address": "/p/survey-questionnaire",
+      "method": "GET",
+      "kind": "page",
+      "key": "survey-questionnaire"
+    },
+    {
+      "address": "/survey-questionnaire",
+      "method": "GET",
+      "kind": "public route",
+      "target": "/p/survey-questionnaire"
+    },
+    {
+      "address": "/p/survey-questionnaire-details?id={id}",
+      "method": "GET",
+      "kind": "page",
+      "key": "survey-questionnaire-details"
+    },
+    {
+      "address": "/survey-questionnaire-details",
+      "method": "GET",
+      "kind": "public route",
+      "target": "/p/survey-questionnaire-details"
+    },
+    {
+      "address": "/p/survey-response",
+      "method": "GET",
+      "kind": "page",
+      "key": "survey-response"
+    },
+    {
+      "address": "/survey-response",
+      "method": "GET",
+      "kind": "public route",
+      "target": "/p/survey-response"
+    },
+    {
+      "address": "/p/survey-response-details?id={id}",
+      "method": "GET",
+      "kind": "page",
+      "key": "survey-response-details"
+    },
+    {
+      "address": "/survey-response-details",
+      "method": "GET",
+      "kind": "public route",
+      "target": "/p/survey-response-details"
+    },
+    {
+      "address": "/p/survey-results",
+      "method": "GET",
+      "kind": "page",
+      "key": "survey-results"
+    },
+    {
+      "address": "/survey-results",
+      "method": "GET",
+      "kind": "public route",
+      "target": "/p/survey-results"
+    },
+    {
+      "address": "/f/survey-answer-edit",
+      "method": "GET",
+      "kind": "form",
+      "key": "survey-answer-edit"
+    },
+    {
+      "address": "/f/survey-campaign",
+      "method": "GET",
+      "kind": "form",
+      "key": "survey-campaign"
+    },
+    {
+      "address": "/f/survey-campaign/{id}",
+      "method": "GET",
+      "kind": "form",
+      "key": "survey-campaign"
+    },
+    {
+      "address": "/f/survey-question",
+      "method": "GET",
+      "kind": "form",
+      "key": "survey-question"
+    },
+    {
+      "address": "/f/survey-question/{id}",
+      "method": "GET",
+      "kind": "form",
+      "key": "survey-question"
+    },
+    {
+      "address": "/f/survey-questionnaire",
+      "method": "GET",
+      "kind": "form",
+      "key": "survey-questionnaire"
+    },
+    {
+      "address": "/f/survey-questionnaire/{id}",
+      "method": "GET",
+      "kind": "form",
+      "key": "survey-questionnaire"
+    },
+    {
+      "address": "/f/survey-response-create",
+      "method": "GET",
+      "kind": "form",
+      "key": "survey-response-create"
+    }
+  ],
+  "menu": {
+    "section": "survey",
+    "rule": "Perm:Survey.Respond",
+    "order": 960,
+    "title": {
+      "fa": "نظرسنجی",
+      "en": "Surveys"
+    },
+    "items": [
+      {
+        "order": 10,
+        "page": "survey-response",
+        "icon": "bi-pencil-square"
+      },
+      {
+        "order": 20,
+        "page": "survey-campaign",
+        "rule": "Perm:Survey.View",
+        "icon": "bi-calendar-range"
+      },
+      {
+        "order": 30,
+        "page": "survey-results",
+        "rule": "Perm:Survey.View",
+        "icon": "bi-bar-chart"
+      },
+      {
+        "order": 40,
+        "page": "survey-questionnaire",
+        "rule": "Perm:Survey.Manage",
+        "icon": "bi-list-check"
+      }
+    ]
+  },
+  "referenceData": [
+    {
+      "list": "survey-question-kind",
+      "recordType": "survey-question-kind",
+      "sample": false,
+      "rows": [
+        "RATING",
+        "TEXT"
+      ]
+    },
+    {
+      "list": "survey-sample-question",
+      "recordType": "survey-question",
+      "sample": true,
+      "rows": [
+        "DEMO-RESTAURANT-1",
+        "DEMO-RESTAURANT-2",
+        "DEMO-RESTAURANT-3",
+        "DEMO-RESTAURANT-4",
+        "DEMO-RESTAURANT-5",
+        "DEMO-STAFF-1",
+        "DEMO-STAFF-2",
+        "DEMO-STAFF-3",
+        "DEMO-STAFF-4",
+        "DEMO-STAFF-5"
+      ]
+    },
+    {
+      "list": "survey-sample-questionnaire",
+      "recordType": "survey-questionnaire",
+      "sample": true,
+      "rows": [
+        "DEMO-RESTAURANT",
+        "DEMO-STAFF"
+      ]
+    }
+  ],
+  "redirects": [],
+  "files": [
+    "PEMS.Persistence/Definitions/System/action/core/survey-answer-edit.json",
+    "PEMS.Persistence/Definitions/System/action/core/survey-campaign-create.json",
+    "PEMS.Persistence/Definitions/System/action/core/survey-question-create.json",
+    "PEMS.Persistence/Definitions/System/action/core/survey-question-delete.json",
+    "PEMS.Persistence/Definitions/System/action/core/survey-question-edit.json",
+    "PEMS.Persistence/Definitions/System/action/core/survey-response-create.json",
+    "PEMS.Persistence/Definitions/System/data-source/core/survey-answer-grid.json",
+    "PEMS.Persistence/Definitions/System/data-source/core/survey-campaign-grid.json",
+    "PEMS.Persistence/Definitions/System/data-source/core/survey-question-grid.json",
+    "PEMS.Persistence/Definitions/System/data-source/core/survey-questionnaire-grid.json",
+    "PEMS.Persistence/Definitions/System/data-source/core/survey-response-grid.json",
+    "PEMS.Persistence/Definitions/System/data-source/core/survey-response-score.json",
+    "PEMS.Persistence/Definitions/System/data-source/core/survey-responses-by-campaign.json",
+    "PEMS.Persistence/Definitions/System/data-source/core/survey-results-by-campaign.json",
+    "PEMS.Persistence/Definitions/System/data-source/core/survey-results-by-group.json",
+    "PEMS.Persistence/Definitions/System/data-source/core/survey-results-by-question.json",
+    "PEMS.Persistence/Definitions/System/data-source/core/survey-results-overall.json",
+    "PEMS.Persistence/Definitions/System/form/core/survey-answer-edit.json",
+    "PEMS.Persistence/Definitions/System/form/core/survey-campaign.json",
+    "PEMS.Persistence/Definitions/System/form/core/survey-question.json",
+    "PEMS.Persistence/Definitions/System/form/core/survey-questionnaire.json",
+    "PEMS.Persistence/Definitions/System/form/core/survey-response-create.json",
+    "PEMS.Persistence/Definitions/System/page/core/survey-campaign.json",
+    "PEMS.Persistence/Definitions/System/page/core/survey-questionnaire.json",
+    "PEMS.Persistence/Definitions/System/page/core/survey-response.json",
+    "PEMS.Persistence/Definitions/System/page/core/survey-results.json",
+    "PEMS.Persistence/Definitions/System/permission-set/core/survey-access.json",
+    "PEMS.Persistence/Definitions/System/record-type/core/survey-answer.json",
+    "PEMS.Persistence/Definitions/System/record-type/core/survey-campaign-question.json",
+    "PEMS.Persistence/Definitions/System/record-type/core/survey-campaign.json",
+    "PEMS.Persistence/Definitions/System/record-type/core/survey-question-kind.json",
+    "PEMS.Persistence/Definitions/System/record-type/core/survey-question.json",
+    "PEMS.Persistence/Definitions/System/record-type/core/survey-questionnaire.json",
+    "PEMS.Persistence/Definitions/System/record-type/core/survey-response.json",
+    "PEMS.Persistence/Definitions/System/reference-data/core/survey-reference-data.json"
+  ],
+  "moduleDefinition": {
+    "file": "PEMS.Persistence/Definitions/System/module/core/survey.json",
+    "payload": {
+      "enabled": true
+    }
+  },
+  "access": {
+    "Survey.Manager": {
+      "tables": {
+        "survey-answer": {
+          "read": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "rows": "all"
+        },
+        "survey-campaign-question": {
+          "read": true,
+          "create": true,
+          "edit": true,
+          "delete": true
+        },
+        "survey-campaign": {
+          "read": true,
+          "create": true,
+          "edit": true,
+          "delete": true
+        },
+        "survey-question-kind": {
+          "read": true,
+          "create": true,
+          "edit": true,
+          "delete": true
+        },
+        "survey-question": {
+          "read": true,
+          "create": true,
+          "edit": true,
+          "delete": true
+        },
+        "survey-questionnaire": {
+          "read": true,
+          "create": true,
+          "edit": true,
+          "delete": true
+        },
+        "survey-response": {
+          "read": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "rows": "all"
+        }
+      },
+      "screens": {
+        "/p/survey-campaign": true,
+        "/p/survey-campaign-details?id={id}": true,
+        "/p/survey-questionnaire": true,
+        "/p/survey-questionnaire-details?id={id}": true,
+        "/p/survey-response": true,
+        "/p/survey-response-details?id={id}": true,
+        "/p/survey-results": true,
+        "/f/survey-answer-edit": true,
+        "/f/survey-campaign": true,
+        "/f/survey-campaign/{id}": true,
+        "/f/survey-question": true,
+        "/f/survey-question/{id}": true,
+        "/f/survey-questionnaire": true,
+        "/f/survey-questionnaire/{id}": true,
+        "/f/survey-response-create": true
+      },
+      "menu": {
+        "survey-response": true,
+        "survey-campaign": true,
+        "survey-results": true,
+        "survey-questionnaire": true
+      }
+    },
+    "Survey.Analyst": {
+      "tables": {
+        "survey-answer": {
+          "read": true,
+          "create": true,
+          "edit": true,
+          "delete": false,
+          "rows": "all"
+        },
+        "survey-campaign-question": {
+          "read": true,
+          "create": false,
+          "edit": false,
+          "delete": false
+        },
+        "survey-campaign": {
+          "read": true,
+          "create": false,
+          "edit": false,
+          "delete": false
+        },
+        "survey-question-kind": {
+          "read": true,
+          "create": false,
+          "edit": false,
+          "delete": false
+        },
+        "survey-question": {
+          "read": true,
+          "create": false,
+          "edit": false,
+          "delete": false
+        },
+        "survey-questionnaire": {
+          "read": true,
+          "create": false,
+          "edit": false,
+          "delete": false
+        },
+        "survey-response": {
+          "read": true,
+          "create": true,
+          "edit": true,
+          "delete": false,
+          "rows": "all"
+        }
+      },
+      "screens": {
+        "/p/survey-campaign": true,
+        "/p/survey-campaign-details?id={id}": true,
+        "/p/survey-questionnaire": true,
+        "/p/survey-questionnaire-details?id={id}": false,
+        "/p/survey-response": true,
+        "/p/survey-response-details?id={id}": true,
+        "/p/survey-results": true,
+        "/f/survey-answer-edit": true,
+        "/f/survey-campaign": true,
+        "/f/survey-campaign/{id}": true,
+        "/f/survey-question": true,
+        "/f/survey-question/{id}": true,
+        "/f/survey-questionnaire": true,
+        "/f/survey-questionnaire/{id}": true,
+        "/f/survey-response-create": true
+      },
+      "menu": {
+        "survey-response": true,
+        "survey-campaign": true,
+        "survey-results": true,
+        "survey-questionnaire": false
+      }
+    },
+    "Survey.Respondent": {
+      "tables": {
+        "survey-answer": {
+          "read": true,
+          "create": true,
+          "edit": true,
+          "delete": false,
+          "rows": {
+            "respondent": "$user"
+          }
+        },
+        "survey-campaign-question": {
+          "read": true,
+          "create": false,
+          "edit": false,
+          "delete": false
+        },
+        "survey-campaign": {
+          "read": true,
+          "create": false,
+          "edit": false,
+          "delete": false
+        },
+        "survey-question-kind": {
+          "read": true,
+          "create": false,
+          "edit": false,
+          "delete": false
+        },
+        "survey-question": {
+          "read": true,
+          "create": false,
+          "edit": false,
+          "delete": false
+        },
+        "survey-questionnaire": {
+          "read": true,
+          "create": false,
+          "edit": false,
+          "delete": false
+        },
+        "survey-response": {
+          "read": true,
+          "create": true,
+          "edit": true,
+          "delete": false,
+          "rows": {
+            "respondent": "$user"
+          }
+        }
+      },
+      "screens": {
+        "/p/survey-campaign": true,
+        "/p/survey-campaign-details?id={id}": false,
+        "/p/survey-questionnaire": true,
+        "/p/survey-questionnaire-details?id={id}": false,
+        "/p/survey-response": true,
+        "/p/survey-response-details?id={id}": true,
+        "/p/survey-results": false,
+        "/f/survey-answer-edit": true,
+        "/f/survey-campaign": true,
+        "/f/survey-campaign/{id}": true,
+        "/f/survey-question": true,
+        "/f/survey-question/{id}": true,
+        "/f/survey-questionnaire": true,
+        "/f/survey-questionnaire/{id}": true,
+        "/f/survey-response-create": true
+      },
+      "menu": {
+        "survey-response": true,
+        "survey-campaign": false,
+        "survey-results": false,
+        "survey-questionnaire": false
+      }
+    }
+  }
+}
