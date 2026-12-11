@@ -22,6 +22,26 @@ decides what the next run is:
 
 Every attempt is written to `DatabaseUpdateRuns` (trigger, mode, from/to migration, result, error, who).
 
+## Rights of the database login
+
+The login in the connection string must be allowed to create schemas and tables in its own database. The simplest way is to make it **db_owner** of that database, which is what Plesk does for a database user.
+
+Why this is needed:
+- At startup Hangfire creates the schema `HangFire`, and the record engine creates the schema `mod`.
+- The model engine creates one schema per module, named by its slug (for example `[survey]`, and `[admin]` for the definitions), when the module is published (SCRUM-1256).
+
+If a login may not create schemas:
+- the model engine logs "the database login may not create schemas" for each missing module schema, and the change-set check shows it before publishing;
+- that module's tables wait, and nothing else stops.
+
+The fix, as a login that is allowed to grant rights:
+
+```sql
+ALTER ROLE db_owner ADD MEMBER [login-user];   -- or, narrower:
+GRANT CREATE SCHEMA TO [login-user];
+ALTER ROLE db_ddladmin ADD MEMBER [login-user];
+```
+
 ## Where it runs
 
 1. **Startup** (`PEMS.Web/Program.cs`, `DatabaseInitializer`):
