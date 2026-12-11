@@ -214,6 +214,11 @@ public static class SidebarMenuSync
         var stored = menus.Select(m => m.Key).ToHashSet(StringComparer.Ordinal);
         foreach (var generated in await ModuleMenus.GenerateAsync(stored, async page => (await store.GetPublishedAsync("page", page, ct: ct))?.TitleJson))
             if (modules?.IsDisabled(generated.Key) != true) menus.Add(generated);
+        // SCRUM-1258: plus one menu m.menu per module with models: the module's section and a link to /m/x for every model (shown to who may read it); a stored m.menu wins
+        var models = (await store.ListPublishedAsync(SlugKinds.Model, ct: ct)).Select(d => PEMS.Web.Definitions.ModelInfo.From(d)).OfType<PEMS.Web.Definitions.ModelInfo>().ToList();
+        if (models.Count > 0)
+            foreach (var generated in PEMS.Web.Definitions.ModelDefaults.Menus(await store.ListPublishedAsync(SlugKinds.Module, ct: ct), models, stored))
+                if (modules?.IsDisabled(generated.Key) != true) menus.Add(generated);
         var items = MenuDefinitions.From(menus)
             .GroupBy(f => f.Key, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
         return await services.GetRequiredService<PEMS.Application.Interfaces.INavigationMenuService>().SyncDefaultsAsync(items, ct, NavigationMenuDefaults.RetiredKeys);
