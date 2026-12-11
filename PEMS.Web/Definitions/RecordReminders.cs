@@ -31,15 +31,15 @@ public static class RecordReminders
     public static readonly IReadOnlyCollection<string> Roots = ["values"];
     private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "name", "when", "to", "title", "message", "url", "where" };
 
-    /// <summary>The reminders of a valid payload; null when the record type declares none.</summary>
-    public static IReadOnlyList<RecordReminder>? Parse(JsonNode? node)
+    /// <summary>The reminders of a valid payload; null when the record type declares none. SCRUM-1260: <paramref name="defaultUrl"/> is where a reminder leads when <c>url</c> is left out (a model's detail).</summary>
+    public static IReadOnlyList<RecordReminder>? Parse(JsonNode? node, string? defaultUrl = null)
     {
         if (node is not JsonArray a) return null;
         var list = new List<RecordReminder>();
         foreach (var o in a.OfType<JsonObject>())
         {
             var to = EntityJson.Names(o["to"]).Where(n => n.Length > 0).ToList();
-            if (EntityJson.Str(o["name"]) is not { } name || EntityJson.Str(o["when"]) is not { } when || EntityJson.Str(o["url"]) is not { } url || to.Count == 0
+            if (EntityJson.Str(o["name"]) is not { } name || EntityJson.Str(o["when"]) is not { } when || (EntityJson.Str(o["url"]) ?? defaultUrl) is not { } url || to.Count == 0
                 || Text(o["title"]) is not { } title || Text(o["message"]) is not { } message) continue;
             list.Add(new(name, when, to, title, message, url, o["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null));
         }
@@ -59,7 +59,7 @@ public static class RecordReminders
             var at = $"/reminders/{i}";
             if (a[i] is not JsonObject o) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A reminder is an object { name, when, to, title, message, url, where }.")); continue; }
             foreach (var p in o) if (!Properties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a reminder."));
-            if (EntityJson.Str(o["name"]) is not { } name || !RecordSql.FieldName.IsMatch(name)) errors.Add(new($"{at}/name", "invalid-name", "Def_Err_Key", "A reminder name starts with a small letter and has letters and digits only."));
+            if (EntityJson.Str(o["name"]) is not { } name || !RecordSql.IsName(name)) errors.Add(new($"{at}/name", "invalid-name", "Def_Err_Key", "A reminder name starts with a small letter and has letters and digits only (or is a slug)."));
             else if (!names.Add(name)) errors.Add(new($"{at}/name", "duplicate", "Def_Err_Duplicate", $"The reminder '{name}' is declared twice."));
             if (EntityJson.Str(o["when"]) is not { } when || !ExpressionCompiler.TryCompile(when, out _, out _, Roots))
                 errors.Add(new($"{at}/when", "invalid-expression", "Def_Err_Type", "when is an expression over values, true for a row that needs the reminder."));
@@ -70,10 +70,10 @@ public static class RecordReminders
             foreach (var k in new[] { "title", "message" })
                 if (o[k] is null) errors.Add(new($"{at}/{k}", "required", "Def_Err_Required", $"A reminder has a {k} in fa and en."));
                 else DataSourceDefinitionKind.CheckLabel(o[k], $"{at}/{k}", errors);
-            if (EntityJson.Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\') || url.Length > 300)
+            if ((o["url"] is not null || !type.IsModel) && (EntityJson.Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\') || url.Length > 300))   // SCRUM-1260: a model's reminder leads to /m/x/{id} by default
                 errors.Add(new($"{at}/url", "required", "Def_Err_Required", "url is a local address; {field} is the row's value, for example /p/x-details?id={id}."));
             foreach (var k in new[] { "title", "message", "url" })
-                foreach (var n in Placeholders(o[k]))
+                foreach (var n in Placeholders(o[k], type.IsModel))
                     if (!type.Readable(n)) errors.Add(new($"{at}/{k}", "unknown-field", "Def_Err_UnknownField", $"'{{{n}}}' is not a field of the record type."));
             if (o["where"] is null) continue;
             if (o["where"] is not JsonObject where) { errors.Add(new($"{at}/where", "wrong-type", "Def_Err_Type", "where is an object: field to value.")); continue; }
@@ -82,14 +82,17 @@ public static class RecordReminders
         }
     }
 
-    /// <summary>The {field} names of a text or of the fa and en of a label.</summary>
-    private static IEnumerable<string> Placeholders(JsonNode? node)
+    /// <summary>The {field} names of a text or of the fa and en of a label; SCRUM-1260: a model's names are slugs ({due-date}).</summary>
+    private static IEnumerable<string> Placeholders(JsonNode? node, bool slugs = false)
     {
         IEnumerable<string?> texts = node is JsonObject o ? o.Select(p => EntityJson.Str(p.Value)).ToList() : new List<string?> { EntityJson.Str(node) };
         foreach (var text in texts.OfType<string>())
-            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text, @"\{([a-zA-Z][a-zA-Z0-9]{0,63})\}"))
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text, slugs ? Name : @"\{([a-zA-Z][a-zA-Z0-9]{0,63})\}"))
                 yield return m.Groups[1].Value;
     }
+
+    /// <summary>A {field} of a text: a record field name or a slug (SCRUM-1260).</summary>
+    private const string Name = @"\{([a-zA-Z][a-zA-Z0-9]{0,63}(?:-[a-z0-9]+)*)\}";
 
     /// <summary>The rows <paramref name="reminder"/> is due for and the person of each (a user name), on <paramref name="now"/>. A row whose when does not work out is skipped. Pure.</summary>
     public static IReadOnlyList<(int Id, string User)> Due(RecordReminder reminder, IEnumerable<IReadOnlyDictionary<string, object?>> rows, DateTime now)
@@ -115,7 +118,7 @@ public static class RecordReminders
 
     /// <summary>{field} in <paramref name="text"/> replaced by the row's value (a date as yyyy-MM-dd; the Persian twin for a Persian reader); <paramref name="escape"/> for an address. Pure.</summary>
     public static string Fill(string text, IReadOnlyDictionary<string, object?> row, CultureInfo culture, bool escape = false)
-        => System.Text.RegularExpressions.Regex.Replace(text, @"\{([a-zA-Z][a-zA-Z0-9]{0,63})\}", m =>
+        => System.Text.RegularExpressions.Regex.Replace(text, Name, m =>
         {
             var name = m.Groups[1].Value;
             if (!row.ContainsKey(name)) return m.Value;
@@ -133,7 +136,8 @@ public static class RecordReminders
         var db = services.GetRequiredService<PEMSDbContext>();
         var notifications = services.GetRequiredService<INotificationService>();
         var sent = 0;
-        foreach (var type in await services.GetRequiredService<RecordTypeRegistry>().AllAsync(ct))
+        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        foreach (var type in (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)))   // SCRUM-1260: the models [m].[x] that declare reminders too
         {
             if (type.Reminders is not { } reminders) continue;
             var names = type.Fields.Select(f => f.Name).Prepend("id").ToList();
@@ -143,9 +147,9 @@ public static class RecordReminders
                 {
                     var parameters = new List<object?>();
                     var filter = new RecordFilter(type, parameters);
-                    filter.Add("[IsActive] = 1");
+                    filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
                     filter.Fixed(reminder.Where, null);
-                    var sql = $"SELECT TOP ({MaxRowsPerReminder}) {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY [Id];";
+                    var sql = $"SELECT TOP ({MaxRowsPerReminder}) {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};";
                     var rows = await RecordDb.RowsAsync(db, sql, parameters, names, ct);
                     var due = Due(reminder, rows, now);
                     if (due.Count == 0) continue;

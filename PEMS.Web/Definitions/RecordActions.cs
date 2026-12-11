@@ -277,7 +277,7 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
         var errors = base.ValidateParameters(parameters).ToList();
         if (parameters is null) return errors;
         if (parameters["source"] is not JsonObject source) { errors.Add(new("/source", "required", "Def_Err_Required", "source is { recordType, where, match, order }: the template rows.")); return errors; }
-        if (EntityJson.Str(source["recordType"]) is not { } key || !RecordSql.TypeKey.IsMatch(key)) errors.Add(new("/source/recordType", "required", "Def_Err_Required", "source.recordType is the key of the template record type."));
+        if (!RecordSql.IsTypeKey(EntityJson.Str(source["recordType"]))) errors.Add(new("/source/recordType", "required", "Def_Err_Required", "source.recordType is the key of the template record type or the address of a template model (module.model)."));   // SCRUM-1260
         if (source["where"] is { } w && w is not JsonObject) errors.Add(new("/source/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
         if (source["match"] is { } m)
         {
@@ -289,11 +289,11 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
                     if (EntityJson.Str(value) is not { Length: > 0 }) errors.Add(new($"/source/match/{name}", "wrong-type", "Def_Err_Type", "A match names a value of the step (text)."));
             }
         }
-        if (source["order"] is { } o && !RecordSql.FieldName.IsMatch(EntityJson.Str(o) ?? "")) errors.Add(new("/source/order", "invalid-name", "Def_Err_Key", "order is a field of the source."));
+        if (source["order"] is { } o && !RecordSql.IsName(EntityJson.Str(o))) errors.Add(new("/source/order", "invalid-name", "Def_Err_Key", "order is a field of the source."));
         foreach (var extra in source.Select(x => x.Key).Where(k => k is not ("recordType" or "where" or "match" or "order")))
             errors.Add(new($"/source/{extra}", "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of source."));
         if (parameters["map"] is JsonObject map) RecordFields.CheckNames(map.Select(x => x.Key), "/map", errors);
-        if (parameters["parent"] is { } parent && !RecordSql.FieldName.IsMatch(EntityJson.Str(parent) ?? "")) errors.Add(new("/parent", "invalid-name", "Def_Err_Key", "parent is the child's lookup field to the parent record."));
+        if (parameters["parent"] is { } parent && !RecordSql.IsName(EntityJson.Str(parent))) errors.Add(new("/parent", "invalid-name", "Def_Err_Key", "parent is the child's lookup field to the parent record."));
         if (parameters["limit"] is { } l && !(l is JsonValue lv && lv.TryGetValue<int>(out var limit) && limit is >= 1 and <= MaxRows)) errors.Add(new("/limit", "out-of-range", "Def_Err_Range", $"limit is a whole number from 1 to {MaxRows}."));
         return errors;
     }
