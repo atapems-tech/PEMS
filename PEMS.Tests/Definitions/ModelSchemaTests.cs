@@ -133,7 +133,7 @@ public sealed class ModelSchemaTests
         Assert.DoesNotContain(move, c => c.Sql.Contains("kindId", StringComparison.Ordinal));   // a column the model does not map stays as it is
         Assert.Equal(12, move.Count);   // move, rename, eight system columns (Id to id is a change of case), two fields
         var fill = Assert.Single(ModelSchemaPlanner.FillChoices(table));
-        Assert.Equal("UPDATE t SET t.[kind] = LOWER(v.[code]) FROM [survey].[question] t INNER JOIN [mod].[test_question_kind] v ON v.[Id] = t.[kindId] WHERE t.[kind] IS NULL;", fill.Sql);
+        Assert.Equal("UPDATE t SET t.[kind] = LOWER(REPLACE(REPLACE(LTRIM(RTRIM(v.[code])), N'_', N'-'), N' ', N'-')) FROM [survey].[question] t INNER JOIN [mod].[test_question_kind] v ON v.[Id] = t.[kindId] WHERE t.[kind] IS NULL;", fill.Sql);
         Assert.Empty(ModelSchemaPlanner.Move(Table(), ["Id"]));   // no legacy, no move
         Assert.Contains(Check("""{ "fields": [ { "slug": "a", "type": "date", "title": { "fa": "الف", "en": "A" } } ], "legacy": { "recordType": "x", "columns": { "aDate": "b" } } }"""), e => e.Pointer == "/legacy/columns/aDate");
         Assert.Contains(Check("""{ "fields": [ { "slug": "a", "type": "date", "title": { "fa": "الف", "en": "A" } } ], "legacy": { "recordType": "x", "choices": [ { "column": "k", "field": "a", "recordType": "y", "value": "code" } ] } }"""), e => e.Pointer == "/legacy/choices/0/field");

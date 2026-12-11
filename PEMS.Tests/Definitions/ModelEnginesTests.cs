@@ -77,6 +77,10 @@ public sealed class ModelEnginesTests
         Assert.Equal("small", RecordValues.Convert(size, "small", null));
         Assert.IsType<EntityJson.NotConvertible>(RecordValues.Convert(size, "huge", null));
         Assert.Null(RecordValues.Convert(size, "", null));
+        // SCRUM-1270: a value a row already holds stays valid outside the choices (a choice removed later, a customer's value list code); the other limits still hold
+        Assert.Equal("huge", RecordValues.ConvertHeld(size, "huge", null));
+        Assert.IsType<EntityJson.NotConvertible>(RecordValues.ConvertHeld(size, new string('x', 101), null));
+        Assert.True(RecordWriteAction.Same("huge", "huge"));
     }
 
     [Fact]

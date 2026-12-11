@@ -95,6 +95,9 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
                 if (value is not EntityJson.NotConvertible && Same(value, current?.GetValueOrDefault(field.Name))) continue;
                 return ActionOutcome.Refused(formField, Msg("You may not change this field.", "اجازه‌ی تغییر این فیلد را ندارید."));
             }
+            // SCRUM-1270: a choice the row already holds is kept although it is not one of the field's choices (removed later, or carried from a customer's value list); a new value must be one
+            if (value is EntityJson.NotConvertible && current is not null && field.Type == "choice" && Same(invocation.Values.GetValueOrDefault(formField), current.GetValueOrDefault(field.Name)))
+                value = RecordValues.ConvertHeld(field, invocation.Values.GetValueOrDefault(formField), invocation.UserName);
             if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(formField, Msg("The value is not valid.", "مقدار معتبر نیست."));
             row[field.Name] = value;
         }
@@ -310,7 +313,8 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
         {
             var field = RecordFields.Of(child, EntityJson.Str(target));
             if (field is null) return from;
-            var value = RecordValues.Convert(field, EntityJson.Show(RecordValues.Shown(source.GetValueOrDefault(from))) is { Length: > 0 } text ? text : null, userName);
+            // SCRUM-1270: a copied value is one a row holds: a choice outside the field's choices is copied as it is
+            var value = RecordValues.ConvertHeld(field, EntityJson.Show(RecordValues.Shown(source.GetValueOrDefault(from))) is { Length: > 0 } text ? text : null, userName);
             if (value is EntityJson.NotConvertible) return from;
             row[field.Name] = value;
         }
