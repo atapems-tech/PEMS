@@ -13,6 +13,7 @@
   },
   "payload": {
     "purpose": "list",
+    "buttons": [],
     "sort": "item-order"
   }
 }

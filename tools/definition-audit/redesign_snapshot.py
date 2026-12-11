@@ -187,24 +187,38 @@ def pick(model, names, keep_system=False):
     return out
 
 
-def derived_list(model, screen):
+def offers_mode(form_screen, mode):
+    """SCRUM-1270: whether the model's form offers a mode (ScreenArrangement.OffersMode): a whole form always, a derived one unless the form screen's modes leave it out."""
+    if form_screen is None or isinstance(form_screen["payload"].get("form"), dict):
+        return True
+    modes = form_screen["payload"].get("modes")
+    return modes is None or mode in modes
+
+
+def derived_list(model, screen, form_screen=None, detail_screen=None):
     names = screen["payload"].get("fields") if screen else None
     cols = [{"key": label_column(f), "header": text(f.get("shortTitle") or f.get("title"))} for f in pick(model, names, keep_system=True) if not f.get("multiline")]   # SCRUM-1270: the short title
     sort = (screen["payload"].get("sort") if screen else None) or "-created-at"
     sp = screen["payload"] if screen else {}
-    open_action = {"key": "open", "url": model["address"] + "/{id}"}
+    # SCRUM-1270: each button carries its action's permission; open the detail screen's (a whole page names its own)
+    detail_page = detail_screen["payload"].get("page") if detail_screen else None
+    open_action = {"key": "open", "url": model["address"] + "/{id}", "permission": (detail_page or {}).get("permission") or model["key"] + ".read"}
     if sp.get("openLabel"):   # SCRUM-1270: the screen's texts (its title is the heading, newLabel and openLabel the buttons)
         open_action["label"] = text(sp["openLabel"])
     buttons = sp.get("buttons")   # SCRUM-1270: the buttons the list offers (all when not given)
 
     def offers(name):
+        if name == "new" and not offers_mode(form_screen, "create") or name == "edit" and not offers_mode(form_screen, "edit"):
+            return False   # SCRUM-1270: new and edit only while the form offers them
         return buttons is None or name in buttons
-    row = [a for a in (open_action, {"key": "edit", "url": model["address"] + "/{id}/edit"}, {"key": "delete", "url": "/a/" + model["key"] + ".delete", "method": "post"}) if offers(a["key"])]
+    row = [a for a in (open_action, {"key": "edit", "url": model["address"] + "/{id}/edit", "permission": model["key"] + ".write"},
+                       {"key": "delete", "url": "/a/" + model["key"] + ".delete", "method": "post", "permission": model["key"] + ".delete"}) if offers(a["key"])]
     out = {"address": model["address"], "kind": "page", "key": model["key"], "source": ("screen " + screen["key"]) if screen else "derived",
            "title": text(screen.get("title")) if screen and screen.get("title") else model["title"], "permission": model["key"] + ".read", "template": "entity-list",
            "dataSource": "/d/" + model["key"], "columns": cols, "rowActions": row}
     if offers("new"):
         out["newUrl"] = model["address"] + "/new"
+        out["newPermission"] = model["key"] + ".write"
     if offers("export"):
         out["exportUrl"] = "/api" + model["address"] + "/export"
     out["sort"] = sort
@@ -213,15 +227,21 @@ def derived_list(model, screen):
     return out
 
 
-def derived_detail(model, screen):
+def derived_detail(model, screen, form_screen=None):
     names = screen["payload"].get("fields") if screen else None
-    return {"address": model["address"] + "/{id}", "kind": "page", "key": model["key"] + "._detail", "source": ("screen " + screen["key"]) if screen else "derived",
-            "title": text(screen.get("title")) if screen and screen.get("title") else model["title"], "permission": model["key"] + ".read", "template": "entity-details",
-            "fields": [{"key": label_column(f), "label": text(f.get("title"))} for f in pick(model, names)], "edit": model["address"] + "/{id}/edit", "back": model["address"]}
+    out = {"address": model["address"] + "/{id}", "kind": "page", "key": model["key"] + "._detail", "source": ("screen " + screen["key"]) if screen else "derived",
+           "title": text(screen.get("title")) if screen and screen.get("title") else model["title"], "permission": model["key"] + ".read", "template": "entity-details",
+           "fields": [{"key": label_column(f), "label": text(f.get("title"))} for f in pick(model, names)], "back": model["address"]}
+    if offers_mode(form_screen, "edit"):   # SCRUM-1270: the edit button only while the form offers edit, shown to who may save
+        out["edit"] = model["address"] + "/{id}/edit"
+        out["editPermission"] = model["key"] + ".write"
+    return out
 
 
 def derived_form(model, screen):
     names = screen["payload"].get("fields") if screen else None
+    if screen is not None and screen["payload"].get("modes") == []:
+        return []   # SCRUM-1270: a form screen with no modes: the model has no derived form
     fields = []
     for f in pick(model, names):
         if f["type"] in ("status", "file"):
@@ -319,8 +339,10 @@ def save_exposure(model, screens, forms):
     key = model["key"] + ".save"
     modes = {"create": None, "edit": None}
 
-    def offer(form):
+    def offer(form, only=None):
         for mode in ("create", "edit"):
+            if only is not None and mode not in only:
+                continue   # SCRUM-1270: a form screen's modes leave a mode out
             eff = apply_mode(form, mode)
             if eff.get("actionKey") != key:
                 continue
@@ -340,7 +362,7 @@ def save_exposure(model, screens, forms):
         if isinstance(sp.get("form"), dict):
             offer(sp["form"])
         elif sp.get("purpose") == "form":
-            offer(derived(sp.get("fields")))
+            offer(derived(sp.get("fields")), sp.get("modes"))
         else:
             continue
         form_screen = form_screen or sp.get("purpose") == "form"
@@ -448,11 +470,11 @@ def snapshot(root, module):
                             "permissions": {"read": m["key"] + ".read", "create": m["key"] + ".write", "edit": m["key"] + ".write", "delete": m["key"] + ".delete"}})
         new_permissions += [m["key"] + ".read", m["key"] + ".write", m["key"] + ".delete"]
         lst, det, frm = screen_of(screens, m["key"], "list"), screen_of(screens, m["key"], "detail"), screen_of(screens, m["key"], "form")
-        out["screens"].append(whole_page(m["address"], m["key"], lst, m["key"] + ".read") if lst and "page" in lst["payload"] else derived_list(m, lst))
+        out["screens"].append(whole_page(m["address"], m["key"], lst, m["key"] + ".read") if lst and "page" in lst["payload"] else derived_list(m, lst, frm, det))
         if det and "page" in det["payload"]:
             out["screens"].append(whole_page(m["address"] + "/{id}", m["key"] + "._detail", det, m["key"] + ".read"))
         else:
-            out["screens"].append(derived_detail(m, det))
+            out["screens"].append(derived_detail(m, det, frm))
         out["screens"].extend(whole_form(m["address"], m["key"], frm, m["key"] + ".write", m) if frm and "form" in frm["payload"] else derived_form(m, frm))
         # SCRUM-1270: the save writes what the forms offer it, mode by mode; none when they all post elsewhere
         exposure = save_exposure(m, screens, defs(root, "form"))
@@ -518,12 +540,25 @@ def access(out):
         for s in out["screens"]:
             p = s.get("permission")
             screens[s["address"]] = True if p is None else p in mine
+        buttons = {}   # SCRUM-1270: the derived buttons each role sees on a screen it may open (a button that names a permission is shown only with it)
+        for s in out["screens"]:
+            if not screens.get(s["address"]) or s.get("source", "").endswith("(whole page)"):
+                continue
+            seen = [a["key"] for a in s.get("rowActions") or [] if a.get("permission") is None or a["permission"] in mine]
+            if s.get("newUrl") and (s.get("newPermission") is None or s["newPermission"] in mine):
+                seen.insert(0, "new")
+            if s.get("exportUrl"):
+                seen.append("export")
+            if s.get("edit") and (s.get("editPermission") is None or s["editPermission"] in mine):
+                seen.append("edit")
+            if s.get("template") in ("entity-list", "entity-details"):
+                buttons[s["address"]] = seen
         menu = {}
         if out.get("menu"):
             for item in out["menu"]["items"]:
                 rule = item.get("rule") or out["menu"]["rule"]
                 menu[item.get("url") or item.get("page")] = rule.startswith("Perm:") and rule[5:] in mine
-        result[role] = {"tables": tables, "screens": screens, "menu": menu}
+        result[role] = {"tables": tables, "screens": screens, "buttons": buttons, "menu": menu}
     return result
 
 

@@ -19,8 +19,36 @@ public sealed record RenderedPage(string Html, string? Title, IReadOnlyList<stri
 /// definition. Nothing about the page lives in code: a changed definition is a changed page.
 /// </summary>
 public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManifestCatalog catalog, IDefinitionStore store, DataSourceExecutor? data = null,
-    Microsoft.AspNetCore.Antiforgery.IAntiforgery? antiforgery = null, Microsoft.AspNetCore.Http.IHttpContextAccessor? http = null)
+    Microsoft.AspNetCore.Antiforgery.IAntiforgery? antiforgery = null, Microsoft.AspNetCore.Http.IHttpContextAccessor? http = null, IDefinitionAccess? access = null)
 {
+    /// <summary>
+    /// SCRUM-1270: a part or a row action that names a <c>permission</c> is shown only to a user who has it (the instance's <c>permission</c>; a row action's <c>permission</c> in the
+    /// <c>actions</c> of a grid column). The server decides again when the action runs; without the access service (tests, a host without it) such a part or action is left out.
+    /// </summary>
+    private readonly Dictionary<string, bool> _granted = new(StringComparer.Ordinal);
+
+    private async Task<bool> GrantedAsync(string permission, PipelineRequest request, CancellationToken ct)
+    {
+        if (access is null) return false;
+        var key = string.Join(",", request.Roles.Order(StringComparer.Ordinal)) + "|" + permission;
+        if (!_granted.TryGetValue(key, out var granted)) _granted[key] = granted = await access.CanOpenAsync(permission, request.Roles, ct);
+        return granted;
+    }
+
+    /// <summary>SCRUM-1270: the row actions of the grid columns (<c>columns[].actions[]</c>) whose <c>permission</c> the user lacks are left out.</summary>
+    private async Task KeepPermittedActionsAsync(JsonObject options, PipelineRequest request, CancellationToken ct)
+    {
+        if (options["columns"] is not JsonArray columns) return;
+        foreach (var column in columns.OfType<JsonObject>())
+        {
+            if (column["actions"] is not JsonArray actions) continue;
+            for (var i = actions.Count - 1; i >= 0; i--)
+                if (actions[i] is JsonObject action && action["permission"] is JsonValue pv && pv.GetValueKind() == JsonValueKind.String
+                    && !string.IsNullOrWhiteSpace((string?)pv) && !await GrantedAsync((string)pv!, request, ct))
+                    actions.RemoveAt(i);
+        }
+    }
+
     /// <summary>
     /// SCRUM-1012: the antiforgery field of the request for a component that posts a form (it declares an <c>antiforgery</c> option and the definition gives none),
     /// so a definition page can hold a form that posts to <c>/a/{key}</c>; null outside a request (tests, the preview).
@@ -293,6 +321,10 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             if (instance["visible"] is JsonValue v && v.GetValueKind() == JsonValueKind.String
                 && !ExpressionCompiler.Compile((string)v!, PageDefinitionKind.PageExpressionRoots).EvaluateCondition(ctx))
                 return;
+            // SCRUM-1270: a part that names a permission (a new or edit button of a derived screen) is shown only to a user who has it
+            if (instance["permission"] is JsonValue pv && pv.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)pv)
+                && !await GrantedAsync((string)pv!, request, ct))
+                return;
             var component = (string)instance["component"]!;
             if (ComponentTemplate.IsDefinitionRef(component))
             {
@@ -305,6 +337,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                 return;
             }
             var options = RuntimeValues.Substitute(PEMS.UI.Abstractions.ComponentSettings.Options(instance), request) as JsonObject ?? new JsonObject();   // SCRUM-1217: settings, then inputs
+            await KeepPermittedActionsAsync(options, request, ct);   // SCRUM-1270
             if (options.ContainsKey(ComponentLook.LegacyVariant))
                 ComponentLook.ReadLegacy(options, ComponentManifestCatalog.Declares(catalog.Get(component), ComponentLook.LegacyVariant));   // SCRUM-1024: a legacy type is the variant
             if (options["antiforgery"] is null && ComponentManifestCatalog.Declares(catalog.Get(component), "antiforgery") && AntiforgeryField() is { } field) options["antiforgery"] = field;   // SCRUM-1012

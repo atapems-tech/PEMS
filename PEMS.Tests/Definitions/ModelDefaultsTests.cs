@@ -229,6 +229,45 @@ public sealed class ModelDefaultsTests
     }
 
     [Fact]
+    public void Every_derived_button_carries_the_permission_of_the_action_it_calls()   // SCRUM-1270
+    {
+        var args = ModelDefaults.ListPage(Info())["args"]!;
+        Assert.Equal("survey.question.write", (string?)args["newPermission"]);
+        var actions = args["columns"]!.AsArray().Last()!["actions"]!.AsArray().ToDictionary(a => (string)a!["key"]!, a => (string?)a!["permission"]);
+        Assert.Equal(new Dictionary<string, string?> { ["open"] = "survey.question.read", ["edit"] = "survey.question.write", ["delete"] = "survey.question.delete" }, actions);
+        Assert.Equal("survey.question.write", (string?)ModelDefaults.DetailPage(Info())["args"]!["editPermission"]);
+        // open leads to a whole detail page that names its own permission: the button carries that one
+        var detail = ScreenArrangement.From(JsonNode.Parse("""{ "purpose": "detail", "page": { "layout": "detail-page", "permission": "survey.results.read" } }""")!.AsObject());
+        var open = ModelDefaults.ListPage(Info(), null, null, detail)["args"]!["columns"]!.AsArray().Last()!["actions"]!.AsArray().First(a => (string?)a!["key"] == "open")!;
+        Assert.Equal("survey.results.read", (string?)open["permission"]);
+    }
+
+    [Fact]
+    public async Task A_form_screen_with_no_modes_leaves_the_model_without_a_derived_form_save_new_or_edit()   // SCRUM-1270
+    {
+        var noModes = new PublishedDefinition("screen", "survey.question.form", "core", 1, """{ "purpose": "form", "modes": [] }""", "m0");
+        var store = new DerivedModelStore(new Store(Model(), noModes));
+        Assert.Null(await store.GetPublishedAsync("action", "survey.question.save"));
+        Assert.Null(await store.GetPublishedAsync("form", "survey.question"));
+        Assert.Null(await store.GetPublishedAsync("form", "survey.question.form"));
+        var list = JsonNode.Parse((await store.GetPublishedAsync("page", "survey.question"))!.PayloadJson)!["args"]!;
+        Assert.Null(list["newUrl"]);
+        Assert.Equal(new[] { "open", "delete" }, list["columns"]!.AsArray().Last()!["actions"]!.AsArray().Select(a => (string?)a!["key"]));
+        Assert.Null(JsonNode.Parse((await store.GetPublishedAsync("page", "survey.question._detail"))!.PayloadJson)!["args"]!["editHref"]);
+
+        // edit only: the save updates and refuses create, and the list has no new button
+        var editOnly = new DerivedModelStore(new Store(Model(), new PublishedDefinition("screen", "survey.question.form", "core", 1, """{ "purpose": "form", "modes": ["edit"], "fields": ["note"] }""", "m1")));
+        var save = JsonNode.Parse((await editOnly.GetPublishedAsync("action", "survey.question.save"))!.PayloadJson)!["parameters"]!;
+        Assert.False((bool)save["create"]!);
+        Assert.Equal(new[] { "note" }, save["update"]!["map"]!.AsObject().Select(p => p.Key));
+        Assert.Null(JsonNode.Parse((await editOnly.GetPublishedAsync("page", "survey.question"))!.PayloadJson)!["args"]!["newUrl"]);
+
+        var kind = new ScreenDefinitionKind();
+        Assert.Empty(kind.Validate("""{ "purpose": "form", "modes": [] }""", new DefinitionLimits()));
+        Assert.Contains(kind.Validate("""{ "purpose": "form", "modes": ["delete"] }""", new DefinitionLimits()), e => e.Pointer == "/modes");
+    }
+
+    [Fact]
     public async Task A_save_refuses_the_mode_no_form_offers()   // SCRUM-1270
     {
         var parameters = JsonNode.Parse("""{ "recordType": "survey.question", "map": { "note": "note" }, "create": false, "update": { "map": { "note": "note" } } }""")!.AsObject();

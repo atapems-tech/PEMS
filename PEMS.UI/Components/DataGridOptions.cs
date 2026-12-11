@@ -51,6 +51,8 @@ public sealed record GridRowAction
     public string Tone { get; init; } = "secondary";
     /// <summary>An expression over <c>row</c> (the row as the grid has it): the action is shown only while it holds. The server decides again when the action runs.</summary>
     public string? ShowWhen { get; init; }
+    /// <summary>SCRUM-1270: the permission of the action the button calls (<c>m.x.write</c>, <c>m.x.delete</c>): the page engine leaves the action out for a user without it. The server decides again when the action runs.</summary>
+    public string? Permission { get; init; }
     /// <summary>A Bootstrap icon class (<c>bi-pencil</c>): the action is drawn as a compact icon button with the label as its tooltip. Empty: the icon of the action key (edit, view, delete, ...), or the text.</summary>
     public string? Icon { get; init; }
     /// <summary>SCRUM-845: more values a <c>post</c> action sends with the id, by field name (e.g. <c>{ "letterId": "{raw.letterId}", "letterRecipientId": "{id}" }</c>); <c>{id}</c> and <c>{raw.field}</c> are values of the row.</summary>

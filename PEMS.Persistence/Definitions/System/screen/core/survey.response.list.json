@@ -15,9 +15,7 @@
     "purpose": "list",
     "buttons": [
       "new",
-      "export",
-      "open",
-      "delete"
+      "open"
     ],
     "fields": [
       "campaign",

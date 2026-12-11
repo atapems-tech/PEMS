@@ -123,20 +123,11 @@
       ],
       "rowActions": [
         {
-          "key": "open",
-          "url": "/survey/answer/{id}"
-        },
-        {
           "key": "edit",
-          "url": "/survey/answer/{id}/edit"
-        },
-        {
-          "key": "delete",
-          "url": "/a/survey.answer.delete",
-          "method": "post"
+          "url": "/survey/answer/{id}/edit",
+          "permission": "survey.answer.write"
         }
       ],
-      "exportUrl": "/api/survey/answer/export",
       "sort": "item-order"
     },
     {
@@ -264,8 +255,9 @@
           }
         }
       ],
+      "back": "/survey/answer",
       "edit": "/survey/answer/{id}/edit",
-      "back": "/survey/answer"
+      "editPermission": "survey.answer.write"
     },
     {
       "address": "/survey/answer/new",
@@ -439,23 +431,7 @@
           }
         }
       ],
-      "rowActions": [
-        {
-          "key": "open",
-          "url": "/survey/campaign-question/{id}"
-        },
-        {
-          "key": "edit",
-          "url": "/survey/campaign-question/{id}/edit"
-        },
-        {
-          "key": "delete",
-          "url": "/a/survey.campaign-question.delete",
-          "method": "post"
-        }
-      ],
-      "newUrl": "/survey/campaign-question/new",
-      "exportUrl": "/api/survey/campaign-question/export",
+      "rowActions": [],
       "sort": "item-order"
     },
     {
@@ -541,210 +517,7 @@
           }
         }
       ],
-      "edit": "/survey/campaign-question/{id}/edit",
       "back": "/survey/campaign-question"
-    },
-    {
-      "address": "/survey/campaign-question/new",
-      "kind": "form",
-      "key": "survey.campaign-question",
-      "mode": "create",
-      "source": "derived",
-      "permission": "survey.campaign-question.write",
-      "actionKey": "survey.campaign-question.save",
-      "fields": [
-        {
-          "name": "campaign",
-          "type": "lookup",
-          "label": {
-            "en": "Campaign",
-            "fa": "دوره"
-          },
-          "required": true
-        },
-        {
-          "name": "questionnaire",
-          "type": "lookup",
-          "label": {
-            "en": "Questionnaire",
-            "fa": "پرسشنامه"
-          },
-          "required": false
-        },
-        {
-          "name": "item-order",
-          "type": "number",
-          "label": {
-            "en": "Order",
-            "fa": "ترتیب"
-          },
-          "required": false
-        },
-        {
-          "name": "group-name",
-          "type": "text",
-          "label": {
-            "en": "Group",
-            "fa": "گروه"
-          },
-          "required": false
-        },
-        {
-          "name": "group-name-fa",
-          "type": "text",
-          "label": {
-            "en": "Persian group",
-            "fa": "گروه فارسی"
-          },
-          "required": false
-        },
-        {
-          "name": "text",
-          "type": "text",
-          "label": {
-            "en": "Question",
-            "fa": "پرسش"
-          },
-          "required": true
-        },
-        {
-          "name": "text-fa",
-          "type": "text",
-          "label": {
-            "en": "Persian question",
-            "fa": "پرسش فارسی"
-          },
-          "required": false
-        },
-        {
-          "name": "kind",
-          "type": "choice",
-          "label": {
-            "en": "Kind",
-            "fa": "نوع"
-          },
-          "required": true
-        },
-        {
-          "name": "scale-max",
-          "type": "number",
-          "label": {
-            "en": "Scale (highest score)",
-            "fa": "مقیاس (بیشترین امتیاز)"
-          },
-          "required": false
-        },
-        {
-          "name": "weight",
-          "type": "decimal",
-          "label": {
-            "en": "Weight",
-            "fa": "وزن"
-          },
-          "required": false
-        }
-      ]
-    },
-    {
-      "address": "/survey/campaign-question/{id}/edit",
-      "kind": "form",
-      "key": "survey.campaign-question",
-      "mode": "edit",
-      "source": "derived",
-      "permission": "survey.campaign-question.write",
-      "actionKey": "survey.campaign-question.save",
-      "fields": [
-        {
-          "name": "campaign",
-          "type": "lookup",
-          "label": {
-            "en": "Campaign",
-            "fa": "دوره"
-          },
-          "required": true
-        },
-        {
-          "name": "questionnaire",
-          "type": "lookup",
-          "label": {
-            "en": "Questionnaire",
-            "fa": "پرسشنامه"
-          },
-          "required": false
-        },
-        {
-          "name": "item-order",
-          "type": "number",
-          "label": {
-            "en": "Order",
-            "fa": "ترتیب"
-          },
-          "required": false
-        },
-        {
-          "name": "group-name",
-          "type": "text",
-          "label": {
-            "en": "Group",
-            "fa": "گروه"
-          },
-          "required": false
-        },
-        {
-          "name": "group-name-fa",
-          "type": "text",
-          "label": {
-            "en": "Persian group",
-            "fa": "گروه فارسی"
-          },
-          "required": false
-        },
-        {
-          "name": "text",
-          "type": "text",
-          "label": {
-            "en": "Question",
-            "fa": "پرسش"
-          },
-          "required": true
-        },
-        {
-          "name": "text-fa",
-          "type": "text",
-          "label": {
-            "en": "Persian question",
-            "fa": "پرسش فارسی"
-          },
-          "required": false
-        },
-        {
-          "name": "kind",
-          "type": "choice",
-          "label": {
-            "en": "Kind",
-            "fa": "نوع"
-          },
-          "required": true
-        },
-        {
-          "name": "scale-max",
-          "type": "number",
-          "label": {
-            "en": "Scale (highest score)",
-            "fa": "مقیاس (بیشترین امتیاز)"
-          },
-          "required": false
-        },
-        {
-          "name": "weight",
-          "type": "decimal",
-          "label": {
-            "en": "Weight",
-            "fa": "وزن"
-          },
-          "required": false
-        }
-      ]
     },
     {
       "address": "/survey/campaign",
@@ -806,6 +579,7 @@
         {
           "key": "open",
           "url": "/survey/campaign/{id}",
+          "permission": "survey.results.read",
           "label": {
             "en": "Results",
             "fa": "نتایج"
@@ -813,16 +587,12 @@
         },
         {
           "key": "edit",
-          "url": "/survey/campaign/{id}/edit"
-        },
-        {
-          "key": "delete",
-          "url": "/a/survey.campaign.delete",
-          "method": "post"
+          "url": "/survey/campaign/{id}/edit",
+          "permission": "survey.campaign.write"
         }
       ],
       "newUrl": "/survey/campaign/new",
-      "exportUrl": "/api/survey/campaign/export",
+      "newPermission": "survey.campaign.write",
       "sort": "-open-date",
       "newLabel": {
         "en": "New survey campaign",
@@ -1337,21 +1107,19 @@
       ],
       "rowActions": [
         {
-          "key": "open",
-          "url": "/survey/question/{id}"
-        },
-        {
           "key": "edit",
-          "url": "/survey/question/{id}/edit"
+          "url": "/survey/question/{id}/edit",
+          "permission": "survey.question.write"
         },
         {
           "key": "delete",
           "url": "/a/survey.question.delete",
-          "method": "post"
+          "method": "post",
+          "permission": "survey.question.delete"
         }
       ],
       "newUrl": "/survey/question/new",
-      "exportUrl": "/api/survey/question/export",
+      "newPermission": "survey.question.write",
       "sort": "item-order"
     },
     {
@@ -1430,8 +1198,9 @@
           }
         }
       ],
+      "back": "/survey/question",
       "edit": "/survey/question/{id}/edit",
-      "back": "/survey/question"
+      "editPermission": "survey.question.write"
     },
     {
       "address": "/survey/question/new",
@@ -1743,6 +1512,7 @@
         {
           "key": "open",
           "url": "/survey/questionnaire/{id}",
+          "permission": "survey.questionnaire.write",
           "label": {
             "en": "Questions and trend",
             "fa": "پرسش‌ها و روند"
@@ -1750,16 +1520,12 @@
         },
         {
           "key": "edit",
-          "url": "/survey/questionnaire/{id}/edit"
-        },
-        {
-          "key": "delete",
-          "url": "/a/survey.questionnaire.delete",
-          "method": "post"
+          "url": "/survey/questionnaire/{id}/edit",
+          "permission": "survey.questionnaire.write"
         }
       ],
       "newUrl": "/survey/questionnaire/new",
-      "exportUrl": "/api/survey/questionnaire/export",
+      "newPermission": "survey.questionnaire.write",
       "sort": "title",
       "newLabel": {
         "en": "New questionnaire",
@@ -2057,19 +1823,15 @@
         {
           "key": "open",
           "url": "/survey/response/{id}",
+          "permission": "survey.response.read",
           "label": {
             "en": "Answers",
             "fa": "پاسخ‌ها"
           }
-        },
-        {
-          "key": "delete",
-          "url": "/a/survey.response.delete",
-          "method": "post"
         }
       ],
       "newUrl": "/survey/response/new",
-      "exportUrl": "/api/survey/response/export",
+      "newPermission": "survey.response.write",
       "sort": "-response-date",
       "newLabel": {
         "en": "Answer a survey",
@@ -3565,38 +3327,6 @@
       "kind": "api (derived)"
     },
     {
-      "address": "/a/survey.campaign-question.save",
-      "method": "POST",
-      "kind": "action (derived)",
-      "handler": "record.save",
-      "permission": "survey.campaign-question.write",
-      "create": [
-        "campaign",
-        "questionnaire",
-        "item-order",
-        "group-name",
-        "group-name-fa",
-        "text",
-        "text-fa",
-        "kind",
-        "scale-max",
-        "weight"
-      ],
-      "edit": [
-        "campaign",
-        "questionnaire",
-        "item-order",
-        "group-name",
-        "group-name-fa",
-        "text",
-        "text-fa",
-        "kind",
-        "scale-max",
-        "weight"
-      ],
-      "redirect": "/survey/campaign-question/{id}"
-    },
-    {
       "address": "/a/survey.campaign-question.delete",
       "method": "POST",
       "kind": "action (derived)",
@@ -3624,7 +3354,7 @@
     },
     {
       "address": "/api/survey/campaign-question",
-      "method": "GET POST PUT DELETE",
+      "method": "GET DELETE",
       "kind": "api (derived)"
     },
     {
@@ -3824,18 +3554,6 @@
       "method": "GET",
       "kind": "page",
       "key": "survey.campaign-question._detail"
-    },
-    {
-      "address": "/survey/campaign-question/new",
-      "method": "GET",
-      "kind": "form",
-      "key": "survey.campaign-question"
-    },
-    {
-      "address": "/survey/campaign-question/{id}/edit",
-      "method": "GET",
-      "kind": "form",
-      "key": "survey.campaign-question"
     },
     {
       "address": "/survey/campaign",
@@ -4171,6 +3889,7 @@
     "PEMS.Persistence/Definitions/System/permission-set/core/survey-access.json",
     "PEMS.Persistence/Definitions/System/screen/core/survey.answer.form.json",
     "PEMS.Persistence/Definitions/System/screen/core/survey.answer.list.json",
+    "PEMS.Persistence/Definitions/System/screen/core/survey.campaign-question.form.json",
     "PEMS.Persistence/Definitions/System/screen/core/survey.campaign-question.list.json",
     "PEMS.Persistence/Definitions/System/screen/core/survey.campaign.detail.json",
     "PEMS.Persistence/Definitions/System/screen/core/survey.campaign.form.json",
@@ -4240,8 +3959,6 @@
         "/survey/answer/{id}/edit": true,
         "/survey/campaign-question": true,
         "/survey/campaign-question/{id}": true,
-        "/survey/campaign-question/new": true,
-        "/survey/campaign-question/{id}/edit": true,
         "/survey/campaign": true,
         "/survey/campaign/{id}": true,
         "/survey/campaign/new": true,
@@ -4258,6 +3975,38 @@
         "/survey/response/{id}": true,
         "/survey/response/new": true,
         "/survey/results": true
+      },
+      "buttons": {
+        "/survey/answer": [
+          "edit"
+        ],
+        "/survey/answer/{id}": [
+          "edit"
+        ],
+        "/survey/campaign-question": [],
+        "/survey/campaign-question/{id}": [],
+        "/survey/campaign": [
+          "new",
+          "open",
+          "edit"
+        ],
+        "/survey/question": [
+          "new",
+          "edit",
+          "delete"
+        ],
+        "/survey/question/{id}": [
+          "edit"
+        ],
+        "/survey/questionnaire": [
+          "new",
+          "open",
+          "edit"
+        ],
+        "/survey/response": [
+          "new",
+          "open"
+        ]
       },
       "menu": {
         "/survey/response": true,
@@ -4314,8 +4063,6 @@
         "/survey/answer/{id}/edit": true,
         "/survey/campaign-question": true,
         "/survey/campaign-question/{id}": true,
-        "/survey/campaign-question/new": false,
-        "/survey/campaign-question/{id}/edit": false,
         "/survey/campaign": true,
         "/survey/campaign/{id}": true,
         "/survey/campaign/new": false,
@@ -4332,6 +4079,26 @@
         "/survey/response/{id}": true,
         "/survey/response/new": true,
         "/survey/results": true
+      },
+      "buttons": {
+        "/survey/answer": [
+          "edit"
+        ],
+        "/survey/answer/{id}": [
+          "edit"
+        ],
+        "/survey/campaign-question": [],
+        "/survey/campaign-question/{id}": [],
+        "/survey/campaign": [
+          "open"
+        ],
+        "/survey/question": [],
+        "/survey/question/{id}": [],
+        "/survey/questionnaire": [],
+        "/survey/response": [
+          "new",
+          "open"
+        ]
       },
       "menu": {
         "/survey/response": true,
@@ -4392,8 +4159,6 @@
         "/survey/answer/{id}/edit": true,
         "/survey/campaign-question": true,
         "/survey/campaign-question/{id}": true,
-        "/survey/campaign-question/new": false,
-        "/survey/campaign-question/{id}/edit": false,
         "/survey/campaign": true,
         "/survey/campaign/{id}": false,
         "/survey/campaign/new": false,
@@ -4410,6 +4175,24 @@
         "/survey/response/{id}": true,
         "/survey/response/new": true,
         "/survey/results": false
+      },
+      "buttons": {
+        "/survey/answer": [
+          "edit"
+        ],
+        "/survey/answer/{id}": [
+          "edit"
+        ],
+        "/survey/campaign-question": [],
+        "/survey/campaign-question/{id}": [],
+        "/survey/campaign": [],
+        "/survey/question": [],
+        "/survey/question/{id}": [],
+        "/survey/questionnaire": [],
+        "/survey/response": [
+          "new",
+          "open"
+        ]
       },
       "menu": {
         "/survey/response": true,
