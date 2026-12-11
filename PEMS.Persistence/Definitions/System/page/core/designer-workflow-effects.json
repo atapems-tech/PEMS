@@ -1,0 +1,180 @@
+{
+  "kind": "page",
+  "key": "designer-workflow-effects",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Workflow designer: effects of a transition",
+    "fa": "طراح گردش‌کار: اثرهای یک گذار"
+  },
+  "description": {
+    "en": "The effects of one transition (open it with ?key=module.model&transition=slug): set a field, create a record, notify or call a named function",
+    "fa": "اثرهای یک گذار (با ?key=module.model&transition=slug باز کنید): تنظیم فیلد، ساخت رکورد، آگاه کردن یا فراخوانی تابع نام‌دار"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "designer-workflow-effects",
+    "permission": "Definitions.View",
+    "regions": {
+      "header": [
+        {
+          "id": "back",
+          "component": "button",
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
+            "label": {
+              "en": "Back to the workflow",
+              "fa": "بازگشت به گردش‌کار"
+            },
+            "href": "/p/designer-workflow?key={{params.key|url}}"
+          }
+        },
+        {
+          "id": "add-effect",
+          "component": "button",
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
+            "label": {
+              "en": "Add an effect",
+              "fa": "افزودن اثر"
+            },
+            "href": "/f/designer-workflow-effect?ref=core:workflow:{{params.key|url}}&item={{params.transition|url}}"
+          }
+        }
+      ],
+      "content": [
+        {
+          "id": "effects-title",
+          "component": "content-blocks",
+          "inputs": {
+            "id": "effects-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": {
+                  "en": "Effects",
+                  "fa": "اثرها"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "What happens after the record moves, in this order.",
+                  "fa": "آنچه پس از جابه‌جایی رکورد رخ می‌دهد، به همین ترتیب."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "effects",
+          "component": "data-grid",
+          "settings": {
+            "selectable": false
+          },
+          "inputs": {
+            "id": "effects",
+            "url": "/d/designer-slug-items?f.ref=eq:core:workflow:{{params.key|url}}&f.list=eq:effects&f.item=eq:{{params.transition|url}}",
+            "idField": "rowId",
+            "columns": [
+              {
+                "key": "index",
+                "header": {
+                  "en": "#",
+                  "fa": "#"
+                },
+                "width": 60,
+                "sortable": false,
+                "filterable": false,
+                "type": "number"
+              },
+              {
+                "key": "slug",
+                "header": {
+                  "en": "What it does",
+                  "fa": "چه می‌کند"
+                },
+                "width": 140,
+                "sortable": false,
+                "filterable": false,
+                "type": "badge"
+              },
+              {
+                "key": "summary",
+                "header": {
+                  "en": "Details",
+                  "fa": "جزئیات"
+                },
+                "width": 320,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "en",
+                "header": {
+                  "en": "Message (English)",
+                  "fa": "پیام (انگلیسی)"
+                },
+                "width": 200,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "fa",
+                "header": {
+                  "en": "Message (Persian)",
+                  "fa": "پیام (فارسی)"
+                },
+                "width": 200,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 220,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "up",
+                    "url": "/a/designer-move-up",
+                    "method": "post",
+                    "icon": "bi-arrow-up"
+                  },
+                  {
+                    "key": "down",
+                    "url": "/a/designer-move-down",
+                    "method": "post",
+                    "icon": "bi-arrow-down"
+                  },
+                  {
+                    "key": "remove",
+                    "url": "/a/designer-remove-row",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Remove this effect from the draft?",
+                      "fa": "این اثر از پیش‌نویس حذف شود؟"
+                    }
+                  }
+                ]
+              }
+            ],
+            "texts": {
+              "empty": {
+                "en": "The transition has no effects",
+                "fa": "گذار اثری ندارد"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

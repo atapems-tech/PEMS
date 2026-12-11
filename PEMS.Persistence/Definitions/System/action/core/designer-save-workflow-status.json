@@ -1,0 +1,37 @@
+{
+  "kind": "action",
+  "key": "designer-save-workflow-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Save a status of a workflow",
+    "fa": "ذخیره‌ی وضعیت گردش‌کار"
+  },
+  "description": {
+    "en": "Save a status in the draft of a workflow",
+    "fa": "ذخیره‌ی یک وضعیت در پیش‌نویس گردش‌کار"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "success": {
+      "en": "The status was saved in the draft of the workflow.",
+      "fa": "وضعیت در پیش‌نویس گردش‌کار ذخیره شد."
+    },
+    "redirect": "/p/designer-workflow?key={module}.{model}",
+    "parameters": {
+      "model": "Designer",
+      "action": "SaveWorkflowStatus",
+      "args": {
+        "reference": "field:ref",
+        "self": "field:self",
+        "slug": "field:slug",
+        "titleEn": "field:titleEn",
+        "titleFa": "field:titleFa",
+        "initial": "field:initial",
+        "final": "field:final",
+        "actor": "context:userName"
+      }
+    }
+  }
+}

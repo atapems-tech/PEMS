@@ -1,0 +1,29 @@
+{
+  "kind": "data-source",
+  "key": "designer-field-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Designer: fields of a model",
+    "fa": "طراح: فیلدهای یک مدل"
+  },
+  "description": {
+    "en": "The fields of a model (or of the model of a workflow) as choices (the form passes ref).",
+    "fa": "فیلدهای یک مدل (یا مدلِ یک گردش‌کار) به‌عنوان گزینه (فرم ref را می‌فرستد)."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "operation-options",
+    "parameters": {
+      "model": "Designer",
+      "action": "SlugOptions",
+      "args": {
+        "reference": "param:ref",
+        "list": "literal:fields",
+        "culture": "context:culture"
+      },
+      "value": "value",
+      "label": "label"
+    }
+  }
+}

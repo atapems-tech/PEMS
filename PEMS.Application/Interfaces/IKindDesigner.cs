@@ -4,7 +4,8 @@ namespace PEMS.Application.Interfaces;
 /// SCRUM-1259 (W2-B of SCRUM-1250, design §3.1, §3.1a, §3.4d): the designers of the redesign kinds as operations, so the model designer, the workflow designer and the module page are stored pages,
 /// forms and actions over them (no compiled designer). A definition is addressed by <c>reference</c> (<c>appKey:kind:key</c>, the key a slug address such as <c>m.x</c>). Every name is a slug made from
 /// the English name and unique among its siblings only; an edit goes to the open draft (opened when there is none) through the definition service, as the other designers do.
-/// The slug lists of a definition are named by <c>list</c>: <c>fields</c> and <c>choices</c> (of the field <c>item</c>) of a model.
+/// The slug lists of a definition are named by <c>list</c>: <c>fields</c> and <c>choices</c> (of the field <c>item</c>) of a model; <c>statuses</c>, <c>transitions</c> and <c>effects</c> (of the
+/// transition <c>item</c>) of a workflow. A workflow belongs to one model and has the model's key (<c>m.x</c>), so the fields a workflow names are its model's.
 /// </summary>
 public interface IKindDesigner
 {
@@ -39,6 +40,35 @@ public interface IKindDesigner
     /// <summary>Adds a choice to the field <paramref name="item"/> of a model draft (<paramref name="self"/> empty) or renames the choice <paramref name="self"/>; the slug is unique among the field's choices.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "SaveModelChoice", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SaveModelChoiceAsync(string reference, string item, string? self, string? slug, string titleEn, string titleFa, string actor);
+
+    // ---- the workflow designer: the status lifecycle of one model (SCRUM-1255)
+
+    /// <summary>
+    /// Creates the workflow of the model <paramref name="reference"/> (one per model): a workflow definition with the model's key and <c>{ slug, model, statuses: [], transitions: [] }</c>, and the
+    /// model's draft names it (<c>workflow</c>). The slug is made from the English name when it is empty.
+    /// </summary>
+    [PEMS.Application.Common.PemsOperation("Designer", "CreateWorkflow", "Definitions.Create")]
+    Task<(bool Success, string? Error)> CreateWorkflowAsync(string reference, string? slug, string titleEn, string titleFa, string actor);
+
+    /// <summary>Adds a status to a workflow draft (<paramref name="self"/> empty) or edits the status <paramref name="self"/>; one status at most is the initial one (setting it clears the others).</summary>
+    [PEMS.Application.Common.PemsOperation("Designer", "SaveWorkflowStatus", "Definitions.Edit")]
+    Task<(bool Success, string? Error)> SaveWorkflowStatusAsync(string reference, string? self, string? slug, string titleEn, string titleFa, string? initial, string? final, string actor);
+
+    /// <summary>
+    /// Adds a transition to a workflow draft (<paramref name="self"/> empty) or edits the transition <paramref name="self"/>: the statuses it leaves (comma separated slugs), the status it reaches,
+    /// the roles that may run it and its condition (an expression over <c>record</c> and <c>user</c>). Its effects are kept.
+    /// </summary>
+    [PEMS.Application.Common.PemsOperation("Designer", "SaveWorkflowTransition", "Definitions.Edit")]
+    Task<(bool Success, string? Error)> SaveWorkflowTransitionAsync(string reference, string? self, string? slug, string titleEn, string titleFa, string fromStatuses, string toStatus, string? roles,
+        string? condition, string actor);
+
+    /// <summary>
+    /// Adds an effect to the transition <paramref name="item"/> of a workflow draft: <c>set-field</c> (field, value), <c>create-record</c> (model), <c>notify</c> (roles, text in fa and en) or
+    /// <c>call</c> (a named function).
+    /// </summary>
+    [PEMS.Application.Common.PemsOperation("Designer", "AddWorkflowEffect", "Definitions.Edit")]
+    Task<(bool Success, string? Error)> AddWorkflowEffectAsync(string reference, string item, string kind, string? field, string? value, string? model, string? roles, string? function,
+        string? textEn, string? textFa, string actor);
 }
 
 /// <summary>
@@ -46,11 +76,13 @@ public interface IKindDesigner
 /// rather than removed.
 /// </summary>
 public sealed record SlugItemRow(string RowId, int Index, string Slug, string En, string Fa, string Type, string Size, bool Required, string Default, string Target, string Formula,
-    string Read, string Write, int Choices, bool Retired, bool Published, string Summary);
+    string Read, string Write, int Choices, bool Retired, bool Published, string Summary, string From = "", string To = "", string Roles = "", string Condition = "", int Effects = 0,
+    bool Initial = false, bool Final = false);
 
 /// <summary>SCRUM-1259: the values of one slug item for a designer form (the form's field names are these names in camel case).</summary>
 public sealed record SlugItemValues(string Ref, string Module, string Model, string Item, string Self, string Slug, string TitleEn, string TitleFa, string Taken,
-    string Type, string MaxLength, string Precision, string Scale, string Required, string DefaultValue, string Target, string Formula, string ReadRoles, string WriteRoles, string HelpEn, string HelpFa);
+    string Type, string MaxLength, string Precision, string Scale, string Required, string DefaultValue, string Target, string Formula, string ReadRoles, string WriteRoles, string HelpEn, string HelpFa,
+    string From = "", string To = "", string Roles = "", string Condition = "", string Initial = "", string Final = "");
 
 /// <summary>SCRUM-1259: a choice of a designer select.</summary>
 public sealed record SlugOption(string Value, string Label);

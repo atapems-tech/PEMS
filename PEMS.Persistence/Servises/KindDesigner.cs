@@ -32,11 +32,13 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
         for (var i = 0; i < items.Count; i++)
         {
             if (items[i] is not JsonObject o) continue;
-            var slug = Str(o["slug"]) ?? "";
-            var (en, fa) = Texts(o["title"]);
+            var effect = (list ?? "").Trim() == "effects";
+            var slug = (effect ? Str(o["kind"]) : Str(o["slug"])) ?? "";
+            var (en, fa) = Texts(effect ? o["text"] : o["title"]);
             rows.Add(new SlugItemRow(reference + "|" + pointer + "|" + i.ToString(CultureInfo.InvariantCulture), i, slug, en, fa, Str(o["type"]) ?? "", Size(o), Bool(o["required"]),
                 Show(o["default"]), Str(o["target"]) ?? "", Str(o["formula"]) ?? "", Join(o["read"]), Join(o["write"]), (o["choices"] as JsonArray)?.Count ?? 0,
-                Bool(o["retired"]), slug.Length > 0 && publishedSlugs.Contains(slug), Str(o["help"]?["en"]) ?? ""));
+                Bool(o["retired"]), !effect && slug.Length > 0 && publishedSlugs.Contains(slug), effect ? Describe(o) : Str(o["help"]?["en"]) ?? "",
+                Join(o["from"]), Str(o["to"]) ?? "", Join(o["roles"]), Str(o["condition"]) ?? "", (o["effects"] as JsonArray)?.Count ?? 0, Bool(o["initial"]), Bool(o["final"])));
         }
         return rows;
     }
@@ -57,12 +59,15 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
         [
             new SlugItemValues(reference, module ?? "", modelSlug, (item ?? "").Trim(), o is null ? "" : self, o is null ? "" : self, en, fa, string.Join(",", siblings),
                 Str(o?["type"]) ?? "", Show(o?["maxLength"]), Show(o?["precision"]), Show(o?["scale"]), Bool(o?["required"]) ? "true" : "", Show(o?["default"]), Str(o?["target"]) ?? "",
-                Str(o?["formula"]) ?? "", Join(o?["read"]), Join(o?["write"]), helpEn, helpFa)
+                Str(o?["formula"]) ?? "", Join(o?["read"]), Join(o?["write"]), helpEn, helpFa,
+                o?["from"] is JsonArray from ? string.Join(",", from.Select(Str).OfType<string>()) : "", Str(o?["to"]) ?? "", Join(o?["roles"]), Str(o?["condition"]) ?? "",
+                Bool(o?["initial"]) ? "true" : "", Bool(o?["final"]) ? "true" : "")
         ];
     }
 
     public async Task<List<SlugOption>> SlugOptionsAsync(string reference, string list, string? culture = null)
     {
+        if ((list ?? "").Trim() == "fields") reference = ModelOf(reference);   // the fields a workflow names are its model's
         var (_, current, _) = await ReadAsync(reference);
         var (_, items, _) = current is null ? default : ListOf(current, list, null);
         return (items ?? []).OfType<JsonObject>().Where(o => Slug.IsValid(Str(o["slug"])))
@@ -163,7 +168,139 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
         });
     }
 
+    // ------------------------------------------------------------------ the workflow designer (SCRUM-1255)
+
+    public async Task<(bool Success, string? Error)> CreateWorkflowAsync(string reference, string? slug, string titleEn, string titleFa, string actor)
+    {
+        if (Clean(titleEn) is null || Clean(titleFa) is null) return (false, "A workflow has its name in English and in Persian.");
+        var model = await FindAsync(reference);
+        if (model is null || model.Kind != SlugKinds.Model || !Slug.TryParseKey(SlugKinds.Model, model.Key, out _, out _, out var modelSlug)) return (false, $"The model {reference} does not exist.");
+        if (await FindAsync($"{model.AppKey}:{SlugKinds.Workflow}:{model.Key}") is not null) return (false, "The model already has its workflow (one workflow per model).");
+        var s = Clean(slug) ?? Slug.FromName(titleEn);
+        var check = Slug.Check(SlugKinds.Workflow, s, []);
+        if (!check.Available) return (false, Refusal("workflow", check, "the workflows"));
+        var payload = new JsonObject { ["slug"] = s, ["model"] = modelSlug, ["statuses"] = new JsonArray(), ["transitions"] = new JsonArray() };
+        var title = new JsonObject { ["en"] = titleEn.Trim(), ["fa"] = titleFa.Trim() };
+        var created = Answer(await definitions.CreateAsync(new CreateDefinition(SlugKinds.Workflow, model.Key, model.AppKey, title.ToJsonString(), null, payload.ToJsonString(), "Designer: workflow " + s), actor));
+        if (!created.Success) return created;
+        return await EditAsync(reference, actor, "Designer: the model's workflow is " + s, root => { root["workflow"] = s; return null; });
+    }
+
+    public Task<(bool Success, string? Error)> SaveWorkflowStatusAsync(string reference, string? self, string? slug, string titleEn, string titleFa, string? initial, string? final, string actor)
+    {
+        if (Clean(titleEn) is null || Clean(titleFa) is null) return Refuse("A status has its name in English and in Persian.");
+        if (!IsKind(reference, SlugKinds.Workflow)) return Refuse("Statuses belong to a workflow.");
+        return EditAsync(reference, actor, "Designer: status " + (Clean(self) ?? Clean(slug) ?? Slug.FromName(titleEn)), root =>
+        {
+            if (root["statuses"] is not JsonArray statuses) root["statuses"] = statuses = [];
+            return SaveNamed(statuses, SlugKinds.Status, "the statuses of the workflow", self, slug, titleEn, titleFa, status =>
+            {
+                if (IsOn(initial))
+                {
+                    foreach (var other in statuses.OfType<JsonObject>()) other.Remove("initial");
+                    status["initial"] = true;
+                }
+                else status.Remove("initial");
+                if (IsOn(final)) status["final"] = true; else status.Remove("final");
+                return null;
+            });
+        });
+    }
+
+    public Task<(bool Success, string? Error)> SaveWorkflowTransitionAsync(string reference, string? self, string? slug, string titleEn, string titleFa, string fromStatuses, string toStatus, string? roles,
+        string? condition, string actor)
+    {
+        if (Clean(titleEn) is null || Clean(titleFa) is null) return Refuse("A transition has its name in English and in Persian.");
+        if (!IsKind(reference, SlugKinds.Workflow)) return Refuse("Transitions belong to a workflow.");
+        var leaves = (fromStatuses ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.Ordinal).ToList();
+        var reaches = Clean(toStatus);
+        if (leaves.Count == 0 || reaches is null) return Refuse("A transition leaves one status or more and reaches one status.");
+        var expression = Clean(condition);
+        if (expression is { Length: > MaxFormula }) return Refuse($"A condition is at most {MaxFormula} characters.");
+        if (expression is not null)
+        {
+            try { PEMS.Application.Expressions.ExpressionCompiler.Compile(expression, ConditionRoots); }
+            catch (PEMS.Application.Expressions.ExpressionException e) { return Refuse("The condition is not a valid expression over record and user: " + e.Message); }
+        }
+        return EditAsync(reference, actor, "Designer: transition " + (Clean(self) ?? Clean(slug) ?? Slug.FromName(titleEn)), root =>
+        {
+            var known = Slug.SlugsIn(root["statuses"]).ToHashSet(StringComparer.Ordinal);
+            if (leaves.Concat([reaches]).FirstOrDefault(x => !known.Contains(x)) is { } unknown) return $"'{unknown}' is not a status of the workflow.";
+            if (root["transitions"] is not JsonArray transitions) root["transitions"] = transitions = [];
+            return SaveNamed(transitions, SlugKinds.Transition, "the transitions of the workflow", self, slug, titleEn, titleFa, transition =>
+            {
+                transition["from"] = new JsonArray(leaves.Select(x => (JsonNode?)JsonValue.Create(x)).ToArray());
+                transition["to"] = reaches;
+                if (expression is null) transition.Remove("condition"); else transition["condition"] = expression;
+                return SetRoles(transition, "roles", roles);
+            });
+        });
+    }
+
+    public Task<(bool Success, string? Error)> AddWorkflowEffectAsync(string reference, string item, string kind, string? field, string? value, string? model, string? roles, string? function,
+        string? textEn, string? textFa, string actor)
+    {
+        if (!IsKind(reference, SlugKinds.Workflow)) return Refuse("Effects belong to a transition of a workflow.");
+        var effect = new JsonObject { ["kind"] = Clean(kind) };
+        switch (Clean(kind))
+        {
+            case "set-field":
+                if (!Slug.IsValid(Clean(field))) return Refuse("A set-field effect names the field of the model.");
+                effect["field"] = Clean(field);
+                if (Clean(value) is { } v) effect["value"] = v.Length <= MaxFormula ? v : v[..MaxFormula];
+                break;
+            case "create-record":
+                if (!Slug.TryParseKey(SlugKinds.Model, Clean(model), out _, out _, out _)) return Refuse("A create-record effect names the model as module.model.");
+                effect["model"] = Clean(model);
+                break;
+            case "notify":
+                if (SetRoles(effect, "roles", roles) is { } bad) return Refuse(bad);
+                if (!effect.ContainsKey("roles")) return Refuse("A notify effect names the roles it tells.");
+                if (Clean(textEn) is null != (Clean(textFa) is null)) return Refuse("The text is given in English and in Persian, or not at all.");
+                if (Clean(textEn) is { } en) effect["text"] = new JsonObject { ["en"] = en, ["fa"] = Clean(textFa) };
+                break;
+            case "call":
+                var name = Clean(function);
+                var parts = (name ?? "").Split('.');
+                if (name is null || parts.Length > 4 || !parts.All(Slug.IsValid)) return Refuse("A call effect names the function (lowercase slugs joined by dots, for example shop.close-order).");
+                effect["function"] = name;
+                break;
+            default:
+                return Refuse("The kind of an effect is set-field, create-record, notify or call.");
+        }
+        var transitionSlug = Clean(item);
+        return EditAsync(reference, actor, $"Designer: effect of {transitionSlug}", root =>
+        {
+            var transition = (root["transitions"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(t => Str(t["slug"]) == transitionSlug);
+            if (transition is null) return $"The workflow has no transition '{transitionSlug}'.";
+            if (transition["effects"] is not JsonArray effects) transition["effects"] = effects = [];
+            effects.Add(effect);
+            return null;
+        });
+    }
+
+    /// <summary>What an effect does, in a few words, for its row.</summary>
+    private static string Describe(JsonObject effect) => Str(effect["kind"]) switch
+    {
+        "set-field" => $"{Str(effect["field"])} = {Str(effect["value"]) ?? ""}".Trim(),
+        "create-record" => "→ " + Str(effect["model"]),
+        "notify" => "→ " + Join(effect["roles"]),
+        "call" => Str(effect["function"]) + "()",
+        _ => "",
+    };
+
     // ------------------------------------------------------------------ shared parts
+
+    /// <summary>The roots a transition condition reads (the same as the workflow kind's).</summary>
+    private static readonly string[] ConditionRoots = ["record", "user"];
+
+    private static Task<(bool Success, string? Error)> Refuse(string error) => Task.FromResult((false, (string?)error));
+
+    private static bool IsKind(string reference, string kind) => (reference ?? "").Split(':', 3) is [_, var k, _] && k == kind;
+
+    /// <summary>The model of a workflow reference (a workflow has its model's key); any other reference as it is.</summary>
+    internal static string ModelOf(string reference)
+        => (reference ?? "").Split(':', 3) is [var app, SlugKinds.Workflow, var key] ? $"{app}:{SlugKinds.Model}:{key}" : reference ?? "";
 
     /// <summary>
     /// Adds (<paramref name="self"/> empty) or renames an item of a slug list: the slug is made from the English name when it is not given, it must be free among the siblings (and not reserved
@@ -199,7 +336,8 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
         _ => $"The slug '{check.Slug}' cannot be used.",
     };
 
-    /// <summary>The list a <c>list</c> name points to in a payload, its pointer, and an error: fields and choices (of the field <paramref name="item"/>) of a model.</summary>
+    /// <summary>The list a <c>list</c> name points to in a payload, its pointer, and an error: fields and choices (of the field <paramref name="item"/>) of a model; statuses, transitions and
+    /// effects (of the transition <paramref name="item"/>) of a workflow.</summary>
     internal static (string Pointer, JsonArray? Items, string? Error) ListOf(JsonObject root, string? list, string? item)
     {
         var name = (list ?? "").Trim();
@@ -213,6 +351,13 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
                 for (var i = 0; i < fields.Count; i++)
                     if (fields[i] is JsonObject f && Str(f["slug"]) == owner) return ($"/fields/{i}/choices", f["choices"] as JsonArray ?? [], null);
                 return ("", null, $"There is no field '{owner}'.");
+            case "statuses" or "transitions":
+                return ("/" + name, root[name] as JsonArray, null);
+            case "effects":
+                var transitions = root["transitions"] as JsonArray ?? [];
+                for (var i = 0; i < transitions.Count; i++)
+                    if (transitions[i] is JsonObject t && Str(t["slug"]) == owner) return ($"/transitions/{i}/effects", t["effects"] as JsonArray ?? [], null);
+                return ("", null, $"There is no transition '{owner}'.");
             default:
                 return ("", null, $"'{name}' is not a designer list.");
         }

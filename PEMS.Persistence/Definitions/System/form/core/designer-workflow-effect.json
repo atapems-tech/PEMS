@@ -1,0 +1,205 @@
+{
+  "kind": "form",
+  "key": "designer-workflow-effect",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Effect of a transition",
+    "fa": "اثر گذار"
+  },
+  "description": {
+    "en": "Add an effect to a transition of a workflow (workflow designer)",
+    "fa": "افزودن اثر به گذار یک گردش‌کار (طراح گردش‌کار)"
+  },
+  "payload": {
+    "id": "designer-workflow-effect",
+    "title": {
+      "en": "Add an effect",
+      "fa": "افزودن اثر"
+    },
+    "submitLabel": {
+      "en": "Add",
+      "fa": "افزودن"
+    },
+    "actionKey": "designer-add-workflow-effect",
+    "permission": "Definitions.Edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "load": {
+      "model": "Designer",
+      "action": "SlugItem",
+      "args": {
+        "reference": "param:ref",
+        "list": "literal:effects",
+        "item": "param:item"
+      }
+    },
+    "fields": [
+      {
+        "name": "ref",
+        "label": {
+          "en": "Definition",
+          "fa": "تعریف"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 300
+      },
+      {
+        "name": "module",
+        "label": {
+          "en": "Module",
+          "fa": "ماژول"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 60
+      },
+      {
+        "name": "model",
+        "label": {
+          "en": "Model slug",
+          "fa": "شناسه‌ی مدل"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 60
+      },
+      {
+        "name": "item",
+        "label": {
+          "en": "Transition",
+          "fa": "گذار"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 60
+      },
+      {
+        "name": "kind",
+        "label": {
+          "en": "What it does",
+          "fa": "چه می‌کند"
+        },
+        "kind": "select",
+        "required": true,
+        "span": 2,
+        "options": [
+          {
+            "value": "set-field",
+            "label": {
+              "en": "Set a field",
+              "fa": "تنظیم یک فیلد"
+            }
+          },
+          {
+            "value": "create-record",
+            "label": {
+              "en": "Create a record",
+              "fa": "ساخت یک رکورد"
+            }
+          },
+          {
+            "value": "notify",
+            "label": {
+              "en": "Notify",
+              "fa": "آگاه کردن"
+            }
+          },
+          {
+            "value": "call",
+            "label": {
+              "en": "Call a named function",
+              "fa": "فراخوانی یک تابع نام‌دار"
+            }
+          }
+        ]
+      },
+      {
+        "name": "field",
+        "label": {
+          "en": "Field",
+          "fa": "فیلد"
+        },
+        "kind": "select",
+        "optionsFrom": "designer-field-options",
+        "optionsArgs": {
+          "ref": "ref"
+        },
+        "visible": "values.kind == 'set-field'",
+        "requiredWhen": "values.kind == 'set-field'"
+      },
+      {
+        "name": "value",
+        "label": {
+          "en": "Value",
+          "fa": "مقدار"
+        },
+        "kind": "text",
+        "maxLength": 2000,
+        "visible": "values.kind == 'set-field'",
+        "dir": "ltr"
+      },
+      {
+        "name": "target",
+        "label": {
+          "en": "Model of the new record",
+          "fa": "مدل رکورد تازه"
+        },
+        "kind": "select",
+        "optionsFrom": "designer-model-options",
+        "visible": "values.kind == 'create-record'",
+        "requiredWhen": "values.kind == 'create-record'",
+        "span": 2
+      },
+      {
+        "name": "roles",
+        "label": {
+          "en": "Roles to notify",
+          "fa": "نقش‌هایی که آگاه می‌شوند"
+        },
+        "kind": "tags",
+        "maxLength": 4000,
+        "span": 2,
+        "visible": "values.kind == 'notify'",
+        "requiredWhen": "values.kind == 'notify'"
+      },
+      {
+        "name": "textEn",
+        "label": {
+          "en": "Message (English)",
+          "fa": "پیام (انگلیسی)"
+        },
+        "kind": "text",
+        "maxLength": 500,
+        "visible": "values.kind == 'notify'"
+      },
+      {
+        "name": "textFa",
+        "label": {
+          "en": "Message (Persian)",
+          "fa": "پیام (فارسی)"
+        },
+        "kind": "text",
+        "maxLength": 500,
+        "visible": "values.kind == 'notify'"
+      },
+      {
+        "name": "function",
+        "label": {
+          "en": "Function",
+          "fa": "تابع"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "visible": "values.kind == 'call'",
+        "requiredWhen": "values.kind == 'call'",
+        "dir": "ltr",
+        "helpText": {
+          "en": "A named function, lowercase slugs joined by dots, for example shop.close-order.",
+          "fa": "تابعی نام‌دار، شناسه‌های کوچک با نقطه، مثلاً shop.close-order."
+        }
+      }
+    ]
+  }
+}
