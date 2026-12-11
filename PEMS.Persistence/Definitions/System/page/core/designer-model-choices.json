@@ -1,0 +1,174 @@
+{
+  "kind": "page",
+  "key": "designer-model-choices",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Model designer: choices of a field",
+    "fa": "طراح مدل: گزینه‌های یک فیلد"
+  },
+  "description": {
+    "en": "The choices of one field of a model (open it with ?ref=core:model:module.model&field=slug)",
+    "fa": "گزینه‌های یک فیلد مدل (با ?ref=core:model:module.model&field=slug باز کنید)"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "designer-model-choices",
+    "permission": "Definitions.View",
+    "regions": {
+      "header": [
+        {
+          "id": "back",
+          "component": "button",
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
+            "label": {
+              "en": "Back to the model",
+              "fa": "بازگشت به مدل"
+            },
+            "href": "/p/designer-model?ref={{params.ref|url}}"
+          }
+        },
+        {
+          "id": "add-choice",
+          "component": "button",
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
+            "label": {
+              "en": "Add a choice",
+              "fa": "افزودن گزینه"
+            },
+            "href": "/f/designer-model-choice?ref={{params.ref|url}}&item={{params.field|url}}"
+          }
+        }
+      ],
+      "content": [
+        {
+          "id": "choices-title",
+          "component": "content-blocks",
+          "inputs": {
+            "id": "choices-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": {
+                  "en": "Choices",
+                  "fa": "گزینه‌ها"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "Each choice has a slug (the stored value) and its names in English and Persian. The slug is unique among the choices of this field.",
+                  "fa": "هر گزینه یک شناسه (مقدار ذخیره‌شده) و نام انگلیسی و فارسی دارد. شناسه در میان گزینه‌های همین فیلد یکتاست."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "choices",
+          "component": "data-grid",
+          "settings": {
+            "selectable": false
+          },
+          "inputs": {
+            "id": "choices",
+            "url": "/d/designer-slug-items?f.ref=eq:{{params.ref|url}}&f.list=eq:choices&f.item=eq:{{params.field|url}}",
+            "idField": "rowId",
+            "columns": [
+              {
+                "key": "slug",
+                "header": {
+                  "en": "Slug",
+                  "fa": "شناسه"
+                },
+                "width": 180,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "en",
+                "header": {
+                  "en": "English",
+                  "fa": "انگلیسی"
+                },
+                "width": 220,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "fa",
+                "header": {
+                  "en": "Persian",
+                  "fa": "فارسی"
+                },
+                "width": 220,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "published",
+                "header": {
+                  "en": "Published",
+                  "fa": "منتشرشده"
+                },
+                "width": 90,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 300,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/designer-model-choice?ref={{params.ref|url}}&item={{params.field|url}}&slug={raw.slug}&formMode=edit",
+                    "method": "get"
+                  },
+                  {
+                    "key": "up",
+                    "url": "/a/designer-move-up",
+                    "method": "post",
+                    "icon": "bi-arrow-up"
+                  },
+                  {
+                    "key": "down",
+                    "url": "/a/designer-move-down",
+                    "method": "post",
+                    "icon": "bi-arrow-down"
+                  },
+                  {
+                    "key": "remove",
+                    "url": "/a/designer-remove-row",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Remove this choice from the draft? Records that hold it keep the value.",
+                      "fa": "این گزینه از پیش‌نویس حذف شود؟ رکوردهایی که آن را دارند مقدار را نگه می‌دارند."
+                    }
+                  }
+                ]
+              }
+            ],
+            "texts": {
+              "empty": {
+                "en": "The field has no choices yet",
+                "fa": "فیلد هنوز گزینه‌ای ندارد"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "kind": "action",
+  "key": "designer-save-model-field",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Save a field of a model",
+    "fa": "ذخیره‌ی فیلد مدل"
+  },
+  "description": {
+    "en": "Save a field of a model in its draft",
+    "fa": "ذخیره‌ی فیلد یک مدل در پیش‌نویس آن"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "success": {
+      "en": "The field was saved in the draft of the model.",
+      "fa": "فیلد در پیش‌نویس مدل ذخیره شد."
+    },
+    "redirect": "/p/designer-model?ref={ref}",
+    "parameters": {
+      "model": "Designer",
+      "action": "SaveModelField",
+      "args": {
+        "reference": "field:ref",
+        "self": "field:self",
+        "slug": "field:slug",
+        "titleEn": "field:titleEn",
+        "titleFa": "field:titleFa",
+        "type": "field:type",
+        "maxLength": "field:maxLength",
+        "precision": "field:precision",
+        "scale": "field:scale",
+        "required": "field:required",
+        "defaultValue": "field:defaultValue",
+        "target": "field:target",
+        "formula": "field:formula",
+        "readRoles": "field:readRoles",
+        "writeRoles": "field:writeRoles",
+        "helpEn": "field:helpEn",
+        "helpFa": "field:helpFa",
+        "actor": "context:userName"
+      }
+    }
+  }
+}

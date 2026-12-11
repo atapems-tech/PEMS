@@ -1,0 +1,353 @@
+{
+  "kind": "form",
+  "key": "designer-model-field",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Model field",
+    "fa": "فیلد مدل"
+  },
+  "description": {
+    "en": "Add or edit a field of a model (model designer)",
+    "fa": "افزودن یا ویرایش فیلد یک مدل (طراح مدل)"
+  },
+  "payload": {
+    "id": "designer-model-field",
+    "title": {
+      "en": "Add a field to the model",
+      "fa": "افزودن فیلد به مدل"
+    },
+    "submitLabel": {
+      "en": "Save in the draft",
+      "fa": "ذخیره در پیش‌نویس"
+    },
+    "actionKey": "designer-save-model-field",
+    "permission": "Definitions.Edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "load": {
+      "model": "Designer",
+      "action": "SlugItem",
+      "args": {
+        "reference": "param:ref",
+        "list": "literal:fields",
+        "slug": "param:slug"
+      }
+    },
+    "fields": [
+      {
+        "name": "ref",
+        "label": {
+          "en": "Model",
+          "fa": "مدل"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 300
+      },
+      {
+        "name": "module",
+        "label": {
+          "en": "Module",
+          "fa": "ماژول"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 60
+      },
+      {
+        "name": "model",
+        "label": {
+          "en": "Model slug",
+          "fa": "شناسه‌ی مدل"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 60
+      },
+      {
+        "name": "self",
+        "label": {
+          "en": "Field being edited",
+          "fa": "فیلد در حال ویرایش"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 60
+      },
+      {
+        "name": "taken",
+        "label": {
+          "en": "Slugs of the other fields",
+          "fa": "شناسه‌ی فیلدهای دیگر"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 4000
+      },
+      {
+        "name": "titleEn",
+        "label": {
+          "en": "Name (English)",
+          "fa": "نام (انگلیسی)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200,
+        "autoFocus": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "en": "Name (Persian)",
+          "fa": "نام (فارسی)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "slug",
+        "label": {
+          "en": "Slug",
+          "fa": "شناسه"
+        },
+        "kind": "text",
+        "maxLength": 60,
+        "helpText": {
+          "en": "Made from the English name; unique among the fields of this model. It names the column, so it is fixed once the field is published.",
+          "fa": "از نام انگلیسی ساخته می‌شود و در میان فیلدهای همین مدل یکتاست. نام ستون است، پس پس از انتشار فیلد ثابت می‌ماند."
+        },
+        "slugFrom": "titleEn",
+        "slugCheck": {
+          "url": "/d/slug-available?f.kind=eq:field",
+          "scope": {
+            "module": "module",
+            "model": "model",
+            "taken": "taken"
+          }
+        }
+      },
+      {
+        "name": "type",
+        "label": {
+          "en": "Type",
+          "fa": "نوع"
+        },
+        "kind": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "text",
+            "label": {
+              "en": "Text",
+              "fa": "متن"
+            }
+          },
+          {
+            "value": "number",
+            "label": {
+              "en": "Whole number",
+              "fa": "عدد صحیح"
+            }
+          },
+          {
+            "value": "decimal",
+            "label": {
+              "en": "Decimal number",
+              "fa": "عدد اعشاری"
+            }
+          },
+          {
+            "value": "date",
+            "label": {
+              "en": "Date",
+              "fa": "تاریخ"
+            }
+          },
+          {
+            "value": "datetime",
+            "label": {
+              "en": "Date and time",
+              "fa": "تاریخ و ساعت"
+            }
+          },
+          {
+            "value": "bool",
+            "label": {
+              "en": "Yes or no",
+              "fa": "بله یا خیر"
+            }
+          },
+          {
+            "value": "user",
+            "label": {
+              "en": "User",
+              "fa": "کاربر"
+            }
+          },
+          {
+            "value": "file",
+            "label": {
+              "en": "File",
+              "fa": "فایل"
+            }
+          },
+          {
+            "value": "choice",
+            "label": {
+              "en": "Choice from a list",
+              "fa": "انتخاب از فهرست"
+            }
+          },
+          {
+            "value": "status",
+            "label": {
+              "en": "Status (of the workflow)",
+              "fa": "وضعیت (گردش‌کار)"
+            }
+          },
+          {
+            "value": "lookup",
+            "label": {
+              "en": "Lookup to another model",
+              "fa": "ارجاع به مدل دیگر"
+            }
+          }
+        ]
+      },
+      {
+        "name": "maxLength",
+        "label": {
+          "en": "Size (characters)",
+          "fa": "اندازه (نویسه)"
+        },
+        "kind": "number",
+        "visible": "values.type == 'text'",
+        "helpText": {
+          "en": "At most 4000; leave it empty for a long text.",
+          "fa": "حداکثر ۴۰۰۰؛ برای متن بلند خالی بگذارید."
+        }
+      },
+      {
+        "name": "precision",
+        "label": {
+          "en": "Digits",
+          "fa": "تعداد رقم"
+        },
+        "kind": "number",
+        "visible": "values.type == 'decimal'"
+      },
+      {
+        "name": "scale",
+        "label": {
+          "en": "Digits after the point",
+          "fa": "رقم‌های پس از ممیز"
+        },
+        "kind": "number",
+        "visible": "values.type == 'decimal'"
+      },
+      {
+        "name": "target",
+        "label": {
+          "en": "Points to the model",
+          "fa": "ارجاع به مدل"
+        },
+        "kind": "select",
+        "optionsFrom": "designer-model-options",
+        "visible": "values.type == 'lookup'",
+        "requiredWhen": "values.type == 'lookup'",
+        "span": 2
+      },
+      {
+        "name": "required",
+        "label": {
+          "en": "Required",
+          "fa": "الزامی"
+        },
+        "kind": "switch"
+      },
+      {
+        "name": "defaultValue",
+        "label": {
+          "en": "Default value",
+          "fa": "مقدار پیش‌فرض"
+        },
+        "kind": "text",
+        "maxLength": 400
+      },
+      {
+        "name": "formula",
+        "label": {
+          "en": "Formula (computed field)",
+          "fa": "فرمول (فیلد محاسبه‌ای)"
+        },
+        "kind": "textArea",
+        "maxLength": 2000,
+        "span": 2,
+        "helpText": {
+          "en": "Leave it empty for a field the user fills in.",
+          "fa": "برای فیلدی که کاربر پر می‌کند خالی بگذارید."
+        },
+        "dir": "ltr"
+      },
+      {
+        "name": "readRoles",
+        "label": {
+          "en": "Roles that may read it",
+          "fa": "نقش‌هایی که می‌توانند بخوانند"
+        },
+        "kind": "tags",
+        "maxLength": 4000,
+        "helpText": {
+          "en": "Empty: whoever may read the model.",
+          "fa": "خالی: هر کس که مدل را می‌خواند."
+        }
+      },
+      {
+        "name": "writeRoles",
+        "label": {
+          "en": "Roles that may write it",
+          "fa": "نقش‌هایی که می‌توانند بنویسند"
+        },
+        "kind": "tags",
+        "maxLength": 4000,
+        "helpText": {
+          "en": "Empty: whoever may write the model.",
+          "fa": "خالی: هر کس که مدل را می‌نویسد."
+        }
+      },
+      {
+        "name": "helpEn",
+        "label": {
+          "en": "Help (English)",
+          "fa": "راهنما (انگلیسی)"
+        },
+        "kind": "text",
+        "maxLength": 500
+      },
+      {
+        "name": "helpFa",
+        "label": {
+          "en": "Help (Persian)",
+          "fa": "راهنما (فارسی)"
+        },
+        "kind": "text",
+        "maxLength": 500
+      }
+    ],
+    "modes": {
+      "edit": {
+        "title": {
+          "en": "Edit a field of the model",
+          "fa": "ویرایش فیلد مدل"
+        },
+        "fields": {
+          "slug": {
+            "slugFrozen": true
+          }
+        }
+      }
+    }
+  }
+}
