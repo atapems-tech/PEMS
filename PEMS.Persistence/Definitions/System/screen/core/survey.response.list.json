@@ -13,6 +13,12 @@
   },
   "payload": {
     "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "open",
+      "delete"
+    ],
     "fields": [
       "campaign",
       "response-date",

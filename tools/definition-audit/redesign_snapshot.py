@@ -195,13 +195,20 @@ def derived_list(model, screen):
     open_action = {"key": "open", "url": model["address"] + "/{id}"}
     if sp.get("openLabel"):   # SCRUM-1270: the screen's texts (its title is the heading, newLabel and openLabel the buttons)
         open_action["label"] = text(sp["openLabel"])
+    buttons = sp.get("buttons")   # SCRUM-1270: the buttons the list offers (all when not given)
+
+    def offers(name):
+        return buttons is None or name in buttons
+    row = [a for a in (open_action, {"key": "edit", "url": model["address"] + "/{id}/edit"}, {"key": "delete", "url": "/a/" + model["key"] + ".delete", "method": "post"}) if offers(a["key"])]
     out = {"address": model["address"], "kind": "page", "key": model["key"], "source": ("screen " + screen["key"]) if screen else "derived",
            "title": text(screen.get("title")) if screen and screen.get("title") else model["title"], "permission": model["key"] + ".read", "template": "entity-list",
-           "dataSource": "/d/" + model["key"], "columns": cols,
-           "rowActions": [open_action, {"key": "edit", "url": model["address"] + "/{id}/edit"},
-                          {"key": "delete", "url": "/a/" + model["key"] + ".delete", "method": "post"}],
-           "newUrl": model["address"] + "/new", "exportUrl": "/api" + model["address"] + "/export", "sort": sort}
-    if sp.get("newLabel"):
+           "dataSource": "/d/" + model["key"], "columns": cols, "rowActions": row}
+    if offers("new"):
+        out["newUrl"] = model["address"] + "/new"
+    if offers("export"):
+        out["exportUrl"] = "/api" + model["address"] + "/export"
+    out["sort"] = sort
+    if offers("new") and sp.get("newLabel"):
         out["newLabel"] = text(sp["newLabel"])
     return out
 
@@ -259,6 +266,95 @@ def whole_form(model_address, key, screen, permission):
         f["address"] = (model_address + "/{id}/edit") if f.get("mode") == "edit" else (model_address + "/new")
         out.append(f)
     return out
+
+
+def apply_mode(form, mode):
+    """The form as it is in one mode (PEMS.Application/Definitions/FormModes.cs): the mode's properties merged over the form, a field set to null left out."""
+    modes = form.get("modes")
+    if not isinstance(modes, dict):
+        return form
+    out = json.loads(json.dumps({k: v for k, v in form.items() if k != "modes"}))
+    patch = modes.get(mode)
+    if not isinstance(patch, dict):
+        return out
+
+    def merge(target, name, value):
+        if value is None:
+            target.pop(name, None)
+        elif isinstance(value, dict) and isinstance(target.get(name), dict):
+            for k, v in value.items():
+                merge(target[name], k, v)
+        else:
+            target[name] = json.loads(json.dumps(value))
+    for name, value in patch.items():
+        if name in ("id", "permission", "modes"):
+            continue
+        if name == "fields":
+            if isinstance(value, dict):
+                kept = []
+                for f in out.get("fields", []):
+                    if f.get("name") in value and value[f.get("name")] is None:
+                        continue
+                    if isinstance(value.get(f.get("name")), dict):
+                        for k, v in value[f.get("name")].items():
+                            merge(f, k, v)
+                    kept.append(f)
+                out["fields"] = kept
+            continue
+        merge(out, name, value)
+    return out
+
+
+def saved(f):
+    return f["type"] not in ("status", "file") and not f.get("formula") and not f.get("rollup")
+
+
+def save_exposure(model, screens, forms):
+    """SCRUM-1270: what the forms of a model offer its derived save m.x.save (ModelDefaults.cs, DerivedModelStore.ExposureAsync): the fields each mode writes, or None when no form offers it."""
+    key = model["key"] + ".save"
+    modes = {"create": None, "edit": None}
+
+    def offer(form):
+        for mode in ("create", "edit"):
+            eff = apply_mode(form, mode)
+            if eff.get("actionKey") != key:
+                continue
+            names = modes[mode] if modes[mode] is not None else []
+            for f in eff.get("fields", []):
+                if f.get("name") and f["name"] not in names:
+                    names.append(f["name"])
+            modes[mode] = names
+
+    def derived(names):
+        return {"actionKey": key, "fields": [{"name": f["slug"]} for f in pick(model, names) if f["type"] not in ("status", "file")]}
+    written, form_screen = False, False
+    for s in screens:
+        if not s["key"].startswith(model["key"] + ".") or s["key"].count(".") != 2:
+            continue
+        sp = s["payload"]
+        if isinstance(sp.get("form"), dict):
+            offer(sp["form"])
+        elif sp.get("purpose") == "form":
+            offer(derived(sp.get("fields")))
+        else:
+            continue
+        form_screen = form_screen or sp.get("purpose") == "form"
+        written = True
+    for d in forms:
+        if key in json.dumps(d["payload"]):
+            offer(d["payload"])
+            written = True
+    by_slug = {f["slug"]: f for f in model["fields"]}
+
+    def fields(names):
+        return None if names is None else [n for n in names if n in by_slug and saved(by_slug[n])]
+    if not written:
+        everything = [f["slug"] for f in model["fields"] if saved(f)]
+        return {"create": everything, "edit": everything, "afterSave": None}
+    if not form_screen:
+        offer(derived(None))
+    frm = screen_of(screens, model["key"], "form")
+    return {"create": fields(modes["create"]), "edit": fields(modes["edit"]), "afterSave": frm["payload"].get("afterSave") if frm else None}
 
 
 def screen_of(screens, model_key, purpose):
@@ -353,12 +449,19 @@ def snapshot(root, module):
         else:
             out["screens"].append(derived_detail(m, det))
         out["screens"].extend(whole_form(m["address"], m["key"], frm, m["key"] + ".write") if frm and "form" in frm["payload"] else derived_form(m, frm))
-        for verb, handler in (("save", "record.save"), ("delete", "record.delete"), ("export", "file.export")):
+        # SCRUM-1270: the save writes what the forms offer it, mode by mode; none when they all post elsewhere
+        exposure = save_exposure(m, screens, defs(root, "form"))
+        if exposure["create"] is not None or exposure["edit"] is not None:
+            out["addresses"].append({"address": "/a/" + m["key"] + ".save", "method": "POST", "kind": "action (derived)", "handler": "record.save", "permission": m["key"] + ".write",
+                                     "create": exposure["create"] if exposure["create"] is not None else False, "edit": exposure["edit"] if exposure["edit"] is not None else False,
+                                     "redirect": m["address"] if exposure["afterSave"] == "list" else m["address"] + "/{id}"})
+        for verb, handler in (("delete", "record.delete"), ("export", "file.export")):
             out["addresses"].append({"address": "/a/" + m["key"] + "." + verb, "method": "POST", "kind": "action (derived)", "handler": handler,
-                                     "permission": m["key"] + (".read" if verb == "export" else ".delete" if verb == "delete" else ".write")})
+                                     "permission": m["key"] + (".read" if verb == "export" else ".delete")})
         out["addresses"].append({"address": "/d/" + m["key"], "method": "GET", "kind": "data-source (derived grid)", "permission": m["key"] + ".read"})
         out["addresses"].append({"address": "/d/" + m["key"] + ".options", "method": "GET", "kind": "data-source (derived options)", "label": p.get("titleField")})
-        out["addresses"].append({"address": "/api" + m["address"], "method": "GET POST PUT DELETE", "kind": "api (derived)"})
+        methods = ["GET"] + (["POST"] if exposure["create"] is not None else []) + (["PUT"] if exposure["edit"] is not None else []) + ["DELETE"]
+        out["addresses"].append({"address": "/api" + m["address"], "method": " ".join(methods), "kind": "api (derived)"})
         for f in m["fields"]:
             if f.get("choices"):
                 out["referenceData"].append({"choicesOf": m["key"] + "." + f["slug"], "choices": [c["slug"] for c in f["choices"]]})

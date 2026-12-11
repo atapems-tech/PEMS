@@ -13,6 +13,12 @@
   },
   "payload": {
     "purpose": "list",
+    "buttons": [
+      "export",
+      "open",
+      "edit",
+      "delete"
+    ],
     "sort": "item-order"
   }
 }

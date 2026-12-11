@@ -130,6 +130,69 @@ public sealed class ModelDefaultsTests
     }
 
     [Fact]
+    public void A_list_screen_names_the_buttons_it_offers()   // SCRUM-1270
+    {
+        var args = ModelDefaults.ListPage(Info(), ScreenArrangement.From(JsonNode.Parse("""{ "purpose": "list", "buttons": ["open", "delete"] }""")!.AsObject()))["args"]!;
+        Assert.Null(args["newUrl"]);
+        Assert.Null(args["exportUrl"]);
+        Assert.Equal(new[] { "open", "delete" }, args["columns"]!.AsArray().Last()!["actions"]!.AsArray().Select(a => (string?)a!["key"]));
+        var none = ModelDefaults.ListPage(Info(), ScreenArrangement.From(JsonNode.Parse("""{ "purpose": "list", "buttons": ["new"] }""")!.AsObject()))["args"]!;
+        Assert.DoesNotContain(none["columns"]!.AsArray(), c => (string?)c!["key"] == "_actions");
+        Assert.Equal("/survey/question/new", (string?)none["newUrl"]);
+
+        var kind = new ScreenDefinitionKind();
+        Assert.Empty(kind.Validate("""{ "purpose": "list", "buttons": ["new", "export", "open", "edit", "delete"] }""", new DefinitionLimits()));
+        Assert.Contains(kind.Validate("""{ "purpose": "list", "buttons": ["print"] }""", new DefinitionLimits()), e => e.Pointer == "/buttons");
+        Assert.Empty(kind.Validate("""{ "purpose": "form", "afterSave": "list" }""", new DefinitionLimits()));
+        Assert.Contains(kind.Validate("""{ "purpose": "form", "afterSave": "home" }""", new DefinitionLimits()), e => e.Pointer == "/afterSave");
+    }
+
+    [Fact]
+    public async Task The_derived_save_writes_only_what_the_forms_offer_in_each_mode()   // SCRUM-1270
+    {
+        static async Task<JsonObject?> Save(params PublishedDefinition[] screens)
+            => await new DerivedModelStore(new Store([Model(), .. screens])).GetPublishedAsync("action", "survey.question.save") is { } d ? JsonNode.Parse(d.PayloadJson)!.AsObject() : null;
+
+        // no form screen: the derived form shows every field, so the save writes every field in both modes and goes to the record
+        var all = (await Save())!;
+        Assert.Equal(new[] { "title", "note", "score", "kind", "project" }, all["parameters"]!["map"]!.AsObject().Select(p => p.Key));
+        Assert.Null(all["parameters"]!["create"]);
+        Assert.Equal("/survey/question/{id}", (string?)all["redirect"]);
+
+        // a whole form that adds through another action and changes the note through the save: no create, the edit writes the note only, and afterSave goes to the list
+        var whole = new PublishedDefinition("screen", "survey.question.form", "core", 1, """
+            { "purpose": "form", "afterSave": "list", "form": { "fields": [ { "name": "title", "kind": "text" }, { "name": "note", "kind": "textArea" } ],
+              "modes": { "create": { "actionKey": "survey.question.start" }, "edit": { "actionKey": "survey.question.save", "fields": { "title": null } } } } }
+            """, "f1");
+        var edit = (await Save(whole))!;
+        Assert.False((bool)edit["parameters"]!["create"]!);
+        Assert.Equal(new[] { "note" }, edit["parameters"]!["update"]!["map"]!.AsObject().Select(p => p.Key));
+        Assert.Equal(new[] { "note" }, edit["parameters"]!["map"]!.AsObject().Select(p => p.Key));
+        Assert.Equal("/survey/question", (string?)edit["redirect"]);
+        Assert.Empty(new RecordSaveAction(null!).ValidateParameters(edit["parameters"]!.AsObject()));
+
+        // an arranged form offers both modes with its fields
+        var arranged = (await Save(new PublishedDefinition("screen", "survey.question.form", "core", 1, """{ "purpose": "form", "fields": ["title", "score"] }""", "f2")))!;
+        Assert.Equal(new[] { "title", "score" }, arranged["parameters"]!["create"]!["map"]!.AsObject().Select(p => p.Key));
+        Assert.Equal(new[] { "title", "score" }, arranged["parameters"]!["update"]!["map"]!.AsObject().Select(p => p.Key));
+
+        // forms that post elsewhere only: the model has no derived save, so /a/m.x.save and the API's POST and PUT find none
+        Assert.Null(await Save(new PublishedDefinition("screen", "survey.question.form", "core", 1, """
+            { "purpose": "form", "form": { "actionKey": "survey.question.answer", "fields": [ { "name": "note", "kind": "textArea" } ] } }
+            """, "f3")));
+    }
+
+    [Fact]
+    public async Task A_save_refuses_the_mode_no_form_offers()   // SCRUM-1270
+    {
+        var parameters = JsonNode.Parse("""{ "recordType": "survey.question", "map": { "note": "note" }, "create": false, "update": { "map": { "note": "note" } } }""")!.AsObject();
+        var created = await new RecordSaveAction(null!).ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["note"] = "x", ["title"] = "y" }, "en", ["Survey.Respondent"], "u1", parameters), default);
+        Assert.False(created.Ok);
+        Assert.NotNull(created.FormError);
+        Assert.Contains(new RecordSaveAction(null!).ValidateParameters(JsonNode.Parse("""{ "recordType": "survey.question", "map": { "note": "note" }, "update": "yes" }""")!.AsObject()), e => e.Pointer == "/update");
+    }
+
+    [Fact]
     public async Task The_store_derives_what_is_not_stored_and_a_stored_definition_wins()
     {
         var storedPage = new PublishedDefinition("page", "survey.question", "core", 1, """{ "layout": "list-page" }""", "s1");

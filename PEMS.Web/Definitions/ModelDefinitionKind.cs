@@ -171,6 +171,11 @@ public sealed class ScreenDefinitionKind : IDefinitionKind
         }
         if (root["openIn"] is { } openIn && (KindChecks.Str(openIn) is not { } where || !ScreenArrangement.OpenIns.Contains(where)))
             errors.Add(new("/openIn", "wrong-type", "Def_Err_Type", "openIn is " + string.Join(" or ", ScreenArrangement.OpenIns) + "."));
+        // SCRUM-1270: where the derived save goes, and the buttons a derived list offers
+        if (root["afterSave"] is { } afterSave && (KindChecks.Str(afterSave) is not { } after || !ScreenArrangement.AfterSaves.Contains(after)))
+            errors.Add(new("/afterSave", "wrong-type", "Def_Err_Type", "afterSave is " + string.Join(" or ", ScreenArrangement.AfterSaves) + ": where a save of the form goes."));
+        if (root["buttons"] is { } buttons && (buttons is not JsonArray buttonList || buttonList.Any(b => KindChecks.Str(b) is not { } name || !ScreenArrangement.ButtonNames.Contains(name))))
+            errors.Add(new("/buttons", "wrong-type", "Def_Err_Type", "buttons is a list of " + string.Join(", ", ScreenArrangement.ButtonNames) + ": the buttons a list offers."));
         return errors;
     }
 
