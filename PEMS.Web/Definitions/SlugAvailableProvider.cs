@@ -6,7 +6,7 @@ namespace PEMS.Web.Definitions;
 /// SCRUM-1252 (design §3.4d rule 3): the slug check as a grid data source, so any form reaches it by address: <c>GET /d/slug-available?f.kind=eq:field&amp;f.module=eq:m&amp;f.model=eq:x&amp;f.slug=eq:due-date</c>.
 /// Inputs (grid filters, <c>eq:</c> or plain): kind, module, model, parent (the field of a choice), slug, name (the English name, used when slug is empty), self (the item's own slug when it is
 /// edited), taken (comma-separated slugs of siblings only the form has). One row: <c>slug</c>, <c>available</c>, <c>suggestion</c> (the first free slug), <c>problem</c> and <c>message</c> (in the
-/// language of the request). The data source definition decides who may ask.
+/// language of the request). The data source definition decides who may ask. SCRUM-1265: the siblings are the published definitions and those that exist only as drafts.
 /// </summary>
 public sealed class SlugAvailableProvider(IServiceScopeFactory scopes) : IGridDataProvider
 {
@@ -20,7 +20,8 @@ public sealed class SlugAvailableProvider(IServiceScopeFactory scopes) : IGridDa
         using var scope = scopes.CreateScope();
         var store = scope.ServiceProvider.GetRequiredService<IDefinitionStore>();
         var query = QueryOf(request);
-        var check = await new SlugAvailability(store).CheckAsync(query, ct);
+        var definitions = scope.ServiceProvider.GetService<IDefinitionService>();   // SCRUM-1265: siblings that exist only as drafts count too
+        var check = await new SlugAvailability(store, definitions is null ? null : new DefinitionSlugDrafts(definitions)).CheckAsync(query, ct);
         IReadOnlyList<object> rows = [Row(check, request.Culture)];
         return (rows, 1);
     }

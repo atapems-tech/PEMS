@@ -76,6 +76,16 @@
         "maxLength": 60
       },
       {
+        "name": "published",
+        "label": {
+          "en": "Published",
+          "fa": "منتشرشده"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 5
+      },
+      {
         "name": "taken",
         "label": {
           "en": "Slugs of the other transitions",
@@ -192,7 +202,7 @@
         },
         "fields": {
           "slug": {
-            "slugFrozen": true
+            "slugFrozenWhen": "values.published == 'true'"
           }
         }
       }
