@@ -14,6 +14,17 @@ namespace PEMS.Web.Definitions;
 public sealed record RenderedPage(string Html, string? Title, IReadOnlyList<string> Problems);
 
 /// <summary>
+/// SCRUM-1283 (E1 step 0, "nothing lost" as a test): hears what the renderer decided about each part of a page, so a test reads the decisions of the real engine instead of a copy of them.
+/// Called once per part instance it meets, nested template parts included: <paramref name="hiddenBy"/> is null when the part passed its <c>visible</c> expression and its <c>permission</c>
+/// (then <paramref name="options"/> are its options as rendered, the row actions the user lacks already left out), else <c>visible</c> or <c>permission</c> (then the options are the instance's own).
+/// A part that passes these checks may still be hidden later by its data bindings; that depends on the rows, not on the definition or the user's rights.
+/// </summary>
+public interface IPagePartObserver
+{
+    void Part(string id, string component, JsonObject instance, JsonObject options, string? hiddenBy);
+}
+
+/// <summary>
 /// The render stage of the pipeline for a page definition (ADR-0011 point 8, SCRUM-438): the page names a layout (a definition of its own); the layout's containers are written
 /// around the regions; every region holds component instances that are evaluated (<c>visible</c>, ADR-0015) and rendered by the component registry with the options of the
 /// definition. Nothing about the page lives in code: a changed definition is a changed page.
@@ -30,6 +41,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
     /// </summary>
     private readonly Dictionary<string, bool> _granted = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (string Kind, string Key)?> _targets = new(StringComparer.Ordinal);
+    private IPagePartObserver? _observer;   // SCRUM-1283: set for the duration of one RenderAsync call only
 
     private async Task<bool> GrantedAsync(string permission, string? address, PipelineRequest request, CancellationToken ct)
     {
@@ -106,7 +118,17 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         return tokens.RequestToken is null ? null : new JsonObject { ["name"] = tokens.FormFieldName ?? "__RequestVerificationToken", ["token"] = tokens.RequestToken };
     }
 
-    public async Task<RenderedPage> RenderAsync(ResolvedDefinition page, PipelineRequest request, CultureInfo culture, CancellationToken ct = default)
+    public Task<RenderedPage> RenderAsync(ResolvedDefinition page, PipelineRequest request, CultureInfo culture, CancellationToken ct = default) => RenderAsync(page, request, culture, null, ct);
+
+    /// <summary>SCRUM-1283: the same render, with <paramref name="observer"/> told what was decided about each part (<see cref="IPagePartObserver"/>); the markup is the same with or without it.</summary>
+    public async Task<RenderedPage> RenderAsync(ResolvedDefinition page, PipelineRequest request, CultureInfo culture, IPagePartObserver? observer, CancellationToken ct = default)
+    {
+        _observer = observer;
+        try { return await RenderCoreAsync(page, request, culture, ct); }
+        finally { _observer = null; }
+    }
+
+    private async Task<RenderedPage> RenderCoreAsync(ResolvedDefinition page, PipelineRequest request, CultureInfo culture, CancellationToken ct)
     {
         var problems = new List<string>();
         var root = (JsonObject)page.Payload;
@@ -350,6 +372,14 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         html.Append(await CardAsync(card, inner.ToString(), culture));
     }
 
+    /// <summary>SCRUM-1283: tells the observer of this render, if any, what was decided about a part (a copy, so the observer never changes what is rendered).</summary>
+    private void Observe(string id, JsonObject instance, JsonObject? options, string? hiddenBy)
+    {
+        if (_observer is null) return;
+        _observer.Part(id, EntityJson.Str(instance["component"]) ?? "", (JsonObject)instance.DeepClone(),
+            (JsonObject)(options ?? PEMS.UI.Abstractions.ComponentSettings.Options(instance)).DeepClone(), hiddenBy);
+    }
+
     /// <summary>The registered content card with the level-6 heading of <c>card.title</c> around markup the renderer already produced.</summary>
     private async Task<string> CardAsync(JsonObject card, string inner, CultureInfo culture)
     {
@@ -366,16 +396,23 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         {
             if (instance["visible"] is JsonValue v && v.GetValueKind() == JsonValueKind.String
                 && !ExpressionCompiler.Compile((string)v!, PageDefinitionKind.PageExpressionRoots).EvaluateCondition(ctx))
+            {
+                Observe(id, instance, null, "visible");
                 return;
+            }
             // SCRUM-1270: a part that names a permission (a new or edit button of a derived screen) is shown only to a user who has it
             if (instance["permission"] is JsonValue pv && pv.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)pv)
                 && !await GrantedAsync((string)pv!, AddressOf(PEMS.UI.Abstractions.ComponentSettings.Options(instance)), request, ct))
+            {
+                Observe(id, instance, null, "permission");
                 return;
+            }
             var component = (string)instance["component"]!;
             if (ComponentTemplate.IsDefinitionRef(component))
             {
                 if (depth >= MaxDepth) { problems.Add($"Instance \"{id}\": component definitions are nested too deep."); return; }
                 var key = ComponentTemplate.KeyOf(component);
+                Observe(id, instance, null, null);   // SCRUM-1283: the container of a component definition; its parts follow
                 var definition = await store.GetPublishedAsync("component", key, appKey, ct);
                 if (definition is null) { problems.Add($"Instance \"{id}\": the component definition \"{key}\" does not exist."); return; }
                 var children = ComponentTemplate.ExpandInstances((JsonObject)JsonNode.Parse(definition.PayloadJson)!, PEMS.UI.Abstractions.ComponentSettings.Options(instance), id, RegisteredOf(definition));
@@ -384,6 +421,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             }
             var options = RuntimeValues.Substitute(PEMS.UI.Abstractions.ComponentSettings.Options(instance), request) as JsonObject ?? new JsonObject();   // SCRUM-1217: settings, then inputs
             await KeepPermittedActionsAsync(options, request, ct);   // SCRUM-1270
+            Observe(id, instance, options, null);   // SCRUM-1283
             if (options.ContainsKey(ComponentLook.LegacyVariant))
                 ComponentLook.ReadLegacy(options, ComponentManifestCatalog.Declares(catalog.Get(component), ComponentLook.LegacyVariant));   // SCRUM-1024: a legacy type is the variant
             if (options["antiforgery"] is null && ComponentManifestCatalog.Declares(catalog.Get(component), "antiforgery") && AntiforgeryField() is { } field) options["antiforgery"] = field;   // SCRUM-1012

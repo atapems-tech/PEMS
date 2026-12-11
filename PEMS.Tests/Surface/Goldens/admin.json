@@ -1,0 +1,6414 @@
+{
+  "addresses": {
+    "/a/admin.change-set.delete": {
+      "handler": "record.delete",
+      "key": "admin.change-set.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "admin.change-set"
+      },
+      "permission": "admin.change-set.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/admin.change-set.export": {
+      "handler": "file.export",
+      "key": "admin.change-set.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "name",
+            "header": {
+              "en": "Name",
+              "fa": "نام"
+            }
+          },
+          {
+            "field": "description",
+            "header": {
+              "en": "Description",
+              "fa": "شرح"
+            }
+          },
+          {
+            "field": "owner",
+            "header": {
+              "en": "Owner",
+              "fa": "مالک"
+            }
+          },
+          {
+            "field": "status_label",
+            "header": {
+              "en": "Status",
+              "fa": "وضعیت"
+            }
+          },
+          {
+            "field": "published-by",
+            "header": {
+              "en": "Published by",
+              "fa": "منتشرکننده"
+            }
+          },
+          {
+            "field": "published-at",
+            "header": {
+              "en": "Published at",
+              "fa": "زمان انتشار"
+            }
+          }
+        ],
+        "dataSource": "admin.change-set",
+        "fileName": "admin-change-set",
+        "format": "xlsx",
+        "title": {
+          "en": "Change sets",
+          "fa": "بسته‌های تغییر"
+        }
+      },
+      "permission": "admin.change-set.read"
+    },
+    "/a/admin.change-set.save": {
+      "handler": "record.save",
+      "key": "admin.change-set.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "description": "description",
+          "name": "name",
+          "owner": "owner",
+          "published-at": "published-at",
+          "published-by": "published-by",
+          "status": "status"
+        },
+        "recordType": "admin.change-set"
+      },
+      "permission": "admin.change-set.write",
+      "redirect": "/admin/change-set/{id}",
+      "success": {
+        "en": "Change sets saved.",
+        "fa": "بسته‌های تغییر ذخیره شد."
+      }
+    },
+    "/a/admin.definition-grant.delete": {
+      "handler": "record.delete",
+      "key": "admin.definition-grant.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "admin.definition-grant"
+      },
+      "permission": "admin.definition-grant.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/admin.definition-grant.export": {
+      "handler": "file.export",
+      "key": "admin.definition-grant.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "kind_label",
+            "header": {
+              "en": "Definition kind",
+              "fa": "نوع تعریف"
+            }
+          },
+          {
+            "field": "module",
+            "header": {
+              "en": "Module",
+              "fa": "ماژول"
+            }
+          },
+          {
+            "field": "model",
+            "header": {
+              "en": "Model",
+              "fa": "مدل"
+            }
+          },
+          {
+            "field": "slug",
+            "header": {
+              "en": "Slug",
+              "fa": "شناسه"
+            }
+          },
+          {
+            "field": "role",
+            "header": {
+              "en": "Role",
+              "fa": "نقش"
+            }
+          },
+          {
+            "field": "effect_label",
+            "header": {
+              "en": "Effect",
+              "fa": "اثر"
+            }
+          },
+          {
+            "field": "reason",
+            "header": {
+              "en": "Reason",
+              "fa": "دلیل"
+            }
+          }
+        ],
+        "dataSource": "admin.definition-grant",
+        "fileName": "admin-definition-grant",
+        "format": "xlsx",
+        "title": {
+          "en": "Definition grants",
+          "fa": "دسترسی‌های تعریف"
+        }
+      },
+      "permission": "admin.definition-grant.read"
+    },
+    "/a/admin.definition-grant.save": {
+      "handler": "record.save",
+      "key": "admin.definition-grant.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "effect": "effect",
+          "kind": "kind",
+          "model": "model",
+          "module": "module",
+          "reason": "reason",
+          "role": "role",
+          "slug": "slug"
+        },
+        "recordType": "admin.definition-grant"
+      },
+      "permission": "admin.definition-grant.write",
+      "redirect": "/admin/definition-grant/{id}",
+      "success": {
+        "en": "Definition grants saved.",
+        "fa": "دسترسی‌های تعریف ذخیره شد."
+      }
+    },
+    "/a/admin.definition-reference.delete": {
+      "handler": "record.delete",
+      "key": "admin.definition-reference.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "admin.definition-reference"
+      },
+      "permission": "admin.definition-reference.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/admin.definition-reference.export": {
+      "handler": "file.export",
+      "key": "admin.definition-reference.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "kind_label",
+            "header": {
+              "en": "Definition kind",
+              "fa": "نوع تعریف"
+            }
+          },
+          {
+            "field": "module",
+            "header": {
+              "en": "Module",
+              "fa": "ماژول"
+            }
+          },
+          {
+            "field": "model",
+            "header": {
+              "en": "Model",
+              "fa": "مدل"
+            }
+          },
+          {
+            "field": "slug",
+            "header": {
+              "en": "Slug",
+              "fa": "شناسه"
+            }
+          },
+          {
+            "field": "version",
+            "header": {
+              "en": "Version",
+              "fa": "نسخه"
+            }
+          },
+          {
+            "field": "to-kind",
+            "header": {
+              "en": "Target kind",
+              "fa": "نوع مقصد"
+            }
+          },
+          {
+            "field": "to-key",
+            "header": {
+              "en": "Target key",
+              "fa": "کلید مقصد"
+            }
+          },
+          {
+            "field": "role",
+            "header": {
+              "en": "Reference role",
+              "fa": "نقش ارجاع"
+            }
+          }
+        ],
+        "dataSource": "admin.definition-reference",
+        "fileName": "admin-definition-reference",
+        "format": "xlsx",
+        "title": {
+          "en": "Definition references",
+          "fa": "ارجاع‌های تعریف"
+        }
+      },
+      "permission": "admin.definition-reference.read"
+    },
+    "/a/admin.definition-reference.save": {
+      "handler": "record.save",
+      "key": "admin.definition-reference.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "kind": "kind",
+          "model": "model",
+          "module": "module",
+          "role": "role",
+          "slug": "slug",
+          "to-key": "to-key",
+          "to-kind": "to-kind",
+          "version": "version"
+        },
+        "recordType": "admin.definition-reference"
+      },
+      "permission": "admin.definition-reference.write",
+      "redirect": "/admin/definition-reference/{id}",
+      "success": {
+        "en": "Definition references saved.",
+        "fa": "ارجاع‌های تعریف ذخیره شد."
+      }
+    },
+    "/a/admin.definition-version.delete": {
+      "handler": "record.delete",
+      "key": "admin.definition-version.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "admin.definition-version"
+      },
+      "permission": "admin.definition-version.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/admin.definition-version.export": {
+      "handler": "file.export",
+      "key": "admin.definition-version.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "kind_label",
+            "header": {
+              "en": "Definition kind",
+              "fa": "نوع تعریف"
+            }
+          },
+          {
+            "field": "module",
+            "header": {
+              "en": "Module",
+              "fa": "ماژول"
+            }
+          },
+          {
+            "field": "model",
+            "header": {
+              "en": "Model",
+              "fa": "مدل"
+            }
+          },
+          {
+            "field": "slug",
+            "header": {
+              "en": "Slug",
+              "fa": "شناسه"
+            }
+          },
+          {
+            "field": "version",
+            "header": {
+              "en": "Version",
+              "fa": "نسخه"
+            }
+          },
+          {
+            "field": "hash",
+            "header": {
+              "en": "Hash",
+              "fa": "چکیده"
+            }
+          },
+          {
+            "field": "status_label",
+            "header": {
+              "en": "Status",
+              "fa": "وضعیت"
+            }
+          },
+          {
+            "field": "change-set_label",
+            "header": {
+              "en": "Change set",
+              "fa": "بستهٔ تغییر"
+            }
+          },
+          {
+            "field": "summary",
+            "header": {
+              "en": "Change summary",
+              "fa": "شرح تغییر"
+            }
+          },
+          {
+            "field": "published-at",
+            "header": {
+              "en": "Published at",
+              "fa": "زمان انتشار"
+            }
+          },
+          {
+            "field": "published-by",
+            "header": {
+              "en": "Published by",
+              "fa": "منتشرکننده"
+            }
+          }
+        ],
+        "dataSource": "admin.definition-version",
+        "fileName": "admin-definition-version",
+        "format": "xlsx",
+        "title": {
+          "en": "Definition versions",
+          "fa": "نسخه‌های تعریف"
+        }
+      },
+      "permission": "admin.definition-version.read"
+    },
+    "/a/admin.definition-version.save": {
+      "handler": "record.save",
+      "key": "admin.definition-version.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "change-set": "change-set",
+          "hash": "hash",
+          "kind": "kind",
+          "model": "model",
+          "module": "module",
+          "payload": "payload",
+          "published-at": "published-at",
+          "published-by": "published-by",
+          "slug": "slug",
+          "status": "status",
+          "summary": "summary",
+          "version": "version"
+        },
+        "recordType": "admin.definition-version"
+      },
+      "permission": "admin.definition-version.write",
+      "redirect": "/admin/definition-version/{id}",
+      "success": {
+        "en": "Definition versions saved.",
+        "fa": "نسخه‌های تعریف ذخیره شد."
+      }
+    },
+    "/a/admin.model.delete": {
+      "handler": "record.delete",
+      "key": "admin.model.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "admin.model"
+      },
+      "permission": "admin.model.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/admin.model.export": {
+      "handler": "file.export",
+      "key": "admin.model.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "slug",
+            "header": {
+              "en": "Slug",
+              "fa": "شناسه"
+            }
+          },
+          {
+            "field": "module",
+            "header": {
+              "en": "Module",
+              "fa": "ماژول"
+            }
+          },
+          {
+            "field": "title",
+            "header": {
+              "en": "Title",
+              "fa": "عنوان"
+            }
+          },
+          {
+            "field": "origin_label",
+            "header": {
+              "en": "Origin",
+              "fa": "منشأ"
+            }
+          },
+          {
+            "field": "is-customized",
+            "header": {
+              "en": "Customized",
+              "fa": "سفارشی‌شده"
+            }
+          },
+          {
+            "field": "version",
+            "header": {
+              "en": "Version",
+              "fa": "نسخه"
+            }
+          },
+          {
+            "field": "workflow",
+            "header": {
+              "en": "Workflow",
+              "fa": "گردش‌کار"
+            }
+          }
+        ],
+        "dataSource": "admin.model",
+        "fileName": "admin-model",
+        "format": "xlsx",
+        "title": {
+          "en": "Models",
+          "fa": "مدل‌ها"
+        }
+      },
+      "permission": "admin.model.read"
+    },
+    "/a/admin.model.save": {
+      "handler": "record.save",
+      "key": "admin.model.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "is-customized": "is-customized",
+          "module": "module",
+          "origin": "origin",
+          "payload": "payload",
+          "slug": "slug",
+          "title": "title",
+          "version": "version",
+          "workflow": "workflow"
+        },
+        "recordType": "admin.model"
+      },
+      "permission": "admin.model.write",
+      "redirect": "/admin/model/{id}",
+      "success": {
+        "en": "Models saved.",
+        "fa": "مدل‌ها ذخیره شد."
+      }
+    },
+    "/a/admin.module.delete": {
+      "handler": "record.delete",
+      "key": "admin.module.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "admin.module"
+      },
+      "permission": "admin.module.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/admin.module.export": {
+      "handler": "file.export",
+      "key": "admin.module.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "slug",
+            "header": {
+              "en": "Slug",
+              "fa": "شناسه"
+            }
+          },
+          {
+            "field": "module",
+            "header": {
+              "en": "Module",
+              "fa": "ماژول"
+            }
+          },
+          {
+            "field": "title",
+            "header": {
+              "en": "Title",
+              "fa": "عنوان"
+            }
+          },
+          {
+            "field": "origin_label",
+            "header": {
+              "en": "Origin",
+              "fa": "منشأ"
+            }
+          },
+          {
+            "field": "is-customized",
+            "header": {
+              "en": "Customized",
+              "fa": "سفارشی‌شده"
+            }
+          },
+          {
+            "field": "version",
+            "header": {
+              "en": "Version",
+              "fa": "نسخه"
+            }
+          },
+          {
+            "field": "order",
+            "header": {
+              "en": "Order",
+              "fa": "ترتیب"
+            }
+          },
+          {
+            "field": "is-enabled",
+            "header": {
+              "en": "Enabled",
+              "fa": "فعال"
+            }
+          },
+          {
+            "field": "license",
+            "header": {
+              "en": "Licence key",
+              "fa": "کلید مجوز"
+            }
+          }
+        ],
+        "dataSource": "admin.module",
+        "fileName": "admin-module",
+        "format": "xlsx",
+        "title": {
+          "en": "Modules",
+          "fa": "ماژول‌ها"
+        }
+      },
+      "permission": "admin.module.read"
+    },
+    "/a/admin.module.save": {
+      "handler": "record.save",
+      "key": "admin.module.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "is-customized": "is-customized",
+          "is-enabled": "is-enabled",
+          "license": "license",
+          "module": "module",
+          "order": "order",
+          "origin": "origin",
+          "payload": "payload",
+          "slug": "slug",
+          "title": "title",
+          "version": "version"
+        },
+        "recordType": "admin.module"
+      },
+      "permission": "admin.module.write",
+      "redirect": "/admin/module/{id}",
+      "success": {
+        "en": "Modules saved.",
+        "fa": "ماژول‌ها ذخیره شد."
+      }
+    },
+    "/a/admin.schema-ledger.delete": {
+      "handler": "record.delete",
+      "key": "admin.schema-ledger.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "admin.schema-ledger"
+      },
+      "permission": "admin.schema-ledger.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/admin.schema-ledger.export": {
+      "handler": "file.export",
+      "key": "admin.schema-ledger.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "change-set_label",
+            "header": {
+              "en": "Change set",
+              "fa": "بستهٔ تغییر"
+            }
+          },
+          {
+            "field": "module",
+            "header": {
+              "en": "Module",
+              "fa": "ماژول"
+            }
+          },
+          {
+            "field": "model",
+            "header": {
+              "en": "Model",
+              "fa": "مدل"
+            }
+          },
+          {
+            "field": "version",
+            "header": {
+              "en": "Version",
+              "fa": "نسخه"
+            }
+          },
+          {
+            "field": "change_label",
+            "header": {
+              "en": "Change",
+              "fa": "تغییر"
+            }
+          },
+          {
+            "field": "target",
+            "header": {
+              "en": "Target",
+              "fa": "هدف"
+            }
+          },
+          {
+            "field": "result_label",
+            "header": {
+              "en": "Result",
+              "fa": "نتیجه"
+            }
+          }
+        ],
+        "dataSource": "admin.schema-ledger",
+        "fileName": "admin-schema-ledger",
+        "format": "xlsx",
+        "title": {
+          "en": "Schema ledger",
+          "fa": "دفتر تغییرات شِما"
+        }
+      },
+      "permission": "admin.schema-ledger.read"
+    },
+    "/a/admin.schema-ledger.save": {
+      "handler": "record.save",
+      "key": "admin.schema-ledger.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "change": "change",
+          "change-set": "change-set",
+          "error": "error",
+          "model": "model",
+          "module": "module",
+          "result": "result",
+          "sql": "sql",
+          "target": "target",
+          "version": "version"
+        },
+        "recordType": "admin.schema-ledger"
+      },
+      "permission": "admin.schema-ledger.write",
+      "redirect": "/admin/schema-ledger/{id}",
+      "success": {
+        "en": "Schema ledger saved.",
+        "fa": "دفتر تغییرات شِما ذخیره شد."
+      }
+    },
+    "/a/admin.screen.delete": {
+      "handler": "record.delete",
+      "key": "admin.screen.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "admin.screen"
+      },
+      "permission": "admin.screen.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/admin.screen.export": {
+      "handler": "file.export",
+      "key": "admin.screen.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "slug",
+            "header": {
+              "en": "Slug",
+              "fa": "شناسه"
+            }
+          },
+          {
+            "field": "module",
+            "header": {
+              "en": "Module",
+              "fa": "ماژول"
+            }
+          },
+          {
+            "field": "title",
+            "header": {
+              "en": "Title",
+              "fa": "عنوان"
+            }
+          },
+          {
+            "field": "origin_label",
+            "header": {
+              "en": "Origin",
+              "fa": "منشأ"
+            }
+          },
+          {
+            "field": "is-customized",
+            "header": {
+              "en": "Customized",
+              "fa": "سفارشی‌شده"
+            }
+          },
+          {
+            "field": "version",
+            "header": {
+              "en": "Version",
+              "fa": "نسخه"
+            }
+          },
+          {
+            "field": "model",
+            "header": {
+              "en": "Model",
+              "fa": "مدل"
+            }
+          },
+          {
+            "field": "purpose_label",
+            "header": {
+              "en": "Purpose",
+              "fa": "کاربرد"
+            }
+          }
+        ],
+        "dataSource": "admin.screen",
+        "fileName": "admin-screen",
+        "format": "xlsx",
+        "title": {
+          "en": "Screens",
+          "fa": "صفحه‌ها"
+        }
+      },
+      "permission": "admin.screen.read"
+    },
+    "/a/admin.screen.save": {
+      "handler": "record.save",
+      "key": "admin.screen.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "is-customized": "is-customized",
+          "model": "model",
+          "module": "module",
+          "origin": "origin",
+          "payload": "payload",
+          "purpose": "purpose",
+          "slug": "slug",
+          "title": "title",
+          "version": "version"
+        },
+        "recordType": "admin.screen"
+      },
+      "permission": "admin.screen.write",
+      "redirect": "/admin/screen/{id}",
+      "success": {
+        "en": "Screens saved.",
+        "fa": "صفحه‌ها ذخیره شد."
+      }
+    },
+    "/a/admin.workflow-history.delete": {
+      "handler": "record.delete",
+      "key": "admin.workflow-history.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "admin.workflow-history"
+      },
+      "permission": "admin.workflow-history.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/admin.workflow-history.export": {
+      "handler": "file.export",
+      "key": "admin.workflow-history.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "module",
+            "header": {
+              "en": "Module",
+              "fa": "ماژول"
+            }
+          },
+          {
+            "field": "model",
+            "header": {
+              "en": "Model",
+              "fa": "مدل"
+            }
+          },
+          {
+            "field": "record",
+            "header": {
+              "en": "Record",
+              "fa": "رکورد"
+            }
+          },
+          {
+            "field": "transition",
+            "header": {
+              "en": "Transition",
+              "fa": "گذار"
+            }
+          },
+          {
+            "field": "from-status",
+            "header": {
+              "en": "From status",
+              "fa": "از وضعیت"
+            }
+          },
+          {
+            "field": "to-status",
+            "header": {
+              "en": "To status",
+              "fa": "به وضعیت"
+            }
+          },
+          {
+            "field": "comment",
+            "header": {
+              "en": "Comment",
+              "fa": "توضیح"
+            }
+          },
+          {
+            "field": "role",
+            "header": {
+              "en": "Role",
+              "fa": "نقش"
+            }
+          }
+        ],
+        "dataSource": "admin.workflow-history",
+        "fileName": "admin-workflow-history",
+        "format": "xlsx",
+        "title": {
+          "en": "Workflow history",
+          "fa": "تاریخچهٔ گردش‌کار"
+        }
+      },
+      "permission": "admin.workflow-history.read"
+    },
+    "/a/admin.workflow-history.save": {
+      "handler": "record.save",
+      "key": "admin.workflow-history.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "comment": "comment",
+          "from-status": "from-status",
+          "model": "model",
+          "module": "module",
+          "record": "record",
+          "role": "role",
+          "to-status": "to-status",
+          "transition": "transition"
+        },
+        "recordType": "admin.workflow-history"
+      },
+      "permission": "admin.workflow-history.write",
+      "redirect": "/admin/workflow-history/{id}",
+      "success": {
+        "en": "Workflow history saved.",
+        "fa": "تاریخچهٔ گردش‌کار ذخیره شد."
+      }
+    },
+    "/a/admin.workflow.delete": {
+      "handler": "record.delete",
+      "key": "admin.workflow.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "admin.workflow"
+      },
+      "permission": "admin.workflow.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/admin.workflow.export": {
+      "handler": "file.export",
+      "key": "admin.workflow.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "slug",
+            "header": {
+              "en": "Slug",
+              "fa": "شناسه"
+            }
+          },
+          {
+            "field": "module",
+            "header": {
+              "en": "Module",
+              "fa": "ماژول"
+            }
+          },
+          {
+            "field": "title",
+            "header": {
+              "en": "Title",
+              "fa": "عنوان"
+            }
+          },
+          {
+            "field": "origin_label",
+            "header": {
+              "en": "Origin",
+              "fa": "منشأ"
+            }
+          },
+          {
+            "field": "is-customized",
+            "header": {
+              "en": "Customized",
+              "fa": "سفارشی‌شده"
+            }
+          },
+          {
+            "field": "version",
+            "header": {
+              "en": "Version",
+              "fa": "نسخه"
+            }
+          },
+          {
+            "field": "model",
+            "header": {
+              "en": "Model",
+              "fa": "مدل"
+            }
+          }
+        ],
+        "dataSource": "admin.workflow",
+        "fileName": "admin-workflow",
+        "format": "xlsx",
+        "title": {
+          "en": "Workflows",
+          "fa": "گردش‌کارها"
+        }
+      },
+      "permission": "admin.workflow.read"
+    },
+    "/a/admin.workflow.save": {
+      "handler": "record.save",
+      "key": "admin.workflow.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "is-customized": "is-customized",
+          "model": "model",
+          "module": "module",
+          "origin": "origin",
+          "payload": "payload",
+          "slug": "slug",
+          "title": "title",
+          "version": "version"
+        },
+        "recordType": "admin.workflow"
+      },
+      "permission": "admin.workflow.write",
+      "redirect": "/admin/workflow/{id}",
+      "success": {
+        "en": "Workflows saved.",
+        "fa": "گردش‌کارها ذخیره شد."
+      }
+    },
+    "/d/admin.change-set": {
+      "key": "admin.change-set",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "name",
+          "description",
+          "owner",
+          "status",
+          "published-by",
+          "published-at",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [
+          {
+            "field": "status",
+            "name": "status_label"
+          }
+        ],
+        "recordType": "admin.change-set",
+        "search": [
+          "name",
+          "description"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "admin.change-set.read",
+      "provider": "record",
+      "serves": "grid"
+    },
+    "/d/admin.change-set.options": {
+      "key": "admin.change-set.options",
+      "kind": "data-source",
+      "parameters": {
+        "label": "name",
+        "recordType": "admin.change-set"
+      },
+      "provider": "record-options",
+      "serves": "provider"
+    },
+    "/d/admin.definition-grant": {
+      "key": "admin.definition-grant",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "kind",
+          "module",
+          "model",
+          "slug",
+          "role",
+          "effect",
+          "reason",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [
+          {
+            "field": "kind",
+            "name": "kind_label"
+          },
+          {
+            "field": "effect",
+            "name": "effect_label"
+          }
+        ],
+        "recordType": "admin.definition-grant",
+        "search": [
+          "module",
+          "model",
+          "slug",
+          "role",
+          "reason"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "admin.definition-grant.read",
+      "provider": "record",
+      "serves": "grid"
+    },
+    "/d/admin.definition-grant.options": {
+      "key": "admin.definition-grant.options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "admin.definition-grant"
+      },
+      "provider": "record-options",
+      "serves": "provider"
+    },
+    "/d/admin.definition-reference": {
+      "key": "admin.definition-reference",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "kind",
+          "module",
+          "model",
+          "slug",
+          "version",
+          "to-kind",
+          "to-key",
+          "role",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [
+          {
+            "field": "kind",
+            "name": "kind_label"
+          }
+        ],
+        "recordType": "admin.definition-reference",
+        "search": [
+          "module",
+          "model",
+          "slug",
+          "to-kind",
+          "to-key",
+          "role"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "admin.definition-reference.read",
+      "provider": "record",
+      "serves": "grid"
+    },
+    "/d/admin.definition-reference.options": {
+      "key": "admin.definition-reference.options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "admin.definition-reference"
+      },
+      "provider": "record-options",
+      "serves": "provider"
+    },
+    "/d/admin.definition-version": {
+      "key": "admin.definition-version",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "kind",
+          "module",
+          "model",
+          "slug",
+          "version",
+          "payload",
+          "hash",
+          "status",
+          "change-set",
+          "summary",
+          "published-at",
+          "published-by",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [
+          {
+            "field": "kind",
+            "name": "kind_label"
+          },
+          {
+            "field": "status",
+            "name": "status_label"
+          },
+          {
+            "field": "change-set",
+            "label": "name",
+            "name": "change-set_label"
+          }
+        ],
+        "recordType": "admin.definition-version",
+        "search": [
+          "module",
+          "model",
+          "slug",
+          "payload",
+          "hash",
+          "summary"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "admin.definition-version.read",
+      "provider": "record",
+      "serves": "grid"
+    },
+    "/d/admin.definition-version.options": {
+      "key": "admin.definition-version.options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "admin.definition-version"
+      },
+      "provider": "record-options",
+      "serves": "provider"
+    },
+    "/d/admin.model": {
+      "key": "admin.model",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "slug",
+          "module",
+          "title",
+          "origin",
+          "is-customized",
+          "payload",
+          "version",
+          "workflow",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [
+          {
+            "field": "origin",
+            "name": "origin_label"
+          }
+        ],
+        "recordType": "admin.model",
+        "search": [
+          "slug",
+          "module",
+          "title",
+          "payload",
+          "workflow"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "admin.model.read",
+      "provider": "record",
+      "serves": "grid"
+    },
+    "/d/admin.model.options": {
+      "key": "admin.model.options",
+      "kind": "data-source",
+      "parameters": {
+        "label": "slug",
+        "recordType": "admin.model"
+      },
+      "provider": "record-options",
+      "serves": "provider"
+    },
+    "/d/admin.module": {
+      "key": "admin.module",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "slug",
+          "module",
+          "title",
+          "origin",
+          "is-customized",
+          "payload",
+          "version",
+          "order",
+          "is-enabled",
+          "license",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [
+          {
+            "field": "origin",
+            "name": "origin_label"
+          }
+        ],
+        "recordType": "admin.module",
+        "search": [
+          "slug",
+          "module",
+          "title",
+          "payload",
+          "license"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "admin.module.read",
+      "provider": "record",
+      "serves": "grid"
+    },
+    "/d/admin.module.options": {
+      "key": "admin.module.options",
+      "kind": "data-source",
+      "parameters": {
+        "label": "slug",
+        "recordType": "admin.module"
+      },
+      "provider": "record-options",
+      "serves": "provider"
+    },
+    "/d/admin.schema-ledger": {
+      "key": "admin.schema-ledger",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "change-set",
+          "module",
+          "model",
+          "version",
+          "change",
+          "target",
+          "sql",
+          "result",
+          "error",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [
+          {
+            "field": "change-set",
+            "label": "name",
+            "name": "change-set_label"
+          },
+          {
+            "field": "change",
+            "name": "change_label"
+          },
+          {
+            "field": "result",
+            "name": "result_label"
+          }
+        ],
+        "recordType": "admin.schema-ledger",
+        "search": [
+          "module",
+          "model",
+          "target",
+          "sql",
+          "error"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "admin.schema-ledger.read",
+      "provider": "record",
+      "serves": "grid"
+    },
+    "/d/admin.schema-ledger.options": {
+      "key": "admin.schema-ledger.options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "admin.schema-ledger"
+      },
+      "provider": "record-options",
+      "serves": "provider"
+    },
+    "/d/admin.screen": {
+      "key": "admin.screen",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "slug",
+          "module",
+          "title",
+          "origin",
+          "is-customized",
+          "payload",
+          "version",
+          "model",
+          "purpose",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [
+          {
+            "field": "origin",
+            "name": "origin_label"
+          },
+          {
+            "field": "purpose",
+            "name": "purpose_label"
+          }
+        ],
+        "recordType": "admin.screen",
+        "search": [
+          "slug",
+          "module",
+          "title",
+          "payload",
+          "model"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "admin.screen.read",
+      "provider": "record",
+      "serves": "grid"
+    },
+    "/d/admin.screen.options": {
+      "key": "admin.screen.options",
+      "kind": "data-source",
+      "parameters": {
+        "label": "slug",
+        "recordType": "admin.screen"
+      },
+      "provider": "record-options",
+      "serves": "provider"
+    },
+    "/d/admin.workflow": {
+      "key": "admin.workflow",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "slug",
+          "module",
+          "title",
+          "origin",
+          "is-customized",
+          "payload",
+          "version",
+          "model",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [
+          {
+            "field": "origin",
+            "name": "origin_label"
+          }
+        ],
+        "recordType": "admin.workflow",
+        "search": [
+          "slug",
+          "module",
+          "title",
+          "payload",
+          "model"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "admin.workflow.read",
+      "provider": "record",
+      "serves": "grid"
+    },
+    "/d/admin.workflow-history": {
+      "key": "admin.workflow-history",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "module",
+          "model",
+          "record",
+          "transition",
+          "from-status",
+          "to-status",
+          "comment",
+          "role",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [],
+        "recordType": "admin.workflow-history",
+        "search": [
+          "module",
+          "model",
+          "transition",
+          "from-status",
+          "to-status",
+          "comment",
+          "role"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "admin.workflow-history.read",
+      "provider": "record",
+      "serves": "grid"
+    },
+    "/d/admin.workflow-history.options": {
+      "key": "admin.workflow-history.options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "admin.workflow-history"
+      },
+      "provider": "record-options",
+      "serves": "provider"
+    },
+    "/d/admin.workflow.options": {
+      "key": "admin.workflow.options",
+      "kind": "data-source",
+      "parameters": {
+        "label": "slug",
+        "recordType": "admin.workflow"
+      },
+      "provider": "record-options",
+      "serves": "provider"
+    },
+    "/f/admin.change-set": {
+      "fieldOrder": [
+        "name",
+        "description",
+        "owner",
+        "status",
+        "published-by",
+        "published-at"
+      ],
+      "fields": {
+        "description": {
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "type": "text"
+        },
+        "name": {
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "owner": {
+          "label": {
+            "en": "Owner",
+            "fa": "مالک"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "published-at": {
+          "label": {
+            "en": "Published at",
+            "fa": "زمان انتشار"
+          },
+          "type": "dateTime"
+        },
+        "published-by": {
+          "label": {
+            "en": "Published by",
+            "fa": "منتشرکننده"
+          },
+          "type": "text"
+        },
+        "status": {
+          "label": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "options": [
+            "open",
+            "ready",
+            "published",
+            "undone"
+          ],
+          "required": true,
+          "type": "select"
+        }
+      },
+      "key": "admin.change-set",
+      "kind": "form",
+      "mode": "create",
+      "permission": "admin.change-set.write",
+      "submits": "/a/admin.change-set.save",
+      "title": {
+        "en": "New Change sets",
+        "fa": "ثبت بسته‌های تغییر"
+      }
+    },
+    "/f/admin.change-set/{id}": {
+      "fieldOrder": [
+        "name",
+        "description",
+        "owner",
+        "status",
+        "published-by",
+        "published-at"
+      ],
+      "fields": {
+        "description": {
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "type": "text"
+        },
+        "name": {
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "owner": {
+          "label": {
+            "en": "Owner",
+            "fa": "مالک"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "published-at": {
+          "label": {
+            "en": "Published at",
+            "fa": "زمان انتشار"
+          },
+          "type": "dateTime"
+        },
+        "published-by": {
+          "label": {
+            "en": "Published by",
+            "fa": "منتشرکننده"
+          },
+          "type": "text"
+        },
+        "status": {
+          "label": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "options": [
+            "open",
+            "ready",
+            "published",
+            "undone"
+          ],
+          "required": true,
+          "type": "select"
+        }
+      },
+      "key": "admin.change-set",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "admin.change-set.write",
+      "submits": "/a/admin.change-set.save",
+      "title": {
+        "en": "Edit Change sets",
+        "fa": "ویرایش بسته‌های تغییر"
+      }
+    },
+    "/f/admin.definition-grant": {
+      "fieldOrder": [
+        "kind",
+        "module",
+        "model",
+        "slug",
+        "role",
+        "effect",
+        "reason"
+      ],
+      "fields": {
+        "effect": {
+          "label": {
+            "en": "Effect",
+            "fa": "اثر"
+          },
+          "options": [
+            "allow",
+            "deny"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "kind": {
+          "label": {
+            "en": "Definition kind",
+            "fa": "نوع تعریف"
+          },
+          "options": [
+            "module",
+            "model",
+            "screen",
+            "workflow"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "model": {
+          "label": {
+            "en": "Model",
+            "fa": "مدل"
+          },
+          "type": "text"
+        },
+        "module": {
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "reason": {
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "type": "text"
+        },
+        "role": {
+          "label": {
+            "en": "Role",
+            "fa": "نقش"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "slug": {
+          "label": {
+            "en": "Slug",
+            "fa": "شناسه"
+          },
+          "required": true,
+          "type": "text"
+        }
+      },
+      "key": "admin.definition-grant",
+      "kind": "form",
+      "mode": "create",
+      "permission": "admin.definition-grant.write",
+      "submits": "/a/admin.definition-grant.save",
+      "title": {
+        "en": "New Definition grants",
+        "fa": "ثبت دسترسی‌های تعریف"
+      }
+    },
+    "/f/admin.definition-grant/{id}": {
+      "fieldOrder": [
+        "kind",
+        "module",
+        "model",
+        "slug",
+        "role",
+        "effect",
+        "reason"
+      ],
+      "fields": {
+        "effect": {
+          "label": {
+            "en": "Effect",
+            "fa": "اثر"
+          },
+          "options": [
+            "allow",
+            "deny"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "kind": {
+          "label": {
+            "en": "Definition kind",
+            "fa": "نوع تعریف"
+          },
+          "options": [
+            "module",
+            "model",
+            "screen",
+            "workflow"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "model": {
+          "label": {
+            "en": "Model",
+            "fa": "مدل"
+          },
+          "type": "text"
+        },
+        "module": {
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "reason": {
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "type": "text"
+        },
+        "role": {
+          "label": {
+            "en": "Role",
+            "fa": "نقش"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "slug": {
+          "label": {
+            "en": "Slug",
+            "fa": "شناسه"
+          },
+          "required": true,
+          "type": "text"
+        }
+      },
+      "key": "admin.definition-grant",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "admin.definition-grant.write",
+      "submits": "/a/admin.definition-grant.save",
+      "title": {
+        "en": "Edit Definition grants",
+        "fa": "ویرایش دسترسی‌های تعریف"
+      }
+    },
+    "/f/admin.definition-reference": {
+      "fieldOrder": [
+        "kind",
+        "module",
+        "model",
+        "slug",
+        "version",
+        "to-kind",
+        "to-key",
+        "role"
+      ],
+      "fields": {
+        "kind": {
+          "label": {
+            "en": "Definition kind",
+            "fa": "نوع تعریف"
+          },
+          "options": [
+            "module",
+            "model",
+            "screen",
+            "workflow"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "model": {
+          "label": {
+            "en": "Model",
+            "fa": "مدل"
+          },
+          "type": "text"
+        },
+        "module": {
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "role": {
+          "label": {
+            "en": "Reference role",
+            "fa": "نقش ارجاع"
+          },
+          "type": "text"
+        },
+        "slug": {
+          "label": {
+            "en": "Slug",
+            "fa": "شناسه"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "to-key": {
+          "label": {
+            "en": "Target key",
+            "fa": "کلید مقصد"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "to-kind": {
+          "label": {
+            "en": "Target kind",
+            "fa": "نوع مقصد"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "version": {
+          "label": {
+            "en": "Version",
+            "fa": "نسخه"
+          },
+          "type": "number"
+        }
+      },
+      "key": "admin.definition-reference",
+      "kind": "form",
+      "mode": "create",
+      "permission": "admin.definition-reference.write",
+      "submits": "/a/admin.definition-reference.save",
+      "title": {
+        "en": "New Definition references",
+        "fa": "ثبت ارجاع‌های تعریف"
+      }
+    },
+    "/f/admin.definition-reference/{id}": {
+      "fieldOrder": [
+        "kind",
+        "module",
+        "model",
+        "slug",
+        "version",
+        "to-kind",
+        "to-key",
+        "role"
+      ],
+      "fields": {
+        "kind": {
+          "label": {
+            "en": "Definition kind",
+            "fa": "نوع تعریف"
+          },
+          "options": [
+            "module",
+            "model",
+            "screen",
+            "workflow"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "model": {
+          "label": {
+            "en": "Model",
+            "fa": "مدل"
+          },
+          "type": "text"
+        },
+        "module": {
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "role": {
+          "label": {
+            "en": "Reference role",
+            "fa": "نقش ارجاع"
+          },
+          "type": "text"
+        },
+        "slug": {
+          "label": {
+            "en": "Slug",
+            "fa": "شناسه"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "to-key": {
+          "label": {
+            "en": "Target key",
+            "fa": "کلید مقصد"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "to-kind": {
+          "label": {
+            "en": "Target kind",
+            "fa": "نوع مقصد"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "version": {
+          "label": {
+            "en": "Version",
+            "fa": "نسخه"
+          },
+          "type": "number"
+        }
+      },
+      "key": "admin.definition-reference",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "admin.definition-reference.write",
+      "submits": "/a/admin.definition-reference.save",
+      "title": {
+        "en": "Edit Definition references",
+        "fa": "ویرایش ارجاع‌های تعریف"
+      }
+    },
+    "/f/admin.definition-version": {
+      "fieldOrder": [
+        "kind",
+        "module",
+        "model",
+        "slug",
+        "version",
+        "payload",
+        "hash",
+        "status",
+        "change-set",
+        "summary",
+        "published-at",
+        "published-by"
+      ],
+      "fields": {
+        "change-set": {
+          "label": {
+            "en": "Change set",
+            "fa": "بستهٔ تغییر"
+          },
+          "options": "from:admin.change-set.options",
+          "type": "select"
+        },
+        "hash": {
+          "label": {
+            "en": "Hash",
+            "fa": "چکیده"
+          },
+          "type": "text"
+        },
+        "kind": {
+          "label": {
+            "en": "Definition kind",
+            "fa": "نوع تعریف"
+          },
+          "options": [
+            "module",
+            "model",
+            "screen",
+            "workflow"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "model": {
+          "label": {
+            "en": "Model",
+            "fa": "مدل"
+          },
+          "type": "text"
+        },
+        "module": {
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "payload": {
+          "label": {
+            "en": "Content",
+            "fa": "محتوا"
+          },
+          "required": true,
+          "type": "textArea"
+        },
+        "published-at": {
+          "label": {
+            "en": "Published at",
+            "fa": "زمان انتشار"
+          },
+          "type": "dateTime"
+        },
+        "published-by": {
+          "label": {
+            "en": "Published by",
+            "fa": "منتشرکننده"
+          },
+          "type": "text"
+        },
+        "slug": {
+          "label": {
+            "en": "Slug",
+            "fa": "شناسه"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "status": {
+          "label": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "options": [
+            "draft",
+            "published",
+            "retired"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "summary": {
+          "label": {
+            "en": "Change summary",
+            "fa": "شرح تغییر"
+          },
+          "type": "text"
+        },
+        "version": {
+          "label": {
+            "en": "Version",
+            "fa": "نسخه"
+          },
+          "required": true,
+          "type": "number"
+        }
+      },
+      "key": "admin.definition-version",
+      "kind": "form",
+      "mode": "create",
+      "permission": "admin.definition-version.write",
+      "submits": "/a/admin.definition-version.save",
+      "title": {
+        "en": "New Definition versions",
+        "fa": "ثبت نسخه‌های تعریف"
+      }
+    },
+    "/f/admin.definition-version/{id}": {
+      "fieldOrder": [
+        "kind",
+        "module",
+        "model",
+        "slug",
+        "version",
+        "payload",
+        "hash",
+        "status",
+        "change-set",
+        "summary",
+        "published-at",
+        "published-by"
+      ],
+      "fields": {
+        "change-set": {
+          "label": {
+            "en": "Change set",
+            "fa": "بستهٔ تغییر"
+          },
+          "options": "from:admin.change-set.options",
+          "type": "select"
+        },
+        "hash": {
+          "label": {
+            "en": "Hash",
+            "fa": "چکیده"
+          },
+          "type": "text"
+        },
+        "kind": {
+          "label": {
+            "en": "Definition kind",
+            "fa": "نوع تعریف"
+          },
+          "options": [
+            "module",
+            "model",
+            "screen",
+            "workflow"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "model": {
+          "label": {
+            "en": "Model",
+            "fa": "مدل"
+          },
+          "type": "text"
+        },
+        "module": {
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "payload": {
+          "label": {
+            "en": "Content",
+            "fa": "محتوا"
+          },
+          "required": true,
+          "type": "textArea"
+        },
+        "published-at": {
+          "label": {
+            "en": "Published at",
+            "fa": "زمان انتشار"
+          },
+          "type": "dateTime"
+        },
+        "published-by": {
+          "label": {
+            "en": "Published by",
+            "fa": "منتشرکننده"
+          },
+          "type": "text"
+        },
+        "slug": {
+          "label": {
+            "en": "Slug",
+            "fa": "شناسه"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "status": {
+          "label": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "options": [
+            "draft",
+            "published",
+            "retired"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "summary": {
+          "label": {
+            "en": "Change summary",
+            "fa": "شرح تغییر"
+          },
+          "type": "text"
+        },
+        "version": {
+          "label": {
+            "en": "Version",
+            "fa": "نسخه"
+          },
+          "required": true,
+          "type": "number"
+        }
+      },
+      "key": "admin.definition-version",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "admin.definition-version.write",
+      "submits": "/a/admin.definition-version.save",
+      "title": {
+        "en": "Edit Definition versions",
+        "fa": "ویرایش نسخه‌های تعریف"
+      }
+    },
+    "/f/admin.model": {
+      "fieldOrder": [
+        "slug",
+        "module",
+        "title",
+        "origin",
+        "is-customized",
+        "payload",
+        "version",
+        "workflow"
+      ],
+      "fields": {
+        "is-customized": {
+          "label": {
+            "en": "Customized",
+            "fa": "سفارشی‌شده"
+          },
+          "type": "switch"
+        },
+        "module": {
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "origin": {
+          "label": {
+            "en": "Origin",
+            "fa": "منشأ"
+          },
+          "options": [
+            "system",
+            "customer"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "payload": {
+          "label": {
+            "en": "Content",
+            "fa": "محتوا"
+          },
+          "required": true,
+          "type": "textArea"
+        },
+        "slug": {
+          "label": {
+            "en": "Slug",
+            "fa": "شناسه"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "title": {
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "version": {
+          "label": {
+            "en": "Version",
+            "fa": "نسخه"
+          },
+          "required": true,
+          "type": "number"
+        },
+        "workflow": {
+          "label": {
+            "en": "Workflow",
+            "fa": "گردش‌کار"
+          },
+          "type": "text"
+        }
+      },
+      "key": "admin.model",
+      "kind": "form",
+      "mode": "create",
+      "permission": "admin.model.write",
+      "submits": "/a/admin.model.save",
+      "title": {
+        "en": "New Models",
+        "fa": "ثبت مدل‌ها"
+      }
+    },
+    "/f/admin.model/{id}": {
+      "fieldOrder": [
+        "slug",
+        "module",
+        "title",
+        "origin",
+        "is-customized",
+        "payload",
+        "version",
+        "workflow"
+      ],
+      "fields": {
+        "is-customized": {
+          "label": {
+            "en": "Customized",
+            "fa": "سفارشی‌شده"
+          },
+          "type": "switch"
+        },
+        "module": {
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "origin": {
+          "label": {
+            "en": "Origin",
+            "fa": "منشأ"
+          },
+          "options": [
+            "system",
+            "customer"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "payload": {
+          "label": {
+            "en": "Content",
+            "fa": "محتوا"
+          },
+          "required": true,
+          "type": "textArea"
+        },
+        "slug": {
+          "label": {
+            "en": "Slug",
+            "fa": "شناسه"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "title": {
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "version": {
+          "label": {
+            "en": "Version",
+            "fa": "نسخه"
+          },
+          "required": true,
+          "type": "number"
+        },
+        "workflow": {
+          "label": {
+            "en": "Workflow",
+            "fa": "گردش‌کار"
+          },
+          "type": "text"
+        }
+      },
+      "key": "admin.model",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "admin.model.write",
+      "submits": "/a/admin.model.save",
+      "title": {
+        "en": "Edit Models",
+        "fa": "ویرایش مدل‌ها"
+      }
+    },
+    "/f/admin.module": {
+      "fieldOrder": [
+        "slug",
+        "module",
+        "title",
+        "origin",
+        "is-customized",
+        "payload",
+        "version",
+        "order",
+        "is-enabled",
+        "license"
+      ],
+      "fields": {
+        "is-customized": {
+          "label": {
+            "en": "Customized",
+            "fa": "سفارشی‌شده"
+          },
+          "type": "switch"
+        },
+        "is-enabled": {
+          "label": {
+            "en": "Enabled",
+            "fa": "فعال"
+          },
+          "type": "switch"
+        },
+        "license": {
+          "label": {
+            "en": "Licence key",
+            "fa": "کلید مجوز"
+          },
+          "type": "text"
+        },
+        "module": {
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "order": {
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "type": "number"
+        },
+        "origin": {
+          "label": {
+            "en": "Origin",
+            "fa": "منشأ"
+          },
+          "options": [
+            "system",
+            "customer"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "payload": {
+          "label": {
+            "en": "Content",
+            "fa": "محتوا"
+          },
+          "required": true,
+          "type": "textArea"
+        },
+        "slug": {
+          "label": {
+            "en": "Slug",
+            "fa": "شناسه"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "title": {
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "version": {
+          "label": {
+            "en": "Version",
+            "fa": "نسخه"
+          },
+          "required": true,
+          "type": "number"
+        }
+      },
+      "key": "admin.module",
+      "kind": "form",
+      "mode": "create",
+      "permission": "admin.module.write",
+      "submits": "/a/admin.module.save",
+      "title": {
+        "en": "New Modules",
+        "fa": "ثبت ماژول‌ها"
+      }
+    },
+    "/f/admin.module/{id}": {
+      "fieldOrder": [
+        "slug",
+        "module",
+        "title",
+        "origin",
+        "is-customized",
+        "payload",
+        "version",
+        "order",
+        "is-enabled",
+        "license"
+      ],
+      "fields": {
+        "is-customized": {
+          "label": {
+            "en": "Customized",
+            "fa": "سفارشی‌شده"
+          },
+          "type": "switch"
+        },
+        "is-enabled": {
+          "label": {
+            "en": "Enabled",
+            "fa": "فعال"
+          },
+          "type": "switch"
+        },
+        "license": {
+          "label": {
+            "en": "Licence key",
+            "fa": "کلید مجوز"
+          },
+          "type": "text"
+        },
+        "module": {
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "order": {
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "type": "number"
+        },
+        "origin": {
+          "label": {
+            "en": "Origin",
+            "fa": "منشأ"
+          },
+          "options": [
+            "system",
+            "customer"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "payload": {
+          "label": {
+            "en": "Content",
+            "fa": "محتوا"
+          },
+          "required": true,
+          "type": "textArea"
+        },
+        "slug": {
+          "label": {
+            "en": "Slug",
+            "fa": "شناسه"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "title": {
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "version": {
+          "label": {
+            "en": "Version",
+            "fa": "نسخه"
+          },
+          "required": true,
+          "type": "number"
+        }
+      },
+      "key": "admin.module",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "admin.module.write",
+      "submits": "/a/admin.module.save",
+      "title": {
+        "en": "Edit Modules",
+        "fa": "ویرایش ماژول‌ها"
+      }
+    },
+    "/f/admin.schema-ledger": {
+      "fieldOrder": [
+        "change-set",
+        "module",
+        "model",
+        "version",
+        "change",
+        "target",
+        "sql",
+        "result",
+        "error"
+      ],
+      "fields": {
+        "change": {
+          "label": {
+            "en": "Change",
+            "fa": "تغییر"
+          },
+          "options": [
+            "create-schema",
+            "create-table",
+            "add-column",
+            "add-index",
+            "widen-column"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "change-set": {
+          "label": {
+            "en": "Change set",
+            "fa": "بستهٔ تغییر"
+          },
+          "options": "from:admin.change-set.options",
+          "type": "select"
+        },
+        "error": {
+          "label": {
+            "en": "Error",
+            "fa": "خطا"
+          },
+          "type": "textArea"
+        },
+        "model": {
+          "label": {
+            "en": "Model",
+            "fa": "مدل"
+          },
+          "type": "text"
+        },
+        "module": {
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "result": {
+          "label": {
+            "en": "Result",
+            "fa": "نتیجه"
+          },
+          "options": [
+            "applied",
+            "failed"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "sql": {
+          "label": {
+            "en": "SQL",
+            "fa": "SQL"
+          },
+          "required": true,
+          "type": "textArea"
+        },
+        "target": {
+          "label": {
+            "en": "Target",
+            "fa": "هدف"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "version": {
+          "label": {
+            "en": "Version",
+            "fa": "نسخه"
+          },
+          "type": "number"
+        }
+      },
+      "key": "admin.schema-ledger",
+      "kind": "form",
+      "mode": "create",
+      "permission": "admin.schema-ledger.write",
+      "submits": "/a/admin.schema-ledger.save",
+      "title": {
+        "en": "New Schema ledger",
+        "fa": "ثبت دفتر تغییرات شِما"
+      }
+    },
+    "/f/admin.schema-ledger/{id}": {
+      "fieldOrder": [
+        "change-set",
+        "module",
+        "model",
+        "version",
+        "change",
+        "target",
+        "sql",
+        "result",
+        "error"
+      ],
+      "fields": {
+        "change": {
+          "label": {
+            "en": "Change",
+            "fa": "تغییر"
+          },
+          "options": [
+            "create-schema",
+            "create-table",
+            "add-column",
+            "add-index",
+            "widen-column"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "change-set": {
+          "label": {
+            "en": "Change set",
+            "fa": "بستهٔ تغییر"
+          },
+          "options": "from:admin.change-set.options",
+          "type": "select"
+        },
+        "error": {
+          "label": {
+            "en": "Error",
+            "fa": "خطا"
+          },
+          "type": "textArea"
+        },
+        "model": {
+          "label": {
+            "en": "Model",
+            "fa": "مدل"
+          },
+          "type": "text"
+        },
+        "module": {
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "result": {
+          "label": {
+            "en": "Result",
+            "fa": "نتیجه"
+          },
+          "options": [
+            "applied",
+            "failed"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "sql": {
+          "label": {
+            "en": "SQL",
+            "fa": "SQL"
+          },
+          "required": true,
+          "type": "textArea"
+        },
+        "target": {
+          "label": {
+            "en": "Target",
+            "fa": "هدف"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "version": {
+          "label": {
+            "en": "Version",
+            "fa": "نسخه"
+          },
+          "type": "number"
+        }
+      },
+      "key": "admin.schema-ledger",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "admin.schema-ledger.write",
+      "submits": "/a/admin.schema-ledger.save",
+      "title": {
+        "en": "Edit Schema ledger",
+        "fa": "ویرایش دفتر تغییرات شِما"
+      }
+    },
+    "/f/admin.screen": {
+      "fieldOrder": [
+        "slug",
+        "module",
+        "title",
+        "origin",
+        "is-customized",
+        "payload",
+        "version",
+        "model",
+        "purpose"
+      ],
+      "fields": {
+        "is-customized": {
+          "label": {
+            "en": "Customized",
+            "fa": "سفارشی‌شده"
+          },
+          "type": "switch"
+        },
+        "model": {
+          "label": {
+            "en": "Model",
+            "fa": "مدل"
+          },
+          "type": "text"
+        },
+        "module": {
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "origin": {
+          "label": {
+            "en": "Origin",
+            "fa": "منشأ"
+          },
+          "options": [
+            "system",
+            "customer"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "payload": {
+          "label": {
+            "en": "Content",
+            "fa": "محتوا"
+          },
+          "required": true,
+          "type": "textArea"
+        },
+        "purpose": {
+          "label": {
+            "en": "Purpose",
+            "fa": "کاربرد"
+          },
+          "options": [
+            "list",
+            "detail",
+            "form",
+            "dashboard",
+            "custom"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "slug": {
+          "label": {
+            "en": "Slug",
+            "fa": "شناسه"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "title": {
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "version": {
+          "label": {
+            "en": "Version",
+            "fa": "نسخه"
+          },
+          "required": true,
+          "type": "number"
+        }
+      },
+      "key": "admin.screen",
+      "kind": "form",
+      "mode": "create",
+      "permission": "admin.screen.write",
+      "submits": "/a/admin.screen.save",
+      "title": {
+        "en": "New Screens",
+        "fa": "ثبت صفحه‌ها"
+      }
+    },
+    "/f/admin.screen/{id}": {
+      "fieldOrder": [
+        "slug",
+        "module",
+        "title",
+        "origin",
+        "is-customized",
+        "payload",
+        "version",
+        "model",
+        "purpose"
+      ],
+      "fields": {
+        "is-customized": {
+          "label": {
+            "en": "Customized",
+            "fa": "سفارشی‌شده"
+          },
+          "type": "switch"
+        },
+        "model": {
+          "label": {
+            "en": "Model",
+            "fa": "مدل"
+          },
+          "type": "text"
+        },
+        "module": {
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "origin": {
+          "label": {
+            "en": "Origin",
+            "fa": "منشأ"
+          },
+          "options": [
+            "system",
+            "customer"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "payload": {
+          "label": {
+            "en": "Content",
+            "fa": "محتوا"
+          },
+          "required": true,
+          "type": "textArea"
+        },
+        "purpose": {
+          "label": {
+            "en": "Purpose",
+            "fa": "کاربرد"
+          },
+          "options": [
+            "list",
+            "detail",
+            "form",
+            "dashboard",
+            "custom"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "slug": {
+          "label": {
+            "en": "Slug",
+            "fa": "شناسه"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "title": {
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "version": {
+          "label": {
+            "en": "Version",
+            "fa": "نسخه"
+          },
+          "required": true,
+          "type": "number"
+        }
+      },
+      "key": "admin.screen",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "admin.screen.write",
+      "submits": "/a/admin.screen.save",
+      "title": {
+        "en": "Edit Screens",
+        "fa": "ویرایش صفحه‌ها"
+      }
+    },
+    "/f/admin.workflow": {
+      "fieldOrder": [
+        "slug",
+        "module",
+        "title",
+        "origin",
+        "is-customized",
+        "payload",
+        "version",
+        "model"
+      ],
+      "fields": {
+        "is-customized": {
+          "label": {
+            "en": "Customized",
+            "fa": "سفارشی‌شده"
+          },
+          "type": "switch"
+        },
+        "model": {
+          "label": {
+            "en": "Model",
+            "fa": "مدل"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "module": {
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "origin": {
+          "label": {
+            "en": "Origin",
+            "fa": "منشأ"
+          },
+          "options": [
+            "system",
+            "customer"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "payload": {
+          "label": {
+            "en": "Content",
+            "fa": "محتوا"
+          },
+          "required": true,
+          "type": "textArea"
+        },
+        "slug": {
+          "label": {
+            "en": "Slug",
+            "fa": "شناسه"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "title": {
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "version": {
+          "label": {
+            "en": "Version",
+            "fa": "نسخه"
+          },
+          "required": true,
+          "type": "number"
+        }
+      },
+      "key": "admin.workflow",
+      "kind": "form",
+      "mode": "create",
+      "permission": "admin.workflow.write",
+      "submits": "/a/admin.workflow.save",
+      "title": {
+        "en": "New Workflows",
+        "fa": "ثبت گردش‌کارها"
+      }
+    },
+    "/f/admin.workflow-history": {
+      "fieldOrder": [
+        "module",
+        "model",
+        "record",
+        "transition",
+        "from-status",
+        "to-status",
+        "comment",
+        "role"
+      ],
+      "fields": {
+        "comment": {
+          "label": {
+            "en": "Comment",
+            "fa": "توضیح"
+          },
+          "type": "text"
+        },
+        "from-status": {
+          "label": {
+            "en": "From status",
+            "fa": "از وضعیت"
+          },
+          "type": "text"
+        },
+        "model": {
+          "label": {
+            "en": "Model",
+            "fa": "مدل"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "module": {
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "record": {
+          "label": {
+            "en": "Record",
+            "fa": "رکورد"
+          },
+          "required": true,
+          "type": "number"
+        },
+        "role": {
+          "label": {
+            "en": "Role",
+            "fa": "نقش"
+          },
+          "type": "text"
+        },
+        "to-status": {
+          "label": {
+            "en": "To status",
+            "fa": "به وضعیت"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "transition": {
+          "label": {
+            "en": "Transition",
+            "fa": "گذار"
+          },
+          "type": "text"
+        }
+      },
+      "key": "admin.workflow-history",
+      "kind": "form",
+      "mode": "create",
+      "permission": "admin.workflow-history.write",
+      "submits": "/a/admin.workflow-history.save",
+      "title": {
+        "en": "New Workflow history",
+        "fa": "ثبت تاریخچهٔ گردش‌کار"
+      }
+    },
+    "/f/admin.workflow-history/{id}": {
+      "fieldOrder": [
+        "module",
+        "model",
+        "record",
+        "transition",
+        "from-status",
+        "to-status",
+        "comment",
+        "role"
+      ],
+      "fields": {
+        "comment": {
+          "label": {
+            "en": "Comment",
+            "fa": "توضیح"
+          },
+          "type": "text"
+        },
+        "from-status": {
+          "label": {
+            "en": "From status",
+            "fa": "از وضعیت"
+          },
+          "type": "text"
+        },
+        "model": {
+          "label": {
+            "en": "Model",
+            "fa": "مدل"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "module": {
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "record": {
+          "label": {
+            "en": "Record",
+            "fa": "رکورد"
+          },
+          "required": true,
+          "type": "number"
+        },
+        "role": {
+          "label": {
+            "en": "Role",
+            "fa": "نقش"
+          },
+          "type": "text"
+        },
+        "to-status": {
+          "label": {
+            "en": "To status",
+            "fa": "به وضعیت"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "transition": {
+          "label": {
+            "en": "Transition",
+            "fa": "گذار"
+          },
+          "type": "text"
+        }
+      },
+      "key": "admin.workflow-history",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "admin.workflow-history.write",
+      "submits": "/a/admin.workflow-history.save",
+      "title": {
+        "en": "Edit Workflow history",
+        "fa": "ویرایش تاریخچهٔ گردش‌کار"
+      }
+    },
+    "/f/admin.workflow/{id}": {
+      "fieldOrder": [
+        "slug",
+        "module",
+        "title",
+        "origin",
+        "is-customized",
+        "payload",
+        "version",
+        "model"
+      ],
+      "fields": {
+        "is-customized": {
+          "label": {
+            "en": "Customized",
+            "fa": "سفارشی‌شده"
+          },
+          "type": "switch"
+        },
+        "model": {
+          "label": {
+            "en": "Model",
+            "fa": "مدل"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "module": {
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "origin": {
+          "label": {
+            "en": "Origin",
+            "fa": "منشأ"
+          },
+          "options": [
+            "system",
+            "customer"
+          ],
+          "required": true,
+          "type": "select"
+        },
+        "payload": {
+          "label": {
+            "en": "Content",
+            "fa": "محتوا"
+          },
+          "required": true,
+          "type": "textArea"
+        },
+        "slug": {
+          "label": {
+            "en": "Slug",
+            "fa": "شناسه"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "title": {
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "required": true,
+          "type": "text"
+        },
+        "version": {
+          "label": {
+            "en": "Version",
+            "fa": "نسخه"
+          },
+          "required": true,
+          "type": "number"
+        }
+      },
+      "key": "admin.workflow",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "admin.workflow.write",
+      "submits": "/a/admin.workflow.save",
+      "title": {
+        "en": "Edit Workflows",
+        "fa": "ویرایش گردش‌کارها"
+      }
+    },
+    "/p/admin.change-set": {
+      "key": "admin.change-set",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "name",
+            "description",
+            "owner",
+            "status_label",
+            "published-by",
+            "published-at",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "type": "actions"
+            },
+            "description": {
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "type": "text"
+            },
+            "name": {
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "type": "text"
+            },
+            "owner": {
+              "header": {
+                "en": "Owner",
+                "fa": "مالک"
+              },
+              "type": "text"
+            },
+            "published-at": {
+              "header": {
+                "en": "Published at",
+                "fa": "زمان انتشار"
+              },
+              "type": "datetime"
+            },
+            "published-by": {
+              "header": {
+                "en": "Published by",
+                "fa": "منتشرکننده"
+              },
+              "type": "text"
+            },
+            "status_label": {
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "type": "text"
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/admin/change-set/export",
+            "url": "/d/admin.change-set"
+          },
+          "rowActions": {
+            "delete": {
+              "confirm": true,
+              "method": "post",
+              "permission": "admin.change-set.delete",
+              "url": "/a/admin.change-set.delete"
+            },
+            "edit": {
+              "method": "get",
+              "permission": "admin.change-set.write",
+              "url": "/admin/change-set/{id}/edit"
+            },
+            "open": {
+              "method": "get",
+              "permission": "admin.change-set.read",
+              "url": "/admin/change-set/{id}"
+            }
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/admin/change-set/new"
+          },
+          "permission": "admin.change-set.write"
+        }
+      },
+      "permission": "admin.change-set.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Change sets",
+        "fa": "بسته‌های تغییر"
+      }
+    },
+    "/p/admin.change-set._detail": {
+      "key": "admin.change-set._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/admin/change-set"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/admin/change-set/{{params.id|url}}/edit"
+          },
+          "permission": "admin.change-set.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "name",
+            "description",
+            "owner",
+            "status_label",
+            "published-by",
+            "published-at"
+          ],
+          "fields": {
+            "description": {
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "type": "text"
+            },
+            "name": {
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "type": "text"
+            },
+            "owner": {
+              "header": {
+                "en": "Owner",
+                "fa": "مالک"
+              },
+              "type": "text"
+            },
+            "published-at": {
+              "header": {
+                "en": "Published at",
+                "fa": "زمان انتشار"
+              },
+              "type": "datetime"
+            },
+            "published-by": {
+              "header": {
+                "en": "Published by",
+                "fa": "منتشرکننده"
+              },
+              "type": "text"
+            },
+            "status_label": {
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "type": "text"
+            }
+          }
+        }
+      },
+      "permission": "admin.change-set.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Change sets",
+        "fa": "بسته‌های تغییر"
+      }
+    },
+    "/p/admin.definition-grant": {
+      "key": "admin.definition-grant",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "kind_label",
+            "module",
+            "model",
+            "slug",
+            "role",
+            "effect_label",
+            "reason",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "type": "actions"
+            },
+            "effect_label": {
+              "header": {
+                "en": "Effect",
+                "fa": "اثر"
+              },
+              "type": "text"
+            },
+            "kind_label": {
+              "header": {
+                "en": "Definition kind",
+                "fa": "نوع تعریف"
+              },
+              "type": "text"
+            },
+            "model": {
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "type": "text"
+            },
+            "module": {
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "type": "text"
+            },
+            "reason": {
+              "header": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "type": "text"
+            },
+            "role": {
+              "header": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "type": "text"
+            },
+            "slug": {
+              "header": {
+                "en": "Slug",
+                "fa": "شناسه"
+              },
+              "type": "text"
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/admin/definition-grant/export",
+            "url": "/d/admin.definition-grant"
+          },
+          "rowActions": {
+            "delete": {
+              "confirm": true,
+              "method": "post",
+              "permission": "admin.definition-grant.delete",
+              "url": "/a/admin.definition-grant.delete"
+            },
+            "edit": {
+              "method": "get",
+              "permission": "admin.definition-grant.write",
+              "url": "/admin/definition-grant/{id}/edit"
+            },
+            "open": {
+              "method": "get",
+              "permission": "admin.definition-grant.read",
+              "url": "/admin/definition-grant/{id}"
+            }
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/admin/definition-grant/new"
+          },
+          "permission": "admin.definition-grant.write"
+        }
+      },
+      "permission": "admin.definition-grant.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Definition grants",
+        "fa": "دسترسی‌های تعریف"
+      }
+    },
+    "/p/admin.definition-grant._detail": {
+      "key": "admin.definition-grant._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/admin/definition-grant"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/admin/definition-grant/{{params.id|url}}/edit"
+          },
+          "permission": "admin.definition-grant.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "kind_label",
+            "module",
+            "model",
+            "slug",
+            "role",
+            "effect_label",
+            "reason"
+          ],
+          "fields": {
+            "effect_label": {
+              "header": {
+                "en": "Effect",
+                "fa": "اثر"
+              },
+              "type": "text"
+            },
+            "kind_label": {
+              "header": {
+                "en": "Definition kind",
+                "fa": "نوع تعریف"
+              },
+              "type": "text"
+            },
+            "model": {
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "type": "text"
+            },
+            "module": {
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "type": "text"
+            },
+            "reason": {
+              "header": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "type": "text"
+            },
+            "role": {
+              "header": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "type": "text"
+            },
+            "slug": {
+              "header": {
+                "en": "Slug",
+                "fa": "شناسه"
+              },
+              "type": "text"
+            }
+          }
+        }
+      },
+      "permission": "admin.definition-grant.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Definition grants",
+        "fa": "دسترسی‌های تعریف"
+      }
+    },
+    "/p/admin.definition-reference": {
+      "key": "admin.definition-reference",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "kind_label",
+            "module",
+            "model",
+            "slug",
+            "version",
+            "to-kind",
+            "to-key",
+            "role",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "type": "actions"
+            },
+            "kind_label": {
+              "header": {
+                "en": "Definition kind",
+                "fa": "نوع تعریف"
+              },
+              "type": "text"
+            },
+            "model": {
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "type": "text"
+            },
+            "module": {
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "type": "text"
+            },
+            "role": {
+              "header": {
+                "en": "Reference role",
+                "fa": "نقش ارجاع"
+              },
+              "type": "text"
+            },
+            "slug": {
+              "header": {
+                "en": "Slug",
+                "fa": "شناسه"
+              },
+              "type": "text"
+            },
+            "to-key": {
+              "header": {
+                "en": "Target key",
+                "fa": "کلید مقصد"
+              },
+              "type": "text"
+            },
+            "to-kind": {
+              "header": {
+                "en": "Target kind",
+                "fa": "نوع مقصد"
+              },
+              "type": "text"
+            },
+            "version": {
+              "header": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "type": "number"
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/admin/definition-reference/export",
+            "url": "/d/admin.definition-reference"
+          },
+          "rowActions": {
+            "delete": {
+              "confirm": true,
+              "method": "post",
+              "permission": "admin.definition-reference.delete",
+              "url": "/a/admin.definition-reference.delete"
+            },
+            "edit": {
+              "method": "get",
+              "permission": "admin.definition-reference.write",
+              "url": "/admin/definition-reference/{id}/edit"
+            },
+            "open": {
+              "method": "get",
+              "permission": "admin.definition-reference.read",
+              "url": "/admin/definition-reference/{id}"
+            }
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/admin/definition-reference/new"
+          },
+          "permission": "admin.definition-reference.write"
+        }
+      },
+      "permission": "admin.definition-reference.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Definition references",
+        "fa": "ارجاع‌های تعریف"
+      }
+    },
+    "/p/admin.definition-reference._detail": {
+      "key": "admin.definition-reference._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/admin/definition-reference"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/admin/definition-reference/{{params.id|url}}/edit"
+          },
+          "permission": "admin.definition-reference.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "kind_label",
+            "module",
+            "model",
+            "slug",
+            "version",
+            "to-kind",
+            "to-key",
+            "role"
+          ],
+          "fields": {
+            "kind_label": {
+              "header": {
+                "en": "Definition kind",
+                "fa": "نوع تعریف"
+              },
+              "type": "text"
+            },
+            "model": {
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "type": "text"
+            },
+            "module": {
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "type": "text"
+            },
+            "role": {
+              "header": {
+                "en": "Reference role",
+                "fa": "نقش ارجاع"
+              },
+              "type": "text"
+            },
+            "slug": {
+              "header": {
+                "en": "Slug",
+                "fa": "شناسه"
+              },
+              "type": "text"
+            },
+            "to-key": {
+              "header": {
+                "en": "Target key",
+                "fa": "کلید مقصد"
+              },
+              "type": "text"
+            },
+            "to-kind": {
+              "header": {
+                "en": "Target kind",
+                "fa": "نوع مقصد"
+              },
+              "type": "text"
+            },
+            "version": {
+              "header": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "permission": "admin.definition-reference.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Definition references",
+        "fa": "ارجاع‌های تعریف"
+      }
+    },
+    "/p/admin.definition-version": {
+      "key": "admin.definition-version",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "kind_label",
+            "module",
+            "model",
+            "slug",
+            "version",
+            "hash",
+            "status_label",
+            "change-set_label",
+            "summary",
+            "published-at",
+            "published-by",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "type": "actions"
+            },
+            "change-set_label": {
+              "header": {
+                "en": "Change set",
+                "fa": "بستهٔ تغییر"
+              },
+              "type": "text"
+            },
+            "hash": {
+              "header": {
+                "en": "Hash",
+                "fa": "چکیده"
+              },
+              "type": "text"
+            },
+            "kind_label": {
+              "header": {
+                "en": "Definition kind",
+                "fa": "نوع تعریف"
+              },
+              "type": "text"
+            },
+            "model": {
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "type": "text"
+            },
+            "module": {
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "type": "text"
+            },
+            "published-at": {
+              "header": {
+                "en": "Published at",
+                "fa": "زمان انتشار"
+              },
+              "type": "datetime"
+            },
+            "published-by": {
+              "header": {
+                "en": "Published by",
+                "fa": "منتشرکننده"
+              },
+              "type": "text"
+            },
+            "slug": {
+              "header": {
+                "en": "Slug",
+                "fa": "شناسه"
+              },
+              "type": "text"
+            },
+            "status_label": {
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "type": "text"
+            },
+            "summary": {
+              "header": {
+                "en": "Change summary",
+                "fa": "شرح تغییر"
+              },
+              "type": "text"
+            },
+            "version": {
+              "header": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "type": "number"
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/admin/definition-version/export",
+            "url": "/d/admin.definition-version"
+          },
+          "rowActions": {
+            "delete": {
+              "confirm": true,
+              "method": "post",
+              "permission": "admin.definition-version.delete",
+              "url": "/a/admin.definition-version.delete"
+            },
+            "edit": {
+              "method": "get",
+              "permission": "admin.definition-version.write",
+              "url": "/admin/definition-version/{id}/edit"
+            },
+            "open": {
+              "method": "get",
+              "permission": "admin.definition-version.read",
+              "url": "/admin/definition-version/{id}"
+            }
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/admin/definition-version/new"
+          },
+          "permission": "admin.definition-version.write"
+        }
+      },
+      "permission": "admin.definition-version.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Definition versions",
+        "fa": "نسخه‌های تعریف"
+      }
+    },
+    "/p/admin.definition-version._detail": {
+      "key": "admin.definition-version._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/admin/definition-version"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/admin/definition-version/{{params.id|url}}/edit"
+          },
+          "permission": "admin.definition-version.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "kind_label",
+            "module",
+            "model",
+            "slug",
+            "version",
+            "payload",
+            "hash",
+            "status_label",
+            "change-set_label",
+            "summary",
+            "published-at",
+            "published-by"
+          ],
+          "fields": {
+            "change-set_label": {
+              "header": {
+                "en": "Change set",
+                "fa": "بستهٔ تغییر"
+              },
+              "type": "text"
+            },
+            "hash": {
+              "header": {
+                "en": "Hash",
+                "fa": "چکیده"
+              },
+              "type": "text"
+            },
+            "kind_label": {
+              "header": {
+                "en": "Definition kind",
+                "fa": "نوع تعریف"
+              },
+              "type": "text"
+            },
+            "model": {
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "type": "text"
+            },
+            "module": {
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "type": "text"
+            },
+            "payload": {
+              "header": {
+                "en": "Content",
+                "fa": "محتوا"
+              },
+              "type": "text"
+            },
+            "published-at": {
+              "header": {
+                "en": "Published at",
+                "fa": "زمان انتشار"
+              },
+              "type": "datetime"
+            },
+            "published-by": {
+              "header": {
+                "en": "Published by",
+                "fa": "منتشرکننده"
+              },
+              "type": "text"
+            },
+            "slug": {
+              "header": {
+                "en": "Slug",
+                "fa": "شناسه"
+              },
+              "type": "text"
+            },
+            "status_label": {
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "type": "text"
+            },
+            "summary": {
+              "header": {
+                "en": "Change summary",
+                "fa": "شرح تغییر"
+              },
+              "type": "text"
+            },
+            "version": {
+              "header": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "permission": "admin.definition-version.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Definition versions",
+        "fa": "نسخه‌های تعریف"
+      }
+    },
+    "/p/admin.model": {
+      "key": "admin.model",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "slug",
+            "module",
+            "title",
+            "origin_label",
+            "is-customized",
+            "version",
+            "workflow",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "type": "actions"
+            },
+            "is-customized": {
+              "header": {
+                "en": "Customized",
+                "fa": "سفارشی‌شده"
+              },
+              "type": "bool"
+            },
+            "module": {
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "type": "text"
+            },
+            "origin_label": {
+              "header": {
+                "en": "Origin",
+                "fa": "منشأ"
+              },
+              "type": "text"
+            },
+            "slug": {
+              "header": {
+                "en": "Slug",
+                "fa": "شناسه"
+              },
+              "type": "text"
+            },
+            "title": {
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "type": "text"
+            },
+            "version": {
+              "header": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "type": "number"
+            },
+            "workflow": {
+              "header": {
+                "en": "Workflow",
+                "fa": "گردش‌کار"
+              },
+              "type": "text"
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/admin/model/export",
+            "url": "/d/admin.model"
+          },
+          "rowActions": {
+            "delete": {
+              "confirm": true,
+              "method": "post",
+              "permission": "admin.model.delete",
+              "url": "/a/admin.model.delete"
+            },
+            "edit": {
+              "method": "get",
+              "permission": "admin.model.write",
+              "url": "/admin/model/{id}/edit"
+            },
+            "open": {
+              "method": "get",
+              "permission": "admin.model.read",
+              "url": "/admin/model/{id}"
+            }
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/admin/model/new"
+          },
+          "permission": "admin.model.write"
+        }
+      },
+      "permission": "admin.model.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Models",
+        "fa": "مدل‌ها"
+      }
+    },
+    "/p/admin.model._detail": {
+      "key": "admin.model._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/admin/model"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/admin/model/{{params.id|url}}/edit"
+          },
+          "permission": "admin.model.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "slug",
+            "module",
+            "title",
+            "origin_label",
+            "is-customized",
+            "payload",
+            "version",
+            "workflow"
+          ],
+          "fields": {
+            "is-customized": {
+              "header": {
+                "en": "Customized",
+                "fa": "سفارشی‌شده"
+              },
+              "type": "bool"
+            },
+            "module": {
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "type": "text"
+            },
+            "origin_label": {
+              "header": {
+                "en": "Origin",
+                "fa": "منشأ"
+              },
+              "type": "text"
+            },
+            "payload": {
+              "header": {
+                "en": "Content",
+                "fa": "محتوا"
+              },
+              "type": "text"
+            },
+            "slug": {
+              "header": {
+                "en": "Slug",
+                "fa": "شناسه"
+              },
+              "type": "text"
+            },
+            "title": {
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "type": "text"
+            },
+            "version": {
+              "header": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "type": "number"
+            },
+            "workflow": {
+              "header": {
+                "en": "Workflow",
+                "fa": "گردش‌کار"
+              },
+              "type": "text"
+            }
+          }
+        }
+      },
+      "permission": "admin.model.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Models",
+        "fa": "مدل‌ها"
+      }
+    },
+    "/p/admin.module": {
+      "key": "admin.module",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "slug",
+            "module",
+            "title",
+            "origin_label",
+            "is-customized",
+            "version",
+            "order",
+            "is-enabled",
+            "license",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "type": "actions"
+            },
+            "is-customized": {
+              "header": {
+                "en": "Customized",
+                "fa": "سفارشی‌شده"
+              },
+              "type": "bool"
+            },
+            "is-enabled": {
+              "header": {
+                "en": "Enabled",
+                "fa": "فعال"
+              },
+              "type": "bool"
+            },
+            "license": {
+              "header": {
+                "en": "Licence key",
+                "fa": "کلید مجوز"
+              },
+              "type": "text"
+            },
+            "module": {
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "type": "text"
+            },
+            "order": {
+              "header": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "type": "number"
+            },
+            "origin_label": {
+              "header": {
+                "en": "Origin",
+                "fa": "منشأ"
+              },
+              "type": "text"
+            },
+            "slug": {
+              "header": {
+                "en": "Slug",
+                "fa": "شناسه"
+              },
+              "type": "text"
+            },
+            "title": {
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "type": "text"
+            },
+            "version": {
+              "header": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "type": "number"
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/admin/module/export",
+            "url": "/d/admin.module"
+          },
+          "rowActions": {
+            "delete": {
+              "confirm": true,
+              "method": "post",
+              "permission": "admin.module.delete",
+              "url": "/a/admin.module.delete"
+            },
+            "edit": {
+              "method": "get",
+              "permission": "admin.module.write",
+              "url": "/admin/module/{id}/edit"
+            },
+            "open": {
+              "method": "get",
+              "permission": "admin.module.read",
+              "url": "/admin/module/{id}"
+            }
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/admin/module/new"
+          },
+          "permission": "admin.module.write"
+        }
+      },
+      "permission": "admin.module.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Modules",
+        "fa": "ماژول‌ها"
+      }
+    },
+    "/p/admin.module._detail": {
+      "key": "admin.module._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/admin/module"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/admin/module/{{params.id|url}}/edit"
+          },
+          "permission": "admin.module.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "slug",
+            "module",
+            "title",
+            "origin_label",
+            "is-customized",
+            "payload",
+            "version",
+            "order",
+            "is-enabled",
+            "license"
+          ],
+          "fields": {
+            "is-customized": {
+              "header": {
+                "en": "Customized",
+                "fa": "سفارشی‌شده"
+              },
+              "type": "bool"
+            },
+            "is-enabled": {
+              "header": {
+                "en": "Enabled",
+                "fa": "فعال"
+              },
+              "type": "bool"
+            },
+            "license": {
+              "header": {
+                "en": "Licence key",
+                "fa": "کلید مجوز"
+              },
+              "type": "text"
+            },
+            "module": {
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "type": "text"
+            },
+            "order": {
+              "header": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "type": "number"
+            },
+            "origin_label": {
+              "header": {
+                "en": "Origin",
+                "fa": "منشأ"
+              },
+              "type": "text"
+            },
+            "payload": {
+              "header": {
+                "en": "Content",
+                "fa": "محتوا"
+              },
+              "type": "text"
+            },
+            "slug": {
+              "header": {
+                "en": "Slug",
+                "fa": "شناسه"
+              },
+              "type": "text"
+            },
+            "title": {
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "type": "text"
+            },
+            "version": {
+              "header": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "permission": "admin.module.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Modules",
+        "fa": "ماژول‌ها"
+      }
+    },
+    "/p/admin.schema-ledger": {
+      "key": "admin.schema-ledger",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "change-set_label",
+            "module",
+            "model",
+            "version",
+            "change_label",
+            "target",
+            "result_label",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "type": "actions"
+            },
+            "change-set_label": {
+              "header": {
+                "en": "Change set",
+                "fa": "بستهٔ تغییر"
+              },
+              "type": "text"
+            },
+            "change_label": {
+              "header": {
+                "en": "Change",
+                "fa": "تغییر"
+              },
+              "type": "text"
+            },
+            "model": {
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "type": "text"
+            },
+            "module": {
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "type": "text"
+            },
+            "result_label": {
+              "header": {
+                "en": "Result",
+                "fa": "نتیجه"
+              },
+              "type": "text"
+            },
+            "target": {
+              "header": {
+                "en": "Target",
+                "fa": "هدف"
+              },
+              "type": "text"
+            },
+            "version": {
+              "header": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "type": "number"
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/admin/schema-ledger/export",
+            "url": "/d/admin.schema-ledger"
+          },
+          "rowActions": {
+            "delete": {
+              "confirm": true,
+              "method": "post",
+              "permission": "admin.schema-ledger.delete",
+              "url": "/a/admin.schema-ledger.delete"
+            },
+            "edit": {
+              "method": "get",
+              "permission": "admin.schema-ledger.write",
+              "url": "/admin/schema-ledger/{id}/edit"
+            },
+            "open": {
+              "method": "get",
+              "permission": "admin.schema-ledger.read",
+              "url": "/admin/schema-ledger/{id}"
+            }
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/admin/schema-ledger/new"
+          },
+          "permission": "admin.schema-ledger.write"
+        }
+      },
+      "permission": "admin.schema-ledger.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Schema ledger",
+        "fa": "دفتر تغییرات شِما"
+      }
+    },
+    "/p/admin.schema-ledger._detail": {
+      "key": "admin.schema-ledger._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/admin/schema-ledger"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/admin/schema-ledger/{{params.id|url}}/edit"
+          },
+          "permission": "admin.schema-ledger.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "change-set_label",
+            "module",
+            "model",
+            "version",
+            "change_label",
+            "target",
+            "sql",
+            "result_label",
+            "error"
+          ],
+          "fields": {
+            "change-set_label": {
+              "header": {
+                "en": "Change set",
+                "fa": "بستهٔ تغییر"
+              },
+              "type": "text"
+            },
+            "change_label": {
+              "header": {
+                "en": "Change",
+                "fa": "تغییر"
+              },
+              "type": "text"
+            },
+            "error": {
+              "header": {
+                "en": "Error",
+                "fa": "خطا"
+              },
+              "type": "text"
+            },
+            "model": {
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "type": "text"
+            },
+            "module": {
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "type": "text"
+            },
+            "result_label": {
+              "header": {
+                "en": "Result",
+                "fa": "نتیجه"
+              },
+              "type": "text"
+            },
+            "sql": {
+              "header": {
+                "en": "SQL",
+                "fa": "SQL"
+              },
+              "type": "text"
+            },
+            "target": {
+              "header": {
+                "en": "Target",
+                "fa": "هدف"
+              },
+              "type": "text"
+            },
+            "version": {
+              "header": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "permission": "admin.schema-ledger.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Schema ledger",
+        "fa": "دفتر تغییرات شِما"
+      }
+    },
+    "/p/admin.screen": {
+      "key": "admin.screen",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "slug",
+            "module",
+            "title",
+            "origin_label",
+            "is-customized",
+            "version",
+            "model",
+            "purpose_label",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "type": "actions"
+            },
+            "is-customized": {
+              "header": {
+                "en": "Customized",
+                "fa": "سفارشی‌شده"
+              },
+              "type": "bool"
+            },
+            "model": {
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "type": "text"
+            },
+            "module": {
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "type": "text"
+            },
+            "origin_label": {
+              "header": {
+                "en": "Origin",
+                "fa": "منشأ"
+              },
+              "type": "text"
+            },
+            "purpose_label": {
+              "header": {
+                "en": "Purpose",
+                "fa": "کاربرد"
+              },
+              "type": "text"
+            },
+            "slug": {
+              "header": {
+                "en": "Slug",
+                "fa": "شناسه"
+              },
+              "type": "text"
+            },
+            "title": {
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "type": "text"
+            },
+            "version": {
+              "header": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "type": "number"
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/admin/screen/export",
+            "url": "/d/admin.screen"
+          },
+          "rowActions": {
+            "delete": {
+              "confirm": true,
+              "method": "post",
+              "permission": "admin.screen.delete",
+              "url": "/a/admin.screen.delete"
+            },
+            "edit": {
+              "method": "get",
+              "permission": "admin.screen.write",
+              "url": "/admin/screen/{id}/edit"
+            },
+            "open": {
+              "method": "get",
+              "permission": "admin.screen.read",
+              "url": "/admin/screen/{id}"
+            }
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/admin/screen/new"
+          },
+          "permission": "admin.screen.write"
+        }
+      },
+      "permission": "admin.screen.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Screens",
+        "fa": "صفحه‌ها"
+      }
+    },
+    "/p/admin.screen._detail": {
+      "key": "admin.screen._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/admin/screen"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/admin/screen/{{params.id|url}}/edit"
+          },
+          "permission": "admin.screen.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "slug",
+            "module",
+            "title",
+            "origin_label",
+            "is-customized",
+            "payload",
+            "version",
+            "model",
+            "purpose_label"
+          ],
+          "fields": {
+            "is-customized": {
+              "header": {
+                "en": "Customized",
+                "fa": "سفارشی‌شده"
+              },
+              "type": "bool"
+            },
+            "model": {
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "type": "text"
+            },
+            "module": {
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "type": "text"
+            },
+            "origin_label": {
+              "header": {
+                "en": "Origin",
+                "fa": "منشأ"
+              },
+              "type": "text"
+            },
+            "payload": {
+              "header": {
+                "en": "Content",
+                "fa": "محتوا"
+              },
+              "type": "text"
+            },
+            "purpose_label": {
+              "header": {
+                "en": "Purpose",
+                "fa": "کاربرد"
+              },
+              "type": "text"
+            },
+            "slug": {
+              "header": {
+                "en": "Slug",
+                "fa": "شناسه"
+              },
+              "type": "text"
+            },
+            "title": {
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "type": "text"
+            },
+            "version": {
+              "header": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "permission": "admin.screen.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Screens",
+        "fa": "صفحه‌ها"
+      }
+    },
+    "/p/admin.workflow": {
+      "key": "admin.workflow",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "slug",
+            "module",
+            "title",
+            "origin_label",
+            "is-customized",
+            "version",
+            "model",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "type": "actions"
+            },
+            "is-customized": {
+              "header": {
+                "en": "Customized",
+                "fa": "سفارشی‌شده"
+              },
+              "type": "bool"
+            },
+            "model": {
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "type": "text"
+            },
+            "module": {
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "type": "text"
+            },
+            "origin_label": {
+              "header": {
+                "en": "Origin",
+                "fa": "منشأ"
+              },
+              "type": "text"
+            },
+            "slug": {
+              "header": {
+                "en": "Slug",
+                "fa": "شناسه"
+              },
+              "type": "text"
+            },
+            "title": {
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "type": "text"
+            },
+            "version": {
+              "header": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "type": "number"
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/admin/workflow/export",
+            "url": "/d/admin.workflow"
+          },
+          "rowActions": {
+            "delete": {
+              "confirm": true,
+              "method": "post",
+              "permission": "admin.workflow.delete",
+              "url": "/a/admin.workflow.delete"
+            },
+            "edit": {
+              "method": "get",
+              "permission": "admin.workflow.write",
+              "url": "/admin/workflow/{id}/edit"
+            },
+            "open": {
+              "method": "get",
+              "permission": "admin.workflow.read",
+              "url": "/admin/workflow/{id}"
+            }
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/admin/workflow/new"
+          },
+          "permission": "admin.workflow.write"
+        }
+      },
+      "permission": "admin.workflow.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Workflows",
+        "fa": "گردش‌کارها"
+      }
+    },
+    "/p/admin.workflow-history": {
+      "key": "admin.workflow-history",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "module",
+            "model",
+            "record",
+            "transition",
+            "from-status",
+            "to-status",
+            "comment",
+            "role",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "type": "actions"
+            },
+            "comment": {
+              "header": {
+                "en": "Comment",
+                "fa": "توضیح"
+              },
+              "type": "text"
+            },
+            "from-status": {
+              "header": {
+                "en": "From status",
+                "fa": "از وضعیت"
+              },
+              "type": "text"
+            },
+            "model": {
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "type": "text"
+            },
+            "module": {
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "type": "text"
+            },
+            "record": {
+              "header": {
+                "en": "Record",
+                "fa": "رکورد"
+              },
+              "type": "number"
+            },
+            "role": {
+              "header": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "type": "text"
+            },
+            "to-status": {
+              "header": {
+                "en": "To status",
+                "fa": "به وضعیت"
+              },
+              "type": "text"
+            },
+            "transition": {
+              "header": {
+                "en": "Transition",
+                "fa": "گذار"
+              },
+              "type": "text"
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/admin/workflow-history/export",
+            "url": "/d/admin.workflow-history"
+          },
+          "rowActions": {
+            "delete": {
+              "confirm": true,
+              "method": "post",
+              "permission": "admin.workflow-history.delete",
+              "url": "/a/admin.workflow-history.delete"
+            },
+            "edit": {
+              "method": "get",
+              "permission": "admin.workflow-history.write",
+              "url": "/admin/workflow-history/{id}/edit"
+            },
+            "open": {
+              "method": "get",
+              "permission": "admin.workflow-history.read",
+              "url": "/admin/workflow-history/{id}"
+            }
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/admin/workflow-history/new"
+          },
+          "permission": "admin.workflow-history.write"
+        }
+      },
+      "permission": "admin.workflow-history.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Workflow history",
+        "fa": "تاریخچهٔ گردش‌کار"
+      }
+    },
+    "/p/admin.workflow-history._detail": {
+      "key": "admin.workflow-history._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/admin/workflow-history"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/admin/workflow-history/{{params.id|url}}/edit"
+          },
+          "permission": "admin.workflow-history.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "module",
+            "model",
+            "record",
+            "transition",
+            "from-status",
+            "to-status",
+            "comment",
+            "role"
+          ],
+          "fields": {
+            "comment": {
+              "header": {
+                "en": "Comment",
+                "fa": "توضیح"
+              },
+              "type": "text"
+            },
+            "from-status": {
+              "header": {
+                "en": "From status",
+                "fa": "از وضعیت"
+              },
+              "type": "text"
+            },
+            "model": {
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "type": "text"
+            },
+            "module": {
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "type": "text"
+            },
+            "record": {
+              "header": {
+                "en": "Record",
+                "fa": "رکورد"
+              },
+              "type": "number"
+            },
+            "role": {
+              "header": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "type": "text"
+            },
+            "to-status": {
+              "header": {
+                "en": "To status",
+                "fa": "به وضعیت"
+              },
+              "type": "text"
+            },
+            "transition": {
+              "header": {
+                "en": "Transition",
+                "fa": "گذار"
+              },
+              "type": "text"
+            }
+          }
+        }
+      },
+      "permission": "admin.workflow-history.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Workflow history",
+        "fa": "تاریخچهٔ گردش‌کار"
+      }
+    },
+    "/p/admin.workflow._detail": {
+      "key": "admin.workflow._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/admin/workflow"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/admin/workflow/{{params.id|url}}/edit"
+          },
+          "permission": "admin.workflow.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "slug",
+            "module",
+            "title",
+            "origin_label",
+            "is-customized",
+            "payload",
+            "version",
+            "model"
+          ],
+          "fields": {
+            "is-customized": {
+              "header": {
+                "en": "Customized",
+                "fa": "سفارشی‌شده"
+              },
+              "type": "bool"
+            },
+            "model": {
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "type": "text"
+            },
+            "module": {
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "type": "text"
+            },
+            "origin_label": {
+              "header": {
+                "en": "Origin",
+                "fa": "منشأ"
+              },
+              "type": "text"
+            },
+            "payload": {
+              "header": {
+                "en": "Content",
+                "fa": "محتوا"
+              },
+              "type": "text"
+            },
+            "slug": {
+              "header": {
+                "en": "Slug",
+                "fa": "شناسه"
+              },
+              "type": "text"
+            },
+            "title": {
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "type": "text"
+            },
+            "version": {
+              "header": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "permission": "admin.workflow.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Workflows",
+        "fa": "گردش‌کارها"
+      }
+    },
+    "DELETE /api/admin/change-set/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.change-set.delete"
+    },
+    "DELETE /api/admin/definition-grant/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.definition-grant.delete"
+    },
+    "DELETE /api/admin/definition-reference/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.definition-reference.delete"
+    },
+    "DELETE /api/admin/definition-version/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.definition-version.delete"
+    },
+    "DELETE /api/admin/model/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.model.delete"
+    },
+    "DELETE /api/admin/module/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.module.delete"
+    },
+    "DELETE /api/admin/schema-ledger/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.schema-ledger.delete"
+    },
+    "DELETE /api/admin/screen/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.screen.delete"
+    },
+    "DELETE /api/admin/workflow-history/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.workflow-history.delete"
+    },
+    "DELETE /api/admin/workflow/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.workflow.delete"
+    },
+    "GET /api/admin/change-set": {
+      "kind": "api",
+      "runs": "/d/admin.change-set"
+    },
+    "GET /api/admin/change-set/export": {
+      "kind": "api",
+      "runs": "/a/admin.change-set.export"
+    },
+    "GET /api/admin/change-set/{id}": {
+      "kind": "api",
+      "runs": "/d/admin.change-set"
+    },
+    "GET /api/admin/definition-grant": {
+      "kind": "api",
+      "runs": "/d/admin.definition-grant"
+    },
+    "GET /api/admin/definition-grant/export": {
+      "kind": "api",
+      "runs": "/a/admin.definition-grant.export"
+    },
+    "GET /api/admin/definition-grant/{id}": {
+      "kind": "api",
+      "runs": "/d/admin.definition-grant"
+    },
+    "GET /api/admin/definition-reference": {
+      "kind": "api",
+      "runs": "/d/admin.definition-reference"
+    },
+    "GET /api/admin/definition-reference/export": {
+      "kind": "api",
+      "runs": "/a/admin.definition-reference.export"
+    },
+    "GET /api/admin/definition-reference/{id}": {
+      "kind": "api",
+      "runs": "/d/admin.definition-reference"
+    },
+    "GET /api/admin/definition-version": {
+      "kind": "api",
+      "runs": "/d/admin.definition-version"
+    },
+    "GET /api/admin/definition-version/export": {
+      "kind": "api",
+      "runs": "/a/admin.definition-version.export"
+    },
+    "GET /api/admin/definition-version/{id}": {
+      "kind": "api",
+      "runs": "/d/admin.definition-version"
+    },
+    "GET /api/admin/model": {
+      "kind": "api",
+      "runs": "/d/admin.model"
+    },
+    "GET /api/admin/model/export": {
+      "kind": "api",
+      "runs": "/a/admin.model.export"
+    },
+    "GET /api/admin/model/{id}": {
+      "kind": "api",
+      "runs": "/d/admin.model"
+    },
+    "GET /api/admin/module": {
+      "kind": "api",
+      "runs": "/d/admin.module"
+    },
+    "GET /api/admin/module/export": {
+      "kind": "api",
+      "runs": "/a/admin.module.export"
+    },
+    "GET /api/admin/module/{id}": {
+      "kind": "api",
+      "runs": "/d/admin.module"
+    },
+    "GET /api/admin/schema-ledger": {
+      "kind": "api",
+      "runs": "/d/admin.schema-ledger"
+    },
+    "GET /api/admin/schema-ledger/export": {
+      "kind": "api",
+      "runs": "/a/admin.schema-ledger.export"
+    },
+    "GET /api/admin/schema-ledger/{id}": {
+      "kind": "api",
+      "runs": "/d/admin.schema-ledger"
+    },
+    "GET /api/admin/screen": {
+      "kind": "api",
+      "runs": "/d/admin.screen"
+    },
+    "GET /api/admin/screen/export": {
+      "kind": "api",
+      "runs": "/a/admin.screen.export"
+    },
+    "GET /api/admin/screen/{id}": {
+      "kind": "api",
+      "runs": "/d/admin.screen"
+    },
+    "GET /api/admin/workflow": {
+      "kind": "api",
+      "runs": "/d/admin.workflow"
+    },
+    "GET /api/admin/workflow-history": {
+      "kind": "api",
+      "runs": "/d/admin.workflow-history"
+    },
+    "GET /api/admin/workflow-history/export": {
+      "kind": "api",
+      "runs": "/a/admin.workflow-history.export"
+    },
+    "GET /api/admin/workflow-history/{id}": {
+      "kind": "api",
+      "runs": "/d/admin.workflow-history"
+    },
+    "GET /api/admin/workflow/export": {
+      "kind": "api",
+      "runs": "/a/admin.workflow.export"
+    },
+    "GET /api/admin/workflow/{id}": {
+      "kind": "api",
+      "runs": "/d/admin.workflow"
+    },
+    "POST /api/admin/change-set": {
+      "kind": "api",
+      "runs": "/a/admin.change-set.save"
+    },
+    "POST /api/admin/definition-grant": {
+      "kind": "api",
+      "runs": "/a/admin.definition-grant.save"
+    },
+    "POST /api/admin/definition-reference": {
+      "kind": "api",
+      "runs": "/a/admin.definition-reference.save"
+    },
+    "POST /api/admin/definition-version": {
+      "kind": "api",
+      "runs": "/a/admin.definition-version.save"
+    },
+    "POST /api/admin/model": {
+      "kind": "api",
+      "runs": "/a/admin.model.save"
+    },
+    "POST /api/admin/module": {
+      "kind": "api",
+      "runs": "/a/admin.module.save"
+    },
+    "POST /api/admin/schema-ledger": {
+      "kind": "api",
+      "runs": "/a/admin.schema-ledger.save"
+    },
+    "POST /api/admin/screen": {
+      "kind": "api",
+      "runs": "/a/admin.screen.save"
+    },
+    "POST /api/admin/workflow": {
+      "kind": "api",
+      "runs": "/a/admin.workflow.save"
+    },
+    "POST /api/admin/workflow-history": {
+      "kind": "api",
+      "runs": "/a/admin.workflow-history.save"
+    },
+    "PUT /api/admin/change-set/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.change-set.save"
+    },
+    "PUT /api/admin/definition-grant/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.definition-grant.save"
+    },
+    "PUT /api/admin/definition-reference/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.definition-reference.save"
+    },
+    "PUT /api/admin/definition-version/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.definition-version.save"
+    },
+    "PUT /api/admin/model/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.model.save"
+    },
+    "PUT /api/admin/module/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.module.save"
+    },
+    "PUT /api/admin/schema-ledger/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.schema-ledger.save"
+    },
+    "PUT /api/admin/screen/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.screen.save"
+    },
+    "PUT /api/admin/workflow-history/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.workflow-history.save"
+    },
+    "PUT /api/admin/workflow/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.workflow.save"
+    }
+  },
+  "appliers": {},
+  "menus": {
+    "admin.aiextraction": {
+      "kind": "Link",
+      "order": 30,
+      "parent": "admin.sub.ai",
+      "rule": "Module:Administration&Perm:AIExtraction.View",
+      "titleKey": "AI Extraction",
+      "url": "/p/ai-extraction"
+    },
+    "admin.auditlog": {
+      "kind": "Link",
+      "order": 10,
+      "parent": "admin.sub.monitoring",
+      "rule": "Module:Administration",
+      "titleKey": "AuditLog",
+      "url": "/p/audit-log"
+    },
+    "admin.authaudit": {
+      "kind": "Link",
+      "order": 20,
+      "parent": "admin.sub.monitoring",
+      "rule": "Module:Administration",
+      "titleKey": "Authorization Audit",
+      "url": "/p/authorization-audit"
+    },
+    "admin.contractauthority": {
+      "kind": "Link",
+      "order": 70,
+      "parent": "admin.sub.ai",
+      "rule": "Module:Administration",
+      "titleKey": "Contract Approval Authority",
+      "url": "/p/contract-approval-authority"
+    },
+    "admin.dbupdate": {
+      "kind": "Link",
+      "order": 25,
+      "parent": "admin.sub.monitoring",
+      "rule": "Module:Administration",
+      "titleKey": "Database Update",
+      "url": "/p/database-update"
+    },
+    "admin.departments": {
+      "kind": "Link",
+      "order": 10,
+      "parent": "admin.sub.org",
+      "rule": "Module:Administration",
+      "titleKey": "Departments",
+      "url": "/p/departments"
+    },
+    "admin.disciplines": {
+      "kind": "Link",
+      "order": 30,
+      "parent": "admin.sub.org",
+      "rule": "Module:Administration|Flag:DisciplineMaster",
+      "titleKey": "Disc_Master_Nav",
+      "url": "/p/disciplines"
+    },
+    "admin.employees": {
+      "kind": "Link",
+      "order": 20,
+      "parent": "admin.sub.org",
+      "rule": "Module:Administration",
+      "titleKey": "Employees",
+      "url": "/p/employees"
+    },
+    "admin.hangfire": {
+      "kind": "Link",
+      "order": 40,
+      "parent": "admin.sub.monitoring",
+      "rule": "Module:Administration",
+      "titleKey": "Background Jobs Dashboard",
+      "url": "/hangfire"
+    },
+    "admin.help": {
+      "kind": "Link",
+      "order": 40,
+      "parent": "admin.sub.access",
+      "rule": "Module:Administration",
+      "titleKey": "Help Administration",
+      "url": "/p/help-admin"
+    },
+    "admin.intake": {
+      "kind": "Link",
+      "order": 10,
+      "parent": "admin.sub.ai",
+      "rule": "Module:Administration",
+      "titleKey": "AIIntakeQueue",
+      "url": "/p/intake"
+    },
+    "admin.license": {
+      "kind": "Link",
+      "order": 26,
+      "parent": "admin.sub.monitoring",
+      "rule": "Module:Administration",
+      "titleKey": "Licence",
+      "url": "/p/license"
+    },
+    "admin.navmenu": {
+      "kind": "Link",
+      "order": 35,
+      "parent": "admin.sub.access",
+      "rule": "Module:Administration&Role:SystemAdmin",
+      "titleKey": "Nav_Admin_Title",
+      "url": "/p/navigation-menu"
+    },
+    "admin.numbering": {
+      "kind": "Link",
+      "order": 15,
+      "parent": "sec.admin",
+      "rule": "Module:Administration&Role:SystemAdmin",
+      "titleKey": "Num_Title",
+      "url": "/p/numbering"
+    },
+    "admin.ocr": {
+      "kind": "Link",
+      "order": 20,
+      "parent": "admin.sub.ai",
+      "rule": "Module:Administration&Perm:OCRProcessing.View",
+      "titleKey": "OCR Processing",
+      "url": "/p/ocr-processing"
+    },
+    "admin.org": {
+      "kind": "Link",
+      "order": 50,
+      "parent": "admin.sub.org",
+      "rule": "Module:Administration",
+      "titleKey": "Org_Title",
+      "url": "/p/organization-chart"
+    },
+    "admin.performance": {
+      "kind": "Link",
+      "order": 30,
+      "parent": "admin.sub.monitoring",
+      "rule": "Module:Administration",
+      "titleKey": "Performance Testing",
+      "url": "/p/performance"
+    },
+    "admin.poauthority": {
+      "kind": "Link",
+      "order": 75,
+      "parent": "admin.sub.ai",
+      "rule": "Module:Administration",
+      "titleKey": "Po_AuthorityTitle",
+      "url": "/p/po-authority"
+    },
+    "admin.positions": {
+      "kind": "Link",
+      "order": 40,
+      "parent": "admin.sub.org",
+      "rule": "Module:Administration",
+      "titleKey": "Org_Positions_Nav",
+      "url": "/p/organization-positions"
+    },
+    "admin.relationship": {
+      "kind": "Link",
+      "order": 50,
+      "parent": "admin.sub.ai",
+      "rule": "Module:Administration&Perm:Relationship.View",
+      "titleKey": "RelationshipExplorer",
+      "url": "/p/relationship-explorer"
+    },
+    "admin.roles": {
+      "kind": "Link",
+      "order": 20,
+      "parent": "admin.sub.access",
+      "rule": "Module:Administration",
+      "titleKey": "Roles",
+      "url": "/p/roles"
+    },
+    "admin.routing": {
+      "kind": "Link",
+      "order": 60,
+      "parent": "admin.sub.ai",
+      "rule": "Module:Administration",
+      "titleKey": "AI Routing Rules",
+      "url": "/p/routing-rules"
+    },
+    "admin.routingconfidence": {
+      "kind": "Link",
+      "order": 61,
+      "parent": "admin.sub.ai",
+      "rule": "Module:Administration",
+      "titleKey": "Confidence Gates",
+      "url": "/p/routing-confidence"
+    },
+    "admin.settings": {
+      "kind": "Link",
+      "order": 10,
+      "parent": "sec.admin",
+      "rule": "Module:Administration",
+      "titleKey": "Settings",
+      "url": "/p/settings"
+    },
+    "admin.sub.access": {
+      "kind": "Subheading",
+      "order": 20,
+      "parent": "sec.admin",
+      "rule": "Always",
+      "titleKey": "User & Access"
+    },
+    "admin.sub.ai": {
+      "kind": "Subheading",
+      "order": 40,
+      "parent": "sec.admin",
+      "rule": "Always",
+      "titleKey": "AI Administration"
+    },
+    "admin.sub.monitoring": {
+      "kind": "Subheading",
+      "order": 50,
+      "parent": "sec.admin",
+      "rule": "Always",
+      "titleKey": "System Monitoring"
+    },
+    "admin.sub.org": {
+      "kind": "Subheading",
+      "order": 30,
+      "parent": "sec.admin",
+      "rule": "Always",
+      "titleKey": "Organization"
+    },
+    "admin.tables": {
+      "kind": "Link",
+      "order": 40,
+      "parent": "admin.sub.ai",
+      "rule": "Module:Administration&Perm:TableExtraction.View",
+      "titleKey": "Table Extraction",
+      "url": "/p/table-extraction"
+    },
+    "admin.users": {
+      "kind": "Link",
+      "order": 10,
+      "parent": "admin.sub.access",
+      "rule": "Module:Administration",
+      "titleKey": "Users",
+      "url": "/p/users"
+    },
+    "admin.workflow": {
+      "kind": "Link",
+      "order": 30,
+      "parent": "admin.sub.access",
+      "rule": "Module:Administration",
+      "titleKey": "Workflow Management",
+      "url": "/p/workflow-management"
+    }
+  },
+  "module": "admin",
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/admin.change-set.options": true,
+        "/d/admin.definition-grant.options": true,
+        "/d/admin.definition-reference.options": true,
+        "/d/admin.definition-version.options": true,
+        "/d/admin.model.options": true,
+        "/d/admin.module.options": true,
+        "/d/admin.schema-ledger.options": true,
+        "/d/admin.screen.options": true,
+        "/d/admin.workflow-history.options": true,
+        "/d/admin.workflow.options": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

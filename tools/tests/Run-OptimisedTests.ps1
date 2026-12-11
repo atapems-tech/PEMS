@@ -102,7 +102,10 @@ $T1Tests = @(
     'PEMS.Tests.Definitions.PageRendererTests',
     'PEMS.Tests.Definitions.PilotPagesTests',
     'PEMS.Tests.Definitions.BilingualRuleTests',
-    'PEMS.Tests.Definitions.WorkflowResponsibleTests'
+    'PEMS.Tests.Definitions.WorkflowResponsibleTests',
+    # SCRUM-1283: the surface parity of every shipped module ("nothing lost" as a test) and its proof; the reference for the redesign rollout
+    'PEMS.Tests.Surface.SurfaceParityTests',
+    'PEMS.Tests.Surface.SurfaceProofTests'
 )
 $T1Ui = @(
     'PEMS.UI.Tests.DataGridTests',

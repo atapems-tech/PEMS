@@ -1,0 +1,214 @@
+{
+  "addresses": {
+    "/p/definition-studio": {
+      "key": "definition-studio",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "studio"
+      ],
+      "parts": {
+        "studio": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[6].cards[0].links[0].href": "/p/definition-workbench",
+            "blocks[6].cards[1].links[0].href": "/p/definition-kinds",
+            "blocks[6].cards[2].links[0].href": "/p/designer-menu?ref=core:menu:sidebar-menu",
+            "blocks[6].cards[3].links[0].href": "/p/component-catalog",
+            "blocks[6].cards[4].links[0].href": "/f/definition-import",
+            "blocks[6].cards[5].links[0].href": "/p/migrator-history",
+            "blocks[6].cards[5].links[1].href": "/f/migrator-run"
+          }
+        }
+      },
+      "permission": "Definitions.View",
+      "route": "definition-studio",
+      "title": {
+        "en": "Definition studio",
+        "fa": "استودیوی تعریف‌ها"
+      }
+    },
+    "redirect /definition-studio": {
+      "declared": "/p/definition-studio",
+      "goesTo": "/p/definition-studio",
+      "kind": "redirect",
+      "sample": "/definition-studio"
+    }
+  },
+  "appliers": {},
+  "menus": {
+    "definition-studio": {
+      "kind": "Section",
+      "order": 1010,
+      "rule": "Module:Administration&Perm:Definitions.View",
+      "title": {
+        "en": "Definition studio",
+        "fa": "استودیوی تعریف‌ها"
+      },
+      "titleKey": "Definition studio"
+    },
+    "definition-studio.change-sets": {
+      "kind": "Link",
+      "order": 72,
+      "parent": "definition-studio",
+      "rule": "Module:Administration&Perm:Definitions.View",
+      "title": {
+        "en": "Change sets",
+        "fa": "بسته‌های تغییر"
+      },
+      "titleKey": "Change sets",
+      "url": "/p/change-sets"
+    },
+    "definition-studio.components": {
+      "kind": "Link",
+      "order": 50,
+      "parent": "definition-studio",
+      "rule": "Module:Administration&Perm:Definitions.View",
+      "title": {
+        "en": "Component catalog",
+        "fa": "فهرست مؤلفه‌ها"
+      },
+      "titleKey": "Component catalog",
+      "url": "/p/component-catalog"
+    },
+    "definition-studio.home": {
+      "kind": "Link",
+      "order": 10,
+      "parent": "definition-studio",
+      "rule": "Module:Administration&Perm:Definitions.View",
+      "title": {
+        "en": "How to change without a build",
+        "fa": "تغییر بدون ساخت دوباره"
+      },
+      "titleKey": "How to change without a build",
+      "url": "/p/definition-studio"
+    },
+    "definition-studio.import": {
+      "kind": "Link",
+      "order": 60,
+      "parent": "definition-studio",
+      "rule": "Module:Administration&Perm:Definitions.Create",
+      "title": {
+        "en": "Import a definition",
+        "fa": "ورود یک تعریف"
+      },
+      "titleKey": "Import a definition",
+      "url": "/f/definition-import"
+    },
+    "definition-studio.kinds": {
+      "kind": "Link",
+      "order": 30,
+      "parent": "definition-studio",
+      "rule": "Module:Administration&Perm:Definitions.View",
+      "title": {
+        "en": "Definition kinds",
+        "fa": "انواع تعریف"
+      },
+      "titleKey": "Definition kinds",
+      "url": "/p/definition-kinds"
+    },
+    "definition-studio.migrator": {
+      "kind": "Link",
+      "order": 70,
+      "parent": "definition-studio",
+      "rule": "Module:Administration&Perm:Definitions.Create",
+      "title": {
+        "en": "Migrator center",
+        "fa": "مرکز مهاجرت"
+      },
+      "titleKey": "Migrator center",
+      "url": "/p/migrator-history"
+    },
+    "definition-studio.modules": {
+      "kind": "Link",
+      "order": 80,
+      "parent": "definition-studio",
+      "rule": "Module:Administration&Perm:Definitions.View",
+      "title": {
+        "en": "Modules and models",
+        "fa": "ماژول‌ها و مدل‌ها"
+      },
+      "titleKey": "Modules and models",
+      "url": "/p/designer-modules"
+    },
+    "definition-studio.publish-queue": {
+      "kind": "Link",
+      "order": 74,
+      "parent": "definition-studio",
+      "rule": "Module:Administration&Perm:Definitions.Approve",
+      "title": {
+        "en": "Publish queue",
+        "fa": "صف انتشار"
+      },
+      "titleKey": "Publish queue",
+      "url": "/p/change-set-queue"
+    },
+    "definition-studio.sidebar": {
+      "kind": "Link",
+      "order": 40,
+      "parent": "definition-studio",
+      "rule": "Module:Administration&Perm:Definitions.View",
+      "title": {
+        "en": "Sidebar menu designer",
+        "fa": "طراح منوی کناری"
+      },
+      "titleKey": "Sidebar menu designer",
+      "url": "/p/designer-menu?ref=core:menu:sidebar-menu"
+    },
+    "definition-studio.workbench": {
+      "kind": "Link",
+      "order": 20,
+      "parent": "definition-studio",
+      "rule": "Module:Administration&Perm:Definitions.View",
+      "title": {
+        "en": "Definition workbench",
+        "fa": "میز کار تعریف‌ها"
+      },
+      "titleKey": "Definition workbench",
+      "url": "/p/definition-workbench"
+    }
+  },
+  "module": "definition-studio",
+  "roles": {
+    "(nothing)": {
+      "may": {},
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/p/definition-studio": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/definition-studio": {
+          "studio": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/p/definition-studio": true
+      },
+      "menu": {
+        "definition-studio": true,
+        "definition-studio.change-sets": true,
+        "definition-studio.components": true,
+        "definition-studio.home": true,
+        "definition-studio.import": true,
+        "definition-studio.kinds": true,
+        "definition-studio.migrator": true,
+        "definition-studio.modules": true,
+        "definition-studio.publish-queue": true,
+        "definition-studio.sidebar": true,
+        "definition-studio.workbench": true
+      },
+      "shows": {
+        "/p/definition-studio": {
+          "studio": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}
