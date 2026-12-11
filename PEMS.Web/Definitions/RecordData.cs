@@ -21,10 +21,13 @@ namespace PEMS.Web.Definitions;
 internal static class RecordAccess
 {
     public static async Task<bool> CanReadAsync(IServiceProvider scope, RecordType t, IReadOnlyCollection<string> roles, CancellationToken ct)
-        => (t.ReadRoles is null || t.ReadRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase))) && await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync("record-type", t.Key, t.ReadPermission, roles, ct);
+        => (t.ReadRoles is null || t.ReadRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase))) && await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(KindOf(t), t.Key, t.ReadPermission, roles, ct);
 
     public static async Task<bool> CanWriteAsync(IServiceProvider scope, RecordType t, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct)
-        => (t.WriteRoles is null || t.WriteRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase))) && await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync("record-type", t.Key, permission, roles, ct);
+        => (t.WriteRoles is null || t.WriteRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase))) && await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(KindOf(t), t.Key, permission, roles, ct);
+
+    /// <summary>The definition kind whose grants count for the type: <c>record-type</c>, or (SCRUM-1258) <c>model</c> for a model of the redesign.</summary>
+    private static string KindOf(RecordType t) => t.IsModel ? SlugKinds.Model : "record-type";
 }
 
 /// <summary>Plain ADO.NET on the connection (and the running transaction) of the context, so a record write takes part in an <c>action.steps</c> transaction like an entity write.</summary>
@@ -176,16 +179,29 @@ internal static class RecordFields
         ["updatedBy"] = new("updatedBy", "user", null, false, 18, 2, false, false, null, null, null, null, null, null),
     };
 
-    public static RecordField? Of(RecordType type, string? name) => name is null ? null : type.Field(name) ?? SystemFields.GetValueOrDefault(name);
+    /// <summary>SCRUM-1258: the system columns of a model by their slugs (<see cref="RecordSql.ModelSystemColumns"/>).</summary>
+    private static readonly Dictionary<string, RecordField> ModelSystemFields = new(StringComparer.Ordinal)
+    {
+        ["id"] = new("id", "number", null, false, 18, 2, false, false, null, null, null, null, null, null),
+        ["is-active"] = new("is-active", "bool", null, false, 18, 2, false, false, null, null, null, null, null, null),
+        ["created-at"] = new("created-at", "datetime", null, false, 18, 2, false, false, null, null, null, null, null, null),
+        ["created-by"] = new("created-by", "user", null, false, 18, 2, false, false, null, null, null, null, null, null),
+        ["updated-at"] = new("updated-at", "datetime", null, false, 18, 2, false, false, null, null, null, null, null, null),
+        ["updated-by"] = new("updated-by", "user", null, false, 18, 2, false, false, null, null, null, null, null, null),
+    };
+
+    private static Dictionary<string, RecordField> SystemOf(RecordType type) => type.IsModel ? ModelSystemFields : SystemFields;
+
+    public static RecordField? Of(RecordType type, string? name) => name is null ? null : type.Field(name) ?? SystemOf(type).GetValueOrDefault(name);
 
     /// <summary>Every column of a row: the system columns, then the fields.</summary>
-    public static IReadOnlyList<string> All(RecordType type) => SystemFields.Keys.Concat(type.Fields.Select(f => f.Name)).ToList();
+    public static IReadOnlyList<string> All(RecordType type) => SystemOf(type).Keys.Concat(type.Fields.Select(f => f.Name)).ToList();
 
     /// <summary>One row by id, as name to value; null when there is none.</summary>
     public static async Task<Dictionary<string, object?>?> RowAsync(PEMSDbContext db, RecordType type, int id, CancellationToken ct)
     {
         var names = All(type);
-        var sql = $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)} WHERE [Id] = @p0;";
+        var sql = $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0;";
         return (await RecordDb.RowsAsync(db, sql, [id], names, ct)).FirstOrDefault();
     }
 
@@ -195,14 +211,14 @@ internal static class RecordFields
     /// <summary>The structural check of a data source or action naming a record type: the key and the shape of the names (the names themselves are checked against the record type when it runs).</summary>
     public static void CheckKey(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (EntityJson.Str(parameters?["recordType"]) is not { } key || !RecordSql.TypeKey.IsMatch(key))
-            errors.Add(new("/recordType", "required", "Def_Err_Required", "parameters.recordType is the key of a record type (small letters, digits and -)."));
+        if (EntityJson.Str(parameters?["recordType"]) is not { } key || !RecordSql.IsTypeKey(key))   // SCRUM-1258: or the address m.x of a model
+            errors.Add(new("/recordType", "required", "Def_Err_Required", "parameters.recordType is the key of a record type (small letters, digits and -) or the address of a model (module.model)."));
     }
 
     public static void CheckNames(IEnumerable<string> names, string at, List<DefinitionFieldError> errors)
     {
         foreach (var n in names)
-            if (!RecordSql.FieldName.IsMatch(n)) errors.Add(new(at, "invalid-name", "Def_Err_Key", $"'{n}' is not a field name."));
+            if (!RecordSql.IsName(n)) errors.Add(new(at, "invalid-name", "Def_Err_Key", $"'{n}' is not a field name."));   // SCRUM-1258: a slug names a field of a model
     }
 }
 
@@ -299,7 +315,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             var name = fields.FirstOrDefault(n => string.Equals(n, s.Field, StringComparison.OrdinalIgnoreCase)) ?? throw new GridQueryException($"'{s.Field}' cannot be sorted.");
             order.Add(RecordFields.Shown(type, name, request.Culture) + (s.Descending ? " DESC" : " ASC"));
         }
-        order.Add("[Id] ASC");   // deterministic paging: a page never repeats a row
+        order.Add(RecordSql.Sys(type, "id") + " ASC");   // deterministic paging: a page never repeats a row
 
         var from = $" FROM {RecordSql.Quoted(type.Key)}{filter.Sql}";
         var total = Convert.ToInt32(await RecordDb.ScalarAsync(db, "SELECT COUNT(*)" + from + ";", parameters, ct), CultureInfo.InvariantCulture);
@@ -356,7 +372,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         foreach (var k in new[] { "value", "label", "order" })   // SCRUM-1009: order, the field that orders the options (for example sortOrder)
-            if (parameters?[k] is { } n && !RecordSql.FieldName.IsMatch(EntityJson.Str(n) ?? "")) errors.Add(new("/" + k, "invalid-name", "Def_Err_Key", $"parameters.{k} is a field name."));
+            if (parameters?[k] is { } n && !RecordSql.IsName(EntityJson.Str(n))) errors.Add(new("/" + k, "invalid-name", "Def_Err_Key", $"parameters.{k} is a field name."));
         if (parameters?["activeOnly"] is { } a && !(a is JsonValue av && av.TryGetValue<bool>(out _))) errors.Add(new("/activeOnly", "wrong-type", "Def_Err_Type", "activeOnly is true or false."));
         if (parameters?["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
         return errors;
@@ -374,11 +390,11 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);   // SCRUM-1005
-        if (request.Parameters.GetValueOrDefault("activeOnly") is not "false") filter.Add("[IsActive] = 1");
+        if (request.Parameters.GetValueOrDefault("activeOnly") is not "false") filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
         filter.Fixed(JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, request.UserName);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var shown = RecordFields.Shown(type, label, request.Culture);   // SCRUM-1003: the Persian twin of the label for a Persian reader
-        var sql = $"SELECT TOP ({MaxOptions}) {RecordSql.Column(type, value)}, {shown} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {(order is null ? "" : RecordSql.Column(type, order) + ", ")}{shown}, [Id];";
+        var sql = $"SELECT TOP ({MaxOptions}) {RecordSql.Column(type, value)}, {shown} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {(order is null ? "" : RecordSql.Column(type, order) + ", ")}{shown}, {RecordSql.Sys(type, "id")};";
         var rows = await RecordDb.RowsAsync(db, sql, parameters, ["value", "label"], ct);
         return rows.Select(r => new FieldOption { Value = EntityJson.Show(r["value"]), Label = TranslatableText.Literal(EntityJson.Show(r["label"])) }).ToList();
     }
@@ -505,7 +521,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         RecordFields.CheckKey(parameters, errors);
         var groups = GroupNames(parameters?["groupBy"]);
         var groupNode = parameters?["groupBy"];
-        if ((groupNode is not null && groups.Count == 0) || groups.Count > 2 || groups.Any(g => !RecordSql.FieldName.IsMatch(g)) || groups.Distinct(StringComparer.Ordinal).Count() != groups.Count)
+        if ((groupNode is not null && groups.Count == 0) || groups.Count > 2 || groups.Any(g => !RecordSql.IsName(g)) || groups.Distinct(StringComparer.Ordinal).Count() != groups.Count)
             errors.Add(new("/groupBy", "invalid-name", "Def_Err_Key", "groupBy is a field name or a list of two different field names; left out, the result is one row of totals."));
         if (parameters?["maxRows"] is { } mr && !(mr is JsonValue mv && mv.TryGetValue<int>(out var max) && max is >= 1 and <= EntityAggregateProvider.AbsoluteMaxRows)) errors.Add(new("/maxRows", "range", "Def_Err_Range", $"maxRows is a whole number from 1 to {EntityAggregateProvider.AbsoluteMaxRows}."));
         if (parameters?["measures"] is not JsonArray measures || measures.Count is 0 or > 10) { errors.Add(new("/measures", "required", "Def_Err_Required", "measures is a list of 1 to 10 aggregates.")); return errors; }
@@ -532,11 +548,11 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
                 continue;
             }
             if (fn is null || !Functions.Contains(fn)) errors.Add(new($"/measures/{i}/fn", "unknown-function", "Def_Err_Type", "fn is count, sum, avg, min, max, share, ratio or expr."));
-            else if (fn != "count" && !RecordSql.FieldName.IsMatch(EntityJson.Str(m["field"]) ?? "")) errors.Add(new($"/measures/{i}/field", "required", "Def_Err_Required", $"{fn} reads a number field (field)."));
+            else if (fn != "count" && !RecordSql.IsName(EntityJson.Str(m["field"]))) errors.Add(new($"/measures/{i}/field", "required", "Def_Err_Required", $"{fn} reads a number field (field)."));
             else if (name is not null) measured.Add(name);
         }
         if (parameters["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
-        if (parameters["filterable"] is { } fl && (fl is not JsonArray || EntityJson.Names(fl).Any(n => !RecordSql.FieldName.IsMatch(n))))   // SCRUM-1204
+        if (parameters["filterable"] is { } fl && (fl is not JsonArray || EntityJson.Names(fl).Any(n => !RecordSql.IsName(n))))   // SCRUM-1204
             errors.Add(new("/filterable", "invalid-name", "Def_Err_Key", "filterable is a list of the field names a page may filter (f.{field})."));
         RecordLookups.Check(parameters, groups, "groupBy fields", errors);   // SCRUM-1028: the label of a lookup group
         return errors;
@@ -629,7 +645,7 @@ public static class RecordSchemaApplier
             }
             catch (DbException ex) { problems.Add($"record-type {type.Key}: {ex.Message}"); }
         }
-        problems.AddRange(await CheckUsagesAsync(services.GetRequiredService<IDefinitionStore>(), types, ct));
+        problems.AddRange(await CheckUsagesAsync(services.GetRequiredService<IDefinitionStore>(), types.Concat(await registry.ModelsAsync(ct)).ToList(), ct));   // SCRUM-1258: a data source or action may name a model m.x
         // SCRUM-1006: a lookup to a platform entity names an entity of the catalog with a whole-number key
         if (services.GetService<EntityCatalog>() is { } catalog)
             foreach (var t in types)
