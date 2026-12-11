@@ -20,7 +20,9 @@
           "id": "back",
           "component": "button",
           "settings": {
-            "tone": "neutral"
+            "tone": "neutral",
+            "size": "small",
+            "css": "pems-btn--floating"
           },
           "inputs": {
             "label": {
