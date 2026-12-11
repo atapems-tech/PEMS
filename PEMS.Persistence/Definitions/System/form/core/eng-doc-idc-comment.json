@@ -23,7 +23,7 @@
       "fa": "تأیید با نظر"
     },
     "actionKey": "eng-doc-idc-respond",
-    "columns": 2,
+    "columns": 1,
     "fields": [
       {
         "name": "id",

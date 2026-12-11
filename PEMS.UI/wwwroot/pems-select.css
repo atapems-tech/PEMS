@@ -1,23 +1,38 @@
 /* PEMS.UI searchable select (SCRUM-57): theme tokens on top of the vendored tom-select.bootstrap5 styles. The wrapper keeps the
    .form-select look of Bootstrap (border, chevron, size, -sm variant); only the colours follow the light/dark themes.
    Logical properties only (one sheet for RTL and LTR). */
-.ts-wrapper.form-select {
+.ts-wrapper:is(.form-select, .pems-input) {
     background-color: var(--pems-input-bg, var(--pems-surface));
     color: var(--pems-text);
     border-color: var(--pems-border-strong, var(--pems-surface-border));
 }
-.ts-wrapper.form-select.focus {
+.ts-wrapper:is(.form-select, .pems-input).focus {
     border-color: var(--pems-primary);
     box-shadow: 0 0 0 .2rem var(--pems-focus, rgba(13, 110, 253, .25));
 }
-.ts-wrapper.form-select .ts-control,
-.ts-wrapper.form-select.single.input-active .ts-control {
+.ts-wrapper:is(.form-select, .pems-input) .ts-control,
+.ts-wrapper:is(.form-select, .pems-input).single.input-active .ts-control,
+.ts-wrapper.pems-input .ts-control {
     background: transparent;
     color: var(--pems-text);
+    border-color: transparent;
     cursor: pointer;
 }
+.ts-wrapper .ts-control,
+.ts-wrapper .ts-control .item { color: var(--pems-text); }
 .ts-wrapper .ts-control input { color: var(--pems-text); }
 .ts-wrapper .ts-control input::placeholder { color: var(--pems-text-muted); }
+.ts-wrapper.multi .ts-control > div.item {
+    background: color-mix(in srgb, var(--pems-primary) 15%, var(--pems-surface));
+    color: var(--pems-text);
+    border: 1px solid color-mix(in srgb, var(--pems-primary) 30%, var(--pems-surface-border));
+    border-radius: .35rem;
+}
+.ts-wrapper.multi .ts-control > div.item .remove {
+    border-inline-start: 1px solid color-mix(in srgb, var(--pems-primary) 25%, transparent);
+    color: var(--pems-text-muted);
+}
+.ts-wrapper.multi .ts-control > div.item .remove:hover { color: var(--bs-danger); }
 .ts-wrapper.disabled { opacity: .65; }
 
 .ts-dropdown {

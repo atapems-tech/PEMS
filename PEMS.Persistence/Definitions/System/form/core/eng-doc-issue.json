@@ -49,7 +49,7 @@
           "en": "Delivery unit",
           "fa": "واحد تحویل"
         },
-        "kind": "select",
+        "kind": "radio",
         "required": true,
         "default": "InternalDCC",
         "options": [
@@ -74,7 +74,8 @@
               "fa": "خارجی"
             }
           }
-        ]
+        ],
+        "span": 2
       },
       {
         "name": "deliveryDepartmentId",
@@ -93,7 +94,8 @@
           "fa": "گیرنده بیرونی"
         },
         "kind": "text",
-        "visible": "values.deliveryUnitType == 'External'"
+        "visible": "values.deliveryUnitType == 'External'",
+        "requiredWhen": "values.deliveryUnitType == 'External'"
       },
       {
         "name": "letterNumber",
@@ -110,7 +112,8 @@
           "fa": "موضوع نامه"
         },
         "kind": "text",
-        "span": 2
+        "span": 2,
+        "requiredWhen": "values.deliveryUnitType == 'External'"
       },
       {
         "name": "letterBody",

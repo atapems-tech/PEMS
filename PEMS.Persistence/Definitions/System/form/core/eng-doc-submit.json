@@ -46,7 +46,11 @@
         "optionsArgs": {
           "id": "id"
         },
-        "span": 2
+        "span": 2,
+        "helpText": {
+          "en": "Select the disciplines that must review this document during IDC.",
+          "fa": "دیسیپلین‌هایی که باید این مدرک را در مرحله IDC بازبینی کنند انتخاب کنید."
+        }
       },
       {
         "name": "comment",

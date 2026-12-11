@@ -22,7 +22,7 @@
       "fa": "بارگذاری پیوست مدرک"
     },
     "actionKey": "eng-doc-upload-attachment",
-    "columns": 2,
+    "columns": 1,
     "fields": [
       {
         "name": "documentId",
@@ -41,7 +41,10 @@
           "fa": "فایل"
         },
         "kind": "file",
-        "required": true
+        "required": true,
+        "upload": {
+          "maxMb": 25
+        }
       },
       {
         "name": "revisionId",
