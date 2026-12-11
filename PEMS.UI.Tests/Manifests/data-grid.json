@@ -920,6 +920,15 @@
               "null"
             ]
           },
+          "paneActions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
           "pane": {
             "type": "string"
           },

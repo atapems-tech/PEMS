@@ -839,6 +839,10 @@
             "settings": {
               "previewUrl": "/p/letter-details?id={id}",
               "titleField": "subject",
+              "paneActions": [
+                "reply",
+                "refer"
+              ],
               "markReadAction": "read",
               "confirmAction": "trash",
               "pageSizes": [

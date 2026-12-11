@@ -250,7 +250,7 @@
         }
 
         // ---- SCRUM-845 (R2 F-e): the Settings button and the reading pane (the scroller and the pane side by side in a body box)
-        var pane = null, paneBox = null, paneFrame = null, paneOpen = null, paneTitle = null, paneActiveId = null, paneBtn = null;
+        var pane = null, paneBox = null, paneFrame = null, paneOpen = null, paneTitle = null, paneActionsBox = null, paneActiveId = null, paneBtn = null;
         if (S && !singleRow) {
             var toolsEl = shell.querySelector('.pems-grid__tools');
             if (S.previewUrl && toolsEl) {
@@ -277,7 +277,7 @@
             pane = tpl('dg-pane', { open: S.texts.openPage, close: { attrs: { 'aria-label': S.texts.close, title: S.texts.close } } });
             pane.hidden = true;
             pane.setAttribute('aria-label', S.texts.readingPane);
-            paneFrame = slot(pane, 'frame'); paneOpen = slot(pane, 'open'); paneTitle = slot(pane, 'title');
+            paneFrame = slot(pane, 'frame'); paneOpen = slot(pane, 'open'); paneTitle = slot(pane, 'title'); paneActionsBox = slot(pane, 'actions');
             paneFrame.setAttribute('title', S.texts.readingPane);
             paneFrame.addEventListener('load', function () { plainFrame(paneFrame); });
             slot(pane, 'close').addEventListener('click', function () { closePane(); scroller.focus(); });
@@ -293,6 +293,24 @@
             if (!href) return;
             paneActiveId = item && cfg.idField ? String(item[cfg.idField]) : null;
             if (paneTitle) paneTitle.textContent = (S.titleField && item && item[S.titleField] != null) ? String(item[S.titleField]) : '';
+            if (paneActionsBox) {
+                paneActionsBox.textContent = '';
+                if (Array.isArray(S.paneActions) && S.paneActions.length) {
+                    S.paneActions.forEach(function (key) {
+                        var a = rowAction(key);
+                        if (!a || !holds(a.showWhen, item)) return;
+                        var url = actionUrl(a, item);
+                        var el = tpl('dg-row-link'), node = slot(el, 'link');
+                        var ic = iconOf(a);
+                        if (ic) node.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + ic, 'aria-hidden': 'true' } } }));
+                        node.setAttribute('href', url);
+                        node.setAttribute('title', a.label);
+                        node.setAttribute('aria-label', a.label);
+                        node.classList.add('pems-grid__icon-btn', 'text-body-secondary');
+                        paneActionsBox.appendChild(el);
+                    });
+                }
+            }
             paneFrame.setAttribute('src', href);
             paneOpen.setAttribute('href', rowTarget(item) || href);
             if (paneBtn) paneBtn.setAttribute('aria-pressed', 'true');
@@ -989,7 +1007,14 @@
                     node.textContent = a.label;
                     node.classList.add('btn-outline-' + (a.tone || 'secondary'));
                 }
-                if (post) node.addEventListener('click', function () { runRowAction(a, url, id, item); }); else node.setAttribute('href', url);
+                if (post) node.addEventListener('click', function () { runRowAction(a, url, id, item); });
+                else if (a.key === 'preview' && url && url.indexOf('/Files/Preview/') === 0) {
+                    node.setAttribute('href', url);
+                    node.addEventListener('click', function (ev) {
+                        ev.preventDefault();
+                        openFormModal(url, (item && item.file) ? String(item.file) : a.label, node);
+                    });
+                } else node.setAttribute('href', url);
                 container.appendChild(el);
             }
             if (item) {

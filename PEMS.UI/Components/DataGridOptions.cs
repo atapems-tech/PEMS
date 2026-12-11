@@ -213,6 +213,8 @@ public sealed record GridSettings
     public string? PreviewUrl { get; init; }
     /// <summary>SCRUM-1249: optional row field displayed as the reading pane header title.</summary>
     public string? TitleField { get; init; }
+    /// <summary>SCRUM-1249: optional row-action keys (e.g. reply, refer) surfaced directly in the reading pane header.</summary>
+    public IReadOnlyList<string>? PaneActions { get; init; }
     /// <summary>The reading pane a user starts with: <c>off</c> (a row opens its page, as before) or <c>side</c> (a row opens beside the list).</summary>
     public string Pane { get; init; } = "off";
     /// <summary>The key of a <c>post</c> row action run quietly when a row is opened (in its page or in the pane), e.g. <c>read</c>; the row loses its emphasis. Empty: no such choice.</summary>

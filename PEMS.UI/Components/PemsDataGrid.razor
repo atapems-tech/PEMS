@@ -23,7 +23,7 @@
         string T(PEMS.UI.Abstractions.TranslatableText t) => Locale.Text(t);
         return new
         {
-            previewUrl = LocalPath(s.PreviewUrl) ? s.PreviewUrl : null, titleField = s.TitleField, pane = s.Pane == "side" ? "side" : "off", markReadAction = s.MarkReadAction, markRead = s.MarkRead,
+            previewUrl = LocalPath(s.PreviewUrl) ? s.PreviewUrl : null, titleField = s.TitleField, paneActions = s.PaneActions, pane = s.Pane == "side" ? "side" : "off", markReadAction = s.MarkReadAction, markRead = s.MarkRead,
             confirmAction = s.ConfirmAction, confirm = s.Confirm, pageSizes = s.PageSizes.Where(n => n > 0).Distinct().Order().ToList(),
             texts = new
             {

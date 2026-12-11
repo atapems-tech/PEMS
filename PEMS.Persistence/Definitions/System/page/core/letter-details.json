@@ -985,10 +985,20 @@
               {
                 "key": "_actions",
                 "type": "actions",
-                "width": 140,
+                "width": 160,
+                "inlineActions": 2,
                 "sortable": false,
                 "filterable": false,
                 "actions": [
+                  {
+                    "key": "preview",
+                    "url": "/Files/Preview/{id}",
+                    "method": "get",
+                    "label": {
+                      "en": "Preview",
+                      "fa": "پیش‌نمایش"
+                    }
+                  },
                   {
                     "key": "download",
                     "url": "/Files/Download/{id}",
