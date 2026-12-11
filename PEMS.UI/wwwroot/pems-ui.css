@@ -152,12 +152,12 @@
 .pems-sidenav__count--danger { background: var(--bs-danger); color: var(--bs-white); font-weight: 600; }
 .pems-sidenav__count--warning { background: var(--bs-warning); color: var(--bs-dark); font-weight: 600; }
 .pems-sidenav__count--neutral { background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; }
-/* SCRUM-1249: dark cartable rail variant + 2-column responsive mailbox layout */
-.pems-mailbox { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); gap: 1rem; align-items: start; }
-.pems-mailbox__rail { display: flex; flex-direction: column; gap: .65rem; padding: .85rem .65rem; border-radius: .65rem; background: var(--pems-sidebar-bg, var(--bs-dark)); color: var(--pems-sidebar-text, var(--bs-light)); min-block-size: calc(100vh - 6.25rem); position: sticky; inset-block-start: .75rem; }
-.pems-mailbox__rail-body { display: flex; flex-direction: column; gap: .65rem; flex: 1 1 auto; }
-.pems-mailbox__footer { margin-block-start: auto; padding-block-start: .65rem; border-block-start: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
-.pems-mailbox__main { min-inline-size: 0; }
+/* SCRUM-1249: dark cartable rail variant + 2-column full-width responsive mailbox layout */
+.pems-mailbox { display: grid; grid-template-columns: 13.75rem minmax(0, 1fr); gap: .75rem; align-items: stretch; inline-size: 100%; }
+.pems-mailbox__rail { display: flex; flex-direction: column; gap: .6rem; padding: .8rem .6rem; border-radius: .65rem; background: var(--pems-sidebar-bg, var(--bs-dark)); color: var(--pems-sidebar-text, var(--bs-light)); min-block-size: calc(100vh - 5.5rem); position: sticky; inset-block-start: .6rem; align-self: start; }
+.pems-mailbox__rail-body { display: flex; flex-direction: column; gap: .6rem; flex: 1 1 auto; }
+.pems-mailbox__footer { margin-block-start: auto; padding-block-start: .6rem; border-block-start: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.pems-mailbox__main { min-inline-size: 0; inline-size: 100%; display: flex; flex-direction: column; }
 .pems-sidenav[data-pems-variant="rail"] .pems-sidenav__heading,
 .pems-sidenav[data-pems-variant="rail"] .pems-sidenav__head-action,
 .pems-sidenav[data-pems-variant="rail"] .pems-sidenav__empty { color: color-mix(in srgb, currentColor 52%, transparent); }

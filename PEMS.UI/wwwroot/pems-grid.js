@@ -207,6 +207,13 @@
         }
         if (!cfg.exportUrl) slot(shell, 'exportBtn').remove();
         if (!viewsKey) slot(shell, 'viewsBtn').remove();
+        var bulkBottom = cfg.bulkPosition === 'bottom';
+        if (bulkBottom) {
+            bulk.classList.add('pems-grid__bulk--bottom');
+            shell.appendChild(bulk);
+            var clearBtnEl = slot(bulk, 'clearBtn');
+            if (clearBtnEl) { clearBtnEl.textContent = '×'; clearBtnEl.setAttribute('title', T.clearSelection || 'Clear'); clearBtnEl.setAttribute('aria-label', T.clearSelection || 'Clear'); }
+        }
 
         // ---- SCRUM-845 (R2 F-e): the Settings button and the reading pane (the scroller and the pane side by side in a body box)
         var pane = null, paneBox = null, paneFrame = null, paneOpen = null, paneTitle = null, paneActiveId = null;
@@ -374,7 +381,11 @@
                     var scale = targetFlex / flexSum;
                     effWidths = vc.map(function (c, idx) {
                         if (c.type === 'actions' || c.pinned) return rawWidths[idx];
-                        var minW = (c.type === 'number' || c.type === 'boolean') ? 56 : 78;
+                        var minW = c.type === 'icon' ? 42
+                            : (c.type === 'number' || c.type === 'bool' || c.type === 'boolean') ? 56
+                            : c.type === 'badge' ? 92
+                            : (c.type === 'date' || c.type === 'due-date') ? 98
+                            : 108;
                         return Math.max(minW, Math.round(rawWidths[idx] * scale));
                     });
                 }
@@ -398,7 +409,8 @@
             var footerH = footer ? footer.offsetHeight : 44;
             var kpiDock = shell.querySelector('.pems-grid__summary-dock');
             var kpiH = kpiDock ? kpiDock.offsetHeight : 0;
-            var target = Math.max(320, Math.floor(window.innerHeight - rect.top - footerH - kpiH - 20));
+            var bulkH = (bulkBottom && bulk && !bulk.hidden) ? bulk.offsetHeight + 6 : 0;
+            var target = Math.max(320, Math.floor(window.innerHeight - rect.top - footerH - kpiH - bulkH - 18));
             scroller.style.blockSize = target + 'px';
             scroller.style.maxBlockSize = target + 'px';
         }
@@ -733,8 +745,8 @@
             statusEl.textContent = shown;
             scroller.setAttribute('aria-rowcount', String(count + 1));
             scroller.setAttribute('aria-colcount', String(vc.length + (cfg.selectable ? 1 : 0)));
-            // Auto-height for small tables (<= 8 rows) so sub-tables do not leave blank white space
-            var isSmall = !singleRow && total !== null && total <= 8;
+            // Auto-height for small sub-tables (<= 8 rows), while fit="viewport" grids keep full-screen height
+            var isSmall = !singleRow && !fitViewport && total !== null && total <= 8;
             if (isSmall !== lastSmallState) {
                 lastSmallState = isSmall;
                 root.classList.toggle('pems-grid--auto-height', isSmall);
@@ -1120,23 +1132,92 @@
             draw();
         }
         function clearSelection() { selection = {}; allMatching = false; }
+        function matchesWhenParam(expr) {
+            if (!expr) return true;
+            var qs = new URLSearchParams(window.location.search || '');
+            return String(expr).split('&').every(function (part) {
+                var idxNe = part.indexOf('!=');
+                if (idxNe > 0) {
+                    var kNe = part.slice(0, idxNe).trim(), vNe = part.slice(idxNe + 2).trim().toLowerCase();
+                    return (qs.get(kNe) || '').trim().toLowerCase() !== vNe;
+                }
+                var idxEq = part.indexOf('=');
+                if (idxEq > 0) {
+                    var kEq = part.slice(0, idxEq).trim(), vEq = part.slice(idxEq + 1).trim().toLowerCase();
+                    return (qs.get(kEq) || '').trim().toLowerCase() === vEq;
+                }
+                return true;
+            });
+        }
         function updateBulk() {
             var n = allMatching ? total : Object.keys(selection).length;
+            var allowed = cfg.bulkActions.filter(function (a) { return matchesWhenParam(a.whenParam); });
+            if (bulkBottom) {
+                bulk.hidden = !cfg.selectable || allowed.length === 0;
+                if (bulk.hidden) return;
+                bulk.classList.toggle('has-selection', n > 0);
+                slot(bulk, 'bulkText').textContent = n === 0 ? (T.selectRows || 'Select rows to act on them') : fmt(T.selected, n);
+                var clearBtn = slot(bulk, 'clearBtn');
+                if (clearBtn) clearBtn.hidden = n === 0;
+                var holder = slot(bulk, 'bulkActions');
+                holder.textContent = '';
+                var primaryActs = allowed.filter(function (a) { return !a.overflow; });
+                var overflowActs = allowed.filter(function (a) { return !!a.overflow; });
+                primaryActs.forEach(function (a) {
+                    var isDanger = a.tone === 'danger';
+                    var b = tpl('dg-bulk-icon', {
+                        button: { attrs: { title: a.label, 'aria-label': a.label } },
+                        icon: { attrs: { class: a.icon ? ('bi ' + a.icon) : 'bi bi-check2' } },
+                        text: a.icon ? '' : a.label
+                    });
+                    var btn = slot(b, 'button');
+                    btn.classList.add(isDanger ? 'btn-outline-danger' : 'btn-outline-secondary');
+                    if (a.icon) btn.classList.add('pems-grid__bulk-btn--icon');
+                    btn.disabled = n === 0;
+                    btn.addEventListener('click', function () { if (n > 0) runBulk(a); });
+                    holder.appendChild(b);
+                });
+                if (overflowActs.length > 0) {
+                    var moreEl = tpl('dg-bulk-more', { label: T.more || 'More' });
+                    var toggleEl = slot(moreEl, 'toggle');
+                    if (n === 0) { moreEl.classList.add('is-disabled'); toggleEl.setAttribute('aria-disabled', 'true'); }
+                    moreEl.addEventListener('toggle', function () { if (n === 0 && moreEl.open) moreEl.open = false; });
+                    var menuEl = slot(moreEl, 'menu');
+                    overflowActs.forEach(function (a) {
+                        var mi = tpl('dg-bulk-menu-item', {
+                            icon: { attrs: { class: a.icon ? ('bi ' + a.icon) : 'bi bi-dot' } },
+                            text: a.label
+                        });
+                        var mbtn = slot(mi, 'button');
+                        if (a.tone === 'danger') mbtn.classList.add('text-danger');
+                        mbtn.disabled = n === 0;
+                        mbtn.addEventListener('click', function () { moreEl.open = false; if (n > 0) runBulk(a); });
+                        menuEl.appendChild(mi);
+                    });
+                    holder.appendChild(moreEl);
+                }
+                if (n > 0 && !allMatching && total && n < total) {
+                    var allLink = tpl('dg-bulk-link', { button: fmt(T.selectAllMatching, total) });
+                    slot(allLink, 'button').addEventListener('click', function () { allMatching = true; draw(); });
+                    holder.appendChild(allLink);
+                }
+                return;
+            }
             bulk.hidden = !cfg.selectable || n === 0;
             if (bulk.hidden) return;
             slot(bulk, 'bulkText').textContent = fmt(T.selected, n);
-            var holder = slot(bulk, 'bulkActions');
-            holder.textContent = '';
+            var holder2 = slot(bulk, 'bulkActions');
+            holder2.textContent = '';
             if (!allMatching && total && n < total) {
-                var all = tpl('dg-bulk-link', { button: fmt(T.selectAllMatching, total) });
-                slot(all, 'button').addEventListener('click', function () { allMatching = true; draw(); });
-                holder.appendChild(all);
+                var all2 = tpl('dg-bulk-link', { button: fmt(T.selectAllMatching, total) });
+                slot(all2, 'button').addEventListener('click', function () { allMatching = true; draw(); });
+                holder2.appendChild(all2);
             }
-            cfg.bulkActions.forEach(function (a) {
-                var b = tpl('dg-bulk-action', { button: a.label });
-                var btn = slot(b, 'button'); btn.classList.add('btn-' + (a.tone || 'primary'));
-                btn.addEventListener('click', function () { runBulk(a); });
-                holder.appendChild(b);
+            allowed.forEach(function (a) {
+                var b2 = tpl('dg-bulk-action', { button: a.label });
+                var btn2 = slot(b2, 'button'); btn2.classList.add('btn-' + (a.tone || 'primary'));
+                btn2.addEventListener('click', function () { runBulk(a); });
+                holder2.appendChild(b2);
             });
         }
         function resolveBulkIds() {

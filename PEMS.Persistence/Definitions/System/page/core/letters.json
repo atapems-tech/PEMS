@@ -839,9 +839,12 @@
               ]
             },
             "selectable": true,
+            "bulkPosition": "bottom",
             "bulkActions": [
               {
                 "key": "read",
+                "icon": "bi-envelope-open",
+                "whenParam": "folder!=Trash",
                 "label": {
                   "en": "Mark as read",
                   "fa": "علامت خوانده‌شده"
@@ -850,6 +853,8 @@
               },
               {
                 "key": "unread",
+                "icon": "bi-envelope",
+                "whenParam": "folder!=Trash",
                 "label": {
                   "en": "Mark as unread",
                   "fa": "علامت خوانده‌نشده"
@@ -858,6 +863,8 @@
               },
               {
                 "key": "star",
+                "icon": "bi-star",
+                "whenParam": "folder!=Trash",
                 "label": {
                   "en": "Star",
                   "fa": "ستاره"
@@ -866,6 +873,8 @@
               },
               {
                 "key": "unstar",
+                "icon": "bi-star-half",
+                "whenParam": "folder!=Trash",
                 "label": {
                   "en": "Unstar",
                   "fa": "حذف ستاره"
@@ -874,6 +883,8 @@
               },
               {
                 "key": "archiveme",
+                "icon": "bi-archive",
+                "whenParam": "folder!=Trash&folder!=Archive",
                 "label": {
                   "en": "Archive for me",
                   "fa": "بایگانی برای من"
@@ -882,6 +893,8 @@
               },
               {
                 "key": "unarchiveme",
+                "icon": "bi-box-arrow-up",
+                "whenParam": "folder=Archive",
                 "label": {
                   "en": "Back to inbox",
                   "fa": "بازگشت به صندوق"
@@ -889,19 +902,9 @@
                 "url": "/a/letter-bulk"
               },
               {
-                "key": "submit",
-                "label": {
-                  "en": "Submit for review",
-                  "fa": "ارسال برای بازبینی"
-                },
-                "url": "/a/letter-bulk",
-                "confirm": {
-                  "en": "Submit the selected drafts for review?",
-                  "fa": "پیش‌نویس‌های انتخاب‌شده برای بازبینی ارسال شوند؟"
-                }
-              },
-              {
                 "key": "trash",
+                "icon": "bi-trash3",
+                "whenParam": "folder!=Trash",
                 "label": {
                   "en": "Move to trash",
                   "fa": "انتقال به سطل زباله"
@@ -915,6 +918,8 @@
               },
               {
                 "key": "restore",
+                "icon": "bi-arrow-counterclockwise",
+                "whenParam": "folder=Trash",
                 "label": {
                   "en": "Restore",
                   "fa": "بازیابی"
@@ -923,6 +928,8 @@
               },
               {
                 "key": "purge",
+                "icon": "bi-x-octagon",
+                "whenParam": "folder=Trash",
                 "label": {
                   "en": "Delete from my trash for good",
                   "fa": "حذف دائمی از سطل زباله‌ی من"
@@ -935,7 +942,25 @@
                 }
               },
               {
+                "key": "submit",
+                "icon": "bi-send-check",
+                "overflow": true,
+                "whenParam": "folder!=Trash",
+                "label": {
+                  "en": "Submit for review",
+                  "fa": "ارسال برای بازبینی"
+                },
+                "url": "/a/letter-bulk",
+                "confirm": {
+                  "en": "Submit the selected drafts for review?",
+                  "fa": "پیش‌نویس‌های انتخاب‌شده برای بازبینی ارسال شوند؟"
+                }
+              },
+              {
                 "key": "archive",
+                "icon": "bi-box-seam",
+                "overflow": true,
+                "whenParam": "folder!=Trash",
                 "label": {
                   "en": "Archive",
                   "fa": "آرشیو"
@@ -949,6 +974,10 @@
               }
             ],
             "texts": {
+              "selectRows": {
+                "en": "Select letters to act on them",
+                "fa": "برای انجام عملیات، نامه‌ها را انتخاب کنید"
+              },
               "search": {
                 "en": "Search",
                 "fa": "جستجو"
@@ -1039,7 +1068,7 @@
               },
               {
                 "key": "subject",
-                "width": 360,
+                "width": 280,
                 "href": "/p/letter-details?id={id}",
                 "subtitleKey": "snippet",
                 "header": {
@@ -1049,12 +1078,12 @@
               },
               {
                 "key": "number",
-                "width": 130
+                "width": 115
               },
               {
                 "key": "type",
                 "type": "badge",
-                "width": 105,
+                "width": 98,
                 "tones": {
                   "Incoming": "info",
                   "Outgoing": "primary",
@@ -1073,7 +1102,7 @@
               },
               {
                 "key": "senderReceiver",
-                "width": 185,
+                "width": 155,
                 "showAvatar": true,
                 "header": {
                   "en": "Sender / Receiver",
@@ -1084,6 +1113,7 @@
                 "key": "myRole",
                 "width": 64,
                 "type": "badge",
+                "hidden": true,
                 "tones": {
                   "To": "primary",
                   "Cc": "neutral"
@@ -1096,7 +1126,7 @@
               {
                 "key": "status",
                 "type": "badge",
-                "width": 140,
+                "width": 120,
                 "tones": {
                   "Draft": "neutral",
                   "PendingApproval": "warning",
@@ -1167,6 +1197,7 @@
                 "type": "number",
                 "icon": "bi-paperclip",
                 "hideZero": true,
+                "hidden": true,
                 "header": {
                   "en": "Attachments",
                   "fa": "پیوست‌ها"
@@ -1199,7 +1230,7 @@
               {
                 "key": "_actions",
                 "type": "actions",
-                "width": 175,
+                "width": 152,
                 "inlineActions": 4,
                 "revealOnHover": true,
                 "sortable": false,

@@ -82,6 +82,12 @@ public sealed record GridBulkAction
     public string? FormUrl { get; init; }
     public TranslatableText? Confirm { get; init; }
     public string Tone { get; init; } = "primary";
+    /// <summary>SCRUM-1249: optional Bootstrap icon class for compact icon-button bulk bars (e.g. <c>bi-trash3</c>).</summary>
+    public string? Icon { get; init; }
+    /// <summary>SCRUM-1249: when true, places this bulk action inside the <c>More</c> dropdown of a bottom bulk bar.</summary>
+    public bool Overflow { get; init; }
+    /// <summary>SCRUM-1249: optional query-param visibility condition (<c>folder=Trash</c>, <c>folder!=Trash&amp;folder!=Archive</c>); hidden when it does not match.</summary>
+    public string? WhenParam { get; init; }
 }
 
 /// <summary>
@@ -116,6 +122,8 @@ public sealed record GridTexts
     public TranslatableText Error { get; init; } = TranslatableText.Of(("en", "Could not load"), ("fa", "بارگذاری نشد"));
     public TranslatableText Rows { get; init; } = TranslatableText.Of(("en", "{0} rows"), ("fa", "{0} ردیف"));
     public TranslatableText Selected { get; init; } = TranslatableText.Of(("en", "{0} selected"), ("fa", "{0} انتخاب شد"));
+    /// <summary>SCRUM-1249: muted prompt shown in a persistent bottom bulk bar when no rows are selected.</summary>
+    public TranslatableText SelectRows { get; init; } = TranslatableText.Of(("en", "Select rows to act on them"), ("fa", "برای انجام عملیات، ردیف‌ها را انتخاب کنید"));
     public TranslatableText SelectAllMatching { get; init; } = TranslatableText.Of(("en", "Select all {0}"), ("fa", "انتخاب همه {0}"));
     public TranslatableText ClearSelection { get; init; } = TranslatableText.Of(("en", "Clear"), ("fa", "پاک کردن"));
     public TranslatableText Filter { get; init; } = TranslatableText.Of(("en", "Filter"), ("fa", "فیلتر"));
@@ -190,6 +198,8 @@ public sealed record DataGridOptions : FrameOptions
     public GridRowDetail? RowDetail { get; init; }
     /// <summary>SCRUM-1249: optional row field holding a semantic row tone (<c>danger</c>, <c>warning</c>, <c>muted</c>, <c>strikethrough</c>).</summary>
     public string? RowToneField { get; init; }
+    /// <summary>SCRUM-1249: <c>bottom</c> pins a minimal persistent bulk action bar at the bottom of the grid (matching reference cartable); null/<c>top</c> keeps baseline.</summary>
+    public string? BulkPosition { get; init; }
 }
 
 /// <summary>

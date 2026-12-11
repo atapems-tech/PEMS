@@ -427,6 +427,20 @@
               }
             ]
           },
+          "selectRows": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
           "selectAllMatching": {
             "oneOf": [
               {
@@ -740,6 +754,21 @@
             },
             "tone": {
               "type": "string"
+            },
+            "icon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "overflow": {
+              "type": "boolean"
+            },
+            "whenParam": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
@@ -1132,6 +1161,12 @@
           "null"
         ]
       },
+      "bulkPosition": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
       "attributes": {
         "type": [
           "object",
@@ -1315,6 +1350,7 @@
     "settings",
     "rowDetail",
     "rowToneField",
+    "bulkPosition",
     "attributes"
   ]
 }

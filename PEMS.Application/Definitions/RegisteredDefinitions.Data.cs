@@ -594,6 +594,10 @@ public static partial class RegisteredDefinitions
                   "type": "string",
                   "description": "A row property naming a semantic row tone (danger, warning, muted, strikethrough)"
                 },
+                "bulkPosition": {
+                  "type": "string",
+                  "description": "Bulk bar placement: top (default) or bottom (persistent minimal bottom bar)"
+                },
                 "keys": {
                   "type": "array",
                   "description": "Keyboard shortcuts (key, label, and one of action: a row action key, href: a path, command: next, prev, select, open, search, density, clear, help)"
@@ -651,6 +655,7 @@ public static partial class RegisteredDefinitions
                       "bulkActions": "${bulkActions}",
                       "emphasisField": "${emphasisField}",
                       "rowToneField": "${rowToneField}",
+                      "bulkPosition": "${bulkPosition}",
                       "keys": "${keys}",
                       "facets": "${facets}",
                       "dockLinks": "${dockLinks}"
