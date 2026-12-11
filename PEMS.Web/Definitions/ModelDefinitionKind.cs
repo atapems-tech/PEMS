@@ -15,9 +15,9 @@ public sealed class ModelDefinitionKind : IDefinitionKind
 
     public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { "text", "number", "decimal", "date", "datetime", "bool", "user", "file", "choice", "status", "lookup" };
 
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow" };
+    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders" };
     private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal)
-        { "slug", "type", "title", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write" };
+        { "slug", "type", "title", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup" };
     private static readonly HashSet<string> ChoiceProperties = new(StringComparer.Ordinal) { "slug", "title" };
     private static readonly HashSet<string> IndexProperties = new(StringComparer.Ordinal) { "fields", "unique" };
 
@@ -74,6 +74,7 @@ public sealed class ModelDefinitionKind : IDefinitionKind
             foreach (var access in new[] { "read", "write" })
                 if (f[access] is { } roles && (roles is not JsonArray roleList || roleList.Count == 0 || roleList.Any(r => KindChecks.Str(r) is not { Length: > 0 and <= 256 })))
                     errors.Add(new(at + "/" + access, "wrong-type", "Def_Err_Type", access + " is a list of role names."));
+            if (type is not null) RecordRollups.Validate(f, type, at, errors);   // SCRUM-1260: a total of child rows, as a record type's rollup field
             if (type == "text" && maxLength is null && f["multiline"] is JsonValue ml && ml.TryGetValue<bool>(out var multi) && multi && slug is not null) unindexable.Add(slug);
             if (f["choices"] is { } choices)
             {
@@ -91,6 +92,12 @@ public sealed class ModelDefinitionKind : IDefinitionKind
                 }
             }
         }
+
+        // SCRUM-1260: the save rules, the global search and the daily reminders of the model, checked as a record type's against the model's own slugs
+        var parsed = ModelRecords.Parse("model", "draft", root);
+        RecordRules.Validate(root["rules"], parsed, errors);
+        RecordSearch.Validate(root["search"], parsed, errors);
+        RecordReminders.Validate(root["reminders"], parsed, errors);
 
         var known = slugs.Concat(Slug.SystemColumns).ToHashSet(StringComparer.Ordinal);
         if (root["titleField"] is { } tf && (KindChecks.Str(tf) is not { } title || !known.Contains(title))) errors.Add(new("/titleField", "unknown-field", "Def_Err_UnknownField", "titleField is the slug of a field."));
