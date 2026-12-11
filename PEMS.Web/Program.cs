@@ -356,6 +356,7 @@ builder.Services.AddScoped<PEMS.Web.Definitions.DataSourceExecutor>();
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionService, PEMS.Persistence.Services.DefinitionService>();
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionPublished, PEMS.Persistence.Definitions.AdminDefinitionWriter>();   // SCRUM-1252: a module, model, screen or workflow is written to [admin] (first, so the schema reads it)
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionPublished, PEMS.Web.Definitions.ModelSchemaOnPublish>();   // SCRUM-1252: publishing a module or a model applies its schema
+builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionPublished, PEMS.Web.Definitions.ModelPermissionsOnPublish>();   // SCRUM-1258: publishing a model or its workflow adds its permissions m.x.read, m.x.write, m.x.{transition}
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionDrafted, PEMS.Persistence.Definitions.ChangeSetDraftTracker>();   // SCRUM-1257: a draft of the four kinds goes into its author's open change set
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionShipper>(sp => (PEMS.Persistence.Services.DefinitionService)sp.GetRequiredService<PEMS.Application.Definitions.IDefinitionService>());
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionPreflight>(sp => (PEMS.Persistence.Services.DefinitionService)sp.GetRequiredService<PEMS.Application.Definitions.IDefinitionService>());   // SCRUM-797
