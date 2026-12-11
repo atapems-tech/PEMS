@@ -192,8 +192,8 @@ public static class ModelSchemaPlanner
 /// </summary>
 public static class ModelSchemaApplier
 {
-    /// <summary>The admin module's own models, read from the shipped files before anything else (the bootstrap, design §3.4c); empty until the admin module ships.</summary>
-    public static Func<IServiceProvider, IReadOnlyList<PublishedDefinition>> Bootstrap { get; set; } = _ => [];
+    /// <summary>The admin module's own models, read from the shipped files before anything else (the bootstrap, design §3.4c, <see cref="AdminModule"/>); a test may replace it.</summary>
+    public static Func<IServiceProvider, IReadOnlyList<PublishedDefinition>> Bootstrap { get; set; } = _ => AdminModule.ShippedModels();
 
     /// <summary>Every module with models.</summary>
     public static Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, CancellationToken ct = default) => ApplyAsync(services, null, "system", ct);

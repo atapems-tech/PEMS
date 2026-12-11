@@ -1,0 +1,142 @@
+{
+  "kind": "model",
+  "key": "admin.definition-grant",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دسترسی‌های تعریف",
+    "en": "Definition grants"
+  },
+  "description": {
+    "fa": "چه نقشی می‌تواند تعریفی را باز کند یا تغییر دهد.",
+    "en": "Who may open or change a definition."
+  },
+  "payload": {
+    "fields": [
+      {
+        "slug": "kind",
+        "type": "choice",
+        "title": {
+          "fa": "نوع تعریف",
+          "en": "Definition kind"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "module",
+            "title": {
+              "fa": "ماژول",
+              "en": "Module"
+            }
+          },
+          {
+            "slug": "model",
+            "title": {
+              "fa": "مدل",
+              "en": "Model"
+            }
+          },
+          {
+            "slug": "screen",
+            "title": {
+              "fa": "صفحه",
+              "en": "Screen"
+            }
+          },
+          {
+            "slug": "workflow",
+            "title": {
+              "fa": "گردش‌کار",
+              "en": "Workflow"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "module",
+        "type": "text",
+        "title": {
+          "fa": "ماژول",
+          "en": "Module"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "model",
+        "type": "text",
+        "title": {
+          "fa": "مدل",
+          "en": "Model"
+        },
+        "maxLength": 60
+      },
+      {
+        "slug": "slug",
+        "type": "text",
+        "title": {
+          "fa": "شناسه",
+          "en": "Slug"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "role",
+        "type": "text",
+        "title": {
+          "fa": "نقش",
+          "en": "Role"
+        },
+        "maxLength": 256,
+        "required": true
+      },
+      {
+        "slug": "effect",
+        "type": "choice",
+        "title": {
+          "fa": "اثر",
+          "en": "Effect"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "allow",
+            "title": {
+              "fa": "اجازه",
+              "en": "Allow"
+            }
+          },
+          {
+            "slug": "deny",
+            "title": {
+              "fa": "منع",
+              "en": "Deny"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "reason",
+        "type": "text",
+        "title": {
+          "fa": "دلیل",
+          "en": "Reason"
+        },
+        "maxLength": 500
+      }
+    ],
+    "indexes": [
+      {
+        "fields": [
+          "kind",
+          "module",
+          "model",
+          "slug",
+          "role"
+        ],
+        "unique": true
+      }
+    ]
+  }
+}

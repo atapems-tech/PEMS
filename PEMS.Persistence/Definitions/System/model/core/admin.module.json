@@ -1,0 +1,134 @@
+{
+  "kind": "model",
+  "key": "admin.module",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ماژول‌ها",
+    "en": "Modules"
+  },
+  "description": {
+    "fa": "یک ردیف برای هر ماژول با تعریف منتشرشدهٔ آن؛ شِمای SQL ماژول با شناسهٔ آن نام می‌گیرد.",
+    "en": "One row per module with its published definition; the module's SQL schema is named by its slug."
+  },
+  "payload": {
+    "titleField": "slug",
+    "fields": [
+      {
+        "slug": "slug",
+        "type": "text",
+        "title": {
+          "fa": "شناسه",
+          "en": "Slug"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "module",
+        "type": "text",
+        "title": {
+          "fa": "ماژول",
+          "en": "Module"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 1000,
+        "required": true
+      },
+      {
+        "slug": "origin",
+        "type": "choice",
+        "title": {
+          "fa": "منشأ",
+          "en": "Origin"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "system",
+            "title": {
+              "fa": "سیستم",
+              "en": "System"
+            }
+          },
+          {
+            "slug": "customer",
+            "title": {
+              "fa": "مشتری",
+              "en": "Customer"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "is-customized",
+        "type": "bool",
+        "title": {
+          "fa": "سفارشی‌شده",
+          "en": "Customized"
+        }
+      },
+      {
+        "slug": "payload",
+        "type": "text",
+        "title": {
+          "fa": "محتوا",
+          "en": "Content"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "slug": "version",
+        "type": "number",
+        "title": {
+          "fa": "نسخه",
+          "en": "Version"
+        },
+        "required": true
+      },
+      {
+        "slug": "order",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      },
+      {
+        "slug": "is-enabled",
+        "type": "bool",
+        "title": {
+          "fa": "فعال",
+          "en": "Enabled"
+        }
+      },
+      {
+        "slug": "license",
+        "type": "text",
+        "title": {
+          "fa": "کلید مجوز",
+          "en": "Licence key"
+        },
+        "maxLength": 100
+      }
+    ],
+    "indexes": [
+      {
+        "fields": [
+          "slug"
+        ],
+        "unique": true
+      }
+    ]
+  }
+}

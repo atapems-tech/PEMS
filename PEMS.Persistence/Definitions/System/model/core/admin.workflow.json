@@ -1,0 +1,120 @@
+{
+  "kind": "model",
+  "key": "admin.workflow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گردش‌کارها",
+    "en": "Workflows"
+  },
+  "description": {
+    "fa": "یک ردیف برای گردش‌کار هر مدل؛ هر مدل حداکثر یک گردش‌کار دارد.",
+    "en": "One row per model's workflow; a model has one workflow at most."
+  },
+  "payload": {
+    "titleField": "slug",
+    "fields": [
+      {
+        "slug": "slug",
+        "type": "text",
+        "title": {
+          "fa": "شناسه",
+          "en": "Slug"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "module",
+        "type": "text",
+        "title": {
+          "fa": "ماژول",
+          "en": "Module"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 1000,
+        "required": true
+      },
+      {
+        "slug": "origin",
+        "type": "choice",
+        "title": {
+          "fa": "منشأ",
+          "en": "Origin"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "system",
+            "title": {
+              "fa": "سیستم",
+              "en": "System"
+            }
+          },
+          {
+            "slug": "customer",
+            "title": {
+              "fa": "مشتری",
+              "en": "Customer"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "is-customized",
+        "type": "bool",
+        "title": {
+          "fa": "سفارشی‌شده",
+          "en": "Customized"
+        }
+      },
+      {
+        "slug": "payload",
+        "type": "text",
+        "title": {
+          "fa": "محتوا",
+          "en": "Content"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "slug": "version",
+        "type": "number",
+        "title": {
+          "fa": "نسخه",
+          "en": "Version"
+        },
+        "required": true
+      },
+      {
+        "slug": "model",
+        "type": "text",
+        "title": {
+          "fa": "مدل",
+          "en": "Model"
+        },
+        "maxLength": 60,
+        "required": true
+      }
+    ],
+    "indexes": [
+      {
+        "fields": [
+          "module",
+          "model"
+        ],
+        "unique": true
+      }
+    ]
+  }
+}

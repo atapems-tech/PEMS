@@ -1,0 +1,109 @@
+{
+  "kind": "model",
+  "key": "admin.change-set",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بسته‌های تغییر",
+    "en": "Change sets"
+  },
+  "description": {
+    "fa": "واحد انتشار: نام، مالک، وضعیت، منتشرکننده و زمان انتشار.",
+    "en": "The unit of publishing: name, owner, status, who published it and when."
+  },
+  "payload": {
+    "titleField": "name",
+    "fields": [
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "fa": "نام",
+          "en": "Name"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "maxLength": 2000
+      },
+      {
+        "slug": "owner",
+        "type": "user",
+        "title": {
+          "fa": "مالک",
+          "en": "Owner"
+        },
+        "required": true
+      },
+      {
+        "slug": "status",
+        "type": "choice",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "open",
+            "title": {
+              "fa": "باز",
+              "en": "Open"
+            }
+          },
+          {
+            "slug": "ready",
+            "title": {
+              "fa": "آمادهٔ انتشار",
+              "en": "Ready to publish"
+            }
+          },
+          {
+            "slug": "published",
+            "title": {
+              "fa": "منتشرشده",
+              "en": "Published"
+            }
+          },
+          {
+            "slug": "undone",
+            "title": {
+              "fa": "برگشت‌خورده",
+              "en": "Undone"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "published-by",
+        "type": "user",
+        "title": {
+          "fa": "منتشرکننده",
+          "en": "Published by"
+        }
+      },
+      {
+        "slug": "published-at",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان انتشار",
+          "en": "Published at"
+        }
+      }
+    ],
+    "indexes": [
+      {
+        "fields": [
+          "status"
+        ]
+      }
+    ]
+  }
+}
