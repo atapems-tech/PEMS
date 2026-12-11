@@ -20,12 +20,28 @@ public sealed record ChangeSetText(string En, string Fa)
     public TranslatableText Text => TranslatableText.Of(("en", En), ("fa", Fa));
 
     public string In(string? culture) => culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? Fa : En;
+
+    /// <summary>SCRUM-1279: a text in both languages as a change-set text.</summary>
+    public static ChangeSetText From(TranslatableText text) => new(DefaultTexts.In(text, "en"), DefaultTexts.In(text, "fa"));
+
+    /// <summary>SCRUM-1279: an engine text of default-texts.json by key, its placeholders filled (<see cref="DefaultTexts.Format"/>).</summary>
+    public static ChangeSetText Of(string key, params object?[] args) => From(DefaultTexts.Format(key, args));
 }
 
 /// <summary>The sections of the check page.</summary>
 public static class ChangeSetSections
 {
     public const string Validation = "validation", Impact = "impact", Preview = "preview", Sql = "sql";
+
+    public static readonly IReadOnlyList<string> All = [Validation, Impact, Preview, Sql];
+}
+
+/// <summary>SCRUM-1279: the severities of a finding; a <see cref="Blocked"/> finding stops the publish.</summary>
+public static class ChangeSetSeverities
+{
+    public const string Ok = "ok", Info = "info", Warning = "warning", Blocked = "blocked";
+
+    public static readonly IReadOnlyList<string> All = [Ok, Info, Warning, Blocked];
 }
 
 /// <summary>One line of the check: its section, the item (kind and key, or the SQL target), <c>ok</c>, <c>info</c>, <c>warning</c> or <c>blocked</c>, the message, a link and the SQL.</summary>
@@ -34,9 +50,9 @@ public sealed record ChangeSetFinding(string Section, string Item, string Severi
 /// <summary>What the check of a set found; a finding that is <c>blocked</c> stops the publish.</summary>
 public sealed record ChangeSetCheck(ChangeSetRow Set, IReadOnlyList<ChangeSetItem> Items, IReadOnlyList<ChangeSetFinding> Findings)
 {
-    public IReadOnlyList<ChangeSetItem> Drafts => Items.Where(i => i.Status == "draft").ToList();
+    public IReadOnlyList<ChangeSetItem> Drafts => Items.Where(i => i.Status == ChangeSetItemStatus.Draft).ToList();
 
-    public bool Blocked => Findings.Any(f => f.Severity == "blocked");
+    public bool Blocked => Findings.Any(f => f.Severity == ChangeSetSeverities.Blocked);
 }
 
 /// <summary>What an action on a set did, in both languages.</summary>
@@ -45,6 +61,12 @@ public sealed record ChangeSetOutcome(bool Ok, ChangeSetText Message)
     public static ChangeSetOutcome Done(string en, string fa) => new(true, new(en, fa));
 
     public static ChangeSetOutcome Refused(string en, string fa) => new(false, new(en, fa));
+
+    /// <summary>SCRUM-1279: done, with an engine text of default-texts.json.</summary>
+    public static ChangeSetOutcome Done(ChangeSetText message) => new(true, message);
+
+    /// <summary>SCRUM-1279: refused, with an engine text of default-texts.json.</summary>
+    public static ChangeSetOutcome Refused(ChangeSetText message) => new(false, message);
 }
 
 /// <summary>Check, send, publish and undo of one change set; see the note at the top of the file. Scoped: it shares the request's database context (and so its transaction).</summary>
@@ -64,9 +86,9 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
         var set = await ChangeSetTables.GetAsync(db, id, ct);
         if (set is null) return null;
         var items = await ChangeSetTables.ItemsAsync(db, id, ct);
-        var drafts = items.Where(i => i.Status == "draft").ToList();
+        var drafts = items.Where(i => i.Status == ChangeSetItemStatus.Draft).ToList();
         var findings = new List<ChangeSetFinding>();
-        if (drafts.Count == 0) findings.Add(new(ChangeSetSections.Validation, "", "info", Nothing.Message));
+        if (drafts.Count == 0) findings.Add(new(ChangeSetSections.Validation, "", ChangeSetSeverities.Info, Nothing.Message));
         var members = drafts.Select(d => (d.Kind, d.Key)).ToHashSet();
         var modules = new HashSet<string>(StringComparer.Ordinal);
         var draftModels = new List<PublishedDefinition>();
@@ -77,8 +99,7 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
             var draft = defId is null ? null : await definitions.GetDraftAsync(defId.Value, ct);
             if (draft is not { Success: true })
             {
-                findings.Add(new(ChangeSetSections.Validation, item, "blocked", new("There is no open draft any more: it was published or discarded outside the set.",
-                    "دیگر پیش‌نویس بازی نیست: بیرون از بسته منتشر یا کنار گذاشته شد.")));
+                findings.Add(new(ChangeSetSections.Validation, item, ChangeSetSeverities.Blocked, ChangeSetText.Of("changeSet.noDraft")));
                 continue;
             }
             var payload = draft.Value!.PayloadJson;
@@ -92,31 +113,32 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
                 foreach (var check in keyedChecks.Where(c => c.Kind == d.Kind))
                     errors.AddRange(await check.CheckAsync("core", d.Key, payload, ct));
             foreach (var e in errors)
-                findings.Add(new(ChangeSetSections.Validation, item, "blocked", new($"{e.Pointer} {e.Message}".Trim(), $"نادرست در {e.Pointer}: {e.Message}")));
+            {
+                var invalid = ChangeSetText.Of("changeSet.invalid", e.Pointer, e.Message);
+                findings.Add(new(ChangeSetSections.Validation, item, ChangeSetSeverities.Blocked, invalid with { En = invalid.En.Trim() }));
+            }
             foreach (var (parentKind, parentKey) in Parents(d))
                 if (!members.Contains((parentKind, parentKey)) && await cache.GetPublishedAsync(parentKind, parentKey, "core", ct) is null)
-                    findings.Add(new(ChangeSetSections.Validation, item, "blocked", new($"The {parentKind} '{parentKey}' is neither published nor in this change set.",
-                        $"{parentKind} «{parentKey}» نه منتشر شده و نه در این بسته است.")));
-            if (errors.Count == 0) findings.Add(new(ChangeSetSections.Validation, item, "ok", new("The draft is valid.", "پیش‌نویس معتبر است.")));
+                    findings.Add(new(ChangeSetSections.Validation, item, ChangeSetSeverities.Blocked, ChangeSetText.Of("changeSet.parentMissing", parentKind, parentKey)));
+            if (errors.Count == 0) findings.Add(new(ChangeSetSections.Validation, item, ChangeSetSeverities.Ok, new("The draft is valid.", "پیش‌نویس معتبر است.")));
 
             // 2. impact: the publish precheck (a reference to another draft of the set counts as there), a field taken out of a model, and who uses the definition
             var report = await impact.PrecheckPublishAsync(defId!.Value, ct);
             foreach (var i in report.Items.Where(i => i.Severity != "safe" && !InSet(i.Path, members)))
-                findings.Add(new(ChangeSetSections.Impact, item, i.Severity == "blocked" ? "blocked" : "warning", new($"{i.Path}: {i.Message}", $"{i.Path}: {i.Message}")));
+                findings.Add(new(ChangeSetSections.Impact, item, i.Severity == "blocked" ? ChangeSetSeverities.Blocked : ChangeSetSeverities.Warning, new($"{i.Path}: {i.Message}", $"{i.Path}: {i.Message}")));
             foreach (var field in await RemovedFieldsAsync(d, payload, ct))
-                findings.Add(new(ChangeSetSections.Impact, item, "warning", new($"The field '{field}' is no longer in the model; its column and data stay. To hide it, mark it retired instead.",
-                    $"فیلد «{field}» دیگر در مدل نیست؛ ستون و داده‌اش می‌ماند. برای پنهان کردن، آن را بازنشسته (retired) کنید.")));
+                findings.Add(new(ChangeSetSections.Impact, item, ChangeSetSeverities.Warning, ChangeSetText.Of("changeSet.fieldRemoved", field)));
             var users = await impact.UsedByAsync(d.Kind, d.Key, ct);
             foreach (var u in users.Take(20))
-                findings.Add(new(ChangeSetSections.Impact, item, "info", new($"Used by {u.Kind} {u.Key} ({u.Role}).", $"به کار رفته در {u.Kind} {u.Key} ({u.Role}).")));
+                findings.Add(new(ChangeSetSections.Impact, item, ChangeSetSeverities.Info, new($"Used by {u.Kind} {u.Key} ({u.Role}).", $"به کار رفته در {u.Kind} {u.Key} ({u.Role}).")));
             if (users.Count > 20)
-                findings.Add(new(ChangeSetSections.Impact, item, "info", new($"And {users.Count - 20} more users.", $"و {users.Count - 20} مورد دیگر.")));
+                findings.Add(new(ChangeSetSections.Impact, item, ChangeSetSeverities.Info, new($"And {users.Count - 20} more users.", $"و {users.Count - 20} مورد دیگر.")));
 
             // 3. preview: the draft in the editor, and its address once published
-            findings.Add(new(ChangeSetSections.Preview, item, "info", new("Open the draft in the editor.", "باز کردن پیش‌نویس در ویرایشگر."),
+            findings.Add(new(ChangeSetSections.Preview, item, ChangeSetSeverities.Info, new("Open the draft in the editor.", "باز کردن پیش‌نویس در ویرایشگر."),
                 $"/p/definition-editor?ref={Uri.EscapeDataString(d.Reference)}&pointer=%2F"));
             if (Address(d) is { } address)
-                findings.Add(new(ChangeSetSections.Preview, item, "info", new($"Its address once published: {address}", $"نشانی آن پس از انتشار: {address}"), address));
+                findings.Add(new(ChangeSetSections.Preview, item, ChangeSetSeverities.Info, new($"Its address once published: {address}", $"نشانی آن پس از انتشار: {address}"), address));
 
             if (d.Kind is SlugKinds.Module or SlugKinds.Model) modules.Add(d.Module);
             if (d.Kind == SlugKinds.Model) draftModels.Add(new PublishedDefinition(d.Kind, d.Key, "core", d.Version, payload, draft.Value.Info.ContentHash));
@@ -127,10 +149,10 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
         {
             var plan = await ModelSchemaApplier.PlanAsync(services, modules, draftModels, ct);
             foreach (var change in plan.Planned)
-                findings.Add(new(ChangeSetSections.Sql, change.Target, "info", SqlNote(change.Change), Sql: change.Sql));
+                findings.Add(new(ChangeSetSections.Sql, change.Target, ChangeSetSeverities.Info, SqlNote(change.Change), Sql: change.Sql));
             foreach (var problem in plan.Problems)
-                findings.Add(new(ChangeSetSections.Sql, "", "warning", new($"Not done live: {problem}", $"به‌صورت زنده انجام نمی‌شود: {problem}")));
-            if (plan.Planned.Count == 0) findings.Add(new(ChangeSetSections.Sql, "", "ok", new("No schema change.", "تغییری در شِما نیست.")));
+                findings.Add(new(ChangeSetSections.Sql, "", ChangeSetSeverities.Warning, new($"Not done live: {problem}", $"به‌صورت زنده انجام نمی‌شود: {problem}")));
+            if (plan.Planned.Count == 0) findings.Add(new(ChangeSetSections.Sql, "", ChangeSetSeverities.Ok, new("No schema change.", "تغییری در شِما نیست.")));
         }
         return new ChangeSetCheck(set, items, findings);
     }
@@ -241,13 +263,11 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
             {
                 rolledBack.AddRange(run.Done);
                 var first = run.Done.First(r => r.Result == "failed");
-                return ChangeSetOutcome.Refused($"The schema could not be changed ({first.Change.Change} {first.Change.Target}: {first.Error}); nothing was published.",
-                    $"شِما تغییر نکرد ({first.Change.Change} {first.Change.Target}: {first.Error})؛ چیزی منتشر نشد.");
+                return ChangeSetOutcome.Refused(ChangeSetText.Of("changeSet.schemaFailed", first.Change.Change, first.Change.Target, first.Error));
             }
             return await ChangeSetTables.SetStatusAsync(db, id, [ChangeSetStatus.Open, ChangeSetStatus.Ready], ChangeSetStatus.Published, actor, ct) ? null : Moved;
         }, ct);
-        return failure ?? ChangeSetOutcome.Done($"The change set was published: {drafts.Count} definition(s), with the schema of {modules.Count} module(s).",
-            $"بسته منتشر شد: {drafts.Count} تعریف، همراه با شِمای {modules.Count} ماژول.");
+        return failure ?? ChangeSetOutcome.Done(ChangeSetText.Of("changeSet.published", drafts.Count, modules.Count));
     }
 
     // ------------------------------------------------------------------ one definition (SCRUM-1261)
@@ -274,11 +294,9 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
             set = await ChangeSetTables.SetOfDraftAsync(db, summary.Kind, summary.Key, version.PayloadJson, version.Info.Number, ct);
             if (set is null) return null;
         }
-        var others = (await ChangeSetTables.ItemsAsync(db, set.Value, ct)).Count(i => i.Status == "draft" && !(i.Kind == summary.Kind && i.Key == summary.Key));
+        var others = (await ChangeSetTables.ItemsAsync(db, set.Value, ct)).Count(i => i.Status == ChangeSetItemStatus.Draft && !(i.Kind == summary.Kind && i.Key == summary.Key));
         if (others > 0)
-            return ChangeSetOutcome.Refused(
-                $"The draft of {summary.Kind} {summary.Key} is in change set {set} with {others} other draft(s), and a change set is published as a whole: check and publish it at /p/change-set?id={set}.",
-                $"پیش‌نویس {summary.Kind} {summary.Key} با {others} پیش‌نویس دیگر در بستهٔ تغییر {set} است و بسته یک‌جا منتشر می‌شود: آن را در ‎/p/change-set?id={set}‎ بررسی و منتشر کنید.");
+            return ChangeSetOutcome.Refused(ChangeSetText.Of("changeSet.inAnotherSet", summary.Kind, summary.Key, set, others));
         return await PublishAsync(set.Value, actor, ct);
     }
 
@@ -299,7 +317,7 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
         var set = await ChangeSetTables.GetAsync(db, id, ct);
         if (set is null) return Missing;
         if (set.Status != ChangeSetStatus.Published) return ChangeSetOutcome.Refused("Only a published change set can be undone.", "فقط بستهٔ منتشرشده را می‌توان برگرداند.");
-        var items = (await ChangeSetTables.ItemsAsync(db, id, ct)).Where(i => i.Status is "published" or "retired").OrderByDescending(i => ChangeSetTables.Order(i.Kind)).ToList();
+        var items = (await ChangeSetTables.ItemsAsync(db, id, ct)).Where(i => i.Status is ChangeSetItemStatus.Published or ChangeSetItemStatus.Retired).OrderByDescending(i => ChangeSetTables.Order(i.Kind)).ToList();
         if (items.Count == 0) return ChangeSetOutcome.Refused("The change set published nothing to undo.", "این بسته چیزی منتشر نکرده که برگردانده شود.");
 
         var steps = new List<(ChangeSetItem Item, int DefId, long Revision, int? Previous)>();
@@ -312,8 +330,7 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
             var summary = detail.Value!.Summary;
             if (summary.PublishedVersion != item.Version)
             {
-                refusals.Add(new($"{item.Reference}: version {summary.PublishedVersion?.ToString() ?? "-"} is published now, not version {item.Version} of this set; undo or change that first.",
-                    $"{item.Reference}: اکنون نسخهٔ {summary.PublishedVersion?.ToString() ?? "-"} منتشر است، نه نسخهٔ {item.Version} این بسته؛ نخست آن را برگردانید یا تغییر دهید."));
+                refusals.Add(ChangeSetText.Of("changeSet.versionMoved", item.Reference, summary.PublishedVersion?.ToString() ?? "-", item.Version));
                 continue;
             }
             if (summary.HasDraft)
@@ -344,8 +361,7 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
             }
             return await ChangeSetTables.SetStatusAsync(db, id, [ChangeSetStatus.Published], ChangeSetStatus.Undone, actor, ct) ? null : Moved;
         }, ct);
-        return failure ?? ChangeSetOutcome.Done("The change set was undone: the previous versions are published again. Added columns stay and the new fields are retired (hidden); no data was lost.",
-            "بسته برگردانده شد: نسخه‌های پیشین دوباره منتشر شدند. ستون‌های افزوده می‌مانند و فیلدهای تازه بازنشسته (پنهان) شدند؛ داده‌ای از دست نرفت.");
+        return failure ?? ChangeSetOutcome.Done(ChangeSetText.Of("changeSet.undone"));
     }
 
     /// <summary>A model goes back to its previous version plus the fields the set added, retired; without added fields it is a plain rollback.</summary>
@@ -455,9 +471,8 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
 
     private static ChangeSetOutcome BlockedBy(ChangeSetCheck check)
     {
-        var blocked = check.Findings.Where(f => f.Severity == "blocked").ToList();
+        var blocked = check.Findings.Where(f => f.Severity == ChangeSetSeverities.Blocked).ToList();
         var first = blocked[0];
-        return ChangeSetOutcome.Refused($"The check found {blocked.Count} problem(s) that stop the publish; the first: {first.Item} {first.Message.En}",
-            $"بررسی {blocked.Count} مشکل یافت که مانع انتشار است؛ نخستین: {first.Item} {first.Message.Fa}");
+        return ChangeSetOutcome.Refused(ChangeSetText.Of("changeSet.blocked", blocked.Count, first.Item, first.Message.Text));
     }
 }

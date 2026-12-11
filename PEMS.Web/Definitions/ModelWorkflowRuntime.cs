@@ -433,7 +433,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDa
                 rows.Add(new Dictionary<string, object?>
                 {
                     ["part"] = "history", ["instanceId"] = id,
-                    ["title"] = transition is null ? (fa ? "شروع شد" : "Started") : flow.Transitions.FirstOrDefault(x => x.Slug == transition)?.Title(culture) ?? transition,
+                    ["title"] = transition is null ? DefaultTexts.In(DefaultTexts.Text("workflow.started"), fa ? "fa" : "en") : flow.Transitions.FirstOrDefault(x => x.Slug == transition)?.Title(culture) ?? transition,
                     ["detail"] = from is null ? to : to is null ? from : from + " → " + to,
                     ["actor"] = by is not null && actors is not null && actors.TryGetValue(by, out var name) && name.Length > 0 ? name : by,
                     ["comment"] = h.GetValueOrDefault("comment") as string,
