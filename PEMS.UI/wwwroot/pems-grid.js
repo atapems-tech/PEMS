@@ -146,6 +146,39 @@
             pgSize.addEventListener('change', function () { cfg.pageSize = parseInt(pgSize.value, 10) || 50; if (S) { prefs.pageSize = cfg.pageSize; savePrefs(); } reload(true); });
         }
         var singleRow = cfg.pageSize === 1;
+        var searchWrap = shell.querySelector('.pems-grid__search-wrap');
+        var searchBtn = null;
+        if (!singleRow && look.iconTools && searchWrap) {
+            searchWrap.classList.add('pems-grid__search-pop');
+            searchWrap.hidden = true;
+            var toolsForSearch = shell.querySelector('.pems-grid__tools');
+            if (toolsForSearch) {
+                searchBtn = slot(tpl('dg-search-btn', { button: { attrs: { title: T.search, 'aria-label': T.search } } }), 'button');
+                toolsForSearch.insertBefore(searchBtn, toolsForSearch.firstChild);
+            }
+        }
+        function closePopovers(except) {
+            if (except !== 'panel' && !panel.hidden) panel.hidden = true;
+            if (except !== 'search' && searchBtn && searchWrap && !searchWrap.hidden) {
+                searchWrap.hidden = true;
+                searchBtn.setAttribute('aria-pressed', 'false');
+                searchBtn.classList.remove('is-active');
+            }
+            if (except !== 'pageFilters' && dockedPageFilters && !dockedPageFilters.hidden) {
+                dockedPageFilters.hidden = true;
+                if (pageFiltersBtn) { pageFiltersBtn.setAttribute('aria-pressed', 'false'); pageFiltersBtn.classList.remove('is-active'); }
+            }
+        }
+        function openSearchPop() {
+            if (searchBtn && searchWrap) {
+                closePopovers('search');
+                searchWrap.hidden = false;
+                searchBtn.setAttribute('aria-pressed', 'true');
+                searchBtn.classList.add('is-active');
+            }
+            searchEl.focus();
+            searchEl.select();
+        }
         if (singleRow) {
             root.classList.add('pems-grid--single-row');
             if (cols.some(function (c) { return c.type === 'actions'; })) {
@@ -163,6 +196,7 @@
                 var pf = host.querySelector('.pems-page-filters:not([data-pems-docked])');
                 if (pf && pageFiltersBtn && (pf.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
                     pf.setAttribute('data-pems-docked', '1');
+                    pf.classList.add('pems-grid__pf-pop');
                     pf.hidden = true;
                     dockedPageFilters = pf;
                     var tb = shell.querySelector('.pems-grid__toolbar');
@@ -1362,10 +1396,24 @@
             var act = e.target.closest('[data-act]');
             if (!act) return;
             var kind = act.getAttribute('data-act');
-            if (kind === 'pageFilters' && dockedPageFilters) { dockedPageFilters.hidden = !dockedPageFilters.hidden; act.setAttribute('aria-pressed', dockedPageFilters.hidden ? 'false' : 'true'); act.classList.toggle('is-active', !dockedPageFilters.hidden); }
+            if (kind === 'searchToggle' && searchWrap && searchBtn) {
+                var opening = searchWrap.hidden;
+                closePopovers(opening ? 'search' : null);
+                searchWrap.hidden = !opening;
+                searchBtn.setAttribute('aria-pressed', opening ? 'true' : 'false');
+                searchBtn.classList.toggle('is-active', opening);
+                if (opening) { searchEl.focus(); searchEl.select(); }
+            }
+            else if (kind === 'pageFilters' && dockedPageFilters) {
+                var openPf = dockedPageFilters.hidden;
+                closePopovers(openPf ? 'pageFilters' : null);
+                dockedPageFilters.hidden = !openPf;
+                act.setAttribute('aria-pressed', openPf ? 'true' : 'false');
+                act.classList.toggle('is-active', openPf);
+            }
             else if (kind === 'summary' && dockedSummary) { dockedSummary.hidden = !dockedSummary.hidden; act.setAttribute('aria-pressed', dockedSummary.hidden ? 'false' : 'true'); act.classList.toggle('is-active', !dockedSummary.hidden); }
             else if (kind === 'filters') { filterRow.hidden = !filterRow.hidden; act.setAttribute('aria-pressed', filterRow.hidden ? 'false' : 'true'); act.classList.toggle('is-active', !filterRow.hidden); }
-            else if (kind === 'columns' || kind === 'density' || kind === 'views' || (kind === 'settings' && S)) openPanel(kind);
+            else if (kind === 'columns' || kind === 'density' || kind === 'views' || (kind === 'settings' && S)) { closePopovers('panel'); openPanel(kind); }
             else if (kind === 'export') act.setAttribute('href', cfg.exportUrl + (cfg.exportUrl.indexOf('?') < 0 ? '?' : '&') + query(0).toString());
             else if (kind === 'clearSel') { clearSelection(); draw(); }
             else if (kind === 'prevPage' || kind === 'nextPage' || kind === 'firstPage' || kind === 'lastPage') {
@@ -1379,12 +1427,17 @@
             }
         });
         document.addEventListener('click', function (e) {
-            if (!panel.hidden && !shell.contains(e.target)) panel.hidden = true;
+            if (!shell.contains(e.target)) closePopovers(null);
             shell.querySelectorAll('.pems-grid__more[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); });
         });
         var searchTimer;
         searchEl.value = state.search;
-        searchEl.addEventListener('input', function () { clearTimeout(searchTimer); searchTimer = setTimeout(function () { state.search = searchEl.value.trim(); reload(); }, FILTER_DELAY); });
+        if (searchBtn) searchBtn.classList.toggle('has-query', !!state.search);
+        searchEl.addEventListener('input', function () {
+            if (searchBtn) searchBtn.classList.toggle('has-query', !!searchEl.value.trim());
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(function () { state.search = searchEl.value.trim(); reload(); }, FILTER_DELAY);
+        });
 
         // ---- SCRUM-845: keyboard shortcuts (cfg.keys): a row action of the cursor row, a link, or a command; the first grid of a page with keys owns the keyboard
         if (cfg.keys && cfg.keys.length && !document.documentElement.hasAttribute('data-pems-grid-keys')) {
@@ -1404,7 +1457,7 @@
             document.addEventListener('keydown', function (e) {
                 if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || prefs.keys === false) return;
                 var t = e.target;
-                if (t === searchEl && e.key === 'Escape') { searchEl.blur(); panel.hidden = true; e.preventDefault(); return; }
+                if (t === searchEl && e.key === 'Escape') { searchEl.blur(); closePopovers(null); e.preventDefault(); return; }
                 if (t && (t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]') || t.isContentEditable)) return;
                 var openDialog = Array.prototype.some.call(document.querySelectorAll('dialog[open], .modal.show, [role="dialog"], [aria-modal="true"]'), function (d) { return d.offsetParent !== null || d.getClientRects().length > 0; });
                 if (openDialog) return;
@@ -1423,9 +1476,9 @@
                 else if (k.command === 'prev') moveCursor(-1);
                 else if (k.command === 'select') { if (!item || !cfg.selectable) return; var sid = String(item[cfg.idField]); setSelected(sid, !selection[sid]); draw(); }
                 else if (k.command === 'open') { if (!item || (!rowTarget(item) && !paneOn(item))) return; openRow(item, cursor); }
-                else if (k.command === 'search') searchEl.focus();
+                else if (k.command === 'search') openSearchPop();
                 else if (k.command === 'density') { state.density = state.density === 'compact' ? 'comfortable' : 'compact'; offsets = layoutColumns(); draw(); remember(); }
-                else if (k.command === 'clear') { panel.hidden = true; closePane(); clearSelection(); cursor = -1; draw(); }
+                else if (k.command === 'clear') { closePopovers(null); closePane(); clearSelection(); cursor = -1; draw(); }
                 else if (k.command === 'help') openPanel('keys');
                 else if (k.href) window.location.href = k.href;
                 else if (k.action) {
