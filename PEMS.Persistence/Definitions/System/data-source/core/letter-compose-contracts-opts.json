@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "letter-compose-contracts-opts",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Contracts (letter)",
+    "fa": "قراردادها (نامه)"
+  },
+  "description": {
+    "en": "Contracts (letter)",
+    "fa": "قراردادها (نامه)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "entity-options",
+    "parameters": {
+      "entity": "Contract",
+      "value": "ContractId",
+      "label": "ContractNo",
+      "orderBy": "-ContractId",
+      "limit": 200
+    }
+  }
+}

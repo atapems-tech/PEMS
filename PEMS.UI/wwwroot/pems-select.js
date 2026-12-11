@@ -13,7 +13,7 @@
 (function () {
     'use strict';
 
-    var MIN_OPTIONS = 8;   // SCRUM-939 (F-01, Typed Baseline): the baseline threshold; a field with "searchable": true is enhanced whatever its size
+    var MIN_OPTIONS = 2;   // SCRUM-1249: every form/page dropdown is searchable by default (opt out via data-pems-select="off")
     var PAGE_SIZE = 20;
     var body = document.body;
 
@@ -25,7 +25,7 @@
         var flag = select.getAttribute('data-pems-select');
         if (flag === 'off') return false;
         if (flag !== null || isRemote(select)) return true;
-        return select.classList.contains('form-select') && select.options.length >= MIN_OPTIONS;
+        return (select.classList.contains('form-select') || select.classList.contains('pems-input')) && select.options.length >= MIN_OPTIONS;
     }
 
     // inside a modal or a dropdown panel the list opens in place: Bootstrap's focus trap would take the focus back from a list
@@ -98,6 +98,7 @@
             // "-- None --" / "All" stay real, selectable choices; a select without one never offers an empty choice
             // (Tom Select adds a blank <option> for its placeholder, which must not become selectable on a required field)
             allowEmptyOption: hasBlank,
+            plugins: select.multiple ? ['remove_button'] : [],
             maxOptions: null,
             create: false,
             copyClassesToDropdown: false,
@@ -116,7 +117,9 @@
             }
         };
         if (remote) {
-            Object.assign(settings, remoteOptions(select));
+            var ro = remoteOptions(select);
+            if (select.multiple && Array.isArray(ro.plugins) && ro.plugins.indexOf('remove_button') < 0) ro.plugins = ro.plugins.concat(['remove_button']);
+            Object.assign(settings, ro);
             settings.render.option = function (item, escape) {
                 return '<div>' + escape(item.text) + (item.sub ? '<small class="d-block text-muted">' + escape(item.sub) + '</small>' : '') + '</div>';
             };

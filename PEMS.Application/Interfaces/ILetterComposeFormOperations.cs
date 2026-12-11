@@ -9,8 +9,8 @@ public sealed record LetterComposeFormRow(int? LetterId, string RowVersion, int?
     string SenderEmail = "", string SenderPhone = "", string ParentReference = "", string CanManualNumber = "false",
     // SCRUM-845 slice 2: the header of the baseline composer showed the number and the status of a saved draft
     string LetterNumber = "", string Status = "",
-    // SCRUM-1249: collapsible previous-message thread when replying or referring
-    string ParentThread = "");
+    // SCRUM-1249: collapsible previous-message thread when replying or referring + related entity links
+    string ParentThread = "", int? RelatedDocumentId = null, int? RelatedMRId = null, int? ContractId = null);
 
 /// <summary>The answer of a compose command: NewId is the letter id (for the redirect); Error is the translated refusal (all the errors of the check, one per line).</summary>
 public sealed record LetterComposeCommandResult(bool Success, string? Error, int NewId);
@@ -40,13 +40,15 @@ public interface ILetterComposeFormOperations
     Task<LetterComposeCommandResult> SaveAsync(int? letterId, string? rowVersion, int? parentLetterId, string? isReferral, string? letterType, string? category, string? subject, string? body, string? priority,
         string? confidentialityLevel, DateTime? letterDate, string? referenceNumber, int? projectId, int? disciplineId, int? relatedDepartmentId, int? senderDepartmentId, string? toEmployeeIds, string? ccEmployeeIds,
         string? bccEmployeeIds, string? externalReceiver, int? correspondentPartyId, string? responseRequired, DateTime? responseDueDate, string? approvalRequired, string? approverUserIds, string? manualNumber,
-        IReadOnlyList<PEMS.Application.Common.OperationFile>? attachments = null, int? contactGroupId = null, PEMS.Application.Common.OperationFile? recipientList = null, string? autoSave = null);
+        IReadOnlyList<PEMS.Application.Common.OperationFile>? attachments = null, int? contactGroupId = null, PEMS.Application.Common.OperationFile? recipientList = null, string? autoSave = null,
+        int? relatedDocumentId = null, int? relatedMRId = null, int? contractId = null);
 
     [PEMS.Application.Common.PemsOperation("LetterCompose", "Submit", "Correspondence.Create")]
     Task<LetterComposeCommandResult> SubmitAsync(int? letterId, string? rowVersion, int? parentLetterId, string? isReferral, string? letterType, string? category, string? subject, string? body, string? priority,
         string? confidentialityLevel, DateTime? letterDate, string? referenceNumber, int? projectId, int? disciplineId, int? relatedDepartmentId, int? senderDepartmentId, string? toEmployeeIds, string? ccEmployeeIds,
         string? bccEmployeeIds, string? externalReceiver, int? correspondentPartyId, string? responseRequired, DateTime? responseDueDate, string? approvalRequired, string? approverUserIds, string? manualNumber,
-        IReadOnlyList<PEMS.Application.Common.OperationFile>? attachments = null, int? contactGroupId = null, PEMS.Application.Common.OperationFile? recipientList = null);
+        IReadOnlyList<PEMS.Application.Common.OperationFile>? attachments = null, int? contactGroupId = null, PEMS.Application.Common.OperationFile? recipientList = null,
+        int? relatedDocumentId = null, int? relatedMRId = null, int? contractId = null);
 
     [PEMS.Application.Common.PemsOperation("LetterCompose", "Approvers", "Correspondence.Create")]
     Task<List<LetterOption>> ApproversAsync();

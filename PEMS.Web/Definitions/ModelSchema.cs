@@ -718,9 +718,18 @@ public static class ModelSchemaApplier
     /// </summary>
     private static async Task<(bool Ok, int Applied)> RunAllAsync(PEMSDbContext db, IReadOnlyList<SchemaChange> changes, int version, List<SchemaResult> ledger, List<string> problems, CancellationToken ct)
     {
+        if (db.Database.CurrentTransaction is not null)
+            return await RunAllBodyAsync(db, changes, version, ledger, problems, ownsTransaction: false, ct);
+
+        return await db.Database.CreateExecutionStrategy().ExecuteAsync(
+            () => RunAllBodyAsync(db, changes, version, ledger, problems, ownsTransaction: true, ct));
+    }
+
+    private static async Task<(bool Ok, int Applied)> RunAllBodyAsync(PEMSDbContext db, IReadOnlyList<SchemaChange> changes, int version, List<SchemaResult> ledger, List<string> problems, bool ownsTransaction, CancellationToken ct)
+    {
         var results = new List<SchemaResult>();
         var ok = true;
-        await using (var own = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null)
+        await using (var own = ownsTransaction ? await db.Database.BeginTransactionAsync(ct) : null)
         {
             foreach (var change in changes)
                 if (!await RunAsync(db, change, version, results, problems, ct)) { ok = false; break; }
