@@ -39,6 +39,14 @@ public sealed class PemsFieldTagHelper(IPemsComponentRenderer renderer) : TagHel
     [HtmlAttributeName("label-hidden")] public bool LabelHidden { get; set; }
     /// <summary>SCRUM-1013: the value goes back with the form as a hidden input (a return address); nothing is shown.</summary>
     [HtmlAttributeName("hidden")] public bool Hidden { get; set; }
+    /// <summary>SCRUM-1251: a slug field made from the named field (the English name): read-only, it follows that field while the item is a draft.</summary>
+    [HtmlAttributeName("slug-from")] public string? SlugFrom { get; set; }
+    /// <summary>SCRUM-1251: the local address that says whether the slug is free among its siblings (<see cref="FieldSlugCheck"/>).</summary>
+    [HtmlAttributeName("slug-check")] public string? SlugCheck { get; set; }
+    /// <summary>SCRUM-1251: the fields sent with the check, comma separated <c>argument=field</c> (or <c>name</c> when both are the same): the module, model or parent the slug is unique within.</summary>
+    [HtmlAttributeName("slug-scope")] public string? SlugScope { get; set; }
+    /// <summary>SCRUM-1251: the item is published, so the slug is fixed.</summary>
+    [HtmlAttributeName("slug-frozen")] public bool SlugFrozen { get; set; }
 
     [ViewContext, HtmlAttributeNotBound] public ViewContext ViewContext { get; set; } = default!;
 
@@ -75,7 +83,14 @@ public sealed class PemsFieldTagHelper(IPemsComponentRenderer renderer) : TagHel
             Icon = Icon,
             Reveal = Reveal,
             LabelHidden = LabelHidden,
-            Hidden = Hidden
+            Hidden = Hidden,
+            SlugFrom = string.IsNullOrWhiteSpace(SlugFrom) ? null : SlugFrom,
+            SlugCheck = string.IsNullOrWhiteSpace(SlugCheck) ? null : new FieldSlugCheck
+            {
+                Url = SlugCheck,
+                Scope = string.IsNullOrWhiteSpace(SlugScope) ? null : SlugScopeOf(SlugScope)
+            },
+            SlugFrozen = SlugFrozen
         };
 
         TranslatableText? error = null;
@@ -97,6 +112,20 @@ public sealed class PemsFieldTagHelper(IPemsComponentRenderer renderer) : TagHel
         output.TagName = null;
         output.TagMode = TagMode.StartTagAndEndTag;
         output.Content.SetHtmlContent(html);
+    }
+
+    /// <summary>SCRUM-1251: <c>module=moduleSlug, model</c> as argument name to field name (a name alone is both).</summary>
+    private static Dictionary<string, string> SlugScopeOf(string text)
+    {
+        var scope = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var part in text.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            var at = part.IndexOf('=');
+            var argument = at < 0 ? part : part[..at].Trim();
+            var field = at < 0 ? part : part[(at + 1)..].Trim();
+            if (argument.Length > 0 && field.Length > 0) scope[argument] = field;
+        }
+        return scope;
     }
 
     /// <summary>A range bound as a decimal; a bound a decimal cannot hold (double.MaxValue, a date) is no bound for the field.</summary>
