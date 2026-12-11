@@ -20,6 +20,9 @@ namespace PEMS.Web.Definitions;
 /// The required fields, unique rules, defaults and permissions are the record type's already (the record handlers read them). A stored action of <c>"kind": "convention"</c> holds only what
 /// differs: its <c>parameters</c> are merged over the derived ones property by property, any other property replaces the derived one. A stored action of <c>"kind": "handler"</c> is used as it is.
 /// The key stays what forms (<c>actionKey</c>), pages (<c>/a/{key}</c>) and the per-key grants name.
+/// SCRUM-1260: a model has the same conventions under the key <c>{module}.{model}.{verb}</c> (<c>shop.order-line.create</c>): the model published, <c>map</c> over its slugs (not a rollup,
+/// and <c>is-active</c>), <c>success</c> with the model's title, <c>redirect</c> to its list <c>/{module}/{model}</c>. The derived <c>m.x.save</c>, <c>m.x.delete</c> and <c>m.x.export</c> stay the
+/// model defaults'.
 /// </summary>
 public sealed class ActionConventions(IDefinitionStore store)
 {
@@ -27,10 +30,14 @@ public sealed class ActionConventions(IDefinitionStore store)
 
     private static readonly Regex KeyPattern = new("^(?<type>[a-z][a-z0-9]*(?:-[a-z0-9]+)*?)-(?<verb>create|edit|update|toggle|delete)$", RegexOptions.Compiled);
 
-    /// <summary>The record type and the verb a conventional key names; false for any other key.</summary>
+    /// <summary>SCRUM-1260: <c>{module}.{model}.{verb}</c>, slugs.</summary>
+    private static readonly Regex ModelKeyPattern = new("^(?<type>[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)\\.(?<verb>create|edit|update|toggle|delete)$", RegexOptions.Compiled);
+
+    /// <summary>The record type (or the model address m.x, SCRUM-1260) and the verb a conventional key names; false for any other key.</summary>
     public static bool TryParse(string? key, out string recordType, out string verb)
     {
         var m = KeyPattern.Match(key ?? "");
+        if (!m.Success) m = ModelKeyPattern.Match(key ?? "");
         recordType = m.Success ? m.Groups["type"].Value : "";
         verb = m.Success ? m.Groups["verb"].Value : "";
         return m.Success;
@@ -71,16 +78,18 @@ public sealed class ActionConventions(IDefinitionStore store)
         if (!TryParse(key, out var typeKey, out var verb)) return null;
         // only an action a screen uses exists by convention: a record type never gets a delete (or a toggle) that no form or page offers
         if (stored is null && !(await IndexAsync(appKey, ct)).Referenced.Contains(key)) return null;
-        var published = await store.GetPublishedAsync("record-type", typeKey, appKey, ct);
+        var isModel = RecordSql.IsModelKey(typeKey, out var module, out var model);   // SCRUM-1260
+        var published = await store.GetPublishedAsync(isModel ? "model" : "record-type", typeKey, appKey, ct);
         if (published is null) return null;
-        var type = RecordTypeKind.Parse(typeKey, published.PayloadJson);
+        var type = isModel ? ModelRecords.Parse(module, model, published.PayloadJson) : RecordTypeKind.Parse(typeKey, published.PayloadJson);
+        var isActive = RecordSql.SystemName(type, "isActive");
 
         var parameters = new JsonObject { ["recordType"] = typeKey };
         if (verb is "create" or "edit" or "update")
         {
             var map = new JsonObject();
             foreach (var name in await FormFieldsAsync(key, appKey, ct))
-                if ((type.Field(name) is { Rollup: null } || name == "isActive") && !map.ContainsKey(name)) map[name] = name;   // what a record write may set: a field (not a rollup) or isActive
+                if ((type.Field(name) is { Rollup: null } || name == isActive) && !map.ContainsKey(name)) map[name] = name;   // what a record write may set: a field (not a rollup) or isActive (is-active of a model)
             parameters["map"] = map;
         }
         var root = new JsonObject
@@ -89,7 +98,7 @@ public sealed class ActionConventions(IDefinitionStore store)
             ["handler"] = HandlerOf(verb),
             ["parameters"] = parameters,
             ["success"] = Success(verb, published.TitleJson),
-            ["redirect"] = type.ListPage ?? "/p/" + typeKey,
+            ["redirect"] = isModel ? ModelRecords.Address(module, model) : type.ListPage ?? "/p/" + typeKey,
         };
         if (stored is null) return root;
         foreach (var (name, value) in stored)

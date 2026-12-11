@@ -64,6 +64,12 @@ public sealed record ModelFieldInfo(string Slug, string Type, JsonObject Label, 
     /// <summary>SCRUM-1263: the formula the engine works the field out with (the form shows it read-only and the save does not write it).</summary>
     public string? Formula { get; init; }
 
+    /// <summary>SCRUM-1260: a total of child rows the engine keeps (the form shows it read-only and the save does not write it).</summary>
+    public bool Rollup { get; init; }
+
+    /// <summary>SCRUM-1260: the engine writes the field (a formula or a rollup), never a form.</summary>
+    public bool ByEngine => Formula is not null || Rollup;
+
     /// <summary>SCRUM-1263: the roles that may read the field (null = all who read the model); the form hides it from the others.</summary>
     public IReadOnlyList<string>? ReadRoles { get; init; }
 
@@ -95,7 +101,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
             var defaultText = field.Default is JsonValue dv && dv.GetValueKind() is not JsonValueKind.Null && EntityJson.Str(dv) is not ("$now" or "$utcnow" or "$user")
                 ? (EntityJson.Str(dv) ?? dv.ToJsonString()) : null;
             fields.Add(new ModelFieldInfo(field.Name, field.Type, ModelTexts.Text(fieldKey, node["title"], field.Name, lookup), help, field.Required, field.MaxLength, field.Multiline, field.Scale,
-                field.Target, choices, field.Min, field.Max, defaultText) { Formula = field.Compute, ReadRoles = field.ReadRoles?.ToList(), WriteRoles = field.WriteRoles?.ToList() });
+                field.Target, choices, field.Min, field.Max, defaultText) { Formula = field.Compute, Rollup = field.Rollup is not null, ReadRoles = field.ReadRoles?.ToList(), WriteRoles = field.WriteRoles?.ToList() });
         }
         var title = ModelTexts.Text(key, ModelTexts.Parse(model.TitleJson), slug, lookup);
         var titleField = EntityJson.Str(root["titleField"]);
@@ -337,15 +343,15 @@ public static class ModelDefaults
                 field["maxLength"] = 256;
                 break;
         }
-        if (f.Required && f.Formula is null) field["required"] = true;
+        if (f.Required && !f.ByEngine) field["required"] = true;
         if (f.Min is { } min) field["min"] = min;
         if (f.Max is { } max) field["max"] = max;
         if (f.Help is { } help) field["helpText"] = help.DeepClone();
         if (f.Default is { } d) field["default"] = d;
         // SCRUM-1263: a formula is the engine's, shown read-only; the field roles hide the field from who may not read it and lock it for who may not write it (the record engine refuses either way)
-        if (f.Formula is not null) field["readOnly"] = true;
+        if (f.ByEngine) field["readOnly"] = true;   // SCRUM-1260: a rollup too
         if (f.ReadRoles is { Count: > 0 } read) field["visible"] = AnyRole(read);
-        if (f.Formula is null && (f.WriteRoles ?? f.ReadRoles) is { Count: > 0 } write) field["readOnlyWhen"] = "not (" + AnyRole(write) + ")";
+        if (!f.ByEngine && (f.WriteRoles ?? f.ReadRoles) is { Count: > 0 } write) field["readOnlyWhen"] = "not (" + AnyRole(write) + ")";
         return field;
     }
 
@@ -397,7 +403,7 @@ public static class ModelDefaults
     public static JsonObject SaveAction(ModelInfo model)
     {
         var map = new JsonObject();
-        foreach (var f in model.Fields.Where(f => FormField(f) is not null && f.Formula is null)) map[f.Slug] = f.Slug;   // SCRUM-1263: the engine writes a formula
+        foreach (var f in model.Fields.Where(f => FormField(f) is not null && !f.ByEngine)) map[f.Slug] = f.Slug;   // SCRUM-1263, SCRUM-1260: the engine writes a formula and a rollup
         return new JsonObject
         {
             ["kind"] = "handler",

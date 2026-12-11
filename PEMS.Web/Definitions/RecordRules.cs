@@ -20,6 +20,7 @@ namespace PEMS.Web.Definitions;
 // settings row like any record, without a release.
 // SCRUM-1027: "lookups": { "group": "personGroupId" } gives lookups.group.*, the fields of the row a lookup field of this record points to (a per-group quota, a category's limit);
 // a rule whose looked-up row is missing (the field is empty, or the row is gone) does not apply.
+// SCRUM-1260: a model [m].[x] declares the same rules; its settings, counts and lookups may name models (m.y) and its names are slugs (values['due-date']).
 
 /// <summary>One named count of a rule.</summary>
 public sealed record RecordRuleCount(string Name, string RecordType, string? Parent, JsonObject? Match, JsonObject? Where);
@@ -65,7 +66,7 @@ public static class RecordRules
             if (r["message"] is null) errors.Add(new($"{at}/message", "required", "Def_Err_Required", "A rule needs a message in fa and en."));
             else DataSourceDefinitionKind.CheckLabel(r["message"], $"{at}/message", errors);
             if (r["field"] is { } f && RecordFields.Of(type, EntityJson.Str(f)) is null) errors.Add(new($"{at}/field", "unknown-field", "Def_Err_UnknownField", "field is a field of the record type."));
-            if (r["settings"] is { } s && (EntityJson.Str(s) is not { } key || !RecordSql.TypeKey.IsMatch(key))) errors.Add(new($"{at}/settings", "invalid-name", "Def_Err_Key", "settings is the key of the settings record type."));
+            if (r["settings"] is { } s && !RecordSql.IsTypeKey(EntityJson.Str(s))) errors.Add(new($"{at}/settings", "invalid-name", "Def_Err_Key", "settings is the key of the settings record type (or the address of a model, module.model)."));   // SCRUM-1260
             if (when is not null && when.Contains("settings.", StringComparison.Ordinal) && r["settings"] is null) errors.Add(new($"{at}/settings", "required", "Def_Err_Required", "The rule reads settings, so it names the settings record type."));
             // SCRUM-1027: lookups, name to a lookup field of this record type that points to a record type
             if (r["lookups"] is { } lookupsNode)
@@ -75,7 +76,7 @@ public static class RecordRules
                     foreach (var (name, value) in lookups)
                     {
                         if (!CountName.IsMatch(name)) errors.Add(new($"{at}/lookups/{name}", "invalid-name", "Def_Err_Key", "A lookup name starts with a small letter and has letters and digits only."));
-                        if (RecordFields.Of(type, EntityJson.Str(value)) is not { Type: "lookup" } lf || lf.Target is null || !RecordSql.TypeKey.IsMatch(lf.Target))
+                        if (RecordFields.Of(type, EntityJson.Str(value)) is not { Type: "lookup" } lf || !RecordSql.IsTypeKey(lf.Target))   // SCRUM-1260: a lookup of a model points to a model
                             errors.Add(new($"{at}/lookups/{name}", "unknown-field", "Def_Err_UnknownField", "A lookup names a lookup field of this record type that points to a record type."));
                     }
             }
@@ -88,8 +89,8 @@ public static class RecordRules
                 if (!CountName.IsMatch(name)) errors.Add(new(cat, "invalid-name", "Def_Err_Key", "A count name starts with a small letter and has letters and digits only."));
                 if (value is not JsonObject c) { errors.Add(new(cat, "wrong-type", "Def_Err_Type", "A count is { recordType, parent, match, where }.")); continue; }
                 foreach (var p in c) if (!CountProperties.Contains(p.Key)) errors.Add(new($"{cat}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a count."));
-                if (EntityJson.Str(c["recordType"]) is not { } ct || !RecordSql.TypeKey.IsMatch(ct)) errors.Add(new($"{cat}/recordType", "required", "Def_Err_Required", "A count names the record type it counts."));
-                if (c["parent"] is { } parent && !RecordSql.FieldName.IsMatch(EntityJson.Str(parent) ?? "")) errors.Add(new($"{cat}/parent", "invalid-name", "Def_Err_Key", "parent is the counted record type's lookup to this record."));
+                if (!RecordSql.IsTypeKey(EntityJson.Str(c["recordType"]))) errors.Add(new($"{cat}/recordType", "required", "Def_Err_Required", "A count names the record type (or the model, module.model) it counts."));   // SCRUM-1260
+                if (c["parent"] is { } parent && !RecordSql.IsName(EntityJson.Str(parent))) errors.Add(new($"{cat}/parent", "invalid-name", "Def_Err_Key", "parent is the counted record type's lookup to this record."));
                 foreach (var o in new[] { "match", "where" })
                     if (c[o] is { } obj && obj is not JsonObject) errors.Add(new($"{cat}/{o}", "wrong-type", "Def_Err_Type", $"{o} is an object: field to {(o == "match" ? "a field of this record" : "value")}."));
                 if (c["match"] is JsonObject match)
@@ -183,7 +184,7 @@ public static class RecordRules
                     filter.Add(value is null ? RecordSql.Column(counted, countField) + " IS NULL" : RecordSql.Column(counted, countField) + " = " + filter.Param(value));
                 }
                 if (c.Parent is not null) filter.Add(RecordSql.Column(counted, c.Parent) + " = " + filter.Param(id));
-                if (id is not null && counted.Key == type.Key) filter.Add("[Id] <> " + filter.Param(id));   // the record itself is not counted
+                if (id is not null && counted.Key == type.Key) filter.Add(RecordSql.Sys(counted, "id") + " <> " + filter.Param(id));   // the record itself is not counted
                 named[c.Name] = Convert.ToDouble(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(counted.Key)}{filter.Sql};", parameters, ct), CultureInfo.InvariantCulture);
             }
             counts[rule] = named;
@@ -200,7 +201,7 @@ public static class RecordRules
         {
             if (await registry.GetAsync(key, ct) is not { } st) continue;
             var names = RecordFields.All(st);
-            var found = await RecordDb.RowsAsync(db, $"SELECT TOP (1) {string.Join(", ", names.Select(n => RecordSql.Column(st, n)))} FROM {RecordSql.Quoted(st.Key)} WHERE [IsActive] = 1 ORDER BY [Id] DESC;", [], names, ct);
+            var found = await RecordDb.RowsAsync(db, $"SELECT TOP (1) {string.Join(", ", names.Select(n => RecordSql.Column(st, n)))} FROM {RecordSql.Quoted(st.Key)} WHERE {RecordSql.Sys(st, "isActive")} = 1 ORDER BY {RecordSql.Sys(st, "id")} DESC;", [], names, ct);
             if (found.Count == 1) settings[key] = found[0];
         }
         return settings;

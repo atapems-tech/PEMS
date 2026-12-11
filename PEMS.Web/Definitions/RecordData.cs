@@ -623,7 +623,8 @@ public static class RecordSchemaApplier
         if (!db.Database.IsSqlServer()) { log?.LogInformation("Record types: skipped, the database is not SQL Server."); return problems; }
         var registry = new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>());
         var types = await registry.AllAsync(ct);
-        if (types.Count == 0) return problems;
+        var models = await registry.ModelsAsync(ct);   // SCRUM-1260: the models [m].[x] (their tables are the model schema applier's) join the rules and rollups checks
+        if (types.Count == 0 && models.Count == 0) return problems;
         await RecordDb.ExecuteAsync(db, RecordSql.EnsureSchema, [], ct);
         int created = 0, added = 0;
         var addedRollups = new Dictionary<RecordType, List<string>>();   // SCRUM-35: rollup columns added to a table that has rows
@@ -657,7 +658,7 @@ public static class RecordSchemaApplier
             }
             catch (DbException ex) { problems.Add($"record-type {type.Key}: {ex.Message}"); }
         }
-        problems.AddRange(await CheckUsagesAsync(services.GetRequiredService<IDefinitionStore>(), types.Concat(await registry.ModelsAsync(ct)).ToList(), ct));   // SCRUM-1258: a data source or action may name a model m.x
+        problems.AddRange(await CheckUsagesAsync(services.GetRequiredService<IDefinitionStore>(), types.Concat(models).ToList(), ct));   // SCRUM-1258: a data source or action may name a model m.x
         // SCRUM-1006: a lookup to a platform entity names an entity of the catalog with a whole-number key
         if (services.GetService<EntityCatalog>() is { } catalog)
             foreach (var t in types)
@@ -665,10 +666,10 @@ public static class RecordSchemaApplier
                     if (f.Type == "lookup" && RecordEntityLookups.EntityName(f.Target) is { } entityName && RecordEntityLookups.Problem(catalog, entityName) is { } problem)
                         problems.Add($"record-type {t.Key}: the field '{f.Name}': {problem}");
         // SCRUM-1007: the settings and counted record types of the save rules exist and have the names the rules use
-        var typesByKey = types.ToDictionary(t => t.Key, StringComparer.Ordinal);
-        foreach (var t in types) problems.AddRange(RecordRules.Problems(t, typesByKey));
+        var typesByKey = types.Concat(models).ToDictionary(t => t.Key, StringComparer.Ordinal);   // SCRUM-1260: a rule or rollup may name a model, a model's a record type
+        foreach (var t in types.Concat(models)) problems.AddRange(RecordRules.Problems(t, typesByKey));
         // SCRUM-35: the child record types of the rollup fields exist and point back; a rollup column just added is worked out for the rows the table has
-        foreach (var t in types) problems.AddRange(RecordRollups.Problems(t, typesByKey));
+        foreach (var t in types.Concat(models)) problems.AddRange(RecordRollups.Problems(t, typesByKey));
         foreach (var (t, names) in addedRollups)
         {
             try { await RecordRollups.RecomputeAsync(db, t, names, typesByKey, ct); }
@@ -693,7 +694,7 @@ public static class RecordSchemaApplier
             // SCRUM-1236: an override of a conventional action is checked against the record type its key names
             if (EntityJson.Str(root["kind"]) == ActionConventions.Kind)
             {
-                if (!ActionConventions.TryParse(d.Key, out var typeKey, out var verb)) { problems.Add($"action {d.Key}: an action of kind convention has a key {{recordType}}-{{create|edit|update|toggle|delete}}."); continue; }
+                if (!ActionConventions.TryParse(d.Key, out var typeKey, out var verb)) { problems.Add($"action {d.Key}: an action of kind convention has a key {{recordType}}-{{create|edit|update|toggle|delete}} or {{module}}.{{model}}.{{create|edit|update|toggle|delete}}."); continue; }
                 var overrides = (root["parameters"] as JsonObject)?.DeepClone() as JsonObject ?? [];
                 overrides["recordType"] = typeKey;
                 root = new JsonObject { ["handler"] = ActionConventions.HandlerOf(verb), ["parameters"] = overrides };

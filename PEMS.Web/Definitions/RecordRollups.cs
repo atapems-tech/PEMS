@@ -1,5 +1,7 @@
+using System.Data.Common;
 using System.Globalization;
 using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
 
@@ -38,16 +40,17 @@ public static class RecordRollups
         if (node is not JsonObject r) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "rollup is { recordType, parent, measure, field, where, order }.")); return; }
         foreach (var p in r) if (!Properties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a rollup."));
         if (type is not ("number" or "decimal")) errors.Add(new(at, "wrong-type", "Def_Err_Type", "A rollup field is a number or decimal field."));
-        if (EntityJson.Str(r["recordType"]) is not { } child || !RecordSql.TypeKey.IsMatch(child)) errors.Add(new($"{at}/recordType", "required", "Def_Err_Required", "A rollup names the child record type it totals (recordType)."));
-        if (EntityJson.Str(r["parent"]) is not { } parent || !RecordSql.FieldName.IsMatch(parent)) errors.Add(new($"{at}/parent", "required", "Def_Err_Required", "A rollup names the child's lookup field to this record (parent)."));
+        // SCRUM-1260: a model totals the rows of a child model (module.model) by slug as a record type totals a child record type
+        if (!RecordSql.IsTypeKey(EntityJson.Str(r["recordType"]))) errors.Add(new($"{at}/recordType", "required", "Def_Err_Required", "A rollup names the child record type (or model, module.model) it totals (recordType)."));
+        if (!RecordSql.IsName(EntityJson.Str(r["parent"]))) errors.Add(new($"{at}/parent", "required", "Def_Err_Required", "A rollup names the child's lookup field to this record (parent)."));
         var measure = EntityJson.Str(r["measure"]);
         if (measure is null || !Measures.Contains(measure)) errors.Add(new($"{at}/measure", "required", "Def_Err_Required", $"measure is one of: {string.Join(", ", Measures)}."));
         if (measure == "count" && r["field"] is not null) errors.Add(new($"{at}/field", "wrong-type", "Def_Err_Type", "A count has no field."));
-        if (measure is not null and not "count" && (EntityJson.Str(r["field"]) is not { } f || !RecordSql.FieldName.IsMatch(f))) errors.Add(new($"{at}/field", "required", "Def_Err_Required", $"A {measure} names the child's number or decimal field (field)."));
-        if (r["order"] is { } order && (measure != "latest" || EntityJson.Str(order) is not { } o || !RecordSql.FieldName.IsMatch(o)))
+        if (measure is not null and not "count" && !RecordSql.IsName(EntityJson.Str(r["field"]))) errors.Add(new($"{at}/field", "required", "Def_Err_Required", $"A {measure} names the child's number or decimal field (field)."));
+        if (r["order"] is { } order && (measure != "latest" || !RecordSql.IsName(EntityJson.Str(order))))
             errors.Add(new($"{at}/order", "wrong-type", "Def_Err_Type", "order names the child field that picks the newest row, and only a latest has it."));
         if (r["where"] is { } w && w is not JsonObject) errors.Add(new($"{at}/where", "wrong-type", "Def_Err_Type", "where is an object: child field to value."));
-        foreach (var other in new[] { "compute", "numbering", "default", "required", "unique" })
+        foreach (var other in new[] { "compute", "formula", "numbering", "default", "required", "unique" })
             if (field[other] is not null) errors.Add(new($"{at}", "overlap", "Def_Err_Overlap", $"A rollup field is worked out by the engine, so it has no {other}."));
     }
 
@@ -68,12 +71,13 @@ public static class RecordRollups
     }
 
     /// <summary>The statement that works out <paramref name="field"/> of the parent rows <paramref name="ids"/> (all rows when null) from the child rows; the values go into <paramref name="parameters"/>.</summary>
-    public static string RefreshSql(RecordType parent, RecordField field, RecordType child, List<object?> parameters, IReadOnlyCollection<int>? ids, string? userName)
+    public static string RefreshSql(RecordType parent, RecordField field, RecordType child, List<object?> parameters, IReadOnlyCollection<int>? ids, string? userName, bool onlyEmpty = false)
     {
         var r = field.Rollup!;
         var filter = new RecordFilter(child, parameters);
         filter.Fixed(r.Where, userName);
-        filter.Add($"c.{RecordSql.Column(child, r.Parent)} = p.[Id]");
+        var parentId = "p." + RecordSql.Sys(parent, "id");   // SCRUM-1260: [Id] of a record type, [id] of a model
+        filter.Add($"c.{RecordSql.Column(child, r.Parent)} = {parentId}");
         var column = r.Field is null ? null : "c." + RecordSql.Column(child, r.Field);
         var aggregate = r.Measure switch
         {
@@ -83,11 +87,11 @@ public static class RecordRollups
             "min" => $"MIN({column})",
             _ => $"MAX({column})",
         };
-        var where = ids is null ? "" : $" WHERE p.[Id] IN ({string.Join(", ", ids.Select(id => filter.Param(id)))})";
+        var where = ids is null ? (onlyEmpty ? $" WHERE p.{RecordSql.Column(parent, field.Name)} IS NULL" : "") : $" WHERE {parentId} IN ({string.Join(", ", ids.Select(id => filter.Param(id)))})";
         if (r.Measure == "latest")   // SCRUM-1206: the field of the newest child row by order, then by id
         {
             var order = r.Order is null ? "" : $"c.{RecordSql.Column(child, r.Order)} DESC, ";
-            return $"UPDATE p SET p.{RecordSql.Column(parent, field.Name)} = (SELECT TOP (1) {column} FROM {RecordSql.Quoted(child.Key)} c{filter.Sql} ORDER BY {order}c.[Id] DESC) FROM {RecordSql.Quoted(parent.Key)} p{where};";
+            return $"UPDATE p SET p.{RecordSql.Column(parent, field.Name)} = (SELECT TOP (1) {column} FROM {RecordSql.Quoted(child.Key)} c{filter.Sql} ORDER BY {order}c.{RecordSql.Sys(child, "id")} DESC) FROM {RecordSql.Quoted(parent.Key)} p{where};";
         }
         return $"UPDATE p SET p.{RecordSql.Column(parent, field.Name)} = (SELECT {aggregate} FROM {RecordSql.Quoted(child.Key)} c{filter.Sql}) FROM {RecordSql.Quoted(parent.Key)} p{where};";
     }
@@ -103,7 +107,7 @@ public static class RecordRollups
     {
         if (depth >= MaxDepth || rows.Count == 0) return;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        foreach (var parent in await registry.AllAsync(ct))
+        foreach (var parent in (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)))   // SCRUM-1260: a model totals its child rows too
         {
             var fields = parent.Fields.Where(f => f.Rollup?.RecordType == child.Key).ToList();
             if (fields.Count == 0) continue;
@@ -141,7 +145,34 @@ public static class RecordRollups
             parameters.Add(row.GetValueOrDefault(f.Name));
             sets.Add($"{RecordSql.Column(type, f.Name)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}");
         }
-        await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {string.Join(", ", sets)} WHERE [Id] = @p0;", parameters, ct);
+        await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {string.Join(", ", sets)} WHERE {RecordSql.Sys(type, "id")} = @p0;", parameters, ct);
+    }
+
+    /// <summary>
+    /// SCRUM-1260: works out the rollup fields of the models for the rows that have no total yet (a rollup field added to a model that has rows: the model schema applier adds its column,
+    /// this fills it). Runs after the model tables (<see cref="ModuleDataAppliers"/>); a total already kept is left to the writes that keep it. Returns the problems.
+    /// </summary>
+    public static async Task<IReadOnlyList<string>> HealModelsAsync(IServiceProvider services, CancellationToken ct = default)
+    {
+        var problems = new List<string>();
+        var db = services.GetRequiredService<PEMSDbContext>();
+        if (!db.Database.IsSqlServer()) return problems;
+        var registry = new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>());
+        var models = (await registry.ModelsAsync(ct)).Where(m => m.Fields.Any(f => f.Rollup is not null)).ToList();
+        if (models.Count == 0) return problems;
+        var types = (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)).ToDictionary(t => t.Key, StringComparer.Ordinal);
+        foreach (var type in models)
+            foreach (var field in type.Fields.Where(f => f.Rollup is not null))
+            {
+                if (!types.TryGetValue(field.Rollup!.RecordType, out var child) || Problems(type, types).Any(p => p.Contains($"'{field.Name}'", StringComparison.Ordinal))) continue;
+                try
+                {
+                    var parameters = new List<object?>();
+                    await RecordDb.ExecuteAsync(db, RefreshSql(type, field, child, parameters, null, null, onlyEmpty: true), parameters, ct);
+                }
+                catch (DbException ex) { problems.Add($"model {type.Key}: the rollup '{field.Name}' could not be worked out: {ex.Message}"); }
+            }
+        return problems;
     }
 
     /// <summary>Works out every rollup field of <paramref name="type"/> named in <paramref name="names"/> for all its rows (a rollup field just added to a type that has rows).</summary>

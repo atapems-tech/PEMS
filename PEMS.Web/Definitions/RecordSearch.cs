@@ -25,10 +25,10 @@ public static class RecordSearch
     public const int MaxFields = 10;
     public const int MaxRowsPerType = 50;
 
-    /// <summary>The search input of a valid payload; null when the record type declares none.</summary>
-    public static RecordSearchSpec? Parse(JsonNode? node, string? titleField)
+    /// <summary>The search input of a valid payload; null when the record type declares none. SCRUM-1260: <paramref name="defaultUrl"/> is the address a hit opens when <c>url</c> is left out (a model's detail).</summary>
+    public static RecordSearchSpec? Parse(JsonNode? node, string? titleField, string? defaultUrl = null)
     {
-        if (node is not JsonObject o || EntityJson.Str(o["url"]) is not { } url) return null;
+        if (node is not JsonObject o || (EntityJson.Str(o["url"]) ?? defaultUrl) is not { } url) return null;
         var fields = (o["fields"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList();
         if (fields.Count == 0) return null;
         TranslatableText? title = null;
@@ -53,7 +53,8 @@ public static class RecordSearch
         foreach (var k in new[] { "label", "subLabel" })
             if (o[k] is { } n && (EntityJson.Str(n) is not { } name || RecordFields.Of(type, name) is null))
                 errors.Add(new($"/search/{k}", "unknown-field", "Def_Err_UnknownField", $"search.{k} is a field of the record type."));
-        if (EntityJson.Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\') || !url.Contains("{id}", StringComparison.Ordinal) || url.Length > 300)
+        // SCRUM-1260: a model's hit opens its detail /m/x/{id} when url is left out
+        if ((o["url"] is not null || !type.IsModel) && (EntityJson.Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\') || !url.Contains("{id}", StringComparison.Ordinal) || url.Length > 300))
             errors.Add(new("/search/url", "required", "Def_Err_Required", "search.url is a local address with {id}, for example /p/x-view?id={id}."));
         if (o["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, "/search/title", errors);
         if (o["where"] is null) return;
@@ -93,21 +94,28 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         var db = services.GetRequiredService<PEMSDbContext>();
         var hits = new List<GlobalSearchResultItemDto>();
 
-        foreach (var type in await services.GetRequiredService<RecordTypeRegistry>().AllAsync(ct))
+        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        foreach (var type in (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)))   // SCRUM-1260: the models [m].[x] that declare search too
         {
             if (type.Search is not { } spec) continue;
             if (!await RecordAccess.CanReadAsync(services, type, roles, ct)) continue;
             try
             {
+                // SCRUM-1263: a field the reader may not read is not searched and shows nothing
+                var hidden = type.HiddenFrom(roles);
+                var searched = spec.Fields.Where(f => !hidden.Contains(f) && RecordFields.Of(type, f) is { IsText: true }).ToList();
+                if (searched.Count == 0) continue;
                 var parameters = new List<object?>();
                 var filter = new RecordFilter(type, parameters);
                 RecordRowAccess.Apply(filter, type, roles, userName);   // SCRUM-1005
-                filter.Add("[IsActive] = 1");
+                filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
                 filter.Fixed(spec.Where, userName);
-                filter.Search(term, spec.Fields.Where(f => RecordFields.Of(type, f) is { IsText: true }).ToList());
-                var label = RecordFields.Shown(type, spec.Label ?? spec.Fields[0], culture);
-                var sub = spec.SubLabel is null ? "NULL" : RecordFields.Shown(type, spec.SubLabel, culture);
-                var sql = $"SELECT TOP ({RecordSearch.MaxRowsPerType}) [Id], {label}, {sub} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY [Id] DESC;";
+                filter.Search(term, searched);
+                string Shown(string? name) => name is null || hidden.Contains(name) ? "NULL" : RecordFields.Shown(type, name, culture);
+                var label = Shown(spec.Label ?? spec.Fields[0]);
+                var sub = Shown(spec.SubLabel);
+                var idColumn = RecordSql.Sys(type, "id");
+                var sql = $"SELECT TOP ({RecordSearch.MaxRowsPerType}) {idColumn}, {label}, {sub} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {idColumn} DESC;";
                 var rows = await RecordDb.RowsAsync(db, sql, parameters, ["id", "label", "sub"], ct);
                 var group = spec.Title?.Resolve(CultureInfo.CurrentUICulture);
                 foreach (var row in rows)
