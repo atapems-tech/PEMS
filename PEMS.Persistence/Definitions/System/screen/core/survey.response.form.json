@@ -52,16 +52,6 @@
             "en": "Start"
           },
           "actionKey": "survey.response.create"
-        },
-        "edit": {
-          "title": {
-            "fa": "ویرایش: پاسخ نظرسنجی",
-            "en": "Edit: survey response"
-          },
-          "actionKey": "survey.response.save",
-          "fields": {
-            "campaign": null
-          }
         }
       }
     }

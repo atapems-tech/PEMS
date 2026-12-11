@@ -13,6 +13,7 @@
   },
   "payload": {
     "purpose": "form",
+    "afterSave": "list",
     "titles": {
       "create": {
         "fa": "پرسشنامه‌ی جدید",

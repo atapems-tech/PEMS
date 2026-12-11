@@ -136,7 +136,6 @@
           "method": "post"
         }
       ],
-      "newUrl": "/survey/answer/new",
       "exportUrl": "/api/survey/answer/export",
       "sort": "item-order"
     },
@@ -2059,10 +2058,6 @@
           }
         },
         {
-          "key": "edit",
-          "url": "/survey/response/{id}/edit"
-        },
-        {
           "key": "delete",
           "url": "/a/survey.response.delete",
           "method": "post"
@@ -2228,36 +2223,6 @@
           "max": null,
           "maxLength": null
         },
-        {
-          "name": "note",
-          "kind": "textarea",
-          "label": {
-            "en": "Note",
-            "fa": "توضیح"
-          },
-          "required": false,
-          "hidden": false,
-          "optionsFrom": null,
-          "min": null,
-          "max": null,
-          "maxLength": 1000
-        }
-      ]
-    },
-    {
-      "address": "/survey/response/{id}/edit",
-      "kind": "form",
-      "key": "survey.response",
-      "source": "screen survey.response.form (whole form)",
-      "openIn": "dialog",
-      "permission": "survey.response.write",
-      "mode": "edit",
-      "title": {
-        "en": "Edit: survey response",
-        "fa": "ویرایش: پاسخ نظرسنجی"
-      },
-      "actionKey": "survey.response.save",
-      "fields": [
         {
           "name": "note",
           "kind": "textarea",
@@ -3554,13 +3519,6 @@
       "filterable": null
     },
     {
-      "address": "/a/survey.answer.save",
-      "method": "POST",
-      "kind": "action (derived)",
-      "handler": "record.save",
-      "permission": "survey.answer.write"
-    },
-    {
       "address": "/a/survey.answer.delete",
       "method": "POST",
       "kind": "action (derived)",
@@ -3588,7 +3546,7 @@
     },
     {
       "address": "/api/survey/answer",
-      "method": "GET POST PUT DELETE",
+      "method": "GET DELETE",
       "kind": "api (derived)"
     },
     {
@@ -3596,7 +3554,32 @@
       "method": "POST",
       "kind": "action (derived)",
       "handler": "record.save",
-      "permission": "survey.campaign-question.write"
+      "permission": "survey.campaign-question.write",
+      "create": [
+        "campaign",
+        "questionnaire",
+        "item-order",
+        "group-name",
+        "group-name-fa",
+        "text",
+        "text-fa",
+        "kind",
+        "scale-max",
+        "weight"
+      ],
+      "edit": [
+        "campaign",
+        "questionnaire",
+        "item-order",
+        "group-name",
+        "group-name-fa",
+        "text",
+        "text-fa",
+        "kind",
+        "scale-max",
+        "weight"
+      ],
+      "redirect": "/survey/campaign-question/{id}"
     },
     {
       "address": "/a/survey.campaign-question.delete",
@@ -3634,7 +3617,18 @@
       "method": "POST",
       "kind": "action (derived)",
       "handler": "record.save",
-      "permission": "survey.campaign.write"
+      "permission": "survey.campaign.write",
+      "create": false,
+      "edit": [
+        "title",
+        "title-fa",
+        "period",
+        "audience",
+        "open-date",
+        "close-date",
+        "note"
+      ],
+      "redirect": "/survey/campaign"
     },
     {
       "address": "/a/survey.campaign.delete",
@@ -3664,15 +3658,8 @@
     },
     {
       "address": "/api/survey/campaign",
-      "method": "GET POST PUT DELETE",
+      "method": "GET PUT DELETE",
       "kind": "api (derived)"
-    },
-    {
-      "address": "/a/survey.question.save",
-      "method": "POST",
-      "kind": "action (derived)",
-      "handler": "record.save",
-      "permission": "survey.question.write"
     },
     {
       "address": "/a/survey.question.delete",
@@ -3702,7 +3689,7 @@
     },
     {
       "address": "/api/survey/question",
-      "method": "GET POST PUT DELETE",
+      "method": "GET DELETE",
       "kind": "api (derived)"
     },
     {
@@ -3710,7 +3697,20 @@
       "method": "POST",
       "kind": "action (derived)",
       "handler": "record.save",
-      "permission": "survey.questionnaire.write"
+      "permission": "survey.questionnaire.write",
+      "create": [
+        "title",
+        "title-fa",
+        "description",
+        "description-fa"
+      ],
+      "edit": [
+        "title",
+        "title-fa",
+        "description",
+        "description-fa"
+      ],
+      "redirect": "/survey/questionnaire"
     },
     {
       "address": "/a/survey.questionnaire.delete",
@@ -3744,13 +3744,6 @@
       "kind": "api (derived)"
     },
     {
-      "address": "/a/survey.response.save",
-      "method": "POST",
-      "kind": "action (derived)",
-      "handler": "record.save",
-      "permission": "survey.response.write"
-    },
-    {
       "address": "/a/survey.response.delete",
       "method": "POST",
       "kind": "action (derived)",
@@ -3778,7 +3771,7 @@
     },
     {
       "address": "/api/survey/response",
-      "method": "GET POST PUT DELETE",
+      "method": "GET DELETE",
       "kind": "api (derived)"
     },
     {
@@ -3915,12 +3908,6 @@
     },
     {
       "address": "/survey/response/new",
-      "method": "GET",
-      "kind": "form",
-      "key": "survey.response"
-    },
-    {
-      "address": "/survey/response/{id}/edit",
       "method": "GET",
       "kind": "form",
       "key": "survey.response"
@@ -4255,7 +4242,6 @@
         "/survey/response": true,
         "/survey/response/{id}": true,
         "/survey/response/new": true,
-        "/survey/response/{id}/edit": true,
         "/survey/results": true
       },
       "menu": {
@@ -4330,7 +4316,6 @@
         "/survey/response": true,
         "/survey/response/{id}": true,
         "/survey/response/new": true,
-        "/survey/response/{id}/edit": true,
         "/survey/results": true
       },
       "menu": {
@@ -4409,7 +4394,6 @@
         "/survey/response": true,
         "/survey/response/{id}": true,
         "/survey/response/new": true,
-        "/survey/response/{id}/edit": true,
         "/survey/results": false
       },
       "menu": {

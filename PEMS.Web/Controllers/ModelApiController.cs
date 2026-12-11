@@ -15,6 +15,8 @@ namespace PEMS.Web.Controllers;
 /// <item>SCRUM-1264: <c>POST /api/m/x/{id}/{transition}</c>: a step of the model's workflow (action <c>m.x.transition</c>), with the antiforgery token.</item>
 /// </list>
 /// The definitions decide who may (<c>m.x.read</c>, <c>m.x.write</c>); a model that is not published, or whose module is switched off, is a 404. The fixed <c>/api/v1</c> routes win over these.
+/// SCRUM-1270: POST and PUT write what the model's forms offer and nothing more: <c>m.x.save</c> maps only the fields the forms show in that mode, a POST is refused (400) when no form adds rows
+/// through it and a PUT when no form changes them, and a model whose forms post elsewhere has no <c>m.x.save</c> (404); the field write roles are the record engine's (SCRUM-1263).
 /// </summary>
 [Route("api/{module}/{model}")]
 public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor actions, ICurrentUserService currentUser) : Controller
