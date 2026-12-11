@@ -59,6 +59,7 @@ public static partial class ModuleMenus
             new(50, Page: "component-catalog", Key: "definition-studio.components", Icon: "bi-grid-3x3-gap"),
             new(60, Key: "definition-studio.import", Icon: "bi-upload", Rule: "Module:Administration&Perm:Definitions.Create", Form: "definition-import", Title: """{"en":"Import a definition","fa":"ورود یک تعریف"}"""),
             new(70, Page: "migrator-history", Key: "definition-studio.migrator", Icon: "bi-box-seam", Rule: "Module:Administration&Perm:Definitions.Create", Title: """{"en":"Migrator center","fa":"مرکز مهاجرت"}"""),
+            new(80, Page: "designer-modules", Key: "definition-studio.modules", Icon: "bi-boxes", Title: """{"en":"Modules and models","fa":"ماژول‌ها و مدل‌ها"}"""),   // SCRUM-1259: the module page
         ]),
         new("erm", "Perm:Erm.View", 910, """{"fa":"ریسک سازمانی","en":"Enterprise risk"}""", "bi-shield-exclamation", """{"fa":"منوی ریسک سازمانی","en":"Enterprise risk menu"}""", Hidden: true, LinkSuffix: "-link", Items:
         [

@@ -1,0 +1,34 @@
+{
+  "kind": "action",
+  "key": "designer-create-model",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Create a model in a module",
+    "fa": "ساخت مدل در ماژول"
+  },
+  "description": {
+    "en": "Create a model in a module (module page)",
+    "fa": "ساخت یک مدل در ماژول (صفحه‌ی ماژول)"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "success": {
+      "en": "The model was created as a draft; add its fields.",
+      "fa": "مدل به‌صورت پیش‌نویس ساخته شد؛ فیلدهایش را بیفزایید."
+    },
+    "redirect": "/p/designer-model?key={module}.{slug}&module={module}",
+    "parameters": {
+      "model": "Designer",
+      "action": "CreateModel",
+      "args": {
+        "module": "field:module",
+        "slug": "field:slug",
+        "titleEn": "field:titleEn",
+        "titleFa": "field:titleFa",
+        "actor": "context:userName"
+      }
+    }
+  }
+}

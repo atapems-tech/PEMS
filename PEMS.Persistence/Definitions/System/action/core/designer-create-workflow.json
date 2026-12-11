@@ -18,7 +18,7 @@
       "en": "The workflow was created as a draft.",
       "fa": "گردش‌کار به‌صورت پیش‌نویس ساخته شد."
     },
-    "redirect": "/p/designer-workflow?key={module}.{model}",
+    "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
     "parameters": {
       "model": "Designer",
       "action": "CreateWorkflow",

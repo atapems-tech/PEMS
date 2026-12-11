@@ -1,0 +1,232 @@
+{
+  "kind": "page",
+  "key": "designer-modules",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Modules",
+    "fa": "ماژول‌ها"
+  },
+  "description": {
+    "en": "Every module with its menu order, enabled flag and licence key, and how many models, workflows and screens it holds",
+    "fa": "همه‌ی ماژول‌ها با ترتیب منو، روشن بودن و کلید مجوز، و شمار مدل‌ها، گردش‌کارها و صفحه‌هایشان"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "designer-modules",
+    "permission": "Definitions.View",
+    "regions": {
+      "header": [
+        {
+          "id": "back",
+          "component": "button",
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
+            "label": {
+              "en": "Definition workbench",
+              "fa": "میز کار تعریف‌ها"
+            },
+            "href": "/p/definition-workbench"
+          }
+        },
+        {
+          "id": "create",
+          "component": "button",
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
+            "label": {
+              "en": "Create a module",
+              "fa": "ساخت ماژول"
+            },
+            "href": "/f/designer-module-create"
+          }
+        }
+      ],
+      "content": [
+        {
+          "id": "modules-title",
+          "component": "content-blocks",
+          "inputs": {
+            "id": "modules-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": {
+                  "en": "Modules",
+                  "fa": "ماژول‌ها"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "A module groups models, their workflows and screens under one slug, unique in the whole system. Open one to see and change its parts.",
+                  "fa": "ماژول مدل‌ها، گردش‌کارها و صفحه‌هایشان را زیر یک شناسه‌ی یکتا در کل سامانه گرد می‌آورد. یکی را باز کنید تا اجزایش را ببینید و تغییر دهید."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "modules",
+          "component": "data-grid",
+          "settings": {
+            "selectable": false
+          },
+          "inputs": {
+            "id": "modules",
+            "url": "/d/designer-modules",
+            "idField": "module",
+            "columns": [
+              {
+                "key": "module",
+                "header": {
+                  "en": "Slug",
+                  "fa": "شناسه"
+                },
+                "width": 150,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "en",
+                "header": {
+                  "en": "English",
+                  "fa": "انگلیسی"
+                },
+                "width": 200,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "fa",
+                "header": {
+                  "en": "Persian",
+                  "fa": "فارسی"
+                },
+                "width": 200,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "enabled",
+                "header": {
+                  "en": "Enabled",
+                  "fa": "روشن"
+                },
+                "width": 80,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "order",
+                "header": {
+                  "en": "Menu order",
+                  "fa": "ترتیب منو"
+                },
+                "width": 100,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "license",
+                "header": {
+                  "en": "Licence key",
+                  "fa": "کلید مجوز"
+                },
+                "width": 140,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "models",
+                "header": {
+                  "en": "Models",
+                  "fa": "مدل‌ها"
+                },
+                "width": 80,
+                "sortable": false,
+                "filterable": false,
+                "type": "number"
+              },
+              {
+                "key": "workflows",
+                "header": {
+                  "en": "Workflows",
+                  "fa": "گردش‌کارها"
+                },
+                "width": 90,
+                "sortable": false,
+                "filterable": false,
+                "type": "number"
+              },
+              {
+                "key": "screens",
+                "header": {
+                  "en": "Screens",
+                  "fa": "صفحه‌ها"
+                },
+                "width": 80,
+                "sortable": false,
+                "filterable": false,
+                "type": "number"
+              },
+              {
+                "key": "published",
+                "header": {
+                  "en": "Published",
+                  "fa": "منتشرشده"
+                },
+                "width": 90,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "draft",
+                "header": {
+                  "en": "Draft",
+                  "fa": "پیش‌نویس"
+                },
+                "width": 90,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 120,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open",
+                    "label": {
+                      "en": "Open",
+                      "fa": "باز کردن"
+                    },
+                    "url": "/p/designer-module?module={raw.module}",
+                    "method": "get",
+                    "icon": "bi-box-arrow-in-right"
+                  }
+                ]
+              }
+            ],
+            "texts": {
+              "empty": {
+                "en": "No modules yet",
+                "fa": "هنوز ماژولی نیست"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

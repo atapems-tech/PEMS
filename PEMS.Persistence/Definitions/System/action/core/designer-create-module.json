@@ -1,0 +1,35 @@
+{
+  "kind": "action",
+  "key": "designer-create-module",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Create a module",
+    "fa": "ساخت ماژول"
+  },
+  "description": {
+    "en": "Create a module (module page)",
+    "fa": "ساخت یک ماژول (صفحه‌ی ماژول)"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "success": {
+      "en": "The module was created as a draft.",
+      "fa": "ماژول به‌صورت پیش‌نویس ساخته شد."
+    },
+    "redirect": "/p/designer-module?module={slug}",
+    "parameters": {
+      "model": "Designer",
+      "action": "CreateModule",
+      "args": {
+        "slug": "field:slug",
+        "titleEn": "field:titleEn",
+        "titleFa": "field:titleFa",
+        "order": "field:order",
+        "license": "field:license",
+        "actor": "context:userName"
+      }
+    }
+  }
+}

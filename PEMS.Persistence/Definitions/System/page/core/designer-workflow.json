@@ -28,7 +28,7 @@
               "en": "Back to the model",
               "fa": "بازگشت به مدل"
             },
-            "href": "/p/designer-model?key={{params.key|url}}"
+            "href": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}"
           }
         },
         {
@@ -453,7 +453,7 @@
                       "en": "Effects",
                       "fa": "اثرها"
                     },
-                    "url": "/p/designer-workflow-effects?key={{params.key|url}}&transition={raw.slug}",
+                    "url": "/p/designer-workflow-effects?key={{params.key|url}}&module={{params.module|url}}&transition={raw.slug}",
                     "method": "get",
                     "icon": "bi-lightning"
                   },
