@@ -3282,6 +3282,42 @@
         ]
       }
     ],
+    "replaces": [
+      {
+        "permission": "Survey.View",
+        "by": [
+          "survey.results.read"
+        ]
+      },
+      {
+        "permission": "Survey.Respond",
+        "by": [
+          "survey.questionnaire.read",
+          "survey.question.read",
+          "survey.campaign.read",
+          "survey.campaign-question.read",
+          "survey.response.read",
+          "survey.answer.read",
+          "survey.response.write",
+          "survey.answer.write"
+        ]
+      },
+      {
+        "permission": "Survey.Manage",
+        "by": [
+          "survey.questionnaire.write",
+          "survey.question.write",
+          "survey.campaign.write",
+          "survey.campaign-question.write",
+          "survey.questionnaire.delete",
+          "survey.question.delete",
+          "survey.campaign.delete",
+          "survey.campaign-question.delete",
+          "survey.response.delete",
+          "survey.answer.delete"
+        ]
+      }
+    ],
     "derived": [
       "survey.answer.delete",
       "survey.answer.read",
