@@ -73,7 +73,10 @@ public sealed class LetterDetailsOperations(ILetterService letters, ILetterCompo
         var d = await DetailAsync(id);
         if (d == null) return [];
         var admin = currentUser.Roles.Contains("SystemAdmin") && d.Letter.Status == "PendingApproval";
-        return d.ApprovalSteps.OrderBy(s => s.StepOrder).Select(s => new LetterStepRow(s.StepOrder, s.StepOrder, s.ApproverName, s.Status, s.DecidedDate, s.Comment, s.IsCurrent, admin && s.Status == "Pending")).ToList();
+        return d.ApprovalSteps.OrderBy(s => s.StepOrder).Select(s => new LetterStepRow(s.StepOrder, s.StepOrder, s.ApproverName, s.Status, s.DecidedDate, s.Comment, s.IsCurrent, admin && s.Status == "Pending",
+            string.Equals(s.Status, "Approved", StringComparison.OrdinalIgnoreCase) ? "done"
+            : string.Equals(s.Status, "Rejected", StringComparison.OrdinalIgnoreCase) ? "rejected"
+            : s.IsCurrent ? "current" : "upcoming")).ToList();
     }
 
     public async Task<List<LetterReviewRow>> ReviewsAsync(int id)

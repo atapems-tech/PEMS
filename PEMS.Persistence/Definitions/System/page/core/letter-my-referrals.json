@@ -105,6 +105,10 @@
                 "key": "type",
                 "type": "badge",
                 "width": 105,
+                "header": {
+                  "en": "Type",
+                  "fa": "نوع"
+                },
                 "tones": {
                   "Incoming": "info",
                   "Outgoing": "primary",
@@ -123,7 +127,11 @@
               },
               {
                 "key": "number",
-                "width": 130
+                "width": 130,
+                "header": {
+                  "en": "Number",
+                  "fa": "شماره"
+                }
               },
               {
                 "key": "subject",
@@ -137,12 +145,20 @@
               {
                 "key": "date",
                 "width": 105,
-                "type": "date"
+                "type": "date",
+                "header": {
+                  "en": "Date",
+                  "fa": "تاریخ"
+                }
               },
               {
                 "key": "status",
                 "type": "badge",
                 "width": 140,
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                },
                 "tones": {
                   "Draft": "neutral",
                   "PendingApproval": "warning",

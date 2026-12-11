@@ -154,6 +154,8 @@ public sealed record StepperOptions
     /// null keeps the baseline row. Any variant works in either orientation.
     /// </summary>
     public string? Orientation { get; init; }
+    /// <summary>SCRUM-1249: when true, omits the stepper markup entirely if <see cref="Steps"/> is empty.</summary>
+    public bool HideWhenEmpty { get; init; }
 }
 
 /// <summary>The variants of <see cref="PemsStepper"/> (Typed Baseline, owner decision 2026-12-02): general look names; <c>default</c> or a variant not listed keeps the baseline look.</summary>

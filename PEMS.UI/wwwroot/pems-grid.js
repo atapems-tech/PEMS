@@ -494,30 +494,53 @@
         // #nav on every list and guessed the icons from the text; the baseline leaves the links where the page puts them.
         var dockCfg = cfg.dockLinks && cfg.dockLinks.from ? cfg.dockLinks : null;
         if (!singleRow && dockCfg) {
-            var actionsBar = document.getElementById(dockCfg.from);
             var navBar = dockCfg.to === 'nav' ? document.getElementById(dockCfg.nav || 'nav') : null;
             var toolsBox = shell.querySelector('.pems-grid__tools');
             var targetBox = navBar || toolsBox;
-            if (actionsBar && !actionsBar.hasAttribute('data-pems-docked') && targetBox && (actionsBar.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+            var icons = Array.isArray(dockCfg.icons) ? dockCfg.icons : [];
+            var iconCursor = 0;
+            String(dockCfg.from).split(',').map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (srcId) {
+                var actionsBar = document.getElementById(srcId);
+                if (!actionsBar || actionsBar.hasAttribute('data-pems-docked') || !targetBox) return;
                 var links = Array.prototype.slice.call(actionsBar.querySelectorAll('a'));
-                var icons = Array.isArray(dockCfg.icons) ? dockCfg.icons : [];
-                if (links.length > 0) {
-                    actionsBar.setAttribute('data-pems-docked', '1');
-                    links.forEach(function (a, i) {
-                        var label = linkLabel(a);
-                        var icon = icons[i];
-                        a.classList.add('btn', 'btn-sm', 'btn-outline-secondary');
-                        if (icon) {
-                            a.classList.add('pems-grid__tool-icon', 'pems-grid__footer-icon');
+                if (links.length === 0) return;
+                actionsBar.setAttribute('data-pems-docked', '1');
+                links.forEach(function (a) {
+                    var label = linkLabel(a);
+                    var icon = icons[iconCursor++];
+                    a.classList.add('btn', 'btn-sm', 'btn-outline-secondary');
+                    if (icon) {
+                        a.classList.add('pems-grid__tool-icon');
+                        a.setAttribute('title', label);
+                        a.setAttribute('aria-label', label);
+                        a.textContent = '';
+                        if (String(icon).indexOf('bi-') === 0) {
+                            a.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + icon, 'aria-hidden': 'true' } } }));
+                        } else {
+                            a.classList.add('pems-grid__footer-icon');
                             a.setAttribute('data-icon', String(icon));
-                            a.setAttribute('title', label);
-                            a.setAttribute('aria-label', label);
-                            a.textContent = '';
                         }
-                    });
-                    if (navBar) { actionsBar.classList.add('pems-nav-actions'); navBar.appendChild(actionsBar); }
-                    else { links.forEach(function (a) { toolsBox.appendChild(a); }); actionsBar.hidden = true; }
-                }
+                    }
+                });
+                if (navBar) { actionsBar.classList.add('pems-nav-actions'); navBar.appendChild(actionsBar); }
+                else { links.forEach(function (a) { toolsBox.appendChild(a); }); actionsBar.hidden = true; }
+            });
+        }
+        // SCRUM-1249: dock a nearby segmented view switcher (e.g. Flat / Thread) minimally into the grid toolbar
+        if (!singleRow && look.iconTools) {
+            var toolbarEl = shell.querySelector('.pems-grid__toolbar');
+            var toolsBoxSeg = shell.querySelector('.pems-grid__tools');
+            var segScope = root.closest('.pems-mailbox__main, main') || document;
+            var segNav = segScope.querySelector('.pems-sidenav[data-pems-variant="segmented"]:not([data-pems-docked])');
+            if (toolbarEl && toolsBoxSeg && segNav && (segNav.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+                segNav.setAttribute('data-pems-docked', '1');
+                segNav.classList.add('pems-grid__view-switch');
+                Array.prototype.forEach.call(segNav.querySelectorAll('a.pems-sidenav__item'), function (a) {
+                    var txt = (a.textContent || '').trim();
+                    if (txt && !a.getAttribute('title')) a.setAttribute('title', txt);
+                    if (txt && !a.getAttribute('aria-label')) a.setAttribute('aria-label', txt);
+                });
+                toolbarEl.insertBefore(segNav, toolsBoxSeg);
             }
         }
         var offsets = {};

@@ -14,7 +14,12 @@
 .pems-grid__shell { min-inline-size: 0; }
 .pems-grid__toolbar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; margin-block-end: .5rem; }
 .pems-grid__search { max-inline-size: 18rem; }
-.pems-grid__tools { display: flex; flex-wrap: wrap; gap: .35rem; }
+.pems-grid__tools { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+/* SCRUM-1249: compact icon-only segmented view switcher docked inside the minimal grid toolbar */
+.pems-grid__view-switch { margin-inline-start: auto; }
+.pems-grid__view-switch .pems-sidenav__list { padding: .12rem; border-radius: .4rem; }
+.pems-grid__view-switch .pems-sidenav__item { padding-block: .28rem; padding-inline: .48rem; min-inline-size: 1.95rem; min-block-size: 1.85rem; justify-content: center; }
+.pems-grid__view-switch .pems-sidenav__label > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pems-grid__bulk { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .4rem .6rem; margin-block-end: .5rem; border: 1px solid var(--pems-primary); border-radius: .375rem; background: var(--grid-hover); }
 .pems-grid__bulk-actions { display: flex; flex-wrap: wrap; gap: .35rem; margin-inline-start: auto; }
 /* SCRUM-1249: minimal persistent bottom bulk bar (matches reference cartable #letterBulkBar) */

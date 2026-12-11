@@ -45,6 +45,8 @@
           "id": "templates",
           "component": "data-grid",
           "settings": {
+            "variant": "minimal",
+            "fit": "viewport",
             "pageSize": 25,
             "height": 520
           },
@@ -52,6 +54,14 @@
             "id": "templates",
             "url": "/d/letter-templates",
             "idField": "letterTemplateId",
+            "dockLinks": {
+              "from": "new",
+              "to": "toolbar",
+              "icons": [
+                "bi-plus-lg",
+                "bi-envelope"
+              ]
+            },
             "columns": [
               {
                 "key": "name",
@@ -79,7 +89,24 @@
               },
               {
                 "key": "priority",
-                "width": 100
+                "width": 100,
+                "type": "badge",
+                "header": {
+                  "en": "Priority",
+                  "fa": "اولویت"
+                },
+                "tones": {
+                  "Urgent": "danger",
+                  "High": "warning",
+                  "Normal": "neutral",
+                  "Low": "neutral"
+                },
+                "labels": {
+                  "Urgent": { "en": "Urgent", "fa": "آنی" },
+                  "High": { "en": "High", "fa": "فوری" },
+                  "Normal": { "en": "Normal", "fa": "عادی" },
+                  "Low": { "en": "Low", "fa": "پایین" }
+                }
               },
               {
                 "key": "confidentialityLevel",
@@ -96,7 +123,15 @@
                   "fa": "وضعیت"
                 },
                 "width": 100,
-                "type": "bool"
+                "type": "badge",
+                "tones": {
+                  "true": "success",
+                  "false": "neutral"
+                },
+                "labels": {
+                  "true": { "en": "Active", "fa": "فعال" },
+                  "false": { "en": "Inactive", "fa": "غیرفعال" }
+                }
               },
               {
                 "key": "_actions",
