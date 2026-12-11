@@ -1,0 +1,597 @@
+{
+  "addresses": {
+    "/p/tenders": {
+      "key": "tenders",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "filters",
+        "tenders",
+        "tenders.new",
+        "tenders.grid"
+      ],
+      "parts": {
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "procurementPackageId"
+          ],
+          "fields": {
+            "procurementPackageId": {
+              "kind": "text",
+              "label": {
+                "en": "Package id",
+                "fa": "شناسه‌ی پکیج"
+              },
+              "name": "procurementPackageId",
+              "value": "{{params.procurementPackageId}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/tenders"
+          }
+        },
+        "tenders": {
+          "columnOrder": [
+            "tenderNumber",
+            "title",
+            "package",
+            "status",
+            "issueDate",
+            "responseDeadline",
+            "bidCount",
+            "contractId",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/tender-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "bidCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Bids",
+                "fa": "پیشنهادها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "bidCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "contractId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Contract",
+                "fa": "قرارداد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "contractId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "issueDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Issued",
+                "fa": "انتشار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "issueDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "package": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Package",
+                "fa": "پکیج"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "package",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "responseDeadline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Deadline",
+                "fa": "مهلت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "responseDeadline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "tones": {
+                "Awarded": "success",
+                "Cancelled": "danger",
+                "Closed": "warning",
+                "Draft": "neutral",
+                "Open": "info"
+              },
+              "type": "badge",
+              "width": 110
+            },
+            "tenderNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Tender no",
+                "fa": "شماره مناقصه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "tenderNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "newUrl": "/f/tender-create?procurementPackageId={{params.procurementPackageId}}",
+            "url": "/d/tender-list?f.procurementPackageId={{params.procurementPackageId|url}}"
+          }
+        },
+        "tenders.grid": {
+          "columnOrder": [
+            "tenderNumber",
+            "title",
+            "package",
+            "status",
+            "issueDate",
+            "responseDeadline",
+            "bidCount",
+            "contractId",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/tender-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "bidCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Bids",
+                "fa": "پیشنهادها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "bidCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "contractId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Contract",
+                "fa": "قرارداد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "contractId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "issueDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Issued",
+                "fa": "انتشار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "issueDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "package": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Package",
+                "fa": "پکیج"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "package",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "responseDeadline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Deadline",
+                "fa": "مهلت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "responseDeadline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "tones": {
+                "Awarded": "success",
+                "Cancelled": "danger",
+                "Closed": "warning",
+                "Draft": "neutral",
+                "Open": "info"
+              },
+              "type": "badge",
+              "width": 110
+            },
+            "tenderNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Tender no",
+                "fa": "شماره مناقصه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "tenderNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/tender-list?f.procurementPackageId={{params.procurementPackageId|url}}"
+          }
+        },
+        "tenders.new": {
+          "component": "button",
+          "label": {
+            "en": "New tender",
+            "fa": "مناقصه جدید"
+          },
+          "links": {
+            "href": "/f/tender-create?procurementPackageId={{params.procurementPackageId}}"
+          }
+        }
+      },
+      "permission": "Tender.View",
+      "route": "tenders",
+      "title": {
+        "en": "Tenders",
+        "fa": "مناقصه‌ها"
+      }
+    },
+    "redirect /tenders": {
+      "declared": "/p/tenders",
+      "definition": "tenders",
+      "goesTo": "/p/tenders",
+      "kind": "redirect",
+      "sample": "/tenders"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "page": [
+      "tenders"
+    ]
+  },
+  "group": "platform/tenders",
+  "menus": {
+    "proc.tender": {
+      "kind": "Link",
+      "order": 30,
+      "parent": "proc.sub.purchasing",
+      "rule": "Module:EngineeringManagement&Perm:Tender.View",
+      "titleKey": "Tender",
+      "url": "/p/tenders"
+    }
+  },
+  "roles": {
+    "ContractManager": {
+      "may": {
+        "/p/tenders": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/tenders": {
+          "filters": true,
+          "tenders": {
+            "open": true
+          },
+          "tenders.grid": {
+            "open": true
+          },
+          "tenders.new": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/p/tenders": true
+      },
+      "menu": {
+        "proc.tender": true
+      },
+      "shows": {
+        "/p/tenders": {
+          "filters": true,
+          "tenders": {
+            "open": true
+          },
+          "tenders.grid": {
+            "open": true
+          },
+          "tenders.new": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/p/tenders": true
+      },
+      "menu": {
+        "proc.tender": true
+      },
+      "shows": {
+        "/p/tenders": {
+          "filters": true,
+          "tenders": {
+            "open": true
+          },
+          "tenders.grid": {
+            "open": true
+          },
+          "tenders.new": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/p/tenders": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/tenders": {
+          "filters": true,
+          "tenders": {
+            "open": true
+          },
+          "tenders.grid": {
+            "open": true
+          },
+          "tenders.new": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/p/tenders": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/tenders": {
+          "filters": true,
+          "tenders": {
+            "open": true
+          },
+          "tenders.grid": {
+            "open": true
+          },
+          "tenders.new": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/p/tenders": true
+      },
+      "menu": {
+        "proc.tender": true
+      },
+      "shows": {
+        "/p/tenders": {
+          "filters": true,
+          "tenders": {
+            "open": true
+          },
+          "tenders.grid": {
+            "open": true
+          },
+          "tenders.new": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/tenders": true
+      },
+      "menu": {
+        "proc.tender": true
+      },
+      "shows": {
+        "/p/tenders": {
+          "filters": true,
+          "tenders": {
+            "open": true
+          },
+          "tenders.grid": {
+            "open": true
+          },
+          "tenders.new": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

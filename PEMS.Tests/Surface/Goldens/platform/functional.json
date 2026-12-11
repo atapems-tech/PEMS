@@ -1,0 +1,1590 @@
+{
+  "addresses": {
+    "/a/functional-location-create": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "functional-location-create",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "CreatedDate": "$now",
+          "IsActive": true
+        },
+        "entity": "FunctionalLocation",
+        "map": {
+          "area": "Area",
+          "code": "Code",
+          "description": "Description",
+          "name": "Name",
+          "parentId": "ParentId",
+          "plant": "Plant",
+          "unit": "Unit"
+        },
+        "required": [
+          "Code",
+          "Name"
+        ],
+        "unique": [],
+        "validate": {
+          "action": "Validate",
+          "args": {
+            "code": "field:code",
+            "id": "field:id",
+            "parentId": "field:parentId"
+          },
+          "model": "FunctionalLocation"
+        }
+      },
+      "redirect": "/p/functional-locations",
+      "success": {
+        "en": "Functional location created.",
+        "fa": "محل عملکردی ایجاد شد."
+      }
+    },
+    "/a/functional-location-edit": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "functional-location-edit",
+      "kind": "action",
+      "parameters": {
+        "entity": "FunctionalLocation",
+        "map": {
+          "area": "Area",
+          "code": "Code",
+          "description": "Description",
+          "name": "Name",
+          "parentId": "ParentId",
+          "plant": "Plant",
+          "unit": "Unit"
+        },
+        "required": [
+          "Code",
+          "Name"
+        ],
+        "unique": [],
+        "validate": {
+          "action": "Validate",
+          "args": {
+            "code": "field:code",
+            "id": "field:id",
+            "parentId": "field:parentId"
+          },
+          "model": "FunctionalLocation"
+        }
+      },
+      "redirect": "/p/functional-locations",
+      "success": {
+        "en": "Functional location updated.",
+        "fa": "محل عملکردی به‌روز شد."
+      }
+    },
+    "/d/functional-location-grid": {
+      "key": "functional-location-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "List",
+        "model": "FunctionalLocation"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/functional-location-tree-nodes": {
+      "key": "functional-location-tree-nodes",
+      "kind": "data-source",
+      "parameters": {
+        "action": "TreeNodes",
+        "args": {
+          "page": "param:page",
+          "parentId": "param:parentId",
+          "q": "param:q"
+        },
+        "disposition": "inline",
+        "model": "FunctionalLocation"
+      },
+      "provider": "operation-file",
+      "serves": "provider"
+    },
+    "/f/functional-location": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "parentId",
+        "plant",
+        "area",
+        "unit",
+        "description"
+      ],
+      "fields": {
+        "area": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Area",
+            "fa": "ناحیه"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "area",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "parentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Parent",
+            "fa": "والد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "parentId",
+          "optionsFrom": "asset-location-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "plant": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Plant",
+            "fa": "واحد"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "plant",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "unit": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Unit",
+            "fa": "یونیت"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "unit",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "functional-location",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/functional-location-create",
+      "title": {
+        "en": "New functional location",
+        "fa": "محل عملکردی جدید"
+      }
+    },
+    "/f/functional-location/{id}": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "parentId",
+        "plant",
+        "area",
+        "unit",
+        "description"
+      ],
+      "fields": {
+        "area": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Area",
+            "fa": "ناحیه"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "area",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "parentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Parent",
+            "fa": "والد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "parentId",
+          "optionsFrom": "asset-location-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "plant": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Plant",
+            "fa": "واحد"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "plant",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "unit": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Unit",
+            "fa": "یونیت"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "unit",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "functional-location",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/functional-location-edit",
+      "title": {
+        "en": "Edit functional location",
+        "fa": "ویرایش محل عملکردی"
+      }
+    },
+    "/p/functional-locations": {
+      "key": "functional-locations",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "code",
+            "name",
+            "plant",
+            "area",
+            "unit",
+            "parent",
+            "path",
+            "equipmentCount",
+            "assetCount",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/functional-location/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "area": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Area",
+                "fa": "ناحیه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "area",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "assetCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Assets",
+                "fa": "دارایی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "assetCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "equipmentCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "parent": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Parent",
+                "fa": "والد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "parent",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "path": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Path",
+                "fa": "مسیر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "path",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "plant": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Plant",
+                "fa": "واحد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "plant",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "unit": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unit",
+                "fa": "یونیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unit",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/functional-location-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New functional location",
+            "fa": "محل عملکردی جدید"
+          },
+          "links": {
+            "href": "/f/functional-location"
+          }
+        }
+      },
+      "permission": "FunctionalLocation.View",
+      "route": "functional-locations",
+      "template": "entity-list",
+      "title": {
+        "en": "Functional locations",
+        "fa": "محل‌های عملکردی"
+      }
+    },
+    "redirect /functional-locations": {
+      "declared": "/p/functional-locations",
+      "definition": "functional-locations",
+      "goesTo": "/p/functional-locations",
+      "kind": "redirect",
+      "sample": "/functional-locations"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "functional-location-create",
+      "functional-location-edit"
+    ],
+    "data-source": [
+      "functional-location-grid",
+      "functional-location-tree-nodes"
+    ],
+    "form": [
+      "functional-location"
+    ],
+    "page": [
+      "functional-locations"
+    ]
+  },
+  "group": "platform/functional",
+  "menus": {
+    "cmms.fl": {
+      "kind": "Link",
+      "order": 230,
+      "parent": "sec.cmms",
+      "rule": "CmmsItem:FunctionalLocation",
+      "titleKey": "Functional Locations",
+      "url": "/p/functional-locations"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/functional-location-grid": true,
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true,
+        "/p/functional-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/functional-locations": {
+          "grid": {
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/functional-location-create": true,
+        "/a/functional-location-edit": true,
+        "/d/functional-location-grid": true,
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true,
+        "/p/functional-locations": true
+      },
+      "menu": {
+        "cmms.fl": true
+      },
+      "shows": {
+        "/p/functional-locations": {
+          "grid": {
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/functional-location-create": true,
+        "/a/functional-location-edit": true,
+        "/d/functional-location-grid": true,
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true,
+        "/p/functional-locations": true
+      },
+      "menu": {
+        "cmms.fl": true
+      },
+      "shows": {
+        "/p/functional-locations": {
+          "grid": {
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/functional-location-create": true,
+        "/a/functional-location-edit": true,
+        "/d/functional-location-grid": true,
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true,
+        "/p/functional-locations": true
+      },
+      "menu": {
+        "cmms.fl": true
+      },
+      "shows": {
+        "/p/functional-locations": {
+          "grid": {
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/functional-location-create": true,
+        "/a/functional-location-edit": true,
+        "/d/functional-location-grid": true,
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true,
+        "/p/functional-locations": true
+      },
+      "menu": {
+        "cmms.fl": true
+      },
+      "shows": {
+        "/p/functional-locations": {
+          "grid": {
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/functional-location-grid": true,
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true,
+        "/p/functional-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/functional-locations": {
+          "grid": {
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/functional-location-tree-nodes": true,
+        "/f/functional-location": true,
+        "/f/functional-location/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

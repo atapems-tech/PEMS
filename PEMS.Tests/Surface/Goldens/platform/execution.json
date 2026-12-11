@@ -1,0 +1,1102 @@
+{
+  "addresses": {
+    "/a/execution-gate-emergency-override": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "execution-gate-emergency-override",
+      "kind": "action",
+      "parameters": {
+        "action": "EmergencyOverride",
+        "args": {
+          "employeeId": "context:employeeId",
+          "permitId": "field:permitId",
+          "reason": "field:reason",
+          "userId": "context:userId",
+          "userRoles": "context:roles"
+        },
+        "model": "ExecutionGate"
+      },
+      "permission": "ExecutionGate.EmergencyOverride",
+      "redirect": "/Permit/Details/{permitId}",
+      "stepUp": true,
+      "success": {
+        "en": "Emergency override recorded and work started.",
+        "fa": "Emergency Override ثبت و کار آغاز شد."
+      }
+    },
+    "/a/execution-gate-start-work": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "execution-gate-start-work",
+      "kind": "action",
+      "parameters": {
+        "action": "StartWork",
+        "args": {
+          "employeeId": "context:employeeId",
+          "permitId": "field:permitId",
+          "userId": "context:userId",
+          "userRoles": "context:roles"
+        },
+        "model": "ExecutionGate"
+      },
+      "permission": "ExecutionGate.StartWork",
+      "redirect": "/Permit/Details/{permitId}",
+      "stepUp": true,
+      "success": {
+        "en": "Work started: the permit is now Active.",
+        "fa": "کار آغاز شد - Permit به Active منتقل شد."
+      }
+    },
+    "/f/execution-gate-emergency-override": {
+      "fieldOrder": [
+        "permitId",
+        "reason"
+      ],
+      "fields": {
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "execution-gate-emergency-override",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/execution-gate-emergency-override",
+      "title": {
+        "en": "Emergency override of the execution gate",
+        "fa": "عبور اضطراری از دروازه‌ی اجرا"
+      }
+    },
+    "/f/execution-gate-emergency-override/{id}": {
+      "fieldOrder": [
+        "permitId",
+        "reason"
+      ],
+      "fields": {
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "execution-gate-emergency-override",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/execution-gate-emergency-override",
+      "title": {
+        "en": "Emergency override of the execution gate",
+        "fa": "عبور اضطراری از دروازه‌ی اجرا"
+      }
+    },
+    "/f/execution-gate-start-work": {
+      "fieldOrder": [
+        "permitId"
+      ],
+      "fields": {
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "execution-gate-start-work",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/execution-gate-start-work",
+      "title": {
+        "en": "Start work",
+        "fa": "شروع کار"
+      }
+    },
+    "/f/execution-gate-start-work/{id}": {
+      "fieldOrder": [
+        "permitId"
+      ],
+      "fields": {
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "execution-gate-start-work",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/execution-gate-start-work",
+      "title": {
+        "en": "Start work",
+        "fa": "شروع کار"
+      }
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "execution-gate-emergency-override",
+      "execution-gate-start-work"
+    ],
+    "form": [
+      "execution-gate-emergency-override",
+      "execution-gate-start-work"
+    ]
+  },
+  "group": "platform/execution",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/execution-gate-start-work": true,
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/execution-gate-start-work": true,
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/execution-gate-start-work": true,
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/execution-gate-emergency-override": true,
+        "/f/execution-gate-emergency-override/{id}": true,
+        "/f/execution-gate-start-work": true,
+        "/f/execution-gate-start-work/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

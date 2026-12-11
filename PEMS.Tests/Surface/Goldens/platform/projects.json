@@ -1,0 +1,3348 @@
+{
+  "addresses": {
+    "/a/projects-create": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "projects-create",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "CreatedDate": "$now",
+          "IsActive": true
+        },
+        "entity": "Project",
+        "map": {
+          "clientName": "ClientName",
+          "endDate": "EndDate",
+          "location": "Location",
+          "projectCode": "ProjectCode",
+          "projectName": "ProjectName",
+          "startDate": "StartDate",
+          "status": "Status"
+        },
+        "required": [
+          "ProjectCode",
+          "ProjectName",
+          "Status"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "ProjectCode"
+            ],
+            "message": {
+              "en": "A project with this code already exists.",
+              "fa": "پروژه‌ای با این کد از قبل وجود دارد."
+            }
+          }
+        ]
+      },
+      "redirect": "/p/projects",
+      "success": {
+        "en": "Project created.",
+        "fa": "پروژه ایجاد شد."
+      }
+    },
+    "/a/projects-edit": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "projects-edit",
+      "kind": "action",
+      "parameters": {
+        "entity": "Project",
+        "map": {
+          "clientName": "ClientName",
+          "endDate": "EndDate",
+          "jobNumber": "JobNumber",
+          "location": "Location",
+          "plantCode": "PlantCode",
+          "projectCode": "ProjectCode",
+          "projectName": "ProjectName",
+          "startDate": "StartDate",
+          "status": "Status",
+          "unitCode": "UnitCode"
+        },
+        "required": [
+          "ProjectCode",
+          "ProjectName",
+          "Status"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "ProjectCode"
+            ],
+            "message": {
+              "en": "A project with this code already exists.",
+              "fa": "پروژه‌ای با این کد از قبل وجود دارد."
+            }
+          }
+        ]
+      },
+      "redirect": "/p/projects",
+      "success": {
+        "en": "Project saved.",
+        "fa": "پروژه ذخیره شد."
+      }
+    },
+    "/a/projects-toggle": {
+      "handler": "entity.toggle",
+      "handlerGate": true,
+      "key": "projects-toggle",
+      "kind": "action",
+      "parameters": {
+        "entity": "Project",
+        "property": "IsActive"
+      },
+      "redirect": "/p/projects",
+      "success": {
+        "en": "Status updated.",
+        "fa": "وضعیت به‌روز شد."
+      }
+    },
+    "/d/projects-grid": {
+      "key": "projects-grid",
+      "kind": "data-source",
+      "parameters": {
+        "counts": [
+          {
+            "entity": "EngineeringDocument",
+            "foreignKey": "ProjectId",
+            "name": "documentsCount"
+          }
+        ],
+        "entity": "Project",
+        "fields": [
+          "ProjectCode",
+          "ProjectName",
+          "ClientName",
+          "Location",
+          "StartDate",
+          "EndDate",
+          "Status",
+          "IsActive"
+        ],
+        "search": [
+          "ProjectCode",
+          "ProjectName",
+          "ClientName",
+          "Location"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/projects": {
+      "fieldOrder": [
+        "projectCode",
+        "projectName",
+        "clientName",
+        "location",
+        "startDate",
+        "endDate",
+        "status"
+      ],
+      "fields": {
+        "clientName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Client",
+            "fa": "کارفرما"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "clientName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "endDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "End date",
+            "fa": "تاریخ پایان"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "endDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "location": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Location",
+            "fa": "محل"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "location",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Project code",
+            "fa": "کد پروژه"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "messages": {
+            "required": {
+              "en": "Project code is required.",
+              "fa": "کد پروژه الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "projectCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Project name",
+            "fa": "نام پروژه"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "messages": {
+            "required": {
+              "en": "Project name is required.",
+              "fa": "نام پروژه الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "projectName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "startDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Start date",
+            "fa": "تاریخ شروع"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "startDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Status is required.",
+              "fa": "وضعیت الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "status",
+          "options": [
+            {
+              "label": {
+                "en": "Planning",
+                "fa": "برنامه‌ریزی"
+              },
+              "value": "Planning"
+            },
+            {
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "value": "Active"
+            },
+            {
+              "label": {
+                "en": "Completed",
+                "fa": "تکمیل‌شده"
+              },
+              "value": "Completed"
+            },
+            {
+              "label": {
+                "en": "Cancelled",
+                "fa": "لغوشده"
+              },
+              "value": "Cancelled"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "projects",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/projects-create",
+      "title": {
+        "en": "New project",
+        "fa": "پروژه جدید"
+      }
+    },
+    "/f/projects/{id}": {
+      "fieldOrder": [
+        "projectCode",
+        "projectName",
+        "clientName",
+        "location",
+        "startDate",
+        "endDate",
+        "status",
+        "plantCode",
+        "unitCode",
+        "jobNumber"
+      ],
+      "fields": {
+        "clientName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Client",
+            "fa": "کارفرما"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "clientName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "endDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "End date",
+            "fa": "تاریخ پایان"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "endDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "jobNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "e.g. 3863 - Vendor-format VDR numbering",
+            "fa": "مثلاً 3863 - شماره‌گذاری VDR با قالب فروشنده"
+          },
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Job Number",
+            "fa": "شماره کار"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "jobNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "location": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Location",
+            "fa": "محل"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "location",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "plantCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "e.g. J - VDR document numbering",
+            "fa": "مثلاً J - شماره‌گذاری مدارک VDR"
+          },
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Plant Code",
+            "fa": "کد پلنت"
+          },
+          "labelHidden": false,
+          "maxLength": 10,
+          "multiple": false,
+          "name": "plantCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Project code",
+            "fa": "کد پروژه"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "messages": {
+            "required": {
+              "en": "Project code is required.",
+              "fa": "کد پروژه الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "projectCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Project name",
+            "fa": "نام پروژه"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "messages": {
+            "required": {
+              "en": "Project name is required.",
+              "fa": "نام پروژه الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "projectName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "startDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Start date",
+            "fa": "تاریخ شروع"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "startDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Status is required.",
+              "fa": "وضعیت الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "status",
+          "options": [
+            {
+              "label": {
+                "en": "Planning",
+                "fa": "برنامه‌ریزی"
+              },
+              "value": "Planning"
+            },
+            {
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "value": "Active"
+            },
+            {
+              "label": {
+                "en": "Completed",
+                "fa": "تکمیل‌شده"
+              },
+              "value": "Completed"
+            },
+            {
+              "label": {
+                "en": "Cancelled",
+                "fa": "لغوشده"
+              },
+              "value": "Cancelled"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "unitCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "e.g. 85 - transmittal/VDR numbering",
+            "fa": "مثلاً 85 - شماره‌گذاری ترانسمیتال/VDR"
+          },
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Unit Code",
+            "fa": "کد واحد"
+          },
+          "labelHidden": false,
+          "maxLength": 10,
+          "multiple": false,
+          "name": "unitCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "projects",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/projects-edit",
+      "title": {
+        "en": "Edit project",
+        "fa": "ویرایش پروژه"
+      }
+    },
+    "/p/projects": {
+      "key": "projects",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "projectCode",
+            "projectName",
+            "clientName",
+            "location",
+            "startDate",
+            "endDate",
+            "status",
+            "isActive",
+            "documentsCount",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/projects/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/projects-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "clientName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Client",
+                "fa": "کارفرما"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "clientName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "documentsCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Documents",
+                "fa": "اسناد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentsCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "endDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "End date",
+                "fa": "تاریخ پایان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "endDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 130
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "location": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Location",
+                "fa": "محل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "location",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "projectCode": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Project code",
+                "fa": "کد پروژه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "projectCode",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "projectName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Project name",
+                "fa": "نام پروژه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "projectName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "startDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Start date",
+                "fa": "تاریخ شروع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "startDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 130
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/projects-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New project",
+            "fa": "پروژه جدید"
+          },
+          "links": {
+            "href": "/f/projects"
+          }
+        }
+      },
+      "route": "projects",
+      "template": "entity-list",
+      "title": {
+        "en": "Projects",
+        "fa": "پروژه‌ها"
+      }
+    },
+    "/p/projects-details": {
+      "key": "projects-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/p/projects"
+          }
+        },
+        "edit": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/f/projects/{{params.id|url}}"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "projectCode",
+            "projectName",
+            "clientName",
+            "location",
+            "startDate",
+            "endDate",
+            "status",
+            "isActive"
+          ],
+          "fields": {
+            "clientName": {
+              "key": "clientName",
+              "label": {
+                "en": "Client",
+                "fa": "کارفرما"
+              }
+            },
+            "endDate": {
+              "key": "endDate",
+              "label": {
+                "en": "End date",
+                "fa": "تاریخ پایان"
+              },
+              "type": "date"
+            },
+            "isActive": {
+              "key": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "type": "bool"
+            },
+            "location": {
+              "key": "location",
+              "label": {
+                "en": "Location",
+                "fa": "محل"
+              }
+            },
+            "projectCode": {
+              "key": "projectCode",
+              "label": {
+                "en": "Project code",
+                "fa": "کد پروژه"
+              }
+            },
+            "projectName": {
+              "key": "projectName",
+              "label": {
+                "en": "Project name",
+                "fa": "نام پروژه"
+              }
+            },
+            "startDate": {
+              "key": "startDate",
+              "label": {
+                "en": "Start date",
+                "fa": "تاریخ شروع"
+              },
+              "type": "date"
+            },
+            "status": {
+              "key": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              }
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Projects details",
+        "fa": "جزئیات پروژه‌ها"
+      }
+    },
+    "redirect /Projects/{*rest}": {
+      "declared": "/p/projects",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/projects",
+      "kind": "redirect",
+      "sample": "/Projects"
+    },
+    "redirect /projects": {
+      "declared": "/p/projects",
+      "definition": "projects",
+      "goesTo": "/p/projects",
+      "kind": "redirect",
+      "sample": "/projects"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "projects-create",
+      "projects-edit",
+      "projects-toggle"
+    ],
+    "data-source": [
+      "projects-grid"
+    ],
+    "form": [
+      "projects"
+    ],
+    "page": [
+      "projects"
+    ]
+  },
+  "group": "platform/projects",
+  "menus": {
+    "eng.projects": {
+      "kind": "Link",
+      "order": 20,
+      "parent": "sec.eng",
+      "rule": "Always",
+      "titleKey": "Projects",
+      "url": "/p/projects"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {
+        "eng.projects": true
+      },
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {
+        "eng.projects": true
+      },
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {
+        "eng.projects": true
+      },
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {
+        "eng.projects": true
+      },
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {
+        "eng.projects": true
+      },
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {
+        "eng.projects": true
+      },
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/projects-create": true,
+        "/a/projects-edit": true,
+        "/a/projects-toggle": true,
+        "/d/projects-grid": true,
+        "/f/projects": true,
+        "/f/projects/{id}": true,
+        "/p/projects": true,
+        "/p/projects-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/projects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/projects-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

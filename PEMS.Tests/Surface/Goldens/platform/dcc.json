@@ -1,0 +1,3211 @@
+{
+  "addresses": {
+    "/a/dcc-register-incoming": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "dcc-register-incoming",
+      "kind": "action",
+      "parameters": {
+        "action": "Register",
+        "args": {
+          "category": "field:category",
+          "ccEmployeeIds": "field:ccEmployeeIds",
+          "confidentialityLevel": "field:confidentialityLevel",
+          "confirmDuplicate": "field:confirmDuplicate",
+          "contractId": "field:contractId",
+          "correspondentPartyId": "field:correspondentPartyId",
+          "culture": "context:culture",
+          "disciplineId": "field:disciplineId",
+          "documentDate": "field:documentDate",
+          "employeeId": "context:employeeId",
+          "files": "file:files",
+          "instruction": "field:instruction",
+          "linkDocumentIds": "field:linkDocumentIds",
+          "linkRequisitionIds": "field:linkRequisitionIds",
+          "linkTransmittalIds": "field:linkTransmittalIds",
+          "linkVdrItemIds": "field:linkVdrItemIds",
+          "links": "field:links",
+          "newPartyName": "field:newPartyName",
+          "newPartyType": "field:newPartyType",
+          "ownerEmployeeId": "field:ownerEmployeeId",
+          "parentLetterId": "field:parentLetterId",
+          "priority": "field:priority",
+          "projectId": "field:projectId",
+          "receiptChannel": "field:receiptChannel",
+          "receivedDate": "field:receivedDate",
+          "responseDueDate": "field:responseDueDate",
+          "responseRequired": "field:responseRequired",
+          "senderReference": "field:senderReference",
+          "subject": "field:subject",
+          "summary": "field:summary"
+        },
+        "model": "DccIncoming",
+        "upload": {
+          "maxFileMb": 100,
+          "profile": "attachment"
+        }
+      },
+      "redirect": "/p/letter-details?id={result}",
+      "success": {
+        "en": "Registered.",
+        "fa": "ثبت شد."
+      }
+    },
+    "/d/dcc-counts": {
+      "key": "dcc-counts",
+      "kind": "data-source",
+      "parameters": {
+        "action": "DccCounts",
+        "model": "DocumentPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/dcc-incoming-disciplines-opts": {
+      "key": "dcc-incoming-disciplines-opts",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "Discipline",
+        "label": "Name",
+        "value": "DisciplineId"
+      },
+      "permission": "Correspondence.Create",
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/dcc-incoming-employees-opts": {
+      "key": "dcc-incoming-employees-opts",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Employees",
+        "label": "label",
+        "model": "DccIncoming",
+        "value": "value"
+      },
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/dcc-incoming-parties-opts": {
+      "key": "dcc-incoming-parties-opts",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Parties",
+        "label": "label",
+        "model": "DccIncoming",
+        "value": "value"
+      },
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/dcc-incoming-projects-opts": {
+      "key": "dcc-incoming-projects-opts",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "Project",
+        "label": "ProjectName",
+        "value": "ProjectId"
+      },
+      "permission": "Correspondence.Create",
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/dcc-incoming-transmittals-opts": {
+      "key": "dcc-incoming-transmittals-opts",
+      "kind": "data-source",
+      "parameters": {
+        "action": "TransmittalList",
+        "label": "no",
+        "model": "DocumentPage",
+        "value": "id"
+      },
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/dcc-party-thread-items": {
+      "key": "dcc-party-thread-items",
+      "kind": "data-source",
+      "parameters": {
+        "action": "PartyThread",
+        "args": {
+          "partyId": "param:partyId"
+        },
+        "model": "Dcc",
+        "path": "Items"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/dcc-pending-issue": {
+      "key": "dcc-pending-issue",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "EngineeringDocument",
+        "fields": [
+          "DocumentNo",
+          "Title",
+          "ModifiedDate"
+        ],
+        "limit": 10,
+        "sort": [
+          "-ModifiedDate"
+        ],
+        "where": {
+          "IsActive": true,
+          "Status": "Approved"
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/dcc-recent": {
+      "key": "dcc-recent",
+      "kind": "data-source",
+      "parameters": {
+        "action": "DccRecent",
+        "model": "DocumentPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/dcc-unlinked": {
+      "key": "dcc-unlinked",
+      "kind": "data-source",
+      "parameters": {
+        "action": "DccUnlinked",
+        "model": "DocumentPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/dcc-register-incoming": {
+      "fieldOrder": [
+        "correspondentPartyId",
+        "newPartyName",
+        "newPartyType",
+        "projectId",
+        "contractId",
+        "senderReference",
+        "receiptChannel",
+        "subject",
+        "documentDate",
+        "receivedDate",
+        "priority",
+        "category",
+        "confidentialityLevel",
+        "disciplineId",
+        "parentLetterId",
+        "summary",
+        "responseRequired",
+        "responseDueDate",
+        "ownerEmployeeId",
+        "ccEmployeeIds",
+        "instruction",
+        "files",
+        "linkDocumentIds",
+        "linkVdrItemIds",
+        "linkRequisitionIds",
+        "linkTransmittalIds",
+        "confirmDuplicate"
+      ],
+      "fields": {
+        "category": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Category",
+            "fa": "دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "category",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "ccEmployeeIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Copy to",
+            "fa": "رونوشت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "ccEmployeeIds",
+          "optionsFrom": "dcc-incoming-employees-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "confidentialityLevel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "Internal",
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Confidentiality",
+            "fa": "محرمانگی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "confidentialityLevel",
+          "options": [
+            {
+              "label": {
+                "en": "Public",
+                "fa": "Public"
+              },
+              "value": "Public"
+            },
+            {
+              "label": {
+                "en": "Internal",
+                "fa": "Internal"
+              },
+              "value": "Internal"
+            },
+            {
+              "label": {
+                "en": "Confidential",
+                "fa": "Confidential"
+              },
+              "value": "Confidential"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "confirmDuplicate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "Register even if the same letter was already registered",
+            "fa": "ثبت حتی اگر همین نامه قبلاً ثبت شده باشد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "confirmDuplicate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "contractId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Contract",
+            "fa": "قرارداد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "contractId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchSource": "Contract",
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "correspondentPartyId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Sender (existing party)",
+            "fa": "فرستنده (طرف موجود)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "correspondentPartyId",
+          "optionsFrom": "dcc-incoming-parties-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "disciplineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Discipline",
+            "fa": "دیسیپلین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "disciplineId",
+          "optionsFrom": "dcc-incoming-disciplines-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "documentDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Letter date",
+            "fa": "تاریخ نامه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "documentDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "files": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Files",
+            "fa": "فایل‌ها"
+          },
+          "labelHidden": false,
+          "multiple": true,
+          "name": "files",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "instruction": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Instruction",
+            "fa": "دستور"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "instruction",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "linkDocumentIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Engineering documents",
+            "fa": "مدارک مهندسی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "linkDocumentIds",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchSource": "EngineeringDocument",
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "linkRequisitionIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Material requisitions",
+            "fa": "درخواست‌های خرید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "linkRequisitionIds",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchSource": "MaterialRequisition",
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "linkTransmittalIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Transmittals",
+            "fa": "ترنسمیتال‌ها"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "linkTransmittalIds",
+          "optionsFrom": "dcc-incoming-transmittals-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "linkVdrItemIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "VDR items",
+            "fa": "اقلام VDR"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "linkVdrItemIds",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchSource": "VDRItem",
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "newPartyName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Or a new sender name",
+            "fa": "یا نام فرستنده‌ی جدید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "newPartyName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "newPartyType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "New sender type",
+            "fa": "نوع فرستنده جدید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "newPartyType",
+          "options": [
+            {
+              "label": {
+                "en": "Client",
+                "fa": "Client"
+              },
+              "value": "Client"
+            },
+            {
+              "label": {
+                "en": "Vendor",
+                "fa": "Vendor"
+              },
+              "value": "Vendor"
+            },
+            {
+              "label": {
+                "en": "Contractor",
+                "fa": "Contractor"
+              },
+              "value": "Contractor"
+            },
+            {
+              "label": {
+                "en": "Consultant",
+                "fa": "Consultant"
+              },
+              "value": "Consultant"
+            },
+            {
+              "label": {
+                "en": "Authority",
+                "fa": "Authority"
+              },
+              "value": "Authority"
+            },
+            {
+              "label": {
+                "en": "Other",
+                "fa": "Other"
+              },
+              "value": "Other"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "ownerEmployeeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Owner",
+            "fa": "مسئول"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "ownerEmployeeId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchSource": "Employee",
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "parentLetterId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "Search the letter this one answers.",
+            "fa": "نامه‌ای که این نامه پاسخ آن است را جستجو کنید."
+          },
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "In reply to (letter id)",
+            "fa": "در پاسخ به (شناسه نامه)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "parentLetterId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchSource": "Letter",
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "priority": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "Normal",
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Priority",
+            "fa": "اولویت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "priority",
+          "options": [
+            {
+              "label": {
+                "en": "Low",
+                "fa": "Low"
+              },
+              "value": "Low"
+            },
+            {
+              "label": {
+                "en": "Normal",
+                "fa": "Normal"
+              },
+              "value": "Normal"
+            },
+            {
+              "label": {
+                "en": "High",
+                "fa": "High"
+              },
+              "value": "High"
+            },
+            {
+              "label": {
+                "en": "Urgent",
+                "fa": "Urgent"
+              },
+              "value": "Urgent"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "projectId",
+          "optionsFrom": "dcc-incoming-projects-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "receiptChannel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "OfficialLetter",
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Receipt channel",
+            "fa": "کانال دریافت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "receiptChannel",
+          "options": [
+            {
+              "label": {
+                "en": "Official letter",
+                "fa": "نامه رسمی"
+              },
+              "value": "OfficialLetter"
+            },
+            {
+              "label": {
+                "en": "Email",
+                "fa": "ایمیل"
+              },
+              "value": "Email"
+            },
+            {
+              "label": {
+                "en": "Portal",
+                "fa": "پورتال"
+              },
+              "value": "Portal"
+            },
+            {
+              "label": {
+                "en": "Hand delivery",
+                "fa": "تحویل دستی"
+              },
+              "value": "Hand"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "receivedDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Received date",
+            "fa": "تاریخ دریافت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "receivedDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "responseDueDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Response due date",
+            "fa": "سررسید پاسخ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "responseDueDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "requiredWhen": "values.responseRequired == 'true'",
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "visible": "values.responseRequired == 'true'"
+        },
+        "responseRequired": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "A response is required",
+            "fa": "نیاز به پاسخ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "responseRequired",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "senderReference": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Sender reference number",
+            "fa": "شماره ارجاع فرستنده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "senderReference",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "subject": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Subject",
+            "fa": "موضوع"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "subject",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "summary": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Summary",
+            "fa": "خلاصه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "summary",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        }
+      },
+      "key": "dcc-register-incoming",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/dcc-register-incoming",
+      "title": {
+        "en": "Register an incoming letter",
+        "fa": "ثبت مکاتبه‌ی وارده"
+      }
+    },
+    "/f/dcc-register-incoming/{id}": {
+      "fieldOrder": [
+        "correspondentPartyId",
+        "newPartyName",
+        "newPartyType",
+        "projectId",
+        "contractId",
+        "senderReference",
+        "receiptChannel",
+        "subject",
+        "documentDate",
+        "receivedDate",
+        "priority",
+        "category",
+        "confidentialityLevel",
+        "disciplineId",
+        "parentLetterId",
+        "summary",
+        "responseRequired",
+        "responseDueDate",
+        "ownerEmployeeId",
+        "ccEmployeeIds",
+        "instruction",
+        "files",
+        "linkDocumentIds",
+        "linkVdrItemIds",
+        "linkRequisitionIds",
+        "linkTransmittalIds",
+        "confirmDuplicate"
+      ],
+      "fields": {
+        "category": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Category",
+            "fa": "دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "category",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "ccEmployeeIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Copy to",
+            "fa": "رونوشت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "ccEmployeeIds",
+          "optionsFrom": "dcc-incoming-employees-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "confidentialityLevel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "Internal",
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Confidentiality",
+            "fa": "محرمانگی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "confidentialityLevel",
+          "options": [
+            {
+              "label": {
+                "en": "Public",
+                "fa": "Public"
+              },
+              "value": "Public"
+            },
+            {
+              "label": {
+                "en": "Internal",
+                "fa": "Internal"
+              },
+              "value": "Internal"
+            },
+            {
+              "label": {
+                "en": "Confidential",
+                "fa": "Confidential"
+              },
+              "value": "Confidential"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "confirmDuplicate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "Register even if the same letter was already registered",
+            "fa": "ثبت حتی اگر همین نامه قبلاً ثبت شده باشد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "confirmDuplicate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "contractId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Contract",
+            "fa": "قرارداد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "contractId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchSource": "Contract",
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "correspondentPartyId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Sender (existing party)",
+            "fa": "فرستنده (طرف موجود)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "correspondentPartyId",
+          "optionsFrom": "dcc-incoming-parties-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "disciplineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Discipline",
+            "fa": "دیسیپلین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "disciplineId",
+          "optionsFrom": "dcc-incoming-disciplines-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "documentDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Letter date",
+            "fa": "تاریخ نامه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "documentDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "files": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Files",
+            "fa": "فایل‌ها"
+          },
+          "labelHidden": false,
+          "multiple": true,
+          "name": "files",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "instruction": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Instruction",
+            "fa": "دستور"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "instruction",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "linkDocumentIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Engineering documents",
+            "fa": "مدارک مهندسی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "linkDocumentIds",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchSource": "EngineeringDocument",
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "linkRequisitionIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Material requisitions",
+            "fa": "درخواست‌های خرید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "linkRequisitionIds",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchSource": "MaterialRequisition",
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "linkTransmittalIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Transmittals",
+            "fa": "ترنسمیتال‌ها"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "linkTransmittalIds",
+          "optionsFrom": "dcc-incoming-transmittals-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "linkVdrItemIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "VDR items",
+            "fa": "اقلام VDR"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "linkVdrItemIds",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchSource": "VDRItem",
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "newPartyName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Or a new sender name",
+            "fa": "یا نام فرستنده‌ی جدید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "newPartyName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "newPartyType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "New sender type",
+            "fa": "نوع فرستنده جدید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "newPartyType",
+          "options": [
+            {
+              "label": {
+                "en": "Client",
+                "fa": "Client"
+              },
+              "value": "Client"
+            },
+            {
+              "label": {
+                "en": "Vendor",
+                "fa": "Vendor"
+              },
+              "value": "Vendor"
+            },
+            {
+              "label": {
+                "en": "Contractor",
+                "fa": "Contractor"
+              },
+              "value": "Contractor"
+            },
+            {
+              "label": {
+                "en": "Consultant",
+                "fa": "Consultant"
+              },
+              "value": "Consultant"
+            },
+            {
+              "label": {
+                "en": "Authority",
+                "fa": "Authority"
+              },
+              "value": "Authority"
+            },
+            {
+              "label": {
+                "en": "Other",
+                "fa": "Other"
+              },
+              "value": "Other"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "ownerEmployeeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Owner",
+            "fa": "مسئول"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "ownerEmployeeId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchSource": "Employee",
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "parentLetterId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "Search the letter this one answers.",
+            "fa": "نامه‌ای که این نامه پاسخ آن است را جستجو کنید."
+          },
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "In reply to (letter id)",
+            "fa": "در پاسخ به (شناسه نامه)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "parentLetterId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchSource": "Letter",
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "priority": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "Normal",
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Priority",
+            "fa": "اولویت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "priority",
+          "options": [
+            {
+              "label": {
+                "en": "Low",
+                "fa": "Low"
+              },
+              "value": "Low"
+            },
+            {
+              "label": {
+                "en": "Normal",
+                "fa": "Normal"
+              },
+              "value": "Normal"
+            },
+            {
+              "label": {
+                "en": "High",
+                "fa": "High"
+              },
+              "value": "High"
+            },
+            {
+              "label": {
+                "en": "Urgent",
+                "fa": "Urgent"
+              },
+              "value": "Urgent"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "projectId",
+          "optionsFrom": "dcc-incoming-projects-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "receiptChannel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "OfficialLetter",
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Receipt channel",
+            "fa": "کانال دریافت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "receiptChannel",
+          "options": [
+            {
+              "label": {
+                "en": "Official letter",
+                "fa": "نامه رسمی"
+              },
+              "value": "OfficialLetter"
+            },
+            {
+              "label": {
+                "en": "Email",
+                "fa": "ایمیل"
+              },
+              "value": "Email"
+            },
+            {
+              "label": {
+                "en": "Portal",
+                "fa": "پورتال"
+              },
+              "value": "Portal"
+            },
+            {
+              "label": {
+                "en": "Hand delivery",
+                "fa": "تحویل دستی"
+              },
+              "value": "Hand"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "receivedDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Received date",
+            "fa": "تاریخ دریافت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "receivedDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "responseDueDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Response due date",
+            "fa": "سررسید پاسخ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "responseDueDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "requiredWhen": "values.responseRequired == 'true'",
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "visible": "values.responseRequired == 'true'"
+        },
+        "responseRequired": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "A response is required",
+            "fa": "نیاز به پاسخ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "responseRequired",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "senderReference": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Sender reference number",
+            "fa": "شماره ارجاع فرستنده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "senderReference",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "subject": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Subject",
+            "fa": "موضوع"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "subject",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "summary": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Summary",
+            "fa": "خلاصه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "summary",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        }
+      },
+      "key": "dcc-register-incoming",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/dcc-register-incoming",
+      "title": {
+        "en": "Register an incoming letter",
+        "fa": "ثبت مکاتبه‌ی وارده"
+      }
+    },
+    "/p/dcc": {
+      "key": "dcc",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "actions",
+        "dcc-counts",
+        "h-pending",
+        "pending",
+        "pending.grid",
+        "h-unlinked",
+        "unlinked",
+        "unlinked.grid",
+        "h-recent",
+        "recent",
+        "recent.grid"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/dcc-register-incoming",
+            "blocks[1].href": "/p/relationship-explorer"
+          }
+        },
+        "dcc-counts": {
+          "columnOrder": [
+            "pendingIssue",
+            "unlinkedIncoming"
+          ],
+          "columns": {
+            "pendingIssue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Pending issue",
+                "fa": "در انتظار صدور"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "pendingIssue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 200
+            },
+            "unlinkedIncoming": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unlinked incoming",
+                "fa": "وارده‌های بدون پیوند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unlinkedIncoming",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 200
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/dcc-counts"
+          }
+        },
+        "h-pending": {
+          "component": "content-blocks"
+        },
+        "h-recent": {
+          "component": "content-blocks"
+        },
+        "h-unlinked": {
+          "component": "content-blocks"
+        },
+        "pending": {
+          "columnOrder": [
+            "documentNo",
+            "title",
+            "modifiedDate"
+          ],
+          "columns": {
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document No",
+                "fa": "شماره مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/p/eng-doc-details?id={id}",
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "modifiedDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Modified",
+                "fa": "ویرایش‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "modifiedDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 130
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            }
+          },
+          "component": "def:related-table",
+          "links": {
+            "url": "/d/dcc-pending-issue"
+          }
+        },
+        "pending.grid": {
+          "columnOrder": [
+            "documentNo",
+            "title",
+            "modifiedDate"
+          ],
+          "columns": {
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document No",
+                "fa": "شماره مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/p/eng-doc-details?id={id}",
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "modifiedDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Modified",
+                "fa": "ویرایش‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "modifiedDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 130
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/dcc-pending-issue"
+          }
+        },
+        "recent": {
+          "columnOrder": [
+            "number",
+            "sender",
+            "subject",
+            "date",
+            "link"
+          ],
+          "columns": {
+            "date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "link": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Link",
+                "fa": "پیوند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "link",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "number": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Number",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/p/letter-details?id={id}",
+              "inlineActions": 1,
+              "key": "number",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "sender": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Sender",
+                "fa": "فرستنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sender",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "subject": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Subject",
+                "fa": "موضوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "subject",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            }
+          },
+          "component": "def:related-table",
+          "links": {
+            "url": "/d/dcc-recent"
+          }
+        },
+        "recent.grid": {
+          "columnOrder": [
+            "number",
+            "sender",
+            "subject",
+            "date",
+            "link"
+          ],
+          "columns": {
+            "date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "link": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Link",
+                "fa": "پیوند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "link",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "number": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Number",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/p/letter-details?id={id}",
+              "inlineActions": 1,
+              "key": "number",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "sender": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Sender",
+                "fa": "فرستنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sender",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "subject": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Subject",
+                "fa": "موضوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "subject",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/dcc-recent"
+          }
+        },
+        "unlinked": {
+          "columnOrder": [
+            "number",
+            "sender",
+            "subject",
+            "date"
+          ],
+          "columns": {
+            "date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "number": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Number",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/p/letter-details?id={id}",
+              "inlineActions": 1,
+              "key": "number",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "sender": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Sender",
+                "fa": "فرستنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sender",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "subject": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Subject",
+                "fa": "موضوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "subject",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            }
+          },
+          "component": "def:related-table",
+          "links": {
+            "url": "/d/dcc-unlinked"
+          }
+        },
+        "unlinked.grid": {
+          "columnOrder": [
+            "number",
+            "sender",
+            "subject",
+            "date"
+          ],
+          "columns": {
+            "date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "number": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Number",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/p/letter-details?id={id}",
+              "inlineActions": 1,
+              "key": "number",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "sender": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Sender",
+                "fa": "فرستنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sender",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "subject": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Subject",
+                "fa": "موضوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "subject",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/dcc-unlinked"
+          }
+        }
+      },
+      "permission": "DCC.View",
+      "route": "dcc",
+      "title": {
+        "en": "Document Control Center (DCC)",
+        "fa": "مرکز کنترل مدارک (DCC)"
+      }
+    },
+    "redirect /DCC/RegisterIncoming": {
+      "declared": "/f/dcc-register-incoming",
+      "definition": "legacy-redirects",
+      "goesTo": "/f/dcc-register-incoming",
+      "kind": "redirect",
+      "sample": "/DCC/RegisterIncoming"
+    },
+    "redirect /dcc": {
+      "declared": "/p/dcc",
+      "definition": "dcc",
+      "goesTo": "/p/dcc",
+      "kind": "redirect",
+      "sample": "/dcc"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "dcc-register-incoming"
+    ],
+    "data-source": [
+      "dcc-counts",
+      "dcc-incoming-disciplines-opts",
+      "dcc-incoming-employees-opts",
+      "dcc-incoming-parties-opts",
+      "dcc-incoming-projects-opts",
+      "dcc-incoming-transmittals-opts",
+      "dcc-party-thread-items",
+      "dcc-pending-issue",
+      "dcc-recent",
+      "dcc-unlinked"
+    ],
+    "form": [
+      "dcc-register-incoming"
+    ],
+    "page": [
+      "dcc"
+    ]
+  },
+  "group": "platform/dcc",
+  "menus": {
+    "corr.dcc": {
+      "kind": "Link",
+      "order": 30,
+      "parent": "sec.correspondence",
+      "rule": "Always",
+      "titleKey": "DCC",
+      "url": "/p/dcc"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/a/dcc-register-incoming": true,
+        "/d/dcc-incoming-disciplines-opts": true,
+        "/d/dcc-incoming-employees-opts": true,
+        "/d/dcc-incoming-parties-opts": true,
+        "/d/dcc-incoming-projects-opts": true,
+        "/d/dcc-party-thread-items": true,
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {
+        "corr.dcc": true
+      },
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/dcc-register-incoming": true,
+        "/d/dcc-incoming-disciplines-opts": true,
+        "/d/dcc-incoming-employees-opts": true,
+        "/d/dcc-incoming-parties-opts": true,
+        "/d/dcc-incoming-projects-opts": true,
+        "/d/dcc-incoming-transmittals-opts": true,
+        "/d/dcc-party-thread-items": true,
+        "/d/dcc-pending-issue": true,
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/a/dcc-register-incoming": true,
+        "/d/dcc-incoming-disciplines-opts": true,
+        "/d/dcc-incoming-employees-opts": true,
+        "/d/dcc-incoming-parties-opts": true,
+        "/d/dcc-incoming-projects-opts": true,
+        "/d/dcc-incoming-transmittals-opts": true,
+        "/d/dcc-party-thread-items": true,
+        "/d/dcc-pending-issue": true,
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {
+        "corr.dcc": true
+      },
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/dcc-register-incoming": true,
+        "/d/dcc-incoming-disciplines-opts": true,
+        "/d/dcc-incoming-employees-opts": true,
+        "/d/dcc-incoming-parties-opts": true,
+        "/d/dcc-incoming-projects-opts": true,
+        "/d/dcc-incoming-transmittals-opts": true,
+        "/d/dcc-party-thread-items": true,
+        "/d/dcc-pending-issue": true,
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {
+        "corr.dcc": true
+      },
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/dcc-register-incoming": true,
+        "/d/dcc-incoming-disciplines-opts": true,
+        "/d/dcc-incoming-employees-opts": true,
+        "/d/dcc-incoming-parties-opts": true,
+        "/d/dcc-incoming-projects-opts": true,
+        "/d/dcc-incoming-transmittals-opts": true,
+        "/d/dcc-party-thread-items": true,
+        "/d/dcc-pending-issue": true,
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {
+        "corr.dcc": true
+      },
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/dcc-register-incoming": true,
+        "/d/dcc-counts": true,
+        "/d/dcc-incoming-disciplines-opts": true,
+        "/d/dcc-incoming-employees-opts": true,
+        "/d/dcc-incoming-parties-opts": true,
+        "/d/dcc-incoming-projects-opts": true,
+        "/d/dcc-incoming-transmittals-opts": true,
+        "/d/dcc-party-thread-items": true,
+        "/d/dcc-pending-issue": true,
+        "/d/dcc-recent": true,
+        "/d/dcc-unlinked": true,
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true,
+        "/p/dcc": true
+      },
+      "menu": {
+        "corr.dcc": true
+      },
+      "shows": {
+        "/p/dcc": {
+          "actions": true,
+          "dcc-counts": true,
+          "h-pending": true,
+          "h-recent": true,
+          "h-unlinked": true,
+          "pending": true,
+          "pending.grid": true,
+          "recent": true,
+          "recent.grid": true,
+          "unlinked": true,
+          "unlinked.grid": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/dcc-incoming-transmittals-opts": true,
+        "/d/dcc-pending-issue": true,
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/dcc-register-incoming": true,
+        "/f/dcc-register-incoming/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

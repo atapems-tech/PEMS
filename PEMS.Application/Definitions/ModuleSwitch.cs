@@ -72,11 +72,46 @@ public sealed class ModuleSwitch
     {
         var disabled = _disabled;
         if (disabled.Length == 0 || string.IsNullOrWhiteSpace(key)) return false;
-        var k = key.Trim().ToLowerInvariant();
         foreach (var m in disabled)
-            if (k == m || k.StartsWith(m + "-", StringComparison.Ordinal) || k.StartsWith(m + ".", StringComparison.Ordinal)) return true;
+            if (Owns(m, key)) return true;
         return false;
     }
+
+    /// <summary>
+    /// SCRUM-1283: the module rule itself: the key belongs to <paramref name="module"/> (lower case) when it is the module key or starts with it and a hyphen or a dot, any case. <see cref="IsDisabled"/>
+    /// asks it for every switched-off module; it holds for the system module <c>admin</c> too, which is never switched off.
+    /// </summary>
+    public static bool Owns(string module, string? key)
+    {
+        if (string.IsNullOrWhiteSpace(key)) return false;
+        var k = key.Trim().ToLowerInvariant();
+        return k == module || k.StartsWith(module + "-", StringComparison.Ordinal) || k.StartsWith(module + ".", StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// SCRUM-1283: the module rule for a link: the key after <c>/p/ /f/ /a/ /d/</c> (query and fragment ignored), else the module slug of a slug address (<see cref="ModuleOfAddress"/>).
+    /// <see cref="IsDisabledPath"/> asks it; null when the path names no module.
+    /// </summary>
+    public static string? KeyOfPath(string? path, out bool isSlug)
+    {
+        isSlug = false;
+        if (string.IsNullOrWhiteSpace(path)) return null;
+        var p = path.Trim();
+        var cut = p.IndexOfAny(new[] { '?', '#' });
+        if (cut >= 0) p = p[..cut];
+        foreach (var prefix in RoutePrefixes)
+        {
+            var at = p.IndexOf(prefix, StringComparison.OrdinalIgnoreCase);
+            if (at < 0) continue;
+            return Uri.UnescapeDataString(p[(at + prefix.Length)..].Split('/', 2)[0]);
+        }
+        isSlug = true;
+        return ModuleOfAddress(p);
+    }
+
+    /// <summary>SCRUM-1283: whether a link belongs to <paramref name="module"/>: its definition key by <see cref="Owns"/>, or its slug address by the module slug.</summary>
+    public static bool OwnsPath(string module, string? path)
+        => KeyOfPath(path, out var isSlug) is { } key && (isSlug ? key == module : Owns(module, key));
 
     /// <summary>
     /// True when a link points at a definition of a switched-off module (/p/, /f/, /a/, /d/ followed by its key; query and fragment ignored). SCRUM-1254 (SCRUM-1258): also a slug address
@@ -86,17 +121,7 @@ public sealed class ModuleSwitch
     public bool IsDisabledPath(string? path)
     {
         if (_disabled.Length == 0 || string.IsNullOrWhiteSpace(path)) return false;
-        var p = path.Trim();
-        var cut = p.IndexOfAny(new[] { '?', '#' });
-        if (cut >= 0) p = p[..cut];
-        foreach (var prefix in RoutePrefixes)
-        {
-            var at = p.IndexOf(prefix, StringComparison.OrdinalIgnoreCase);
-            if (at < 0) continue;
-            var key = p[(at + prefix.Length)..].Split('/', 2)[0];
-            return IsDisabled(Uri.UnescapeDataString(key));
-        }
-        return ModuleOfAddress(p) is { } module && _disabled.Contains(module, StringComparer.Ordinal);
+        return _disabled.Any(m => OwnsPath(m, path));
     }
 
     /// <summary>SCRUM-1254: the module slug of a slug address (<c>/m/...</c> or <c>/api/m/...</c>), or null when the path is not one (a reserved prefix, an upper-case segment, no slug).</summary>

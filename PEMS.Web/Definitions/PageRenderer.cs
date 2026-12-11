@@ -41,7 +41,8 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
     /// </summary>
     private readonly Dictionary<string, bool> _granted = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (string Kind, string Key)?> _targets = new(StringComparer.Ordinal);
-    private IPagePartObserver? _observer;   // SCRUM-1283: set for the duration of one RenderAsync call only
+    /// <summary>SCRUM-1283: the observer of the render running on this call path (a scope of one <see cref="RenderAsync(ResolvedDefinition, PipelineRequest, CultureInfo, IPagePartObserver?, CancellationToken)"/> call, never shared by two renders).</summary>
+    private static readonly AsyncLocal<IPagePartObserver?> CurrentObserver = new();
 
     private async Task<bool> GrantedAsync(string permission, string? address, PipelineRequest request, CancellationToken ct)
     {
@@ -123,9 +124,10 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
     /// <summary>SCRUM-1283: the same render, with <paramref name="observer"/> told what was decided about each part (<see cref="IPagePartObserver"/>); the markup is the same with or without it.</summary>
     public async Task<RenderedPage> RenderAsync(ResolvedDefinition page, PipelineRequest request, CultureInfo culture, IPagePartObserver? observer, CancellationToken ct = default)
     {
-        _observer = observer;
+        var previous = CurrentObserver.Value;
+        CurrentObserver.Value = observer;
         try { return await RenderCoreAsync(page, request, culture, ct); }
-        finally { _observer = null; }
+        finally { CurrentObserver.Value = previous; }
     }
 
     private async Task<RenderedPage> RenderCoreAsync(ResolvedDefinition page, PipelineRequest request, CultureInfo culture, CancellationToken ct)
@@ -375,8 +377,8 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
     /// <summary>SCRUM-1283: tells the observer of this render, if any, what was decided about a part (a copy, so the observer never changes what is rendered).</summary>
     private void Observe(string id, JsonObject instance, JsonObject? options, string? hiddenBy)
     {
-        if (_observer is null) return;
-        _observer.Part(id, EntityJson.Str(instance["component"]) ?? "", (JsonObject)instance.DeepClone(),
+        if (CurrentObserver.Value is not { } observer) return;
+        observer.Part(id, EntityJson.Str(instance["component"]) ?? "", (JsonObject)instance.DeepClone(),
             (JsonObject)(options ?? PEMS.UI.Abstractions.ComponentSettings.Options(instance)).DeepClone(), hiddenBy);
     }
 

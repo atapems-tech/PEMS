@@ -48,6 +48,11 @@ param(
 )
 
 $ErrorActionPreference = 'Continue'
+# SCRUM-1283: PEMS_GOLDEN_RECORD=1 makes the surface parity tests write their goldens (and fail); a gate run never records
+if ($env:PEMS_GOLDEN_RECORD) {
+    Write-Host "PEMS_GOLDEN_RECORD is set ($env:PEMS_GOLDEN_RECORD): the runner does not run while goldens would be re-recorded. Remove it (Remove-Item Env:PEMS_GOLDEN_RECORD) and run again." -ForegroundColor Red
+    exit 2
+}
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $out = Join-Path $ResultsRoot $stamp
@@ -102,10 +107,7 @@ $T1Tests = @(
     'PEMS.Tests.Definitions.PageRendererTests',
     'PEMS.Tests.Definitions.PilotPagesTests',
     'PEMS.Tests.Definitions.BilingualRuleTests',
-    'PEMS.Tests.Definitions.WorkflowResponsibleTests',
-    # SCRUM-1283: the surface parity of every shipped module ("nothing lost" as a test) and its proof; the reference for the redesign rollout
-    'PEMS.Tests.Surface.SurfaceParityTests',
-    'PEMS.Tests.Surface.SurfaceProofTests'
+    'PEMS.Tests.Definitions.WorkflowResponsibleTests'
 )
 $T1Ui = @(
     'PEMS.UI.Tests.DataGridTests',
@@ -154,6 +156,9 @@ $T2Tests = @(
     'PEMS.Tests.Authorization.RoleCatalogTests',
     'PEMS.Tests.Rcm.RcmCatalogCoverageAndSearchTests'
 )
+# SCRUM-1283: the surface parity of every shipped group ("nothing lost" as a test) and its proof, the reference for the redesign rollout. In memory, but about 15 minutes
+# (every group, every known role, three worlds), so it is a T2 step of its own with its own timeout, not part of T1
+$T2Surface = @('PEMS.Tests.Surface')
 
 # ---------------------------------------------------------------- helpers
 
@@ -404,6 +409,7 @@ for ($n = [math]::Max($first, 1); $n -le $Tier; $n++) {
         }
         2 {
             $tierOk = (Invoke-TestStep 'T2' 'T2-pems-tests-light' 'PEMS.Tests' $T2Tests $false $false) -and $tierOk
+            $tierOk = (Invoke-TestStep 'T2' 'T2-surface-parity' 'PEMS.Tests' $T2Surface $false $false) -and $tierOk
             $tierOk = (Invoke-TestStep 'T2' 'T2-ui-tests' 'PEMS.UI.Tests' @() $true $false) -and $tierOk
             $js = @(Get-ChildItem -Path (Join-Path $repo 'tools\js-tests') -Filter *.test.js | ForEach-Object { $_.Name })
             $tierOk = (Invoke-NodeStep 'T2' $js) -and $tierOk

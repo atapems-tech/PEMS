@@ -1,0 +1,5282 @@
+{
+  "addresses": {
+    "/a/ai-spec-approve": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "ai-spec-approve",
+      "kind": "action",
+      "parameters": {
+        "action": "ApproveSpec",
+        "args": {
+          "extractedSpecificationId": "field:id"
+        },
+        "model": "AiExtraction"
+      },
+      "success": {
+        "en": "Specification approved.",
+        "fa": "مشخصه تأیید شد."
+      }
+    },
+    "/a/ai-spec-reject": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "ai-spec-reject",
+      "kind": "action",
+      "parameters": {
+        "action": "RejectSpec",
+        "args": {
+          "extractedSpecificationId": "field:id"
+        },
+        "model": "AiExtraction"
+      },
+      "success": {
+        "en": "Specification rejected.",
+        "fa": "مشخصه رد شد."
+      }
+    },
+    "/a/ai-tag-approve": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "ai-tag-approve",
+      "kind": "action",
+      "parameters": {
+        "action": "ApproveTag",
+        "args": {
+          "equipmentId": "field:equipmentId",
+          "extractedTagId": "field:extractedTagId"
+        },
+        "model": "AiExtraction"
+      },
+      "redirect": "/p/ai-extraction-review?id={attachmentId}",
+      "success": {
+        "en": "Tag approved and linked to equipment.",
+        "fa": "تگ تأیید و به تجهیز وصل شد."
+      }
+    },
+    "/a/ai-tag-reject": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "ai-tag-reject",
+      "kind": "action",
+      "parameters": {
+        "action": "RejectTag",
+        "args": {
+          "extractedTagId": "field:id"
+        },
+        "model": "AiExtraction"
+      },
+      "success": {
+        "en": "Tag rejected.",
+        "fa": "تگ رد شد."
+      }
+    },
+    "/d/ai-extraction-files": {
+      "key": "ai-extraction-files",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Files",
+        "args": {},
+        "model": "AiExtraction"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/ai-extraction-review": {
+      "key": "ai-extraction-review",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Review",
+        "args": {
+          "attachmentId": "param:id"
+        },
+        "model": "AiExtraction"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/ai-extraction-specs": {
+      "key": "ai-extraction-specs",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Specs",
+        "args": {
+          "attachmentId": "param:id"
+        },
+        "model": "AiExtraction"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/ai-extraction-tags": {
+      "key": "ai-extraction-tags",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Tags",
+        "args": {
+          "attachmentId": "param:id"
+        },
+        "model": "AiExtraction"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/ai-insights-delay": {
+      "key": "ai-insights-delay",
+      "kind": "data-source",
+      "parameters": {
+        "action": "DelaySummary",
+        "model": "AiInsights"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/ai-insights-delay-discipline": {
+      "key": "ai-insights-delay-discipline",
+      "kind": "data-source",
+      "parameters": {
+        "action": "DelayByDiscipline",
+        "model": "AiInsights"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/ai-insights-delay-stage": {
+      "key": "ai-insights-delay-stage",
+      "kind": "data-source",
+      "parameters": {
+        "action": "DelayByStage",
+        "model": "AiInsights"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/ai-insights-delay-vendor": {
+      "key": "ai-insights-delay-vendor",
+      "kind": "data-source",
+      "parameters": {
+        "action": "DelayByVendor",
+        "model": "AiInsights"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/ai-insights-ncr": {
+      "key": "ai-insights-ncr",
+      "kind": "data-source",
+      "parameters": {
+        "action": "NcrPatterns",
+        "model": "AiInsights"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/ai-search-disciplines": {
+      "key": "ai-search-disciplines",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Disciplines",
+        "model": "AiSearch"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/ai-search-document-types": {
+      "key": "ai-search-document-types",
+      "kind": "data-source",
+      "parameters": {
+        "action": "DocumentTypes",
+        "model": "AiSearch"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/ai-search-grid": {
+      "key": "ai-search-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Search",
+        "args": {
+          "direction": "param:search",
+          "discipline": "param:discipline",
+          "documentType": "param:documentType",
+          "status": "param:status"
+        },
+        "model": "AiSearch"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/ai-search-statuses": {
+      "key": "ai-search-statuses",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Statuses",
+        "model": "AiSearch"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/ai-tag-approve": {
+      "fieldOrder": [
+        "extractedTagId",
+        "attachmentId",
+        "equipmentId"
+      ],
+      "fields": {
+        "attachmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "File id",
+            "fa": "شناسه فایل"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "The file is required.",
+              "fa": "فایل الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "attachmentId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "equipmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Equipment",
+            "fa": "تجهیز"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Choose the equipment.",
+              "fa": "تجهیز را انتخاب کنید."
+            }
+          },
+          "multiple": false,
+          "name": "equipmentId",
+          "optionsFrom": "equipment-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "extractedTagId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Extracted tag id",
+            "fa": "شناسه تگ استخراج‌شده"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "The tag is required.",
+              "fa": "تگ الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "extractedTagId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "ai-tag-approve",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/ai-tag-approve",
+      "title": {
+        "en": "Approve tag",
+        "fa": "تأیید تگ"
+      }
+    },
+    "/f/ai-tag-approve/{id}": {
+      "fieldOrder": [
+        "extractedTagId",
+        "attachmentId",
+        "equipmentId"
+      ],
+      "fields": {
+        "attachmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "File id",
+            "fa": "شناسه فایل"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "The file is required.",
+              "fa": "فایل الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "attachmentId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "equipmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Equipment",
+            "fa": "تجهیز"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Choose the equipment.",
+              "fa": "تجهیز را انتخاب کنید."
+            }
+          },
+          "multiple": false,
+          "name": "equipmentId",
+          "optionsFrom": "equipment-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "extractedTagId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Extracted tag id",
+            "fa": "شناسه تگ استخراج‌شده"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "The tag is required.",
+              "fa": "تگ الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "extractedTagId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "ai-tag-approve",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/ai-tag-approve",
+      "title": {
+        "en": "Approve tag",
+        "fa": "تأیید تگ"
+      }
+    },
+    "/p/ai-extraction": {
+      "key": "ai-extraction",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "files"
+      ],
+      "parts": {
+        "files": {
+          "columnOrder": [
+            "fileName",
+            "documentNo",
+            "summary",
+            "confidence",
+            "pendingTags",
+            "pendingSpecs",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "review",
+                  "label": {
+                    "en": "Review",
+                    "fa": "بازبینی"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/ai-extraction-review?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 110
+            },
+            "confidence": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Confidence",
+                "fa": "اطمینان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "confidence",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document",
+                "fa": "مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "fileName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "File",
+                "fa": "فایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "pendingSpecs": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Pending specs",
+                "fa": "مشخصه‌های منتظر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "pendingSpecs",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 130
+            },
+            "pendingTags": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Pending tags",
+                "fa": "تگ‌های منتظر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "pendingTags",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "summary": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Summary",
+                "fa": "خلاصه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "summary",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 360
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/ai-extraction-files"
+          }
+        }
+      },
+      "permission": "AIExtraction.View",
+      "route": "ai-extraction",
+      "title": {
+        "en": "AI Extraction",
+        "fa": "استخراج هوش مصنوعی"
+      }
+    },
+    "/p/ai-extraction-review": {
+      "key": "ai-extraction-review",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "file",
+        "confidence",
+        "summary",
+        "back",
+        "back-document",
+        "h-tags",
+        "tags",
+        "h-specs",
+        "specs"
+      ],
+      "parts": {
+        "back": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/ai-extraction"
+          }
+        },
+        "back-document": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/eng-docs"
+          }
+        },
+        "confidence": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Confidence",
+            "fa": "اطمینان"
+          }
+        },
+        "file": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "File",
+            "fa": "فایل"
+          }
+        },
+        "h-specs": {
+          "component": "content-blocks"
+        },
+        "h-tags": {
+          "component": "content-blocks"
+        },
+        "specs": {
+          "columnOrder": [
+            "relatedTag",
+            "field",
+            "value",
+            "unit",
+            "status",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "approve",
+                  "label": {
+                    "en": "Approve",
+                    "fa": "تأیید"
+                  },
+                  "method": "post",
+                  "showWhen": "row.status == 'Draft'",
+                  "tone": "secondary",
+                  "url": "/a/ai-spec-approve",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Reject this specification?",
+                    "fa": "این مشخصه رد شود؟"
+                  },
+                  "key": "reject",
+                  "label": {
+                    "en": "Reject",
+                    "fa": "رد"
+                  },
+                  "method": "post",
+                  "showWhen": "row.status == 'Draft'",
+                  "tone": "secondary",
+                  "url": "/a/ai-spec-reject",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 220
+            },
+            "field": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Field",
+                "fa": "فیلد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "field",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "relatedTag": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Related tag",
+                "fa": "تگ مرتبط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "relatedTag",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "unit": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unit",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "value": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Value",
+                "fa": "مقدار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "value",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/ai-extraction-specs?f.id={{params.id|url}}"
+          }
+        },
+        "summary": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Summary",
+            "fa": "خلاصه"
+          }
+        },
+        "tags": {
+          "columnOrder": [
+            "tagNumber",
+            "tagType",
+            "area",
+            "service",
+            "description",
+            "status",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "approve",
+                  "label": {
+                    "en": "Approve",
+                    "fa": "تأیید"
+                  },
+                  "method": "get",
+                  "showWhen": "row.status == 'Draft'",
+                  "tone": "secondary",
+                  "url": "/f/ai-tag-approve?extractedTagId={id}&attachmentId={raw.attachmentId}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Reject this tag?",
+                    "fa": "این تگ رد شود؟"
+                  },
+                  "key": "reject",
+                  "label": {
+                    "en": "Reject",
+                    "fa": "رد"
+                  },
+                  "method": "post",
+                  "showWhen": "row.status == 'Draft'",
+                  "tone": "secondary",
+                  "url": "/a/ai-tag-reject",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 220
+            },
+            "area": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Area",
+                "fa": "ناحیه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "area",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "service": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Service",
+                "fa": "سرویس"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "service",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "tagNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Tag number",
+                "fa": "شماره تگ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "tagNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "tagType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "tagType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/ai-extraction-tags?f.id={{params.id|url}}"
+          }
+        }
+      },
+      "permission": "AIExtraction.View",
+      "problems": {
+        "Instance \"back-document\": the record cannot be read here.": true,
+        "Instance \"confidence\": the record cannot be read here.": true,
+        "Instance \"file\": the record cannot be read here.": true,
+        "Instance \"summary\": the record cannot be read here.": true
+      },
+      "route": "ai-extraction-review",
+      "title": {
+        "en": "Review AI extracted data",
+        "fa": "بازبینی داده‌های استخراج‌شده"
+      }
+    },
+    "/p/ai-insights": {
+      "key": "ai-insights",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "intro",
+        "ncr-patterns",
+        "delay-title",
+        "delay-total",
+        "delay-average",
+        "delay-narrative",
+        "by-discipline-title",
+        "by-discipline",
+        "by-stage-title",
+        "by-stage",
+        "by-vendor-title",
+        "by-vendor"
+      ],
+      "parts": {
+        "by-discipline": {
+          "columnOrder": [
+            "groupName",
+            "count",
+            "avgDelayDays"
+          ],
+          "columns": {
+            "avgDelayDays": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Average delay (days)",
+                "fa": "میانگین تاخیر (روز)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "avgDelayDays",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 160
+            },
+            "count": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Documents",
+                "fa": "مدارک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "count",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "groupName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Group",
+                "fa": "گروه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "groupName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/ai-insights-delay-discipline"
+          }
+        },
+        "by-discipline-title": {
+          "component": "content-blocks"
+        },
+        "by-stage": {
+          "columnOrder": [
+            "groupName",
+            "count",
+            "avgDelayDays"
+          ],
+          "columns": {
+            "avgDelayDays": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Average delay (days)",
+                "fa": "میانگین تاخیر (روز)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "avgDelayDays",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 160
+            },
+            "count": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Documents",
+                "fa": "مدارک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "count",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "groupName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Group",
+                "fa": "گروه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "groupName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/ai-insights-delay-stage"
+          }
+        },
+        "by-stage-title": {
+          "component": "content-blocks"
+        },
+        "by-vendor": {
+          "columnOrder": [
+            "groupName",
+            "count",
+            "avgDelayDays"
+          ],
+          "columns": {
+            "avgDelayDays": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Average delay (days)",
+                "fa": "میانگین تاخیر (روز)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "avgDelayDays",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 160
+            },
+            "count": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Documents",
+                "fa": "مدارک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "count",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "groupName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Group",
+                "fa": "گروه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "groupName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/ai-insights-delay-vendor"
+          }
+        },
+        "by-vendor-title": {
+          "component": "content-blocks"
+        },
+        "delay-average": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Average delay (days)",
+            "fa": "میانگین روز تاخیر"
+          }
+        },
+        "delay-narrative": {
+          "component": "record-view",
+          "fieldOrder": [
+            "narrativeSummary"
+          ],
+          "fields": {
+            "narrativeSummary": {
+              "key": "narrativeSummary",
+              "label": {
+                "en": "AI summary",
+                "fa": "خلاصه‌ی هوش مصنوعی"
+              },
+              "wide": true
+            }
+          }
+        },
+        "delay-title": {
+          "component": "content-blocks"
+        },
+        "delay-total": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Delayed documents",
+            "fa": "کل مدارک با تاخیر"
+          }
+        },
+        "intro": {
+          "component": "content-blocks"
+        },
+        "ncr-patterns": {
+          "columnOrder": [
+            "equipmentTagNumber",
+            "equipmentName",
+            "ncrCount",
+            "ncrNumbers",
+            "dominantQcDiscipline",
+            "hasOpenMoc",
+            "suggestion"
+          ],
+          "columns": {
+            "dominantQcDiscipline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Dominant discipline",
+                "fa": "دیسیپلین غالب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "dominantQcDiscipline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "equipmentName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "equipmentTagNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentTagNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "hasOpenMoc": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Open MOC",
+                "fa": "MOC باز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "hasOpenMoc",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 110
+            },
+            "ncrCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "NCR count",
+                "fa": "تعداد NCR"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "ncrCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "ncrNumbers": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "NCRs",
+                "fa": "شماره‌های NCR"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "ncrNumbers",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "suggestion": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Suggestion",
+                "fa": "پیشنهاد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "suggestion",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 360
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/ai-insights-ncr"
+          }
+        }
+      },
+      "problems": {
+        "Instance \"delay-average\": the record cannot be read here.": true,
+        "Instance \"delay-narrative\": the record cannot be read here.": true,
+        "Instance \"delay-total\": the record cannot be read here.": true
+      },
+      "route": "ai-insights",
+      "title": {
+        "en": "Engineering Copilot",
+        "fa": "همیار مهندسی"
+      }
+    },
+    "/p/ai-search": {
+      "key": "ai-search",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "intro",
+        "results"
+      ],
+      "parts": {
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "q",
+            "discipline",
+            "documentType",
+            "status"
+          ],
+          "fields": {
+            "discipline": {
+              "kind": "select",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "name": "discipline",
+              "value": "{{params.discipline}}"
+            },
+            "documentType": {
+              "kind": "select",
+              "label": {
+                "en": "Document type",
+                "fa": "نوع مدرک"
+              },
+              "name": "documentType",
+              "value": "{{params.documentType}}"
+            },
+            "q": {
+              "kind": "text",
+              "label": {
+                "en": "Search query",
+                "fa": "عبارت جستجو"
+              },
+              "name": "q",
+              "value": "{{params.q}}"
+            },
+            "status": {
+              "kind": "select",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "name": "status",
+              "value": "{{params.status}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/ai-search"
+          }
+        },
+        "intro": {
+          "component": "content-blocks"
+        },
+        "results": {
+          "columnOrder": [
+            "documentNumber",
+            "title",
+            "reason",
+            "relevance",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/EngineeringDocuments/Details/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 110
+            },
+            "documentNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document no.",
+                "fa": "شماره مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "reason": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Why it matched",
+                "fa": "دلیل تطابق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reason",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 420
+            },
+            "relevance": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Relevance %",
+                "fa": "ارتباط ٪"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "relevance",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 360
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/ai-search-grid?q={{params.q|url}}&f.discipline={{params.discipline|url}}&f.documentType={{params.documentType|url}}&f.status={{params.status|url}}"
+          }
+        }
+      },
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
+      "route": "ai-search",
+      "title": {
+        "en": "AI search",
+        "fa": "جستجوی هوشمند"
+      }
+    },
+    "redirect /AIExtraction/Review": {
+      "declared": "/p/ai-extraction-review",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/ai-extraction-review",
+      "kind": "redirect",
+      "sample": "/AIExtraction/Review"
+    },
+    "redirect /ai-extraction": {
+      "declared": "/p/ai-extraction",
+      "definition": "ai-extraction",
+      "goesTo": "/p/ai-extraction",
+      "kind": "redirect",
+      "sample": "/ai-extraction"
+    },
+    "redirect /ai-extraction-review": {
+      "declared": "/p/ai-extraction-review",
+      "definition": "ai-extraction-review",
+      "goesTo": "/p/ai-extraction-review",
+      "kind": "redirect",
+      "sample": "/ai-extraction-review"
+    },
+    "redirect /ai-insights": {
+      "declared": "/p/ai-insights",
+      "definition": "ai-insights",
+      "goesTo": "/p/ai-insights",
+      "kind": "redirect",
+      "sample": "/ai-insights"
+    },
+    "redirect /ai-search": {
+      "declared": "/p/ai-search",
+      "definition": "ai-search",
+      "goesTo": "/p/ai-search",
+      "kind": "redirect",
+      "sample": "/ai-search"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "ai-spec-approve",
+      "ai-spec-reject",
+      "ai-tag-approve",
+      "ai-tag-reject"
+    ],
+    "data-source": [
+      "ai-extraction-files",
+      "ai-extraction-review",
+      "ai-extraction-specs",
+      "ai-extraction-tags",
+      "ai-insights-delay",
+      "ai-insights-delay-discipline",
+      "ai-insights-delay-stage",
+      "ai-insights-delay-vendor",
+      "ai-insights-ncr",
+      "ai-search-disciplines",
+      "ai-search-document-types",
+      "ai-search-grid",
+      "ai-search-statuses"
+    ],
+    "form": [
+      "ai-tag-approve"
+    ],
+    "page": [
+      "ai-extraction",
+      "ai-extraction-review",
+      "ai-insights",
+      "ai-search"
+    ]
+  },
+  "group": "platform/ai",
+  "menus": {
+    "admin.aiextraction": {
+      "kind": "Link",
+      "order": 30,
+      "parent": "admin.sub.ai",
+      "rule": "Module:Administration&Perm:AIExtraction.View",
+      "titleKey": "AI Extraction",
+      "url": "/p/ai-extraction"
+    },
+    "ai.copilot": {
+      "kind": "Link",
+      "order": 50,
+      "parent": "sec.ai",
+      "rule": "Always",
+      "titleKey": "Engineering Copilot",
+      "url": "/p/ai-insights"
+    },
+    "ai.search": {
+      "kind": "Link",
+      "order": 30,
+      "parent": "sec.ai",
+      "rule": "Always",
+      "titleKey": "AI Search",
+      "url": "/p/ai-search"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {
+        "ai.copilot": true,
+        "ai.search": true
+      },
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/ai-spec-reject": true,
+        "/a/ai-tag-reject": true,
+        "/d/ai-extraction-files": true,
+        "/d/ai-extraction-review": true,
+        "/d/ai-extraction-specs": true,
+        "/d/ai-extraction-tags": true,
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-extraction": true,
+        "/p/ai-extraction-review": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {
+        "ai.copilot": true,
+        "ai.search": true
+      },
+      "shows": {
+        "/p/ai-extraction": {
+          "files": {
+            "review": true
+          }
+        },
+        "/p/ai-extraction-review": {
+          "back": true,
+          "back-document": true,
+          "confidence": true,
+          "file": true,
+          "h-specs": true,
+          "h-tags": true,
+          "specs": {
+            "approve": true,
+            "reject": true
+          },
+          "summary": true,
+          "tags": {
+            "approve": true,
+            "reject": true
+          }
+        },
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {
+        "ai.copilot": true,
+        "ai.search": true
+      },
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/ai-spec-approve": true,
+        "/a/ai-spec-reject": true,
+        "/a/ai-tag-approve": true,
+        "/a/ai-tag-reject": true,
+        "/d/ai-extraction-files": true,
+        "/d/ai-extraction-review": true,
+        "/d/ai-extraction-specs": true,
+        "/d/ai-extraction-tags": true,
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-extraction": true,
+        "/p/ai-extraction-review": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {
+        "ai.copilot": true,
+        "ai.search": true
+      },
+      "shows": {
+        "/p/ai-extraction": {
+          "files": {
+            "review": true
+          }
+        },
+        "/p/ai-extraction-review": {
+          "back": true,
+          "back-document": true,
+          "confidence": true,
+          "file": true,
+          "h-specs": true,
+          "h-tags": true,
+          "specs": {
+            "approve": true,
+            "reject": true
+          },
+          "summary": true,
+          "tags": {
+            "approve": true,
+            "reject": true
+          }
+        },
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/ai-spec-approve": true,
+        "/a/ai-spec-reject": true,
+        "/a/ai-tag-approve": true,
+        "/a/ai-tag-reject": true,
+        "/d/ai-extraction-files": true,
+        "/d/ai-extraction-review": true,
+        "/d/ai-extraction-specs": true,
+        "/d/ai-extraction-tags": true,
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-extraction": true,
+        "/p/ai-extraction-review": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-extraction": {
+          "files": {
+            "review": true
+          }
+        },
+        "/p/ai-extraction-review": {
+          "back": true,
+          "back-document": true,
+          "confidence": true,
+          "file": true,
+          "h-specs": true,
+          "h-tags": true,
+          "specs": {
+            "approve": true,
+            "reject": true
+          },
+          "summary": true,
+          "tags": {
+            "approve": true,
+            "reject": true
+          }
+        },
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/ai-spec-approve": true,
+        "/a/ai-spec-reject": true,
+        "/a/ai-tag-approve": true,
+        "/a/ai-tag-reject": true,
+        "/d/ai-extraction-files": true,
+        "/d/ai-extraction-review": true,
+        "/d/ai-extraction-specs": true,
+        "/d/ai-extraction-tags": true,
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-extraction": true,
+        "/p/ai-extraction-review": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-extraction": {
+          "files": {
+            "review": true
+          }
+        },
+        "/p/ai-extraction-review": {
+          "back": true,
+          "back-document": true,
+          "confidence": true,
+          "file": true,
+          "h-specs": true,
+          "h-tags": true,
+          "specs": {
+            "approve": true,
+            "reject": true
+          },
+          "summary": true,
+          "tags": {
+            "approve": true,
+            "reject": true
+          }
+        },
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/ai-spec-approve": true,
+        "/a/ai-spec-reject": true,
+        "/a/ai-tag-approve": true,
+        "/a/ai-tag-reject": true,
+        "/d/ai-extraction-files": true,
+        "/d/ai-extraction-review": true,
+        "/d/ai-extraction-specs": true,
+        "/d/ai-extraction-tags": true,
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-extraction": true,
+        "/p/ai-extraction-review": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {
+        "admin.aiextraction": true,
+        "ai.copilot": true,
+        "ai.search": true
+      },
+      "shows": {
+        "/p/ai-extraction": {
+          "files": {
+            "review": true
+          }
+        },
+        "/p/ai-extraction-review": {
+          "back": true,
+          "back-document": true,
+          "confidence": true,
+          "file": true,
+          "h-specs": true,
+          "h-tags": true,
+          "specs": {
+            "approve": true,
+            "reject": true
+          },
+          "summary": true,
+          "tags": {
+            "approve": true,
+            "reject": true
+          }
+        },
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/ai-extraction-files": true,
+        "/d/ai-extraction-review": true,
+        "/d/ai-extraction-specs": true,
+        "/d/ai-extraction-tags": true,
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-extraction": true,
+        "/p/ai-extraction-review": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-extraction": {
+          "files": {
+            "review": true
+          }
+        },
+        "/p/ai-extraction-review": {
+          "back": true,
+          "back-document": true,
+          "confidence": true,
+          "file": true,
+          "h-specs": true,
+          "h-tags": true,
+          "specs": {
+            "approve": true,
+            "reject": true
+          },
+          "summary": true,
+          "tags": {
+            "approve": true,
+            "reject": true
+          }
+        },
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/ai-insights-delay": true,
+        "/d/ai-insights-delay-discipline": true,
+        "/d/ai-insights-delay-stage": true,
+        "/d/ai-insights-delay-vendor": true,
+        "/d/ai-insights-ncr": true,
+        "/d/ai-search-disciplines": true,
+        "/d/ai-search-document-types": true,
+        "/d/ai-search-grid": true,
+        "/d/ai-search-statuses": true,
+        "/f/ai-tag-approve": true,
+        "/f/ai-tag-approve/{id}": true,
+        "/p/ai-insights": true,
+        "/p/ai-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ai-insights": {
+          "by-discipline": true,
+          "by-discipline-title": true,
+          "by-stage": true,
+          "by-stage-title": true,
+          "by-vendor": true,
+          "by-vendor-title": true,
+          "delay-average": true,
+          "delay-narrative": true,
+          "delay-title": true,
+          "delay-total": true,
+          "intro": true,
+          "ncr-patterns": true
+        },
+        "/p/ai-search": {
+          "filters": true,
+          "intro": true,
+          "results": {
+            "open": true
+          }
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

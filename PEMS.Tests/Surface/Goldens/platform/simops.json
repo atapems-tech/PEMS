@@ -1,0 +1,1941 @@
+{
+  "addresses": {
+    "/a/simops-accept-risk": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "simops-accept-risk",
+      "kind": "action",
+      "parameters": {
+        "action": "AcceptRisk",
+        "args": {
+          "conflictId": "field:id",
+          "employeeId": "context:employeeId",
+          "justification": "field:justification",
+          "permitId": "field:permitId",
+          "userId": "context:userId",
+          "userRoles": "context:roles"
+        },
+        "model": "Simops"
+      },
+      "permission": "Simops.AcceptRisk",
+      "redirect": "/Permit/Details/{permitId}",
+      "stepUp": true,
+      "success": {
+        "en": "The risk was accepted.",
+        "fa": "ریسک پذیرفته شد."
+      }
+    },
+    "/a/simops-confirm": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "simops-confirm",
+      "kind": "action",
+      "parameters": {
+        "action": "Confirm",
+        "args": {
+          "conflictId": "field:id",
+          "employeeId": "context:employeeId",
+          "permitId": "field:permitId",
+          "reason": "field:reason",
+          "userId": "context:userId",
+          "userRoles": "context:roles"
+        },
+        "model": "Simops"
+      },
+      "permission": "Simops.Confirm",
+      "redirect": "/Permit/Details/{permitId}",
+      "stepUp": true,
+      "success": {
+        "en": "The conflict was confirmed.",
+        "fa": "تعارض تایید شد."
+      }
+    },
+    "/a/simops-create": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "simops-create",
+      "kind": "action",
+      "parameters": {
+        "action": "Create",
+        "args": {
+          "permitAId": "field:permitId",
+          "permitBId": "field:otherPermitId",
+          "raisedByEmployeeId": "context:employeeId"
+        },
+        "model": "Simops"
+      },
+      "permission": "Simops.Create",
+      "redirect": "/Permit/Details/{permitId}",
+      "success": {
+        "en": "The conflict was recorded.",
+        "fa": "تعارض ثبت شد."
+      }
+    },
+    "/a/simops-resolve": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "simops-resolve",
+      "kind": "action",
+      "parameters": {
+        "action": "Resolve",
+        "args": {
+          "conflictId": "field:id",
+          "employeeId": "context:employeeId",
+          "permitId": "field:permitId",
+          "resolutionNotes": "field:resolutionNotes",
+          "userId": "context:userId",
+          "userRoles": "context:roles"
+        },
+        "model": "Simops"
+      },
+      "permission": "Simops.Resolve",
+      "redirect": "/Permit/Details/{permitId}",
+      "stepUp": true,
+      "success": {
+        "en": "The conflict was resolved.",
+        "fa": "تعارض رفع شد."
+      }
+    },
+    "/f/simops-accept-risk": {
+      "fieldOrder": [
+        "id",
+        "permitId",
+        "justification"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Conflict id",
+            "fa": "شناسه‌ی تعارض"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "justification": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Justification",
+            "fa": "توجیه"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "justification",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "simops-accept-risk",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/simops-accept-risk",
+      "title": {
+        "en": "Accept the risk of the SIMOPS conflict",
+        "fa": "پذیرش ریسک تعارض SIMOPS"
+      }
+    },
+    "/f/simops-accept-risk/{id}": {
+      "fieldOrder": [
+        "id",
+        "permitId",
+        "justification"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Conflict id",
+            "fa": "شناسه‌ی تعارض"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "justification": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Justification",
+            "fa": "توجیه"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "justification",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "simops-accept-risk",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/simops-accept-risk",
+      "title": {
+        "en": "Accept the risk of the SIMOPS conflict",
+        "fa": "پذیرش ریسک تعارض SIMOPS"
+      }
+    },
+    "/f/simops-confirm": {
+      "fieldOrder": [
+        "id",
+        "permitId",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Conflict id",
+            "fa": "شناسه‌ی تعارض"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "simops-confirm",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/simops-confirm",
+      "title": {
+        "en": "Confirm the SIMOPS conflict",
+        "fa": "تأیید تعارض SIMOPS"
+      }
+    },
+    "/f/simops-confirm/{id}": {
+      "fieldOrder": [
+        "id",
+        "permitId",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Conflict id",
+            "fa": "شناسه‌ی تعارض"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "simops-confirm",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/simops-confirm",
+      "title": {
+        "en": "Confirm the SIMOPS conflict",
+        "fa": "تأیید تعارض SIMOPS"
+      }
+    },
+    "/f/simops-create": {
+      "fieldOrder": [
+        "permitId",
+        "otherPermitId"
+      ],
+      "fields": {
+        "otherPermitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "The other permit id",
+            "fa": "شناسه‌ی مجوز دیگر"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "otherPermitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "simops-create",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/simops-create",
+      "title": {
+        "en": "Raise a SIMOPS conflict",
+        "fa": "ثبت تعارض SIMOPS"
+      }
+    },
+    "/f/simops-create/{id}": {
+      "fieldOrder": [
+        "permitId",
+        "otherPermitId"
+      ],
+      "fields": {
+        "otherPermitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "The other permit id",
+            "fa": "شناسه‌ی مجوز دیگر"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "otherPermitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "simops-create",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/simops-create",
+      "title": {
+        "en": "Raise a SIMOPS conflict",
+        "fa": "ثبت تعارض SIMOPS"
+      }
+    },
+    "/f/simops-resolve": {
+      "fieldOrder": [
+        "id",
+        "permitId",
+        "resolutionNotes"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Conflict id",
+            "fa": "شناسه‌ی تعارض"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "resolutionNotes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Resolution notes",
+            "fa": "شرح رفع"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "resolutionNotes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "simops-resolve",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/simops-resolve",
+      "title": {
+        "en": "Resolve the SIMOPS conflict",
+        "fa": "رفع تعارض SIMOPS"
+      }
+    },
+    "/f/simops-resolve/{id}": {
+      "fieldOrder": [
+        "id",
+        "permitId",
+        "resolutionNotes"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Conflict id",
+            "fa": "شناسه‌ی تعارض"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "resolutionNotes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Resolution notes",
+            "fa": "شرح رفع"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "resolutionNotes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "simops-resolve",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/simops-resolve",
+      "title": {
+        "en": "Resolve the SIMOPS conflict",
+        "fa": "رفع تعارض SIMOPS"
+      }
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "simops-accept-risk",
+      "simops-confirm",
+      "simops-create",
+      "simops-resolve"
+    ],
+    "form": [
+      "simops-accept-risk",
+      "simops-confirm",
+      "simops-create",
+      "simops-resolve"
+    ]
+  },
+  "group": "platform/simops",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/simops-accept-risk": true,
+        "/a/simops-confirm": true,
+        "/a/simops-create": true,
+        "/a/simops-resolve": true,
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/simops-accept-risk": true,
+        "/a/simops-confirm": true,
+        "/a/simops-create": true,
+        "/a/simops-resolve": true,
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/simops-create": true,
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/simops-accept-risk": true,
+        "/a/simops-confirm": true,
+        "/a/simops-create": true,
+        "/a/simops-resolve": true,
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/simops-accept-risk": true,
+        "/f/simops-accept-risk/{id}": true,
+        "/f/simops-confirm": true,
+        "/f/simops-confirm/{id}": true,
+        "/f/simops-create": true,
+        "/f/simops-create/{id}": true,
+        "/f/simops-resolve": true,
+        "/f/simops-resolve/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

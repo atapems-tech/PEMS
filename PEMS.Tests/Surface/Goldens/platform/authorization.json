@@ -1,0 +1,4949 @@
+{
+  "addresses": {
+    "/d/authorization-audit-grid": {
+      "key": "authorization-audit-grid",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "AuthorizationAuditLog",
+        "fields": [
+          "AuthorizationAuditLogId",
+          "Timestamp",
+          "ResourceName",
+          "ActionName",
+          "ResourceId",
+          "Decision",
+          "Reason",
+          "IpAddress",
+          "UserId"
+        ],
+        "lookups": [
+          {
+            "entity": "ApplicationUser",
+            "foreignKey": "UserId",
+            "label": "UserName",
+            "name": "user"
+          }
+        ],
+        "search": [
+          "ResourceName",
+          "ActionName",
+          "ResourceId"
+        ],
+        "sort": [
+          "-Timestamp",
+          "-AuthorizationAuditLogId"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/authorization-effective-role-grid": {
+      "key": "authorization-effective-role-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "EffectiveForRole",
+        "args": {
+          "roleName": "param:roleName"
+        },
+        "model": "Authorization"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/authorization-effective-user-grid": {
+      "key": "authorization-effective-user-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "EffectiveForUser",
+        "args": {
+          "userId": "param:userId"
+        },
+        "model": "Authorization"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/authorization-simulate-grid": {
+      "key": "authorization-simulate-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Simulate",
+        "args": {
+          "actionName": "param:actionName",
+          "resourceId": "param:resourceId",
+          "resourceName": "param:resourceName",
+          "userId": "param:userId"
+        },
+        "model": "Authorization"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/authorization-user-assignments-grid": {
+      "key": "authorization-user-assignments-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "AssignmentsOfUser",
+        "args": {
+          "userId": "param:userId"
+        },
+        "model": "Authorization"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/p/authorization-audit": {
+      "key": "authorization-audit",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "authorizationAuditLogId",
+            "timestamp",
+            "user",
+            "resourceName",
+            "actionName",
+            "resourceId",
+            "decision",
+            "reason",
+            "ipAddress"
+          ],
+          "columns": {
+            "actionName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Action",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "actionName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "authorizationAuditLogId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "authorizationAuditLogId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "decision": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Decision",
+                "fa": "تصمیم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "decision",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "ipAddress": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "IP address",
+                "fa": "نشانی IP"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "ipAddress",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "reason": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reason",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "resourceId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Resource id",
+                "fa": "شناسه‌ی منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "resourceId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "resourceName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Resource",
+                "fa": "منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "resourceName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 170
+            },
+            "timestamp": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "When",
+                "fa": "زمان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "timestamp",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 170
+            },
+            "user": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "User",
+                "fa": "کاربر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "user",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/authorization-audit-grid"
+          }
+        }
+      },
+      "route": "authorization-audit",
+      "template": "entity-list",
+      "title": {
+        "en": "Authorization audit",
+        "fa": "ممیزی دسترسی"
+      }
+    },
+    "/p/authorization-audit-details": {
+      "key": "authorization-audit-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/p/authorization-audit"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "authorizationAuditLogId",
+            "timestamp",
+            "user",
+            "resourceName",
+            "actionName",
+            "resourceId",
+            "decision",
+            "reason",
+            "ipAddress"
+          ],
+          "fields": {
+            "actionName": {
+              "key": "actionName",
+              "label": {
+                "en": "Action",
+                "fa": "عملیات"
+              }
+            },
+            "authorizationAuditLogId": {
+              "key": "authorizationAuditLogId",
+              "label": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "type": "number"
+            },
+            "decision": {
+              "key": "decision",
+              "label": {
+                "en": "Decision",
+                "fa": "تصمیم"
+              }
+            },
+            "ipAddress": {
+              "key": "ipAddress",
+              "label": {
+                "en": "IP address",
+                "fa": "نشانی IP"
+              }
+            },
+            "reason": {
+              "key": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              }
+            },
+            "resourceId": {
+              "key": "resourceId",
+              "label": {
+                "en": "Resource id",
+                "fa": "شناسه‌ی منبع"
+              }
+            },
+            "resourceName": {
+              "key": "resourceName",
+              "label": {
+                "en": "Resource",
+                "fa": "منبع"
+              }
+            },
+            "timestamp": {
+              "key": "timestamp",
+              "label": {
+                "en": "When",
+                "fa": "زمان"
+              },
+              "type": "datetime"
+            },
+            "user": {
+              "key": "user",
+              "label": {
+                "en": "User",
+                "fa": "کاربر"
+              }
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Authorization audit details",
+        "fa": "جزئیات ممیزی دسترسی"
+      }
+    },
+    "/p/authorization-effective-role": {
+      "key": "authorization-effective-role",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "intro",
+        "filters",
+        "list",
+        "list.grid"
+      ],
+      "parts": {
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "roleName"
+          ],
+          "fields": {
+            "roleName": {
+              "kind": "select",
+              "label": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "name": "roleName",
+              "value": "{{params.roleName}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/authorization-effective-role"
+          }
+        },
+        "intro": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[2].href": "/p/authorization-effective-role",
+            "blocks[3].href": "/p/authorization-effective-user"
+          }
+        },
+        "list": {
+          "columnOrder": [
+            "roleName",
+            "resourceName",
+            "actionName",
+            "allowed",
+            "isDestructive",
+            "detail"
+          ],
+          "columns": {
+            "actionName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Action",
+                "fa": "کنش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "actionName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "allowed": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Allowed",
+                "fa": "مجاز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "allowed",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "detail": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Detail",
+                "fa": "جزئیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "detail",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 360
+            },
+            "isDestructive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Destructive",
+                "fa": "مخرب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isDestructive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 110
+            },
+            "resourceName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Resource",
+                "fa": "منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "resourceName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "roleName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "roleName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "url": "/d/authorization-effective-role-grid?f.roleName=eq:{{params.roleName|url}}"
+          }
+        },
+        "list.grid": {
+          "columnOrder": [
+            "roleName",
+            "resourceName",
+            "actionName",
+            "allowed",
+            "isDestructive",
+            "detail"
+          ],
+          "columns": {
+            "actionName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Action",
+                "fa": "کنش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "actionName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "allowed": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Allowed",
+                "fa": "مجاز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "allowed",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "detail": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Detail",
+                "fa": "جزئیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "detail",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 360
+            },
+            "isDestructive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Destructive",
+                "fa": "مخرب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isDestructive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 110
+            },
+            "resourceName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Resource",
+                "fa": "منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "resourceName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "roleName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "roleName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/authorization-effective-role-grid?f.roleName=eq:{{params.roleName|url}}"
+          }
+        }
+      },
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
+      "route": "authorization-effective-role",
+      "title": {
+        "en": "Effective permissions of a role",
+        "fa": "مجوزهای مؤثر یک نقش"
+      }
+    },
+    "/p/authorization-effective-user": {
+      "key": "authorization-effective-user",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "intro",
+        "filters",
+        "roles",
+        "roles.title",
+        "roles.grid",
+        "list",
+        "list.grid"
+      ],
+      "parts": {
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "userId"
+          ],
+          "fields": {
+            "userId": {
+              "kind": "select",
+              "label": {
+                "en": "User",
+                "fa": "کاربر"
+              },
+              "name": "userId",
+              "value": "{{params.userId}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/authorization-effective-user"
+          }
+        },
+        "intro": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[2].href": "/p/authorization-effective-role",
+            "blocks[3].href": "/p/authorization-effective-user"
+          }
+        },
+        "list": {
+          "columnOrder": [
+            "userId",
+            "resourceName",
+            "actionName",
+            "allowed",
+            "isDestructive",
+            "detail"
+          ],
+          "columns": {
+            "actionName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Action",
+                "fa": "کنش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "actionName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "allowed": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Allowed",
+                "fa": "مجاز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "allowed",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "detail": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Detail",
+                "fa": "جزئیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "detail",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 360
+            },
+            "isDestructive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Destructive",
+                "fa": "مخرب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isDestructive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 110
+            },
+            "resourceName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Resource",
+                "fa": "منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "resourceName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "userId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "User",
+                "fa": "کاربر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "userId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 220
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "url": "/d/authorization-effective-user-grid?f.userId=eq:{{params.userId|url}}"
+          }
+        },
+        "list.grid": {
+          "columnOrder": [
+            "userId",
+            "resourceName",
+            "actionName",
+            "allowed",
+            "isDestructive",
+            "detail"
+          ],
+          "columns": {
+            "actionName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Action",
+                "fa": "کنش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "actionName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "allowed": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Allowed",
+                "fa": "مجاز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "allowed",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "detail": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Detail",
+                "fa": "جزئیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "detail",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 360
+            },
+            "isDestructive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Destructive",
+                "fa": "مخرب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isDestructive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 110
+            },
+            "resourceName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Resource",
+                "fa": "منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "resourceName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "userId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "User",
+                "fa": "کاربر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "userId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 220
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/authorization-effective-user-grid?f.userId=eq:{{params.userId|url}}"
+          }
+        },
+        "roles": {
+          "columnOrder": [
+            "roleName",
+            "scopeType",
+            "scopeValue"
+          ],
+          "columns": {
+            "roleName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "roleName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "scopeType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Scope",
+                "fa": "دامنه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "scopeType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "scopeValue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Scope value",
+                "fa": "مقدار دامنه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "scopeValue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Roles and scope",
+            "fa": "نقش‌ها و دامنه"
+          },
+          "links": {
+            "url": "/d/authorization-user-assignments-grid?f.userId=eq:{{params.userId|url}}"
+          }
+        },
+        "roles.grid": {
+          "columnOrder": [
+            "roleName",
+            "scopeType",
+            "scopeValue"
+          ],
+          "columns": {
+            "roleName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "roleName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "scopeType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Scope",
+                "fa": "دامنه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "scopeType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "scopeValue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Scope value",
+                "fa": "مقدار دامنه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "scopeValue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/authorization-user-assignments-grid?f.userId=eq:{{params.userId|url}}"
+          }
+        },
+        "roles.title": {
+          "component": "content-blocks"
+        }
+      },
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
+      "route": "authorization-effective-user",
+      "title": {
+        "en": "Effective permissions of a user",
+        "fa": "مجوزهای مؤثر یک کاربر"
+      }
+    },
+    "/p/authorization-simulate": {
+      "key": "authorization-simulate",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "userId",
+            "resourceName",
+            "actionName",
+            "resourceId",
+            "allowed",
+            "reason",
+            "detail",
+            "matchedRoleName",
+            "matchedScopeType"
+          ],
+          "columns": {
+            "actionName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Action",
+                "fa": "کنش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "actionName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "allowed": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Allowed",
+                "fa": "مجاز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "allowed",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "detail": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Detail",
+                "fa": "جزئیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "detail",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "matchedRoleName": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Matched role",
+                "fa": "نقش منطبق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "matchedRoleName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "matchedScopeType": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Scope",
+                "fa": "دامنه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "matchedScopeType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "reason": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reason",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "resourceId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Resource id (optional)",
+                "fa": "شناسه‌ی منبع (اختیاری)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "resourceId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "resourceName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Resource",
+                "fa": "منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "resourceName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "userId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "User id",
+                "fa": "شناسه‌ی کاربر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "userId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/authorization-simulate-grid"
+          }
+        }
+      },
+      "route": "authorization-simulate",
+      "template": "entity-list",
+      "title": {
+        "en": "Permission simulator",
+        "fa": "شبیه‌ساز مجوز"
+      }
+    },
+    "/p/authorization-user-assignments": {
+      "key": "authorization-user-assignments",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "userId",
+            "roleName",
+            "scopeType",
+            "scopeValue",
+            "assignmentType",
+            "effectiveFrom",
+            "effectiveTo"
+          ],
+          "columns": {
+            "assignmentType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "assignmentType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "effectiveFrom": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "From",
+                "fa": "از"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "effectiveFrom",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 150
+            },
+            "effectiveTo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "To",
+                "fa": "تا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "effectiveTo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 150
+            },
+            "roleName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "roleName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "scopeType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Scope",
+                "fa": "دامنه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "scopeType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "scopeValue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Scope value",
+                "fa": "مقدار دامنه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "scopeValue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "userId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "User id (type it in the filter)",
+                "fa": "شناسه‌ی کاربر (در فیلتر بنویسید)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "userId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 220
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/authorization-user-assignments-grid"
+          }
+        }
+      },
+      "route": "authorization-user-assignments",
+      "template": "entity-list",
+      "title": {
+        "en": "Role assignments of a user",
+        "fa": "تخصیص‌های نقشی یک کاربر"
+      }
+    },
+    "redirect /Admin/Authorization/EffectiveRole/{*rest}": {
+      "declared": "/p/authorization-effective-role",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/authorization-effective-role",
+      "kind": "redirect",
+      "sample": "/Admin/Authorization/EffectiveRole"
+    },
+    "redirect /Admin/Authorization/EffectiveUser/{*rest}": {
+      "declared": "/p/authorization-effective-user",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/authorization-effective-user",
+      "kind": "redirect",
+      "sample": "/Admin/Authorization/EffectiveUser"
+    },
+    "redirect /Admin/Authorization/Simulate/{*rest}": {
+      "declared": "/p/authorization-simulate",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/authorization-simulate",
+      "kind": "redirect",
+      "sample": "/Admin/Authorization/Simulate"
+    },
+    "redirect /Admin/AuthorizationAudit/{*rest}": {
+      "declared": "/p/authorization-audit",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/authorization-audit",
+      "kind": "redirect",
+      "sample": "/Admin/AuthorizationAudit"
+    },
+    "redirect /authorization-audit": {
+      "declared": "/p/authorization-audit",
+      "definition": "authorization-audit",
+      "goesTo": "/p/authorization-audit",
+      "kind": "redirect",
+      "sample": "/authorization-audit"
+    },
+    "redirect /authorization-effective-role": {
+      "declared": "/p/authorization-effective-role",
+      "definition": "authorization-effective-role",
+      "goesTo": "/p/authorization-effective-role",
+      "kind": "redirect",
+      "sample": "/authorization-effective-role"
+    },
+    "redirect /authorization-effective-user": {
+      "declared": "/p/authorization-effective-user",
+      "definition": "authorization-effective-user",
+      "goesTo": "/p/authorization-effective-user",
+      "kind": "redirect",
+      "sample": "/authorization-effective-user"
+    },
+    "redirect /authorization-simulate": {
+      "declared": "/p/authorization-simulate",
+      "definition": "authorization-simulate",
+      "goesTo": "/p/authorization-simulate",
+      "kind": "redirect",
+      "sample": "/authorization-simulate"
+    },
+    "redirect /authorization-user-assignments": {
+      "declared": "/p/authorization-user-assignments",
+      "definition": "authorization-user-assignments",
+      "goesTo": "/p/authorization-user-assignments",
+      "kind": "redirect",
+      "sample": "/authorization-user-assignments"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "authorization-audit-grid",
+      "authorization-effective-role-grid",
+      "authorization-effective-user-grid",
+      "authorization-simulate-grid",
+      "authorization-user-assignments-grid"
+    ],
+    "page": [
+      "authorization-audit",
+      "authorization-effective-role",
+      "authorization-effective-user",
+      "authorization-simulate",
+      "authorization-user-assignments"
+    ]
+  },
+  "group": "platform/authorization",
+  "menus": {
+    "admin.authaudit": {
+      "kind": "Link",
+      "order": 20,
+      "parent": "admin.sub.monitoring",
+      "rule": "Module:Administration",
+      "titleKey": "Authorization Audit",
+      "url": "/p/authorization-audit"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/authorization-audit-grid": true,
+        "/d/authorization-effective-role-grid": true,
+        "/d/authorization-effective-user-grid": true,
+        "/d/authorization-simulate-grid": true,
+        "/d/authorization-user-assignments-grid": true,
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {
+        "admin.authaudit": true
+      },
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/p/authorization-audit": true,
+        "/p/authorization-audit-details": true,
+        "/p/authorization-effective-role": true,
+        "/p/authorization-effective-user": true,
+        "/p/authorization-simulate": true,
+        "/p/authorization-user-assignments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/authorization-audit": {
+          "grid": true
+        },
+        "/p/authorization-audit-details": {
+          "back": true,
+          "record": true
+        },
+        "/p/authorization-effective-role": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true
+        },
+        "/p/authorization-effective-user": {
+          "filters": true,
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "roles": true,
+          "roles.grid": true,
+          "roles.title": true
+        },
+        "/p/authorization-simulate": {
+          "grid": true
+        },
+        "/p/authorization-user-assignments": {
+          "grid": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

@@ -1,0 +1,840 @@
+{
+  "addresses": {
+    "/d/dw-disciplines": {
+      "key": "dw-disciplines",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Discipline",
+        "fields": [
+          "Name"
+        ],
+        "sort": [
+          "Name"
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/dw-documents": {
+      "key": "dw-documents",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "EngineeringDocument",
+        "fields": [
+          "DocumentNo",
+          "Title",
+          "Status",
+          "CreatedDate"
+        ],
+        "limit": 50,
+        "sort": [
+          "-CreatedDate"
+        ],
+        "where": {
+          "DisciplineId": "param:disciplineId",
+          "IsActive": true,
+          "ProjectId": "param:projectId?"
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/dw-equipment": {
+      "key": "dw-equipment",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Equipment",
+        "fields": [
+          "DisciplineId",
+          "ProjectId",
+          "TagNumber",
+          "Name"
+        ],
+        "sort": [
+          "TagNumber"
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/dw-mrs": {
+      "key": "dw-mrs",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "MaterialRequisition",
+        "fields": [
+          "MRNumber",
+          "Status"
+        ],
+        "limit": 50,
+        "where": {
+          "DisciplineId": "param:disciplineId",
+          "ProjectId": "param:projectId?"
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/dw-projects": {
+      "key": "dw-projects",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Project",
+        "fields": [
+          "ProjectName"
+        ],
+        "sort": [
+          "ProjectName"
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/dw-summary": {
+      "key": "dw-summary",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Summary",
+        "args": {
+          "id": "param:id",
+          "projectId": "param:projectId"
+        },
+        "model": "DisciplineWorkspace"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/dw-tasks": {
+      "key": "dw-tasks",
+      "kind": "data-source",
+      "parameters": {
+        "computed": [
+          {
+            "expression": "if(Status != \"Completed\" and diffDays(DueDate, today()) <= 0, \"Yes\", \"\")",
+            "name": "overdue"
+          }
+        ],
+        "entity": "DisciplineTask",
+        "fields": [
+          "DisciplineId",
+          "ProjectId",
+          "Type",
+          "Title",
+          "ResponsibleEmployeeId",
+          "DueDate",
+          "Status"
+        ],
+        "lookups": [
+          {
+            "entity": "Project",
+            "foreignKey": "ProjectId",
+            "label": "ProjectName",
+            "name": "project"
+          },
+          {
+            "entity": "Employee",
+            "foreignKey": "ResponsibleEmployeeId",
+            "label": "{FirstName} {LastName}",
+            "name": "responsible"
+          }
+        ],
+        "sort": [
+          "DueDate"
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/dw-vdr-items": {
+      "key": "dw-vdr-items",
+      "kind": "data-source",
+      "parameters": {
+        "action": "VdrItems",
+        "args": {
+          "id": "param:id",
+          "projectId": "param:projectId"
+        },
+        "model": "DisciplineWorkspace"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "dw-disciplines",
+      "dw-documents",
+      "dw-equipment",
+      "dw-mrs",
+      "dw-projects",
+      "dw-summary",
+      "dw-tasks",
+      "dw-vdr-items"
+    ]
+  },
+  "group": "platform/dw",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/d/dw-disciplines": true,
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-equipment": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-summary": true,
+        "/d/dw-tasks": true,
+        "/d/dw-vdr-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-equipment": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-summary": true,
+        "/d/dw-tasks": true,
+        "/d/dw-vdr-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-equipment": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-summary": true,
+        "/d/dw-tasks": true,
+        "/d/dw-vdr-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-equipment": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-summary": true,
+        "/d/dw-tasks": true,
+        "/d/dw-vdr-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/dw-disciplines": true,
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/dw-disciplines": true,
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/dw-disciplines": true,
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/dw-disciplines": true,
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/dw-disciplines": true,
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/dw-disciplines": true,
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/dw-disciplines": true,
+        "/d/dw-equipment": true,
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/dw-disciplines": true,
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/dw-disciplines": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/dw-disciplines": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-equipment": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-summary": true,
+        "/d/dw-tasks": true,
+        "/d/dw-vdr-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/d/dw-disciplines": true,
+        "/d/dw-documents": true,
+        "/d/dw-equipment": true,
+        "/d/dw-mrs": true,
+        "/d/dw-projects": true,
+        "/d/dw-summary": true,
+        "/d/dw-tasks": true,
+        "/d/dw-vdr-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/dw-disciplines": true,
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/dw-disciplines": true,
+        "/d/dw-projects": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

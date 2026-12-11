@@ -1,0 +1,964 @@
+{
+  "addresses": {
+    "/p/performance": {
+      "key": "performance",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "performance-notes"
+      ],
+      "parts": {
+        "performance-notes": {
+          "component": "content-blocks"
+        }
+      },
+      "route": "performance",
+      "title": {
+        "en": "Performance testing",
+        "fa": "تست عملکرد"
+      }
+    },
+    "redirect /performance": {
+      "declared": "/p/performance",
+      "definition": "performance",
+      "goesTo": "/p/performance",
+      "kind": "redirect",
+      "sample": "/performance"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "page": [
+      "performance"
+    ]
+  },
+  "group": "platform/performance",
+  "menus": {
+    "admin.performance": {
+      "kind": "Link",
+      "order": 30,
+      "parent": "admin.sub.monitoring",
+      "rule": "Module:Administration",
+      "titleKey": "Performance Testing",
+      "url": "/p/performance"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {
+        "admin.performance": true
+      },
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/p/performance": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/performance": {
+          "performance-notes": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

@@ -2,6 +2,7 @@
   "addresses": {
     "/a/indicators-indicator-create": {
       "handler": "record.create",
+      "handlerGate": true,
       "key": "indicators-indicator-create",
       "kind": "action",
       "parameters": {
@@ -29,6 +30,7 @@
     },
     "/a/indicators-indicator-edit": {
       "handler": "record.update",
+      "handlerGate": true,
       "key": "indicators-indicator-edit",
       "kind": "action",
       "parameters": {
@@ -56,6 +58,7 @@
     },
     "/a/indicators-indicator-toggle": {
       "handler": "record.toggle",
+      "handlerGate": true,
       "key": "indicators-indicator-toggle",
       "kind": "action",
       "parameters": {
@@ -69,6 +72,7 @@
     },
     "/a/indicators-value-create": {
       "handler": "record.create",
+      "handlerGate": true,
       "key": "indicators-value-create",
       "kind": "action",
       "parameters": {
@@ -89,6 +93,7 @@
     },
     "/a/indicators-value-edit": {
       "handler": "record.update",
+      "handlerGate": true,
       "key": "indicators-value-edit",
       "kind": "action",
       "parameters": {
@@ -109,6 +114,7 @@
     },
     "/a/indicators-value-toggle": {
       "handler": "record.toggle",
+      "handlerGate": true,
       "key": "indicators-value-toggle",
       "kind": "action",
       "parameters": {
@@ -137,6 +143,7 @@
         }
       },
       "provider": "record-aggregate",
+      "providerGate": true,
       "serves": "grid"
     },
     "/d/indicators-indicator-grid": {
@@ -192,6 +199,7 @@
         ]
       },
       "provider": "record",
+      "providerGate": true,
       "serves": "grid"
     },
     "/d/indicators-indicator-options": {
@@ -201,6 +209,7 @@
         "recordType": "indicators-indicator"
       },
       "provider": "record-options",
+      "providerGate": true,
       "serves": "provider"
     },
     "/d/indicators-opt-approval": {
@@ -214,6 +223,7 @@
         }
       },
       "provider": "record-options",
+      "providerGate": true,
       "serves": "provider"
     },
     "/d/indicators-opt-direction": {
@@ -227,6 +237,7 @@
         }
       },
       "provider": "record-options",
+      "providerGate": true,
       "serves": "provider"
     },
     "/d/indicators-opt-period": {
@@ -240,6 +251,7 @@
         }
       },
       "provider": "record-options",
+      "providerGate": true,
       "serves": "provider"
     },
     "/d/indicators-opt-source": {
@@ -253,6 +265,7 @@
         }
       },
       "provider": "record-options",
+      "providerGate": true,
       "serves": "provider"
     },
     "/d/indicators-total": {
@@ -272,6 +285,7 @@
         }
       },
       "provider": "record-aggregate",
+      "providerGate": true,
       "serves": "grid"
     },
     "/d/indicators-value-grid": {
@@ -303,6 +317,7 @@
         ]
       },
       "provider": "record",
+      "providerGate": true,
       "serves": "grid"
     },
     "/d/indicators-value-trend": {
@@ -330,6 +345,7 @@
         }
       },
       "provider": "record-aggregate",
+      "providerGate": true,
       "serves": "grid"
     },
     "/d/indicators-values-by-period": {
@@ -349,6 +365,7 @@
         }
       },
       "provider": "record-aggregate",
+      "providerGate": true,
       "serves": "grid"
     },
     "/d/indicators-values-total": {
@@ -368,6 +385,7 @@
         }
       },
       "provider": "record-aggregate",
+      "providerGate": true,
       "serves": "grid"
     },
     "/f/indicators-indicator": {
@@ -387,96 +405,291 @@
       ],
       "fields": {
         "approval": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
           "label": {
             "en": "Approval",
             "fa": "تصویب"
           },
-          "options": "from:indicators-opt-approval",
-          "type": "select"
+          "labelHidden": false,
+          "multiple": false,
+          "name": "approval",
+          "optionsFrom": "indicators-opt-approval",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
           "label": {
             "en": "Code",
             "fa": "کد"
           },
+          "labelHidden": false,
+          "maxLength": 30,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
           "required": true,
-          "type": "text"
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "direction": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
           "label": {
             "en": "Direction",
             "fa": "جهت مطلوب"
           },
-          "options": "from:indicators-opt-direction",
-          "type": "select"
+          "labelHidden": false,
+          "multiple": false,
+          "name": "direction",
+          "optionsFrom": "indicators-opt-direction",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "formula": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
           "label": {
             "en": "Formula",
             "fa": "فرمول"
           },
-          "type": "textarea"
+          "labelHidden": false,
+          "multiple": false,
+          "name": "formula",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
         },
         "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
           "label": {
             "en": "Indicator",
             "fa": "شاخص"
           },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
           "required": true,
-          "type": "text"
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "nameFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
           "label": {
             "en": "Indicator (Persian)",
             "fa": "شاخص (فارسی)"
           },
-          "type": "text"
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "nameFa",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "owner": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
           "label": {
             "en": "Owner",
             "fa": "مالک"
           },
-          "type": "text"
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "owner",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "period": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
           "label": {
             "en": "Period",
             "fa": "دوره"
           },
-          "options": "from:indicators-opt-period",
+          "labelHidden": false,
+          "multiple": false,
+          "name": "period",
+          "optionsFrom": "indicators-opt-period",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
           "required": true,
-          "type": "select"
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "process": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
           "label": {
             "en": "Process",
             "fa": "فرآیند"
           },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "process",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
           "required": true,
-          "type": "text"
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "source": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
           "label": {
             "en": "Source",
             "fa": "منبع"
           },
-          "options": "from:indicators-opt-source",
-          "type": "select"
+          "labelHidden": false,
+          "multiple": false,
+          "name": "source",
+          "optionsFrom": "indicators-opt-source",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "target": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
           "label": {
             "en": "Target",
             "fa": "هدف"
           },
-          "type": "number"
+          "labelHidden": false,
+          "multiple": false,
+          "name": "target",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "uom": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
           "label": {
             "en": "Unit",
             "fa": "واحد"
           },
-          "type": "text"
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "uom",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         }
       },
       "key": "indicators-indicator",
@@ -505,96 +718,291 @@
       ],
       "fields": {
         "approval": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
           "label": {
             "en": "Approval",
             "fa": "تصویب"
           },
-          "options": "from:indicators-opt-approval",
-          "type": "select"
+          "labelHidden": false,
+          "multiple": false,
+          "name": "approval",
+          "optionsFrom": "indicators-opt-approval",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
           "label": {
             "en": "Code",
             "fa": "کد"
           },
+          "labelHidden": false,
+          "maxLength": 30,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
           "required": true,
-          "type": "text"
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "direction": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
           "label": {
             "en": "Direction",
             "fa": "جهت مطلوب"
           },
-          "options": "from:indicators-opt-direction",
-          "type": "select"
+          "labelHidden": false,
+          "multiple": false,
+          "name": "direction",
+          "optionsFrom": "indicators-opt-direction",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "formula": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
           "label": {
             "en": "Formula",
             "fa": "فرمول"
           },
-          "type": "textarea"
+          "labelHidden": false,
+          "multiple": false,
+          "name": "formula",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
         },
         "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
           "label": {
             "en": "Indicator",
             "fa": "شاخص"
           },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
           "required": true,
-          "type": "text"
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "nameFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
           "label": {
             "en": "Indicator (Persian)",
             "fa": "شاخص (فارسی)"
           },
-          "type": "text"
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "nameFa",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "owner": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
           "label": {
             "en": "Owner",
             "fa": "مالک"
           },
-          "type": "text"
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "owner",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "period": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
           "label": {
             "en": "Period",
             "fa": "دوره"
           },
-          "options": "from:indicators-opt-period",
+          "labelHidden": false,
+          "multiple": false,
+          "name": "period",
+          "optionsFrom": "indicators-opt-period",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
           "required": true,
-          "type": "select"
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "process": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
           "label": {
             "en": "Process",
             "fa": "فرآیند"
           },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "process",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
           "required": true,
-          "type": "text"
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "source": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
           "label": {
             "en": "Source",
             "fa": "منبع"
           },
-          "options": "from:indicators-opt-source",
-          "type": "select"
+          "labelHidden": false,
+          "multiple": false,
+          "name": "source",
+          "optionsFrom": "indicators-opt-source",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "target": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
           "label": {
             "en": "Target",
             "fa": "هدف"
           },
-          "type": "number"
+          "labelHidden": false,
+          "multiple": false,
+          "name": "target",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "uom": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
           "label": {
             "en": "Unit",
             "fa": "واحد"
           },
-          "type": "text"
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "uom",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         }
       },
       "key": "indicators-indicator",
@@ -616,43 +1024,123 @@
       ],
       "fields": {
         "enteredBy": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
           "label": {
             "en": "Entered by",
             "fa": "ثبت‌کننده"
           },
-          "type": "text"
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "enteredBy",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "indicatorId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
           "label": {
             "en": "Indicator",
             "fa": "شاخص"
           },
-          "options": "from:indicators-indicator-options",
+          "labelHidden": false,
+          "multiple": false,
+          "name": "indicatorId",
+          "optionsFrom": "indicators-indicator-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
           "required": true,
-          "type": "select"
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "note": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
           "label": {
             "en": "Note",
             "fa": "توضیح"
           },
-          "type": "text"
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "note",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "period": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
           "label": {
             "en": "Period",
             "fa": "دوره"
           },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "period",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
           "required": true,
-          "type": "text"
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "value": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
           "label": {
             "en": "Value",
             "fa": "مقدار"
           },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "value",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
           "required": true,
-          "type": "number"
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         }
       },
       "key": "indicators-value",
@@ -674,43 +1162,123 @@
       ],
       "fields": {
         "enteredBy": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
           "label": {
             "en": "Entered by",
             "fa": "ثبت‌کننده"
           },
-          "type": "text"
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "enteredBy",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "indicatorId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
           "label": {
             "en": "Indicator",
             "fa": "شاخص"
           },
-          "options": "from:indicators-indicator-options",
+          "labelHidden": false,
+          "multiple": false,
+          "name": "indicatorId",
+          "optionsFrom": "indicators-indicator-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
           "required": true,
-          "type": "select"
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "note": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
           "label": {
             "en": "Note",
             "fa": "توضیح"
           },
-          "type": "text"
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "note",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "period": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
           "label": {
             "en": "Period",
             "fa": "دوره"
           },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "period",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
           "required": true,
-          "type": "text"
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         },
         "value": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
           "label": {
             "en": "Value",
             "fa": "مقدار"
           },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "value",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
           "required": true,
-          "type": "number"
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
         }
       },
       "key": "indicators-value",
@@ -766,37 +1334,108 @@
             "target"
           ],
           "columns": {
-            "code": {},
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/p/indicators-indicator-details?id={id}",
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
             "name": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Indicator",
                 "fa": "شاخص"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
             },
             "periodName": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Period",
                 "fa": "دوره"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "periodName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
             },
             "process": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Process",
                 "fa": "فرآیند"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "process",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
             },
             "target": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Target",
                 "fa": "هدف"
               },
-              "type": "number"
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "target",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
             },
             "uom": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Unit",
                 "fa": "واحد"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "uom",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
             }
           },
           "component": "def:related-table",
@@ -818,37 +1457,108 @@
             "target"
           ],
           "columns": {
-            "code": {},
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/p/indicators-indicator-details?id={id}",
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
             "name": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Indicator",
                 "fa": "شاخص"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
             },
             "periodName": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Period",
                 "fa": "دوره"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "periodName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
             },
             "process": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Process",
                 "fa": "فرآیند"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "process",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
             },
             "target": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Target",
                 "fa": "هدف"
               },
-              "type": "number"
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "target",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
             },
             "uom": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Unit",
                 "fa": "واحد"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "uom",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
             }
           },
           "component": "data-grid",
@@ -916,23 +1626,72 @@
           ],
           "columns": {
             "enteredBy": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Entered by",
                 "fa": "ثبت‌کننده"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "enteredBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
             },
-            "note": {},
+            "note": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Note",
+                "fa": "توضیح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "note",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
             "period": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Period",
                 "fa": "دوره"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "period",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
             },
             "value": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Value",
                 "fa": "مقدار"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "value",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
             }
           },
           "component": "def:related-table",
@@ -953,23 +1712,72 @@
           ],
           "columns": {
             "enteredBy": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Entered by",
                 "fa": "ثبت‌کننده"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "enteredBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
             },
-            "note": {},
+            "note": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Note",
+                "fa": "توضیح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "note",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
             "period": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Period",
                 "fa": "دوره"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "period",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
             },
             "value": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Value",
                 "fa": "مقدار"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "value",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
             }
           },
           "component": "data-grid",
@@ -998,73 +1806,85 @@
           ],
           "fields": {
             "approvalName": {
-              "header": {
+              "key": "approvalName",
+              "label": {
                 "en": "Approval",
                 "fa": "تصویب"
               }
             },
             "code": {
-              "header": {
+              "key": "code",
+              "label": {
                 "en": "Code",
                 "fa": "کد"
               }
             },
             "directionName": {
-              "header": {
+              "key": "directionName",
+              "label": {
                 "en": "Direction",
                 "fa": "جهت مطلوب"
               }
             },
             "formula": {
-              "header": {
+              "key": "formula",
+              "label": {
                 "en": "Formula",
                 "fa": "فرمول"
               }
             },
             "name": {
-              "header": {
+              "key": "name",
+              "label": {
                 "en": "Indicator",
                 "fa": "شاخص"
               }
             },
             "nameFa": {
-              "header": {
+              "key": "nameFa",
+              "label": {
                 "en": "Indicator (Persian)",
                 "fa": "شاخص (فارسی)"
               }
             },
             "owner": {
-              "header": {
+              "key": "owner",
+              "label": {
                 "en": "Owner",
                 "fa": "مالک"
               }
             },
             "periodName": {
-              "header": {
+              "key": "periodName",
+              "label": {
                 "en": "Period",
                 "fa": "دوره"
               }
             },
             "process": {
-              "header": {
+              "key": "process",
+              "label": {
                 "en": "Process",
                 "fa": "فرآیند"
               }
             },
             "sourceName": {
-              "header": {
+              "key": "sourceName",
+              "label": {
                 "en": "Source",
                 "fa": "منبع"
               }
             },
             "target": {
-              "header": {
+              "key": "target",
+              "label": {
                 "en": "Target",
                 "fa": "هدف"
               }
             },
             "uom": {
-              "header": {
+              "key": "uom",
+              "label": {
                 "en": "Unit",
                 "fa": "واحد"
               }
@@ -1113,62 +1933,183 @@
           ],
           "columns": {
             "_actions": {
-              "type": "actions"
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/indicators-indicator-details?id={id}",
+                  "values": {}
+                },
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/indicators-indicator/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/indicators-indicator-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 260
             },
             "approvalName": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Approval",
                 "fa": "تصویب"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approvalName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
             },
-            "code": {},
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
             "isActive": {
-              "type": "bool"
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
             },
             "name": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Indicator",
                 "fa": "شاخص"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
             },
             "periodName": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Period",
                 "fa": "دوره"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "periodName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
             },
             "process": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Process",
                 "fa": "فرآیند"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "process",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
             },
             "target": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Target",
                 "fa": "هدف"
               },
-              "type": "number"
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "target",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
             }
           },
           "component": "data-grid",
           "links": {
             "url": "/d/indicators-indicator-grid"
-          },
-          "rowActions": {
-            "edit": {
-              "method": "get",
-              "url": "/f/indicators-indicator/{id}"
-            },
-            "open": {
-              "method": "get",
-              "url": "/p/indicators-indicator-details?id={id}"
-            },
-            "toggle": {
-              "confirm": true,
-              "method": "post",
-              "url": "/a/indicators-indicator-toggle"
-            }
           }
         },
         "new": {
@@ -1209,51 +2150,138 @@
           ],
           "columns": {
             "_actions": {
-              "type": "actions"
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/indicators-value/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/indicators-value-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 260
             },
             "enteredBy": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Entered by",
                 "fa": "ثبت‌کننده"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "enteredBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
             },
             "indicatorIdName": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Indicator",
                 "fa": "شاخص"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "indicatorIdName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
             },
             "isActive": {
-              "type": "bool"
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
             },
             "period": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Period",
                 "fa": "دوره"
-              }
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "period",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
             },
             "value": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Value",
                 "fa": "مقدار"
               },
-              "type": "number"
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "value",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
             }
           },
           "component": "data-grid",
           "links": {
             "url": "/d/indicators-value-grid"
-          },
-          "rowActions": {
-            "edit": {
-              "method": "get",
-              "url": "/f/indicators-value/{id}"
-            },
-            "toggle": {
-              "confirm": true,
-              "method": "post",
-              "url": "/a/indicators-value-toggle"
-            }
           }
         },
         "new": {
@@ -1276,24 +2304,28 @@
     },
     "redirect /indicators-dashboard": {
       "declared": "/p/indicators-dashboard",
+      "definition": "indicators-dashboard",
       "goesTo": "/p/indicators-dashboard",
       "kind": "redirect",
       "sample": "/indicators-dashboard"
     },
     "redirect /indicators-indicator-details": {
       "declared": "/p/indicators-indicator-details",
+      "definition": "indicators-indicator-details",
       "goesTo": "/p/indicators-indicator-details",
       "kind": "redirect",
       "sample": "/indicators-indicator-details"
     },
     "redirect /indicators-indicators": {
       "declared": "/p/indicators-indicators",
+      "definition": "indicators-indicators",
       "goesTo": "/p/indicators-indicators",
       "kind": "redirect",
       "sample": "/indicators-indicators"
     },
     "redirect /indicators-values": {
       "declared": "/p/indicators-values",
+      "definition": "indicators-values",
       "goesTo": "/p/indicators-values",
       "kind": "redirect",
       "sample": "/indicators-values"
@@ -1304,6 +2336,46 @@
     "permission-set indicators-access: the role 'Admin' does not exist; 'Indicators.Edit' is not granted to it.": true,
     "permission-set indicators-access: the role 'Admin' does not exist; 'Indicators.View' is not granted to it.": true
   },
+  "definitions": {
+    "data-source": [
+      "indicators-by-process",
+      "indicators-indicator-grid",
+      "indicators-opt-approval",
+      "indicators-opt-direction",
+      "indicators-opt-period",
+      "indicators-opt-source",
+      "indicators-total",
+      "indicators-value-grid",
+      "indicators-value-trend",
+      "indicators-values-by-period",
+      "indicators-values-total"
+    ],
+    "form": [
+      "indicators-indicator",
+      "indicators-value"
+    ],
+    "module": [
+      "indicators"
+    ],
+    "page": [
+      "indicators-dashboard",
+      "indicators-indicator-details",
+      "indicators-indicators",
+      "indicators-values"
+    ],
+    "permission-set": [
+      "indicators-access"
+    ],
+    "record-type": [
+      "indicators-indicator",
+      "indicators-option",
+      "indicators-value"
+    ],
+    "reference-data": [
+      "indicators-reference-data"
+    ]
+  },
+  "group": "indicators",
   "menus": {
     "erm-indicators-link": {
       "kind": "Link",
@@ -1377,28 +2449,9 @@
       "url": "/p/indicators-indicators"
     }
   },
-  "module": "indicators",
   "roles": {
     "(nothing)": {
       "may": {
-        "/a/indicators-indicator-create": true,
-        "/a/indicators-indicator-edit": true,
-        "/a/indicators-indicator-toggle": true,
-        "/a/indicators-value-create": true,
-        "/a/indicators-value-edit": true,
-        "/a/indicators-value-toggle": true,
-        "/d/indicators-by-process": true,
-        "/d/indicators-indicator-grid": true,
-        "/d/indicators-indicator-options": true,
-        "/d/indicators-opt-approval": true,
-        "/d/indicators-opt-direction": true,
-        "/d/indicators-opt-period": true,
-        "/d/indicators-opt-source": true,
-        "/d/indicators-total": true,
-        "/d/indicators-value-grid": true,
-        "/d/indicators-value-trend": true,
-        "/d/indicators-values-by-period": true,
-        "/d/indicators-values-total": true,
         "/f/indicators-indicator": true,
         "/f/indicators-indicator/{id}": true,
         "/f/indicators-value": true,
@@ -1449,24 +2502,1106 @@
     },
     "Admin": {
       "may": {
-        "/a/indicators-indicator-create": true,
-        "/a/indicators-indicator-edit": true,
-        "/a/indicators-indicator-toggle": true,
-        "/a/indicators-value-create": true,
-        "/a/indicators-value-edit": true,
-        "/a/indicators-value-toggle": true,
-        "/d/indicators-by-process": true,
-        "/d/indicators-indicator-grid": true,
-        "/d/indicators-indicator-options": true,
-        "/d/indicators-opt-approval": true,
-        "/d/indicators-opt-direction": true,
-        "/d/indicators-opt-period": true,
-        "/d/indicators-opt-source": true,
-        "/d/indicators-total": true,
-        "/d/indicators-value-grid": true,
-        "/d/indicators-value-trend": true,
-        "/d/indicators-values-by-period": true,
-        "/d/indicators-values-total": true,
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
         "/f/indicators-indicator": true,
         "/f/indicators-indicator/{id}": true,
         "/f/indicators-value": true,
@@ -1603,6 +3738,2874 @@
         "/d/indicators-value-trend": true,
         "/d/indicators-values-by-period": true,
         "/d/indicators-values-total": true,
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/indicators-indicator-create": true,
+        "/a/indicators-indicator-edit": true,
+        "/a/indicators-indicator-toggle": true,
+        "/a/indicators-value-create": true,
+        "/a/indicators-value-edit": true,
+        "/a/indicators-value-toggle": true,
+        "/d/indicators-by-process": true,
+        "/d/indicators-indicator-grid": true,
+        "/d/indicators-indicator-options": true,
+        "/d/indicators-opt-approval": true,
+        "/d/indicators-opt-direction": true,
+        "/d/indicators-opt-period": true,
+        "/d/indicators-opt-source": true,
+        "/d/indicators-total": true,
+        "/d/indicators-value-grid": true,
+        "/d/indicators-value-trend": true,
+        "/d/indicators-values-by-period": true,
+        "/d/indicators-values-total": true,
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/indicators-indicator": true,
+        "/f/indicators-indicator/{id}": true,
+        "/f/indicators-value": true,
+        "/f/indicators-value/{id}": true,
+        "/p/indicators-dashboard": true,
+        "/p/indicators-indicator-details": true,
+        "/p/indicators-indicators": true,
+        "/p/indicators-values": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators-dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators-indicator-details": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators-indicators": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators-values": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
         "/f/indicators-indicator": true,
         "/f/indicators-indicator/{id}": true,
         "/f/indicators-value": true,

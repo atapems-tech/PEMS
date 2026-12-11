@@ -1,0 +1,3925 @@
+{
+  "addresses": {
+    "/a/barcode-bulk-generate": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "barcode-bulk-generate",
+      "kind": "action",
+      "parameters": {
+        "action": "BulkGenerate",
+        "args": {
+          "employeeId": "context:employeeId",
+          "equipmentIds": "field:ids",
+          "symbology": "field:symbology"
+        },
+        "model": "Barcode"
+      },
+      "redirect": "/x/barcode-label-sheet?targetType=Equipment&ids={result}",
+      "success": {
+        "en": "The barcodes were generated.",
+        "fa": "بارکدها ساخته شدند."
+      }
+    },
+    "/a/barcode-disable": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "barcode-disable",
+      "kind": "action",
+      "parameters": {
+        "action": "Disable",
+        "args": {
+          "employeeId": "context:employeeId",
+          "id": "field:id",
+          "reason": "field:reason"
+        },
+        "model": "Barcode"
+      },
+      "redirect": "/p/barcodes",
+      "success": {
+        "en": "The barcode was disabled.",
+        "fa": "بارکد غیرفعال شد."
+      }
+    },
+    "/a/barcode-generate": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "barcode-generate",
+      "kind": "action",
+      "parameters": {
+        "action": "Generate",
+        "args": {
+          "employeeId": "context:employeeId",
+          "symbology": "field:symbology",
+          "targetId": "field:targetId",
+          "targetType": "field:targetType"
+        },
+        "model": "Barcode"
+      },
+      "redirect": "/p/barcodes",
+      "success": {
+        "en": "The barcode was generated.",
+        "fa": "بارکد ساخته شد."
+      }
+    },
+    "/a/barcode-print": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "barcode-print",
+      "kind": "action",
+      "parameters": {
+        "action": "Print",
+        "args": {
+          "id": "field:id"
+        },
+        "model": "Barcode"
+      },
+      "redirect": "/x/barcode-label-pdf?id={result}",
+      "success": {
+        "en": "The print was recorded.",
+        "fa": "چاپ ثبت شد."
+      }
+    },
+    "/a/barcode-replace": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "barcode-replace",
+      "kind": "action",
+      "parameters": {
+        "action": "Replace",
+        "args": {
+          "employeeId": "context:employeeId",
+          "id": "field:id",
+          "symbology": "field:symbology"
+        },
+        "model": "Barcode"
+      },
+      "redirect": "/p/barcodes",
+      "success": {
+        "en": "The barcode was replaced.",
+        "fa": "بارکد جایگزین شد."
+      }
+    },
+    "/a/barcode-revoke": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "barcode-revoke",
+      "kind": "action",
+      "parameters": {
+        "action": "Revoke",
+        "args": {
+          "employeeId": "context:employeeId",
+          "id": "field:id",
+          "reason": "field:reason"
+        },
+        "model": "Barcode"
+      },
+      "redirect": "/p/barcodes",
+      "success": {
+        "en": "The barcode was revoked.",
+        "fa": "بارکد باطل شد."
+      }
+    },
+    "/d/barcode-active": {
+      "key": "barcode-active",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Active",
+        "args": {
+          "targetId": "param:targetId",
+          "targetType": "param:targetType"
+        },
+        "model": "Barcode"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/barcode-candidates": {
+      "key": "barcode-candidates",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Candidates",
+        "args": {
+          "disciplineId": "param:disciplineId",
+          "equipmentType": "param:equipmentType",
+          "tagSearch": "param:tagSearch"
+        },
+        "model": "Barcode"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/barcode-disciplines-filter": {
+      "key": "barcode-disciplines-filter",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Disciplines",
+        "model": "Barcode"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/barcode-equipment-types-filter": {
+      "key": "barcode-equipment-types-filter",
+      "kind": "data-source",
+      "parameters": {
+        "action": "EquipmentTypes",
+        "model": "Barcode"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/barcode-label-pdf": {
+      "key": "barcode-label-pdf",
+      "kind": "data-source",
+      "parameters": {
+        "datasets": {
+          "labels": {
+            "action": "LabelPdf",
+            "args": {
+              "id": "param:id"
+            },
+            "model": "Barcode"
+          }
+        },
+        "disposition": "attachment",
+        "fileName": "barcode-label",
+        "layout": {
+          "body": [
+            {
+              "bold": true,
+              "paddingBottom": 4,
+              "size": 8,
+              "text": "PEMS",
+              "type": "text"
+            },
+            {
+              "bold": true,
+              "paddingBottom": 4,
+              "showWhen": "titleLine",
+              "size": 13,
+              "text": "{{titleLine}}",
+              "type": "text"
+            },
+            {
+              "paddingBottom": 4,
+              "showWhen": "subtitleLine",
+              "size": 9,
+              "text": "{{subtitleLine}}",
+              "type": "text"
+            },
+            {
+              "field": "svg",
+              "height": 100,
+              "showWhen": "isQr",
+              "type": "svg"
+            },
+            {
+              "field": "svg",
+              "height": 55,
+              "showWhen": "isLinear",
+              "type": "svg"
+            },
+            {
+              "align": "center",
+              "fontFamily": "Consolas",
+              "paddingTop": 4,
+              "size": 9,
+              "text": "{{code}}",
+              "type": "text"
+            },
+            {
+              "color": "#757575",
+              "paddingTop": 4,
+              "showWhen": "metaLine",
+              "size": 7.5,
+              "text": "{{metaLine}}",
+              "type": "text"
+            }
+          ],
+          "direction": "ltr",
+          "page": {
+            "contentPadding": 0,
+            "fontSize": 9,
+            "height": 6,
+            "margin": 0.4,
+            "size": "custom",
+            "width": 10
+          },
+          "pagePerRecord": "labels"
+        }
+      },
+      "provider": "pdf",
+      "serves": "provider"
+    },
+    "/d/barcode-label-sheet": {
+      "key": "barcode-label-sheet",
+      "kind": "data-source",
+      "parameters": {
+        "datasets": {
+          "labels": {
+            "action": "LabelSheet",
+            "args": {
+              "ids": "param:ids",
+              "targetType": "param:targetType"
+            },
+            "model": "Barcode"
+          }
+        },
+        "disposition": "attachment",
+        "fileName": "barcode-label",
+        "layout": {
+          "body": [
+            {
+              "bold": true,
+              "paddingBottom": 4,
+              "size": 8,
+              "text": "PEMS",
+              "type": "text"
+            },
+            {
+              "bold": true,
+              "paddingBottom": 4,
+              "showWhen": "titleLine",
+              "size": 13,
+              "text": "{{titleLine}}",
+              "type": "text"
+            },
+            {
+              "paddingBottom": 4,
+              "showWhen": "subtitleLine",
+              "size": 9,
+              "text": "{{subtitleLine}}",
+              "type": "text"
+            },
+            {
+              "field": "svg",
+              "height": 100,
+              "showWhen": "isQr",
+              "type": "svg"
+            },
+            {
+              "field": "svg",
+              "height": 55,
+              "showWhen": "isLinear",
+              "type": "svg"
+            },
+            {
+              "align": "center",
+              "fontFamily": "Consolas",
+              "paddingTop": 4,
+              "size": 9,
+              "text": "{{code}}",
+              "type": "text"
+            },
+            {
+              "color": "#757575",
+              "paddingTop": 4,
+              "showWhen": "metaLine",
+              "size": 7.5,
+              "text": "{{metaLine}}",
+              "type": "text"
+            }
+          ],
+          "direction": "ltr",
+          "page": {
+            "contentPadding": 0,
+            "fontSize": 9,
+            "height": 6,
+            "margin": 0.4,
+            "size": "custom",
+            "width": 10
+          },
+          "pagePerRecord": "labels"
+        }
+      },
+      "provider": "pdf",
+      "serves": "provider"
+    },
+    "/d/barcode-png": {
+      "key": "barcode-png",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Png",
+        "args": {
+          "id": "param:id"
+        },
+        "disposition": "inline",
+        "model": "Barcode"
+      },
+      "provider": "operation-file",
+      "serves": "provider"
+    },
+    "/d/barcode-recent": {
+      "key": "barcode-recent",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Recent",
+        "model": "Barcode"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/barcode-resolution": {
+      "key": "barcode-resolution",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Resolve",
+        "args": {
+          "code": "param:code",
+          "expectedTargetId": "param:expectedTargetId",
+          "expectedTargetType": "param:expectedTargetType"
+        },
+        "model": "Barcode"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/barcode-resolve-json": {
+      "key": "barcode-resolve-json",
+      "kind": "data-source",
+      "parameters": {
+        "action": "ResolveJson",
+        "args": {
+          "code": "param:code"
+        },
+        "disposition": "inline",
+        "model": "Barcode"
+      },
+      "provider": "operation-file",
+      "serves": "provider"
+    },
+    "/d/barcode-svg": {
+      "key": "barcode-svg",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Svg",
+        "args": {
+          "id": "param:id"
+        },
+        "disposition": "inline",
+        "model": "Barcode"
+      },
+      "provider": "operation-file",
+      "serves": "provider"
+    },
+    "/f/barcode-bulk-generate": {
+      "fieldOrder": [
+        "ids",
+        "symbology"
+      ],
+      "fields": {
+        "ids": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "Comma separated equipment ids; ticked rows of the bulk page fill it.",
+            "fa": "شناسه‌های تجهیز با ویرگول؛ ردیف‌های انتخاب‌شده‌ی صفحه‌ی گروهی آن را پر می‌کنند."
+          },
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Equipment ids, separated by commas",
+            "fa": "شناسه‌ی تجهیزات، با ویرگول"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "ids",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "symbology": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Symbology",
+            "fa": "نوع بارکد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "symbology",
+          "options": [
+            {
+              "label": {
+                "en": "Code 128",
+                "fa": "Code 128"
+              },
+              "value": "Code128"
+            },
+            {
+              "label": {
+                "en": "QR",
+                "fa": "QR"
+              },
+              "value": "QR"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "barcode-bulk-generate",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/barcode-bulk-generate",
+      "title": {
+        "en": "Generate barcodes in bulk",
+        "fa": "ساخت گروهی بارکد"
+      }
+    },
+    "/f/barcode-bulk-generate/{id}": {
+      "fieldOrder": [
+        "ids",
+        "symbology"
+      ],
+      "fields": {
+        "ids": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "Comma separated equipment ids; ticked rows of the bulk page fill it.",
+            "fa": "شناسه‌های تجهیز با ویرگول؛ ردیف‌های انتخاب‌شده‌ی صفحه‌ی گروهی آن را پر می‌کنند."
+          },
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Equipment ids, separated by commas",
+            "fa": "شناسه‌ی تجهیزات، با ویرگول"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "ids",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "symbology": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Symbology",
+            "fa": "نوع بارکد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "symbology",
+          "options": [
+            {
+              "label": {
+                "en": "Code 128",
+                "fa": "Code 128"
+              },
+              "value": "Code128"
+            },
+            {
+              "label": {
+                "en": "QR",
+                "fa": "QR"
+              },
+              "value": "QR"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "barcode-bulk-generate",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/barcode-bulk-generate",
+      "title": {
+        "en": "Generate barcodes in bulk",
+        "fa": "ساخت گروهی بارکد"
+      }
+    },
+    "/f/barcode-disable": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Barcode id",
+            "fa": "شناسه‌ی بارکد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "barcode-disable",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/barcode-disable",
+      "title": {
+        "en": "Disable a barcode",
+        "fa": "غیرفعال کردن بارکد"
+      }
+    },
+    "/f/barcode-disable/{id}": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Barcode id",
+            "fa": "شناسه‌ی بارکد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "barcode-disable",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/barcode-disable",
+      "title": {
+        "en": "Disable a barcode",
+        "fa": "غیرفعال کردن بارکد"
+      }
+    },
+    "/f/barcode-generate": {
+      "fieldOrder": [
+        "targetType",
+        "targetId",
+        "symbology"
+      ],
+      "fields": {
+        "symbology": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Symbology",
+            "fa": "نوع بارکد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "symbology",
+          "options": [
+            {
+              "label": {
+                "en": "Code 128",
+                "fa": "Code 128"
+              },
+              "value": "Code128"
+            },
+            {
+              "label": {
+                "en": "QR",
+                "fa": "QR"
+              },
+              "value": "QR"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "targetId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Target id",
+            "fa": "شناسه‌ی هدف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "targetId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "targetType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Target type",
+            "fa": "نوع هدف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "targetType",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "barcode-generate",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/barcode-generate",
+      "title": {
+        "en": "Generate a barcode",
+        "fa": "ساخت بارکد"
+      }
+    },
+    "/f/barcode-generate/{id}": {
+      "fieldOrder": [
+        "targetType",
+        "targetId",
+        "symbology"
+      ],
+      "fields": {
+        "symbology": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Symbology",
+            "fa": "نوع بارکد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "symbology",
+          "options": [
+            {
+              "label": {
+                "en": "Code 128",
+                "fa": "Code 128"
+              },
+              "value": "Code128"
+            },
+            {
+              "label": {
+                "en": "QR",
+                "fa": "QR"
+              },
+              "value": "QR"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "targetId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Target id",
+            "fa": "شناسه‌ی هدف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "targetId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "targetType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Target type",
+            "fa": "نوع هدف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "targetType",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "barcode-generate",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/barcode-generate",
+      "title": {
+        "en": "Generate a barcode",
+        "fa": "ساخت بارکد"
+      }
+    },
+    "/f/barcode-print": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Barcode id",
+            "fa": "شناسه‌ی بارکد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "barcode-print",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/barcode-print",
+      "title": {
+        "en": "Print the label",
+        "fa": "چاپ برچسب"
+      }
+    },
+    "/f/barcode-print/{id}": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Barcode id",
+            "fa": "شناسه‌ی بارکد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "barcode-print",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/barcode-print",
+      "title": {
+        "en": "Print the label",
+        "fa": "چاپ برچسب"
+      }
+    },
+    "/f/barcode-replace": {
+      "fieldOrder": [
+        "id",
+        "symbology"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Barcode id",
+            "fa": "شناسه‌ی بارکد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "symbology": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Symbology",
+            "fa": "نوع بارکد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "symbology",
+          "options": [
+            {
+              "label": {
+                "en": "Code 128",
+                "fa": "Code 128"
+              },
+              "value": "Code128"
+            },
+            {
+              "label": {
+                "en": "QR",
+                "fa": "QR"
+              },
+              "value": "QR"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "barcode-replace",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/barcode-replace",
+      "title": {
+        "en": "Replace a barcode",
+        "fa": "جایگزینی بارکد"
+      }
+    },
+    "/f/barcode-replace/{id}": {
+      "fieldOrder": [
+        "id",
+        "symbology"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Barcode id",
+            "fa": "شناسه‌ی بارکد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "symbology": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Symbology",
+            "fa": "نوع بارکد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "symbology",
+          "options": [
+            {
+              "label": {
+                "en": "Code 128",
+                "fa": "Code 128"
+              },
+              "value": "Code128"
+            },
+            {
+              "label": {
+                "en": "QR",
+                "fa": "QR"
+              },
+              "value": "QR"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "barcode-replace",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/barcode-replace",
+      "title": {
+        "en": "Replace a barcode",
+        "fa": "جایگزینی بارکد"
+      }
+    },
+    "/f/barcode-revoke": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Barcode id",
+            "fa": "شناسه‌ی بارکد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "barcode-revoke",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/barcode-revoke",
+      "title": {
+        "en": "Revoke a barcode (never reactivated)",
+        "fa": "ابطال بارکد (هرگز فعال نمی‌شود)"
+      }
+    },
+    "/f/barcode-revoke/{id}": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Barcode id",
+            "fa": "شناسه‌ی بارکد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "barcode-revoke",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/barcode-revoke",
+      "title": {
+        "en": "Revoke a barcode (never reactivated)",
+        "fa": "ابطال بارکد (هرگز فعال نمی‌شود)"
+      }
+    },
+    "/p/barcode-bulk": {
+      "key": "barcode-bulk",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "go",
+        "candidates"
+      ],
+      "parts": {
+        "candidates": {
+          "columnOrder": [
+            "equipmentId",
+            "tagNumber",
+            "name",
+            "equipmentType",
+            "alreadyBarcoded"
+          ],
+          "columns": {
+            "alreadyBarcoded": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Has a barcode",
+                "fa": "بارکد دارد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "alreadyBarcoded",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 120
+            },
+            "equipmentId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "equipmentType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "tagNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Tag",
+                "fa": "تگ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "tagNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "bulkActions[generate].formUrl": "/f/barcode-bulk-generate",
+            "url": "/d/barcode-candidates?f.disciplineId={{params.disciplineId|url}}&f.equipmentType={{params.equipmentType|url}}&f.tagSearch={{params.tagSearch|url}}"
+          }
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "disciplineId",
+            "equipmentType",
+            "tagSearch"
+          ],
+          "fields": {
+            "disciplineId": {
+              "kind": "select",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "name": "disciplineId",
+              "options": [],
+              "value": "{{params.disciplineId}}"
+            },
+            "equipmentType": {
+              "kind": "select",
+              "label": {
+                "en": "Equipment type",
+                "fa": "نوع تجهیز"
+              },
+              "name": "equipmentType",
+              "options": [],
+              "value": "{{params.equipmentType}}"
+            },
+            "tagSearch": {
+              "kind": "text",
+              "label": {
+                "en": "Tag contains",
+                "fa": "تگ شامل"
+              },
+              "name": "tagSearch",
+              "value": "{{params.tagSearch}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/barcode-bulk"
+          }
+        },
+        "go": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/barcode-bulk-generate",
+            "blocks[1].href": "/p/barcodes"
+          }
+        }
+      },
+      "permission": "Barcode.Approve",
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
+      "route": "barcode-bulk",
+      "title": {
+        "en": "Bulk generate equipment barcodes",
+        "fa": "ساخت گروهی بارکد تجهیزات"
+      }
+    },
+    "/p/barcode-scan": {
+      "key": "barcode-scan",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "resolution"
+      ],
+      "parts": {
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "code"
+          ],
+          "fields": {
+            "code": {
+              "kind": "text",
+              "label": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "name": "code",
+              "value": "{{params.code}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/barcode-scan"
+          }
+        },
+        "resolution": {
+          "columnOrder": [
+            "success",
+            "errorMessage",
+            "targetType",
+            "targetId",
+            "label",
+            "status",
+            "targetUrl"
+          ],
+          "columns": {
+            "errorMessage": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Problem",
+                "fa": "مشکل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "errorMessage",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "label": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Record",
+                "fa": "رکورد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "success": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Resolved",
+                "fa": "شناسایی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "success",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "targetId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "targetId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "targetType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Target",
+                "fa": "هدف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "targetType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "targetUrl": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Open",
+                "fa": "باز کردن"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "targetUrl",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/barcode-resolution?f.code={{params.code|url}}&f.expectedTargetType={{params.expectedTargetType|url}}&f.expectedTargetId={{params.expectedTargetId|url}}"
+          }
+        }
+      },
+      "permission": "Barcode.View",
+      "route": "barcode-scan",
+      "title": {
+        "en": "Scan a barcode",
+        "fa": "اسکن بارکد"
+      }
+    },
+    "/p/barcode-verify": {
+      "key": "barcode-verify",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "resolution"
+      ],
+      "parts": {
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "code",
+            "expectedTargetType",
+            "expectedTargetId"
+          ],
+          "fields": {
+            "code": {
+              "kind": "text",
+              "label": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "name": "code",
+              "value": "{{params.code}}"
+            },
+            "expectedTargetId": {
+              "kind": "text",
+              "label": {
+                "en": "Expected target id",
+                "fa": "شناسه‌ی هدف مورد انتظار"
+              },
+              "name": "expectedTargetId",
+              "value": "{{params.expectedTargetId}}"
+            },
+            "expectedTargetType": {
+              "kind": "text",
+              "label": {
+                "en": "Expected target type",
+                "fa": "نوع هدف مورد انتظار"
+              },
+              "name": "expectedTargetType",
+              "value": "{{params.expectedTargetType}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/barcode-verify"
+          }
+        },
+        "resolution": {
+          "columnOrder": [
+            "success",
+            "mismatch",
+            "errorMessage",
+            "targetType",
+            "targetId",
+            "label",
+            "status"
+          ],
+          "columns": {
+            "errorMessage": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Problem",
+                "fa": "مشکل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "errorMessage",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "label": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Record",
+                "fa": "رکورد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "mismatch": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Mismatch",
+                "fa": "عدم تطابق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "mismatch",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "success": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Resolved",
+                "fa": "شناسایی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "success",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "targetId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "targetId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "targetType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Target",
+                "fa": "هدف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "targetType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/barcode-resolution?f.code={{params.code|url}}&f.expectedTargetType={{params.expectedTargetType|url}}&f.expectedTargetId={{params.expectedTargetId|url}}"
+          }
+        }
+      },
+      "permission": "Barcode.View",
+      "route": "barcode-verify",
+      "title": {
+        "en": "Verify a barcode",
+        "fa": "تطبیق بارکد"
+      }
+    },
+    "redirect /Barcode/BulkGenerate": {
+      "declared": "/p/barcode-bulk",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/barcode-bulk",
+      "kind": "redirect",
+      "sample": "/Barcode/BulkGenerate"
+    },
+    "redirect /Barcode/Resolve": {
+      "declared": "/p/barcode-scan",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/barcode-scan",
+      "kind": "redirect",
+      "sample": "/Barcode/Resolve"
+    },
+    "redirect /Barcode/Verify": {
+      "declared": "/p/barcode-verify",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/barcode-verify",
+      "kind": "redirect",
+      "sample": "/Barcode/Verify"
+    },
+    "redirect /barcode-bulk": {
+      "declared": "/p/barcode-bulk",
+      "definition": "barcode-bulk",
+      "goesTo": "/p/barcode-bulk",
+      "kind": "redirect",
+      "sample": "/barcode-bulk"
+    },
+    "redirect /barcode-scan": {
+      "declared": "/p/barcode-scan",
+      "definition": "barcode-scan",
+      "goesTo": "/p/barcode-scan",
+      "kind": "redirect",
+      "sample": "/barcode-scan"
+    },
+    "redirect /barcode-verify": {
+      "declared": "/p/barcode-verify",
+      "definition": "barcode-verify",
+      "goesTo": "/p/barcode-verify",
+      "kind": "redirect",
+      "sample": "/barcode-verify"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "barcode-bulk-generate",
+      "barcode-disable",
+      "barcode-generate",
+      "barcode-print",
+      "barcode-replace",
+      "barcode-revoke"
+    ],
+    "data-source": [
+      "barcode-active",
+      "barcode-candidates",
+      "barcode-disciplines-filter",
+      "barcode-equipment-types-filter",
+      "barcode-label-pdf",
+      "barcode-label-sheet",
+      "barcode-png",
+      "barcode-recent",
+      "barcode-resolution",
+      "barcode-resolve-json",
+      "barcode-svg"
+    ],
+    "form": [
+      "barcode-bulk-generate",
+      "barcode-disable",
+      "barcode-generate",
+      "barcode-print",
+      "barcode-replace",
+      "barcode-revoke"
+    ],
+    "page": [
+      "barcode-bulk",
+      "barcode-scan",
+      "barcode-verify"
+    ]
+  },
+  "group": "platform/barcode",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/barcode-bulk-generate": true,
+        "/a/barcode-disable": true,
+        "/a/barcode-generate": true,
+        "/a/barcode-print": true,
+        "/a/barcode-replace": true,
+        "/a/barcode-revoke": true,
+        "/d/barcode-active": true,
+        "/d/barcode-candidates": true,
+        "/d/barcode-disciplines-filter": true,
+        "/d/barcode-equipment-types-filter": true,
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-recent": true,
+        "/d/barcode-resolution": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true,
+        "/p/barcode-bulk": true,
+        "/p/barcode-scan": true,
+        "/p/barcode-verify": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/barcode-bulk": {
+          "candidates": true,
+          "filters": true,
+          "go": true
+        },
+        "/p/barcode-scan": {
+          "filters": true,
+          "resolution": true
+        },
+        "/p/barcode-verify": {
+          "filters": true,
+          "resolution": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/barcode-bulk-generate": true,
+        "/a/barcode-disable": true,
+        "/a/barcode-generate": true,
+        "/a/barcode-print": true,
+        "/a/barcode-replace": true,
+        "/a/barcode-revoke": true,
+        "/d/barcode-active": true,
+        "/d/barcode-candidates": true,
+        "/d/barcode-disciplines-filter": true,
+        "/d/barcode-equipment-types-filter": true,
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-recent": true,
+        "/d/barcode-resolution": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true,
+        "/p/barcode-bulk": true,
+        "/p/barcode-scan": true,
+        "/p/barcode-verify": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/barcode-bulk": {
+          "candidates": true,
+          "filters": true,
+          "go": true
+        },
+        "/p/barcode-scan": {
+          "filters": true,
+          "resolution": true
+        },
+        "/p/barcode-verify": {
+          "filters": true,
+          "resolution": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/barcode-bulk-generate": true,
+        "/a/barcode-disable": true,
+        "/a/barcode-generate": true,
+        "/a/barcode-print": true,
+        "/a/barcode-replace": true,
+        "/a/barcode-revoke": true,
+        "/d/barcode-active": true,
+        "/d/barcode-candidates": true,
+        "/d/barcode-disciplines-filter": true,
+        "/d/barcode-equipment-types-filter": true,
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-recent": true,
+        "/d/barcode-resolution": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true,
+        "/p/barcode-bulk": true,
+        "/p/barcode-scan": true,
+        "/p/barcode-verify": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/barcode-bulk": {
+          "candidates": true,
+          "filters": true,
+          "go": true
+        },
+        "/p/barcode-scan": {
+          "filters": true,
+          "resolution": true
+        },
+        "/p/barcode-verify": {
+          "filters": true,
+          "resolution": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/barcode-active": true,
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-recent": true,
+        "/d/barcode-resolution": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true,
+        "/p/barcode-scan": true,
+        "/p/barcode-verify": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/barcode-scan": {
+          "filters": true,
+          "resolution": true
+        },
+        "/p/barcode-verify": {
+          "filters": true,
+          "resolution": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/barcode-active": true,
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-recent": true,
+        "/d/barcode-resolution": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true,
+        "/p/barcode-scan": true,
+        "/p/barcode-verify": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/barcode-scan": {
+          "filters": true,
+          "resolution": true
+        },
+        "/p/barcode-verify": {
+          "filters": true,
+          "resolution": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/barcode-generate": true,
+        "/a/barcode-print": true,
+        "/d/barcode-active": true,
+        "/d/barcode-label-pdf": true,
+        "/d/barcode-label-sheet": true,
+        "/d/barcode-png": true,
+        "/d/barcode-recent": true,
+        "/d/barcode-resolution": true,
+        "/d/barcode-resolve-json": true,
+        "/d/barcode-svg": true,
+        "/f/barcode-bulk-generate": true,
+        "/f/barcode-bulk-generate/{id}": true,
+        "/f/barcode-disable": true,
+        "/f/barcode-disable/{id}": true,
+        "/f/barcode-generate": true,
+        "/f/barcode-generate/{id}": true,
+        "/f/barcode-print": true,
+        "/f/barcode-print/{id}": true,
+        "/f/barcode-replace": true,
+        "/f/barcode-replace/{id}": true,
+        "/f/barcode-revoke": true,
+        "/f/barcode-revoke/{id}": true,
+        "/p/barcode-scan": true,
+        "/p/barcode-verify": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/barcode-scan": {
+          "filters": true,
+          "resolution": true
+        },
+        "/p/barcode-verify": {
+          "filters": true,
+          "resolution": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

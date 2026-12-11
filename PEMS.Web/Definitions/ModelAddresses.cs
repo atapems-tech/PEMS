@@ -37,25 +37,56 @@ public static class ModelAddresses
         var key = Slug.Address(m, x);
         if (await modelExists(key))
         {
-            switch (segments.Length)
+            // the fixed addresses of the model (OfModel): the shape of the segments picks the row, the id fills it
+            var id = segments.Length >= 3 ? Id(segments[2]) : null;
+            var shape = segments.Length switch
             {
-                case 2: return "/p/" + key + query;
-                case 3 when segments[2] == "new": return "/f/" + key + query;
-                case 3 when Id(segments[2]) is { } id: return "/p/" + key + "." + ModelDefaults.DetailSuffix + "?id=" + id + (string.IsNullOrEmpty(query) ? "" : "&" + query.TrimStart('?'));
-                case 4 when Id(segments[2]) is { } id && segments[3] == "edit": return "/f/" + key + "/" + id + query;
-                case 3 when Slug.IsValid(segments[2]) && !Slug.IsReserved(SlugKinds.Screen, segments[2]):
-                {
-                    var screen = Slug.Address(m, x, segments[2]);
-                    var (exists, isForm) = await screenOf(screen);
-                    return exists ? (isForm ? "/f/" : "/p/") + screen + query : null;
-                }
-                default: return null;
+                2 => "",
+                3 when segments[2] == "new" => "/new",
+                3 when id is not null => "/" + IdSlot,
+                4 when id is not null && segments[3] == "edit" => "/" + IdSlot + "/edit",
+                _ => null,
+            };
+            if (shape is not null)
+            {
+                var host = OfModel(m, x).First(a => a.Slug == "/" + m + "/" + x + shape).Host.Replace(IdSlot, id ?? "", StringComparison.Ordinal);
+                return string.IsNullOrEmpty(query) ? host : host + (host.Contains('?') ? "&" + query.TrimStart('?') : query);
             }
+            if (segments.Length == 3 && Slug.IsValid(segments[2]) && !Slug.IsReserved(SlugKinds.Screen, segments[2]))
+            {
+                var screen = Slug.Address(m, x, segments[2]);
+                var (exists, isForm) = await screenOf(screen);
+                return exists ? OfScreen(screen, isForm).Host + query : null;
+            }
+            return null;
         }
         if (segments.Length != 2) return null;
         var (moduleScreen, form) = await screenOf(key);   // a module screen m.s
-        return moduleScreen ? (form ? "/f/" : "/p/") + key + query : null;
+        return moduleScreen ? OfScreen(key, form).Host + query : null;
     }
+
+    /// <summary>SCRUM-1283: where the id of a record goes in <see cref="OfModel"/>.</summary>
+    public const string IdSlot = "{id}";
+
+    /// <summary>
+    /// SCRUM-1283: the slug addresses of the model <c>m.x</c> and the host address each maps to, with <see cref="IdSlot"/> where the record id goes: the one table <see cref="RewriteAsync"/> reads.
+    /// </summary>
+    public static IReadOnlyList<(string Slug, string Host)> OfModel(string m, string x)
+    {
+        var key = Slug.Address(m, x);
+        var slug = "/" + m + "/" + x;
+        return
+        [
+            (slug, "/p/" + key),
+            (slug + "/new", "/f/" + key),
+            (slug + "/" + IdSlot, "/p/" + key + "." + ModelDefaults.DetailSuffix + "?id=" + IdSlot),
+            (slug + "/" + IdSlot + "/edit", "/f/" + key + "/" + IdSlot),
+        ];
+    }
+
+    /// <summary>SCRUM-1283: the slug address of a screen <c>m.x.s</c> or a module screen <c>m.s</c> and its host: the form host for a form screen, else the page host.</summary>
+    public static (string Slug, string Host) OfScreen(string screenKey, bool isForm)
+        => ("/" + screenKey.Replace('.', '/'), (isForm ? "/f/" : "/p/") + screenKey);
 
     private static string? Id(string segment)
         => segment.Length <= 10 && int.TryParse(segment, NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0 ? id.ToString(CultureInfo.InvariantCulture) : null;

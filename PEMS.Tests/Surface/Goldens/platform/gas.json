@@ -1,0 +1,1649 @@
+{
+  "addresses": {
+    "/a/gas-test-create": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "gas-test-create",
+      "kind": "action",
+      "parameters": {
+        "action": "Create",
+        "args": {
+          "co": "field:co",
+          "employeeId": "context:employeeId",
+          "equipmentId": "field:equipmentId",
+          "functionalLocationId": "field:functionalLocationId",
+          "h2s": "field:h2s",
+          "instrumentCalibrationDueDate": "field:instrumentCalibrationDueDate",
+          "instrumentTag": "field:instrumentTag",
+          "lel": "field:lel",
+          "location": "field:location",
+          "o2": "field:o2",
+          "otherUnit": "field:otherUnit",
+          "otherValue": "field:otherValue",
+          "permitId": "field:permitId",
+          "testedAt": "field:testedAt"
+        },
+        "model": "GasTest"
+      },
+      "permission": "GasTest.Create",
+      "redirect": "/Permit/Details/{permitId}",
+      "success": {
+        "en": "The gas test was recorded.",
+        "fa": "تست گاز ثبت شد."
+      }
+    },
+    "/a/gas-test-invalidate": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "gas-test-invalidate",
+      "kind": "action",
+      "parameters": {
+        "action": "Invalidate",
+        "args": {
+          "actorEmployeeId": "context:employeeId",
+          "gasTestId": "field:id",
+          "permitId": "field:permitId",
+          "reason": "field:reason"
+        },
+        "model": "GasTest"
+      },
+      "permission": "GasTest.Invalidate",
+      "redirect": "/Permit/Details/{permitId}",
+      "success": {
+        "en": "The gas test was invalidated.",
+        "fa": "تست گاز باطل شد."
+      }
+    },
+    "/f/gas-test-create": {
+      "fieldOrder": [
+        "permitId",
+        "location",
+        "testedAt",
+        "instrumentTag",
+        "instrumentCalibrationDueDate",
+        "o2",
+        "lel",
+        "h2s",
+        "co",
+        "otherValue",
+        "otherUnit"
+      ],
+      "fields": {
+        "co": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "CO",
+            "fa": "CO"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "co",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "h2s": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "H2S",
+            "fa": "H2S"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "h2s",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "instrumentCalibrationDueDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Instrument calibration due",
+            "fa": "سررسید کالیبراسیون ابزار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "instrumentCalibrationDueDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "instrumentTag": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Instrument tag",
+            "fa": "تگ ابزار"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "instrumentTag",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "lel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "LEL",
+            "fa": "LEL"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lel",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "location": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Location",
+            "fa": "مکان"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "location",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "o2": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "O2",
+            "fa": "O2"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "o2",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "otherUnit": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Unit of the other reading",
+            "fa": "واحد قرائت دیگر"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "otherUnit",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "otherValue": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Other reading",
+            "fa": "قرائت دیگر"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "otherValue",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "testedAt": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Tested at (yyyy-MM-dd HH:mm)",
+            "fa": "زمان تست (yyyy-MM-dd HH:mm)"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "testedAt",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "gas-test-create",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/gas-test-create",
+      "title": {
+        "en": "Record a gas test",
+        "fa": "ثبت تست گاز"
+      }
+    },
+    "/f/gas-test-create/{id}": {
+      "fieldOrder": [
+        "permitId",
+        "location",
+        "testedAt",
+        "instrumentTag",
+        "instrumentCalibrationDueDate",
+        "o2",
+        "lel",
+        "h2s",
+        "co",
+        "otherValue",
+        "otherUnit"
+      ],
+      "fields": {
+        "co": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "CO",
+            "fa": "CO"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "co",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "h2s": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "H2S",
+            "fa": "H2S"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "h2s",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "instrumentCalibrationDueDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Instrument calibration due",
+            "fa": "سررسید کالیبراسیون ابزار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "instrumentCalibrationDueDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "instrumentTag": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Instrument tag",
+            "fa": "تگ ابزار"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "instrumentTag",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "lel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "LEL",
+            "fa": "LEL"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lel",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "location": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Location",
+            "fa": "مکان"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "location",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "o2": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "O2",
+            "fa": "O2"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "o2",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "otherUnit": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Unit of the other reading",
+            "fa": "واحد قرائت دیگر"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "otherUnit",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "otherValue": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Other reading",
+            "fa": "قرائت دیگر"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "otherValue",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "testedAt": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Tested at (yyyy-MM-dd HH:mm)",
+            "fa": "زمان تست (yyyy-MM-dd HH:mm)"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "testedAt",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "gas-test-create",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/gas-test-create",
+      "title": {
+        "en": "Record a gas test",
+        "fa": "ثبت تست گاز"
+      }
+    },
+    "/f/gas-test-invalidate": {
+      "fieldOrder": [
+        "id",
+        "permitId",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Gas test id",
+            "fa": "شناسه‌ی تست گاز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "gas-test-invalidate",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/gas-test-invalidate",
+      "title": {
+        "en": "Invalidate the gas test",
+        "fa": "ابطال تست گاز"
+      }
+    },
+    "/f/gas-test-invalidate/{id}": {
+      "fieldOrder": [
+        "id",
+        "permitId",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Gas test id",
+            "fa": "شناسه‌ی تست گاز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "gas-test-invalidate",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/gas-test-invalidate",
+      "title": {
+        "en": "Invalidate the gas test",
+        "fa": "ابطال تست گاز"
+      }
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "gas-test-create",
+      "gas-test-invalidate"
+    ],
+    "form": [
+      "gas-test-create",
+      "gas-test-invalidate"
+    ]
+  },
+  "group": "platform/gas",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/gas-test-create": true,
+        "/a/gas-test-invalidate": true,
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/gas-test-create": true,
+        "/a/gas-test-invalidate": true,
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/gas-test-create": true,
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/gas-test-create": true,
+        "/a/gas-test-invalidate": true,
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/gas-test-create": true,
+        "/f/gas-test-create/{id}": true,
+        "/f/gas-test-invalidate": true,
+        "/f/gas-test-invalidate/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

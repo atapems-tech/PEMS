@@ -1,0 +1,1153 @@
+{
+  "addresses": {
+    "/d/knowledge-base-grid": {
+      "key": "knowledge-base-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Search",
+        "args": {
+          "query": "param:search",
+          "topK": "literal:10"
+        },
+        "model": "KnowledgeBase"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/p/knowledge-base": {
+      "key": "knowledge-base",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "similarityScore",
+            "sourceType",
+            "sourceId",
+            "content"
+          ],
+          "columns": {
+            "content": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Content",
+                "fa": "محتوا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "content",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 640
+            },
+            "similarityScore": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Relevance",
+                "fa": "ارتباط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "similarityScore",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "sourceId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourceId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "sourceType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source",
+                "fa": "منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourceType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/knowledge-base-grid"
+          }
+        }
+      },
+      "route": "knowledge-base",
+      "template": "entity-list",
+      "title": {
+        "en": "Knowledge base semantic search",
+        "fa": "جستجوی معنایی پایگاه دانش"
+      }
+    },
+    "redirect /knowledge-base": {
+      "declared": "/p/knowledge-base",
+      "definition": "knowledge-base",
+      "goesTo": "/p/knowledge-base",
+      "kind": "redirect",
+      "sample": "/knowledge-base"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "knowledge-base-grid"
+    ],
+    "page": [
+      "knowledge-base"
+    ]
+  },
+  "group": "platform/knowledge",
+  "menus": {
+    "ai.kb": {
+      "kind": "Link",
+      "order": 20,
+      "parent": "sec.ai",
+      "rule": "Always",
+      "titleKey": "KnowledgeBaseSearch",
+      "url": "/p/knowledge-base"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {
+        "ai.kb": true
+      },
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {
+        "ai.kb": true
+      },
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {
+        "ai.kb": true
+      },
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {
+        "ai.kb": true
+      },
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {
+        "ai.kb": true
+      },
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/knowledge-base-grid": true,
+        "/p/knowledge-base": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/knowledge-base": {
+          "grid": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

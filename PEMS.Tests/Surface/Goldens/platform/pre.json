@@ -1,0 +1,3159 @@
+{
+  "addresses": {
+    "/a/pre-procurement-accept": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "pre-procurement-accept",
+      "kind": "action",
+      "parameters": {
+        "action": "Accept",
+        "args": {
+          "procurementDemandId": "field:id"
+        },
+        "model": "PreProcurement"
+      },
+      "redirect": "/p/pre-procurement-details?id={id}",
+      "success": {
+        "en": "Accepted into procurement.",
+        "fa": "به خرید پذیرفته شد."
+      }
+    },
+    "/a/pre-procurement-convert-existing": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "pre-procurement-convert-existing",
+      "kind": "action",
+      "parameters": {
+        "action": "Convert",
+        "args": {
+          "existingMrId": "field:existingMrId",
+          "procurementDemandId": "field:id"
+        },
+        "model": "PreProcurement"
+      },
+      "redirect": "/p/pre-procurement-details?id={id}",
+      "success": {
+        "en": "The demand was added to the requisition.",
+        "fa": "تقاضا به MR افزوده شد."
+      }
+    },
+    "/a/pre-procurement-convert-new": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "pre-procurement-convert-new",
+      "kind": "action",
+      "parameters": {
+        "action": "Convert",
+        "args": {
+          "newMr": {
+            "description": "field:description",
+            "disciplineId": "field:disciplineId",
+            "mrNumber": "field:mrNumber",
+            "projectId": "field:projectId",
+            "requiredDate": "field:requiredDate"
+          },
+          "procurementDemandId": "field:id"
+        },
+        "model": "PreProcurement"
+      },
+      "redirect": "/p/pre-procurement-details?id={id}",
+      "success": {
+        "en": "The demand was added to a new requisition.",
+        "fa": "تقاضا به MR جدید افزوده شد."
+      }
+    },
+    "/a/pre-procurement-dismiss": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "pre-procurement-dismiss",
+      "kind": "action",
+      "parameters": {
+        "action": "Dismiss",
+        "args": {
+          "procurementDemandId": "field:id",
+          "reason": "field:reason"
+        },
+        "model": "PreProcurement"
+      },
+      "redirect": "/p/pre-procurement-details?id={id}",
+      "success": {
+        "en": "The demand was dismissed.",
+        "fa": "تقاضا رد شد."
+      }
+    },
+    "/a/pre-procurement-send-recommendation": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "pre-procurement-send-recommendation",
+      "kind": "action",
+      "parameters": {
+        "action": "SendRecommendation",
+        "args": {
+          "recommendationId": "field:recommendationId"
+        },
+        "model": "PreProcurement"
+      },
+      "redirect": "/p/replenishment-details?id={recommendationId}",
+      "success": {
+        "en": "The shortage was sent to procurement.",
+        "fa": "کمبود به خرید ارسال شد."
+      }
+    },
+    "/d/pre-procurement-detail": {
+      "key": "pre-procurement-detail",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Detail",
+        "args": {
+          "id": "param:id",
+          "userRoles": "context:roles"
+        },
+        "model": "PreProcurement"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/pre-procurement-disciplines": {
+      "key": "pre-procurement-disciplines",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "Discipline",
+        "label": "{Code} - {Name}",
+        "orderBy": [
+          "Code"
+        ],
+        "value": "DisciplineId"
+      },
+      "permission": "PreProcurement.View",
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/pre-procurement-draft-requisitions": {
+      "key": "pre-procurement-draft-requisitions",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "MaterialRequisition",
+        "label": "{MRNumber} - {Description}",
+        "limit": 200,
+        "orderBy": [
+          "-MRId"
+        ],
+        "value": "MRId",
+        "where": {
+          "IsActive": true,
+          "Status": "Draft"
+        }
+      },
+      "permission": "PreProcurement.View",
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/pre-procurement-projects": {
+      "key": "pre-procurement-projects",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "Project",
+        "label": "{ProjectCode} - {ProjectName}",
+        "orderBy": [
+          "ProjectCode"
+        ],
+        "value": "ProjectId"
+      },
+      "permission": "PreProcurement.View",
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/pre-procurement-queue": {
+      "key": "pre-procurement-queue",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Queue",
+        "args": {
+          "source": "param:source",
+          "status": "param:status"
+        },
+        "model": "PreProcurement"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/pre-procurement-accept": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Demand id",
+            "fa": "شناسه‌ی تقاضا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "pre-procurement-accept",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/pre-procurement-accept",
+      "title": {
+        "en": "Accept an engineering MR",
+        "fa": "پذیرش MR مهندسی"
+      }
+    },
+    "/f/pre-procurement-accept/{id}": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Demand id",
+            "fa": "شناسه‌ی تقاضا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "pre-procurement-accept",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/pre-procurement-accept",
+      "title": {
+        "en": "Accept an engineering MR",
+        "fa": "پذیرش MR مهندسی"
+      }
+    },
+    "/f/pre-procurement-convert-existing": {
+      "fieldOrder": [
+        "id",
+        "existingMrId"
+      ],
+      "fields": {
+        "existingMrId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Draft requisition",
+            "fa": "MR پیش‌نویس"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "existingMrId",
+          "optionsFrom": "pre-procurement-draft-requisitions",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Demand id",
+            "fa": "شناسه‌ی تقاضا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "pre-procurement-convert-existing",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/pre-procurement-convert-existing",
+      "title": {
+        "en": "Add to a Draft requisition",
+        "fa": "افزودن به MR پیش‌نویس"
+      }
+    },
+    "/f/pre-procurement-convert-existing/{id}": {
+      "fieldOrder": [
+        "id",
+        "existingMrId"
+      ],
+      "fields": {
+        "existingMrId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Draft requisition",
+            "fa": "MR پیش‌نویس"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "existingMrId",
+          "optionsFrom": "pre-procurement-draft-requisitions",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Demand id",
+            "fa": "شناسه‌ی تقاضا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "pre-procurement-convert-existing",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/pre-procurement-convert-existing",
+      "title": {
+        "en": "Add to a Draft requisition",
+        "fa": "افزودن به MR پیش‌نویس"
+      }
+    },
+    "/f/pre-procurement-convert-new": {
+      "fieldOrder": [
+        "id",
+        "mrNumber",
+        "projectId",
+        "disciplineId",
+        "requiredDate",
+        "description"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "disciplineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Discipline",
+            "fa": "دیسیپلین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "disciplineId",
+          "optionsFrom": "pre-procurement-disciplines",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Demand id",
+            "fa": "شناسه‌ی تقاضا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mrNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "MR number (blank = automatic)",
+            "fa": "شماره MR (خالی = خودکار)"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "mrNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "projectId",
+          "optionsFrom": "pre-procurement-projects",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "requiredDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Required date",
+            "fa": "تاریخ نیاز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "requiredDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "pre-procurement-convert-new",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/pre-procurement-convert-new",
+      "title": {
+        "en": "Add to a new requisition",
+        "fa": "افزودن به MR جدید"
+      }
+    },
+    "/f/pre-procurement-convert-new/{id}": {
+      "fieldOrder": [
+        "id",
+        "mrNumber",
+        "projectId",
+        "disciplineId",
+        "requiredDate",
+        "description"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "disciplineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Discipline",
+            "fa": "دیسیپلین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "disciplineId",
+          "optionsFrom": "pre-procurement-disciplines",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Demand id",
+            "fa": "شناسه‌ی تقاضا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mrNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "MR number (blank = automatic)",
+            "fa": "شماره MR (خالی = خودکار)"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "mrNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "projectId",
+          "optionsFrom": "pre-procurement-projects",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "requiredDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Required date",
+            "fa": "تاریخ نیاز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "requiredDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "pre-procurement-convert-new",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/pre-procurement-convert-new",
+      "title": {
+        "en": "Add to a new requisition",
+        "fa": "افزودن به MR جدید"
+      }
+    },
+    "/f/pre-procurement-dismiss": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Demand id",
+            "fa": "شناسه‌ی تقاضا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Reason (required)",
+            "fa": "دلیل (الزامی)"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "pre-procurement-dismiss",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/pre-procurement-dismiss",
+      "title": {
+        "en": "Dismiss or return a demand",
+        "fa": "رد یا برگشت تقاضا"
+      }
+    },
+    "/f/pre-procurement-dismiss/{id}": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Demand id",
+            "fa": "شناسه‌ی تقاضا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Reason (required)",
+            "fa": "دلیل (الزامی)"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "pre-procurement-dismiss",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/pre-procurement-dismiss",
+      "title": {
+        "en": "Dismiss or return a demand",
+        "fa": "رد یا برگشت تقاضا"
+      }
+    },
+    "/f/pre-procurement-send-recommendation": {
+      "fieldOrder": [
+        "recommendationId"
+      ],
+      "fields": {
+        "recommendationId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Recommendation id",
+            "fa": "شناسه‌ی توصیه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "recommendationId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "pre-procurement-send-recommendation",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/pre-procurement-send-recommendation",
+      "title": {
+        "en": "Send a shortage to procurement",
+        "fa": "ارسال کمبود به خرید"
+      }
+    },
+    "/f/pre-procurement-send-recommendation/{id}": {
+      "fieldOrder": [
+        "recommendationId"
+      ],
+      "fields": {
+        "recommendationId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Recommendation id",
+            "fa": "شناسه‌ی توصیه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "recommendationId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "pre-procurement-send-recommendation",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/pre-procurement-send-recommendation",
+      "title": {
+        "en": "Send a shortage to procurement",
+        "fa": "ارسال کمبود به خرید"
+      }
+    },
+    "/p/pre-procurement": {
+      "key": "pre-procurement",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "filters",
+        "queue",
+        "queue.grid"
+      ],
+      "parts": {
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "status",
+            "source"
+          ],
+          "fields": {
+            "source": {
+              "allText": {
+                "en": "All sources",
+                "fa": "همه‌ی منابع"
+              },
+              "kind": "select",
+              "label": {
+                "en": "Source",
+                "fa": "منبع"
+              },
+              "name": "source",
+              "options": [
+                {
+                  "label": {
+                    "en": "Stock shortage",
+                    "fa": "کمبود انبار"
+                  },
+                  "value": "Replenishment"
+                },
+                {
+                  "label": {
+                    "en": "Work-order direct purchase",
+                    "fa": "خرید مستقیم دستورکار"
+                  },
+                  "value": "WorkOrderDirectPurchase"
+                },
+                {
+                  "label": {
+                    "en": "Engineering MR",
+                    "fa": "MR مهندسی"
+                  },
+                  "value": "MaterialRequisition"
+                }
+              ],
+              "value": "{{params.source}}"
+            },
+            "status": {
+              "allText": {
+                "en": "All statuses",
+                "fa": "همه‌ی وضعیت‌ها"
+              },
+              "kind": "select",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "name": "status",
+              "options": [
+                {
+                  "label": {
+                    "en": "Open",
+                    "fa": "در انتظار کارشناس خرید"
+                  },
+                  "value": "Open"
+                },
+                {
+                  "label": {
+                    "en": "Converted",
+                    "fa": "افزوده به MR"
+                  },
+                  "value": "Converted"
+                },
+                {
+                  "label": {
+                    "en": "Accepted",
+                    "fa": "پذیرفته‌شده"
+                  },
+                  "value": "Accepted"
+                },
+                {
+                  "label": {
+                    "en": "Dismissed",
+                    "fa": "ردشده / برگشتی"
+                  },
+                  "value": "Dismissed"
+                }
+              ],
+              "value": "{{params.status}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/pre-procurement"
+          }
+        },
+        "queue": {
+          "columnOrder": [
+            "source",
+            "sourceNumber",
+            "item",
+            "quantity",
+            "unit",
+            "warehouse",
+            "status",
+            "raisedAt",
+            "raisedBy",
+            "requisition",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/pre-procurement-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "item": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Item",
+                "fa": "قلم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "item",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "quantity": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Quantity",
+                "fa": "مقدار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "quantity",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "raisedAt": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Raised",
+                "fa": "ثبت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "raisedAt",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 160
+            },
+            "raisedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "raisedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "requisition": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "MR",
+                "fa": "MR"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "requisition",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "source": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source",
+                "fa": "منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "source",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 190
+            },
+            "sourceNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source no",
+                "fa": "شماره منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourceNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "badge",
+              "width": 130
+            },
+            "unit": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unit",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 80
+            },
+            "warehouse": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "warehouse",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "url": "/d/pre-procurement-queue?f.status={{params.status|url}}&f.source={{params.source|url}}"
+          }
+        },
+        "queue.grid": {
+          "columnOrder": [
+            "source",
+            "sourceNumber",
+            "item",
+            "quantity",
+            "unit",
+            "warehouse",
+            "status",
+            "raisedAt",
+            "raisedBy",
+            "requisition",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/pre-procurement-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "item": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Item",
+                "fa": "قلم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "item",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "quantity": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Quantity",
+                "fa": "مقدار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "quantity",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "raisedAt": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Raised",
+                "fa": "ثبت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "raisedAt",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 160
+            },
+            "raisedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "raisedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "requisition": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "MR",
+                "fa": "MR"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "requisition",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "source": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source",
+                "fa": "منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "source",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 190
+            },
+            "sourceNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source no",
+                "fa": "شماره منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourceNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "badge",
+              "width": 130
+            },
+            "unit": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unit",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 80
+            },
+            "warehouse": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "warehouse",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/pre-procurement-queue?f.status={{params.status|url}}&f.source={{params.source|url}}"
+          }
+        }
+      },
+      "permission": "PreProcurement.View",
+      "route": "pre-procurement",
+      "title": {
+        "en": "Procurement cartable",
+        "fa": "کارتابل تدارکات"
+      }
+    },
+    "/p/pre-procurement-details": {
+      "key": "pre-procurement-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "record"
+      ],
+      "parts": {
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "source",
+            "sourceNumber",
+            "item",
+            "quantity",
+            "unit",
+            "warehouse",
+            "status",
+            "raisedAt",
+            "raisedBy",
+            "requisition",
+            "inCatalogue",
+            "decidedAt",
+            "decidedBy",
+            "decisionReason"
+          ],
+          "fields": {
+            "decidedAt": {
+              "key": "decidedAt",
+              "label": {
+                "en": "Decided",
+                "fa": "تصمیم"
+              },
+              "type": "datetime"
+            },
+            "decidedBy": {
+              "key": "decidedBy",
+              "label": {
+                "en": "Decided by",
+                "fa": "تصمیم‌گیرنده"
+              }
+            },
+            "decisionReason": {
+              "key": "decisionReason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "wide": true
+            },
+            "inCatalogue": {
+              "key": "inCatalogue",
+              "label": {
+                "en": "Catalogued",
+                "fa": "ثبت در کاتالوگ"
+              },
+              "type": "bool"
+            },
+            "item": {
+              "key": "item",
+              "label": {
+                "en": "Item",
+                "fa": "قلم"
+              },
+              "wide": true
+            },
+            "quantity": {
+              "key": "quantity",
+              "label": {
+                "en": "Quantity",
+                "fa": "تعداد"
+              },
+              "type": "number"
+            },
+            "raisedAt": {
+              "key": "raisedAt",
+              "label": {
+                "en": "Raised",
+                "fa": "ثبت"
+              },
+              "type": "datetime"
+            },
+            "raisedBy": {
+              "key": "raisedBy",
+              "label": {
+                "en": "Raised by",
+                "fa": "ثبت‌کننده"
+              }
+            },
+            "requisition": {
+              "hrefTemplate": "/p/mr-details?id={{materialRequisitionId}}",
+              "key": "requisition",
+              "label": {
+                "en": "Requisition",
+                "fa": "MR"
+              }
+            },
+            "source": {
+              "key": "source",
+              "label": {
+                "en": "Source",
+                "fa": "منبع"
+              }
+            },
+            "sourceNumber": {
+              "hrefTemplate": "{{sourceHref}}",
+              "key": "sourceNumber",
+              "label": {
+                "en": "Source number",
+                "fa": "شماره منبع"
+              },
+              "mono": true
+            },
+            "status": {
+              "key": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "type": "badge"
+            },
+            "unit": {
+              "key": "unit",
+              "label": {
+                "en": "Unit",
+                "fa": "واحد"
+              }
+            },
+            "warehouse": {
+              "key": "warehouse",
+              "label": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              }
+            }
+          },
+          "links": {
+            "hero.actions[0].href": "/f/pre-procurement-accept?id={{procurementDemandId}}",
+            "hero.actions[1].href": "/f/pre-procurement-convert-new?id={{procurementDemandId}}",
+            "hero.actions[2].href": "/f/pre-procurement-convert-existing?id={{procurementDemandId}}",
+            "hero.actions[3].href": "/f/pre-procurement-dismiss?id={{procurementDemandId}}"
+          }
+        }
+      },
+      "permission": "PreProcurement.View",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "route": "pre-procurement-details",
+      "title": {
+        "en": "Procurement demand",
+        "fa": "تقاضای خرید"
+      }
+    },
+    "redirect /pre-procurement": {
+      "declared": "/p/pre-procurement",
+      "definition": "pre-procurement",
+      "goesTo": "/p/pre-procurement",
+      "kind": "redirect",
+      "sample": "/pre-procurement"
+    },
+    "redirect /pre-procurement-details": {
+      "declared": "/p/pre-procurement-details",
+      "definition": "pre-procurement-details",
+      "goesTo": "/p/pre-procurement-details",
+      "kind": "redirect",
+      "sample": "/pre-procurement-details"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "pre-procurement-accept",
+      "pre-procurement-convert-existing",
+      "pre-procurement-convert-new",
+      "pre-procurement-dismiss",
+      "pre-procurement-send-recommendation"
+    ],
+    "data-source": [
+      "pre-procurement-detail",
+      "pre-procurement-disciplines",
+      "pre-procurement-draft-requisitions",
+      "pre-procurement-projects",
+      "pre-procurement-queue"
+    ],
+    "form": [
+      "pre-procurement-accept",
+      "pre-procurement-convert-existing",
+      "pre-procurement-convert-new",
+      "pre-procurement-dismiss",
+      "pre-procurement-send-recommendation"
+    ],
+    "page": [
+      "pre-procurement"
+    ]
+  },
+  "group": "platform/pre",
+  "menus": {
+    "proc.preprocurement": {
+      "kind": "Link",
+      "order": 5,
+      "parent": "proc.sub.purchasing",
+      "rule": "Perm:PreProcurement.View",
+      "titleKey": "Ppr_Title",
+      "url": "/p/pre-procurement"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/pre-procurement-accept": true,
+        "/a/pre-procurement-convert-existing": true,
+        "/a/pre-procurement-convert-new": true,
+        "/a/pre-procurement-dismiss": true,
+        "/a/pre-procurement-send-recommendation": true,
+        "/d/pre-procurement-detail": true,
+        "/d/pre-procurement-disciplines": true,
+        "/d/pre-procurement-draft-requisitions": true,
+        "/d/pre-procurement-projects": true,
+        "/d/pre-procurement-queue": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true,
+        "/p/pre-procurement": true,
+        "/p/pre-procurement-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/pre-procurement": {
+          "filters": true,
+          "queue": {
+            "open": true
+          },
+          "queue.grid": {
+            "open": true
+          }
+        },
+        "/p/pre-procurement-details": {
+          "record": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/pre-procurement-accept": true,
+        "/a/pre-procurement-convert-existing": true,
+        "/a/pre-procurement-convert-new": true,
+        "/a/pre-procurement-dismiss": true,
+        "/a/pre-procurement-send-recommendation": true,
+        "/d/pre-procurement-detail": true,
+        "/d/pre-procurement-disciplines": true,
+        "/d/pre-procurement-draft-requisitions": true,
+        "/d/pre-procurement-projects": true,
+        "/d/pre-procurement-queue": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true,
+        "/p/pre-procurement": true,
+        "/p/pre-procurement-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/pre-procurement": {
+          "filters": true,
+          "queue": {
+            "open": true
+          },
+          "queue.grid": {
+            "open": true
+          }
+        },
+        "/p/pre-procurement-details": {
+          "record": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/pre-procurement-accept": true,
+        "/a/pre-procurement-convert-existing": true,
+        "/a/pre-procurement-convert-new": true,
+        "/a/pre-procurement-dismiss": true,
+        "/a/pre-procurement-send-recommendation": true,
+        "/d/pre-procurement-detail": true,
+        "/d/pre-procurement-disciplines": true,
+        "/d/pre-procurement-draft-requisitions": true,
+        "/d/pre-procurement-projects": true,
+        "/d/pre-procurement-queue": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true,
+        "/p/pre-procurement": true,
+        "/p/pre-procurement-details": true
+      },
+      "menu": {
+        "proc.preprocurement": true
+      },
+      "shows": {
+        "/p/pre-procurement": {
+          "filters": true,
+          "queue": {
+            "open": true
+          },
+          "queue.grid": {
+            "open": true
+          }
+        },
+        "/p/pre-procurement-details": {
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-accept": true,
+        "/f/pre-procurement-accept/{id}": true,
+        "/f/pre-procurement-convert-existing": true,
+        "/f/pre-procurement-convert-existing/{id}": true,
+        "/f/pre-procurement-convert-new": true,
+        "/f/pre-procurement-convert-new/{id}": true,
+        "/f/pre-procurement-dismiss": true,
+        "/f/pre-procurement-dismiss/{id}": true,
+        "/f/pre-procurement-send-recommendation": true,
+        "/f/pre-procurement-send-recommendation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

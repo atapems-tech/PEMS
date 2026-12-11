@@ -25,29 +25,32 @@ internal static class ShippedKinds
         ];
     }
 
-    /// <summary>Every action handler Program.cs registers (no scope: only their keys, roles and parameter checks are used), so a shipped action that names one validates (action.steps validates each step against them too: the shipped warehouses-create-with-location uses it).</summary>
-    public static IActionHandler[] ActionHandlers(EntityCatalog? entities = null)
+    /// <summary>Every action handler Program.cs registers (no scope unless one is given: then their access gates run too), so a shipped action that names one validates (action.steps validates each step against them too: the shipped warehouses-create-with-location uses it).</summary>
+    public static IActionHandler[] ActionHandlers(EntityCatalog? entities = null, IServiceScopeFactory? scopes = null)
     {
         var cat = entities ?? EntityCatalog.Default();
+        var sc = scopes!;
         var ops = OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
-        return new IActionHandler[] { new EntityCreateAction(null!, cat), new EntityCreateManyAction(null!, cat), new EntityUpdateAction(null!, cat), new EntityDeleteAction(null!, cat), new EntityToggleAction(null!, cat), new RecordCreateAction(null!), new RecordUpdateAction(null!), new RecordSaveAction(null!), new RecordCreateFromAction(null!), new RecordDeleteAction(null!), new RecordToggleAction(null!), new WorkflowStartAction(null!), new WorkflowExecuteAction(null!), new WorkflowTransitionAction(null!), new FileUploadAction(null!, null!), new ImageSaveAction(null!, null!, cat), new FileDownloadAction(null!), new FileExportAction(null!),
-            new DefinitionExportAction(null!), new DefinitionImportAction(null!), new ChangeSetAction(null!, ChangeSetAction.Ready), new ChangeSetAction(null!, ChangeSetAction.SendBack), new ChangeSetAction(null!, ChangeSetAction.Publish), new ChangeSetAction(null!, ChangeSetAction.Undo), new ChangeSetAction(null!, ChangeSetAction.Rename), new ChangeSetExportAction(null!),
-            new GridViewSaveAction(null!), new GridViewDeleteAction(null!), new EntityImportAction(null!, cat, null!), new StagedImportStageAction(null!, null!), new StagedImportCommitAction(null!), new StagedImportDiscardAction(null!), new OperationInvokeAction(null!, ops) };
+        return new IActionHandler[] { new EntityCreateAction(sc, cat), new EntityCreateManyAction(sc, cat), new EntityUpdateAction(sc, cat), new EntityDeleteAction(sc, cat), new EntityToggleAction(sc, cat), new RecordCreateAction(sc), new RecordUpdateAction(sc), new RecordSaveAction(sc), new RecordCreateFromAction(sc), new RecordDeleteAction(sc), new RecordToggleAction(sc), new WorkflowStartAction(sc), new WorkflowExecuteAction(sc), new WorkflowTransitionAction(sc), new FileUploadAction(null!, sc), new ImageSaveAction(null!, sc, cat), new FileDownloadAction(sc), new FileExportAction(sc),
+            new DefinitionExportAction(sc), new DefinitionImportAction(sc), new ChangeSetAction(sc, ChangeSetAction.Ready), new ChangeSetAction(sc, ChangeSetAction.SendBack), new ChangeSetAction(sc, ChangeSetAction.Publish), new ChangeSetAction(sc, ChangeSetAction.Undo), new ChangeSetAction(sc, ChangeSetAction.Rename), new ChangeSetExportAction(sc),
+            new GridViewSaveAction(sc), new GridViewDeleteAction(sc), new EntityImportAction(sc, cat, null!), new StagedImportStageAction(sc, null!), new StagedImportCommitAction(sc), new StagedImportDiscardAction(sc), new OperationInvokeAction(sc, ops) };
     }
 
-    /// <summary>Every options provider Program.cs registers (no scope: only their keys and roles are used).</summary>
-    public static IDataSourceProvider[] OptionsProviders(EntityCatalog? entities = null)
+    /// <summary>Every options provider Program.cs registers (no scope unless one is given).</summary>
+    public static IDataSourceProvider[] OptionsProviders(EntityCatalog? entities = null, IServiceScopeFactory? scopes = null)
     {
         var cat = entities ?? EntityCatalog.Default();
-        var reader = new OperationReader(null!, OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly));
-        return [new EntityOptionsProvider(null!, cat), new RecordOptionsProvider(null!), new UserOptionsProvider(null!), new OperationOptionsProvider(reader), new OperationFileProvider(reader), new PdfLayoutProvider(reader)];
+        var sc = scopes!;
+        var reader = new OperationReader(sc, OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly));
+        return [new EntityOptionsProvider(sc, cat), new RecordOptionsProvider(sc), new UserOptionsProvider(sc), new OperationOptionsProvider(reader), new OperationFileProvider(reader), new PdfLayoutProvider(reader)];
     }
 
-    /// <summary>Every grid provider Program.cs registers (no scope: only their keys and roles are used).</summary>
-    public static IGridDataProvider[] GridProviders(EntityCatalog? entities = null)
+    /// <summary>Every grid provider Program.cs registers (no scope unless one is given).</summary>
+    public static IGridDataProvider[] GridProviders(EntityCatalog? entities = null, IServiceScopeFactory? scopes = null)
     {
         var cat = entities ?? EntityCatalog.Default();
-        var reader = new OperationReader(null!, OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly));
-        return [new EntityGridProvider(null!, cat), new EntityAggregateProvider(null!, cat), new RecordGridProvider(null!), new RecordAggregateProvider(null!), new RecordWorkflowProvider(null!), new ModelWorkflowProvider(null!), new ChangeSetsGridProvider(null!), new ChangeSetItemsGridProvider(null!), new ChangeSetCheckGridProvider(null!), new ComponentCatalogGridProvider(null!), new OperationGridProvider(reader), new DefinitionsGridProvider(null!), new DefinitionKindsGridProvider(null!, new DefinitionOwnership(null)), new DefinitionUsagesGridProvider(null!), new DefinitionLargestGridProvider(null!), new DefinitionGrowthGridProvider(null!), new DefinitionHealthGridProvider(null!), new OwnershipPreflightGridProvider(null!), new DefinitionVersionsGridProvider(null!), new DefinitionDiffGridProvider(null!), new GridViewsProvider(null!), new MigratorHistoryGridProvider(null!), new OperationArgumentsGridProvider(OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly)), new MenuTreeGridProvider(null!), new DefinitionSodGridProvider(null!), new DefinitionTranslationsGridProvider(null!), new DefinitionPayloadGridProvider(null!), new DefinitionSchemaGridProvider(null!), new DefinitionProblemsGridProvider(null!), new DefinitionUpstreamGridProvider(null!), new SlugAvailableProvider(null!), new OperationCatalogGridProvider(OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly))];
+        var sc = scopes!;
+        var reader = new OperationReader(sc, OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly));
+        return [new EntityGridProvider(sc, cat), new EntityAggregateProvider(sc, cat), new RecordGridProvider(sc), new RecordAggregateProvider(sc), new RecordWorkflowProvider(sc), new ModelWorkflowProvider(sc), new ChangeSetsGridProvider(sc), new ChangeSetItemsGridProvider(sc), new ChangeSetCheckGridProvider(sc), new ComponentCatalogGridProvider(null!), new OperationGridProvider(reader), new DefinitionsGridProvider(sc), new DefinitionKindsGridProvider(sc, new DefinitionOwnership(null)), new DefinitionUsagesGridProvider(sc), new DefinitionLargestGridProvider(sc), new DefinitionGrowthGridProvider(sc), new DefinitionHealthGridProvider(sc), new OwnershipPreflightGridProvider(null!), new DefinitionVersionsGridProvider(sc), new DefinitionDiffGridProvider(sc), new GridViewsProvider(sc), new MigratorHistoryGridProvider(sc), new OperationArgumentsGridProvider(OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly)), new MenuTreeGridProvider(sc), new DefinitionSodGridProvider(sc), new DefinitionTranslationsGridProvider(sc), new DefinitionPayloadGridProvider(sc), new DefinitionSchemaGridProvider(sc), new DefinitionProblemsGridProvider(sc), new DefinitionUpstreamGridProvider(sc), new SlugAvailableProvider(sc), new OperationCatalogGridProvider(OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly))];
     }
 }

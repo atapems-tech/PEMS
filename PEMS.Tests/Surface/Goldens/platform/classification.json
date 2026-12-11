@@ -1,0 +1,1320 @@
+{
+  "addresses": {
+    "/a/classification-accept": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "classification-accept",
+      "kind": "action",
+      "parameters": {
+        "action": "Accept",
+        "args": {
+          "comment": "field:comment",
+          "id": "field:id"
+        },
+        "model": "EquipmentClassification"
+      },
+      "redirect": "/p/classification-review-queue",
+      "success": {
+        "en": "طبقه‌بندی تایید و اعمال شد.",
+        "fa": "طبقه‌بندی تایید و اعمال شد."
+      }
+    },
+    "/a/classification-reject": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "classification-reject",
+      "kind": "action",
+      "parameters": {
+        "action": "Reject",
+        "args": {
+          "comment": "field:comment",
+          "id": "field:id"
+        },
+        "model": "EquipmentClassification"
+      },
+      "redirect": "/p/classification-review-queue",
+      "success": {
+        "en": "پیشنهاد رد شد.",
+        "fa": "پیشنهاد رد شد."
+      }
+    },
+    "/d/classification-breakdown": {
+      "key": "classification-breakdown",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Breakdown",
+        "model": "EquipmentClassification"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-coverage-classes": {
+      "key": "classification-coverage-classes",
+      "kind": "data-source",
+      "parameters": {
+        "action": "CoverageClasses",
+        "model": "EquipmentClassification"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-coverage-summary": {
+      "key": "classification-coverage-summary",
+      "kind": "data-source",
+      "parameters": {
+        "action": "CoverageSummary",
+        "model": "EquipmentClassification"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-review-queue": {
+      "key": "classification-review-queue",
+      "kind": "data-source",
+      "parameters": {
+        "action": "ReviewQueue",
+        "args": {
+          "status": "param:status"
+        },
+        "model": "EquipmentClassification"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-summary": {
+      "key": "classification-summary",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Summary",
+        "model": "EquipmentClassification"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/p/classification-coverage": {
+      "key": "classification-coverage",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "links",
+        "summary",
+        "classes"
+      ],
+      "parts": {
+        "classes": {
+          "columnOrder": [
+            "code",
+            "name",
+            "parentClass",
+            "equipmentCount",
+            "activities",
+            "pmTemplates",
+            "jobPlans",
+            "failureModes",
+            "standardReferences",
+            "strategyTypes",
+            "gaps"
+          ],
+          "columns": {
+            "activities": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Activities",
+                "fa": "فعالیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "activities",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "equipmentCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "failureModes": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Failure modes",
+                "fa": "حالت خرابی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "failureModes",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "gaps": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Gaps",
+                "fa": "خلأها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "gaps",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 360
+            },
+            "jobPlans": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Job plans",
+                "fa": "Job Plan"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "jobPlans",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Class",
+                "fa": "کلاس"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "parentClass": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Parent",
+                "fa": "والد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "parentClass",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "pmTemplates": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "PM templates",
+                "fa": "PM"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "pmTemplates",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "standardReferences": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Standards",
+                "fa": "استاندارد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "standardReferences",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "strategyTypes": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Strategy types",
+                "fa": "انواع استراتژی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "strategyTypes",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/classification-coverage-classes"
+          }
+        },
+        "links": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/classification-dashboard",
+            "blocks[1].href": "/p/classification-review-queue"
+          }
+        },
+        "summary": {
+          "columnOrder": [
+            "classesWithEquipment",
+            "classesWithActivities",
+            "classesWithPmTemplates",
+            "classesWithFailureModes",
+            "classesWithStandards",
+            "classesWithJobPlans",
+            "activityCoveragePercent",
+            "pmTemplateCoveragePercent",
+            "failureModeCoveragePercent",
+            "standardsCoveragePercent"
+          ],
+          "columns": {
+            "activityCoveragePercent": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Activities (%)",
+                "fa": "فعالیت (٪)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "activityCoveragePercent",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "classesWithActivities": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "With activities",
+                "fa": "دارای فعالیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "classesWithActivities",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 130
+            },
+            "classesWithEquipment": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Classes with equipment",
+                "fa": "کلاس‌های دارای تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "classesWithEquipment",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 170
+            },
+            "classesWithFailureModes": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "With failure modes",
+                "fa": "دارای حالت خرابی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "classesWithFailureModes",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 150
+            },
+            "classesWithJobPlans": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "With job plans",
+                "fa": "دارای Job Plan"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "classesWithJobPlans",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "classesWithPmTemplates": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "With PM templates",
+                "fa": "دارای PM"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "classesWithPmTemplates",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "classesWithStandards": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "With standards",
+                "fa": "دارای استاندارد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "classesWithStandards",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "failureModeCoveragePercent": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Failure modes (%)",
+                "fa": "حالت خرابی (٪)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "failureModeCoveragePercent",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 130
+            },
+            "pmTemplateCoveragePercent": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "PM templates (%)",
+                "fa": "PM (٪)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "pmTemplateCoveragePercent",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "standardsCoveragePercent": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Standards (%)",
+                "fa": "استاندارد (٪)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "standardsCoveragePercent",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/classification-coverage-summary"
+          }
+        }
+      },
+      "permission": "MaintenanceMasterData.View",
+      "route": "classification-coverage",
+      "title": {
+        "en": "Maintenance intelligence coverage",
+        "fa": "پوشش هوشمندی نگهداری"
+      }
+    },
+    "/p/classification-dashboard": {
+      "key": "classification-dashboard",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "links",
+        "summary",
+        "breakdown"
+      ],
+      "parts": {
+        "breakdown": {
+          "columnOrder": [
+            "group",
+            "key",
+            "count"
+          ],
+          "columns": {
+            "count": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Count",
+                "fa": "تعداد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "count",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "group": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Group",
+                "fa": "گروه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "group",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            },
+            "key": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Key",
+                "fa": "کلید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "key",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/classification-breakdown"
+          }
+        },
+        "links": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/classification-review-queue",
+            "blocks[1].href": "/p/classification-coverage"
+          }
+        },
+        "summary": {
+          "columnOrder": [
+            "totalActiveEquipment",
+            "classifiedCount",
+            "unclassifiedCount",
+            "coveragePercent",
+            "pendingReviewCount"
+          ],
+          "columns": {
+            "classifiedCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Classified",
+                "fa": "طبقه‌بندی‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "classifiedCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 130
+            },
+            "coveragePercent": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Coverage (%)",
+                "fa": "پوشش (٪)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "coveragePercent",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "pendingReviewCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Pending review",
+                "fa": "در انتظار بازبینی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "pendingReviewCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 150
+            },
+            "totalActiveEquipment": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active equipment",
+                "fa": "تجهیز فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "totalActiveEquipment",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "unclassifiedCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unclassified",
+                "fa": "طبقه‌بندی‌نشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unclassifiedCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/classification-summary"
+          }
+        }
+      },
+      "permission": "MaintenanceMasterData.View",
+      "route": "classification-dashboard",
+      "title": {
+        "en": "Equipment classification dashboard",
+        "fa": "داشبورد طبقه‌بندی تجهیز"
+      }
+    },
+    "/p/classification-review-queue": {
+      "key": "classification-review-queue",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "links",
+        "queue"
+      ],
+      "parts": {
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "status"
+          ],
+          "fields": {
+            "status": {
+              "kind": "select",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "name": "status",
+              "options": [
+                {
+                  "label": {
+                    "en": "Pending",
+                    "fa": "در انتظار"
+                  },
+                  "value": "PENDING"
+                },
+                {
+                  "label": {
+                    "en": "Accepted",
+                    "fa": "پذیرفته‌شده"
+                  },
+                  "value": "ACCEPTED"
+                },
+                {
+                  "label": {
+                    "en": "Rejected",
+                    "fa": "ردشده"
+                  },
+                  "value": "REJECTED"
+                }
+              ],
+              "value": "{{params.status}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/classification-review-queue"
+          }
+        },
+        "links": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/classification-dashboard",
+            "blocks[1].href": "/p/classification-coverage"
+          }
+        },
+        "queue": {
+          "columnOrder": [
+            "tagNumber",
+            "equipmentName",
+            "equipmentType",
+            "discipline",
+            "suggestedClass",
+            "confidence",
+            "source",
+            "reason",
+            "status",
+            "reviewedBy",
+            "reviewedAt",
+            "createdDate",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "confirm": {
+                    "en": "Accept this classification and apply it?",
+                    "fa": "این طبقه‌بندی پذیرفته و اعمال شود؟"
+                  },
+                  "key": "accept",
+                  "label": {
+                    "en": "Accept",
+                    "fa": "پذیرش"
+                  },
+                  "method": "post",
+                  "showWhen": "row.status == 'PENDING'",
+                  "tone": "secondary",
+                  "url": "/a/classification-accept",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Reject this suggestion?",
+                    "fa": "این پیشنهاد رد شود؟"
+                  },
+                  "key": "reject",
+                  "label": {
+                    "en": "Reject",
+                    "fa": "رد"
+                  },
+                  "method": "post",
+                  "showWhen": "row.status == 'PENDING'",
+                  "tone": "secondary",
+                  "url": "/a/classification-reject",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 220
+            },
+            "confidence": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Confidence",
+                "fa": "اطمینان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "confidence",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "createdDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Created",
+                "fa": "ایجاد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "createdDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 110
+            },
+            "discipline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "discipline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "equipmentName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "equipmentType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "reason": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reason",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "reviewedAt": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reviewed",
+                "fa": "بازبینی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reviewedAt",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 110
+            },
+            "reviewedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reviewed by",
+                "fa": "بازبین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reviewedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "source": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source",
+                "fa": "منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "source",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "suggestedClass": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Suggested class",
+                "fa": "کلاس پیشنهادی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "suggestedClass",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "tagNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Tag",
+                "fa": "تگ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "tagNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/classification-review-queue?f.status={{params.status|url}}"
+          }
+        }
+      },
+      "permission": "MaintenanceMasterData.View",
+      "route": "classification-review-queue",
+      "title": {
+        "en": "Classification review queue",
+        "fa": "صف بازبینی طبقه‌بندی"
+      }
+    },
+    "redirect /EquipmentClassification": {
+      "declared": "/p/classification-dashboard",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/classification-dashboard",
+      "kind": "redirect",
+      "sample": "/EquipmentClassification"
+    },
+    "redirect /EquipmentClassification/Coverage": {
+      "declared": "/p/classification-coverage",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/classification-coverage",
+      "kind": "redirect",
+      "sample": "/EquipmentClassification/Coverage"
+    },
+    "redirect /EquipmentClassification/Index": {
+      "declared": "/p/classification-dashboard",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/classification-dashboard",
+      "kind": "redirect",
+      "sample": "/EquipmentClassification/Index"
+    },
+    "redirect /EquipmentClassification/ReviewQueue": {
+      "declared": "/p/classification-review-queue",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/classification-review-queue",
+      "kind": "redirect",
+      "sample": "/EquipmentClassification/ReviewQueue"
+    },
+    "redirect /classification-coverage": {
+      "declared": "/p/classification-coverage",
+      "definition": "classification-coverage",
+      "goesTo": "/p/classification-coverage",
+      "kind": "redirect",
+      "sample": "/classification-coverage"
+    },
+    "redirect /classification-dashboard": {
+      "declared": "/p/classification-dashboard",
+      "definition": "classification-dashboard",
+      "goesTo": "/p/classification-dashboard",
+      "kind": "redirect",
+      "sample": "/classification-dashboard"
+    },
+    "redirect /classification-review-queue": {
+      "declared": "/p/classification-review-queue",
+      "definition": "classification-review-queue",
+      "goesTo": "/p/classification-review-queue",
+      "kind": "redirect",
+      "sample": "/classification-review-queue"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "classification-accept",
+      "classification-reject"
+    ],
+    "data-source": [
+      "classification-breakdown",
+      "classification-coverage-classes",
+      "classification-coverage-summary",
+      "classification-review-queue",
+      "classification-summary"
+    ],
+    "page": [
+      "classification-coverage",
+      "classification-dashboard",
+      "classification-review-queue"
+    ]
+  },
+  "group": "platform/classification",
+  "menus": {
+    "cmms.classification": {
+      "kind": "Link",
+      "order": 130,
+      "parent": "sec.cmms",
+      "rule": "CmmsItem:EquipmentClassification",
+      "titleKey": "Equipment Classification",
+      "url": "/p/classification-dashboard"
+    }
+  },
+  "roles": {
+    "EngineeringManager": {
+      "may": {
+        "/a/classification-accept": true,
+        "/a/classification-reject": true,
+        "/d/classification-breakdown": true,
+        "/d/classification-coverage-classes": true,
+        "/d/classification-coverage-summary": true,
+        "/d/classification-review-queue": true,
+        "/d/classification-summary": true,
+        "/p/classification-coverage": true,
+        "/p/classification-dashboard": true,
+        "/p/classification-review-queue": true
+      },
+      "menu": {
+        "cmms.classification": true
+      },
+      "shows": {
+        "/p/classification-coverage": {
+          "classes": true,
+          "links": true,
+          "summary": true
+        },
+        "/p/classification-dashboard": {
+          "breakdown": true,
+          "links": true,
+          "summary": true
+        },
+        "/p/classification-review-queue": {
+          "filters": true,
+          "links": true,
+          "queue": {
+            "accept": true,
+            "reject": true
+          }
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/classification-accept": true,
+        "/a/classification-reject": true,
+        "/d/classification-breakdown": true,
+        "/d/classification-coverage-classes": true,
+        "/d/classification-coverage-summary": true,
+        "/d/classification-review-queue": true,
+        "/d/classification-summary": true,
+        "/p/classification-coverage": true,
+        "/p/classification-dashboard": true,
+        "/p/classification-review-queue": true
+      },
+      "menu": {
+        "cmms.classification": true
+      },
+      "shows": {
+        "/p/classification-coverage": {
+          "classes": true,
+          "links": true,
+          "summary": true
+        },
+        "/p/classification-dashboard": {
+          "breakdown": true,
+          "links": true,
+          "summary": true
+        },
+        "/p/classification-review-queue": {
+          "filters": true,
+          "links": true,
+          "queue": {
+            "accept": true,
+            "reject": true
+          }
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/classification-accept": true,
+        "/a/classification-reject": true,
+        "/d/classification-breakdown": true,
+        "/d/classification-coverage-classes": true,
+        "/d/classification-coverage-summary": true,
+        "/d/classification-review-queue": true,
+        "/d/classification-summary": true,
+        "/p/classification-coverage": true,
+        "/p/classification-dashboard": true,
+        "/p/classification-review-queue": true
+      },
+      "menu": {
+        "cmms.classification": true
+      },
+      "shows": {
+        "/p/classification-coverage": {
+          "classes": true,
+          "links": true,
+          "summary": true
+        },
+        "/p/classification-dashboard": {
+          "breakdown": true,
+          "links": true,
+          "summary": true
+        },
+        "/p/classification-review-queue": {
+          "filters": true,
+          "links": true,
+          "queue": {
+            "accept": true,
+            "reject": true
+          }
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/classification-accept": true,
+        "/a/classification-reject": true,
+        "/d/classification-breakdown": true,
+        "/d/classification-coverage-classes": true,
+        "/d/classification-coverage-summary": true,
+        "/d/classification-review-queue": true,
+        "/d/classification-summary": true,
+        "/p/classification-coverage": true,
+        "/p/classification-dashboard": true,
+        "/p/classification-review-queue": true
+      },
+      "menu": {
+        "cmms.classification": true
+      },
+      "shows": {
+        "/p/classification-coverage": {
+          "classes": true,
+          "links": true,
+          "summary": true
+        },
+        "/p/classification-dashboard": {
+          "breakdown": true,
+          "links": true,
+          "summary": true
+        },
+        "/p/classification-review-queue": {
+          "filters": true,
+          "links": true,
+          "queue": {
+            "accept": true,
+            "reject": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/classification-breakdown": true,
+        "/d/classification-coverage-classes": true,
+        "/d/classification-coverage-summary": true,
+        "/d/classification-review-queue": true,
+        "/d/classification-summary": true,
+        "/p/classification-coverage": true,
+        "/p/classification-dashboard": true,
+        "/p/classification-review-queue": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/classification-coverage": {
+          "classes": true,
+          "links": true,
+          "summary": true
+        },
+        "/p/classification-dashboard": {
+          "breakdown": true,
+          "links": true,
+          "summary": true
+        },
+        "/p/classification-review-queue": {
+          "filters": true,
+          "links": true,
+          "queue": {
+            "accept": true,
+            "reject": true
+          }
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

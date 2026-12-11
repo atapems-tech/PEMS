@@ -1,0 +1,48 @@
+{
+  "addresses": {
+    "/d/operation-arguments-grid": {
+      "key": "operation-arguments-grid",
+      "kind": "data-source",
+      "parameters": {},
+      "permission": "Definitions.View",
+      "provider": "operation-arguments",
+      "serves": "grid"
+    },
+    "/d/operation-catalog-grid": {
+      "key": "operation-catalog-grid",
+      "kind": "data-source",
+      "parameters": {},
+      "permission": "Definitions.View",
+      "provider": "operation-catalog",
+      "serves": "grid"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "operation-arguments-grid",
+      "operation-catalog-grid"
+    ]
+  },
+  "group": "platform/operation",
+  "menus": {},
+  "roles": {
+    "Definitions.Editor": {
+      "may": {
+        "/d/operation-arguments-grid": true,
+        "/d/operation-catalog-grid": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/operation-arguments-grid": true,
+        "/d/operation-catalog-grid": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

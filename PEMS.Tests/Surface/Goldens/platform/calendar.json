@@ -1,0 +1,501 @@
+{
+  "addresses": {
+    "/d/calendar-my-work": {
+      "key": "calendar-my-work",
+      "kind": "data-source",
+      "parameters": {
+        "action": "MyWork",
+        "args": {
+          "date": "param:date",
+          "employeeId": "context:employeeId"
+        },
+        "model": "CalendarPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/p/calendar-my-work": {
+      "key": "calendar-my-work",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "calendar",
+        "my-work"
+      ],
+      "parts": {
+        "calendar": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/maintenance-calendar"
+          }
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "date"
+          ],
+          "fields": {
+            "date": {
+              "kind": "date",
+              "label": {
+                "en": "Day (empty = today)",
+                "fa": "روز (خالی = امروز)"
+              },
+              "name": "date",
+              "value": "{{params.date}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/calendar-my-work"
+          }
+        },
+        "my-work": {
+          "columnOrder": [
+            "plannedStart",
+            "plannedFinish",
+            "workOrderNumber",
+            "equipment",
+            "description",
+            "workOrderType",
+            "status",
+            "team",
+            "conflict",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/WorkOrder/Details/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 110
+            },
+            "conflict": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Conflict",
+                "fa": "تداخل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "conflict",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 80
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "equipment": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipment",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "plannedFinish": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Finish",
+                "fa": "پایان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "plannedFinish",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 150
+            },
+            "plannedStart": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Start",
+                "fa": "شروع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "plannedStart",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 150
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "team": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Team",
+                "fa": "تیم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "team",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "workOrderNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Work order",
+                "fa": "دستورکار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "workOrderNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "workOrderType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "workOrderType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/calendar-my-work?f.date={{params.date|url}}"
+          }
+        }
+      },
+      "permission": "WorkOrder.View",
+      "route": "calendar-my-work",
+      "title": {
+        "en": "My Work",
+        "fa": "کار من"
+      }
+    },
+    "redirect /MaintenanceCalendar/MyWork": {
+      "declared": "/p/calendar-my-work",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/calendar-my-work",
+      "kind": "redirect",
+      "sample": "/MaintenanceCalendar/MyWork"
+    },
+    "redirect /calendar-my-work": {
+      "declared": "/p/calendar-my-work",
+      "definition": "calendar-my-work",
+      "goesTo": "/p/calendar-my-work",
+      "kind": "redirect",
+      "sample": "/calendar-my-work"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "calendar-my-work"
+    ],
+    "page": [
+      "calendar-my-work"
+    ]
+  },
+  "group": "platform/calendar",
+  "menus": {},
+  "roles": {
+    "DisciplineEngineer": {
+      "may": {
+        "/d/calendar-my-work": true,
+        "/p/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/calendar-my-work": {
+          "calendar": true,
+          "filters": true,
+          "my-work": {
+            "open": true
+          }
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/calendar-my-work": true,
+        "/p/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/calendar-my-work": {
+          "calendar": true,
+          "filters": true,
+          "my-work": {
+            "open": true
+          }
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/calendar-my-work": true,
+        "/p/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/calendar-my-work": {
+          "calendar": true,
+          "filters": true,
+          "my-work": {
+            "open": true
+          }
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/calendar-my-work": true,
+        "/p/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/calendar-my-work": {
+          "calendar": true,
+          "filters": true,
+          "my-work": {
+            "open": true
+          }
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/calendar-my-work": true,
+        "/p/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/calendar-my-work": {
+          "calendar": true,
+          "filters": true,
+          "my-work": {
+            "open": true
+          }
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/calendar-my-work": true,
+        "/p/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/calendar-my-work": {
+          "calendar": true,
+          "filters": true,
+          "my-work": {
+            "open": true
+          }
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/calendar-my-work": true,
+        "/p/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/calendar-my-work": {
+          "calendar": true,
+          "filters": true,
+          "my-work": {
+            "open": true
+          }
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/calendar-my-work": true,
+        "/p/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/calendar-my-work": {
+          "calendar": true,
+          "filters": true,
+          "my-work": {
+            "open": true
+          }
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/calendar-my-work": true,
+        "/p/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/calendar-my-work": {
+          "calendar": true,
+          "filters": true,
+          "my-work": {
+            "open": true
+          }
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/calendar-my-work": true,
+        "/p/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/calendar-my-work": {
+          "calendar": true,
+          "filters": true,
+          "my-work": {
+            "open": true
+          }
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/calendar-my-work": true,
+        "/p/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/calendar-my-work": {
+          "calendar": true,
+          "filters": true,
+          "my-work": {
+            "open": true
+          }
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/calendar-my-work": true,
+        "/p/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/calendar-my-work": {
+          "calendar": true,
+          "filters": true,
+          "my-work": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/calendar-my-work": true,
+        "/p/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/calendar-my-work": {
+          "calendar": true,
+          "filters": true,
+          "my-work": {
+            "open": true
+          }
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

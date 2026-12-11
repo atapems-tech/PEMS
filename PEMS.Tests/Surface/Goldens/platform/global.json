@@ -1,0 +1,1398 @@
+{
+  "addresses": {
+    "/d/global-search-grid": {
+      "key": "global-search-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Search",
+        "args": {
+          "query": "param:search"
+        },
+        "model": "GlobalSearch"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/p/global-search": {
+      "key": "global-search",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "tip",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "type",
+            "label",
+            "sub",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "{raw.url}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 110
+            },
+            "label": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Result",
+                "fa": "نتیجه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 420
+            },
+            "sub": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Details",
+                "fa": "جزئیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sub",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 360
+            },
+            "type": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/global-search-grid?q={{params.q}}"
+          }
+        },
+        "tip": {
+          "component": "content-blocks"
+        }
+      },
+      "route": "global-search",
+      "template": "entity-list",
+      "title": {
+        "en": "Global search",
+        "fa": "جستجوی سراسری"
+      }
+    },
+    "redirect /global-search": {
+      "declared": "/p/global-search",
+      "definition": "global-search",
+      "goesTo": "/p/global-search",
+      "kind": "redirect",
+      "sample": "/global-search"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "global-search-grid"
+    ],
+    "page": [
+      "global-search"
+    ]
+  },
+  "group": "platform/global",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/global-search-grid": true,
+        "/p/global-search": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/global-search": {
+          "grid": {
+            "open": true
+          },
+          "tip": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

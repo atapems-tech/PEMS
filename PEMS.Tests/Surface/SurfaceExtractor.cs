@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
@@ -10,73 +11,104 @@ using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Workflow;
 using PEMS.UI.Abstractions;
+using PEMS.UI.Components;
+using PEMS.Web.Controllers;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Surface;
 
 /// <summary>
-/// SCRUM-1283 (E1 step 0, "nothing lost" as a test): the resolved surface of one module, read through the product's own resolution path (<see cref="SurfaceWorld"/>), never through a copy
-/// of its rules. Generic: nothing here knows a module. The surface is a JSON object with sorted keys and no hashes, timestamps or ids:
+/// SCRUM-1283 (E1 step 0, "nothing lost" as a test): the resolved surface of one group of shipped definitions, read through the product's own resolution path (<see cref="SurfaceWorld"/>), never
+/// through a copy of its rules. A group is a shipped module (the module rule of <see cref="ModuleSwitch.Owns"/>), or, for a definition no module owns, <c>platform/&lt;first key segment&gt;</c>
+/// (<see cref="GroupOf"/>): every shipped definition is in exactly one group. Generic: nothing here knows a module. The surface is a JSON object with sorted keys and no hashes, timestamps or ids:
 /// <list type="bullet">
+/// <item><c>definitions</c>: the shipped definitions of the group by kind (the coverage list);</item>
 /// <item><c>addresses</c>: every address a user can reach, keyed by the address (<c>/p/k</c>, <c>/f/k</c>, <c>/f/k/{id}</c>, <c>/a/k</c>, <c>/d/k</c>, the slug addresses <c>/m/x...</c>,
-/// <c>GET /api/m/x...</c>, <c>redirect /Old/Path</c>), with its kind, key, permission, handler or provider, and for pages the parts, grid columns, row actions and links, for forms the fields;</item>
+/// <c>GET /api/m/x...</c>, <c>redirect /Old/Path</c>), with its kind, key, permission, handler or provider, and for pages the parts and their whole grid columns, for forms the whole field
+/// descriptors (every public property of <see cref="FieldDescriptor"/>, the columns of repeating rows included);</item>
 /// <item><c>workflows</c>: statuses and transitions with roles; <c>menus</c>: the sidebar items with their rules;</item>
-/// <item><c>roles</c>: per role of the module (the roles its permission sets name, and <c>(nothing)</c>, a user with no role): the addresses it may open or run (<c>may</c>), the parts and
-/// row actions the page renderer shows it (<c>shows</c>) and the sidebar items it sees (<c>menu</c>).</item>
+/// <item><c>roles</c>: per role the system knows (<see cref="KnownRolesAsync"/>) that reaches anything of the group: the addresses it may open or run (<c>may</c>, the executors' and the
+/// handlers' and providers' own access decisions), the parts and row actions the page renderer shows it (<c>shows</c>), the sidebar items it sees (<c>menu</c>) and the workflow steps it may
+/// take (<c>steps</c>).</item>
 /// </list>
-/// The candidate addresses are the module's own definitions (by the module key rule of <see cref="ModuleSwitch"/>), the addresses the model store derives for its models and screens, the
-/// API routes of <see cref="PEMS.Web.Controllers.ModelApiController"/>, the redirects of the route table, and every address of the module that a resolved page, form or action names
-/// (followed until no new one is found). A derived candidate that resolves to nothing is left out; a named one that resolves to nothing is kept with <c>found: false</c> (a broken link).
+/// The candidate addresses are the group's own definitions, the addresses the model store derives for its models (<see cref="DerivedModelStore.DerivedKeys"/>) and the slug addresses of its
+/// models and screens (<see cref="ModelAddresses.OfModel"/>, <see cref="ModelAddresses.OfScreen"/>), the API routes of <see cref="ModelApiController"/> (<see cref="ModelApiController.Runners"/>),
+/// the rows of the route table (<see cref="RouteTable.RowsAsync"/>), and every address of the group that a resolved page, form or action names (followed until no new one is found). A derived
+/// candidate that resolves to nothing is left out; a named one that resolves to nothing is kept with <c>found: false</c> (a broken link).
 /// </summary>
 internal sealed class SurfaceExtractor(SurfaceWorld world)
 {
     public const string Nothing = "(nothing)";
+    public const string PlatformPrefix = "platform/";
 
     private static readonly Regex HostLink = new(@"(?<![A-Za-z0-9_])/(?<kind>[afpd])/(?<key>[a-z0-9][a-z0-9._-]*)(?<rest>/\{|/\{\{|/[0-9])?", RegexOptions.Compiled);
     private static readonly Regex Placeholder = new(@"\{\{[^}]*\}\}|\{[^}]*\}", RegexOptions.Compiled);
+    private static readonly JsonSerializerOptions Described = new(PemsJson.Options) { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
+    private static readonly Lazy<IReadOnlyList<string>> ModuleKeys = new(SurfaceWorld.ShippedModules);
 
-    /// <summary>
-    /// The module of a definition key, by the rule of <see cref="ModuleSwitch.IsDisabled"/>: the key is the module key or starts with it and a hyphen or a dot. ModuleSwitch refuses to name the system
-    /// module admin (it can never be switched off), so the rule is read here; <c>SurfaceParityTests</c> checks that it agrees with ModuleSwitch for every other module and every shipped key.
-    /// </summary>
-    public static bool Member(string? key, string module)
-    {
-        if (string.IsNullOrWhiteSpace(key)) return false;
-        var k = key.Trim().ToLowerInvariant();
-        return k == module || k.StartsWith(module + "-", StringComparison.Ordinal) || k.StartsWith(module + ".", StringComparison.Ordinal);
-    }
+    // the engine pieces, built once per extractor (each call would build its handler and provider maps again)
+    private readonly DefinitionPipeline _open = world.Pipeline(open: true);
+    private readonly DefinitionPipeline _pipeline = world.Pipeline();
+    private readonly PageRenderer _openRenderer = world.Renderer(open: true);
+    private readonly PageRenderer _renderer = world.Renderer();
+    private readonly ActionExecutor _actions = world.Actions();
+    private readonly DataSourceExecutor _data = world.Data();
+    private readonly FormOptionsHydrator _options = world.OptionsHydrator();
+    private IReadOnlyList<string>? _known;
+    // what does not change between groups, read once (the world is fixed once built)
+    private readonly Dictionary<string, IReadOnlyList<PublishedDefinition>> _lists = new(StringComparer.Ordinal);
+    private IReadOnlyList<PEMS.Application.DTOs.NavigationMenuItemDto>? _menuItems;
+    private readonly Dictionary<string, IReadOnlyList<string>> _visibleMenu = new(StringComparer.Ordinal);
+    private IReadOnlyList<(string Group, string Address, JsonObject Redirect)>? _redirects;
+    // SCRUM-1283 (time): an answer that depends only on the product's access is reused for a role that gets the same answers to the same questions (SurfaceWorld.Tracing)
+    private readonly Dictionary<string, List<(List<SurfaceWorld.Asked> Asked, object Result)>> _memo = new(StringComparer.Ordinal);
 
-    /// <summary>The module of an address: the key after <c>/p/ /f/ /a/ /d/</c>, else the first slug of a slug address (<see cref="ModuleSwitch.ModuleOfAddress"/>, admin read the same way).</summary>
-    public static bool MemberPath(string? path, string module)
+    private async Task<IReadOnlyList<PublishedDefinition>> ListAsync(string kind, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(path)) return false;
-        var p = path.Trim();
-        var cut = p.IndexOfAny(['?', '#']);
-        if (cut >= 0) p = p[..cut];
-        foreach (var prefix in new[] { "/p/", "/f/", "/a/", "/d/" })
-        {
-            var at = p.IndexOf(prefix, StringComparison.OrdinalIgnoreCase);
-            if (at >= 0) return Member(Uri.UnescapeDataString(p[(at + prefix.Length)..].Split('/', 2)[0]), module);
-        }
-        if (ModuleSwitch.ModuleOfAddress(p) is { } m) return m == module;
-        var segments = p.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        var first = segments.Length > 0 && segments[0] == "api" ? segments.ElementAtOrDefault(1) : segments.ElementAtOrDefault(0);
-        return first == module;
+        if (!_lists.TryGetValue(kind, out var list)) _lists[kind] = list = await world.Store.ListPublishedAsync(kind, SurfaceWorld.AppKey, ct);
+        return list;
     }
 
     /// <summary>
-    /// The API routes of a model and what each runs, read from the attributes of <see cref="PEMS.Web.Controllers.ModelApiController"/>; the runner of each action method is named here because the
-    /// controller writes it in its body (<c>SurfaceParityTests</c> fails when the controller gains a method this map does not name).
+    /// The answer of <paramref name="run"/> for these roles: run once per set of access answers. The run is traced; another role that gets the same answers to every question the run asked
+    /// gets the same result, so only runs that depend on nothing but the product's access may come here.
     /// </summary>
-    public static readonly IReadOnlyDictionary<string, string> ApiRunners = new Dictionary<string, string>(StringComparer.Ordinal)
+    private async Task<T> ByAnswersAsync<T>(string memoKey, IReadOnlyCollection<string> roles, Func<Task<T>> run) where T : notnull
     {
-        ["List"] = "/d/{model}", ["One"] = "/d/{model}", ["Export"] = "/a/{model}.export", ["Create"] = "/a/{model}.save", ["Update"] = "/a/{model}.save", ["Delete"] = "/a/{model}.delete",
-        ["Transition"] = "/a/{model}." + ModelDefaults.TransitionSuffix,
-    };
+        if (_memo.TryGetValue(memoKey, out var entries))
+            foreach (var (asked, result) in entries)
+                if (await world.SameAnswersAsync(asked, roles)) return (T)result;
+        var trace = new List<SurfaceWorld.Asked>();
+        T value;
+        using (SurfaceWorld.Tracing(trace)) value = await run();
+        if (entries is null) _memo[memoKey] = entries = [];
+        entries.Add((trace, value));
+        return value;
+    }
 
+    // ------------------------------------------------------------------ groups
+
+    /// <summary>The group of a definition key: the shipped module that owns it (<see cref="ModuleSwitch.Owns"/>; the longest when two would), else <c>platform/</c> and its first key segment.</summary>
+    public static string GroupOf(string key)
+        => ModuleKeys.Value.Where(m => ModuleSwitch.Owns(m, key)).MaxBy(m => m.Length)
+           ?? PlatformPrefix + Regex.Split(key.Trim().ToLowerInvariant(), "[-._]")[0];
+
+    /// <summary>The group of a link: the group of the key it names, or the module of its slug address (<see cref="ModuleSwitch.KeyOfPath"/>); null when it names neither.</summary>
+    public static string? GroupOfPath(string? path)
+    {
+        if (ModuleSwitch.KeyOfPath(path, out var isSlug) is not { } key) return null;
+        if (!isSlug) return GroupOf(key);
+        return ModuleKeys.Value.Contains(key) ? key : PlatformPrefix + key;
+    }
+
+    /// <summary>Every group of the shipped package: the modules, then the platform groups of the definitions no module owns.</summary>
+    public static IReadOnlyList<string> Groups()
+        => ModuleKeys.Value.Concat(SurfaceWorld.ShippedDefinitions().Select(d => GroupOf(d.Key))).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+
+    /// <summary>The API routes of <see cref="ModelApiController"/>, read from its attributes; what each runs is the controller's own <see cref="ModelApiController.Runners"/>.</summary>
     public static IReadOnlyList<(string Method, string Verb, string Template)> ApiRoutes()
     {
-        var type = typeof(PEMS.Web.Controllers.ModelApiController);
+        var type = typeof(ModelApiController);
         var root = type.GetCustomAttribute<RouteAttribute>()!.Template;
         var list = new List<(string, string, string)>();
         foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
@@ -85,88 +117,98 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         return list;
     }
 
+    /// <summary>The route template with the module and model filled (a template's own parameters, not a rule of the product).</summary>
     private static string ApiAddress(string verb, string template, string module, string model)
-    {
-        var path = Regex.Replace(template, @"\{(\w+)(:[^}]*)?\}", m => m.Groups[1].Value switch { "module" => module, "model" => model, var name => "{" + name + "}" });
-        return verb + " /" + path;
-    }
+        => verb + " /" + Regex.Replace(template, @"\{(\w+)(:[^}]*)?\}", m => m.Groups[1].Value switch { "module" => module, "model" => model, var name => "{" + name + "}" });
+
+    private static string HostOf(string kind, string key) => kind switch { "page" => "/p/", "form" => "/f/", "action" => "/a/", _ => "/d/" } + key;
 
     // ------------------------------------------------------------------ the surface
 
-    public async Task<JsonObject> ExtractAsync(string module, CancellationToken ct = default)
+    public async Task<JsonObject> ExtractAsync(string group, CancellationToken ct = default)
     {
+        bool Mine(string? key) => !string.IsNullOrWhiteSpace(key) && GroupOf(key) == group;
         var addresses = new SortedDictionary<string, JsonObject>(StringComparer.Ordinal);
         var named = new HashSet<string>(StringComparer.Ordinal);
         var queue = new Queue<string>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
+        var slugHosts = new Dictionary<string, string>(StringComparer.Ordinal);
         void Add(string address, bool isNamed)
         {
             if (isNamed) named.Add(address);
             if (seen.Add(address)) queue.Enqueue(address);
         }
 
-        async Task<IReadOnlyList<PublishedDefinition>> MembersAsync(string kind) => (await world.Store.ListPublishedAsync(kind, SurfaceWorld.AppKey, ct)).Where(d => Member(d.Key, module)).ToList();
+        async Task<IReadOnlyList<PublishedDefinition>> MembersAsync(string kind) => (await ListAsync(kind, ct)).Where(d => Mine(d.Key)).ToList();
 
-        // the module's own definitions
+        // the group's own definitions
         foreach (var d in await MembersAsync("page")) Add("/p/" + d.Key, true);
-        foreach (var d in await MembersAsync("form")) { Add("/f/" + d.Key, true); Add("/f/" + d.Key + "/{id}", false); }
+        foreach (var d in await MembersAsync("form")) { Add("/f/" + d.Key, true); Add("/f/" + d.Key + "/" + ModelAddresses.IdSlot, false); }
         foreach (var d in await MembersAsync("action")) Add("/a/" + d.Key, true);
         foreach (var d in await MembersAsync("data-source")) Add("/d/" + d.Key, true);
 
-        // the models and screens: what the model store derives and the slug addresses of ModelAddresses
-        var models = (await MembersAsync(SlugKinds.Model)).Select(d => d.Key).Order(StringComparer.Ordinal).ToList();
-        var screens = (await MembersAsync(SlugKinds.Screen)).Select(d => d.Key).Order(StringComparer.Ordinal).ToList();
+        // the models and screens: what the model store derives, their slug addresses and the API of each model
         var api = new List<(string Address, string Runs)>();
-        foreach (var key in models)
+        foreach (var key in (await MembersAsync(SlugKinds.Model)).Select(d => d.Key).Order(StringComparer.Ordinal))
         {
             if (!RecordSql.IsModelKey(key, out var m, out var x)) continue;
-            foreach (var suffix in new[] { "", "." + ModelDefaults.DetailSuffix }) Add("/p/" + key + suffix, false);
-            Add("/f/" + key, false); Add("/f/" + key + "/{id}", false);
-            foreach (var suffix in new[] { "", "." + ModelDefaults.OptionsSuffix, "." + ModelDefaults.WorkflowSuffix }) Add("/d/" + key + suffix, false);
-            foreach (var verb in ModelDefaults.Actions.Append(ModelDefaults.TransitionSuffix)) Add("/a/" + key + "." + verb, false);
-            foreach (var slug in new[] { "/" + m + "/" + x, "/" + m + "/" + x + "/new", "/" + m + "/" + x + "/{id}", "/" + m + "/" + x + "/{id}/edit" }) Add(slug, false);
+            foreach (var (kind, derived) in DerivedModelStore.DerivedKeys(key))
+            {
+                Add(HostOf(kind, derived), false);
+                if (kind == "form") Add(HostOf(kind, derived) + "/" + ModelAddresses.IdSlot, false);
+            }
+            foreach (var (slug, host) in ModelAddresses.OfModel(m, x)) { slugHosts[slug] = host; Add(slug, false); }
             foreach (var (method, verb, template) in ApiRoutes())
-                api.Add((ApiAddress(verb, template, m, x), ApiRunners.TryGetValue(method, out var runs) ? runs.Replace("{model}", key, StringComparison.Ordinal) : "?" + method));
+                api.Add((ApiAddress(verb, template, m, x), ModelApiController.Runners.ContainsKey(method) ? ModelApiController.Runs(method, key) : "?" + method));
         }
-        foreach (var key in screens)
+        foreach (var screen in (await MembersAsync(SlugKinds.Screen)).OrderBy(d => d.Key, StringComparer.Ordinal))
         {
-            var parts = key.Split('.');
-            Add("/p/" + key, false); Add("/f/" + key, false); Add("/f/" + key + "/{id}", false);
-            Add("/" + string.Join('/', parts), false);
+            var (slug, host) = ModelAddresses.OfScreen(screen.Key, ModelAddresses.IsForm(screen.PayloadJson));
+            slugHosts[slug] = host;
+            Add(slug, false);
+            Add(host, false);
+            if (host.StartsWith("/f/", StringComparison.Ordinal)) Add(host + "/" + ModelAddresses.IdSlot, false);
         }
 
         // follow what the resolved definitions name
         while (queue.Count > 0)
         {
             var address = queue.Dequeue();
-            var entry = await ResolveAsync(address, ct);
+            var entry = await ResolveAsync(address, slugHosts, ct);
             if (entry is null) continue;
             addresses[address] = entry;
-            foreach (var next in Named(entry, module)) Add(next, true);
+            foreach (var next in Named(entry, group)) Add(next, true);
         }
         foreach (var address in named.Where(a => !addresses.ContainsKey(a)))
             addresses[address] = new JsonObject { ["kind"] = KindOf(address), ["found"] = false };
         // the API of each model runs a data source or an action: found when that one is
         foreach (var (address, runs) in api)
             if (addresses.TryGetValue(runs, out var target) && target["found"] is null) addresses[address] = new JsonObject { ["kind"] = "api", ["runs"] = runs };
-        // the redirects of the route table that lead into the module
-        foreach (var (address, redirect) in await RedirectsAsync(module, ct)) addresses[address] = redirect;
+        // the rows of the route table that belong to the group
+        foreach (var (address, redirect) in await RedirectsAsync(group, ct)) addresses[Unique(addresses, address)] = redirect;
 
-        // the slug and API addresses carry no permission of their own: what they open decides
         var surface = new JsonObject
         {
-            ["module"] = module,
-            ["shippedOff"] = world.ShippedOff.Contains(module) ? true : null,
+            ["group"] = group,
+            ["shippedOff"] = world.ShippedOff.Contains(group) ? true : null,
+            ["definitions"] = Definitions(group),
             ["addresses"] = Obj(addresses.Select(p => (p.Key, (JsonNode?)p.Value))),
-            ["workflows"] = await WorkflowsAsync(module, ct),
-            ["menus"] = await MenusAsync(module),
-            // what the product's appliers reported about the module's definitions when the world was built (a grant to a role that does not exist, say): a fix shows as a change
-            ["appliers"] = Obj(world.Problems.Where(p => Regex.Matches(p, @"[a-z][a-z0-9._-]+").Any(m => Member(m.Value, module) && p.Contains(" " + m.Value + ":", StringComparison.Ordinal)))
-                .Distinct().Order(StringComparer.Ordinal).Select(p => (p, (JsonNode?)true))),
+            ["workflows"] = await WorkflowsAsync(Mine, ct),
+            ["menus"] = await MenusAsync(group),
+            // what the product's appliers reported about the group's definitions when the world was built (a grant to a role that does not exist, say): a fix shows as a change
+            ["appliers"] = Obj(world.Problems.Where(p => ProblemKey(p) is { } k && Mine(k)).Distinct().Order(StringComparer.Ordinal).Select(p => (p, (JsonNode?)true))),
         };
-        surface["roles"] = await RolesAsync(module, addresses, (JsonObject)surface["menus"]!, ct);
+        surface["roles"] = await RolesAsync(addresses, (JsonObject)surface["menus"]!, await ModelFlowsAsync(Mine, ct), ct);
         return (JsonObject)Canonical(surface)!;
     }
+
+    /// <summary>The first definition key a problem of an applier names (<c>... key: ...</c>), so each problem is in one group.</summary>
+    private static string? ProblemKey(string problem)
+        => Regex.Matches(problem, @"[a-z][a-z0-9._-]+").Select(m => m.Value).FirstOrDefault(k => problem.Contains(" " + k + ":", StringComparison.Ordinal) || problem.StartsWith(k + ":", StringComparison.Ordinal));
+
+    private static JsonObject Definitions(string group)
+        => Obj(SurfaceWorld.ShippedDefinitions().Where(d => GroupOf(d.Key) == group).GroupBy(d => d.Kind).OrderBy(g => g.Key, StringComparer.Ordinal)
+            .Select(g => (g.Key, (JsonNode?)Sorted(g.Select(d => d.Key)))));
 
     private static string KindOf(string address) => address switch
     {
@@ -177,16 +219,16 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         _ => "slug",
     };
 
-    private async Task<JsonObject?> ResolveAsync(string address, CancellationToken ct)
+    private async Task<JsonObject?> ResolveAsync(string address, IReadOnlyDictionary<string, string> slugHosts, CancellationToken ct)
     {
         var key = address.Length > 3 ? address[3..].Split('/', 2)[0] : "";
         return KindOf(address) switch
         {
             "page" => await PageAsync(key, ct),
-            "form" => await FormAsync(key, address.EndsWith("/{id}", StringComparison.Ordinal) ? FormModes.Edit : FormModes.Create, ct),
+            "form" => await FormAsync(key, address.EndsWith("/" + ModelAddresses.IdSlot, StringComparison.Ordinal) ? FormModes.Edit : FormModes.Create, ct),
             "action" => await ActionAsync(key, ct),
             "data-source" => await DataSourceAsync(key, ct),
-            _ => await SlugAsync(address, ct),
+            _ => await SlugAsync(address, slugHosts, ct),
         };
     }
 
@@ -203,7 +245,7 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
 
     private async Task<JsonObject?> PageAsync(string key, CancellationToken ct)
     {
-        var result = await world.Pipeline(open: true).RunAsync(Request("page", key, []), ct);
+        var result = await _open.RunAsync(Request("page", key, []), ct);
         if (!result.Ok) return null;
         var payload = (JsonObject)result.Resolved!.Payload;
         var entry = new JsonObject
@@ -213,21 +255,14 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
             ["public"] = payload["public"] is JsonValue pub && pub.GetValueKind() == JsonValueKind.True ? true : null,
         };
         var observer = new Observer();
-        var rendered = await world.Renderer(open: true).RenderAsync(result.Resolved, Request("page", key, []), CultureInfo.GetCultureInfo(SurfaceWorld.Culture), observer, ct);
+        var rendered = await _openRenderer.RenderAsync(result.Resolved, Request("page", key, []), CultureInfo.GetCultureInfo(SurfaceWorld.Culture), observer, ct);
         var parts = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
-        foreach (var (id, component, instance, _, _) in observer.Parts)
-        {
-            var name = Unique(parts, id);
-            parts[name] = Part(component, instance);
-        }
+        foreach (var (id, component, instance, _, _) in observer.Parts) parts[Unique(parts, id)] = Part(component, instance);
         entry["parts"] = Obj(parts);
         entry["partOrder"] = new JsonArray(observer.Parts.Select(p => (JsonNode?)p.Id).Distinct().ToArray());
-        if (rendered.Problems.Count > 0) entry["problems"] = Obj(rendered.Problems.Select(StableProblem).Distinct().Order(StringComparer.Ordinal).Select(p => (p, (JsonNode?)true)));
+        if (rendered.Problems.Count > 0) entry["problems"] = Obj(rendered.Problems.Distinct().Order(StringComparer.Ordinal).Select(p => (p, (JsonNode?)true)));
         return entry;
     }
-
-    /// <summary>A render problem without the parts that change with the data (none today): kept as it is, sorted, so a new problem shows in the diff.</summary>
-    private static string StableProblem(string problem) => problem;
 
     private static string Unique<T>(IDictionary<string, T> map, string id)
     {
@@ -236,7 +271,17 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         return name;
     }
 
-    /// <summary>One part: its component, the permission and visible expression it names, its grid columns or record fields, its row actions and the addresses it links to.</summary>
+    /// <summary>
+    /// The whole of an item as the product reads it: deserialised into <typeparamref name="T"/> with the product's JSON options and written back (every public property, defaults included, nulls
+    /// left out, keys sorted by <see cref="Canonical"/>). An item the type does not read is kept as it is written, so nothing is dropped.
+    /// </summary>
+    internal static JsonNode? Whole<T>(JsonObject item)
+    {
+        try { return item.Deserialize<T>(PemsJson.Options) is { } typed ? JsonSerializer.SerializeToNode(typed, Described) : item.DeepClone(); }
+        catch (Exception ex) when (ex is JsonException or NotSupportedException or InvalidOperationException or ArgumentException) { return item.DeepClone(); }
+    }
+
+    /// <summary>One part: its component, the permission and visible expression it names, its whole grid columns (<see cref="GridColumn"/>) or record fields, and the addresses it links to.</summary>
     private static JsonObject Part(string component, JsonObject instance)
     {
         var options = ComponentSettings.Options(instance);
@@ -254,13 +299,7 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
             {
                 var name = Unique(map, Str(item["key"]) ?? Str(item["name"]) ?? Str(item["field"]) ?? "?");
                 order.Add(name);
-                var described = new JsonObject
-                {
-                    ["header"] = TextOf(item["header"] ?? item["label"]), ["type"] = Str(item["type"]) ?? Str(item["kind"]),
-                    ["permission"] = Str(item["permission"]),
-                };
-                if (item["actions"] is JsonArray actions) part["rowActions"] = RowActions(actions);
-                map[name] = described;
+                map[name] = list == "columns" ? Whole<GridColumn>(item) : item.DeepClone();
             }
             part[list] = Obj(map);
             part[list == "columns" ? "columnOrder" : "fieldOrder"] = order;
@@ -269,22 +308,6 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         Links(options, "", links);
         if (links.Count > 0) part["links"] = Obj(links);
         return part;
-    }
-
-    private static JsonObject RowActions(JsonArray actions)
-    {
-        var map = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
-        var i = 0;
-        foreach (var a in actions.OfType<JsonObject>())
-        {
-            var name = Unique(map, RowActionName(a, i++));
-            map[name] = new JsonObject
-            {
-                ["url"] = Str(a["url"]) ?? Str(a["href"]), ["method"] = Str(a["method"]), ["permission"] = Str(a["permission"]), ["label"] = TextOf(a["label"]),
-                ["confirm"] = a["confirm"] is null ? null : true,
-            };
-        }
-        return Obj(map);
     }
 
     private static string RowActionName(JsonObject action, int index) => Str(action["key"]) ?? Str(action["url"]) ?? Str(action["href"]) ?? index.ToString(CultureInfo.InvariantCulture);
@@ -314,7 +337,7 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
     {
         var parameters = new Dictionary<string, string>(StringComparer.Ordinal) { [FormModes.Parameter] = mode };
         if (mode == FormModes.Edit) parameters["id"] = "1";
-        var result = await world.Pipeline(open: true).RunAsync(Request("form", key, [], parameters), ct);
+        var result = await _open.RunAsync(Request("form", key, [], parameters), ct);
         if (!result.Ok) return null;
         var payload = (JsonObject)result.Resolved!.Payload;
         var fields = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
@@ -323,12 +346,7 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         {
             var name = Unique(fields, Str(f["name"]) ?? "?");
             order.Add(name);
-            fields[name] = new JsonObject
-            {
-                ["type"] = Str(f["kind"]) ?? Str(f["type"]), ["label"] = TextOf(f["label"]),
-                ["required"] = Flag(f["required"]), ["readOnly"] = Flag(f["readOnly"]), ["hidden"] = Flag(f["hidden"]),
-                ["options"] = OptionsOf(f),
-            };
+            fields[name] = Whole<FieldDescriptor>(f);
         }
         return new JsonObject
         {
@@ -338,25 +356,16 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         };
     }
 
-    /// <summary>Where a field's choices come from: <c>from:{data source}</c>, or the values of its own list.</summary>
-    private static JsonNode? OptionsOf(JsonObject field)
-    {
-        if (Str(field["optionsFrom"]) is { } from) return "from:" + from;
-        if (field["options"] is JsonArray list)
-            return new JsonArray(list.Select(o => (JsonNode?)(o is JsonObject item ? Str(item["value"]) ?? item.ToJsonString() : o?.ToJsonString())).ToArray());
-        return null;
-    }
-
     private async Task<JsonObject?> ActionAsync(string key, CancellationToken ct)
     {
-        var root = await world.Actions().ResolveAsync(key, SurfaceWorld.AppKey, ct);
+        var root = await _actions.ResolveAsync(key, SurfaceWorld.AppKey, ct);
         if (root is null) return null;
         var handler = Str(root["handler"]);
-        var roles = handler is not null && world.Handlers.TryGetValue(handler, out var h) && h.AllowedRoles is { } allowed
-            ? new JsonArray(allowed.Order(StringComparer.Ordinal).Select(r => (JsonNode?)r).ToArray()) : null;
+        world.Handlers.TryGetValue(handler ?? "", out var h);
         return new JsonObject
         {
-            ["kind"] = "action", ["key"] = key, ["handler"] = handler, ["handlerRoles"] = roles, ["handlerKnown"] = handler is not null && world.Handlers.ContainsKey(handler) ? null : false,
+            ["kind"] = "action", ["key"] = key, ["handler"] = handler, ["handlerRoles"] = h?.AllowedRoles is { } allowed ? Sorted(allowed) : null,
+            ["handlerKnown"] = h is null ? false : null, ["handlerGate"] = h is IAccessGate<ActionInvocation> ? true : null,
             ["permission"] = Str(root["permission"]), ["stepUp"] = root["stepUp"] is null ? null : true, ["redirect"] = Str(root["redirect"]),
             ["success"] = TextOf(root["success"]), ["parameters"] = root["parameters"]?.DeepClone(),
         };
@@ -367,44 +376,42 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         var published = await world.Store.GetPublishedAsync("data-source", key, SurfaceWorld.AppKey, ct);
         if (published is null || JsonNode.Parse(published.PayloadJson) is not JsonObject root) return null;
         var provider = Str(root["provider"]);
+        object? p = world.GridProviders.FirstOrDefault(g => g.Key == provider) ?? (object?)world.OptionsProviders.FirstOrDefault(o => o.Key == provider);
+        var roles = (p as IGridDataProvider)?.AllowedRoles ?? (p as IDataSourceProvider)?.AllowedRoles;
         return new JsonObject
         {
-            ["kind"] = "data-source", ["key"] = key, ["serves"] = Str(root["kind"]), ["provider"] = provider,
-            ["providerRoles"] = Roles(provider), ["permission"] = Str(root["permission"]), ["parameters"] = root["parameters"]?.DeepClone(), ["items"] = root["items"]?.DeepClone(),
+            ["kind"] = "data-source", ["key"] = key, ["serves"] = Str(root["kind"]), ["provider"] = provider, ["providerKnown"] = provider is not null && p is null ? false : null,
+            ["providerGate"] = p is IAccessGate<GridDataRequest> or IAccessGate<DataSourceRequest> ? true : null,
+            ["providerRoles"] = roles is null ? null : Sorted(roles), ["permission"] = Str(root["permission"]), ["parameters"] = root["parameters"]?.DeepClone(), ["items"] = root["items"]?.DeepClone(),
         };
     }
 
-    private JsonArray? Roles(string? provider)
+    /// <summary>
+    /// A slug address: the host address the product maps it to. A model's or screen's own slug address carries its host from <see cref="ModelAddresses.OfModel"/> or
+    /// <see cref="ModelAddresses.OfScreen"/> (the table the middleware's rewrite reads), and the rewrite of its sample (the id 1) must agree; another slug link keeps the rewrite as it is.
+    /// </summary>
+    private async Task<JsonObject?> SlugAsync(string address, IReadOnlyDictionary<string, string> slugHosts, CancellationToken ct)
     {
-        IReadOnlyCollection<string>? roles = world.GridProviders.FirstOrDefault(p => p.Key == provider)?.AllowedRoles ?? world.OptionsProviders.FirstOrDefault(p => p.Key == provider)?.AllowedRoles;
-        return roles is null ? null : new JsonArray(roles.Order(StringComparer.Ordinal).Select(r => (JsonNode?)r).ToArray());
-    }
-
-    /// <summary>A slug address: the host address <see cref="ModelAddresses"/> maps it to (the middleware's own rewrite), with the id written as <c>{id}</c>.</summary>
-    private async Task<JsonObject?> SlugAsync(string address, CancellationToken ct)
-    {
-        var path = address.Replace("{id}", "1", StringComparison.Ordinal);
-        if (ModelAddresses.Segments(path) is not { } segments) return null;
-        var target = await ModelAddresses.RewriteAsync(segments,
+        var sample = address.Replace(ModelAddresses.IdSlot, "1", StringComparison.Ordinal);
+        if (ModelAddresses.Segments(sample) is not { } segments) return null;
+        var rewritten = await ModelAddresses.RewriteAsync(segments,
             async k => await world.Store.GetPublishedAsync(SlugKinds.Model, k, SurfaceWorld.AppKey, ct) is not null,
             async k => await world.Store.GetPublishedAsync(SlugKinds.Screen, k, SurfaceWorld.AppKey, ct) is { } s ? (true, ModelAddresses.IsForm(s.PayloadJson)) : (false, false));
-        if (target is null) return null;
-        if (address.Contains("{id}", StringComparison.Ordinal)) target = target.Replace("id=1", "id={id}", StringComparison.Ordinal).Replace("/1", "/{id}", StringComparison.Ordinal);
-        return new JsonObject { ["kind"] = "slug", ["target"] = target };
+        if (rewritten is null) return null;
+        if (!slugHosts.TryGetValue(address, out var host)) return new JsonObject { ["kind"] = "slug", ["target"] = rewritten };
+        var agrees = host.Replace(ModelAddresses.IdSlot, "1", StringComparison.Ordinal) == rewritten;
+        return new JsonObject { ["kind"] = "slug", ["target"] = host, ["rewrite"] = agrees ? null : rewritten };
     }
 
     /// <summary>The address a slug or API address leads to in the address list (<c>/p/k?id={id}</c> is the page <c>/p/k</c>; <c>/f/k/{id}</c> is the edit form).</summary>
-    private static string? Host(JsonObject entry)
-    {
-        var target = Str(entry["target"]) ?? Str(entry["runs"]);
-        return target?.Split('?', 2)[0];
-    }
+    private static string? Host(JsonObject entry) => (Str(entry["target"]) ?? Str(entry["runs"]))?.Split('?', 2)[0];
 
-    /// <summary>The addresses of the module that a resolved page, form or action names: <c>/a/ /f/ /p/ /d/</c> links, slug addresses, <c>actionKey</c>, <c>optionsFrom</c> and <c>dataSource</c>.</summary>
-    private static IEnumerable<string> Named(JsonObject entry, string module)
+    /// <summary>The addresses of the group that a resolved page, form or action names: <c>/a/ /f/ /p/ /d/</c> links, slug addresses, <c>actionKey</c>, <c>optionsFrom</c> and <c>dataSource</c>.</summary>
+    private static IEnumerable<string> Named(JsonObject entry, string group)
     {
+        bool Mine(string key) => GroupOf(key) == group;
         var found = new SortedSet<string>(StringComparer.Ordinal);
-        if (Host(entry) is { } host && MemberPath(host, module)) found.Add(host);
+        if (Host(entry) is { } host && GroupOfPath(host) == group) found.Add(host);
         void Walk(JsonNode? node, string? property)
         {
             switch (node)
@@ -412,21 +419,21 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
                 case JsonObject o: foreach (var (name, value) in o) Walk(value, name); break;
                 case JsonArray a: foreach (var item in a) Walk(item, property); break;
                 case JsonValue v when v.GetValueKind() == JsonValueKind.String && (string?)v is { Length: > 0 } s:
-                    if (property is "actionKey" && Member(s, module)) found.Add("/a/" + s);
-                    if (property is "optionsFrom" or "dataSource" && Member(s, module)) found.Add("/d/" + s);
-                    if (s.StartsWith("from:", StringComparison.Ordinal) && Member(s[5..], module)) found.Add("/d/" + s[5..]);
+                    if (property is "actionKey" && Mine(s)) found.Add("/a/" + s);
+                    if (property is "optionsFrom" or "dataSource" or "searchSource" or "dependsSource" or "source" && Mine(s) && !s.Contains('/')) found.Add("/d/" + s);
+                    if (s.StartsWith("from:", StringComparison.Ordinal) && Mine(s[5..])) found.Add("/d/" + s[5..]);
                     foreach (Match m in HostLink.Matches(s))
                     {
                         var key = m.Groups["key"].Value.TrimEnd('.', '-');
-                        if (!Member(key, module)) continue;
+                        if (!Mine(key)) continue;
                         var kind = m.Groups["kind"].Value;
-                        found.Add("/" + kind + "/" + key + (kind == "f" && m.Groups["rest"].Success ? "/{id}" : ""));
+                        found.Add("/" + kind + "/" + key + (kind == "f" && m.Groups["rest"].Success ? "/" + ModelAddresses.IdSlot : ""));
                     }
                     if (s[0] == '/' && !s.StartsWith("/api/", StringComparison.Ordinal))
                     {
                         var path = Placeholder.Replace(s.Split('?', '#')[0], "1");
-                        if (ModelAddresses.Segments(path) is { } segments && segments[0] == module)
-                            found.Add("/" + string.Join('/', segments.Select(g => g.All(char.IsDigit) ? "{id}" : g)));
+                        if (ModelAddresses.Segments(path) is { } segments && GroupOfPath(path) == group)
+                            found.Add("/" + string.Join('/', segments.Select(g => g.All(char.IsDigit) ? ModelAddresses.IdSlot : g)));
                     }
                     break;
             }
@@ -437,46 +444,56 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
 
     // ------------------------------------------------------------------ redirects, workflows, menus
 
-    private async Task<IReadOnlyList<(string Address, JsonObject Redirect)>> RedirectsAsync(string module, CancellationToken ct)
+    /// <summary>
+    /// The rows of the route table (<see cref="RouteTable.RowsAsync"/>, in the order it tries them) that belong to the group: the group of where the table sends the row's own sample request,
+    /// else of its declared target, else of the definition the row came from; so each row is in exactly one group.
+    /// </summary>
+    private async Task<IReadOnlyList<(string Address, JsonObject Redirect)>> RedirectsAsync(string group, CancellationToken ct)
     {
-        var table = world.Routes();
-        var result = new List<(string, JsonObject)>();
-        var rows = new List<(string Pattern, IReadOnlyList<string> FromQuery, string? Target)>();
-        foreach (var r in await world.Store.ListPublishedAsync("route", SurfaceWorld.AppKey, ct))
-            if (JsonNode.Parse(r.PayloadJson) is JsonObject root)
-                foreach (var row in RouteDefinitionKind.Rows(root))
-                    if (Str(row["pattern"]) is { } pattern) rows.Add((pattern, RouteDefinitionKind.FromQuery(row), Str(row["target"])));
-        foreach (var p in await world.Store.ListPublishedAsync("page", SurfaceWorld.AppKey, ct))
-            if (JsonNode.Parse(p.PayloadJson) is JsonObject root && Str(root["route"]) is { } route) rows.Add((route.Trim('/'), [], "/p/" + p.Key));
-        foreach (var (pattern, fromQuery, declared) in rows)
+        if (_redirects is null)
         {
-            // the sample request of the row: every {name} is 1, a catch-all is empty; the table itself says where it goes (an earlier row may win)
-            var path = "/" + Regex.Replace(pattern, @"\{\*[^}]*\}", "").Replace("//", "/", StringComparison.Ordinal);
-            path = Regex.Replace(path, @"\{[^}]*\}", "1").TrimEnd('/');
-            var query = fromQuery.Count == 0 ? null : "?" + string.Join('&', fromQuery.Select(n => n + "=1"));
-            var match = await table.MatchAsync(path.Length == 0 ? "/" : path, query, SurfaceWorld.AppKey, ct);
-            if (!MemberPath(declared, module) && !MemberPath(match?.Location, module)) continue;
-            var address = "redirect /" + pattern + (fromQuery.Count == 0 ? "" : "?" + string.Join('&', fromQuery.Select(n => n + "={" + n + "}")));
-            result.Add((address, new JsonObject
+            var table = world.Routes();
+            var all = new List<(string, string, JsonObject)>();
+            foreach (var row in await table.RowsAsync(SurfaceWorld.AppKey, ct))
             {
-                ["kind"] = "redirect", ["declared"] = declared, ["sample"] = path + query, ["goesTo"] = match?.Location, ["permanent"] = match?.Permanent == true ? true : null,
-            }));
+                var match = await table.MatchAsync(row.SamplePath, row.SampleQuery, SurfaceWorld.AppKey, ct);
+                var (address, redirect) = Redirect(row, match);
+                all.Add((GroupOfPath(match?.Location) ?? GroupOfPath(row.Target) ?? GroupOf(row.Key), address, redirect));
+            }
+            _redirects = all;
         }
-        return result;
+        return _redirects.Where(r => r.Group == group).Select(r => (r.Address, (JsonObject)r.Redirect.DeepClone())).ToList();
     }
 
-    private async Task<JsonObject> WorkflowsAsync(string module, CancellationToken ct)
+    private static (string Address, JsonObject Redirect) Redirect(RouteTable.Row row, RouteMatch? match)
+    {
+        {
+            var address = "redirect /" + row.Pattern + (row.FromQuery.Count == 0 ? "" : "?" + string.Join('&', row.FromQuery.Select(n => n + "={" + n + "}")));
+            return (address, new JsonObject
+            {
+                ["kind"] = "redirect", ["definition"] = row.Key, ["declared"] = row.Target, ["sample"] = row.SamplePath + row.SampleQuery, ["goesTo"] = match?.Location,
+                ["permanent"] = match?.Permanent == true ? true : null,
+            });
+        }
+    }
+
+    private async Task<IReadOnlyList<(string Key, ModelFlow Flow)>> ModelFlowsAsync(Func<string?, bool> mine, CancellationToken ct)
+        => (await ListAsync(SlugKinds.Workflow, ct))
+            .Where(d => mine(d.Key) && WorkflowDefinitionApplier.IsModelWorkflow(d.PayloadJson))
+            .Select(d => (d.Key, Flow: ModelFlow.Parse(d.Key, d.PayloadJson))).Where(f => f.Flow is not null).Select(f => (f.Key, f.Flow!)).ToList();
+
+    private async Task<JsonObject> WorkflowsAsync(Func<string?, bool> mine, CancellationToken ct)
     {
         var result = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
-        foreach (var d in (await world.Store.ListPublishedAsync(SlugKinds.Workflow, SurfaceWorld.AppKey, ct)).Where(d => Member(d.Key, module)))
+        foreach (var d in (await ListAsync(SlugKinds.Workflow, ct)).Where(d => mine(d.Key)))
         {
             if (WorkflowDefinitionApplier.IsModelWorkflow(d.PayloadJson))
             {
                 if (ModelFlow.Parse(d.Key, d.PayloadJson) is not { } flow) { result[d.Key] = new JsonObject { ["kind"] = "model", ["parses"] = false }; continue; }
-                RecordSql.IsModelKey(d.Key, out var m, out var x);
+                RecordSql.IsModelKey(flow.ModelKey, out var m, out var x);
                 result[d.Key] = new JsonObject
                 {
-                    ["kind"] = "model",
+                    ["kind"] = "model", ["model"] = flow.ModelKey,
                     ["statuses"] = Obj(flow.Statuses.Select(s => (s.Slug, (JsonNode?)new JsonObject
                     {
                         ["title"] = Pair(s.En, s.Fa), ["initial"] = s.Initial ? true : null, ["final"] = s.Final ? true : null, ["retired"] = s.Retired ? true : null,
@@ -509,14 +526,17 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         return Obj(result);
     }
 
-    private async Task<JsonObject> MenusAsync(string module)
+    private static string? MenuUrl(PEMS.Application.DTOs.NavigationMenuItemDto item)
+        => item.ExternalPath ?? (item.Controller is null ? null : "/" + string.Join('/', new[] { item.Area, item.Controller, item.Action }.Where(s => !string.IsNullOrEmpty(s))));
+
+    private async Task<JsonObject> MenusAsync(string group)
     {
         var menu = world.Services.GetRequiredService<PEMS.Application.Interfaces.INavigationMenuService>();
         var result = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
-        foreach (var item in await menu.GetAllForAdminAsync())
+        foreach (var item in _menuItems ??= await menu.GetAllForAdminAsync())
         {
-            var url = item.ExternalPath ?? (item.Controller is null ? null : "/" + string.Join('/', new[] { item.Area, item.Controller, item.Action }.Where(s => !string.IsNullOrEmpty(s))));
-            if (!Member(item.Key, module) && !MemberPath(url, module)) continue;
+            var url = MenuUrl(item);
+            if ((GroupOfPath(url) ?? GroupOf(item.Key)) != group) continue;   // one group per item: where it leads, else its key
             result[item.Key] = new JsonObject
             {
                 ["kind"] = item.Kind, ["parent"] = item.ParentKey, ["order"] = item.SortOrder, ["title"] = Pair(item.TitleEn, item.TitleFa), ["titleKey"] = item.TitleKey,
@@ -528,24 +548,61 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
 
     // ------------------------------------------------------------------ the access matrix
 
-    /// <summary>The roles of the module: the roles its permission sets declare or grant, and a user with no role.</summary>
-    public async Task<IReadOnlyList<string>> RolesOfAsync(string module, CancellationToken ct = default)
+    /// <summary>
+    /// Every role the system knows once it has started (compared without case; the first spelling found is kept): the identity roles (the system roles, the roles the seeders, the role
+    /// catalogue and the appliers created), the roles the permission sets name, the roles of the legacy grant tables, the roles of the workflow transitions and stages, the roles the action
+    /// handlers and data providers allow, the read and write roles of the record types and entities, <c>SystemAdmin</c>, and a user with no role (<see cref="Nothing"/>).
+    /// </summary>
+    public async Task<IReadOnlyList<string>> KnownRolesAsync(CancellationToken ct = default)
     {
-        var roles = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (var set in (await world.Store.ListPublishedAsync("permission-set", SurfaceWorld.AppKey, ct)).Where(d => Member(d.Key, module)))
-        {
-            if (JsonNode.Parse(set.PayloadJson) is not JsonObject root) continue;
-            foreach (var r in (root["roles"] as JsonArray ?? []).OfType<JsonObject>()) if (Str(r["name"]) is { } name) roles.Add(name);
-            foreach (var g in (root["grants"] as JsonArray ?? []).OfType<JsonObject>())
-                foreach (var r in (g["roles"] as JsonArray ?? [])) if (Str(r) is { } name) roles.Add(name);
-        }
-        return [.. roles, Nothing];
+        if (_known is not null) return _known;
+        var roles = new List<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var role in await RoleSpellingsAsync(ct)) if (seen.Add(role)) roles.Add(role);
+        return _known = [.. roles.Order(StringComparer.OrdinalIgnoreCase), Nothing];
     }
 
-    private async Task<JsonObject> RolesAsync(string module, SortedDictionary<string, JsonObject> addresses, JsonObject menus, CancellationToken ct)
+    /// <summary>
+    /// Every spelling of a role name the system holds after start-up, in the order <see cref="KnownRolesAsync"/> reads them (duplicates kept): SQL Server compares them without case, so two
+    /// spellings of one name are one role there (and must be one spelling here, where the in-memory database compares them exactly).
+    /// </summary>
+    public async Task<IReadOnlyList<string>> RoleSpellingsAsync(CancellationToken ct = default)
+    {
+        var roles = new List<string>();
+        void Add(string? role) { if (!string.IsNullOrWhiteSpace(role)) roles.Add(role.Trim()); }
+        void AddAll(IEnumerable<string>? list) { foreach (var r in list ?? []) Add(r); }
+
+        Add(PEMS.Persistence.Identity.SystemRoles.SystemAdmin);
+        AddAll(world.Db.Roles.Select(r => r.Name!).ToList());
+        foreach (var set in await world.Store.ListPublishedAsync("permission-set", SurfaceWorld.AppKey, ct))
+        {
+            if (JsonNode.Parse(set.PayloadJson) is not JsonObject root) continue;
+            foreach (var r in (root["roles"] as JsonArray ?? []).OfType<JsonObject>()) Add(Str(r["name"]));
+            foreach (var g in (root["grants"] as JsonArray ?? []).OfType<JsonObject>()) foreach (var r in g["roles"] as JsonArray ?? []) Add(Str(r));
+        }
+        AddAll(world.Db.RolePermissions.Select(r => r.RoleName).ToList());
+        AddAll(world.Db.RoleModuleActions.Select(r => r.RoleName).ToList());
+        foreach (var d in await world.Store.ListPublishedAsync(SlugKinds.Workflow, SurfaceWorld.AppKey, ct))
+        {
+            if (WorkflowDefinitionApplier.IsModelWorkflow(d.PayloadJson)) { foreach (var t in ModelFlow.Parse(d.Key, d.PayloadJson)?.Transitions ?? []) AddAll(t.Roles); continue; }
+            if (ShippedWorkflow.Parse(d.PayloadJson).Workflow is { } shipped) foreach (var s in shipped.Stages) { Add(s.ResponsibleRole); Add(s.EscalationRole); }
+        }
+        foreach (var h in world.Handlers.Values) AddAll(h.AllowedRoles);
+        foreach (var p in world.GridProviders) AddAll(p.AllowedRoles);
+        foreach (var p in world.OptionsProviders) AddAll(p.AllowedRoles);
+        foreach (var t in await world.Services.GetRequiredService<RecordTypeRegistry>().AllAsync(ct)) { AddAll(t.ReadRoles); AddAll(t.WriteRoles); }
+        foreach (var e in world.Entities.Names.Select(world.Entities.Get).OfType<EntityRegistration>()) { AddAll(e.ReadRoles); AddAll(e.WriteRoles); }
+        AddAll(world.Db.DefinitionGrants.Select(g => g.RoleName).ToList());
+        return roles;
+    }
+
+    private async Task<JsonObject> RolesAsync(SortedDictionary<string, JsonObject> addresses, JsonObject menus, IReadOnlyList<(string Key, ModelFlow Flow)> flows, CancellationToken ct)
     {
         var result = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
-        foreach (var role in await RolesOfAsync(module, ct))
+        var registry = world.Services.GetRequiredService<RecordTypeRegistry>();
+        var flowTypes = new List<(string Key, ModelFlow Flow, RecordType? Type)>();
+        foreach (var (key, flow) in flows) flowTypes.Add((key, flow, await registry.GetAsync(flow.ModelKey, ct)));
+        foreach (var role in await KnownRolesAsync(ct))
         {
             IReadOnlyCollection<string> roles = role == Nothing ? [] : [role];
             var may = new SortedDictionary<string, bool>(StringComparer.Ordinal);
@@ -558,64 +615,71 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
             var shows = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
             foreach (var (address, entry) in addresses)
                 if (Str(entry["kind"]) == "page" && entry["found"] is null && may.GetValueOrDefault(address))
-                    shows[address] = await ShowsAsync(Str(entry["key"])!, roles, ct);
+                    shows[address] = ReadsRoles(entry)
+                        ? await ShowsAsync(Str(entry["key"])!, roles, _renderer, ct)
+                        : (await ByAnswersAsync("shows " + address, roles, () => ShowsAsync(Str(entry["key"])!, roles, world.Renderer(), ct))).DeepClone();
+            var steps = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
+            foreach (var (key, flow, type) in flowTypes)
+                if (type is not null)
+                    foreach (var t in flow.Transitions.Where(t => !t.Retired))
+                        if (await ModelFlows.RefusalAsync(world.Services, type, t, roles, ct) is null) steps[key + " " + t.Slug] = true;
+            if (menus.Count > 0 && !_visibleMenu.ContainsKey(role)) _visibleMenu[role] = await VisibleMenuAsync(roles);
+            var menu = menus.Count == 0 ? [] : _visibleMenu[role].Where(k => menus.ContainsKey(k)).ToList();
+            if (!may.Any(p => p.Value) && menu.Count == 0 && steps.Count == 0) continue;   // the role reaches nothing of the group
             result[role] = new JsonObject
             {
                 ["may"] = Obj(may.Where(p => p.Value).Select(p => (p.Key, (JsonNode?)true))),
                 ["shows"] = Obj(shows),
-                ["menu"] = Obj((await VisibleMenuAsync(roles)).Where(k => menus.ContainsKey(k)).Select(k => (k, (JsonNode?)true))),
+                ["menu"] = Obj(menu.Select(k => (k, (JsonNode?)true))),
+                ["steps"] = steps.Count == 0 ? null : Obj(steps),
             };
         }
         return Obj(result);
     }
 
+    /// <summary>Whether these roles may open or run an address: the pipeline for pages and forms, and the executors' own access decisions (with the handler's or provider's gate) for the rest.</summary>
     private async Task<bool> MayAsync(string address, JsonObject entry, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         var key = Str(entry["key"])!;
         switch (Str(entry["kind"]))
         {
-            case "page":
-                return (await world.Pipeline().RunAsync(Request("page", key, roles), ct)).Ok;
+            case "page":   // the pipeline decides by the product's access alone
+                return await ByAnswersAsync("may " + address, roles, async () => (await _pipeline.RunAsync(Request("page", key, roles), ct)).Ok);
             case "form":
             {
                 var mode = Str(entry["mode"])!;
                 var parameters = new Dictionary<string, string>(StringComparer.Ordinal) { [FormModes.Parameter] = mode };
                 if (mode == FormModes.Edit) parameters["id"] = "1";
-                return (await world.Pipeline().RunAsync(Request("form", address[3..].Split('/', 2)[0], roles, parameters), ct)).Ok;
+                return await ByAnswersAsync("may " + address, roles, async () => (await _pipeline.RunAsync(Request("form", address[3..].Split('/', 2)[0], roles, parameters), ct)).Ok);
             }
             case "action":
-            {
-                var run = await world.Actions().RunAsync(key, new ActionInvocation(new Dictionary<string, string?>(StringComparer.Ordinal) { ["id"] = "1" }, SurfaceWorld.Culture, roles, SurfaceWorld.Probe), SurfaceWorld.AppKey, ct);
-                return run.Status is ActionStatus.Ok or ActionStatus.Refused or ActionStatus.StepUpRequired;
-            }
+                return await _actions.AccessAsync(key, new ActionInvocation(new Dictionary<string, string?>(StringComparer.Ordinal) { ["id"] = "1" }, SurfaceWorld.Culture, roles, SurfaceWorld.Probe),
+                    SurfaceWorld.AppKey, ct) == ActionAccess.Allowed;
             case "data-source" when Str(entry["serves"]) == "grid":
-            {
-                var data = await world.Data().QueryAsync(key, [], SurfaceWorld.Culture, roles, SurfaceWorld.Probe, SurfaceWorld.AppKey, ct);
-                return data.Status is DataStatus.Ok or DataStatus.Invalid;
-            }
+                return await _data.AccessAsync(key, SurfaceWorld.Culture, roles, SurfaceWorld.Probe, SurfaceWorld.AppKey, ct) == DataStatus.Ok;
             case "data-source":
-            {
-                // a list of options is read by the form host's hydrator: a probe form with one field that takes its options from this source
-                var probe = new ResolvedDefinition(new PublishedDefinition("form", "surface-probe", SurfaceWorld.AppKey, 1, "{}", "probe"),
-                    new JsonObject { ["fields"] = new JsonArray(new JsonObject { ["name"] = "probe", ["optionsFrom"] = key }) });
-                await world.OptionsHydrator().HydrateAsync(probe, Request("form", "surface-probe", roles), ct);
-                var problems = probe.Hydrated[FormOptionsHydrator.ProblemsKey] as List<string> ?? [];
-                return !problems.Any(p => p.Contains("may not read", StringComparison.Ordinal));
-            }
+                return await _options.AccessAsync(key, Request("form", "surface-probe", roles), ct) == OptionsAccess.Allowed;
             default:
                 return false;
         }
     }
 
+    /// <summary>
+    /// Whether a page reads the user's roles itself (a <c>visible</c> expression over <c>user</c>): then what it shows is not decided by the product's access alone and it is rendered for every role.
+    /// A traced render gets a new renderer (the shared one keeps its own answers, which a trace would not see).
+    /// </summary>
+    private static bool ReadsRoles(JsonObject page)
+        => (page["parts"] as JsonObject ?? []).Any(p => Str(p.Value?["visible"]) is { } v && v.Contains("user", StringComparison.OrdinalIgnoreCase));
+
     /// <summary>The parts the page renderer shows this user (it passed their visible expression and permission), with the row actions it kept.</summary>
-    private async Task<JsonObject> ShowsAsync(string key, IReadOnlyCollection<string> roles, CancellationToken ct)
+    private async Task<JsonObject> ShowsAsync(string key, IReadOnlyCollection<string> roles, PageRenderer renderer, CancellationToken ct)
     {
         var request = Request("page", key, roles);
-        var result = await world.Pipeline().RunAsync(request, ct);
+        var result = await _pipeline.RunAsync(request, ct);
         var shown = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
         if (!result.Ok) return Obj(shown);
         var observer = new Observer();
-        await world.Renderer().RenderAsync(result.Resolved!, request, CultureInfo.GetCultureInfo(SurfaceWorld.Culture), observer, ct);
+        await renderer.RenderAsync(result.Resolved!, request, CultureInfo.GetCultureInfo(SurfaceWorld.Culture), observer, ct);
         var names = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var (id, _, _, options, hiddenBy) in observer.Parts)
         {
@@ -650,8 +714,6 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
     // ------------------------------------------------------------------ JSON helpers
 
     internal static string? Str(JsonNode? node) => node is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : null;
-
-    private static bool? Flag(JsonNode? node) => node is JsonValue v && v.GetValueKind() == JsonValueKind.True ? true : null;
 
     private static JsonArray Sorted(IEnumerable<string> values) => new(values.Order(StringComparer.Ordinal).Select(v => (JsonNode?)v).ToArray());
 

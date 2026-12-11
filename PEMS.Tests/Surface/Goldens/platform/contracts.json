@@ -1,0 +1,654 @@
+{
+  "addresses": {
+    "/p/contracts": {
+      "key": "contracts",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "contracts",
+        "contracts.new",
+        "contracts.grid"
+      ],
+      "parts": {
+        "contracts": {
+          "columnOrder": [
+            "contractNo",
+            "project",
+            "vendor",
+            "contractValue",
+            "currency",
+            "startDate",
+            "endDate",
+            "status",
+            "purchaseOrdersCount",
+            "requiresInspection",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/contract-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "contractNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Contract no",
+                "fa": "شماره قرارداد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "contractNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "contractValue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Value",
+                "fa": "مبلغ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "contractValue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "currency": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Currency",
+                "fa": "ارز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "currency",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 70
+            },
+            "endDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "End",
+                "fa": "پایان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "endDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "project": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "project",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "purchaseOrdersCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "POs",
+                "fa": "سفارش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "purchaseOrdersCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 70
+            },
+            "requiresInspection": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Inspection",
+                "fa": "بازرسی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "requiresInspection",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "startDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Start",
+                "fa": "شروع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "startDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "tones": {
+                "Approved": "neutral",
+                "Cancelled": "danger",
+                "Closed": "info",
+                "Completed": "info",
+                "Draft": "neutral",
+                "Effective": "success",
+                "Pending": "neutral",
+                "Rejected": "neutral",
+                "Signed": "success",
+                "Terminated": "danger",
+                "UnderReview": "warning"
+              },
+              "type": "badge",
+              "width": 120
+            },
+            "vendor": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vendor",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "newUrl": "/f/contract-create",
+            "url": "/d/contract-list"
+          }
+        },
+        "contracts.grid": {
+          "columnOrder": [
+            "contractNo",
+            "project",
+            "vendor",
+            "contractValue",
+            "currency",
+            "startDate",
+            "endDate",
+            "status",
+            "purchaseOrdersCount",
+            "requiresInspection",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/contract-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "contractNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Contract no",
+                "fa": "شماره قرارداد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "contractNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "contractValue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Value",
+                "fa": "مبلغ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "contractValue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "currency": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Currency",
+                "fa": "ارز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "currency",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 70
+            },
+            "endDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "End",
+                "fa": "پایان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "endDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "project": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "project",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "purchaseOrdersCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "POs",
+                "fa": "سفارش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "purchaseOrdersCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 70
+            },
+            "requiresInspection": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Inspection",
+                "fa": "بازرسی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "requiresInspection",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "startDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Start",
+                "fa": "شروع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "startDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "tones": {
+                "Approved": "neutral",
+                "Cancelled": "danger",
+                "Closed": "info",
+                "Completed": "info",
+                "Draft": "neutral",
+                "Effective": "success",
+                "Pending": "neutral",
+                "Rejected": "neutral",
+                "Signed": "success",
+                "Terminated": "danger",
+                "UnderReview": "warning"
+              },
+              "type": "badge",
+              "width": 120
+            },
+            "vendor": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vendor",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/contract-list"
+          }
+        },
+        "contracts.new": {
+          "component": "button",
+          "label": {
+            "en": "New contract",
+            "fa": "قرارداد جدید"
+          },
+          "links": {
+            "href": "/f/contract-create"
+          }
+        }
+      },
+      "permission": "Contracts.View",
+      "route": "contracts",
+      "title": {
+        "en": "Contracts",
+        "fa": "قراردادها"
+      }
+    },
+    "redirect /contracts": {
+      "declared": "/p/contracts",
+      "definition": "contracts",
+      "goesTo": "/p/contracts",
+      "kind": "redirect",
+      "sample": "/contracts"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "page": [
+      "contracts"
+    ],
+    "permission-set": [
+      "contracts-governance"
+    ]
+  },
+  "group": "platform/contracts",
+  "menus": {
+    "proc.contracts": {
+      "kind": "Link",
+      "order": 10,
+      "parent": "proc.sub.contracts",
+      "rule": "Module:ContractManagement&Perm:Contracts.View",
+      "titleKey": "Contracts",
+      "url": "/p/contracts"
+    }
+  },
+  "roles": {
+    "ContractManager": {
+      "may": {
+        "/p/contracts": true
+      },
+      "menu": {
+        "proc.contracts": true
+      },
+      "shows": {
+        "/p/contracts": {
+          "contracts": {
+            "open": true
+          },
+          "contracts.grid": {
+            "open": true
+          },
+          "contracts.new": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/p/contracts": true
+      },
+      "menu": {
+        "proc.contracts": true
+      },
+      "shows": {
+        "/p/contracts": {
+          "contracts": {
+            "open": true
+          },
+          "contracts.grid": {
+            "open": true
+          },
+          "contracts.new": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/p/contracts": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/contracts": {
+          "contracts": {
+            "open": true
+          },
+          "contracts.grid": {
+            "open": true
+          },
+          "contracts.new": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/p/contracts": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/contracts": {
+          "contracts": {
+            "open": true
+          },
+          "contracts.grid": {
+            "open": true
+          },
+          "contracts.new": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/p/contracts": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/contracts": {
+          "contracts": {
+            "open": true
+          },
+          "contracts.grid": {
+            "open": true
+          },
+          "contracts.new": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/p/contracts": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/contracts": {
+          "contracts": {
+            "open": true
+          },
+          "contracts.grid": {
+            "open": true
+          },
+          "contracts.new": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/p/contracts": true
+      },
+      "menu": {
+        "proc.contracts": true
+      },
+      "shows": {
+        "/p/contracts": {
+          "contracts": {
+            "open": true
+          },
+          "contracts.grid": {
+            "open": true
+          },
+          "contracts.new": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

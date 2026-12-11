@@ -1,0 +1,350 @@
+{
+  "addresses": {
+    "/p/findings": {
+      "key": "findings",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "findings"
+      ],
+      "parts": {
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "equipmentId",
+            "status"
+          ],
+          "fields": {
+            "equipmentId": {
+              "kind": "text",
+              "label": {
+                "en": "Equipment id",
+                "fa": "شناسه‌ی تجهیز"
+              },
+              "name": "equipmentId",
+              "value": "{{params.equipmentId}}"
+            },
+            "status": {
+              "kind": "select",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "name": "status",
+              "options": [
+                {
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز"
+                  },
+                  "value": "Open"
+                },
+                {
+                  "label": {
+                    "en": "Linked",
+                    "fa": "متصل"
+                  },
+                  "value": "Linked"
+                },
+                {
+                  "label": {
+                    "en": "Closed",
+                    "fa": "بسته"
+                  },
+                  "value": "Closed"
+                }
+              ],
+              "value": "{{params.status}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/findings"
+          }
+        },
+        "findings": {
+          "columnOrder": [
+            "equipment",
+            "observedAt",
+            "condition",
+            "description",
+            "recommendedAction",
+            "status",
+            "failureMode",
+            "failureCause",
+            "source",
+            "workRequestId",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "wr",
+                  "label": {
+                    "en": "Raise work request",
+                    "fa": "ایجاد درخواست کار"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/finding-raise-work-request?findingId={id}&equipmentId={raw.equipmentId}",
+                  "values": {}
+                },
+                {
+                  "key": "close",
+                  "label": {
+                    "en": "Close",
+                    "fa": "بستن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/finding-close?id={id}&equipmentId={raw.equipmentId}",
+                  "values": {}
+                },
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Work request",
+                    "fa": "درخواست کار"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/WorkRequest/Details/{raw.workRequestId}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 320
+            },
+            "condition": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Condition",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "condition",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "توضیح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "equipment": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipment",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "failureCause": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Cause",
+                "fa": "علت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "failureCause",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "failureMode": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Failure mode",
+                "fa": "حالت خرابی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "failureMode",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "observedAt": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Observed",
+                "fa": "مشاهده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "observedAt",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 130
+            },
+            "recommendedAction": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Recommended action",
+                "fa": "اقدام پیشنهادی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "recommendedAction",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "source": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source",
+                "fa": "منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "source",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            },
+            "workRequestId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Work request",
+                "fa": "درخواست کار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "workRequestId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/finding-list?f.equipmentId=opt:{{params.equipmentId|url}}&f.status=opt:{{params.status|url}}"
+          }
+        }
+      },
+      "permission": "CMFinding.View",
+      "route": "findings",
+      "title": {
+        "en": "Findings",
+        "fa": "یافته‌ها"
+      }
+    },
+    "redirect /findings": {
+      "declared": "/p/findings",
+      "definition": "findings",
+      "goesTo": "/p/findings",
+      "kind": "redirect",
+      "sample": "/findings"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "page": [
+      "findings"
+    ]
+  },
+  "group": "platform/findings",
+  "menus": {},
+  "roles": {
+    "SystemAdmin": {
+      "may": {
+        "/p/findings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/findings": {
+          "filters": true,
+          "findings": {
+            "close": true,
+            "open": true,
+            "wr": true
+          }
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

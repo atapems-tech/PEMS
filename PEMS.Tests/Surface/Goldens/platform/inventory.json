@@ -1,0 +1,2189 @@
+{
+  "addresses": {
+    "/d/inventory-ledger": {
+      "key": "inventory-ledger",
+      "kind": "data-source",
+      "parameters": {
+        "computed": [
+          {
+            "expression": "coalesce(ReferenceType, '-') + if(ReferenceId == null, '', ' ' + text(ReferenceId))",
+            "name": "reference"
+          },
+          {
+            "expression": "coalesce(Reason, '-')",
+            "name": "reasonShown"
+          }
+        ],
+        "entity": "InventoryTransaction",
+        "fields": [
+          "TransactionDate",
+          "MaterialItemId",
+          "TransactionType",
+          "WarehouseId",
+          "Quantity",
+          "ReferenceType",
+          "ReferenceId",
+          "EmployeeId",
+          "Reason",
+          "InventoryTransactionId"
+        ],
+        "limit": 50,
+        "lookups": [
+          {
+            "entity": "MaterialItem",
+            "foreignKey": "MaterialItemId",
+            "label": "{MaterialCode} - {Description}",
+            "name": "material"
+          },
+          {
+            "entity": "Warehouse",
+            "foreignKey": "WarehouseId",
+            "label": "Code",
+            "name": "warehouse"
+          },
+          {
+            "entity": "Employee",
+            "foreignKey": "EmployeeId",
+            "label": "{FirstName} {LastName}",
+            "name": "by"
+          }
+        ],
+        "sort": [
+          "-TransactionDate",
+          "-InventoryTransactionId"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/inventory-low-stock": {
+      "key": "inventory-low-stock",
+      "kind": "data-source",
+      "parameters": {
+        "computed": [
+          {
+            "expression": "OnHandQuantity - ReservedQuantity",
+            "name": "available",
+            "sortable": true
+          }
+        ],
+        "entity": "MaterialStock",
+        "fields": [
+          "WarehouseId",
+          "OnHandQuantity",
+          "ReservedQuantity",
+          "ReorderPoint"
+        ],
+        "limit": 10,
+        "lookups": [
+          {
+            "entity": "Warehouse",
+            "foreignKey": "WarehouseId",
+            "label": "Code",
+            "name": "warehouse"
+          }
+        ],
+        "sort": [
+          "available"
+        ],
+        "where": {
+          "$expr": "OnHandQuantity - ReservedQuantity <= ReorderPoint",
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/inventory-recent-transactions": {
+      "key": "inventory-recent-transactions",
+      "kind": "data-source",
+      "parameters": {
+        "computed": [
+          {
+            "expression": "coalesce(ReferenceType, '-') + if(ReferenceId == null, '', ' ' + text(ReferenceId))",
+            "name": "reference"
+          }
+        ],
+        "entity": "InventoryTransaction",
+        "fields": [
+          "TransactionDate",
+          "MaterialItemId",
+          "TransactionType",
+          "WarehouseId",
+          "Quantity",
+          "ReferenceType",
+          "ReferenceId"
+        ],
+        "limit": 50,
+        "lookups": [
+          {
+            "entity": "MaterialItem",
+            "foreignKey": "MaterialItemId",
+            "label": "{MaterialCode} - {Description}",
+            "name": "material"
+          },
+          {
+            "entity": "Warehouse",
+            "foreignKey": "WarehouseId",
+            "label": "Code",
+            "name": "warehouse"
+          }
+        ],
+        "sort": [
+          "-TransactionDate"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/inventory-summary": {
+      "key": "inventory-summary",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Summary",
+        "model": "Inventory"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/inventory-warehouses-filter": {
+      "key": "inventory-warehouses-filter",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Warehouse",
+        "fields": [
+          "Code"
+        ],
+        "sort": [
+          "Code"
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/p/inventory": {
+      "key": "inventory",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "t-materials",
+        "t-stock",
+        "t-critical",
+        "t-out",
+        "t-warehouses",
+        "t-reservations",
+        "t-pending-sr",
+        "go",
+        "h-low",
+        "low-stock",
+        "h-recent",
+        "recent"
+      ],
+      "parts": {
+        "go": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/material-items",
+            "blocks[1].href": "/p/warehouses",
+            "blocks[2].href": "/p/inventory-ledger",
+            "blocks[3].href": "/p/store-requisitions"
+          }
+        },
+        "h-low": {
+          "component": "content-blocks"
+        },
+        "h-recent": {
+          "component": "content-blocks"
+        },
+        "low-stock": {
+          "columnOrder": [
+            "warehouse",
+            "onHandQuantity",
+            "available",
+            "reorderPoint"
+          ],
+          "columns": {
+            "available": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Available",
+                "fa": "در دسترس"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "available",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "onHandQuantity": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "On hand",
+                "fa": "موجودی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "onHandQuantity",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "reorderPoint": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reorder point",
+                "fa": "نقطه سفارش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reorderPoint",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "warehouse": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "warehouse",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/inventory-low-stock"
+          }
+        },
+        "recent": {
+          "columnOrder": [
+            "transactionDate",
+            "material",
+            "transactionType",
+            "warehouse",
+            "quantity",
+            "reference"
+          ],
+          "columns": {
+            "material": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Material",
+                "fa": "ماده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "material",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "quantity": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Qty",
+                "fa": "تعداد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "quantity",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "reference": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reference",
+                "fa": "مرجع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reference",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "transactionDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "transactionDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 160
+            },
+            "transactionType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "transactionType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "warehouse": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "warehouse",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/inventory-recent-transactions"
+          }
+        },
+        "t-critical": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Critical",
+            "fa": "بحرانی"
+          }
+        },
+        "t-materials": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Total materials",
+            "fa": "کل مواد"
+          }
+        },
+        "t-out": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Out of stock",
+            "fa": "تمام‌شده"
+          }
+        },
+        "t-pending-sr": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Open store requisitions",
+            "fa": "درخواست‌های انبار باز"
+          }
+        },
+        "t-reservations": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Active reservations",
+            "fa": "رزروهای فعال"
+          }
+        },
+        "t-stock": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Stock items",
+            "fa": "اقلام انباری"
+          }
+        },
+        "t-warehouses": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Warehouses",
+            "fa": "انبارها"
+          }
+        }
+      },
+      "permission": "MaterialItem.View",
+      "problems": {
+        "Instance \"t-critical\": the record cannot be read here.": true,
+        "Instance \"t-materials\": the record cannot be read here.": true,
+        "Instance \"t-out\": the record cannot be read here.": true,
+        "Instance \"t-pending-sr\": the record cannot be read here.": true,
+        "Instance \"t-reservations\": the record cannot be read here.": true,
+        "Instance \"t-stock\": the record cannot be read here.": true,
+        "Instance \"t-warehouses\": the record cannot be read here.": true
+      },
+      "route": "inventory",
+      "title": {
+        "en": "Inventory Dashboard",
+        "fa": "داشبورد موجودی"
+      }
+    },
+    "/p/inventory-ledger": {
+      "key": "inventory-ledger",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "ledger"
+      ],
+      "parts": {
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "warehouseId",
+            "transactionType",
+            "fromDate",
+            "toDate"
+          ],
+          "fields": {
+            "fromDate": {
+              "kind": "date",
+              "label": {
+                "en": "From",
+                "fa": "از"
+              },
+              "name": "fromDate",
+              "value": "{{params.fromDate}}"
+            },
+            "toDate": {
+              "kind": "date",
+              "label": {
+                "en": "To",
+                "fa": "تا"
+              },
+              "name": "toDate",
+              "value": "{{params.toDate}}"
+            },
+            "transactionType": {
+              "allText": {
+                "en": "All types",
+                "fa": "همه‌ی نوع‌ها"
+              },
+              "kind": "select",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "name": "transactionType",
+              "options": [
+                {
+                  "label": {
+                    "en": "Receipt",
+                    "fa": "رسید"
+                  },
+                  "value": "Receipt"
+                },
+                {
+                  "label": {
+                    "en": "Issue",
+                    "fa": "خروج"
+                  },
+                  "value": "Issue"
+                },
+                {
+                  "label": {
+                    "en": "Return",
+                    "fa": "برگشت"
+                  },
+                  "value": "Return"
+                },
+                {
+                  "label": {
+                    "en": "Transfer",
+                    "fa": "انتقال"
+                  },
+                  "value": "Transfer"
+                },
+                {
+                  "label": {
+                    "en": "Adjustment",
+                    "fa": "اصلاح"
+                  },
+                  "value": "Adjustment"
+                },
+                {
+                  "label": {
+                    "en": "Reservation",
+                    "fa": "رزرو"
+                  },
+                  "value": "Reservation"
+                },
+                {
+                  "label": {
+                    "en": "ReservationRelease",
+                    "fa": "آزادسازی رزرو"
+                  },
+                  "value": "ReservationRelease"
+                }
+              ],
+              "value": "{{params.transactionType}}"
+            },
+            "warehouseId": {
+              "kind": "select",
+              "label": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              },
+              "name": "warehouseId",
+              "options": [],
+              "value": "{{params.warehouseId}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/inventory-ledger"
+          }
+        },
+        "ledger": {
+          "columnOrder": [
+            "transactionDate",
+            "material",
+            "transactionType",
+            "warehouse",
+            "quantity",
+            "reference",
+            "by",
+            "reasonShown"
+          ],
+          "columns": {
+            "by": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "by",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "material": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Material",
+                "fa": "ماده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "material",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "quantity": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Qty",
+                "fa": "تعداد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "quantity",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "reasonShown": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reasonShown",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "reference": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reference",
+                "fa": "مرجع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reference",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "transactionDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "transactionDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 160
+            },
+            "transactionType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "transactionType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "warehouse": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "warehouse",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/inventory-ledger?f.warehouseId={{params.warehouseId|url}}&f.transactionType=opt:{{params.transactionType|url}}&f.transactionDate=range:{{params.fromDate|url}}..{{params.toDate|url}}"
+          }
+        }
+      },
+      "permission": "MaterialItem.View",
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
+      "route": "inventory-ledger",
+      "title": {
+        "en": "Inventory Transaction Ledger",
+        "fa": "دفتر کل تراکنش‌های موجودی"
+      }
+    },
+    "/p/inventory-master-data": {
+      "key": "inventory-master-data",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "new-categories",
+        "g-categories",
+        "new-uoms",
+        "g-uoms",
+        "new-warehouses",
+        "g-warehouses"
+      ],
+      "parts": {
+        "g-categories": {
+          "columnOrder": [
+            "code",
+            "name",
+            "description",
+            "parentCategoryId",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/material-categories/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/material-categories-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "parentCategoryId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Parent",
+                "fa": "والد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "parentCategoryId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/material-categories-grid"
+          }
+        },
+        "g-uoms": {
+          "columnOrder": [
+            "code",
+            "name",
+            "description",
+            "conversionFactor",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/uoms/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/uoms-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "conversionFactor": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Conversion factor",
+                "fa": "ضریب تبدیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "conversionFactor",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/uoms-grid"
+          }
+        },
+        "g-warehouses": {
+          "columnOrder": [
+            "code",
+            "name",
+            "description",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/warehouses/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/warehouses-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/warehouses-grid"
+          }
+        },
+        "new-categories": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/material-categories"
+          }
+        },
+        "new-uoms": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/uoms"
+          }
+        },
+        "new-warehouses": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/warehouses",
+            "blocks[1].href": "/p/storage-locations"
+          }
+        }
+      },
+      "permission": "InventoryMasterData.View",
+      "route": "inventory-master-data",
+      "title": {
+        "en": "Inventory Master Data",
+        "fa": "اطلاعات پایه موجودی"
+      }
+    },
+    "redirect /Warehouse/InventoryTransaction/{*rest}": {
+      "declared": "/p/inventory-ledger",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/inventory-ledger",
+      "kind": "redirect",
+      "sample": "/Warehouse/InventoryTransaction"
+    },
+    "redirect /inventory": {
+      "declared": "/p/inventory",
+      "definition": "inventory",
+      "goesTo": "/p/inventory",
+      "kind": "redirect",
+      "sample": "/inventory"
+    },
+    "redirect /inventory-ledger": {
+      "declared": "/p/inventory-ledger",
+      "definition": "inventory-ledger",
+      "goesTo": "/p/inventory-ledger",
+      "kind": "redirect",
+      "sample": "/inventory-ledger"
+    },
+    "redirect /inventory-master-data": {
+      "declared": "/p/inventory-master-data",
+      "definition": "inventory-master-data",
+      "goesTo": "/p/inventory-master-data",
+      "kind": "redirect",
+      "sample": "/inventory-master-data"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "inventory-ledger",
+      "inventory-low-stock",
+      "inventory-recent-transactions",
+      "inventory-summary",
+      "inventory-warehouses-filter"
+    ],
+    "page": [
+      "inventory",
+      "inventory-ledger",
+      "inventory-master-data"
+    ]
+  },
+  "group": "platform/inventory",
+  "menus": {
+    "proc.wh.dashboard": {
+      "kind": "Link",
+      "order": 10,
+      "parent": "proc.sub.warehouse",
+      "rule": "Module:Inventory&Perm:MaterialItem.View",
+      "titleKey": "Dashboard",
+      "url": "/p/inventory"
+    },
+    "proc.wh.ledger": {
+      "kind": "Link",
+      "order": 40,
+      "parent": "proc.sub.warehouse",
+      "rule": "Module:Inventory&Perm:MaterialItem.View",
+      "titleKey": "Transaction Ledger",
+      "url": "/p/inventory-ledger"
+    },
+    "proc.wh.masterdata": {
+      "kind": "Link",
+      "order": 70,
+      "parent": "proc.sub.warehouse",
+      "rule": "Module:Inventory&Perm:InventoryMasterData.View",
+      "titleKey": "Master Data",
+      "url": "/p/inventory-master-data"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
+        "/d/inventory-summary": true,
+        "/d/inventory-warehouses-filter": true,
+        "/p/inventory": true,
+        "/p/inventory-ledger": true,
+        "/p/inventory-master-data": true
+      },
+      "menu": {
+        "proc.wh.dashboard": true,
+        "proc.wh.ledger": true,
+        "proc.wh.masterdata": true
+      },
+      "shows": {
+        "/p/inventory": {
+          "go": true,
+          "h-low": true,
+          "h-recent": true,
+          "low-stock": true,
+          "recent": true,
+          "t-critical": true,
+          "t-materials": true,
+          "t-out": true,
+          "t-pending-sr": true,
+          "t-reservations": true,
+          "t-stock": true,
+          "t-warehouses": true
+        },
+        "/p/inventory-ledger": {
+          "filters": true,
+          "ledger": true
+        },
+        "/p/inventory-master-data": {
+          "g-categories": {
+            "edit": true,
+            "toggle": true
+          },
+          "g-uoms": {
+            "edit": true,
+            "toggle": true
+          },
+          "g-warehouses": {
+            "edit": true,
+            "toggle": true
+          },
+          "new-categories": true,
+          "new-uoms": true,
+          "new-warehouses": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
+        "/d/inventory-summary": true,
+        "/d/inventory-warehouses-filter": true,
+        "/p/inventory": true,
+        "/p/inventory-ledger": true,
+        "/p/inventory-master-data": true
+      },
+      "menu": {
+        "proc.wh.dashboard": true,
+        "proc.wh.ledger": true,
+        "proc.wh.masterdata": true
+      },
+      "shows": {
+        "/p/inventory": {
+          "go": true,
+          "h-low": true,
+          "h-recent": true,
+          "low-stock": true,
+          "recent": true,
+          "t-critical": true,
+          "t-materials": true,
+          "t-out": true,
+          "t-pending-sr": true,
+          "t-reservations": true,
+          "t-stock": true,
+          "t-warehouses": true
+        },
+        "/p/inventory-ledger": {
+          "filters": true,
+          "ledger": true
+        },
+        "/p/inventory-master-data": {
+          "g-categories": {
+            "edit": true,
+            "toggle": true
+          },
+          "g-uoms": {
+            "edit": true,
+            "toggle": true
+          },
+          "g-warehouses": {
+            "edit": true,
+            "toggle": true
+          },
+          "new-categories": true,
+          "new-uoms": true,
+          "new-warehouses": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
+        "/d/inventory-summary": true,
+        "/d/inventory-warehouses-filter": true,
+        "/p/inventory": true,
+        "/p/inventory-ledger": true,
+        "/p/inventory-master-data": true
+      },
+      "menu": {
+        "proc.wh.dashboard": true,
+        "proc.wh.ledger": true,
+        "proc.wh.masterdata": true
+      },
+      "shows": {
+        "/p/inventory": {
+          "go": true,
+          "h-low": true,
+          "h-recent": true,
+          "low-stock": true,
+          "recent": true,
+          "t-critical": true,
+          "t-materials": true,
+          "t-out": true,
+          "t-pending-sr": true,
+          "t-reservations": true,
+          "t-stock": true,
+          "t-warehouses": true
+        },
+        "/p/inventory-ledger": {
+          "filters": true,
+          "ledger": true
+        },
+        "/p/inventory-master-data": {
+          "g-categories": {
+            "edit": true,
+            "toggle": true
+          },
+          "g-uoms": {
+            "edit": true,
+            "toggle": true
+          },
+          "g-warehouses": {
+            "edit": true,
+            "toggle": true
+          },
+          "new-categories": true,
+          "new-uoms": true,
+          "new-warehouses": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/inventory-warehouses-filter": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
+        "/d/inventory-summary": true,
+        "/d/inventory-warehouses-filter": true,
+        "/p/inventory": true,
+        "/p/inventory-ledger": true,
+        "/p/inventory-master-data": true
+      },
+      "menu": {
+        "proc.wh.dashboard": true,
+        "proc.wh.ledger": true,
+        "proc.wh.masterdata": true
+      },
+      "shows": {
+        "/p/inventory": {
+          "go": true,
+          "h-low": true,
+          "h-recent": true,
+          "low-stock": true,
+          "recent": true,
+          "t-critical": true,
+          "t-materials": true,
+          "t-out": true,
+          "t-pending-sr": true,
+          "t-reservations": true,
+          "t-stock": true,
+          "t-warehouses": true
+        },
+        "/p/inventory-ledger": {
+          "filters": true,
+          "ledger": true
+        },
+        "/p/inventory-master-data": {
+          "g-categories": {
+            "edit": true,
+            "toggle": true
+          },
+          "g-uoms": {
+            "edit": true,
+            "toggle": true
+          },
+          "g-warehouses": {
+            "edit": true,
+            "toggle": true
+          },
+          "new-categories": true,
+          "new-uoms": true,
+          "new-warehouses": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
+        "/d/inventory-summary": true,
+        "/d/inventory-warehouses-filter": true,
+        "/p/inventory": true,
+        "/p/inventory-ledger": true,
+        "/p/inventory-master-data": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/inventory": {
+          "go": true,
+          "h-low": true,
+          "h-recent": true,
+          "low-stock": true,
+          "recent": true,
+          "t-critical": true,
+          "t-materials": true,
+          "t-out": true,
+          "t-pending-sr": true,
+          "t-reservations": true,
+          "t-stock": true,
+          "t-warehouses": true
+        },
+        "/p/inventory-ledger": {
+          "filters": true,
+          "ledger": true
+        },
+        "/p/inventory-master-data": {
+          "g-categories": {
+            "edit": true,
+            "toggle": true
+          },
+          "g-uoms": {
+            "edit": true,
+            "toggle": true
+          },
+          "g-warehouses": {
+            "edit": true,
+            "toggle": true
+          },
+          "new-categories": true,
+          "new-uoms": true,
+          "new-warehouses": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
+        "/d/inventory-summary": true,
+        "/d/inventory-warehouses-filter": true,
+        "/p/inventory": true,
+        "/p/inventory-ledger": true,
+        "/p/inventory-master-data": true
+      },
+      "menu": {
+        "proc.wh.dashboard": true,
+        "proc.wh.ledger": true,
+        "proc.wh.masterdata": true
+      },
+      "shows": {
+        "/p/inventory": {
+          "go": true,
+          "h-low": true,
+          "h-recent": true,
+          "low-stock": true,
+          "recent": true,
+          "t-critical": true,
+          "t-materials": true,
+          "t-out": true,
+          "t-pending-sr": true,
+          "t-reservations": true,
+          "t-stock": true,
+          "t-warehouses": true
+        },
+        "/p/inventory-ledger": {
+          "filters": true,
+          "ledger": true
+        },
+        "/p/inventory-master-data": {
+          "g-categories": {
+            "edit": true,
+            "toggle": true
+          },
+          "g-uoms": {
+            "edit": true,
+            "toggle": true
+          },
+          "g-warehouses": {
+            "edit": true,
+            "toggle": true
+          },
+          "new-categories": true,
+          "new-uoms": true,
+          "new-warehouses": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
+        "/d/inventory-summary": true,
+        "/d/inventory-warehouses-filter": true,
+        "/p/inventory": true,
+        "/p/inventory-ledger": true,
+        "/p/inventory-master-data": true
+      },
+      "menu": {
+        "proc.wh.dashboard": true,
+        "proc.wh.ledger": true,
+        "proc.wh.masterdata": true
+      },
+      "shows": {
+        "/p/inventory": {
+          "go": true,
+          "h-low": true,
+          "h-recent": true,
+          "low-stock": true,
+          "recent": true,
+          "t-critical": true,
+          "t-materials": true,
+          "t-out": true,
+          "t-pending-sr": true,
+          "t-reservations": true,
+          "t-stock": true,
+          "t-warehouses": true
+        },
+        "/p/inventory-ledger": {
+          "filters": true,
+          "ledger": true
+        },
+        "/p/inventory-master-data": {
+          "g-categories": {
+            "edit": true,
+            "toggle": true
+          },
+          "g-uoms": {
+            "edit": true,
+            "toggle": true
+          },
+          "g-warehouses": {
+            "edit": true,
+            "toggle": true
+          },
+          "new-categories": true,
+          "new-uoms": true,
+          "new-warehouses": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

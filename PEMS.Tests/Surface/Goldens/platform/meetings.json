@@ -1,0 +1,1405 @@
+{
+  "addresses": {
+    "/p/meetings": {
+      "key": "meetings",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "new",
+        "meetings"
+      ],
+      "parts": {
+        "meetings": {
+          "columnOrder": [
+            "title",
+            "meetingDate",
+            "location",
+            "organizerName",
+            "projectName",
+            "status",
+            "attendeeCount",
+            "actionItemCount",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/meeting-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "actionItemCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Action items",
+                "fa": "اقدام‌ها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "actionItemCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "attendeeCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Attendees",
+                "fa": "حاضران"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "attendeeCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "location": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Location",
+                "fa": "محل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "location",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "meetingDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "meetingDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 150
+            },
+            "organizerName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Organizer",
+                "fa": "برگزارکننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "organizerName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "projectName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "projectName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/meeting-list"
+          }
+        },
+        "new": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/meeting-create"
+          }
+        }
+      },
+      "route": "meetings",
+      "title": {
+        "en": "Meetings",
+        "fa": "جلسات"
+      }
+    },
+    "redirect /meetings": {
+      "declared": "/p/meetings",
+      "definition": "meetings",
+      "goesTo": "/p/meetings",
+      "kind": "redirect",
+      "sample": "/meetings"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "page": [
+      "meetings"
+    ]
+  },
+  "group": "platform/meetings",
+  "menus": {
+    "proj.meetings": {
+      "kind": "Link",
+      "order": 20,
+      "parent": "sec.projctrl",
+      "rule": "Always",
+      "titleKey": "Meetings",
+      "url": "/p/meetings"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {
+        "proj.meetings": true
+      },
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {
+        "proj.meetings": true
+      },
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {
+        "proj.meetings": true
+      },
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/p/meetings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meetings": {
+          "meetings": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

@@ -1,0 +1,346 @@
+{
+  "addresses": {
+    "/d/teams-grid": {
+      "key": "teams-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "List",
+        "args": {},
+        "model": "Team"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/p/teams": {
+      "key": "teams",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "add",
+        "chart",
+        "teams"
+      ],
+      "parts": {
+        "add": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/team-create"
+          }
+        },
+        "chart": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/team-org-chart"
+          }
+        },
+        "teams": {
+          "columnOrder": [
+            "code",
+            "name",
+            "group",
+            "discipline",
+            "shift",
+            "supervisor",
+            "members",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/team-details?teamId={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 110
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "discipline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "discipline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "group": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Group",
+                "fa": "گروه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "group",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "members": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Members",
+                "fa": "اعضا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "members",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Team",
+                "fa": "تیم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "shift": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Shift",
+                "fa": "شیفت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "shift",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "supervisor": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Supervisor",
+                "fa": "سرپرست"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "supervisor",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/teams-grid"
+          }
+        }
+      },
+      "permission": "Team.View",
+      "route": "teams",
+      "title": {
+        "en": "Maintenance Teams",
+        "fa": "تیم‌های نگهداری"
+      }
+    },
+    "redirect /teams": {
+      "declared": "/p/teams",
+      "definition": "teams",
+      "goesTo": "/p/teams",
+      "kind": "redirect",
+      "sample": "/teams"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "teams-grid"
+    ],
+    "page": [
+      "teams"
+    ]
+  },
+  "group": "platform/teams",
+  "menus": {
+    "cmms.team": {
+      "kind": "Link",
+      "order": 90,
+      "parent": "sec.cmms",
+      "rule": "CmmsItem:Team",
+      "titleKey": "Teams",
+      "url": "/p/teams"
+    }
+  },
+  "roles": {
+    "DisciplineEngineer": {
+      "may": {
+        "/d/teams-grid": true,
+        "/p/teams": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/teams": {
+          "add": true,
+          "chart": true,
+          "teams": {
+            "open": true
+          }
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/teams-grid": true,
+        "/p/teams": true
+      },
+      "menu": {
+        "cmms.team": true
+      },
+      "shows": {
+        "/p/teams": {
+          "add": true,
+          "chart": true,
+          "teams": {
+            "open": true
+          }
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/teams-grid": true,
+        "/p/teams": true
+      },
+      "menu": {
+        "cmms.team": true
+      },
+      "shows": {
+        "/p/teams": {
+          "add": true,
+          "chart": true,
+          "teams": {
+            "open": true
+          }
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/teams-grid": true,
+        "/p/teams": true
+      },
+      "menu": {
+        "cmms.team": true
+      },
+      "shows": {
+        "/p/teams": {
+          "add": true,
+          "chart": true,
+          "teams": {
+            "open": true
+          }
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/teams-grid": true,
+        "/p/teams": true
+      },
+      "menu": {
+        "cmms.team": true
+      },
+      "shows": {
+        "/p/teams": {
+          "add": true,
+          "chart": true,
+          "teams": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/teams-grid": true,
+        "/p/teams": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/teams": {
+          "add": true,
+          "chart": true,
+          "teams": {
+            "open": true
+          }
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

@@ -1,0 +1,542 @@
+{
+  "addresses": {
+    "/p/permits": {
+      "key": "permits",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "new",
+        "permits"
+      ],
+      "parts": {
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "status",
+            "pendingMyApproval"
+          ],
+          "fields": {
+            "pendingMyApproval": {
+              "kind": "text",
+              "label": {
+                "en": "Waiting for my approval (true)",
+                "fa": "منتظر تأیید من (true)"
+              },
+              "name": "pendingMyApproval",
+              "value": "{{params.pendingMyApproval}}"
+            },
+            "status": {
+              "kind": "select",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "name": "status",
+              "options": [
+                {
+                  "label": {
+                    "en": "Draft",
+                    "fa": "پیش‌نویس"
+                  },
+                  "value": "Draft"
+                },
+                {
+                  "label": {
+                    "en": "Submitted",
+                    "fa": "ارسال‌شده"
+                  },
+                  "value": "Submitted"
+                },
+                {
+                  "label": {
+                    "en": "UnderReview",
+                    "fa": "در بررسی"
+                  },
+                  "value": "UnderReview"
+                },
+                {
+                  "label": {
+                    "en": "Approved",
+                    "fa": "تأییدشده"
+                  },
+                  "value": "Approved"
+                },
+                {
+                  "label": {
+                    "en": "Issued",
+                    "fa": "صادرشده"
+                  },
+                  "value": "Issued"
+                },
+                {
+                  "label": {
+                    "en": "Active",
+                    "fa": "فعال"
+                  },
+                  "value": "Active"
+                },
+                {
+                  "label": {
+                    "en": "Suspended",
+                    "fa": "معلق"
+                  },
+                  "value": "Suspended"
+                },
+                {
+                  "label": {
+                    "en": "Closed",
+                    "fa": "بسته"
+                  },
+                  "value": "Closed"
+                },
+                {
+                  "label": {
+                    "en": "Rejected",
+                    "fa": "ردشده"
+                  },
+                  "value": "Rejected"
+                },
+                {
+                  "label": {
+                    "en": "Cancelled",
+                    "fa": "لغوشده"
+                  },
+                  "value": "Cancelled"
+                }
+              ],
+              "value": "{{params.status}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/permits"
+          }
+        },
+        "new": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/permit-create",
+            "blocks[1].href": "/p/permits?pendingMyApproval=true"
+          }
+        },
+        "permits": {
+          "columnOrder": [
+            "permitNumber",
+            "permitType",
+            "title",
+            "status",
+            "currentStage",
+            "waitingSince",
+            "priority",
+            "equipment",
+            "workOrder",
+            "issuer",
+            "receiver",
+            "validFrom",
+            "validTo",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/permit-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "currentStage": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Current stage",
+                "fa": "مرحله‌ی جاری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "currentStage",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "equipment": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipment",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "issuer": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Issuer",
+                "fa": "صادرکننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "issuer",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "permitNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Permit no.",
+                "fa": "شماره مجوز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "permitNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "permitType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "permitType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "priority": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "priority",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            },
+            "receiver": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Receiver",
+                "fa": "دریافت‌کننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "receiver",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "tones": {
+                "Active": "success",
+                "Approved": "info",
+                "Cancelled": "danger",
+                "Closed": "neutral",
+                "Draft": "info",
+                "Issued": "info",
+                "Rejected": "danger",
+                "Revoked": "danger",
+                "Submitted": "info",
+                "Suspended": "warning"
+              },
+              "type": "badge",
+              "width": 110
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            },
+            "validFrom": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "From",
+                "fa": "از"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "validFrom",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 130
+            },
+            "validTo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "To",
+                "fa": "تا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "validTo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 130
+            },
+            "waitingSince": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Waiting since",
+                "fa": "در انتظار از"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "waitingSince",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 170
+            },
+            "workOrder": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Work order",
+                "fa": "دستورکار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "workOrder",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/permit-list?f.status={{params.status|url}}&f.pendingMyApproval={{params.pendingMyApproval|url}}"
+          }
+        }
+      },
+      "permission": "Permit.View",
+      "route": "permits",
+      "title": {
+        "en": "Permits to Work",
+        "fa": "مجوزهای کار"
+      }
+    },
+    "redirect /permits": {
+      "declared": "/p/permits",
+      "definition": "permits",
+      "goesTo": "/p/permits",
+      "kind": "redirect",
+      "sample": "/permits"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "page": [
+      "permits"
+    ]
+  },
+  "group": "platform/permits",
+  "menus": {
+    "cmms.permit": {
+      "kind": "Link",
+      "order": 220,
+      "parent": "sec.cmms",
+      "rule": "CmmsItem:Permit",
+      "titleKey": "Permits",
+      "url": "/p/permits"
+    }
+  },
+  "roles": {
+    "EngineeringManager": {
+      "may": {
+        "/p/permits": true
+      },
+      "menu": {
+        "cmms.permit": true
+      },
+      "shows": {
+        "/p/permits": {
+          "filters": true,
+          "new": true,
+          "permits": {
+            "open": true
+          }
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/p/permits": true
+      },
+      "menu": {
+        "cmms.permit": true
+      },
+      "shows": {
+        "/p/permits": {
+          "filters": true,
+          "new": true,
+          "permits": {
+            "open": true
+          }
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/p/permits": true
+      },
+      "menu": {
+        "cmms.permit": true
+      },
+      "shows": {
+        "/p/permits": {
+          "filters": true,
+          "new": true,
+          "permits": {
+            "open": true
+          }
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/p/permits": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permits": {
+          "filters": true,
+          "new": true,
+          "permits": {
+            "open": true
+          }
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/p/permits": true
+      },
+      "menu": {
+        "cmms.permit": true
+      },
+      "shows": {
+        "/p/permits": {
+          "filters": true,
+          "new": true,
+          "permits": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/permits": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permits": {
+          "filters": true,
+          "new": true,
+          "permits": {
+            "open": true
+          }
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

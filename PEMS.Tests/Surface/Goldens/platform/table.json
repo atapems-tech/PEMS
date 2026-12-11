@@ -1,0 +1,4114 @@
+{
+  "addresses": {
+    "/a/table-extraction-bulk-confirm": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "table-extraction-bulk-confirm",
+      "kind": "action",
+      "parameters": {
+        "action": "BulkConfirm",
+        "args": {
+          "employeeId": "context:employeeId",
+          "selectedRowIds": "field:ids"
+        },
+        "model": "TableExtraction"
+      },
+      "redirect": "/p/table-extraction-review?batchId={batchId}",
+      "success": {
+        "en": "Done.",
+        "fa": "انجام شد."
+      }
+    },
+    "/a/table-extraction-confirm-row": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "table-extraction-confirm-row",
+      "kind": "action",
+      "parameters": {
+        "action": "ConfirmRow",
+        "args": {
+          "employeeId": "context:employeeId",
+          "equipmentId": "field:equipmentId",
+          "rowId": "field:rowId"
+        },
+        "model": "TableExtraction"
+      },
+      "redirect": "/p/table-extraction-review?batchId={batchId}",
+      "success": {
+        "en": "Done.",
+        "fa": "انجام شد."
+      }
+    },
+    "/a/table-extraction-confirm-row-manual": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "table-extraction-confirm-row-manual",
+      "kind": "action",
+      "parameters": {
+        "action": "ConfirmRowManual",
+        "args": {
+          "employeeId": "context:employeeId",
+          "equipmentTagNumber": "field:equipmentTagNumber",
+          "rowId": "field:rowId"
+        },
+        "model": "TableExtraction"
+      },
+      "redirect": "/p/table-extraction-review?batchId={batchId}",
+      "success": {
+        "en": "Done.",
+        "fa": "انجام شد."
+      }
+    },
+    "/a/table-extraction-reject-row": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "table-extraction-reject-row",
+      "kind": "action",
+      "parameters": {
+        "action": "RejectRow",
+        "args": {
+          "comment": "field:comment",
+          "employeeId": "context:employeeId",
+          "rowId": "field:rowId"
+        },
+        "model": "TableExtraction"
+      },
+      "redirect": "/p/table-extraction-review?batchId={batchId}",
+      "success": {
+        "en": "Done.",
+        "fa": "انجام شد."
+      }
+    },
+    "/a/table-extraction-stage": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "table-extraction-stage",
+      "kind": "action",
+      "parameters": {
+        "action": "StageForReview",
+        "args": {
+          "attachmentId": "field:attachmentId",
+          "employeeId": "context:employeeId"
+        },
+        "model": "TableExtraction"
+      },
+      "redirect": "/p/table-extraction-review?batchId={result}",
+      "success": {
+        "en": "Done.",
+        "fa": "انجام شد."
+      }
+    },
+    "/d/table-extraction-analysis": {
+      "key": "table-extraction-analysis",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Analysis",
+        "args": {
+          "attachmentId": "param:attachmentId",
+          "hint": "param:hint",
+          "mode": "param:mode"
+        },
+        "model": "TablePage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/table-extraction-attachments": {
+      "key": "table-extraction-attachments",
+      "kind": "data-source",
+      "parameters": {
+        "computed": [
+          {
+            "expression": "lower(FileExtension) == '.pdf'",
+            "name": "canNoAi"
+          }
+        ],
+        "entity": "DocumentAttachment",
+        "fields": [
+          "AttachmentId",
+          "FileName",
+          "FileExtension",
+          "UploadDate",
+          "AIStatus"
+        ],
+        "limit": 2000,
+        "search": [
+          "FileName",
+          "FileExtension",
+          "AIStatus"
+        ],
+        "sort": [
+          "-UploadDate",
+          "-AttachmentId"
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/table-extraction-batch": {
+      "key": "table-extraction-batch",
+      "kind": "data-source",
+      "parameters": {
+        "counts": [
+          {
+            "entity": "TableExtractionRow",
+            "foreignKey": "TableExtractionBatchId",
+            "name": "unmatched",
+            "where": {
+              "MatchStatus": "Unmatched"
+            }
+          },
+          {
+            "entity": "TableExtractionRow",
+            "foreignKey": "TableExtractionBatchId",
+            "name": "matchedNoInstrument",
+            "where": {
+              "MatchStatus": "MatchedNoInstrument"
+            }
+          },
+          {
+            "entity": "TableExtractionRow",
+            "foreignKey": "TableExtractionBatchId",
+            "name": "matchedHasInstrument",
+            "where": {
+              "MatchStatus": "MatchedHasInstrument"
+            }
+          },
+          {
+            "entity": "TableExtractionRow",
+            "foreignKey": "TableExtractionBatchId",
+            "name": "confirmed",
+            "where": {
+              "MatchStatus": "Confirmed"
+            }
+          },
+          {
+            "entity": "TableExtractionRow",
+            "foreignKey": "TableExtractionBatchId",
+            "name": "rejected",
+            "where": {
+              "MatchStatus": "Rejected"
+            }
+          }
+        ],
+        "entity": "TableExtractionBatch",
+        "fields": [
+          "SourceFileName",
+          "ExtractionMethod",
+          "TotalRows",
+          "CreatedDate"
+        ],
+        "search": []
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/table-extraction-batch-rows": {
+      "key": "table-extraction-batch-rows",
+      "kind": "data-source",
+      "parameters": {
+        "computed": [
+          {
+            "expression": "coalesce(TagNumber, '-')",
+            "name": "tag",
+            "sortable": true
+          },
+          {
+            "expression": "MatchStatus == 'Confirmed' or MatchStatus == 'Rejected'",
+            "name": "reviewed",
+            "sortable": true
+          },
+          {
+            "expression": "if(ResultInstrumentId == null, '', '#' + text(ResultInstrumentId))",
+            "name": "instrument"
+          },
+          {
+            "expression": "MatchStatus == 'MatchedNoInstrument' or MatchStatus == 'MatchedHasInstrument'",
+            "name": "canConfirm"
+          },
+          {
+            "expression": "MatchStatus == 'Unmatched'",
+            "name": "canLink"
+          }
+        ],
+        "entity": "TableExtractionRow",
+        "fields": [
+          "TagNumber",
+          "Description",
+          "JunctionBox",
+          "CableNo",
+          "DcsTagNo",
+          "MatchStatus",
+          "MatchedEquipmentId",
+          "ResultInstrumentId"
+        ],
+        "lookups": [
+          {
+            "entity": "Equipment",
+            "foreignKey": "MatchedEquipmentId",
+            "label": "TagNumber",
+            "name": "equipment"
+          }
+        ],
+        "search": [
+          "TagNumber",
+          "Description",
+          "JunctionBox",
+          "CableNo",
+          "DcsTagNo"
+        ],
+        "sort": [
+          "reviewed",
+          "tag"
+        ],
+        "where": {
+          "TableExtractionBatchId": "param:batchId"
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/table-extraction-rows": {
+      "key": "table-extraction-rows",
+      "kind": "data-source",
+      "parameters": {
+        "action": "AnalysisRows",
+        "args": {
+          "attachmentId": "param:attachmentId",
+          "hint": "param:hint",
+          "mode": "param:mode"
+        },
+        "model": "TablePage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/table-extraction-warnings": {
+      "key": "table-extraction-warnings",
+      "kind": "data-source",
+      "parameters": {
+        "action": "AnalysisWarnings",
+        "args": {
+          "attachmentId": "param:attachmentId",
+          "hint": "param:hint",
+          "mode": "param:mode"
+        },
+        "model": "TablePage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/table-extraction-bulk-confirm": {
+      "fieldOrder": [
+        "ids",
+        "batchId"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Batch",
+            "fa": "بسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "ids": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Rows",
+            "fa": "ردیف‌ها"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "ids",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "table-extraction-bulk-confirm",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/table-extraction-bulk-confirm",
+      "title": {
+        "en": "Confirm the selected rows",
+        "fa": "تأیید ردیف‌های انتخاب‌شده"
+      }
+    },
+    "/f/table-extraction-bulk-confirm/{id}": {
+      "fieldOrder": [
+        "ids",
+        "batchId"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Batch",
+            "fa": "بسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "ids": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Rows",
+            "fa": "ردیف‌ها"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "ids",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "table-extraction-bulk-confirm",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/table-extraction-bulk-confirm",
+      "title": {
+        "en": "Confirm the selected rows",
+        "fa": "تأیید ردیف‌های انتخاب‌شده"
+      }
+    },
+    "/f/table-extraction-confirm-row": {
+      "fieldOrder": [
+        "rowId",
+        "equipmentId",
+        "batchId"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Batch",
+            "fa": "بسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "equipmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Equipment",
+            "fa": "تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rowId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Row",
+            "fa": "ردیف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "rowId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "table-extraction-confirm-row",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/table-extraction-confirm-row",
+      "title": {
+        "en": "Confirm the row",
+        "fa": "تأیید ردیف"
+      }
+    },
+    "/f/table-extraction-confirm-row-manual": {
+      "fieldOrder": [
+        "rowId",
+        "batchId",
+        "equipmentTagNumber"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Batch",
+            "fa": "بسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "equipmentTagNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Equipment tag",
+            "fa": "تگ تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentTagNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rowId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Row",
+            "fa": "ردیف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "rowId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "table-extraction-confirm-row-manual",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/table-extraction-confirm-row-manual",
+      "title": {
+        "en": "Link the row to an equipment",
+        "fa": "اتصال ردیف به تجهیز"
+      }
+    },
+    "/f/table-extraction-confirm-row-manual/{id}": {
+      "fieldOrder": [
+        "rowId",
+        "batchId",
+        "equipmentTagNumber"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Batch",
+            "fa": "بسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "equipmentTagNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Equipment tag",
+            "fa": "تگ تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentTagNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rowId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Row",
+            "fa": "ردیف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "rowId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "table-extraction-confirm-row-manual",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/table-extraction-confirm-row-manual",
+      "title": {
+        "en": "Link the row to an equipment",
+        "fa": "اتصال ردیف به تجهیز"
+      }
+    },
+    "/f/table-extraction-confirm-row/{id}": {
+      "fieldOrder": [
+        "rowId",
+        "equipmentId",
+        "batchId"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Batch",
+            "fa": "بسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "equipmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Equipment",
+            "fa": "تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rowId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Row",
+            "fa": "ردیف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "rowId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "table-extraction-confirm-row",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/table-extraction-confirm-row",
+      "title": {
+        "en": "Confirm the row",
+        "fa": "تأیید ردیف"
+      }
+    },
+    "/f/table-extraction-reject-row": {
+      "fieldOrder": [
+        "rowId",
+        "batchId",
+        "comment"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Batch",
+            "fa": "بسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "comment": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Comment",
+            "fa": "توضیح"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "comment",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rowId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Row",
+            "fa": "ردیف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "rowId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "table-extraction-reject-row",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/table-extraction-reject-row",
+      "title": {
+        "en": "Reject the row",
+        "fa": "رد ردیف"
+      }
+    },
+    "/f/table-extraction-reject-row/{id}": {
+      "fieldOrder": [
+        "rowId",
+        "batchId",
+        "comment"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Batch",
+            "fa": "بسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "comment": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Comment",
+            "fa": "توضیح"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "comment",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rowId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Row",
+            "fa": "ردیف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "rowId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "table-extraction-reject-row",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/table-extraction-reject-row",
+      "title": {
+        "en": "Reject the row",
+        "fa": "رد ردیف"
+      }
+    },
+    "/p/table-extraction": {
+      "key": "table-extraction",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "intro",
+        "list",
+        "list.grid"
+      ],
+      "parts": {
+        "intro": {
+          "component": "content-blocks"
+        },
+        "list": {
+          "columnOrder": [
+            "fileName",
+            "fileExtension",
+            "uploadDate",
+            "aiStatus",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "with-ai",
+                  "label": {
+                    "en": "With ai",
+                    "fa": "با هوش مصنوعی"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/table-extraction-result?attachmentId={id}&mode=ai",
+                  "values": {}
+                },
+                {
+                  "key": "no-ai",
+                  "label": {
+                    "en": "No ai",
+                    "fa": "بدون هوش مصنوعی"
+                  },
+                  "method": "get",
+                  "showWhen": "row.canNoAi == true",
+                  "tone": "secondary",
+                  "url": "/p/table-extraction-result?attachmentId={id}&mode=nai",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 260
+            },
+            "aiStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Ai Status",
+                "fa": "وضعیت هوش مصنوعی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "aiStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "fileExtension": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Extension",
+                "fa": "پسوند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileExtension",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            },
+            "fileName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "File",
+                "fa": "فایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            },
+            "uploadDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Uploaded",
+                "fa": "بارگذاری‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "uploadDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 160
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "url": "/d/table-extraction-attachments"
+          }
+        },
+        "list.grid": {
+          "columnOrder": [
+            "fileName",
+            "fileExtension",
+            "uploadDate",
+            "aiStatus",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "with-ai",
+                  "label": {
+                    "en": "With ai",
+                    "fa": "با هوش مصنوعی"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/table-extraction-result?attachmentId={id}&mode=ai",
+                  "values": {}
+                },
+                {
+                  "key": "no-ai",
+                  "label": {
+                    "en": "No ai",
+                    "fa": "بدون هوش مصنوعی"
+                  },
+                  "method": "get",
+                  "showWhen": "row.canNoAi == true",
+                  "tone": "secondary",
+                  "url": "/p/table-extraction-result?attachmentId={id}&mode=nai",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 260
+            },
+            "aiStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Ai Status",
+                "fa": "وضعیت هوش مصنوعی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "aiStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "fileExtension": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Extension",
+                "fa": "پسوند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileExtension",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            },
+            "fileName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "File",
+                "fa": "فایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            },
+            "uploadDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Uploaded",
+                "fa": "بارگذاری‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "uploadDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 160
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/table-extraction-attachments"
+          }
+        }
+      },
+      "permission": "TableExtraction.View",
+      "route": "table-extraction",
+      "title": {
+        "en": "Table extraction",
+        "fa": "استخراج جدول"
+      }
+    },
+    "/p/table-extraction-result": {
+      "key": "table-extraction-result",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "note",
+        "filters",
+        "head",
+        "stage",
+        "h-warnings",
+        "warnings",
+        "warnings.grid",
+        "h-rows",
+        "rows",
+        "rows.grid"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back",
+            "fa": "بازگشت"
+          },
+          "links": {
+            "href": "/p/table-extraction"
+          }
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "attachmentId",
+            "mode",
+            "hint"
+          ],
+          "fields": {
+            "attachmentId": {
+              "kind": "text",
+              "label": {
+                "en": "File id",
+                "fa": "شناسه فایل"
+              },
+              "name": "attachmentId",
+              "value": "{{params.attachmentId}}"
+            },
+            "hint": {
+              "kind": "text",
+              "label": {
+                "en": "Document hint (optional)",
+                "fa": "راهنمای مدرک (اختیاری)"
+              },
+              "name": "hint",
+              "value": "{{params.hint}}"
+            },
+            "mode": {
+              "kind": "text",
+              "label": {
+                "en": "Mode (ai or nai)",
+                "fa": "حالت (ai یا nai)"
+              },
+              "name": "mode",
+              "value": "{{params.mode}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/table-extraction"
+          }
+        },
+        "h-rows": {
+          "component": "content-blocks"
+        },
+        "h-warnings": {
+          "component": "content-blocks"
+        },
+        "head": {
+          "component": "record-view",
+          "fieldOrder": [
+            "file",
+            "error",
+            "rows",
+            "confidence",
+            "usedOcr",
+            "warnings",
+            "summary",
+            "documentNo",
+            "title",
+            "type",
+            "discipline",
+            "revision",
+            "vendor",
+            "areaUnit",
+            "system"
+          ],
+          "fields": {
+            "areaUnit": {
+              "key": "areaUnit",
+              "label": {
+                "en": "Area / Unit",
+                "fa": "ناحیه / واحد"
+              }
+            },
+            "confidence": {
+              "key": "confidence",
+              "label": {
+                "en": "Confidence",
+                "fa": "اطمینان"
+              }
+            },
+            "discipline": {
+              "key": "discipline",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              }
+            },
+            "documentNo": {
+              "key": "documentNo",
+              "label": {
+                "en": "Document no.",
+                "fa": "شماره مدرک"
+              }
+            },
+            "error": {
+              "key": "error",
+              "label": {
+                "en": "Error",
+                "fa": "خطا"
+              },
+              "wide": true
+            },
+            "file": {
+              "key": "file",
+              "label": {
+                "en": "File",
+                "fa": "فایل"
+              }
+            },
+            "revision": {
+              "key": "revision",
+              "label": {
+                "en": "Revision",
+                "fa": "ویرایش"
+              }
+            },
+            "rows": {
+              "key": "rows",
+              "label": {
+                "en": "Rows extracted",
+                "fa": "ردیف‌های استخراج‌شده"
+              },
+              "type": "number"
+            },
+            "summary": {
+              "key": "summary",
+              "label": {
+                "en": "Summary",
+                "fa": "خلاصه"
+              },
+              "wide": true
+            },
+            "system": {
+              "key": "system",
+              "label": {
+                "en": "System",
+                "fa": "سیستم"
+              }
+            },
+            "title": {
+              "key": "title",
+              "label": {
+                "en": "Title",
+                "fa": "عنوان"
+              }
+            },
+            "type": {
+              "key": "type",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              }
+            },
+            "usedOcr": {
+              "key": "usedOcr",
+              "label": {
+                "en": "Used OCR",
+                "fa": "OCR"
+              }
+            },
+            "vendor": {
+              "key": "vendor",
+              "label": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              }
+            },
+            "warnings": {
+              "key": "warnings",
+              "label": {
+                "en": "Warnings",
+                "fa": "هشدارها"
+              },
+              "type": "number"
+            }
+          }
+        },
+        "note": {
+          "component": "content-blocks"
+        },
+        "rows": {
+          "columnOrder": [
+            "tag",
+            "description",
+            "signal",
+            "junctionBoxTerminal",
+            "cable",
+            "marshalling",
+            "ioCard",
+            "loop",
+            "system",
+            "spare",
+            "remarks",
+            "rawExtra"
+          ],
+          "columns": {
+            "cable": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Cable",
+                "fa": "کابل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "cable",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "ioCard": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Io Card",
+                "fa": "کارت I/O"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "ioCard",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "junctionBoxTerminal": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Junction Box Terminal",
+                "fa": "ترمینال جانکشن باکس"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "junctionBoxTerminal",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "loop": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Loop",
+                "fa": "لوپ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "loop",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "marshalling": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Marshalling",
+                "fa": "مارشالینگ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "marshalling",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "rawExtra": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Raw Extra",
+                "fa": "داده‌ی خام اضافی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rawExtra",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "remarks": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Remarks",
+                "fa": "ملاحظات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "remarks",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "signal": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Signal",
+                "fa": "سیگنال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "signal",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "spare": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Spare",
+                "fa": "قطعه‌ی یدکی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "spare",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 80
+            },
+            "system": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "System",
+                "fa": "سیستم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "system",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "tag": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Tag",
+                "fa": "تگ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "tag",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "def:related-table",
+          "links": {
+            "url": "/d/table-extraction-rows?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}"
+          }
+        },
+        "rows.grid": {
+          "columnOrder": [
+            "tag",
+            "description",
+            "signal",
+            "junctionBoxTerminal",
+            "cable",
+            "marshalling",
+            "ioCard",
+            "loop",
+            "system",
+            "spare",
+            "remarks",
+            "rawExtra"
+          ],
+          "columns": {
+            "cable": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Cable",
+                "fa": "کابل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "cable",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "ioCard": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Io Card",
+                "fa": "کارت I/O"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "ioCard",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "junctionBoxTerminal": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Junction Box Terminal",
+                "fa": "ترمینال جانکشن باکس"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "junctionBoxTerminal",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "loop": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Loop",
+                "fa": "لوپ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "loop",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "marshalling": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Marshalling",
+                "fa": "مارشالینگ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "marshalling",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "rawExtra": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Raw Extra",
+                "fa": "داده‌ی خام اضافی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rawExtra",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "remarks": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Remarks",
+                "fa": "ملاحظات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "remarks",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "signal": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Signal",
+                "fa": "سیگنال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "signal",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "spare": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Spare",
+                "fa": "قطعه‌ی یدکی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "spare",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 80
+            },
+            "system": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "System",
+                "fa": "سیستم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "system",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "tag": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Tag",
+                "fa": "تگ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "tag",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/table-extraction-rows?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}"
+          }
+        },
+        "stage": {
+          "columnOrder": [
+            "success",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "stage",
+                  "label": {
+                    "en": "Stage",
+                    "fa": "مرحله"
+                  },
+                  "method": "post",
+                  "showWhen": "row.canStage == true",
+                  "tone": "secondary",
+                  "url": "/a/table-extraction-stage",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 400
+            },
+            "success": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Success",
+                "fa": "موفق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "success",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "bool",
+              "width": 100
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/table-extraction-analysis?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}"
+          }
+        },
+        "warnings": {
+          "columnOrder": [
+            "warning"
+          ],
+          "columns": {
+            "warning": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Warning",
+                "fa": "هشدار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "warning",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 600
+            }
+          },
+          "component": "def:related-table",
+          "links": {
+            "url": "/d/table-extraction-warnings?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}"
+          }
+        },
+        "warnings.grid": {
+          "columnOrder": [
+            "warning"
+          ],
+          "columns": {
+            "warning": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Warning",
+                "fa": "هشدار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "warning",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 600
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/table-extraction-warnings?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}"
+          }
+        }
+      },
+      "permission": "TableExtraction.View",
+      "problems": {
+        "Instance \"head\": the record cannot be read here.": true
+      },
+      "route": "table-extraction-result",
+      "title": {
+        "en": "Table extraction result",
+        "fa": "نتیجه استخراج جدول"
+      }
+    },
+    "/p/table-extraction-review": {
+      "key": "table-extraction-review",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "head",
+        "list",
+        "list.grid"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back",
+            "fa": "بازگشت"
+          },
+          "links": {
+            "href": "/p/table-extraction"
+          }
+        },
+        "head": {
+          "component": "record-view",
+          "fieldOrder": [
+            "sourceFileName",
+            "tableExtractionBatchId",
+            "extractionMethod",
+            "totalRows",
+            "createdDate",
+            "unmatched",
+            "matchedNoInstrument",
+            "matchedHasInstrument",
+            "confirmed",
+            "rejected"
+          ],
+          "fields": {
+            "confirmed": {
+              "key": "confirmed",
+              "label": {
+                "en": "Confirmed",
+                "fa": "تأییدشده"
+              },
+              "type": "number"
+            },
+            "createdDate": {
+              "key": "createdDate",
+              "label": {
+                "en": "Created",
+                "fa": "ایجاد"
+              },
+              "type": "datetime"
+            },
+            "extractionMethod": {
+              "key": "extractionMethod",
+              "label": {
+                "en": "Method",
+                "fa": "روش"
+              }
+            },
+            "matchedHasInstrument": {
+              "key": "matchedHasInstrument",
+              "label": {
+                "en": "Matched - has Instrument",
+                "fa": "تطبیق‌یافته - دارای Instrument"
+              },
+              "type": "number"
+            },
+            "matchedNoInstrument": {
+              "key": "matchedNoInstrument",
+              "label": {
+                "en": "Matched - no Instrument yet",
+                "fa": "تطبیق‌یافته - هنوز بدون Instrument"
+              },
+              "type": "number"
+            },
+            "rejected": {
+              "key": "rejected",
+              "label": {
+                "en": "Rejected",
+                "fa": "ردشده"
+              },
+              "type": "number"
+            },
+            "sourceFileName": {
+              "key": "sourceFileName",
+              "label": {
+                "en": "File",
+                "fa": "فایل"
+              }
+            },
+            "tableExtractionBatchId": {
+              "key": "tableExtractionBatchId",
+              "label": {
+                "en": "Batch",
+                "fa": "بسته"
+              },
+              "type": "number"
+            },
+            "totalRows": {
+              "key": "totalRows",
+              "label": {
+                "en": "Rows",
+                "fa": "ردیف‌ها"
+              },
+              "type": "number"
+            },
+            "unmatched": {
+              "key": "unmatched",
+              "label": {
+                "en": "Unmatched",
+                "fa": "بدون تطبیق"
+              },
+              "type": "number"
+            }
+          }
+        },
+        "list": {
+          "columnOrder": [
+            "tag",
+            "description",
+            "junctionBox",
+            "cableNo",
+            "dcsTagNo",
+            "matchStatus",
+            "equipment",
+            "instrument",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "confirm",
+                  "label": {
+                    "en": "Confirm",
+                    "fa": "تأیید"
+                  },
+                  "method": "get",
+                  "showWhen": "row.canConfirm == true",
+                  "tone": "secondary",
+                  "url": "/f/table-extraction-confirm-row?rowId={id}&equipmentId={raw.matchedEquipmentId}&batchId={{params.batchId}}",
+                  "values": {}
+                },
+                {
+                  "key": "reject",
+                  "label": {
+                    "en": "Reject",
+                    "fa": "رد"
+                  },
+                  "method": "get",
+                  "showWhen": "row.canConfirm == true",
+                  "tone": "danger",
+                  "url": "/f/table-extraction-reject-row?rowId={id}&batchId={{params.batchId}}",
+                  "values": {}
+                },
+                {
+                  "key": "link",
+                  "label": {
+                    "en": "Link",
+                    "fa": "پیوند"
+                  },
+                  "method": "get",
+                  "showWhen": "row.canLink == true",
+                  "tone": "secondary",
+                  "url": "/f/table-extraction-confirm-row-manual?rowId={id}&batchId={{params.batchId}}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 360
+            },
+            "cableNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Cable No",
+                "fa": "شماره کابل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "cableNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "dcsTagNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Dcs Tag",
+                "fa": "تگ DCS"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "dcsTagNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "equipment": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipment",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            },
+            "instrument": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Instrument",
+                "fa": "ابزار دقیق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "instrument",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 110
+            },
+            "junctionBox": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Junction Box",
+                "fa": "جانکشن باکس"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "junctionBox",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "matchStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "matchStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "tag": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Tag",
+                "fa": "تگ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "tag",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "bulkActions[confirm-selected].formUrl": "/f/table-extraction-bulk-confirm?batchId={{params.batchId|url}}",
+            "url": "/d/table-extraction-batch-rows?f.batchId={{params.batchId|url}}"
+          }
+        },
+        "list.grid": {
+          "columnOrder": [
+            "tag",
+            "description",
+            "junctionBox",
+            "cableNo",
+            "dcsTagNo",
+            "matchStatus",
+            "equipment",
+            "instrument",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "confirm",
+                  "label": {
+                    "en": "Confirm",
+                    "fa": "تأیید"
+                  },
+                  "method": "get",
+                  "showWhen": "row.canConfirm == true",
+                  "tone": "secondary",
+                  "url": "/f/table-extraction-confirm-row?rowId={id}&equipmentId={raw.matchedEquipmentId}&batchId={{params.batchId}}",
+                  "values": {}
+                },
+                {
+                  "key": "reject",
+                  "label": {
+                    "en": "Reject",
+                    "fa": "رد"
+                  },
+                  "method": "get",
+                  "showWhen": "row.canConfirm == true",
+                  "tone": "danger",
+                  "url": "/f/table-extraction-reject-row?rowId={id}&batchId={{params.batchId}}",
+                  "values": {}
+                },
+                {
+                  "key": "link",
+                  "label": {
+                    "en": "Link",
+                    "fa": "پیوند"
+                  },
+                  "method": "get",
+                  "showWhen": "row.canLink == true",
+                  "tone": "secondary",
+                  "url": "/f/table-extraction-confirm-row-manual?rowId={id}&batchId={{params.batchId}}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 360
+            },
+            "cableNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Cable No",
+                "fa": "شماره کابل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "cableNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "dcsTagNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Dcs Tag",
+                "fa": "تگ DCS"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "dcsTagNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "equipment": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipment",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            },
+            "instrument": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Instrument",
+                "fa": "ابزار دقیق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "instrument",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 110
+            },
+            "junctionBox": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Junction Box",
+                "fa": "جانکشن باکس"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "junctionBox",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "matchStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "matchStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "tag": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Tag",
+                "fa": "تگ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "tag",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "bulkActions[confirm-selected].formUrl": "/f/table-extraction-bulk-confirm?batchId={{params.batchId|url}}",
+            "url": "/d/table-extraction-batch-rows?f.batchId={{params.batchId|url}}"
+          }
+        }
+      },
+      "permission": "TableExtraction.View",
+      "problems": {
+        "Instance \"head\": the record cannot be read here.": true
+      },
+      "route": "table-extraction-review",
+      "title": {
+        "en": "Table extraction review",
+        "fa": "بازبینی استخراج جدول"
+      }
+    },
+    "redirect /TableExtraction/Review": {
+      "declared": "/p/table-extraction-review",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/table-extraction-review",
+      "kind": "redirect",
+      "sample": "/TableExtraction/Review"
+    },
+    "redirect /table-extraction": {
+      "declared": "/p/table-extraction",
+      "definition": "table-extraction",
+      "goesTo": "/p/table-extraction",
+      "kind": "redirect",
+      "sample": "/table-extraction"
+    },
+    "redirect /table-extraction-result": {
+      "declared": "/p/table-extraction-result",
+      "definition": "table-extraction-result",
+      "goesTo": "/p/table-extraction-result",
+      "kind": "redirect",
+      "sample": "/table-extraction-result"
+    },
+    "redirect /table-extraction-review": {
+      "declared": "/p/table-extraction-review",
+      "definition": "table-extraction-review",
+      "goesTo": "/p/table-extraction-review",
+      "kind": "redirect",
+      "sample": "/table-extraction-review"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "table-extraction-bulk-confirm",
+      "table-extraction-confirm-row",
+      "table-extraction-confirm-row-manual",
+      "table-extraction-reject-row",
+      "table-extraction-stage"
+    ],
+    "data-source": [
+      "table-extraction-analysis",
+      "table-extraction-attachments",
+      "table-extraction-batch",
+      "table-extraction-batch-rows",
+      "table-extraction-rows",
+      "table-extraction-warnings"
+    ],
+    "form": [
+      "table-extraction-bulk-confirm",
+      "table-extraction-confirm-row",
+      "table-extraction-confirm-row-manual",
+      "table-extraction-reject-row"
+    ],
+    "page": [
+      "table-extraction",
+      "table-extraction-result",
+      "table-extraction-review"
+    ]
+  },
+  "group": "platform/table",
+  "menus": {
+    "admin.tables": {
+      "kind": "Link",
+      "order": 40,
+      "parent": "admin.sub.ai",
+      "rule": "Module:Administration&Perm:TableExtraction.View",
+      "titleKey": "Table Extraction",
+      "url": "/p/table-extraction"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/table-extraction-bulk-confirm": true,
+        "/a/table-extraction-confirm-row": true,
+        "/a/table-extraction-confirm-row-manual": true,
+        "/a/table-extraction-reject-row": true,
+        "/a/table-extraction-stage": true,
+        "/d/table-extraction-analysis": true,
+        "/d/table-extraction-attachments": true,
+        "/d/table-extraction-batch": true,
+        "/d/table-extraction-batch-rows": true,
+        "/d/table-extraction-rows": true,
+        "/d/table-extraction-warnings": true,
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true,
+        "/p/table-extraction": true,
+        "/p/table-extraction-result": true,
+        "/p/table-extraction-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/table-extraction": {
+          "intro": true,
+          "list": {
+            "no-ai": true,
+            "with-ai": true
+          },
+          "list.grid": {
+            "no-ai": true,
+            "with-ai": true
+          }
+        },
+        "/p/table-extraction-result": {
+          "back": true,
+          "filters": true,
+          "h-rows": true,
+          "h-warnings": true,
+          "head": true,
+          "note": true,
+          "rows": true,
+          "rows.grid": true,
+          "stage": {
+            "stage": true
+          },
+          "warnings": true,
+          "warnings.grid": true
+        },
+        "/p/table-extraction-review": {
+          "back": true,
+          "head": true,
+          "list": {
+            "confirm": true,
+            "link": true,
+            "reject": true
+          },
+          "list.grid": {
+            "confirm": true,
+            "link": true,
+            "reject": true
+          }
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/d/table-extraction-attachments": true,
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/table-extraction-bulk-confirm": true,
+        "/a/table-extraction-confirm-row": true,
+        "/a/table-extraction-confirm-row-manual": true,
+        "/a/table-extraction-reject-row": true,
+        "/a/table-extraction-stage": true,
+        "/d/table-extraction-analysis": true,
+        "/d/table-extraction-attachments": true,
+        "/d/table-extraction-batch": true,
+        "/d/table-extraction-batch-rows": true,
+        "/d/table-extraction-rows": true,
+        "/d/table-extraction-warnings": true,
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true,
+        "/p/table-extraction": true,
+        "/p/table-extraction-result": true,
+        "/p/table-extraction-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/table-extraction": {
+          "intro": true,
+          "list": {
+            "no-ai": true,
+            "with-ai": true
+          },
+          "list.grid": {
+            "no-ai": true,
+            "with-ai": true
+          }
+        },
+        "/p/table-extraction-result": {
+          "back": true,
+          "filters": true,
+          "h-rows": true,
+          "h-warnings": true,
+          "head": true,
+          "note": true,
+          "rows": true,
+          "rows.grid": true,
+          "stage": {
+            "stage": true
+          },
+          "warnings": true,
+          "warnings.grid": true
+        },
+        "/p/table-extraction-review": {
+          "back": true,
+          "head": true,
+          "list": {
+            "confirm": true,
+            "link": true,
+            "reject": true
+          },
+          "list.grid": {
+            "confirm": true,
+            "link": true,
+            "reject": true
+          }
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/table-extraction-bulk-confirm": true,
+        "/a/table-extraction-confirm-row": true,
+        "/a/table-extraction-confirm-row-manual": true,
+        "/a/table-extraction-reject-row": true,
+        "/a/table-extraction-stage": true,
+        "/d/table-extraction-analysis": true,
+        "/d/table-extraction-attachments": true,
+        "/d/table-extraction-batch": true,
+        "/d/table-extraction-batch-rows": true,
+        "/d/table-extraction-rows": true,
+        "/d/table-extraction-warnings": true,
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true,
+        "/p/table-extraction": true,
+        "/p/table-extraction-result": true,
+        "/p/table-extraction-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/table-extraction": {
+          "intro": true,
+          "list": {
+            "no-ai": true,
+            "with-ai": true
+          },
+          "list.grid": {
+            "no-ai": true,
+            "with-ai": true
+          }
+        },
+        "/p/table-extraction-result": {
+          "back": true,
+          "filters": true,
+          "h-rows": true,
+          "h-warnings": true,
+          "head": true,
+          "note": true,
+          "rows": true,
+          "rows.grid": true,
+          "stage": {
+            "stage": true
+          },
+          "warnings": true,
+          "warnings.grid": true
+        },
+        "/p/table-extraction-review": {
+          "back": true,
+          "head": true,
+          "list": {
+            "confirm": true,
+            "link": true,
+            "reject": true
+          },
+          "list.grid": {
+            "confirm": true,
+            "link": true,
+            "reject": true
+          }
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/table-extraction-bulk-confirm": true,
+        "/a/table-extraction-confirm-row": true,
+        "/a/table-extraction-confirm-row-manual": true,
+        "/a/table-extraction-reject-row": true,
+        "/a/table-extraction-stage": true,
+        "/d/table-extraction-analysis": true,
+        "/d/table-extraction-attachments": true,
+        "/d/table-extraction-batch": true,
+        "/d/table-extraction-batch-rows": true,
+        "/d/table-extraction-rows": true,
+        "/d/table-extraction-warnings": true,
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true,
+        "/p/table-extraction": true,
+        "/p/table-extraction-result": true,
+        "/p/table-extraction-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/table-extraction": {
+          "intro": true,
+          "list": {
+            "no-ai": true,
+            "with-ai": true
+          },
+          "list.grid": {
+            "no-ai": true,
+            "with-ai": true
+          }
+        },
+        "/p/table-extraction-result": {
+          "back": true,
+          "filters": true,
+          "h-rows": true,
+          "h-warnings": true,
+          "head": true,
+          "note": true,
+          "rows": true,
+          "rows.grid": true,
+          "stage": {
+            "stage": true
+          },
+          "warnings": true,
+          "warnings.grid": true
+        },
+        "/p/table-extraction-review": {
+          "back": true,
+          "head": true,
+          "list": {
+            "confirm": true,
+            "link": true,
+            "reject": true
+          },
+          "list.grid": {
+            "confirm": true,
+            "link": true,
+            "reject": true
+          }
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/table-extraction-bulk-confirm": true,
+        "/a/table-extraction-confirm-row": true,
+        "/a/table-extraction-confirm-row-manual": true,
+        "/a/table-extraction-reject-row": true,
+        "/a/table-extraction-stage": true,
+        "/d/table-extraction-analysis": true,
+        "/d/table-extraction-attachments": true,
+        "/d/table-extraction-batch": true,
+        "/d/table-extraction-batch-rows": true,
+        "/d/table-extraction-rows": true,
+        "/d/table-extraction-warnings": true,
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true,
+        "/p/table-extraction": true,
+        "/p/table-extraction-result": true,
+        "/p/table-extraction-review": true
+      },
+      "menu": {
+        "admin.tables": true
+      },
+      "shows": {
+        "/p/table-extraction": {
+          "intro": true,
+          "list": {
+            "no-ai": true,
+            "with-ai": true
+          },
+          "list.grid": {
+            "no-ai": true,
+            "with-ai": true
+          }
+        },
+        "/p/table-extraction-result": {
+          "back": true,
+          "filters": true,
+          "h-rows": true,
+          "h-warnings": true,
+          "head": true,
+          "note": true,
+          "rows": true,
+          "rows.grid": true,
+          "stage": {
+            "stage": true
+          },
+          "warnings": true,
+          "warnings.grid": true
+        },
+        "/p/table-extraction-review": {
+          "back": true,
+          "head": true,
+          "list": {
+            "confirm": true,
+            "link": true,
+            "reject": true
+          },
+          "list.grid": {
+            "confirm": true,
+            "link": true,
+            "reject": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/table-extraction-analysis": true,
+        "/d/table-extraction-attachments": true,
+        "/d/table-extraction-batch": true,
+        "/d/table-extraction-batch-rows": true,
+        "/d/table-extraction-rows": true,
+        "/d/table-extraction-warnings": true,
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true,
+        "/p/table-extraction": true,
+        "/p/table-extraction-result": true,
+        "/p/table-extraction-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/table-extraction": {
+          "intro": true,
+          "list": {
+            "no-ai": true,
+            "with-ai": true
+          },
+          "list.grid": {
+            "no-ai": true,
+            "with-ai": true
+          }
+        },
+        "/p/table-extraction-result": {
+          "back": true,
+          "filters": true,
+          "h-rows": true,
+          "h-warnings": true,
+          "head": true,
+          "note": true,
+          "rows": true,
+          "rows.grid": true,
+          "stage": {
+            "stage": true
+          },
+          "warnings": true,
+          "warnings.grid": true
+        },
+        "/p/table-extraction-review": {
+          "back": true,
+          "head": true,
+          "list": {
+            "confirm": true,
+            "link": true,
+            "reject": true
+          },
+          "list.grid": {
+            "confirm": true,
+            "link": true,
+            "reject": true
+          }
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/table-extraction-bulk-confirm": true,
+        "/f/table-extraction-bulk-confirm/{id}": true,
+        "/f/table-extraction-confirm-row": true,
+        "/f/table-extraction-confirm-row-manual": true,
+        "/f/table-extraction-confirm-row-manual/{id}": true,
+        "/f/table-extraction-confirm-row/{id}": true,
+        "/f/table-extraction-reject-row": true,
+        "/f/table-extraction-reject-row/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

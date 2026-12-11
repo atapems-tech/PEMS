@@ -1,0 +1,785 @@
+{
+  "addresses": {
+    "/a/grid-view-delete": {
+      "handler": "grid.view.delete",
+      "key": "grid-view-delete",
+      "kind": "action",
+      "parameters": {}
+    },
+    "/a/grid-view-save": {
+      "handler": "grid.view.save",
+      "key": "grid-view-save",
+      "kind": "action",
+      "parameters": {}
+    },
+    "/d/grid-views": {
+      "key": "grid-views",
+      "kind": "data-source",
+      "parameters": {},
+      "provider": "grid-views",
+      "serves": "grid"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "grid-view-delete",
+      "grid-view-save"
+    ],
+    "data-source": [
+      "grid-views"
+    ]
+  },
+  "group": "platform/grid",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/grid-view-delete": true,
+        "/a/grid-view-save": true,
+        "/d/grid-views": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

@@ -1,0 +1,61 @@
+{
+  "addresses": {
+    "/d/mrq-grid": {
+      "key": "mrq-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "AllQuotations",
+        "model": "MaterialRequisition"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "mrq-grid"
+    ]
+  },
+  "group": "platform/mrq",
+  "menus": {},
+  "roles": {
+    "DisciplineEngineer": {
+      "may": {
+        "/d/mrq-grid": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/mrq-grid": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/mrq-grid": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/mrq-grid": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/mrq-grid": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

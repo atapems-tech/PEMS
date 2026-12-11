@@ -1,0 +1,403 @@
+{
+  "addresses": {
+    "/p/inspections": {
+      "key": "inspections",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "inspections"
+      ],
+      "parts": {
+        "inspections": {
+          "columnOrder": [
+            "tagNumber",
+            "inspectionType",
+            "inspectionDate",
+            "inspector",
+            "measurementValue",
+            "measurementUnit",
+            "lowerLimit",
+            "upperLimit",
+            "conditionStatus",
+            "nextInspectionDate",
+            "dueStatus",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "equipment",
+                  "label": {
+                    "en": "Equipment",
+                    "fa": "تجهیز"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/Equipment/Details/{raw.equipmentId}",
+                  "values": {}
+                },
+                {
+                  "icon": "bi-exclamation-triangle",
+                  "key": "raise",
+                  "label": {
+                    "en": "Raise Work Request",
+                    "fa": "ثبت درخواست کار"
+                  },
+                  "method": "post",
+                  "showWhen": "row.conditionStatus == 'Alert'",
+                  "tone": "danger",
+                  "url": "/a/inspection-raise-work-request",
+                  "values": {
+                    "inspectionRecordId": "{id}"
+                  }
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 190
+            },
+            "conditionStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Condition",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "conditionStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "tones": {
+                "Alert": "danger",
+                "N/A": "neutral",
+                "Normal": "success"
+              },
+              "type": "badge",
+              "width": 110
+            },
+            "dueStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Due status",
+                "fa": "وضعیت سررسید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "dueStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "tones": {
+                "DueSoon": "warning",
+                "N/A": "neutral",
+                "OK": "success",
+                "Overdue": "danger"
+              },
+              "type": "badge",
+              "width": 100
+            },
+            "inspectionDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inspectionDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "inspectionType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inspectionType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "inspector": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Inspector",
+                "fa": "بازرس"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inspector",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "lowerLimit": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Lower",
+                "fa": "حد پایین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "lowerLimit",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "measurementUnit": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "measurementUnit",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 80
+            },
+            "measurementValue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Value",
+                "fa": "مقدار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "measurementValue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "nextInspectionDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Next due",
+                "fa": "سررسید بعدی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "nextInspectionDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "tagNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Tag number",
+                "fa": "شماره تگ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "tagNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "upperLimit": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Upper",
+                "fa": "حد بالا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "upperLimit",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/inspection-fleet"
+          }
+        }
+      },
+      "permission": "Inspection.View",
+      "route": "inspections",
+      "title": {
+        "en": "Inspections",
+        "fa": "بازرسی‌ها"
+      }
+    },
+    "redirect /inspections": {
+      "declared": "/p/inspections",
+      "definition": "inspections",
+      "goesTo": "/p/inspections",
+      "kind": "redirect",
+      "sample": "/inspections"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "page": [
+      "inspections"
+    ]
+  },
+  "group": "platform/inspections",
+  "menus": {
+    "cmms.inspection": {
+      "kind": "Link",
+      "order": 200,
+      "parent": "sec.cmms",
+      "rule": "CmmsItem:Inspection",
+      "titleKey": "Inspections",
+      "url": "/p/inspections"
+    }
+  },
+  "roles": {
+    "EngineeringManager": {
+      "may": {
+        "/p/inspections": true
+      },
+      "menu": {
+        "cmms.inspection": true
+      },
+      "shows": {
+        "/p/inspections": {
+          "inspections": {
+            "equipment": true,
+            "raise": true
+          }
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/p/inspections": true
+      },
+      "menu": {
+        "cmms.inspection": true
+      },
+      "shows": {
+        "/p/inspections": {
+          "inspections": {
+            "equipment": true,
+            "raise": true
+          }
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/p/inspections": true
+      },
+      "menu": {
+        "cmms.inspection": true
+      },
+      "shows": {
+        "/p/inspections": {
+          "inspections": {
+            "equipment": true,
+            "raise": true
+          }
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/p/inspections": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/inspections": {
+          "inspections": {
+            "equipment": true,
+            "raise": true
+          }
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/p/inspections": true
+      },
+      "menu": {
+        "cmms.inspection": true
+      },
+      "shows": {
+        "/p/inspections": {
+          "inspections": {
+            "equipment": true,
+            "raise": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/inspections": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/inspections": {
+          "inspections": {
+            "equipment": true,
+            "raise": true
+          }
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

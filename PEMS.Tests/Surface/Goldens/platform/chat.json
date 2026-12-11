@@ -1,0 +1,1625 @@
+{
+  "addresses": {
+    "/a/chat-ask": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "chat-ask",
+      "kind": "action",
+      "parameters": {
+        "action": "Ask",
+        "args": {
+          "message": "field:message",
+          "userName": "context:userName"
+        },
+        "model": "ChatAssistant"
+      },
+      "redirect": "/p/chat-assistant",
+      "success": {
+        "en": "Answered.",
+        "fa": "پاسخ داده شد."
+      }
+    },
+    "/a/chat-clear": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "chat-clear",
+      "kind": "action",
+      "parameters": {
+        "action": "Clear",
+        "args": {
+          "userName": "context:userName"
+        },
+        "model": "ChatAssistant"
+      },
+      "redirect": "/p/chat-assistant",
+      "success": {
+        "en": "The chat was cleared.",
+        "fa": "گفتگو پاک شد."
+      }
+    },
+    "/d/chat-history-grid": {
+      "key": "chat-history-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "History",
+        "args": {
+          "userName": "context:userName"
+        },
+        "model": "ChatAssistant"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/chat-ask": {
+      "fieldOrder": [
+        "message"
+      ],
+      "fields": {
+        "message": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Question",
+            "fa": "پرسش"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "messages": {
+            "required": {
+              "en": "Type a question.",
+              "fa": "یک پرسش بنویسید."
+            }
+          },
+          "multiple": false,
+          "name": "message",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "chat-ask",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/chat-ask",
+      "title": {
+        "en": "Ask a question about the system...",
+        "fa": "درباره سیستم بپرسید..."
+      }
+    },
+    "/f/chat-ask/{id}": {
+      "fieldOrder": [
+        "message"
+      ],
+      "fields": {
+        "message": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Question",
+            "fa": "پرسش"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "messages": {
+            "required": {
+              "en": "Type a question.",
+              "fa": "یک پرسش بنویسید."
+            }
+          },
+          "multiple": false,
+          "name": "message",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "chat-ask",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/chat-ask",
+      "title": {
+        "en": "Ask a question about the system...",
+        "fa": "درباره سیستم بپرسید..."
+      }
+    },
+    "/p/chat-assistant": {
+      "key": "chat-assistant",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "intro",
+        "chat"
+      ],
+      "parts": {
+        "chat": {
+          "component": "chat-panel"
+        },
+        "intro": {
+          "component": "content-blocks"
+        }
+      },
+      "route": "chat-assistant",
+      "title": {
+        "en": "Engineering Chat Assistant",
+        "fa": "دستیار گفتگوی مهندسی"
+      }
+    },
+    "redirect /chat-assistant": {
+      "declared": "/p/chat-assistant",
+      "definition": "chat-assistant",
+      "goesTo": "/p/chat-assistant",
+      "kind": "redirect",
+      "sample": "/chat-assistant"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "chat-ask",
+      "chat-clear"
+    ],
+    "data-source": [
+      "chat-history-grid"
+    ],
+    "form": [
+      "chat-ask"
+    ],
+    "page": [
+      "chat-assistant"
+    ]
+  },
+  "group": "platform/chat",
+  "menus": {
+    "ai.chat": {
+      "kind": "Link",
+      "order": 40,
+      "parent": "sec.ai",
+      "rule": "Always",
+      "titleKey": "Engineering Chat Assistant",
+      "url": "/p/chat-assistant"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {
+        "ai.chat": true
+      },
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {
+        "ai.chat": true
+      },
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {
+        "ai.chat": true
+      },
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {
+        "ai.chat": true
+      },
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {
+        "ai.chat": true
+      },
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/chat-ask": true,
+        "/a/chat-clear": true,
+        "/d/chat-history-grid": true,
+        "/f/chat-ask": true,
+        "/f/chat-ask/{id}": true,
+        "/p/chat-assistant": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/chat-assistant": {
+          "chat": true,
+          "intro": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

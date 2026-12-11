@@ -1,0 +1,1761 @@
+{
+  "addresses": {
+    "/d/audit-log-grid": {
+      "key": "audit-log-grid",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "AuditLog",
+        "fields": [
+          "AuditLogId",
+          "Timestamp",
+          "EntityName",
+          "EntityKeyValue",
+          "Action",
+          "ChangedFieldsSummary",
+          "UserName",
+          "IsAIAssisted"
+        ],
+        "search": [
+          "EntityName",
+          "EntityKeyValue",
+          "UserName"
+        ],
+        "sort": [
+          "-Timestamp",
+          "-AuditLogId"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/p/audit-log": {
+      "key": "audit-log",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "audit-log-intro",
+        "grid"
+      ],
+      "parts": {
+        "audit-log-intro": {
+          "component": "content-blocks"
+        },
+        "grid": {
+          "columnOrder": [
+            "auditLogId",
+            "timestamp",
+            "entityName",
+            "entityKeyValue",
+            "action",
+            "changedFieldsSummary",
+            "userName",
+            "isAIAssisted"
+          ],
+          "columns": {
+            "action": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Action",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "action",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "auditLogId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "auditLogId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "changedFieldsSummary": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Changed fields",
+                "fa": "فیلدهای تغییریافته"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "changedFieldsSummary",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 420
+            },
+            "entityKeyValue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Key",
+                "fa": "کلید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "entityKeyValue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "entityName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Entity",
+                "fa": "موجودیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "entityName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 170
+            },
+            "isAIAssisted": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "AI assisted",
+                "fa": "با کمک هوش مصنوعی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isAIAssisted",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 130
+            },
+            "timestamp": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "When",
+                "fa": "زمان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "timestamp",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 170
+            },
+            "userName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "User",
+                "fa": "کاربر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "userName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/audit-log-grid"
+          }
+        }
+      },
+      "route": "audit-log",
+      "template": "entity-list",
+      "title": {
+        "en": "Audit log",
+        "fa": "گزارش ممیزی"
+      }
+    },
+    "/p/audit-log-details": {
+      "key": "audit-log-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/p/audit-log"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "auditLogId",
+            "timestamp",
+            "entityName",
+            "entityKeyValue",
+            "action",
+            "changedFieldsSummary",
+            "userName",
+            "isAIAssisted"
+          ],
+          "fields": {
+            "action": {
+              "key": "action",
+              "label": {
+                "en": "Action",
+                "fa": "عملیات"
+              }
+            },
+            "auditLogId": {
+              "key": "auditLogId",
+              "label": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "type": "number"
+            },
+            "changedFieldsSummary": {
+              "key": "changedFieldsSummary",
+              "label": {
+                "en": "Changed fields",
+                "fa": "فیلدهای تغییریافته"
+              }
+            },
+            "entityKeyValue": {
+              "key": "entityKeyValue",
+              "label": {
+                "en": "Key",
+                "fa": "کلید"
+              }
+            },
+            "entityName": {
+              "key": "entityName",
+              "label": {
+                "en": "Entity",
+                "fa": "موجودیت"
+              }
+            },
+            "isAIAssisted": {
+              "key": "isAIAssisted",
+              "label": {
+                "en": "AI assisted",
+                "fa": "با کمک هوش مصنوعی"
+              },
+              "type": "bool"
+            },
+            "timestamp": {
+              "key": "timestamp",
+              "label": {
+                "en": "When",
+                "fa": "زمان"
+              },
+              "type": "datetime"
+            },
+            "userName": {
+              "key": "userName",
+              "label": {
+                "en": "User",
+                "fa": "کاربر"
+              }
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Audit log details",
+        "fa": "جزئیات گزارش ممیزی"
+      }
+    },
+    "redirect /Admin/AuditLog/{*rest}": {
+      "declared": "/p/audit-log",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/audit-log",
+      "kind": "redirect",
+      "sample": "/Admin/AuditLog"
+    },
+    "redirect /audit-log": {
+      "declared": "/p/audit-log",
+      "definition": "audit-log",
+      "goesTo": "/p/audit-log",
+      "kind": "redirect",
+      "sample": "/audit-log"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "audit-log-grid"
+    ],
+    "page": [
+      "audit-log"
+    ]
+  },
+  "group": "platform/audit",
+  "menus": {
+    "admin.auditlog": {
+      "kind": "Link",
+      "order": 10,
+      "parent": "admin.sub.monitoring",
+      "rule": "Module:Administration",
+      "titleKey": "AuditLog",
+      "url": "/p/audit-log"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/audit-log-grid": true,
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {
+        "admin.auditlog": true
+      },
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/p/audit-log": true,
+        "/p/audit-log-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/audit-log": {
+          "audit-log-intro": true,
+          "grid": true
+        },
+        "/p/audit-log-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}
