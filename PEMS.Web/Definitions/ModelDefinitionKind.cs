@@ -1,0 +1,126 @@
+using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
+
+namespace PEMS.Web.Definitions;
+
+/// <summary>
+/// SCRUM-1252 (W1-A of SCRUM-1250, design §3.1, §3.4d): a model, one of the four definition kinds. Key <c>module.model</c> (slugs); its table is always <c>[module].[model]</c>, made by
+/// <see cref="ModelSchemaApplier"/>. Payload: <c>fields</c> (each with <c>slug</c>, <c>type</c>, <c>title</c> in fa and en, and its size), <c>indexes</c>, <c>titleField</c>, <c>workflow</c>.
+/// The model owns every fact about the data; a screen only arranges it.
+/// </summary>
+public sealed class ModelDefinitionKind : IDefinitionKind
+{
+    public const string Kind = SlugKinds.Model;
+
+    public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { "text", "number", "decimal", "date", "datetime", "bool", "user", "file", "choice", "status", "lookup" };
+
+    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow" };
+    private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal)
+        { "slug", "type", "title", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max" };
+    private static readonly HashSet<string> ChoiceProperties = new(StringComparer.Ordinal) { "slug", "title" };
+    private static readonly HashSet<string> IndexProperties = new(StringComparer.Ordinal) { "fields", "unique" };
+
+    public string Key => Kind;
+
+    public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
+    {
+        if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A model is an object.")];
+        var errors = new List<DefinitionFieldError>();
+        KindChecks.UnknownProperties(root, "", Properties, errors);
+        if (root["fields"] is not JsonArray fields) { errors.Add(new("/fields", "required", "Def_Err_Required", "fields is the list of the model's fields.")); return errors; }
+
+        var slugs = new HashSet<string>(StringComparer.Ordinal);
+        var unindexable = new HashSet<string>(StringComparer.Ordinal);
+        for (var i = 0; i < fields.Count; i++)
+        {
+            var at = $"/fields/{i}";
+            if (fields[i] is not JsonObject f) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A field is an object.")); continue; }
+            KindChecks.UnknownProperties(f, at, FieldProperties, errors);
+            var slug = KindChecks.Str(f["slug"]);
+            if (!Slug.IsValid(slug)) errors.Add(new(at + "/slug", "slug", "Def_Err_Type", "slug is lowercase letters, digits and single dashes, a letter first, at most 60 characters."));
+            else if (Slug.IsReserved(SlugKinds.Field, slug!)) errors.Add(new(at + "/slug", "reserved", "Def_Err_Type", $"'{slug}' is a system column of every table."));
+            else if (!slugs.Add(slug!)) errors.Add(new(at + "/slug", "duplicate", "Def_Err_Type", $"Two fields have the slug '{slug}'."));
+            var type = KindChecks.Str(f["type"]);
+            if (type is null || !Types.Contains(type)) errors.Add(new(at + "/type", "unknown-type", "Def_Err_Type", "type is one of " + string.Join(", ", Types.Order(StringComparer.Ordinal)) + "."));
+            if (!KindChecks.IsText(f["title"])) errors.Add(new(at + "/title", "required", "Def_Err_Required", "title is a text in fa and en."));
+            if (f["help"] is { } help && !KindChecks.IsText(help)) errors.Add(new(at + "/help", "wrong-type", "Def_Err_Type", "help is a text in fa and en."));
+            var maxLength = Int(f["maxLength"]);
+            if (f["maxLength"] is not null && maxLength is not (>= 1 and <= 4000)) errors.Add(new(at + "/maxLength", "range", "Def_Err_Type", "maxLength is a whole number from 1 to 4000."));
+            var precision = Int(f["precision"]) ?? 18;
+            var scale = Int(f["scale"]) ?? 2;
+            if (precision is < 1 or > 38 || scale < 0 || scale > precision) errors.Add(new(at + "/precision", "range", "Def_Err_Type", "precision is 1 to 38 and scale 0 to precision."));
+            if (type == "lookup" && !Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(f["target"]), out _, out _, out _))
+                errors.Add(new(at + "/target", "required", "Def_Err_Required", "A lookup names the model it points to as module.model (slugs)."));
+            if (type == "text" && maxLength is null && f["multiline"] is JsonValue ml && ml.TryGetValue<bool>(out var multi) && multi && slug is not null) unindexable.Add(slug);
+            if (f["choices"] is { } choices)
+            {
+                if (choices is not JsonArray list) { errors.Add(new(at + "/choices", "wrong-type", "Def_Err_Type", "choices is a list.")); continue; }
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                for (var c = 0; c < list.Count; c++)
+                {
+                    var cat = $"{at}/choices/{c}";
+                    if (list[c] is not JsonObject choice) { errors.Add(new(cat, "wrong-type", "Def_Err_Type", "A choice is an object.")); continue; }
+                    KindChecks.UnknownProperties(choice, cat, ChoiceProperties, errors);
+                    var cs = KindChecks.Str(choice["slug"]);
+                    if (!Slug.IsValid(cs)) errors.Add(new(cat + "/slug", "slug", "Def_Err_Type", "slug is lowercase letters, digits and single dashes, a letter first, at most 60 characters."));
+                    else if (!seen.Add(cs!)) errors.Add(new(cat + "/slug", "duplicate", "Def_Err_Type", $"Two choices have the slug '{cs}'."));
+                    if (!KindChecks.IsText(choice["title"])) errors.Add(new(cat + "/title", "required", "Def_Err_Required", "title is a text in fa and en."));
+                }
+            }
+        }
+
+        var known = slugs.Concat(Slug.SystemColumns).ToHashSet(StringComparer.Ordinal);
+        if (root["titleField"] is { } tf && (KindChecks.Str(tf) is not { } title || !known.Contains(title))) errors.Add(new("/titleField", "unknown-field", "Def_Err_UnknownField", "titleField is the slug of a field."));
+        if (root["workflow"] is { } wf && !Slug.IsValid(KindChecks.Str(wf))) errors.Add(new("/workflow", "slug", "Def_Err_Type", "workflow is the slug of the model's workflow."));
+        if (root["indexes"] is { } indexesNode)
+        {
+            if (indexesNode is not JsonArray indexes) errors.Add(new("/indexes", "wrong-type", "Def_Err_Type", "indexes is a list."));
+            else
+                for (var i = 0; i < indexes.Count; i++)
+                {
+                    var at = $"/indexes/{i}";
+                    if (indexes[i] is not JsonObject index) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "An index is an object.")); continue; }
+                    KindChecks.UnknownProperties(index, at, IndexProperties, errors);
+                    var names = (index["fields"] as JsonArray ?? []).Select(KindChecks.Str).ToList();
+                    if (names.Count == 0) errors.Add(new(at + "/fields", "required", "Def_Err_Required", "An index names one field or more."));
+                    foreach (var n in names)
+                        if (n is null || !known.Contains(n)) errors.Add(new(at + "/fields", "unknown-field", "Def_Err_UnknownField", $"'{n}' is not a field of the model."));
+                        else if (unindexable.Contains(n)) errors.Add(new(at + "/fields", "unindexable", "Def_Err_Type", $"'{n}' is a long text with no maxLength; it cannot be indexed."));
+                }
+        }
+        return errors;
+    }
+
+    private static int? Int(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out var i) ? i : null;
+
+    /// <summary>The models the lookups point to.</summary>
+    public IReadOnlyList<DefinitionRef> References(string payloadJson)
+    {
+        if (JsonNode.Parse(payloadJson) is not JsonObject root) return [];
+        return (root["fields"] as JsonArray ?? []).OfType<JsonObject>()
+            .Where(f => KindChecks.Str(f["type"]) == "lookup" && KindChecks.Str(f["target"]) is not null)
+            .Select(f => new DefinitionRef(Kind, KindChecks.Str(f["target"])!, "lookup")).Distinct().ToList();
+    }
+}
+
+/// <summary>
+/// SCRUM-1252: a screen, one of the four definition kinds, written only where the default from the model is not good enough. Key <c>module.model.screen</c>, or <c>module.screen</c> for a module
+/// screen. It arranges the model's fields and owns nothing about the data; its arrangement is checked by the screen designer of wave 2. Here: <c>purpose</c> is list, detail, form, dashboard or custom.
+/// </summary>
+public sealed class ScreenDefinitionKind : IDefinitionKind
+{
+    public const string Kind = SlugKinds.Screen;
+    public static readonly IReadOnlyList<string> Purposes = ["list", "detail", "form", "dashboard", "custom"];
+
+    public string Key => Kind;
+
+    public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
+    {
+        if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A screen is an object.")];
+        if (root["purpose"] is { } purpose && (KindChecks.Str(purpose) is not { } p || !Purposes.Contains(p)))
+            return [new("/purpose", "unknown-purpose", "Def_Err_Type", "purpose is one of " + string.Join(", ", Purposes) + ".")];
+        return [];
+    }
+
+    public IReadOnlyList<DefinitionRef> References(string payloadJson) => [];
+}

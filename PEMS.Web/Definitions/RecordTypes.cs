@@ -47,18 +47,7 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     public string? Sortable { get; init; }
 
     /// <summary>The SQL Server column type; every field column allows null (a column added later has no value in the old rows; required is the handlers' rule).</summary>
-    public string SqlType => Type switch
-    {
-        "text" => MaxLength is { } n ? $"nvarchar({n})" : Multiline ? "nvarchar(max)" : "nvarchar(200)",
-        "number" or "lookup" => "int",
-        "decimal" => $"decimal({Precision},{Scale})",
-        "date" => "date",
-        "datetime" => "datetime2",
-        "bool" => "bit",
-        "user" => "nvarchar(256)",
-        "file" => "nvarchar(400)",
-        _ => "nvarchar(100)",   // choice, status
-    };
+    public string SqlType => RecordSql.SqlTypeOf(Type, MaxLength, Multiline, Precision, Scale);
 }
 
 /// <summary>A record type as the engines use it: its key, table, fields, title field and who may read and write it.</summary>
@@ -366,6 +355,23 @@ public static class RecordSql
     }
 
     public static string EnsureSchema => $"IF SCHEMA_ID(N'{Schema}') IS NULL EXEC(N'CREATE SCHEMA [{Schema}]');";
+
+    /// <summary>
+    /// The SQL Server column type of a field type; every field column allows null (a column added later has no value in the old rows; required is the engine's rule). One mapping for the record
+    /// types (schema mod) and the models of the modules (SCRUM-1252, <see cref="ModelSql"/>).
+    /// </summary>
+    public static string SqlTypeOf(string type, int? maxLength, bool multiline, int precision, int scale) => type switch
+    {
+        "text" => maxLength is { } n ? $"nvarchar({n})" : multiline ? "nvarchar(max)" : "nvarchar(200)",
+        "number" or "lookup" => "int",
+        "decimal" => $"decimal({precision},{scale})",
+        "date" => "date",
+        "datetime" => "datetime2",
+        "bool" => "bit",
+        "user" => "nvarchar(256)",
+        "file" => "nvarchar(400)",
+        _ => "nvarchar(100)",   // choice, status
+    };
 
     public static string CreateTable(RecordType type)
     {

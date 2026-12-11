@@ -40,6 +40,9 @@ public static class DefinitionKindExtensions
         services.AddSingleton<IDefinitionKind, HelpArticleKind>();
         // SCRUM-1030: the on/off switch of a module (module/core/{module}.json)
         services.AddSingleton<IDefinitionKind, ModuleDefinitionKind>();
+        // SCRUM-1252 (redesign SCRUM-1250): the model (its table [module].[model] made by ModelSchemaApplier) and the screen, two of the four kinds; module and workflow are above
+        services.AddSingleton<IDefinitionKind, ModelDefinitionKind>();
+        services.AddSingleton<IDefinitionKind, ScreenDefinitionKind>();
         services.AddScoped<RouteTable>();
         // SCRUM-1236: the standard actions of a record type come from the record type and its form
         services.AddScoped<ActionConventions>();
