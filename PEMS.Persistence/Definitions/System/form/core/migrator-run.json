@@ -8,8 +8,8 @@
     "fa": "مرکز مهاجرت: اجرای بسته"
   },
   "description": {
-    "en": "Run a signed package on this installation",
-    "fa": "اجرای بسته امضاشده روی این نصب"
+    "en": "Run a signed package, or a definitions package, on this installation",
+    "fa": "اجرای بستهٔ امضاشده یا بستهٔ تعریف روی این نصب"
   },
   "payload": {
     "id": "migrator-run",

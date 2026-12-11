@@ -201,6 +201,7 @@ builder.Services.AddScoped<PEMS.Application.Interfaces.IDefinitionDesigner, PEMS
 builder.Services.AddScoped<PEMS.Application.Interfaces.IKindDesigner, PEMS.Persistence.Services.KindDesigner>();   // SCRUM-1259: the designers of the redesign kinds (model, workflow, module)
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionKeyedCheck, PEMS.Persistence.Services.ScreenFieldsCheck>();   // SCRUM-1259, design §3.1a: the fields of a screen are its model's
 builder.Services.AddScoped<PEMS.Application.Interfaces.IMigratorCenter, PEMS.Web.Services.MigratorCenter>();   // SCRUM-582
+builder.Services.AddScoped<PEMS.Application.Migration.IDefinitionPackages, PEMS.Web.Services.DefinitionPackages>();   // SCRUM-1272: the one migrator service of definition packages (change sets, export and import, packager, migrator center)
 builder.Services.AddSingleton<PEMS.Web.Definitions.PackageFeedApplier>();   // SCRUM-807: the apply step of a feed, through the entity catalog
 builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.MigratorHistoryGridProvider>();   // SCRUM-814
 builder.Services.AddScoped<PEMS.Application.Interfaces.IPackageBuilder, PEMS.Web.Services.PackageBuilder>();   // SCRUM-584 (signing key only on the vendor deployment)
@@ -367,6 +368,7 @@ builder.Services.AddScoped<PEMS.Web.Definitions.DataSourceExecutor>();
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionService, PEMS.Persistence.Services.DefinitionService>();
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionPublished, PEMS.Persistence.Definitions.AdminDefinitionWriter>();   // SCRUM-1252: a module, model, screen or workflow is written to [admin] (first, so the schema reads it)
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionPublished, PEMS.Web.Definitions.ModelSchemaOnPublish>();   // SCRUM-1252: publishing a module or a model applies its schema
+builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionPublished, PEMS.Web.Definitions.ModuleDataOnPublish>();   // SCRUM-1272: publishing a menu, permission set, record type, reference data or help article applies it at once (before, the migrator did after shipping)
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionPublished, PEMS.Web.Definitions.ModelPermissionsOnPublish>();   // SCRUM-1258: publishing a model or its workflow adds its permissions m.x.read, m.x.write, m.x.{transition}
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionDrafted, PEMS.Persistence.Definitions.ChangeSetDraftTracker>();   // SCRUM-1257: a draft of the four kinds goes into its author's open change set
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionShipper>(sp => (PEMS.Persistence.Services.DefinitionService)sp.GetRequiredService<PEMS.Application.Definitions.IDefinitionService>());
@@ -1172,7 +1174,7 @@ using (var scope = app.Services.CreateScope())
     // SCRUM-579: the definitions that ship with the product go into the definition tables (System origin); the engines read the database only. Idempotent: install and upgrade are the same code.
     await PEMS.Persistence.Seed.SystemDefinitionSeeder.SeedAsync(scope.ServiceProvider);
 
-    // ADR-0017: the module-as-data appliers (record tables, permission sets, reference data, workflows, help articles) in their one order; the migrator center runs the same after a package (SCRUM-767)
+    // ADR-0017: the module-as-data appliers (record tables, permission sets, reference data, workflows, help articles) in their one order; a publish of those kinds runs the same (SCRUM-1272, before: the migrator, SCRUM-767)
     await PEMS.Web.Definitions.ModuleDataAppliers.ApplyAsync(scope.ServiceProvider);
 
     // طبق «PEMS Phase 6B Closure Validation» بند ۳: مکانیزم Development-only برای بازنشانی
@@ -1356,7 +1358,7 @@ using (var scope = app.Services.CreateScope())
     await PEMS.Persistence.Seed.NumberingSchemeSeeder.SeedAsync(scope.ServiceProvider);
 
     // SCRUM-590, B12 (SCRUM-1114, SCRUM-1142): every sidebar item is a published menu definition (the product sidebar is registered in code and the module sections are generated, SCRUM-1246); the ownership rule of the sync is unchanged
-    await PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(scope.ServiceProvider);   // SCRUM-767: the migrator center runs the same after a package
+    await PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(scope.ServiceProvider);   // SCRUM-1272: a menu publish runs the same (before: the migrator center after a package, SCRUM-767)
 }
 
 

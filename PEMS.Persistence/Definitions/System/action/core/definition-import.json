@@ -8,8 +8,8 @@
     "fa": "ورود تعریف‌ها از بسته"
   },
   "description": {
-    "en": "Creates drafts from a package file; nothing is published",
-    "fa": "از فایل بسته پیش‌نویس می‌سازد؛ چیزی منتشر نمی‌شود"
+    "en": "Creates drafts from a package file in your open change set; nothing is published",
+    "fa": "از فایل بسته در بستهٔ تغییر باز شما پیش‌نویس می‌سازد؛ چیزی منتشر نمی‌شود"
   },
   "payload": {
     "kind": "handler",

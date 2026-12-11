@@ -3,8 +3,8 @@ namespace PEMS.Web.Definitions;
 /// <summary>
 /// SCRUM-767: the module-as-data appliers (ADR-0017) in their one order: the record tables, the permission sets (permissions, roles,
 /// default grants), the reference data, the workflows and the help articles. Each is idempotent and additive. The application runs them
-/// at start; the migrator center runs them again after a package shipped definitions, so a grant, a table or a workflow that a package
-/// brings takes effect at once, without a restart or a deploy.
+/// at start; SCRUM-1272: a package's definitions are drafts until they are published, so <see cref="ModuleDataOnPublish"/> runs them after
+/// the publish (before, the migrator center ran them after it shipped definitions), and a grant, a table or a menu takes effect at once.
 /// </summary>
 public static class ModuleDataAppliers
 {
@@ -30,5 +30,37 @@ public static class ModuleDataAppliers
         // SCRUM-985: help articles and reference procedures into the Help Center (customer edits kept)
         problems.AddRange(await HelpArticleApplier.ApplyAsync(services, ct));
         return problems;
+    }
+}
+
+/// <summary>
+/// SCRUM-1272: what the migrator center did after it shipped definitions (SCRUM-767) follows the publish now, because an imported definition stays a draft until it is published: publishing or
+/// rolling back a menu runs the sidebar sync, and a permission set, a record type, reference data or a help article runs the module-data appliers, so it takes effect without a restart. Not inside a
+/// change set (it holds the four kinds, which have their own hooks). Runs in its own scope; problems are logged and the publish stands.
+/// </summary>
+public sealed class ModuleDataOnPublish(IServiceScopeFactory scopes, ILogger<ModuleDataOnPublish>? log = null) : PEMS.Application.Definitions.IDefinitionPublished
+{
+    /// <summary>The kinds whose published definitions the module-data appliers read.</summary>
+    public static readonly IReadOnlySet<string> ApplierKinds = new HashSet<string>(StringComparer.Ordinal) { "permission-set", "record-type", "reference-data", "help-article" };
+
+    public async Task PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default)
+    {
+        if (PEMS.Application.Definitions.DefinitionPublishScope.Current is not null || (kind != "menu" && !ApplierKinds.Contains(kind))) return;
+        try
+        {
+            using var scope = scopes.CreateScope();
+            if (kind == "menu")
+            {
+                var changed = await PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(scope.ServiceProvider, ct);
+                log?.LogInformation("Menu {Key} published by {Actor}: {Changed} sidebar item(s) changed.", key, actor, changed);
+                return;
+            }
+            var problems = await ModuleDataAppliers.ApplyAsync(scope.ServiceProvider, ct);
+            foreach (var problem in problems) log?.LogWarning("Module data after {Kind} {Key} was published: {Problem}", kind, key, problem);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log?.LogError(ex, "What follows the publish of {Kind} {Key} failed; it applies at the next start.", kind, key);
+        }
     }
 }

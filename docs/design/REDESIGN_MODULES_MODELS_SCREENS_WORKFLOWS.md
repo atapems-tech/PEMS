@@ -281,6 +281,7 @@ It stays in its own table, `admin.Workflows`, keyed by (module, model), so it ca
 7. **Still open:** is the named function the only escape hatch for code, and is `survey` the pilot? Both are assumed as yes.
 8. **Module overlaps (owner, 2026-12-11).** For now the rollout uses the module slugs proposed in the rollout plan. SCRUM-1271 audits and proposes improvements separately, at low priority.
 9. **Export and import (owner, 2026-12-11).** One migrator service builds and reads packages. The change-set export and the migrator center both use it. Importing a package puts its definitions into the importer's open change set, so they go through the same check and admin publish.
+   - *Built (SCRUM-1272):* `IDefinitionPackages` is the service. The package is the migrator zip with a new kind, `definitions`, which may be unsigned and is still checksummed. The change-set export, the export of one version, `/f/definition-import`, the vendor packager and the migrator center all use the service. The older `pems.definitions/1` JSON file still imports. The definitions of any migrator package become drafts in the runner's open change set. The schema update and the data feed keep their path. Publishing a menu, permission set, record type, reference data or help article now applies it at once; before, the migrator did this after shipping.
 
 ## 6. Expected result
 

@@ -8,8 +8,8 @@
     "fa": "اجرای بسته"
   },
   "description": {
-    "en": "Runs an install, update or feed package after the confirmation",
-    "fa": "بسته نصب، به‌روزرسانی یا تغذیه داده را پس از تأیید اجرا می‌کند"
+    "en": "Runs an install, update, feed or definitions package after the confirmation; its definitions become drafts in your open change set",
+    "fa": "بستهٔ نصب، به‌روزرسانی، تغذیهٔ داده یا تعریف را پس از تأیید اجرا می‌کند؛ تعریف‌های آن پیش‌نویس‌هایی در بستهٔ تغییر باز شما می‌شوند"
   },
   "payload": {
     "kind": "handler",
