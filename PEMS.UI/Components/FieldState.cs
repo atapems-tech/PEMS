@@ -11,7 +11,8 @@ public sealed record FieldState(string Id, string? DescribedBy, string InputCss,
     public static FieldState From(FieldDescriptor d, bool hasError)
     {
         var id = "f-" + d.Name.Replace('.', '-').Replace('[', '-').Replace(']', '-');
-        var hasHelp = d.HelpText is { IsEmpty: false };
+        // SCRUM-1251: a published slug field always has the fixed-slug hint as help
+        var hasHelp = d.HelpText is { IsEmpty: false } || (d.SlugFrozen && SlugRule.IsSlugField(d));
         var describedBy = hasError ? id + "-error" : hasHelp ? id + "-help" : null;
         return new FieldState(id, describedBy, hasError ? "pems-input pems-input--invalid" : "pems-input", hasError);
     }

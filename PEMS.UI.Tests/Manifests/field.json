@@ -902,6 +902,53 @@
               }
             },
             "additionalProperties": false
+          },
+          "slugFrom": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slugCheck": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "scope": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "taken": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          "slugFrozen": {
+            "type": "boolean"
           }
         },
         "required": [

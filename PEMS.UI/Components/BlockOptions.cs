@@ -151,6 +151,8 @@ public enum ScriptTemplateSet
     ItemRows,
     /// <summary>SCRUM-1022: rendered by a form with side panels (pems-form-panels.js).</summary>
     FormPanels,
+    /// <summary>SCRUM-1251: rendered by a draft slug field with a uniqueness check (pems-slug.js).</summary>
+    Slug,
 }
 
 /// <summary>Inputs of <see cref="PemsScriptTemplates"/>: which script's templates to render into the page.</summary>

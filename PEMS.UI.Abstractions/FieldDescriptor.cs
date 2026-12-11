@@ -184,6 +184,31 @@ public sealed record FieldDescriptor
     /// type check before the post (pems-upload.js); <see cref="Multiple"/> and <see cref="Accept"/> apply as before. Null keeps the plain file input and the output is unchanged.
     /// </summary>
     public FieldUpload? Upload { get; init; }
+    /// <summary>
+    /// SCRUM-1251 (redesign §3.4d, the slug field): the name of the field the slug is made from (the English name). A <see cref="FieldKind.Text"/> field with it is read-only
+    /// and, while the item is a draft, follows that field as it is typed (pems-slug.js; the rule is <c>SlugRule.Make</c>: lowercase, every run of other characters one
+    /// <c>-</c>, no dash at either end, a letter first, at most 60). Null: no slug and the output is unchanged.
+    /// </summary>
+    public string? SlugFrom { get; init; }
+    /// <summary>SCRUM-1251: the slug is checked on the server while the name is typed (debounced); a taken slug is replaced by the free one the server suggests, with a note. Null: no check.</summary>
+    public FieldSlugCheck? SlugCheck { get; init; }
+    /// <summary>SCRUM-1251: the item is published, so the slug is fixed: it no longer follows the name and is not checked, and a fa+en hint under the field says so.</summary>
+    public bool SlugFrozen { get; init; }
+}
+
+/// <summary>
+/// SCRUM-1251: the uniqueness check of a slug field. <see cref="Url"/> is a local data source with its fixed filters (<c>/d/slug-available?f.kind=eq:field</c>,
+/// SCRUM-1252); the page adds the filters <c>f.slug=eq:&lt;slug&gt;</c>, <c>f.self=eq:&lt;the slug the form opened with&gt;</c> (an edited item is not its own sibling) and
+/// one <c>f.&lt;argument&gt;=eq:&lt;value&gt;</c> for each entry of <see cref="Scope"/> (argument name to the name of a field of the form: the module, model or parent
+/// the slug is unique within). The first item of the answer says <c>{ available, suggestion, problem, message }</c>: when <c>available</c> is false the field takes
+/// <c>suggestion</c> (the free slug with <c>-2</c>, <c>-3</c>, ...) and shows <see cref="Taken"/> (<c>{0}</c> the taken slug, <c>{1}</c> the free one; left out: the
+/// built-in fa and en text), or the server's <c>message</c> for another problem (a reserved slug).
+/// </summary>
+public sealed record FieldSlugCheck
+{
+    public required string Url { get; init; }
+    public IReadOnlyDictionary<string, string>? Scope { get; init; }
+    public TranslatableText? Taken { get; init; }
 }
 
 /// <summary>

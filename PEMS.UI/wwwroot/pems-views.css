@@ -140,6 +140,9 @@ img.pems-form-panels__preview { min-height: 0; height: auto; object-fit: contain
 .pems-field-watch__candidates { display: flex; flex-wrap: wrap; gap: .25rem; }
 .pems-field-watch__lines { margin: 0; padding-inline-start: 1.1rem; }
 .pems-field-watch__line { margin-block: .1rem; }
+/* SCRUM-1251: the note under a slug field whose slug was taken (pems-slug.js) */
+.pems-field__slug-note { margin-block-start: .25rem; color: var(--bs-warning-text-emphasis, var(--pems-text)); font-size: .8125rem; }
+.pems-field__slug-note[hidden] { display: none; }
 
 /* SCRUM-339: the comments thread and the audit trail. */
 .pems-thread, .pems-thread__replies { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .75rem; }

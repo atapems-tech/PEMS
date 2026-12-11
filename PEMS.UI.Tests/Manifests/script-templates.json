@@ -29,7 +29,8 @@
           "chatAssistant",
           "fieldWatch",
           "itemRows",
-          "formPanels"
+          "formPanels",
+          "slug"
         ]
       },
       "variant": {

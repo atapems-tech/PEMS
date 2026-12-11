@@ -154,6 +154,10 @@
         <template data-pems-template="panel-row"><li class="pems-form-panels__row"><span class="pems-form-panels__label" data-slot="label"></span><span class="pems-form-panels__sub" data-slot="sub"></span></li></template>
         <template data-pems-template="panel-link"><a class="pems-form-panels__label"></a></template>
         break;
+    case ScriptTemplateSet.Slug:
+        @* SCRUM-1251: pems-slug.js (a draft slug field with a check renders this next to itself): the note shown when the slug is taken *@
+        <template data-pems-template="slug-note"><div class="pems-field__slug-note" aria-live="polite" hidden data-slot="text"></div></template>
+        break;
     case ScriptTemplateSet.Shell:
         <template data-pems-template="pems-confirm-dialog"><dialog class="pems-modal pems-modal--small pems-confirm" aria-labelledby="pems-confirm-title" aria-describedby="pems-confirm-message"><div class="pems-modal__panel"><header class="pems-modal__header"><h2 class="pems-modal__title" id="pems-confirm-title"></h2></header><div class="pems-modal__body"><p class="pems-confirm__message" id="pems-confirm-message"></p></div><footer class="pems-modal__footer"><button type="button" class="pems-btn pems-btn--neutral pems-btn--medium" data-pems-confirm-cancel></button><button type="button" class="pems-btn pems-btn--primary pems-btn--medium" data-pems-confirm-ok></button></footer></div></dialog></template>
         <template data-pems-template="pems-error-toasts"><div class="pems-error-toasts" role="region" aria-live="assertive"></div></template>
