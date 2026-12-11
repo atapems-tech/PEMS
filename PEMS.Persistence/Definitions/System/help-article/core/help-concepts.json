@@ -46,8 +46,8 @@
         "type": "Concept",
         "order": 1,
         "title": {
-          "fa": "MDR",
-          "en": "MDR"
+          "fa": "فهرست اصلی مدارک (MDR)",
+          "en": "Master document register (MDR)"
         },
         "summary": {
           "fa": "معمولاً «Master Document Register» طبق قرارداد صنعتی - خودِ PEMS این عبارت را عیناً استفاده می‌کند بدون تعریف بسط آن در کد.",
@@ -193,8 +193,8 @@
         "type": "Concept",
         "order": 7,
         "title": {
-          "fa": "TQ / TSR / RFI",
-          "en": "TQ / TSR / RFI"
+          "fa": "پرسش فنی، درخواست خدمات فنی و درخواست اطلاعات (TQ / TSR / RFI)",
+          "en": "Technical query, technical service request and request for information (TQ / TSR / RFI)"
         },
         "summary": {
           "fa": "یک پرسش رسمی که در طول اجرای مهندسی مطرح می‌شود، توسط یک دیسیپلین مسئول پاسخ داده و توسط ثبت‌کننده تایید می‌شود.",
@@ -387,8 +387,8 @@
         "type": "Concept",
         "order": 15,
         "title": {
-          "fa": "MTBF / MTTR / Availability",
-          "en": "MTBF / MTTR / Availability"
+          "fa": "میانگین زمان بین خرابی‌ها، میانگین زمان تعمیر و دسترس‌پذیری (MTBF / MTTR / Availability)",
+          "en": "Mean time between failures, mean time to repair and availability (MTBF / MTTR / Availability)"
         },
         "summary": {
           "fa": "فرمول‌های دقیقِ مهندسیِ قابلیت‌اطمینانی که PEMS محاسبه می‌کند، و چرا حداقل به ۲ رکورد واقعیِ خرابی نیاز دارند تا معنا داشته باشند.",

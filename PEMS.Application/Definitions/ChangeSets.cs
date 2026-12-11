@@ -12,6 +12,14 @@ public static class ChangeSetStatus
     public static readonly IReadOnlyList<string> All = [Open, Ready, Published, Undone];
 }
 
+/// <summary>SCRUM-1279: the statuses of a definition version in a change set (<c>[admin].[definition-version]</c>): a draft, the published version, a version a later one replaced.</summary>
+public static class ChangeSetItemStatus
+{
+    public const string Draft = "draft", Published = "published", Retired = "retired";
+
+    public static readonly IReadOnlyList<string> All = [Draft, Published, Retired];
+}
+
 /// <summary>A draft of a definition was created, saved or discarded (<see cref="Discarded"/>): what the change set tracker needs to link it to a set.</summary>
 public sealed record DefinitionDraft(string Kind, string Key, string AppKey, int Version, string PayloadJson, string ContentHash, string? Summary, string Actor, bool Discarded = false);
 

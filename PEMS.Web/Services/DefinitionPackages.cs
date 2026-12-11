@@ -99,7 +99,8 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         }
         catch (PackageRefusedException e)
         {
-            return DefinitionPackageFile.Refused(e.Message, $"بسته پذیرفته نشد: {e.Message}");
+            var refused = DefaultTexts.Format("package.refused", e.Message);   // SCRUM-1279: the texts are in default-texts.json
+            return DefinitionPackageFile.Refused(DefaultTexts.In(refused, "en"), DefaultTexts.In(refused, "fa"));
         }
     }
 
@@ -107,7 +108,7 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
     private static DefinitionPackageFile ReadOlderJson(byte[] package)
     {
         ReadOnlySpan<byte> json = package;
-        if (json.StartsWith("﻿"u8)) json = json[3..];   // a byte order mark
+        if (json.StartsWith("\uFEFF"u8)) json = json[3..];   // a byte order mark (written as an escape: the character itself is invisible)
         DefinitionPackageResource? resource;
         try { resource = JsonSerializer.Deserialize<DefinitionPackageResource>(json, Json); }
         catch (JsonException) { resource = null; }
@@ -128,19 +129,12 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         }
         var result = imported.Value!;
         var set = await OpenChangeSetAsync(items, actor, ct);
-        var en = $"Imported as drafts: {result.Created} new, {result.Updated} with a new draft; nothing is published.";
-        var fa = $"به‌صورت پیش‌نویس وارد شد: {result.Created} تازه، {result.Updated} با پیش‌نویس تازه؛ چیزی منتشر نشده است.";
-        if (set is { } id)
-        {
-            en += $" Check and publish change set {id} (/p/change-set?id={id}).";
-            fa += $" بستهٔ تغییر {id} را بررسی و منتشر کنید (/p/change-set?id={id}).";
-        }
-        if (set is null || items.Any(i => !InChangeSet(i)))
-        {
-            en += " Publish the other drafts in the definition workbench.";
-            fa += " پیش‌نویس‌های دیگر را در میزکار تعریف‌ها منتشر کنید.";
-        }
-        return new(true, new(en, fa), result.Created, result.Updated, set);
+        // SCRUM-1279: the texts are in default-texts.json
+        var parts = new List<TranslatableText> { DefaultTexts.Format("package.imported", result.Created, result.Updated) };
+        if (set is { } id) parts.Add(DefaultTexts.Format("package.checkChangeSet", id));
+        if (set is null || items.Any(i => !InChangeSet(i))) parts.Add(DefaultTexts.Text("package.publishOthers"));
+        string Joined(string lang) => string.Join(" ", parts.Select(p => DefaultTexts.In(p, lang)));
+        return new(true, new(Joined("en"), Joined("fa")), result.Created, result.Updated, set);
     }
 
     /// <summary>A draft of a module, model, screen or workflow of the core app joins its author's open change set (<see cref="ChangeSetDraftTracker"/>); other drafts are published one by one.</summary>

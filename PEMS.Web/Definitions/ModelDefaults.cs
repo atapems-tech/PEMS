@@ -338,7 +338,7 @@ public static class ModelDefaults
         if (arrangement.Offers("new") && form.Create)
         {
             args["newUrl"] = model.Address + "/new";
-            args["newLabel"] = arrangement.NewLabel?.DeepClone() ?? T("New", "جدید");   // SCRUM-1270: the screen's label of the new button
+            args["newLabel"] = arrangement.NewLabel?.DeepClone() ?? PEMS.UI.Abstractions.DefaultTexts.Json(PEMS.UI.Abstractions.DefaultTexts.Text("new"));   // SCRUM-1270: the screen's label of the new button
             args["newPermission"] = write;   // SCRUM-1270: shown only to who may save
         }
         if (arrangement.Offers("export")) args["exportUrl"] = "/api" + model.Address + "/export";   // the export needs m.x.read, as the page itself
@@ -380,7 +380,7 @@ public static class ModelDefaults
                 ["backUrl"] = model.Address,
                 ["backLabel"] = T("Back to the list", "بازگشت به فهرست"),
                 ["editHref"] = model.Address + "/{{params.id|url}}/edit",   // SCRUM-1260: the slug address of the edit screen, /m/x/{id}/edit
-                ["editLabel"] = T("Edit", "ویرایش"),
+                ["editLabel"] = PEMS.UI.Abstractions.DefaultTexts.Json(PEMS.UI.Abstractions.DefaultTexts.RowActionLabel("edit")!),   // SCRUM-1279: the standard texts are in default-texts.json
                 ["editPermission"] = ModelRecords.Permission(model.Module, model.Slug, "write"),   // SCRUM-1270: shown only to who may save
             },
         };
