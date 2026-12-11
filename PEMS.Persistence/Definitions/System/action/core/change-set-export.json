@@ -8,8 +8,8 @@
     "fa": "خروجی بستهٔ تغییر"
   },
   "description": {
-    "en": "A published set as one definition package file",
-    "fa": "بستهٔ منتشرشده به‌صورت یک فایل بستهٔ تعریف"
+    "en": "A published set as one definitions package (.zip) for the definition import or the migrator center",
+    "fa": "بستهٔ منتشرشده به‌صورت یک بستهٔ تعریف (‎.zip) برای ورود تعریف‌ها یا مرکز مهاجرت"
   },
   "payload": {
     "kind": "handler",

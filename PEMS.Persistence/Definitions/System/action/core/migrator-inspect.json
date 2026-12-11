@@ -8,8 +8,8 @@
     "fa": "بررسی بسته مهاجرت"
   },
   "description": {
-    "en": "Verifies the signature and shows what the migrator would do",
-    "fa": "امضا را بررسی و کار مهاجرت‌گر را نشان می‌دهد"
+    "en": "Verifies the signature (a definitions package may be unsigned) and the checksums, and shows what the migrator would do",
+    "fa": "امضا (بستهٔ تعریف می‌تواند بی‌امضا باشد) و چکیده‌ها را بررسی و کار مهاجرت‌گر را نشان می‌دهد"
   },
   "payload": {
     "kind": "handler",

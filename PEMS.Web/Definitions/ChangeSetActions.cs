@@ -1,7 +1,7 @@
 using System.Globalization;
-using System.Text.Json;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
+using PEMS.Application.Migration;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Definitions;
 using PEMS.UI.Abstractions;
@@ -214,8 +214,8 @@ public sealed class ChangeSetAction(IServiceScopeFactory scopes, string key) : I
 }
 
 /// <summary>
-/// <c>change-set.export</c>: a published (or undone) set as one definition package (<c>pems.definitions/1</c>, the same file as <c>definition.export</c>), the versions the set published in
-/// publishing order. Imported anywhere through the definition import, it becomes drafts in the importer's open change set and so goes through the same check and publish.
+/// <c>change-set.export</c>: a published (or undone) set as one definitions package of the migrator (SCRUM-1272, through <see cref="IDefinitionPackages"/>), the versions the set published in
+/// publishing order. Imported anywhere through the definition import or the migrator center, it becomes drafts in the importer's open change set and so goes through the same check and publish.
 /// </summary>
 public sealed class ChangeSetExportAction(IServiceScopeFactory scopes) : IActionHandler
 {
@@ -232,21 +232,9 @@ public sealed class ChangeSetExportAction(IServiceScopeFactory scopes) : IAction
         if (set is null) return ChangeSetRows.NoSet;
         if (set.Status is not (ChangeSetStatus.Published or ChangeSetStatus.Undone))
             return ActionOutcome.Refused("id", TranslatableText.Of(("en", "Only a published change set can be exported."), ("fa", "فقط بستهٔ منتشرشده خروجی می‌گیرد.")));
-        var definitions = scope.ServiceProvider.GetRequiredService<IDefinitionService>();
-        var items = new List<DefinitionPackageItemResource>();
-        var format = "pems.definitions/1";
-        foreach (var item in (await ChangeSetTables.ItemsAsync(db, id, ct)).Where(i => i.Status != "draft"))
-        {
-            var defId = await HistoryRows.FindAsync(definitions, item.Reference, ct);
-            var exported = defId is null ? null : await definitions.ExportAsync(defId.Value, item.Version, ct);
-            if (exported is not { Success: true })
-                return ActionOutcome.Refused("id", TranslatableText.Of(("en", $"{item.Reference} version {item.Version} no longer exists."), ("fa", $"نسخهٔ {item.Version} از {item.Reference} دیگر نیست.")));
-            format = exported.Value!.Format;
-            items.AddRange(exported.Value.Items.Select(i => new DefinitionPackageItemResource(i.Kind, i.Key, i.AppKey, JsonDocument.Parse(i.TitleJson).RootElement.Clone(),
-                i.DescriptionJson is null ? null : JsonDocument.Parse(i.DescriptionJson).RootElement.Clone(), JsonDocument.Parse(i.PayloadJson).RootElement.Clone(), i.ContentHash, i.VersionNumber)));
-        }
-        if (items.Count == 0) return ActionOutcome.Refused("id", TranslatableText.Of(("en", "The change set published nothing."), ("fa", "این بسته چیزی منتشر نکرده است.")));
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(new DefinitionPackageResource(format, DateTime.UtcNow, items), PackageJson.Options);
-        return ActionOutcome.Download(new FileResult(bytes, $"change-set-{id}.pems-definition.json", "application/json"));
+        var versions = (await ChangeSetTables.ItemsAsync(db, id, ct)).Where(i => i.Status != "draft").Select(i => new DefinitionVersionRef(i.Reference, i.Version)).ToList();
+        if (versions.Count == 0) return ActionOutcome.Refused("id", TranslatableText.Of(("en", "The change set published nothing."), ("fa", "این بسته چیزی منتشر نکرده است.")));
+        var package = await scope.ServiceProvider.GetRequiredService<IDefinitionPackages>().ExportAsync(versions, $"change-set-{id}", ct);
+        return package.Ok ? ActionOutcome.Download(new FileResult(package.Bytes!, package.FileName, package.ContentType)) : ActionOutcome.Refused("id", PEMS.Web.Services.DefinitionPackages.Text(package.Problem!));
     }
 }

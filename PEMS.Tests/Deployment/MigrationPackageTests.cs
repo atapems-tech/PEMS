@@ -82,6 +82,32 @@ public sealed class MigrationPackageTests : IDisposable
         Assert.Contains("not a package", Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(Encoding.UTF8.GetBytes("hello"), Trust)).Message);
     }
 
+    private static byte[] Unsigned() => MigrationPackageBuilder.Build(PackageKind.Definitions, null, "1.1.0", null, ["page/departments"],
+        [], new Dictionary<string, byte[]> { ["definitions/0001-core.page.departments.json"] = Encoding.UTF8.GetBytes("{\"kind\":\"page\"}") }, null, null);
+
+    [Fact]
+    public void A_definitions_package_may_be_unsigned_and_becomes_an_import_into_the_change_set()   // SCRUM-1272
+    {
+        var package = Unsigned();
+        var (manifest, files, hash) = MigrationPackage.Read(package, new TrustedKeys(new Dictionary<string, string>()));   // no vendor key is needed
+        Assert.False(manifest.IsSigned);
+        Assert.Single(files);
+        Assert.Equal(PackageAction.Import, MigrationPackage.Detect(manifest, hash, Installed()).Action);
+        Assert.Equal(PackageAction.Refused, MigrationPackage.Detect(manifest, hash, Empty()).Action);
+        Assert.Throws<ArgumentException>(() => MigrationPackageBuilder.Build(PackageKind.Feed, null, "1.1.0", null, [], Data(), Files(), null, null));   // only a definitions package may be unsigned
+    }
+
+    [Fact]
+    public void An_unsigned_package_of_another_kind_and_a_definitions_package_with_data_are_refused()   // SCRUM-1272
+    {
+        var asFeed = Rewrite(Unsigned(), z => z["manifest.json"] = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(z["manifest.json"]).Replace("\"definitions\",\"fromVersion\"", "\"feed\",\"fromVersion\"")));
+        Assert.Contains("not signed", Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(asFeed, Trust)).Message);
+        var withData = MigrationPackageBuilder.Build(PackageKind.Definitions, null, "1.1.0", null, [], Data(), Files(), "vendor-1", _vendor);
+        Assert.Contains("only definitions", Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(withData, Trust)).Message);
+        var changed = Rewrite(Unsigned(), z => z["definitions/0001-core.page.departments.json"] = Encoding.UTF8.GetBytes("{\"kind\":\"form\"}"));
+        Assert.Contains("checksum", Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(changed, Trust)).Message);   // unsigned, still checksummed
+    }
+
     [Theory]
     [InlineData("1.10.0", "1.9.0", 1)]
     [InlineData("1.0", "1.0.0", 0)]

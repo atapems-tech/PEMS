@@ -8,14 +8,14 @@
     "fa": "ورود تعریف‌ها"
   },
   "description": {
-    "en": "Upload a package exported from the workbench",
-    "fa": "بارگذاری بسته خروجی میزکار"
+    "en": "Upload a definitions package (a change set or a version exported from the workbench)",
+    "fa": "بارگذاری بستهٔ تعریف (خروجی بستهٔ تغییر یا یک نسخه از میزکار)"
   },
   "payload": {
     "id": "definition-import",
     "title": {
-      "en": "Import definitions (a .json package from the workbench export)",
-      "fa": "ورود تعریف‌ها (بسته json خروجی میزکار)"
+      "en": "Import definitions (a .zip definitions package, or an older .json package); they become drafts in your open change set",
+      "fa": "ورود تعریف‌ها (بستهٔ تعریف ‎.zip یا بستهٔ قدیمی‌تر ‎.json)؛ پیش‌نویس‌هایی در بستهٔ تغییر باز شما می‌شوند"
     },
     "submitLabel": {
       "en": "Import as drafts",

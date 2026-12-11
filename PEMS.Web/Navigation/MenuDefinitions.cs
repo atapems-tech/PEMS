@@ -200,8 +200,8 @@ public sealed record MenuVisibilityItem(string Module, string Key, string? Resou
 
 /// <summary>
 /// SCRUM-767: writes the items of every published <c>menu</c> definition into the sidebar (the ownership rule of
-/// <c>INavigationMenuService.SyncDefaultsAsync</c> is unchanged). The application runs it at start; the migrator center runs it after a
-/// package shipped definitions, so a menu entry a package brings shows without a restart.
+/// <c>INavigationMenuService.SyncDefaultsAsync</c> is unchanged). The application runs it at start; SCRUM-1272: the publish of a menu runs it
+/// (<see cref="PEMS.Web.Definitions.ModuleDataOnPublish"/>), so a menu entry a package brings shows without a restart once its draft is published.
 /// </summary>
 public static class SidebarMenuSync
 {

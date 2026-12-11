@@ -9,8 +9,8 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Services;
 
-/// <summary>The vendor package panel operations (SCRUM-584); see <see cref="IPackageBuilder"/>.</summary>
-public sealed class PackageBuilder(IConfiguration configuration, IDefinitionService definitions, ILogger<PackageBuilder> log, EntityCatalog? catalog = null) : IPackageBuilder
+/// <summary>The vendor package panel operations (SCRUM-584); see <see cref="IPackageBuilder"/>. The definitions of a package are collected and written by the one service of definition packages (SCRUM-1272).</summary>
+public sealed class PackageBuilder(IConfiguration configuration, IDefinitionPackages packages, ILogger<PackageBuilder> log, EntityCatalog? catalog = null) : IPackageBuilder
 {
     public Task<PackageFileResult> BuildFeedAsync(string toVersion, string entity, string mode, string rowsJson, string? keyFields = null)
     {
@@ -104,23 +104,18 @@ public sealed class PackageBuilder(IConfiguration configuration, IDefinitionServ
         }
     }
 
-    /// <summary>The published payload of each listed definition (appKey:kind:key) as a file of the package.</summary>
+    /// <summary>The published version of each listed definition (appKey:kind:key) as a file of the package, through <see cref="IDefinitionPackages"/>.</summary>
     private async Task<(Dictionary<string, byte[]> Files, List<string> Names, string? Error)> DefinitionFilesAsync(string? refs)
     {
-        var files = new Dictionary<string, byte[]>();
-        var names = new List<string>();
+        var versions = new List<DefinitionVersionRef>();
         foreach (var r in (refs ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            var parts = r.Split(':', 3);
-            if (parts.Length != 3) return (new Dictionary<string, byte[]>(), new List<string>(), $"'{r}' is not appKey:kind:key.");
-            var found = (await definitions.ListAsync(new DefinitionListQuery(parts[1], parts[0], parts[2], null, [], 1, 20))).Items.FirstOrDefault(d => d.Kind == parts[1] && d.Key == parts[2] && d.AppKey == parts[0]);
-            if (found is null) return (new Dictionary<string, byte[]>(), new List<string>(), $"The definition {r} does not exist.");
-            var export = await definitions.ExportAsync(found.Id, null);
-            if (!export.Success || export.Value!.Items.Count == 0) return (new Dictionary<string, byte[]>(), new List<string>(), $"The definition {r} has no published version to ship.");
-            files[$"definitions/{parts[0]}.{parts[1]}.{parts[2]}.json"] = JsonSerializer.SerializeToUtf8Bytes(export.Value.Items[0]);
-            names.Add($"{parts[1]}/{parts[2]}");
+            if (r.Split(':', 3).Length != 3) return (new Dictionary<string, byte[]>(), new List<string>(), $"'{r}' is not appKey:kind:key.");
+            versions.Add(new DefinitionVersionRef(r, null));
         }
-        return (files, names, null);
+        var collected = await packages.CollectAsync(versions);
+        if (!collected.Ok) return (new Dictionary<string, byte[]>(), new List<string>(), collected.Problem!.En);
+        return (new Dictionary<string, byte[]>(packages.Files(collected.Items), StringComparer.Ordinal), collected.Items.Select(DefinitionPackages.ManifestName).ToList(), null);
     }
 
     private static PackageFileResult Refuse(string why) => new() { Success = false, Error = why };

@@ -1,25 +1,17 @@
-using System.Text.Json;
-using System.Text.Json.Nodes;
-using PEMS.Application.Definitions;
+using PEMS.Application.Migration;
 using PEMS.UI.Abstractions;
-using PEMS.Web.Api.V1;
+using PEMS.Web.Services;
 
 namespace PEMS.Web.Definitions;
 
 // SCRUM-784 (gap of SCRUM-449): the export and import of definitions as actions, so the history page and an import form are stored definitions over the same service the REST API uses. Export serves the package of one
 // version as a file; import reads an uploaded package file and creates drafts (nothing is published). The rights are the permissions of the action definitions (Definitions.View to export, Definitions.Create to import).
-
-internal static class PackageJson
-{
-    public static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web) { WriteIndented = true };
-
-    private static TranslatableText Text(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-    public static TranslatableText Refused(string en, string fa) => Text(en, fa);
-}
+// SCRUM-1272: both go through the one migrator service of definition packages (IDefinitionPackages): the file is a definitions package of the migrator, and the import puts the drafts into the
+// importer's open change set.
 
 /// <summary>
-/// <c>definition.export</c>: the package of one version of a definition as a JSON file. The posted <c>id</c> is the version reference of the history grid, <c>appKey:kind:key:number</c> (a reference without a number exports
-/// the published version). The file is the package of the REST export (<c>pems.definitions/1</c>, hash-checked), so it imports anywhere.
+/// <c>definition.export</c>: the package of one version of a definition as a file. The posted <c>id</c> is the version reference of the history grid, <c>appKey:kind:key:number</c> (a reference without a number exports
+/// the published version). The file is a definitions package of the migrator (SCRUM-1272), so it imports anywhere through the definition import or the migrator center.
 /// </summary>
 public sealed class DefinitionExportAction(IServiceScopeFactory scopes) : IActionHandler
 {
@@ -39,27 +31,19 @@ public sealed class DefinitionExportAction(IServiceScopeFactory scopes) : IActio
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         if (Parse(invocation.Values.GetValueOrDefault("id")) is not { } target)
-            return ActionOutcome.Refused("id", PackageJson.Refused("Choose a version to export.", "نسخه‌ای برای خروجی انتخاب کنید."));
+            return ActionOutcome.Refused("id", TranslatableText.Of(("en", "Choose a version to export."), ("fa", "نسخه‌ای برای خروجی انتخاب کنید.")));
         using var scope = ActionScope.Open(scopes);
-        var definitions = scope.ServiceProvider.GetRequiredService<IDefinitionService>();
-        var id = await HistoryRows.FindAsync(definitions, target.Reference, ct);
-        if (id is null) return ActionOutcome.Refused("id", PackageJson.Refused("The definition does not exist.", "تعریف وجود ندارد."));
-        var exported = await definitions.ExportAsync(id.Value, target.Version, ct);
-        if (!exported.Success) return ActionOutcome.Refused("id", PackageJson.Refused("That version does not exist.", "این نسخه وجود ندارد."));
-        var package = exported.Value!;
-        var resource = new DefinitionPackageResource(package.Format, DateTime.SpecifyKind(package.ExportedAtUtc, DateTimeKind.Utc), package.Items.Select(i => new DefinitionPackageItemResource(
-            i.Kind, i.Key, i.AppKey, JsonDocument.Parse(i.TitleJson).RootElement.Clone(), i.DescriptionJson is null ? null : JsonDocument.Parse(i.DescriptionJson).RootElement.Clone(),
-            JsonDocument.Parse(i.PayloadJson).RootElement.Clone(), i.ContentHash, i.VersionNumber)).ToList());
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(resource, PackageJson.Options);
-        var first = package.Items.FirstOrDefault();
-        var name = first is null ? "definition.json" : $"{first.AppKey}.{first.Kind}.{first.Key}.v{first.VersionNumber}.pems-definition.json";
-        return ActionOutcome.Download(new FileResult(bytes, name, "application/json"));
+        var parts = target.Reference.Split(':');
+        var stem = $"{parts[0]}.{parts[1]}.{parts[2]}" + (target.Version is { } n ? $".v{n}" : "");
+        var package = await scope.ServiceProvider.GetRequiredService<IDefinitionPackages>().ExportAsync([new DefinitionVersionRef(target.Reference, target.Version)], stem, ct);
+        return package.Ok ? ActionOutcome.Download(new FileResult(package.Bytes!, package.FileName, package.ContentType)) : ActionOutcome.Refused("id", DefinitionPackages.Text(package.Problem!));
     }
 }
 
 /// <summary>
-/// <c>definition.import</c>: reads the uploaded package file (the form field <c>package</c>, up to 5 MB) and creates drafts through the same checks as the REST import (kind, payload, content hash); nothing is published.
-/// The success message says how many definitions were created and how many got a new draft.
+/// <c>definition.import</c>: reads the uploaded package file (the form field <c>package</c>, up to 5 MB), a definitions package of the migrator or an older <c>pems.definitions/1</c> JSON file, and
+/// creates drafts through the same checks as the REST import (kind, payload, content hash); nothing is published. A draft of a module, model, screen or workflow joins the importer's open change
+/// set, and the success message names it. An install, update or feed package is refused: it runs in the migrator center.
 /// </summary>
 public sealed class DefinitionImportAction(IServiceScopeFactory scopes) : IActionHandler
 {
@@ -71,30 +55,27 @@ public sealed class DefinitionImportAction(IServiceScopeFactory scopes) : IActio
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var file = invocation.Files?.FirstOrDefault(f => f.Field == "package");
-        if (file is null) return ActionOutcome.Refused("package", PackageJson.Refused("Choose a package file.", "یک فایل بسته انتخاب کنید."));
-        if (file.Length > MaxBytes) return ActionOutcome.Refused("package", PackageJson.Refused("The package is larger than 5 MB.", "حجم بسته بیش از ۵ مگابایت است."));
+        if (file is null) return ActionOutcome.Refused("package", TranslatableText.Of(("en", "Choose a package file."), ("fa", "یک فایل بسته انتخاب کنید.")));
+        if (file.Length > MaxBytes) return ActionOutcome.Refused("package", TranslatableText.Of(("en", "The package is larger than 5 MB."), ("fa", "حجم بسته بیش از ۵ مگابایت است.")));
 
-        DefinitionPackageResource? resource;
-        try
+        byte[] bytes;
+        await using (var stream = file.Open())
         {
-            await using var stream = file.Open();
-            resource = await JsonSerializer.DeserializeAsync<DefinitionPackageResource>(stream, PackageJson.Options, ct);
+            using var buffer = new MemoryStream();
+            await stream.CopyToAsync(buffer, ct);
+            bytes = buffer.ToArray();
         }
-        catch (JsonException)
-        {
-            return ActionOutcome.Refused("package", PackageJson.Refused("The file is not a definition package.", "این فایل بسته تعریف نیست."));
-        }
-        if (resource is null) return ActionOutcome.Refused("package", PackageJson.Refused("The file is empty.", "فایل خالی است."));
 
         using var scope = ActionScope.Open(scopes);
-        var definitions = scope.ServiceProvider.GetRequiredService<IDefinitionService>();
-        var imported = await definitions.ImportAsync(resource.ToPackage(), invocation.UserName ?? "unknown", ct);
-        if (!imported.Success)
-        {
-            var first = imported.Errors?.FirstOrDefault();
-            var reason = first is null ? imported.Code ?? "refused" : $"{first.Pointer} {first.Message}".Trim();
-            return ActionOutcome.Refused("package", TranslatableText.Literal(reason));
-        }
-        return ActionOutcome.Done(PackageJson.Refused($"Imported: {imported.Value!.Created} created, {imported.Value.Updated} with a new draft.", $"وارد شد: {imported.Value.Created} ایجاد، {imported.Value.Updated} پیش‌نویس جدید."));
+        var packages = scope.ServiceProvider.GetRequiredService<IDefinitionPackages>();
+        var read = packages.Read(bytes);
+        if (!read.Ok) return ActionOutcome.Refused("package", DefinitionPackages.Text(read.Problem!));
+        if (read.Manifest is { Kind: not PackageKind.Definitions } other)
+            return ActionOutcome.Refused("package", TranslatableText.Of(("en", $"This migrator package ({other.Kind.ToString().ToLowerInvariant()}) runs in the migrator center, not here."),
+                ("fa", "این بستهٔ نصب، به‌روزرسانی یا تغذیهٔ مهاجرت است: آن را در مرکز مهاجرت اجرا کنید.")));
+        var imported = await packages.ImportAsync(read.Definitions, invocation.UserName ?? "unknown", ct);
+        return imported.Ok
+            ? ActionOutcome.Done(DefinitionPackages.Text(imported.Message), imported.ChangeSet is { } set ? $"/p/change-set?id={set}" : null)
+            : ActionOutcome.Refused("package", DefinitionPackages.Text(imported.Message));
     }
 }
