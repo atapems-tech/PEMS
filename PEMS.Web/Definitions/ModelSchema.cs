@@ -33,7 +33,7 @@ public sealed record ModelTable(string Module, string Slug, IReadOnlyList<ModelF
     /// <summary>The model of a published <c>model</c> definition (key <c>m.x</c>); null for a key that is not a slug address or a payload that is not an object.</summary>
     public static ModelTable? From(PublishedDefinition definition)
     {
-        if (!Slug.TryParseKey(SlugKinds.Model, definition.Key, out var module, out _, out var slug)) return null;
+        if (!PEMS.Application.Definitions.Slug.TryParseKey(SlugKinds.Model, definition.Key, out var module, out _, out var slug)) return null;
         JsonObject? root;
         try { root = JsonNode.Parse(definition.PayloadJson) as JsonObject; }
         catch (JsonException) { return null; }
@@ -49,7 +49,7 @@ public sealed record ModelTable(string Module, string Slug, IReadOnlyList<ModelF
             {
                 Choices = (f["choices"] as JsonArray ?? []).OfType<JsonObject>().Select(c => KindChecks.Str(c["slug"])).OfType<string>().ToList(),
             })
-            .Where(f => Slug.IsValid(f.Slug)).ToList();
+            .Where(f => PEMS.Application.Definitions.Slug.IsValid(f.Slug)).ToList();
         var indexes = (payload["indexes"] as JsonArray ?? []).OfType<JsonObject>()
             .Select(i => new ModelIndex((i["fields"] as JsonArray ?? []).Select(KindChecks.Str).OfType<string>().ToList(), i["unique"] is JsonValue u && u.TryGetValue<bool>(out var uq) && uq))
             .Where(i => i.Fields.Count > 0).ToList();

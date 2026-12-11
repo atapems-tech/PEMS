@@ -25,7 +25,8 @@ function setup(answers) {
         const text = a.body === undefined ? '' : JSON.stringify(a.body);
         return { status: a.status, ok: a.status >= 200 && a.status < 300, text: async () => text, headers: { get: (n) => (n.toLowerCase() === 'etag' ? a.etag || null : null) } };
     };
-    const context = { window: {}, document, CustomEvent, fetch, URLSearchParams, JSON, Promise, Date, Math, setTimeout, clearTimeout, String, Object, Array, crypto: { randomUUID: () => 'uuid-1' } };
+    const crypto = { randomUUID: () => 'uuid-1' };   // in a browser window.crypto is the global crypto
+    const context = { window: { crypto }, document, CustomEvent, fetch, URLSearchParams, JSON, Promise, Date, Math, setTimeout, clearTimeout, String, Object, Array, crypto };
     vm.createContext(context);
     vm.runInContext(source, context);
     return { client: context.window.PemsDefinitions.create({ base: '/api/v1/definitions' }), requests, events };

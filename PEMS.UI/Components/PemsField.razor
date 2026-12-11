@@ -230,7 +230,7 @@ else
                 break;
             default:
                 @* SCRUM-1013: an icon or a show/hide button sits inside the input; neither: the input alone, the output is unchanged *@
-                if (HasAffix)
+                @if (HasAffix)
                 {
                     <div class="@AffixCss">
                         @DefaultInput(state, placeholderAttr, watchAttr, slugAttr)

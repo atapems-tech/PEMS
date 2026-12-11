@@ -141,7 +141,7 @@ public sealed class ModelDefinitionKind : IDefinitionKind
 /// <summary>
 /// SCRUM-1252: a screen, one of the four definition kinds, written only where the default from the model is not good enough. Key <c>module.model.screen</c>, or <c>module.screen</c> for a module
 /// screen. It arranges the model's fields and owns nothing about the data. Here: <c>purpose</c> is list, detail, form, dashboard or custom; SCRUM-1259 (design §3.1a): fields are named by slug
-(lookup paths allowed) and a property that belongs to the model is refused (<see cref="ScreenFields"/>); the fields against the model are checked with the key by <c>ScreenFieldsCheck</c>.
+/// (lookup paths allowed) and a property that belongs to the model is refused (<see cref="ScreenFields"/>); the fields against the model are checked with the key by <c>ScreenFieldsCheck</c>.
 /// </summary>
 public sealed class ScreenDefinitionKind : IDefinitionKind
 {
@@ -162,9 +162,9 @@ public sealed class ScreenDefinitionKind : IDefinitionKind
         if (root["openLabel"] is { } openLabel) DataSourceDefinitionKind.CheckLabel(openLabel, "/openLabel", errors);
         if (root["titles"] is { } titles)
         {
-            if (titles is not JsonObject modes) errors.Add(new("/titles", "wrong-type", "Def_Err_Type", "titles is { create, edit }, each a text in fa and en."));
+            if (titles is not JsonObject titleTexts) errors.Add(new("/titles", "wrong-type", "Def_Err_Type", "titles is { create, edit }, each a text in fa and en."));
             else
-                foreach (var (mode, text) in modes)
+                foreach (var (mode, text) in titleTexts)
                 {
                     if (mode is not ("create" or "edit")) errors.Add(new("/titles/" + mode, "unknown-property", "Def_Err_UnknownProperty", "titles has create and edit."));
                     else DataSourceDefinitionKind.CheckLabel(text, "/titles/" + mode, errors);

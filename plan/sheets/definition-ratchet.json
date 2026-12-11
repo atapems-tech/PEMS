@@ -40,6 +40,7 @@
     "PEMS.Web.Controllers.FilesController": 3,
     "PEMS.Web.Controllers.FormHostController": 2,
     "PEMS.Web.Controllers.HomeController": 1,
+    "PEMS.Web.Controllers.ModelApiController": 7,
     "PEMS.Web.Controllers.NavigationBadgeController": 1,
     "PEMS.Web.Controllers.PageHostController": 1,
     "PEMS.Web.Controllers.RecoveryCodesController": 2,
