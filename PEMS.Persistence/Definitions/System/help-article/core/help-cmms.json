@@ -1043,8 +1043,8 @@
         "helpKey": "RcmFmea.Index",
         "order": 21,
         "title": {
-          "fa": "نگهداری مبتنی بر قابلیت اطمینان و تحلیل حالت‌های خرابی (RCM / FMEA / FMECA)",
-          "en": "Reliability-centred maintenance and failure mode analysis (RCM / FMEA / FMECA)"
+          "fa": "نگهداری مبتنی بر قابلیت اطمینان و تحلیل حالت‌ها و اثرات خرابی (RCM / FMEA / FMECA)",
+          "en": "Reliability-centered maintenance and failure mode and effects analysis (RCM / FMEA / FMECA)"
         },
         "summary": {
           "fa": "چگونه یک FMEA در سطح کلاس یک تحلیل RCM را تغذیه می‌کند، و چگونه یک تصمیم تاییدشده‌ی RCM به یک استراتژی نگهداری واقعی تبدیل می‌شود.",

@@ -183,7 +183,14 @@ def check_bilingual(kind: str, payload: dict, bad, twins: dict[str, set[str]]) -
         if isinstance(articles, list):
             if not isinstance(payload.get("categoryTitle"), dict):
                 bad("/payload/categoryTitle", "categoryTitle is a text in fa and en")
-            items = [(f"/payload/articles/{i}", a) for i, a in enumerate(articles) if isinstance(a, dict)]
+            if not articles:
+                bad("/payload/articles", "a bundle has at least one article")
+            items = []
+            for i, a in enumerate(articles):
+                if isinstance(a, dict):
+                    items.append((f"/payload/articles/{i}", a))
+                else:
+                    bad(f"/payload/articles/{i}", "an article is an object { code, title, summary, body, ... }")
         else:
             items = [("/payload", payload)]
         for at, article in items:
@@ -333,6 +340,8 @@ def self_test() -> int:
     bundle = lambda *arts: dict(good, kind="help-article", payload={"category": "c", "categoryTitle": {"fa": "د", "en": "C"}, "articles": list(arts)})
     expect(check_definition("help-article/m/a.json", json.dumps(bundle(art)), known_all, True) == [], "a bundle of bilingual help articles passes (SCRUM-1232)")
     expect(any("/articles/1/body" in p for p in check_definition("help-article/m/a.json", json.dumps(bundle(art, dict(art, body="only one language"))), known_all, True)), "a bundled help text in one language refused")
+    expect(any(p.endswith("/payload/articles: a bundle has at least one article") for p in check_definition("help-article/m/a.json", json.dumps(bundle()), known_all, True)), "an empty bundle of help articles refused")
+    expect(any("/payload/articles/1:" in p for p in check_definition("help-article/m/a.json", json.dumps(bundle(art, "not an article")), known_all, True)), "a bundle entry that is not an article object refused")
     for f in fails:
         print("SELF-TEST FAIL:", f)
     print("self-test:", "ok" if not fails else f"{len(fails)} failure(s)")

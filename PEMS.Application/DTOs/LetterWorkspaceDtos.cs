@@ -43,10 +43,26 @@ public class LetterAttentionItemDto
     public int LetterId { get; set; }
     public string LetterNumber { get; set; } = "";
     public string Subject { get; set; } = "";
-    // OverdueReferral | OverdueResponse
+    /// <summary>One of <see cref="LetterAttentionReasons"/>.</summary>
     public string Reason { get; set; } = "";
     public DateTime DueDate { get; set; }
     public int DaysOverdue { get; set; }
+}
+
+/// <summary>SCRUM-1279: why a letter needs attention on the dashboard (its label is the engine text <c>letters.dashboard.{reason}</c>).</summary>
+public static class LetterAttentionReasons
+{
+    public const string OverdueReferral = "OverdueReferral", OverdueResponse = "OverdueResponse";
+
+    public static readonly IReadOnlyList<string> All = [OverdueReferral, OverdueResponse];
+}
+
+/// <summary>SCRUM-1279: the age buckets of the open letters on the dashboard, in days (label <c>letters.dashboard.{bucket}</c>).</summary>
+public static class LetterAgingBuckets
+{
+    public const string UpTo7 = "0-7", UpTo30 = "8-30", UpTo90 = "31-90", Over90 = "90+";
+
+    public static readonly IReadOnlyList<string> All = [UpTo7, UpTo30, UpTo90, Over90];
 }
 
 public class LetterTemplateDto

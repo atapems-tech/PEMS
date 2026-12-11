@@ -213,7 +213,7 @@ public sealed class ChangeSetExportAction(IServiceScopeFactory scopes) : IAction
         if (set is null) return ChangeSetRows.NoSet;
         if (set.Status is not (ChangeSetStatus.Published or ChangeSetStatus.Undone))
             return ActionOutcome.Refused("id", TranslatableText.Of(("en", "Only a published change set can be exported."), ("fa", "فقط بستهٔ منتشرشده خروجی می‌گیرد.")));
-        var versions = (await ChangeSetTables.ItemsAsync(db, id, ct)).Where(i => i.Status != "draft").Select(i => new DefinitionVersionRef(i.Reference, i.Version)).ToList();
+        var versions = (await ChangeSetTables.ItemsAsync(db, id, ct)).Where(i => i.Status != ChangeSetItemStatus.Draft).Select(i => new DefinitionVersionRef(i.Reference, i.Version)).ToList();
         if (versions.Count == 0) return ActionOutcome.Refused("id", TranslatableText.Of(("en", "The change set published nothing."), ("fa", "این بسته چیزی منتشر نکرده است.")));
         var package = await scope.ServiceProvider.GetRequiredService<IDefinitionPackages>().ExportAsync(versions, $"change-set-{id}", ct);
         return package.Ok ? ActionOutcome.Download(new FileResult(package.Bytes!, package.FileName, package.ContentType)) : ActionOutcome.Refused("id", PEMS.Web.Services.DefinitionPackages.Text(package.Problem!));
