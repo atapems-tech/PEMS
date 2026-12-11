@@ -59,7 +59,17 @@ public static class ModelTexts
 
 /// <summary>One field of a model as the derived screens use it.</summary>
 public sealed record ModelFieldInfo(string Slug, string Type, JsonObject Label, JsonObject? Help, bool Required, int? MaxLength, bool Multiline, int Scale, string? Target,
-    IReadOnlyList<(string Slug, JsonObject Label)> Choices, decimal? Min, decimal? Max, string? Default);
+    IReadOnlyList<(string Slug, JsonObject Label)> Choices, decimal? Min, decimal? Max, string? Default)
+{
+    /// <summary>SCRUM-1263: the formula the engine works the field out with (the form shows it read-only and the save does not write it).</summary>
+    public string? Formula { get; init; }
+
+    /// <summary>SCRUM-1263: the roles that may read the field (null = all who read the model); the form hides it from the others.</summary>
+    public IReadOnlyList<string>? ReadRoles { get; init; }
+
+    /// <summary>SCRUM-1263: the roles that may write the field (null = all who write the model); the form shows it read-only to the others.</summary>
+    public IReadOnlyList<string>? WriteRoles { get; init; }
+}
 
 /// <summary>A published model as the derived screens use it: its slugs, title, fields and the hash that versions everything derived from it.</summary>
 public sealed record ModelInfo(string Module, string Slug, JsonObject Title, string? TitleField, IReadOnlyList<ModelFieldInfo> Fields, int Version, string Hash)
@@ -85,7 +95,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
             var defaultText = field.Default is JsonValue dv && dv.GetValueKind() is not JsonValueKind.Null && EntityJson.Str(dv) is not ("$now" or "$utcnow" or "$user")
                 ? (EntityJson.Str(dv) ?? dv.ToJsonString()) : null;
             fields.Add(new ModelFieldInfo(field.Name, field.Type, ModelTexts.Text(fieldKey, node["title"], field.Name, lookup), help, field.Required, field.MaxLength, field.Multiline, field.Scale,
-                field.Target, choices, field.Min, field.Max, defaultText));
+                field.Target, choices, field.Min, field.Max, defaultText) { Formula = field.Compute, ReadRoles = field.ReadRoles?.ToList(), WriteRoles = field.WriteRoles?.ToList() });
         }
         var title = ModelTexts.Text(key, ModelTexts.Parse(model.TitleJson), slug, lookup);
         var titleField = EntityJson.Str(root["titleField"]);
@@ -253,7 +263,7 @@ public static class ModelDefaults
                 ["fields"] = fields,
                 ["backUrl"] = model.Address,
                 ["backLabel"] = T("Back to the list", "بازگشت به فهرست"),
-                ["editUrl"] = "/f/" + model.Key,
+                ["editHref"] = model.Address + "/{{params.id|url}}/edit",   // SCRUM-1260: the slug address of the edit screen, /m/x/{id}/edit
                 ["editLabel"] = T("Edit", "ویرایش"),
             },
         };
@@ -294,13 +304,21 @@ public static class ModelDefaults
                 field["maxLength"] = 256;
                 break;
         }
-        if (f.Required) field["required"] = true;
+        if (f.Required && f.Formula is null) field["required"] = true;
         if (f.Min is { } min) field["min"] = min;
         if (f.Max is { } max) field["max"] = max;
         if (f.Help is { } help) field["helpText"] = help.DeepClone();
         if (f.Default is { } d) field["default"] = d;
+        // SCRUM-1263: a formula is the engine's, shown read-only; the field roles hide the field from who may not read it and lock it for who may not write it (the record engine refuses either way)
+        if (f.Formula is not null) field["readOnly"] = true;
+        if (f.ReadRoles is { Count: > 0 } read) field["visible"] = AnyRole(read);
+        if (f.Formula is null && (f.WriteRoles ?? f.ReadRoles) is { Count: > 0 } write) field["readOnlyWhen"] = "not (" + AnyRole(write) + ")";
         return field;
     }
+
+    /// <summary>SCRUM-1263: the condition "the user has one of <paramref name="roles"/>" in the expression language (ADR-0015), each role a quoted text.</summary>
+    public static string AnyRole(IEnumerable<string> roles)
+        => string.Join(" or ", roles.Select(r => "'" + r.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("'", "\\'", StringComparison.Ordinal) + "' in user.roles"));
 
     /// <summary>The create and edit form <c>/m/x/new</c>, <c>/m/x/{id}/edit</c>: one form with the two modes, every field the model lets a form write (or the arranged ones), saved by <c>m.x.save</c>.</summary>
     public static JsonObject Form(ModelInfo model, ScreenArrangement? arrangement = null, string? id = null)
@@ -346,7 +364,7 @@ public static class ModelDefaults
     public static JsonObject SaveAction(ModelInfo model)
     {
         var map = new JsonObject();
-        foreach (var f in model.Fields.Where(f => FormField(f) is not null)) map[f.Slug] = f.Slug;
+        foreach (var f in model.Fields.Where(f => FormField(f) is not null && f.Formula is null)) map[f.Slug] = f.Slug;   // SCRUM-1263: the engine writes a formula
         return new JsonObject
         {
             ["kind"] = "handler",

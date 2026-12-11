@@ -76,17 +76,39 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
 
     protected static int? Id(ActionInvocation invocation) => int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0 ? id : null;
 
-    /// <summary>Applies the mapped form values to <paramref name="row"/>; the first value that does not fit refuses on its form field.</summary>
-    protected static ActionOutcome? Apply(RecordType type, JsonObject p, ActionInvocation invocation, Dictionary<string, object?> row)
+    /// <summary>
+    /// Applies the mapped form values to <paramref name="row"/>; the first value that does not fit refuses on its form field. SCRUM-1263: a field the user may not write (its read and write roles)
+    /// is left as it is when the post does not carry it or carries its <paramref name="current"/> value (none while the record is new); a post that changes it is refused on its form field.
+    /// </summary>
+    protected static ActionOutcome? Apply(RecordType type, JsonObject p, ActionInvocation invocation, Dictionary<string, object?> row, IReadOnlyDictionary<string, object?>? current = null)
     {
         foreach (var (formField, target) in p["map"] as JsonObject ?? [])
         {
             var field = RecordFields.Of(type, EntityJson.Str(target))!;
+            var locked = type.Field(field.Name) is { } own && !own.CanWrite(invocation.Roles);
+            if (locked && !invocation.Values.ContainsKey(formField)) continue;
             var value = RecordValues.Convert(field, invocation.Values.GetValueOrDefault(formField), invocation.UserName);
+            if (locked)
+            {
+                if (value is not EntityJson.NotConvertible && Same(value, current?.GetValueOrDefault(field.Name))) continue;
+                return ActionOutcome.Refused(formField, Msg("You may not change this field.", "اجازه‌ی تغییر این فیلد را ندارید."));
+            }
             if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(formField, Msg("The value is not valid.", "مقدار معتبر نیست."));
             row[field.Name] = value;
         }
         return null;
+    }
+
+    /// <summary>SCRUM-1263: the same stored value: both empty, the same number, or the same text as the rows show it (dates as ISO text).</summary>
+    public static bool Same(object? a, object? b)
+    {
+        a = RecordValues.Shown(a);
+        b = RecordValues.Shown(b);
+        if (a is null or "") return b is null or "";
+        if (b is null or "") return false;
+        if (a is int or long or short or decimal or double && b is int or long or short or decimal or double)
+            return Convert.ToDecimal(a, CultureInfo.InvariantCulture) == Convert.ToDecimal(b, CultureInfo.InvariantCulture);
+        return string.Equals(EntityJson.Show(a), EntityJson.Show(b), StringComparison.Ordinal);
     }
 
     /// <summary>The required fields (of the record type and of the action) that have no value; refused on the form field that carries it, else for the form.</summary>
@@ -294,6 +316,9 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
         var sourceType = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(source["recordType"]), ct);
         if (sourceType is null || RecordSchemaApplier.SourceUsage("action", p, new Dictionary<string, RecordType> { [sourceType.Key] = sourceType }).Any()) return NotSetUp();
         if (!await RecordAccess.CanReadAsync(services, sourceType, invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not read the template list.", "اجازه‌ی خواندن فهرست الگو را ندارید."));
+        // SCRUM-1263: the copied fields are read from the source and written into the child with the user's field roles
+        if (map.Any(m => sourceType.Field(m.Key) is { } src && !src.CanRead(invocation.Roles) || type.Field(EntityJson.Str(m.Value)) is { } dst && !dst.CanWrite(invocation.Roles)))
+            return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
 
         object? parentId = null;
         if (EntityJson.Str(p["parent"]) is { } parentName)
@@ -359,7 +384,7 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
         if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return NotFound();   // SCRUM-1005
         if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
-        if (Apply(type, p, invocation, changes) is { } invalid) return invalid;
+        if (Apply(type, p, invocation, changes, current) is { } invalid) return invalid;
         if (CheckRequired(type, p, changes, onlyMapped: true) is { } missing) return missing;
         var merged = new Dictionary<string, object?>(current, StringComparer.Ordinal);
         foreach (var (k, v) in changes) merged[k] = v;
@@ -454,6 +479,7 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
     {
         var name = EntityJson.Str(p["field"]) ?? RecordSql.SystemName(type, "isActive");
         if (RecordFields.Of(type, name)?.Type != "bool") return NotSetUp();
+        if (type.Field(name) is { } toggled && !toggled.CanWrite(invocation.Roles)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));   // SCRUM-1263
         if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return NotFound();
         if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return NotFound();   // SCRUM-1005
         if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
@@ -476,6 +502,7 @@ public sealed class RecordFormLoader(IServiceScopeFactory scopes, IHttpContextAc
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var row = await RecordFields.RowAsync(db, type, rowId, ct);
         if (row is null || !await RecordRowAccess.CanSeeAsync(db, type, rowId, roles, http?.HttpContext?.User.Identity?.Name, ct)) return null;   // SCRUM-1005
-        return map.ToDictionary(m => m.Key, m => (string?)EntityJson.Show(RecordValues.Shown(row.GetValueOrDefault(EntityJson.Str(m.Value) ?? ""))), StringComparer.Ordinal);
+        var hidden = type.HiddenFrom(roles);   // SCRUM-1263: a field the user may not read loads empty (the form hides it)
+        return map.ToDictionary(m => m.Key, m => hidden.Contains(EntityJson.Str(m.Value) ?? "") ? null : (string?)EntityJson.Show(RecordValues.Shown(row.GetValueOrDefault(EntityJson.Str(m.Value) ?? ""))), StringComparer.Ordinal);
     }
 }

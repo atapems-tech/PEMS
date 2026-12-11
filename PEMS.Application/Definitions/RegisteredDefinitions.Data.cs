@@ -200,6 +200,10 @@ public static partial class RegisteredDefinitions
                   "type": "string",
                   "description": "Where the edit button goes (the id is added as /{id}); none without it"
                 },
+                "editHref": {
+                  "type": "string",
+                  "description": "SCRUM-1260: the whole address of the edit button, with the id where it belongs, for example /m/x/{{params.id|url}}/edit; used instead of editUrl"
+                },
                 "editLabel": {
                   "type": "text",
                   "description": "The label of the edit button"
@@ -263,6 +267,18 @@ public static partial class RegisteredDefinitions
                     "inputs": {
                       "label": "${editLabel}",
                       "href": "${editUrl}/{{params.id|url}}"
+                    }
+                  },
+                  {
+                    "id": "edit-at",
+                    "if": "${editHref}",
+                    "component": "button",
+                    "settings": {
+                      "tone": "primary"
+                    },
+                    "inputs": {
+                      "label": "${editLabel}",
+                      "href": "${editHref}"
                     }
                   }
                 ]

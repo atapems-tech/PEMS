@@ -300,19 +300,24 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         string[] Names(string key) => (JsonNode.Parse(request.Parameters.GetValueOrDefault(key) ?? "[]") as JsonArray ?? []).Select(x => EntityJson.Str(x) ?? "").ToArray();
         var fields = Names("fields").Append("id").Distinct(StringComparer.Ordinal).ToList();
         if (RecordFields.Unknown(type, fields.Concat(Names("search"))) is { } unknown) throw new GridQueryException($"'{unknown}' is not a field of {type.Key}.");
+        // SCRUM-1263: a field the reader may not read (its read roles) is read as empty and is never filtered, searched or sorted by, so no value of it leaks (grid, detail, export, API)
+        var hidden = type.HiddenFrom(request.Roles);
+        var open = hidden.Count == 0 ? fields : fields.Where(n => !hidden.Contains(n)).ToList();
+        string Read(string n) => hidden.Contains(n) ? "NULL" : RecordFields.Shown(type, n, request.Culture);
 
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);   // SCRUM-1005
         filter.Fixed(JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, request.UserName);
-        foreach (var f in request.Grid.Filters) filter.Column(f, fields);
-        filter.Search(request.Grid.Search, Names("search").Where(s => RecordFields.Of(type, s)!.IsText).ToList());
+        foreach (var f in request.Grid.Filters) filter.Column(f, open);
+        filter.Search(request.Grid.Search, Names("search").Where(s => !hidden.Contains(s) && RecordFields.Of(type, s)!.IsText).ToList());
 
         var sorts = request.Grid.Sort.Count > 0 ? request.Grid.Sort : Names("sort").Select(s => new GridSort(s.TrimStart('-'), s.StartsWith('-'))).ToList();
         var order = new List<string>();
         foreach (var s in sorts.Take(5))
         {
             var name = fields.FirstOrDefault(n => string.Equals(n, s.Field, StringComparison.OrdinalIgnoreCase)) ?? throw new GridQueryException($"'{s.Field}' cannot be sorted.");
+            if (hidden.Contains(name)) continue;   // SCRUM-1263: the order of a hidden field would show its values
             order.Add(RecordFields.Shown(type, name, request.Culture) + (s.Descending ? " DESC" : " ASC"));
         }
         order.Add(RecordSql.Sys(type, "id") + " ASC");   // deterministic paging: a page never repeats a row
@@ -325,7 +330,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             // SCRUM-1034: the whole hierarchy in tree order (at most MaxTreeRows), then the page of it
             var label = EntityJson.Str(tree["label"]) is { } l && fields.Contains(l) ? l : type.TitleField is { } tf && fields.Contains(tf) ? tf : "id";
             var all = new List<object?>(parameters) { MaxTreeRows };
-            var allSql = $"SELECT TOP (@p{all.Count - 1}) {string.Join(", ", fields.Select(n => RecordFields.Shown(type, n, request.Culture)))}{from} ORDER BY {string.Join(", ", order)};";
+            var allSql = $"SELECT TOP (@p{all.Count - 1}) {string.Join(", ", fields.Select(Read))}{from} ORDER BY {string.Join(", ", order)};";
             var read = await RecordDb.RowsAsync(db, allSql, all, fields, ct);
             foreach (var row in read) foreach (var k in row.Keys.ToList()) row[k] = RecordValues.Shown(row[k]);
             var walked = Walk(read, parent);
@@ -340,7 +345,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         else
         {
             var paged = new List<object?>(parameters) { (request.Grid.Page - 1) * request.Grid.PageSize, request.Grid.PageSize };
-            var sql = $"SELECT {string.Join(", ", fields.Select(n => RecordFields.Shown(type, n, request.Culture)))}{from} ORDER BY {string.Join(", ", order)} OFFSET @p{paged.Count - 2} ROWS FETCH NEXT @p{paged.Count - 1} ROWS ONLY;";
+            var sql = $"SELECT {string.Join(", ", fields.Select(Read))}{from} ORDER BY {string.Join(", ", order)} OFFSET @p{paged.Count - 2} ROWS FETCH NEXT @p{paged.Count - 1} ROWS ONLY;";
             rows = await RecordDb.RowsAsync(db, sql, paged, fields, ct);
             foreach (var row in rows) foreach (var k in row.Keys.ToList()) row[k] = RecordValues.Shown(row[k]);
         }
@@ -387,6 +392,11 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
         var label = request.Parameters.GetValueOrDefault("label") ?? type.TitleField ?? "id";
         var order = request.Parameters.GetValueOrDefault("order");
         if (RecordFields.Unknown(type, order is null ? new[] { value, label } : new[] { value, label, order }) is { } unknown) throw new InvalidOperationException($"'{unknown}' is not a field of {type.Key}.");
+        // SCRUM-1263: a value field the reader may not read gives no options; a hidden label or order falls back to the id
+        var hidden = type.HiddenFrom(request.Roles);
+        if (hidden.Contains(value)) return [];
+        if (hidden.Contains(label)) label = "id";
+        if (order is not null && hidden.Contains(order)) order = null;
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);   // SCRUM-1005
@@ -582,6 +592,8 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         var filterable = EntityJson.Names(JsonNode.Parse(request.Parameters.GetValueOrDefault("filterable") ?? "[]")).Where(n => n.Length > 0).ToList();
         if (RecordFields.Unknown(type, filterable) is { } notField) throw new GridQueryException($"'{notField}' is not a field of {type.Key}.");
         if (filterable.Count > 0) foreach (var f in request.Grid.Filters) filter.Column(f, filterable);
+        // SCRUM-1263: a total, group or filter over a field the reader may not read would show its values
+        if (type.HiddenFrom(request.Roles) is { Count: > 0 } hidden && groups.Concat(valueFields).Concat(filterable).Any(hidden.Contains)) throw new UnauthorizedAccessException();
         var columns = groups.Concat(valueFields).ToList();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var sql = $"SELECT TOP (@p0) {string.Join(", ", columns.Select(c => RecordSql.Column(type, c)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};";

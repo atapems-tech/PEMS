@@ -51,6 +51,19 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
 
     /// <summary>SCRUM-1258: the choices of a choice field of a model, kept in the model itself (design §3.1: the model owns its list of choices); null for a record type, whose choice field names a value list.</summary>
     public IReadOnlyList<RecordChoice>? Choices { get; init; }
+
+    /// <summary>
+    /// SCRUM-1263 (design §3.1a: the model owns who may read or write a field): the roles that may read the field (null = everyone who may read the record). A reader without one gets no value
+    /// for it: the grids, the detail, the export and the API read it as empty, and it cannot be filtered, sorted or searched by.
+    /// </summary>
+    public IReadOnlyCollection<string>? ReadRoles { get; init; }
+
+    /// <summary>SCRUM-1263: the roles that may write the field (null = everyone who may write the record). A write that changes it without one is refused; writing also needs reading.</summary>
+    public IReadOnlyCollection<string>? WriteRoles { get; init; }
+
+    public bool CanRead(IReadOnlyCollection<string> roles) => ReadRoles is null || ReadRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
+
+    public bool CanWrite(IReadOnlyCollection<string> roles) => CanRead(roles) && (WriteRoles is null || WriteRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)));
 }
 
 /// <summary>SCRUM-1258: one choice of a model's choice field: its slug (the stored value) and its title in both languages.</summary>
@@ -100,6 +113,10 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     public bool IsModel => Module is not null;
 
     public RecordField? Field(string? name) => name is null ? null : Fields.FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.Ordinal));
+
+    /// <summary>SCRUM-1263: the fields a user with <paramref name="roles"/> may not read (empty when no field names read roles).</summary>
+    public IReadOnlySet<string> HiddenFrom(IReadOnlyCollection<string> roles)
+        => Fields.Where(f => !f.CanRead(roles)).Select(f => f.Name).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>SCRUM-1003 (bilingual rule): the Persian twin of a text field: the text field <c>{name}Fa</c> next to the text field <c>{name}</c> (English). The record engines show the twin to a
     /// Persian reader when it is not empty; a shipped row that fills one fills both.</summary>
@@ -503,7 +520,8 @@ public sealed class RecordTypeRegistry(IDefinitionStore store)
 /// <summary>
 /// SCRUM-1258 (design §3.1, §3.4, §3.4d): a published <c>model</c> as the record engine reads it. The key is <c>m.x</c>, the table <c>[m].[x]</c>, each field's name and column its slug; a retired
 /// field is hidden (its column and data stay). The model owns its facts: type, size, required, default, range, choices and lookups (<c>target</c> is another model <c>m.y</c>). Who may read is the
-/// permission <c>m.x.read</c>, who may write <c>m.x.write</c> (both checked as Resource.Action with the resource <c>m.x</c>); a model names no roles.
+/// permission <c>m.x.read</c>, who may write <c>m.x.write</c> (both checked as Resource.Action with the resource <c>m.x</c>); a model names no table-wide roles. SCRUM-1263: a field may name the
+/// roles that read (<c>read</c>) and write (<c>write</c>) it, and a <c>formula</c> the engine works out on every write.
 /// </summary>
 public static class ModelRecords
 {
@@ -523,6 +541,7 @@ public static class ModelRecords
         static bool? Bool(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) ? b : null;
         static int? Int(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out var i) ? i : null;
         static decimal? Dec(JsonNode? n) => n is JsonValue v && v.TryGetValue<decimal>(out var d) ? d : null;
+        static IReadOnlyCollection<string>? Roles(JsonNode? n) => n is JsonArray a && a.Select(EntityJson.Str).OfType<string>().Where(r => r.Length > 0).ToList() is { Count: > 0 } list ? list : null;
         var fields = new List<RecordField>();
         foreach (var f in (root["fields"] as JsonArray ?? []).OfType<JsonObject>())
         {
@@ -536,7 +555,12 @@ public static class ModelRecords
                 .Select(c => new RecordChoice(c.Slug!, EntityJson.Str(c.Title?["en"]), EntityJson.Str(c.Title?["fa"]))).ToList();
             fields.Add(new RecordField(slug!, type, Int(f["maxLength"]), Bool(f["multiline"]) ?? false, Int(f["precision"]) ?? 18, Int(f["scale"]) ?? 2,
                 Bool(f["required"]) ?? false, false, type == "lookup" ? EntityJson.Str(f["target"]) : null, null, null, f["default"]?.DeepClone(), Dec(f["min"]), Dec(f["max"]))
-                { Choices = choices, Searchable = type == "text" });
+                {
+                    Choices = choices, Searchable = type == "text",
+                    // SCRUM-1263: a formula is worked out by the engine on every write (as a record type's compute) and stored in the field's column, so it is listed, sorted and exported like any field
+                    Compute = ModelDefinitionKind.CanCompute(type) ? EntityJson.Str(f["formula"]) : null,
+                    ReadRoles = Roles(f["read"]), WriteRoles = Roles(f["write"]),
+                });
         }
         var titleField = EntityJson.Str(root["titleField"]);
         if (titleField is not null && fields.All(f => f.Name != titleField) && !RecordSql.ModelSystemColumns.Contains(titleField, StringComparer.Ordinal)) titleField = null;
