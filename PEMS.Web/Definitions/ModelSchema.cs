@@ -107,15 +107,27 @@ public static class ModelSql
 
     public const string IndexNames = "SELECT i.name FROM sys.indexes i WHERE i.object_id = OBJECT_ID(@p0, N'U') AND i.name IS NOT NULL;";
 
-    /// <summary>One row of <c>[admin].[schema-ledger]</c>, written only when the ledger table exists (it is itself made by this applier from the admin module).</summary>
+    /// <summary>One row of <c>[admin].[schema-ledger]</c>, written only when the ledger table exists (it is itself made by this applier from the admin module); @p9 is the change set (SCRUM-1257) or null.</summary>
     public const string Ledger = """
         IF OBJECT_ID(N'[admin].[schema-ledger]', N'U') IS NOT NULL
-        INSERT INTO [admin].[schema-ledger] ([module], [model], [version], [change], [target], [sql], [result], [error], [created-by]) VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8);
+        INSERT INTO [admin].[schema-ledger] ([module], [model], [version], [change], [target], [sql], [result], [error], [created-by], [change-set]) VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9);
         """;
 }
 
 /// <summary>One planned schema change: create-schema, create-table, add-column, add-index or widen-column, with its SQL.</summary>
 public sealed record SchemaChange(string Change, string Module, string? Model, string Target, string Sql);
+
+/// <summary>SCRUM-1257: one schema change that was run: <c>applied</c> or <c>failed</c> (with the error).</summary>
+public sealed record SchemaResult(SchemaChange Change, int Version, string Result, string? Error);
+
+/// <summary>
+/// SCRUM-1257: what a run of the applier planned (<see cref="Planned"/>, every change in order, also in a dry run) and did (<see cref="Done"/>, empty in a dry run); <see cref="Problems"/> are what may not
+/// be done live (narrowing, a type change, a system column) and the failures.
+/// </summary>
+public sealed record SchemaRun(IReadOnlyList<SchemaChange> Planned, IReadOnlyList<SchemaResult> Done, IReadOnlyList<string> Problems)
+{
+    public bool Failed => Done.Any(d => d.Result == "failed");
+}
 
 /// <summary>What the database has of a model table: its columns (slug to declared type, in the words of <see cref="RecordSql.Declared"/>) and its index names.</summary>
 public sealed record ExistingTable(IReadOnlyDictionary<string, string> Columns, IReadOnlySet<string> Indexes);
@@ -196,70 +208,109 @@ public static class ModelSchemaApplier
     public static Func<IServiceProvider, IReadOnlyList<PublishedDefinition>> Bootstrap { get; set; } = _ => AdminModule.ShippedModels();
 
     /// <summary>Every module with models.</summary>
-    public static Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, CancellationToken ct = default) => ApplyAsync(services, null, "system", ct);
+    public static async Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, CancellationToken ct = default) => (await RunCoreAsync(services, null, [], "system", null, false, ct)).Problems;
 
     /// <summary>One module: its schema (created even when it has no model yet, as on publishing the module) and its models.</summary>
-    public static Task<IReadOnlyList<string>> ApplyModuleAsync(IServiceProvider services, string module, string actor, CancellationToken ct = default) => ApplyAsync(services, module, actor, ct);
+    public static async Task<IReadOnlyList<string>> ApplyModuleAsync(IServiceProvider services, string module, string actor, CancellationToken ct = default)
+    {
+        if (!Slug.IsValid(module)) return [];
+        return (await RunCoreAsync(services, [module], [], actor, null, false, ct)).Problems;
+    }
 
-    private static async Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, string? onlyModule, string actor, CancellationToken ct)
+    /// <summary>
+    /// SCRUM-1257: the modules a change set touches, after its versions are published (inside its transaction): their schemas, tables, columns and indexes, every change written to the ledger with
+    /// the change set. The caller fails the whole set when <see cref="SchemaRun.Failed"/>.
+    /// </summary>
+    public static Task<SchemaRun> ApplyModulesAsync(IServiceProvider services, IReadOnlyCollection<string> modules, string actor, int? changeSet, CancellationToken ct = default)
+        => RunCoreAsync(services, modules.Where(Slug.IsValid).Distinct(StringComparer.Ordinal).ToList(), [], actor, changeSet, false, ct);
+
+    /// <summary>
+    /// SCRUM-1257 (design §3.4a, Check): the plan only, nothing is run and nothing is written: the SQL the publish of <paramref name="drafts"/> would run for <paramref name="modules"/>. A draft model
+    /// stands in for the published model of the same key; a module or model that does not exist yet is planned from nothing.
+    /// </summary>
+    public static Task<SchemaRun> PlanAsync(IServiceProvider services, IReadOnlyCollection<string> modules, IReadOnlyList<PublishedDefinition> drafts, CancellationToken ct = default)
+        => RunCoreAsync(services, modules.Where(Slug.IsValid).Distinct(StringComparer.Ordinal).ToList(), drafts, "system", null, true, ct);
+
+    private static async Task<SchemaRun> RunCoreAsync(IServiceProvider services, IReadOnlyCollection<string>? onlyModules, IReadOnlyList<PublishedDefinition> drafts, string actor, int? changeSet,
+        bool dryRun, CancellationToken ct)
     {
         var log = services.GetService<ILoggerFactory>()?.CreateLogger("ModelSchemaApplier");
         var problems = new List<string>();
+        var planned = new List<SchemaChange>();
+        var done = new List<SchemaResult>();
         var db = services.GetRequiredService<PEMSDbContext>();
-        if (!db.Database.IsSqlServer()) { log?.LogInformation("Models: skipped, the database is not SQL Server."); return problems; }
-        if (onlyModule is not null && !Slug.IsValid(onlyModule)) return problems;
+        if (!db.Database.IsSqlServer()) { log?.LogInformation("Models: skipped, the database is not SQL Server."); return new SchemaRun(planned, done, problems); }
+        if (onlyModules is { Count: 0 }) return new SchemaRun(planned, done, problems);
 
-        // the bootstrap first: the admin module's own models from the shipped files win over a stored copy of the same key, so the ledger exists before anything else is written
+        // the bootstrap first: the admin module's own models from the shipped files win over a stored copy of the same key, so the ledger exists before anything else is written;
+        // SCRUM-1257: a draft model (the plan of a change set) stands in for the published model of its key
         var bootstrap = Bootstrap(services);
+        var draftModels = drafts.Where(d => d.Kind == SlugKinds.Model && bootstrap.All(b => b.Key != d.Key)).ToList();
         var stored = await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Model, "core", ct);
-        var models = bootstrap.Concat(stored.Where(s => bootstrap.All(b => b.Key != s.Key)))
+        var models = bootstrap.Concat(draftModels).Concat(stored.Where(s => bootstrap.All(b => b.Key != s.Key) && draftModels.All(d => d.Key != s.Key)))
             .Select(ModelTable.From).OfType<ModelTable>()
-            .Where(m => onlyModule is null || m.Module == onlyModule)
+            .Where(m => onlyModules is null || onlyModules.Contains(m.Module))
             .GroupBy(m => m.Module, StringComparer.Ordinal)
             .OrderBy(g => g.Key == Slug.AdminModule ? 0 : 1).ThenBy(g => g.Key, StringComparer.Ordinal)
             .ToList();
         var modules = models.Select(g => g.Key).ToList();
-        if (onlyModule is not null && !modules.Contains(onlyModule)) modules.Add(onlyModule);
-        var ledger = new List<(SchemaChange Change, int Version, string Result, string? Error)>();
+        if (onlyModules is not null) modules.AddRange(onlyModules.Where(m => !modules.Contains(m)).OrderBy(m => m, StringComparer.Ordinal));
+        var ledger = new List<SchemaResult>();
         int applied = 0;
         foreach (var module in modules)
         {
             var schema = new SchemaChange("create-schema", module, null, ModelSql.Name(module), ModelSql.EnsureSchema(module));
             var exists = Convert.ToInt32(await RecordDb.ScalarAsync(db, "SELECT CASE WHEN SCHEMA_ID(@p0) IS NULL THEN 0 ELSE 1 END;", [module], ct), CultureInfo.InvariantCulture) == 1;
-            if (!exists && !await RunAsync(db, schema, 0, ledger, problems, ct)) continue;
-            if (!exists) applied++;
+            if (!exists)
+            {
+                planned.Add(schema);
+                if (!dryRun && !await RunAsync(db, schema, 0, ledger, problems, ct)) continue;
+                if (!dryRun) applied++;
+            }
             foreach (var model in models.FirstOrDefault(g => g.Key == module) ?? Enumerable.Empty<ModelTable>())
             {
                 ExistingTable? existing;
-                try { existing = await ReadAsync(db, model, ct); }
+                try { existing = exists ? await ReadAsync(db, model, ct) : null; }
                 catch (DbException ex) { problems.Add($"model {model.Module}.{model.Slug}: {ex.Message}"); continue; }
                 var (changes, refused) = ModelSchemaPlanner.Plan(model, existing);
                 problems.AddRange(refused);
+                planned.AddRange(changes);
+                if (dryRun) continue;
                 foreach (var change in changes)
                     if (await RunAsync(db, change, model.Version, ledger, problems, ct)) applied++;
                     else if (change.Change == "create-table") break;
             }
-            await WriteLedgerAsync(db, ledger, actor, problems, ct);   // per module: the admin module's ledger table exists after its own first pass
+            done.AddRange(ledger);
+            if (!dryRun) await WriteLedgerAsync(db, ledger, actor, changeSet, problems, ct);   // per module: the admin module's ledger table exists after its own first pass
         }
         if (applied > 0) log?.LogInformation("Models: {Modules} modules, {Changes} schema changes applied.", modules.Count, applied);
-        foreach (var p in problems) log?.LogError("Model schema problem: {Problem}", p);
-        return problems;
+        if (!dryRun) foreach (var p in problems) log?.LogError("Model schema problem: {Problem}", p);
+        return new SchemaRun(planned, done, problems);
     }
 
-    private static async Task<bool> RunAsync(PEMSDbContext db, SchemaChange change, int version, List<(SchemaChange, int, string, string?)> ledger, List<string> problems, CancellationToken ct)
+    private static async Task<bool> RunAsync(PEMSDbContext db, SchemaChange change, int version, List<SchemaResult> ledger, List<string> problems, CancellationToken ct)
     {
         try
         {
             await RecordDb.ExecuteAsync(db, change.Sql, [], ct);
-            ledger.Add((change, version, "applied", null));
+            ledger.Add(new SchemaResult(change, version, "applied", null));
             return true;
         }
         catch (DbException ex)
         {
-            ledger.Add((change, version, "failed", ex.Message));
+            ledger.Add(new SchemaResult(change, version, "failed", ex.Message));
             problems.Add($"{change.Change} {change.Target}: {ex.Message}");
             return false;
         }
+    }
+
+    /// <summary>SCRUM-1257: writes the ledger rows of changes that were rolled back with their change set (the transaction took the ledger rows with it), so a failed publish stays on record.</summary>
+    public static async Task WriteFailedAsync(IServiceProvider services, IReadOnlyList<SchemaResult> results, string actor, int? changeSet, CancellationToken ct = default)
+    {
+        var db = services.GetRequiredService<PEMSDbContext>();
+        if (results.Count == 0 || !db.Database.IsSqlServer()) return;
+        var ledger = results.Select(r => r with { Result = "failed", Error = r.Error ?? "rolled back with its change set" }).ToList();
+        await WriteLedgerAsync(db, ledger, actor, changeSet, [], ct);
     }
 
     private static async Task<ExistingTable?> ReadAsync(PEMSDbContext db, ModelTable model, CancellationToken ct)
@@ -272,11 +323,11 @@ public static class ModelSchemaApplier
         return new ExistingTable(declared, indexes);
     }
 
-    private static async Task WriteLedgerAsync(PEMSDbContext db, List<(SchemaChange Change, int Version, string Result, string? Error)> ledger, string actor, List<string> problems, CancellationToken ct)
+    private static async Task WriteLedgerAsync(PEMSDbContext db, List<SchemaResult> ledger, string actor, int? changeSet, List<string> problems, CancellationToken ct)
     {
         foreach (var (change, version, result, error) in ledger)
         {
-            try { await RecordDb.ExecuteAsync(db, ModelSql.Ledger, [change.Module, change.Model, version == 0 ? null : version, change.Change, change.Target, change.Sql, result, error, actor], ct); }
+            try { await RecordDb.ExecuteAsync(db, ModelSql.Ledger, [change.Module, change.Model, version == 0 ? null : version, change.Change, change.Target, change.Sql, result, error, actor, changeSet], ct); }
             catch (DbException ex) { problems.Add($"schema ledger: {ex.Message}"); break; }
         }
         ledger.Clear();
@@ -289,6 +340,7 @@ public sealed class ModelSchemaOnPublish(IServiceProvider services) : IDefinitio
     public async Task PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default)
     {
         if (appKey != "core") return;
+        if (DefinitionPublishScope.Current is not null) return;   // SCRUM-1257: a change set applies the schema of every module it touches once, after all its versions, and fails as a whole
         string module;
         if (kind == SlugKinds.Module && Slug.TryParseKey(kind, key, out var m, out _, out _)) module = m;
         else if (kind == SlugKinds.Model && Slug.TryParseKey(kind, key, out var mm, out _, out _)) module = mm;

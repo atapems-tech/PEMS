@@ -1,0 +1,90 @@
+{
+  "kind": "permission-set",
+  "key": "definition-studio-access",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دسترسی‌های استودیوی تعریف‌ها",
+    "en": "Definition studio access"
+  },
+  "description": {
+    "fa": "مجوزهای تعریف‌ها و واگذاری پیش‌فرض آن‌ها: انتشار، برگرداندن و خروجی بستهٔ تغییر (Definitions.Approve) فقط برای مدیر سامانه؛ نقش ویرایشگر تعریف‌ها ویرایش و بررسی می‌کند و بسته را برای انتشار می‌فرستد.",
+    "en": "The definition permissions and their default grants: publishing, undoing and exporting a change set (Definitions.Approve) belong to the system administrator only; the definition editor role edits and checks, then sends the set to be published."
+  },
+  "payload": {
+    "module": "Definitions",
+    "permissions": [
+      {
+        "name": "Definitions.View",
+        "title": {
+          "fa": "مشاهدهٔ تعریف‌ها و بسته‌های تغییر",
+          "en": "View definitions and change sets"
+        }
+      },
+      {
+        "name": "Definitions.Create",
+        "title": {
+          "fa": "ایجاد و ورود تعریف‌ها",
+          "en": "Create and import definitions"
+        }
+      },
+      {
+        "name": "Definitions.Edit",
+        "title": {
+          "fa": "ویرایش پیش‌نویس‌ها، بررسی بسته و فرستادن برای انتشار",
+          "en": "Edit drafts, check a change set and send it to be published"
+        }
+      },
+      {
+        "name": "Definitions.Approve",
+        "title": {
+          "fa": "انتشار، برگرداندن و خروجی بستهٔ تغییر",
+          "en": "Publish, undo and export a change set"
+        },
+        "destructive": true
+      }
+    ],
+    "roles": [
+      {
+        "name": "Definitions.Editor",
+        "title": {
+          "fa": "ویرایشگر تعریف‌ها",
+          "en": "Definition editor"
+        },
+        "description": {
+          "fa": "تعریف‌ها را ویرایش و بررسی می‌کند و بستهٔ تغییر را برای انتشار به مدیران می‌فرستد؛ خودش منتشر نمی‌کند.",
+          "en": "Edits and checks definitions and sends the change set to the administrators to be published; does not publish."
+        }
+      }
+    ],
+    "grants": [
+      {
+        "permission": "Definitions.View",
+        "roles": [
+          "SystemAdmin",
+          "Definitions.Editor"
+        ]
+      },
+      {
+        "permission": "Definitions.Create",
+        "roles": [
+          "SystemAdmin",
+          "Definitions.Editor"
+        ]
+      },
+      {
+        "permission": "Definitions.Edit",
+        "roles": [
+          "SystemAdmin",
+          "Definitions.Editor"
+        ]
+      },
+      {
+        "permission": "Definitions.Approve",
+        "roles": [
+          "SystemAdmin"
+        ]
+      }
+    ]
+  }
+}

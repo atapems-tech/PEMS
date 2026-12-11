@@ -58,7 +58,7 @@ public sealed class AdminModuleTests
         var fields = Tables()["schema-ledger"].Fields.Select(f => f.Slug).Concat(Slug.SystemColumns).ToHashSet(StringComparer.Ordinal);
         var insert = Regex.Match(ModelSql.Ledger, @"INSERT INTO \[admin\]\.\[schema-ledger\] \(([^)]*)\)").Groups[1].Value;
         var columns = insert.Split(',').Select(c => c.Trim().Trim('[', ']')).ToList();
-        Assert.Equal(9, columns.Count);
+        Assert.Equal(10, columns.Count);   // SCRUM-1257: the change set too
         Assert.All(columns, c => Assert.Contains(c, fields));
     }
 }
