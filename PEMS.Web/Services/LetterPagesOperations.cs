@@ -77,45 +77,9 @@ public sealed class LetterPagesOperations(ILetterService letters, ILetterReferra
 
     private static bool IsFa() => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("fa", StringComparison.OrdinalIgnoreCase);
 
+    // SCRUM-1279: the dashboard labels (status, type, priority, aging, attention reason) are engine texts of default-texts.json (letters.dashboard.{key}); an unknown key shows as is
     private static string LocalizeDashboardKey(string key)
-    {
-        if (!IsFa()) return key;
-        return key switch
-        {
-            "Draft" => "پیش‌نویس",
-            "Registered" => "ثبت‌شده",
-            "Issued" => "صادرشده",
-            "Referred" => "ارجاع‌شده",
-            "Closed" => "بسته‌شده",
-            "UnderReview" => "در دست بررسی",
-            "PendingReview" => "در انتظار بررسی",
-            "PendingApproval" => "در انتظار تأیید",
-            "ReturnedForRevision" => "برگشت برای اصلاح",
-            "Approved" => "تأیید شده",
-            "Sent" => "ارسال شده",
-            "Received" => "دریافت شده",
-            "Archived" => "بایگانی شده",
-            "Rejected" => "رد شده",
-            "Cancelled" => "لغو شده",
-            "Incoming" => "وارده",
-            "Outgoing" => "صادره",
-            "Internal" => "داخلی",
-            "Low" => "کم",
-            "Normal" => "عادی",
-            "High" => "زیاد",
-            "Urgent" => "فوری",
-            "0-7d" => "۰ تا ۷ روز",
-            "8-14d" => "۸ تا ۱۴ روز",
-            "15-30d" => "۱۵ تا ۳۰ روز",
-            "30+d" => "بیش از ۳۰ روز",
-            "OverdueResponse" or "Overdue response" => "پاسخ معوق",
-            "OverdueReferral" or "Overdue referral" => "ارجاع معوق",
-            "AwaitingApproval" or "Awaiting approval" => "در انتظار تأیید",
-            "PendingSignature" => "در انتظار امضا",
-            "Returned for revision" => "برگشت برای اصلاح",
-            _ => key
-        };
-    }
+        => PEMS.UI.Abstractions.DefaultTexts.Find("letters.dashboard." + key) is { } text ? PEMS.UI.Abstractions.DefaultTexts.In(text, IsFa() ? "fa" : "en") : key;
 
     public async Task<List<LetterBreakdownRow>> DashboardStatusAsync() => (await WorkspaceAsync()).ByStatus.Select(x => new LetterBreakdownRow(LocalizeDashboardKey(x.Key), x.Value)).ToList();
     public async Task<List<LetterBreakdownRow>> DashboardTypeAsync() => (await WorkspaceAsync()).ByType.Select(x => new LetterBreakdownRow(LocalizeDashboardKey(x.Key), x.Value)).ToList();
