@@ -211,6 +211,14 @@ public static partial class RegisteredDefinitions
                 "related": {
                   "type": "array",
                   "description": "Child tables under the record (id, title, url, idField, columns); the url filters a grid data source by the record id, for example /d/children?f.parentId={{params.id|url}}"
+                },
+                "workflowUrl": {
+                  "type": "string",
+                  "description": "SCRUM-1264: the workflow data source of the record with its id (/d/m.x.workflow?f.id={{params.id|url}}); with it the page shows the statuses, the transition buttons and the history"
+                },
+                "workflowAction": {
+                  "type": "string",
+                  "description": "SCRUM-1264: the action the transition buttons post to (/a/m.x.transition); without it no buttons are shown"
                 }
               },
               "regions": {
@@ -228,6 +236,17 @@ public static partial class RegisteredDefinitions
                         "idField": "${idField}",
                         "id": "{{params.id}}"
                       }
+                    }
+                  },
+                  {
+                    "id": "workflow",
+                    "if": "${workflowUrl}",
+                    "component": "def:entity-workflow",
+                    "inputs": {
+                      "id": "${id}-workflow",
+                      "url": "${workflowUrl}",
+                      "action": "${workflowAction}",
+                      "history": true
                     }
                   },
                   {

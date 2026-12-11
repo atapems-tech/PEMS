@@ -195,6 +195,46 @@ public sealed class SlugTests
         Assert.Equal(SlugProblem.NoParent, (await Check("table", "survey", null, "x")).Problem);
     }
 
+    /// <summary>SCRUM-1265: definitions that exist only as drafts, and the open drafts of a model and a workflow.</summary>
+    private sealed class Drafts(Dictionary<string, string[]> keys, Dictionary<string, string> payloads) : ISlugDrafts
+    {
+        public Task<IReadOnlyList<string>> KeysAsync(string kind, string appKey, CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<string>>(keys.TryGetValue(kind, out var k) ? k : []);
+
+        public Task<string?> DraftPayloadAsync(string kind, string key, string appKey, CancellationToken ct = default)
+            => Task.FromResult(payloads.TryGetValue(kind + ":" + key, out var p) ? p : null);
+    }
+
+    [Fact]
+    public async Task Siblings_that_exist_only_as_drafts_are_taken_too()
+    {
+        var drafts = new Drafts(
+            new() { ["module"] = ["work-orders"], ["model"] = ["survey.poll"], ["screen"] = ["survey.overview"], ["workflow"] = ["survey.answer"] },
+            new()
+            {
+                ["model:survey.question"] = """{ "fields": [ { "slug": "title" }, { "slug": "due-date" }, { "slug": "kind", "choices": [ { "slug": "ranked" } ] } ] }""",
+                ["workflow:survey.question"] = """{ "statuses": [ { "slug": "closed" } ], "transitions": [ { "slug": "close" } ] }""",
+            });
+        Task<SlugCheck> With(string kind, string? module, string? model, string slug, string? parent = null)
+            => new SlugAvailability(Sample, drafts).CheckAsync(new SlugQuery(kind, module, model, parent, slug));
+
+        Assert.Equal(SlugProblem.Taken, (await With("module", null, null, "work-orders")).Problem);
+        Assert.Equal(SlugProblem.Taken, (await With("model", "survey", null, "poll")).Problem);
+        Assert.Equal(SlugProblem.Taken, (await With("model", "survey", null, "overview")).Problem);     // a draft module screen
+        Assert.Equal(SlugProblem.Taken, (await With("screen", "survey", null, "poll")).Problem);        // a draft model
+        Assert.Equal(SlugProblem.Taken, (await With("field", "survey", "question", "due-date")).Problem);
+        Assert.Equal(SlugProblem.Taken, (await With("field", "survey", "question", "title")).Problem);  // published and in the draft
+        Assert.Equal(SlugProblem.Taken, (await With("choice", "survey", "question", "ranked", "kind")).Problem);
+        Assert.Equal(SlugProblem.Taken, (await With("choice", "survey", "question", "single", "kind")).Problem);   // published only: still taken
+        Assert.Equal(SlugProblem.Taken, (await With("status", "survey", "question", "closed")).Problem);
+        Assert.Equal(SlugProblem.Taken, (await With("transition", "survey", "question", "close")).Problem);
+        Assert.Equal(SlugProblem.OnePerModel, (await With("workflow", "survey", "answer", "answer-flow")).Problem);
+        Assert.True((await With("field", "survey", "answer", "due-date")).Available);
+        Assert.True((await With("model", "erm", null, "poll")).Available);
+
+        Assert.True((await Check("model", "survey", null, "poll")).Available);   // without drafts only the published siblings count
+    }
+
     [Fact]
     public void The_address_inputs_are_read_from_the_grid_filters()
     {

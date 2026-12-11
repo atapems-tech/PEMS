@@ -53,11 +53,9 @@ public sealed class ScreenFieldsTests
     [Fact]
     public async Task The_fields_of_a_screen_are_checked_against_its_model_following_lookups()
     {
-        var (_, service, workbench) = await KindDesignerTests.WorldAsync(("model", "shop.order", Order), ("model", "shop.customer", Customer));
-        var check = new ScreenFieldsCheck(service);
+        var (_, service, workbench, check) = await KindDesignerTests.CheckedWorldAsync(("model", "shop.order", Order), ("model", "shop.customer", Customer));
 
         Assert.Empty(await check.CheckAsync("core", "shop.order.list", """{ "fields": [ "code", "customer.name", "id" ], "sort": "-created-at" }"""));
-        Assert.Empty(await check.CheckAsync("core", "shop.home", """{ "fields": [ "anything" ] }"""));   // a module screen has no model
 
         var found = await check.CheckAsync("core", "shop.order.list", """
             { "fields": [ "total", "customer.phone", "code.name", "old-note" ], "sections": [ { "slug": "s", "fields": [ { "field": "customer.name" } ] } ] }
@@ -73,5 +71,30 @@ public sealed class ScreenFieldsTests
         Assert.False(published.Success);
         Assert.Contains("'total' is not a field of the model shop.order", published.Error);
         Assert.False((await workbench.ValidateAsync("core:screen:shop.order.list", User)).Success);
+
+        // SCRUM-1262: the definition service itself refuses it (the REST API, the migrator and the change sets publish through it)
+        var id = (await service.ListAsync(new DefinitionListQuery("screen", "core", "shop.order.list", null, [], 1, 20))).Items.Single(d => d.Key == "shop.order.list").Id;
+        var draft = await service.GetDraftAsync(id);
+        var direct = await service.PublishAsync(id, draft.Value!.Info.Revision, User);
+        Assert.False(direct.Success);
+        Assert.Contains(direct.Errors!, e => e.Code == "unknown-field");
+        Assert.False((await service.ValidateAsync(id, draft.Value.Info.Revision, User)).Success);
+    }
+
+    [Fact]
+    public async Task A_module_screen_holds_a_whole_page_or_form_and_arranges_no_fields()
+    {
+        // SCRUM-1262 (decision): a module screen m.s has no model, so it names no field (not even model.field); its slug is not one of a model of the module
+        var (_, _, _, check) = await KindDesignerTests.CheckedWorldAsync(("model", "shop.order", Order));
+
+        Assert.Empty(await check.CheckAsync("core", "shop.home", """{ "purpose": "dashboard", "page": { "layout": "dashboard", "regions": { "main": [ ] } } }"""));
+        Assert.Empty(await check.CheckAsync("core", "shop.request", """{ "purpose": "form", "form": { "fields": [ ] } }"""));
+
+        var arranged = await check.CheckAsync("core", "shop.home", """{ "purpose": "dashboard", "fields": [ "order.code" ], "sort": "order.code" }""");
+        Assert.Equal(["module-screen-arrangement", "module-screen-arrangement", "module-screen-empty"], arranged.Select(e => e.Code));
+        Assert.Equal(["/fields", "/sort", ""], arranged.Select(e => e.Pointer));
+
+        Assert.Equal("slug-taken", Assert.Single(await check.CheckAsync("core", "shop.order", """{ "purpose": "dashboard", "page": { "layout": "dashboard" } }""")).Code);
+        Assert.Empty(ScreenFields.ModuleScreen(new JsonObject { ["form"] = new JsonObject() }));
     }
 }

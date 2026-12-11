@@ -12,6 +12,7 @@ namespace PEMS.Web.Controllers;
 /// <item><c>GET /api/m/x</c>: the rows of the grid data source <c>m.x</c> with the standard grid query (page, pageSize, sort, q, f.field=op:value), <c>{ items, total }</c>;</item>
 /// <item><c>GET /api/m/x/{id}</c>: one row; <c>GET /api/m/x/export</c>: the rows as a file (action <c>m.x.export</c>, narrowed by the same query);</item>
 /// <item><c>POST /api/m/x</c>: a new row (action <c>m.x.save</c>), <c>PUT /api/m/x/{id}</c>: a change, <c>DELETE /api/m/x/{id}</c>: a delete (action <c>m.x.delete</c>), with the antiforgery token.</item>
+/// <item>SCRUM-1264: <c>POST /api/m/x/{id}/{transition}</c>: a step of the model's workflow (action <c>m.x.transition</c>), with the antiforgery token.</item>
 /// </list>
 /// The definitions decide who may (<c>m.x.read</c>, <c>m.x.write</c>); a model that is not published, or whose module is switched off, is a 404. The fixed <c>/api/v1</c> routes win over these.
 /// </summary>
@@ -75,6 +76,18 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
     {
         if (KeyOf(module, model) is not { } key) return NotFound();
         return await RunAsync(key + ".delete", new Dictionary<string, string?>(StringComparer.Ordinal) { ["id"] = id.ToString(CultureInfo.InvariantCulture) }, ct);
+    }
+
+    /// <summary>SCRUM-1264: <c>POST /api/m/x/{id}/{transition}</c> takes a transition of the model's workflow (action <c>m.x.transition</c>); the body may carry a <c>comment</c>.</summary>
+    [HttpPost("{id:int:min(1)}/{transition}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Transition(string module, string model, int id, string transition, CancellationToken ct)
+    {
+        if (KeyOf(module, model) is not { } key || !Slug.IsValid(transition)) return NotFound();
+        var values = await ValuesAsync(ct);
+        values["id"] = id.ToString(CultureInfo.InvariantCulture);
+        values["transition"] = transition;
+        return await RunAsync(key + "." + ModelDefaults.TransitionSuffix, values, ct);
     }
 
     private IActionResult Answer(DataResult result, bool all) => result.Status switch

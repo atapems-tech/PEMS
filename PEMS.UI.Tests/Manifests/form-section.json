@@ -982,6 +982,12 @@
                 },
                 "slugFrozen": {
                   "type": "boolean"
+                },
+                "slugFrozenWhen": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [

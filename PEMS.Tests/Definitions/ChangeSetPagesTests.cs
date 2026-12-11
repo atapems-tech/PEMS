@@ -59,6 +59,36 @@ public sealed class ChangeSetPagesTests
     public void The_publish_queue_is_for_those_who_may_publish()
         => Assert.Equal("Definitions.Approve", (string?)Load("page", "change-set-queue")["payload"]!["permission"]);
 
+    [Theory]
+    [InlineData("ready", "canReady")]
+    [InlineData("publish", "canPublish")]
+    [InlineData("send-back", "canSendBack")]
+    [InlineData("undo", "canUndo")]
+    [InlineData("export", "canExport")]
+    public void SCRUM_1261_a_button_of_the_set_page_shows_only_when_its_row_says_the_user_may(string button, string flag)
+    {
+        var instance = Walk(Load("page", "change-set")).OfType<JsonObject>().Single(o => (string?)o["component"] == "action-button" && (string?)o["id"] == button);
+        var record = instance["bindings"]!["record"]!;
+        Assert.Equal("/d/change-sets-grid", (string?)record["source"]);
+        Assert.Equal("{{params.id}}", (string?)record["id"]);
+        Assert.Equal($"record.{flag} == true", (string?)record["showWhen"]);
+    }
+
+    [Theory]
+    [InlineData("open", "ann", "ann", false, "canReady")]
+    [InlineData("open", "ann", "bob", true, "canReady,canPublish")]
+    [InlineData("open", "ann", "bob", false, "")]
+    [InlineData("ready", "ann", "ann", false, "canSendBack")]
+    [InlineData("ready", "ann", "bob", true, "canPublish,canSendBack")]
+    [InlineData("published", "ann", "ann", false, "")]
+    [InlineData("published", "ann", "bob", true, "canUndo,canExport")]
+    [InlineData("undone", "ann", "bob", true, "canExport")]
+    public void SCRUM_1261_publish_undo_and_export_need_Approve_and_send_needs_the_own_set_or_Approve(string status, string owner, string user, bool approve, string allowed)
+    {
+        var may = ChangeSetsGridProvider.May(status, owner, user, approve);
+        Assert.Equal(allowed.Split(',', StringSplitOptions.RemoveEmptyEntries).Order(), may.Where(m => m.Value).Select(m => m.Key).Order());
+    }
+
     private static IEnumerable<JsonNode> Walk(JsonNode? node)
     {
         if (node is null) yield break;

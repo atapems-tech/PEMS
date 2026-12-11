@@ -11,8 +11,10 @@ public sealed record SlugQuery(string Kind, string? Module, string? Model, strin
 /// store (which reads <c>[admin]</c> first, then the old tables), so the check knows no module:
 /// a module among the modules; a model among the models of its module and its module screens; a screen among the screens of its model, or a module screen among the module's screens
 /// and models; a field among the fields of its model; one workflow per model; a status or a transition among those of its model's workflow; a choice among the choices of its field.
+/// SCRUM-1265: with <paramref name="drafts"/>, the siblings that exist only as drafts count too (a module, model or screen created but not published yet, and the fields, statuses,
+/// transitions and choices of the open draft of a model or workflow), so a create form no longer relies on the slugs it passes in <c>taken</c>.
 /// </summary>
-public sealed class SlugAvailability(IDefinitionStore store)
+public sealed class SlugAvailability(IDefinitionStore store, ISlugDrafts? drafts = null)
 {
     public async Task<SlugCheck> CheckAsync(SlugQuery q, CancellationToken ct = default)
     {
@@ -42,21 +44,26 @@ public sealed class SlugAvailability(IDefinitionStore store)
                 if (model is null) taken.UnionWith(await ChildrenAsync(SlugKinds.Model, module!, null, ct));
                 break;
             case SlugKinds.Field:
-                taken.UnionWith(Slug.SlugsIn((await PayloadAsync(SlugKinds.Model, module!, model!, ct))?["fields"]));
+                foreach (var payload in await PayloadsAsync(SlugKinds.Model, module!, model!, ct)) taken.UnionWith(Slug.SlugsIn(payload["fields"]));
                 break;
             case SlugKinds.Workflow:
-                workflowExists = await store.GetPublishedAsync(SlugKinds.Workflow, Slug.Address(module, model), "core", ct) is not null && q.Self is null;
+                var flow = Slug.Address(module, model);
+                workflowExists = q.Self is null && (await store.GetPublishedAsync(SlugKinds.Workflow, flow, "core", ct) is not null
+                    || drafts is not null && (await drafts.KeysAsync(SlugKinds.Workflow, "core", ct)).Contains(flow, StringComparer.Ordinal));
                 break;
             case SlugKinds.Status:
-                taken.UnionWith(Slug.SlugsIn((await PayloadAsync(SlugKinds.Workflow, module!, model!, ct))?["statuses"]));
+                foreach (var payload in await PayloadsAsync(SlugKinds.Workflow, module!, model!, ct)) taken.UnionWith(Slug.SlugsIn(payload["statuses"]));
                 break;
             case SlugKinds.Transition:
-                taken.UnionWith(Slug.SlugsIn((await PayloadAsync(SlugKinds.Workflow, module!, model!, ct))?["transitions"]));
+                foreach (var payload in await PayloadsAsync(SlugKinds.Workflow, module!, model!, ct)) taken.UnionWith(Slug.SlugsIn(payload["transitions"]));
                 break;
             case SlugKinds.Choice:
-                var field = ((await PayloadAsync(SlugKinds.Model, module!, model!, ct))?["fields"] as JsonArray ?? []).OfType<JsonObject>()
-                    .FirstOrDefault(f => f["slug"] is JsonValue v && v.TryGetValue<string>(out var s) && s == parent);
-                taken.UnionWith(Slug.SlugsIn(field?["choices"]));
+                foreach (var payload in await PayloadsAsync(SlugKinds.Model, module!, model!, ct))
+                {
+                    var field = (payload["fields"] as JsonArray ?? []).OfType<JsonObject>()
+                        .FirstOrDefault(f => f["slug"] is JsonValue v && v.TryGetValue<string>(out var s) && s == parent);
+                    taken.UnionWith(Slug.SlugsIn(field?["choices"]));
+                }
                 break;
         }
         if (q.Self is { Length: > 0 } self) taken.Remove(self.Trim());
@@ -66,8 +73,13 @@ public sealed class SlugAvailability(IDefinitionStore store)
 
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
+    /// <summary>The keys of the definitions of a kind: the published ones, and (SCRUM-1265) every one that exists only as a draft.</summary>
     private async Task<IEnumerable<string>> KeysAsync(string kind, CancellationToken ct)
-        => (await store.ListPublishedAsync(kind, "core", ct)).Select(d => d.Key);
+    {
+        var keys = (await store.ListPublishedAsync(kind, "core", ct)).Select(d => d.Key).ToHashSet(StringComparer.Ordinal);
+        if (drafts is not null) keys.UnionWith(await drafts.KeysAsync(kind, "core", ct));
+        return keys;
+    }
 
     /// <summary>The slugs of the definitions of a kind under a module (and a model; null = directly under the module).</summary>
     private async Task<IEnumerable<string>> ChildrenAsync(string kind, string module, string? model, CancellationToken ct)
@@ -78,11 +90,56 @@ public sealed class SlugAvailability(IDefinitionStore store)
         return found;
     }
 
-    private async Task<JsonObject?> PayloadAsync(string kind, string module, string model, CancellationToken ct)
+    /// <summary>The published payload of a model or workflow and (SCRUM-1265) its open draft: a slug either of them holds is taken (a published one keeps its column or status).</summary>
+    private async Task<IReadOnlyList<JsonObject>> PayloadsAsync(string kind, string module, string model, CancellationToken ct)
     {
-        var published = await store.GetPublishedAsync(kind, Slug.Address(module, model), "core", ct);
-        if (published is null) return null;
-        try { return JsonNode.Parse(published.PayloadJson) as JsonObject; }
+        var key = Slug.Address(module, model);
+        var found = new List<JsonObject>();
+        if (Parse((await store.GetPublishedAsync(kind, key, "core", ct))?.PayloadJson) is { } published) found.Add(published);
+        if (drafts is not null && Parse(await drafts.DraftPayloadAsync(kind, key, "core", ct)) is { } draft) found.Add(draft);
+        return found;
+    }
+
+    private static JsonObject? Parse(string? json)
+    {
+        if (string.IsNullOrEmpty(json)) return null;
+        try { return JsonNode.Parse(json) as JsonObject; }
         catch (JsonException) { return null; }
+    }
+}
+
+/// <summary>SCRUM-1265: the definitions the slug check counts besides the published ones: every key of a kind that exists in the store (a draft that was never published included) and the
+/// payload of a definition's open draft.</summary>
+public interface ISlugDrafts
+{
+    Task<IReadOnlyList<string>> KeysAsync(string kind, string appKey, CancellationToken ct = default);
+
+    /// <summary>The payload of the open draft of the definition, or null when it has none.</summary>
+    Task<string?> DraftPayloadAsync(string kind, string key, string appKey, CancellationToken ct = default);
+}
+
+/// <summary>SCRUM-1265: <see cref="ISlugDrafts"/> over the definition service (the store's write side, where drafts live).</summary>
+public sealed class DefinitionSlugDrafts(IDefinitionService definitions) : ISlugDrafts
+{
+    private const int PageSize = 500;
+
+    public async Task<IReadOnlyList<string>> KeysAsync(string kind, string appKey, CancellationToken ct = default)
+    {
+        var keys = new List<string>();
+        for (var page = 1; ; page++)
+        {
+            var found = await definitions.ListAsync(new DefinitionListQuery(kind, appKey, null, null, [], page, PageSize), ct);
+            keys.AddRange(found.Items.Where(d => d.Kind == kind && d.AppKey == appKey).Select(d => d.Key));
+            if (found.Items.Count < PageSize || page * PageSize >= found.Total) return keys;
+        }
+    }
+
+    public async Task<string?> DraftPayloadAsync(string kind, string key, string appKey, CancellationToken ct = default)
+    {
+        var item = (await definitions.ListAsync(new DefinitionListQuery(kind, appKey, key, null, [], 1, 50), ct)).Items
+            .FirstOrDefault(d => d.Kind == kind && d.Key == key && d.AppKey == appKey);
+        if (item is not { HasDraft: true }) return null;
+        var draft = await definitions.GetDraftAsync(item.Id, ct);
+        return draft.Success ? draft.Value!.PayloadJson : null;
     }
 }

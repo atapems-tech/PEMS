@@ -45,11 +45,12 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
 
     public async Task<List<SlugItemValues>> SlugItemAsync(string reference, string list, string? slug = null, string? item = null)
     {
-        var (found, current, _) = await ReadAsync(reference);
+        var (found, current, publishedRoot) = await ReadAsync(reference);
         if (found is null || current is null) return [];
         Slug.TryParseKey(found.Kind, found.Key, out var module, out var model, out var own);
         var modelSlug = found.Kind == SlugKinds.Model ? own : model ?? "";
         var (_, items, _) = ListOf(current, list, item);
+        var (_, publishedItems, _) = publishedRoot is null ? default : ListOf(publishedRoot, list, item);
         var self = (slug ?? "").Trim();
         var siblings = Slug.SlugsIn(items).Where(s => s != self).ToList();
         var o = self.Length == 0 ? null : (items ?? []).OfType<JsonObject>().FirstOrDefault(x => Str(x["slug"]) == self);
@@ -61,7 +62,8 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
                 Str(o?["type"]) ?? "", Show(o?["maxLength"]), Show(o?["precision"]), Show(o?["scale"]), Bool(o?["required"]) ? "true" : "", Show(o?["default"]), Str(o?["target"]) ?? "",
                 Str(o?["formula"]) ?? "", Join(o?["read"]), Join(o?["write"]), helpEn, helpFa,
                 o?["from"] is JsonArray from ? string.Join(",", from.Select(Str).OfType<string>()) : "", Str(o?["to"]) ?? "", Join(o?["roles"]), Str(o?["condition"]) ?? "",
-                Bool(o?["initial"]) ? "true" : "", Bool(o?["final"]) ? "true" : "")
+                Bool(o?["initial"]) ? "true" : "", Bool(o?["final"]) ? "true" : "",
+                Published: o is not null && Slug.SlugsIn(publishedItems).Contains(self, StringComparer.Ordinal) ? "true" : "")   // SCRUM-1265: the edit form freezes the slug only then
         ];
     }
 
@@ -114,6 +116,10 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
                 if (field is null) return $"The model has no field '{own}'.";
                 var was = publishedFields.FirstOrDefault(f => Str(f["slug"]) == own);
                 if (was is not null && Str(was["type"]) is { } before && before != kind) return $"The field '{own}' is published as {before}; a published field keeps its type (add a new field instead).";
+                // SCRUM-1265: a field that is not published yet takes the slug that followed its English name; the model's own references to it follow
+                var (old, refused) = Rename(fields, field, SlugKinds.Field, "the fields of the model", slug, publishedFields.Select(f => Str(f["slug"])).OfType<string>().ToList());
+                if (refused is not null) return refused;
+                if (old is not null) FollowFieldRename(root, old, Str(field["slug"])!);
             }
 
             field["title"] = new JsonObject { ["en"] = titleEn.Trim(), ["fa"] = titleFa.Trim() };
@@ -147,12 +153,13 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
         if (Clean(titleEn) is null || Clean(titleFa) is null) return (false, "A choice has its name in English and in Persian.");
         var parent = Clean(item);
         if (parent is null) return (false, "A choice belongs to a field.");
-        return await EditAsync(reference, actor, $"Designer: choice of {parent}", root =>
+        return await EditAsync(reference, actor, $"Designer: choice of {parent}", (root, published) =>
         {
             var field = (root["fields"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(f => Str(f["slug"]) == parent);
             if (field is null) return $"The model has no field '{parent}'.";
             if (field["choices"] is not JsonArray choices) field["choices"] = choices = [];
-            return SaveNamed(choices, SlugKinds.Choice, "the choices of the field", self, slug, titleEn, titleFa, _ => null);
+            var publishedChoices = Slug.SlugsIn((published?["fields"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(f => Str(f["slug"]) == parent)?["choices"]);
+            return SaveNamed(choices, SlugKinds.Choice, "the choices of the field", self, slug, titleEn, titleFa, _ => null, publishedChoices);
         });
     }
 
@@ -190,11 +197,20 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
     {
         if (Clean(titleEn) is null || Clean(titleFa) is null) return Refuse("A status has its name in English and in Persian.");
         if (!IsKind(reference, SlugKinds.Workflow)) return Refuse("Statuses belong to a workflow.");
-        return EditAsync(reference, actor, "Designer: status " + (Clean(self) ?? Clean(slug) ?? Slug.FromName(titleEn)), root =>
+        return EditAsync(reference, actor, "Designer: status " + (Clean(self) ?? Clean(slug) ?? Slug.FromName(titleEn)), (root, published) =>
         {
             if (root["statuses"] is not JsonArray statuses) root["statuses"] = statuses = [];
             return SaveNamed(statuses, SlugKinds.Status, "the statuses of the workflow", self, slug, titleEn, titleFa, status =>
             {
+                // SCRUM-1265: a status that is not published yet was renamed: the transitions that leave or reach it follow
+                if (Clean(self) is { } old && Str(status["slug"]) is { } now && now != old)
+                    foreach (var t in (root["transitions"] as JsonArray ?? []).OfType<JsonObject>())
+                    {
+                        if (t["from"] is JsonArray sources)
+                            for (var i = 0; i < sources.Count; i++)
+                                if (Str(sources[i]) == old) sources[i] = now;
+                        if (Str(t["to"]) == old) t["to"] = now;
+                    }
                 if (IsOn(initial))
                 {
                     foreach (var other in statuses.OfType<JsonObject>()) other.Remove("initial");
@@ -203,7 +219,7 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
                 else status.Remove("initial");
                 if (IsOn(final)) status["final"] = true; else status.Remove("final");
                 return null;
-            });
+            }, Slug.SlugsIn(published?["statuses"]));
         });
     }
 
@@ -222,7 +238,7 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
             try { PEMS.Application.Expressions.ExpressionCompiler.Compile(expression, ConditionRoots); }
             catch (PEMS.Application.Expressions.ExpressionException e) { return Refuse("The condition is not a valid expression over record and user: " + e.Message); }
         }
-        return EditAsync(reference, actor, "Designer: transition " + (Clean(self) ?? Clean(slug) ?? Slug.FromName(titleEn)), root =>
+        return EditAsync(reference, actor, "Designer: transition " + (Clean(self) ?? Clean(slug) ?? Slug.FromName(titleEn)), (root, published) =>
         {
             var known = Slug.SlugsIn(root["statuses"]).ToHashSet(StringComparer.Ordinal);
             if (leaves.Concat([reaches]).FirstOrDefault(x => !known.Contains(x)) is { } unknown) return $"'{unknown}' is not a status of the workflow.";
@@ -233,7 +249,7 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
                 transition["to"] = reaches;
                 if (expression is null) transition.Remove("condition"); else transition["condition"] = expression;
                 return SetRoles(transition, "roles", roles);
-            });
+            }, Slug.SlugsIn(published?["transitions"]));
         });
     }
 
@@ -423,9 +439,11 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
 
     /// <summary>
     /// Adds (<paramref name="self"/> empty) or renames an item of a slug list: the slug is made from the English name when it is not given, it must be free among the siblings (and not reserved
-    /// for its kind), and an existing item keeps its slug. <paramref name="more"/> sets the item's own properties (an error stops the edit).
+    /// for its kind), and an existing item keeps its slug. <paramref name="more"/> sets the item's own properties (an error stops the edit). SCRUM-1265: with <paramref name="published"/> (the
+    /// slugs of the published version), an existing item that is not published takes <paramref name="slug"/> (see <see cref="Rename"/>).
     /// </summary>
-    internal static string? SaveNamed(JsonArray items, string kind, string siblings, string? self, string? slug, string titleEn, string titleFa, Func<JsonObject, string?> more)
+    internal static string? SaveNamed(JsonArray items, string kind, string siblings, string? self, string? slug, string titleEn, string titleFa, Func<JsonObject, string?> more,
+        IReadOnlyCollection<string>? published = null)
     {
         var own = Clean(self);
         JsonObject target;
@@ -441,9 +459,35 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
         {
             target = items.OfType<JsonObject>().FirstOrDefault(o => Str(o["slug"]) == own)!;
             if (target is null) return $"There is no {kind} '{own}'.";
+            if (published is not null && Rename(items, target, kind, siblings, slug, published).Problem is { } refused) return refused;
         }
         target["title"] = new JsonObject { ["en"] = titleEn.Trim(), ["fa"] = titleFa.Trim() };
         return more(target);
+    }
+
+    /// <summary>
+    /// SCRUM-1265 (design §3.4d rule 4): an item that is not published yet takes <paramref name="slug"/>, which followed its English name in the edit form, when it is free among the siblings;
+    /// a published item keeps its slug (the schema, addresses and permissions hang on it), so only its title changes. Answers the old slug when the item was renamed, or the refusal.
+    /// </summary>
+    internal static (string? Old, string? Problem) Rename(JsonArray items, JsonObject target, string kind, string siblings, string? slug, IReadOnlyCollection<string> published)
+    {
+        var own = Str(target["slug"]);
+        var wanted = Clean(slug);
+        if (own is null || wanted is null || wanted == own || published.Contains(own)) return (null, null);
+        var check = Slug.Check(kind, wanted, Slug.SlugsIn(items).Where(x => x != own).ToList());
+        if (!check.Available) return (null, Refusal(kind, check, siblings));
+        target["slug"] = wanted;
+        return (own, null);
+    }
+
+    /// <summary>SCRUM-1265: a field of a model was renamed before it was published: the model's title field and its indexes follow.</summary>
+    internal static void FollowFieldRename(JsonObject model, string old, string now)
+    {
+        if (Str(model["titleField"]) == old) model["titleField"] = now;
+        foreach (var index in (model["indexes"] as JsonArray ?? []).OfType<JsonObject>())
+            if (index["fields"] is JsonArray fields)
+                for (var i = 0; i < fields.Count; i++)
+                    if (Str(fields[i]) == old) fields[i] = now;
     }
 
     internal static string Refusal(string kind, SlugCheck check, string siblings) => check.Problem switch
@@ -502,7 +546,11 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
     }
 
     /// <summary>Changes the open draft of a definition (opened from the published version when there is none) and saves it; the change answers the first problem or null.</summary>
-    internal async Task<(bool Success, string? Error)> EditAsync(string reference, string actor, string summary, Func<JsonObject, string?> change)
+    internal Task<(bool Success, string? Error)> EditAsync(string reference, string actor, string summary, Func<JsonObject, string?> change)
+        => EditAsync(reference, actor, summary, (root, _) => change(root), withPublished: false);
+
+    /// <summary>SCRUM-1265: as above; <paramref name="change"/> also gets the published version (null when there is none), so an item that is not published yet may be renamed.</summary>
+    internal async Task<(bool Success, string? Error)> EditAsync(string reference, string actor, string summary, Func<JsonObject, JsonObject?, string?> change, bool withPublished = true)
     {
         var found = await FindAsync(reference);
         if (found is null) return (false, $"The definition {reference} does not exist.");
@@ -516,7 +564,10 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
             draft = opened;
         }
         if (ParseOrNull(draft.Value!.PayloadJson) is not JsonObject root) return (false, "The draft is not a JSON object.");
-        var problem = change(root);
+        JsonObject? published = null;
+        if (withPublished && found.PublishedVersion is { } version && await definitions.GetVersionAsync(found.Id, version) is { Success: true } shown)
+            published = ParseOrNull(shown.Value!.PayloadJson) as JsonObject;
+        var problem = change(root, published);
         if (problem != null) return (false, problem);
         return Answer(await definitions.SaveDraftAsync(found.Id, root.ToJsonString(), summary, draft.Value.Info.Revision, actor));
     }

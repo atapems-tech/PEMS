@@ -1,0 +1,102 @@
+{
+  "kind": "model",
+  "key": "admin.workflow-history",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تاریخچهٔ گردش‌کار",
+    "en": "Workflow history"
+  },
+  "description": {
+    "fa": "هر گام گردش‌کار یک رکورد مدل: مدل، رکورد، گذار، از وضعیت، به وضعیت، توضیح، نقش، انجام‌دهنده و زمان.",
+    "en": "Each workflow step of a model record: model, record, transition, from status, to status, comment, role, who and when."
+  },
+  "payload": {
+    "fields": [
+      {
+        "slug": "module",
+        "type": "text",
+        "title": {
+          "fa": "ماژول",
+          "en": "Module"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "model",
+        "type": "text",
+        "title": {
+          "fa": "مدل",
+          "en": "Model"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "record",
+        "type": "number",
+        "title": {
+          "fa": "رکورد",
+          "en": "Record"
+        },
+        "required": true
+      },
+      {
+        "slug": "transition",
+        "type": "text",
+        "title": {
+          "fa": "گذار",
+          "en": "Transition"
+        },
+        "maxLength": 60
+      },
+      {
+        "slug": "from-status",
+        "type": "text",
+        "title": {
+          "fa": "از وضعیت",
+          "en": "From status"
+        },
+        "maxLength": 60
+      },
+      {
+        "slug": "to-status",
+        "type": "text",
+        "title": {
+          "fa": "به وضعیت",
+          "en": "To status"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "comment",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Comment"
+        },
+        "maxLength": 2000
+      },
+      {
+        "slug": "role",
+        "type": "text",
+        "title": {
+          "fa": "نقش",
+          "en": "Role"
+        },
+        "maxLength": 256
+      }
+    ],
+    "indexes": [
+      {
+        "fields": [
+          "module",
+          "model",
+          "record"
+        ]
+      }
+    ]
+  }
+}

@@ -194,6 +194,11 @@ public sealed record FieldDescriptor
     public FieldSlugCheck? SlugCheck { get; init; }
     /// <summary>SCRUM-1251: the item is published, so the slug is fixed: it no longer follows the name and is not checked, and a fa+en hint under the field says so.</summary>
     public bool SlugFrozen { get; init; }
+    /// <summary>
+    /// SCRUM-1265: the slug is frozen while this condition (an expression over values, user and request, like <see cref="ReadOnlyWhen"/>) is true, in addition to <see cref="SlugFrozen"/>; for an
+    /// edit form that serves draft and published items (<c>values.published == 'true'</c>), so an unpublished item's slug keeps following its English name. The form engine evaluates it.
+    /// </summary>
+    public string? SlugFrozenWhen { get; init; }
 }
 
 /// <summary>

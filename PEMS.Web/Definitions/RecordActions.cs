@@ -205,13 +205,18 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
             if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, invocation.UserName));
         foreach (var f in type.Fields.Where(f => f.Default is not null))
             if (row.GetValueOrDefault(f.Name) is null or "") row[f.Name] = Fitting(RecordValues.Default(f, f.Default, invocation.UserName));
+        var flow = await ModelFlows.ForAsync(services, type, ct);   // SCRUM-1264: a model with a workflow starts in its initial status
+        if (flow is not null) ModelFlows.SetInitial(flow, type, row);
         if (await ComputeAsync(services, db, type, row, invocation.UserName, ct) is { } uncomputable) return uncomputable;
         if (CheckRequired(type, p, row, onlyMapped: false) is { } missing) return missing;
         if (EntityJson.Denied(p["deny"], (IReadOnlyDictionary<string, object?>?)null, invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
         if (await RecordRules.CheckAsync(services, db, type, row, null, invocation.UserName, ct) is { } broken) return Refusal(p, broken);   // SCRUM-1007
         if (await CheckUniqueAsync(db, type, p, row, null, invocation.UserName, ct) is { } duplicate) return duplicate;
+        await using var own = flow is not null && db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;   // SCRUM-1264: the row and its start in the history together
         await InsertAsync(db, type, row, invocation.UserName, ct);
+        if (flow is not null) await ModelFlows.StartedAsync(db, flow, type, Convert.ToInt32(row["id"], CultureInfo.InvariantCulture), invocation.UserName, ct);
         await RecordRollups.RefreshAsync(services, db, type, [row], invocation.UserName, ct);   // SCRUM-35
+        if (own is not null) await own.CommitAsync(ct);
         var returned = Shown(row).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(r.Value), StringComparer.Ordinal);
         var redirect = EntityJson.Str(p["redirect"]);
         if (redirect is not null)
@@ -349,6 +354,7 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
 
         await using var own = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;
         var written = new List<IReadOnlyDictionary<string, object?>>();
+        var flow = await ModelFlows.ForAsync(services, type, ct);   // SCRUM-1264: a model with a workflow starts each row in its initial status
         foreach (var source1 in rows)
         {
             var row = new Dictionary<string, object?>(StringComparer.Ordinal);
@@ -361,11 +367,13 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
                 if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, invocation.UserName));
             foreach (var f in type.Fields.Where(f => f.Default is not null))
                 if (row.GetValueOrDefault(f.Name) is null or "") row[f.Name] = Fitting(RecordValues.Default(f, f.Default, invocation.UserName));
+            if (flow is not null) ModelFlows.SetInitial(flow, type, row);
             if (await ComputeAsync(services, db, type, row, invocation.UserName, ct) is { } uncomputable) return uncomputable;
             if (CheckRequired(type, p, row, onlyMapped: false) is { } missing) return missing;
             if (await RecordRules.CheckAsync(services, db, type, row, null, invocation.UserName, ct) is { } broken) return Refusal(p, broken);   // SCRUM-1007
             if (await CheckUniqueAsync(db, type, p, row, null, invocation.UserName, ct) is { } duplicate) return duplicate;
             await RecordCreateAction.InsertAsync(db, type, row, invocation.UserName, ct);
+            if (flow is not null) await ModelFlows.StartedAsync(db, flow, type, Convert.ToInt32(row["id"], CultureInfo.InvariantCulture), invocation.UserName, ct);
             written.Add(row);
         }
         await RecordRollups.RefreshAsync(services, db, type, written, invocation.UserName, ct);   // SCRUM-35: once for all the rows, inside the transaction
@@ -385,6 +393,10 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
         if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
         if (Apply(type, p, invocation, changes, current) is { } invalid) return invalid;
+        // SCRUM-1264: the status a workflow drives changes only through its transitions (posting the same value back is fine)
+        if (ModelFlow.StatusField(type) is { } statusField && changes.TryGetValue(statusField.Name, out var newStatus) && !Equals(newStatus, current.GetValueOrDefault(statusField.Name))
+            && await ModelFlows.ForAsync(services, type, ct) is not null)
+            return ActionOutcome.Refused(Msg("The status changes only through the steps of the workflow.", "وضعیت فقط با گام‌های گردش‌کار تغییر می‌کند."));
         if (CheckRequired(type, p, changes, onlyMapped: true) is { } missing) return missing;
         var merged = new Dictionary<string, object?>(current, StringComparer.Ordinal);
         foreach (var (k, v) in changes) merged[k] = v;
