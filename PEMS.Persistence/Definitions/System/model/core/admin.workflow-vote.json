@@ -1,0 +1,126 @@
+{
+  "kind": "model",
+  "key": "admin.workflow-vote",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "رأی گردش‌کار",
+    "en": "Workflow vote"
+  },
+  "description": {
+    "fa": "یک ردیف برای هر شرکت‌کننده در رأی‌گیری موازی یک وضعیت، هنگام ورود ثبت می‌شود و رأی او (تأیید، رد یا نظر) یک بار روی آن نوشته می‌شود: کار، رکورد، وضعیت، شرکت‌کننده، تصمیم، توضیح، رأی‌دهنده و زمان.",
+    "en": "One row per participant of a status's parallel vote, written on entry; the participant's vote (approve, reject or comment) is written on it once: task, record, status, participant, decision, comment, voter and time."
+  },
+  "payload": {
+    "fields": [
+      {
+        "slug": "task",
+        "type": "number",
+        "title": {
+          "fa": "کار",
+          "en": "Task"
+        },
+        "required": true
+      },
+      {
+        "slug": "module",
+        "type": "text",
+        "title": {
+          "fa": "ماژول",
+          "en": "Module"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "model",
+        "type": "text",
+        "title": {
+          "fa": "مدل",
+          "en": "Model"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "record",
+        "type": "number",
+        "title": {
+          "fa": "رکورد",
+          "en": "Record"
+        },
+        "required": true
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "participant",
+        "type": "text",
+        "title": {
+          "fa": "شرکت‌کننده",
+          "en": "Participant"
+        },
+        "maxLength": 256,
+        "required": true
+      },
+      {
+        "slug": "decision",
+        "type": "text",
+        "title": {
+          "fa": "تصمیم",
+          "en": "Decision"
+        },
+        "maxLength": 20,
+        "required": true
+      },
+      {
+        "slug": "comment",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Comment"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "who",
+        "type": "text",
+        "title": {
+          "fa": "رأی‌دهنده",
+          "en": "Voter"
+        },
+        "maxLength": 256
+      },
+      {
+        "slug": "when",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان رأی",
+          "en": "Voted at"
+        }
+      }
+    ],
+    "indexes": [
+      {
+        "fields": [
+          "task"
+        ]
+      },
+      {
+        "fields": [
+          "module",
+          "model",
+          "record"
+        ]
+      }
+    ]
+  }
+}
