@@ -988,6 +988,649 @@
         "pattern": "f/survey-answer-edit/{id}",
         "target": "/survey/answer/{id}/edit",
         "permanent": false
+      },
+      {
+        "pattern": "p/productivity-adherences",
+        "target": "/productivity/adherence",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-adherences",
+        "target": "/productivity/adherence",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-assessment-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/productivity/assessment/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-assessment-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/productivity/assessment/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-assessment-services",
+        "target": "/productivity/assessment-service",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-assessment-services",
+        "target": "/productivity/assessment-service",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-assessments",
+        "target": "/productivity/assessment",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-assessments",
+        "target": "/productivity/assessment",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-award-decisions",
+        "target": "/productivity/award-decision",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-award-decisions",
+        "target": "/productivity/award-decision",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-behaviour-codes",
+        "target": "/productivity/behaviour-code",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-behaviour-codes",
+        "target": "/productivity/behaviour-code",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-benchmark-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/productivity/benchmark/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-benchmark-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/productivity/benchmark/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-benchmarks",
+        "target": "/productivity/benchmark",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-benchmarks",
+        "target": "/productivity/benchmark",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-change-need-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/productivity/change-need/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-change-need-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/productivity/change-need/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-change-needs",
+        "target": "/productivity/change-need",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-change-needs",
+        "target": "/productivity/change-need",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-dashboard",
+        "target": "/productivity/dashboard",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-dashboard",
+        "target": "/productivity/dashboard",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-evidence-questions",
+        "target": "/productivity/evidence-question",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-evidence-questions",
+        "target": "/productivity/evidence-question",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-findings",
+        "target": "/productivity/finding",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-findings",
+        "target": "/productivity/finding",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-inputs",
+        "target": "/productivity/input",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-inputs",
+        "target": "/productivity/input",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-program-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/productivity/program/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-program-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/productivity/program/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-program-indicators",
+        "target": "/productivity/program-indicator",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-program-indicators",
+        "target": "/productivity/program-indicator",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-program-steps",
+        "target": "/productivity/program-step",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-program-steps",
+        "target": "/productivity/program-step",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-programs",
+        "target": "/productivity/program",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-programs",
+        "target": "/productivity/program",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-project-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/productivity/project/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-project-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/productivity/project/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-project-members",
+        "target": "/productivity/project-member",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-project-members",
+        "target": "/productivity/project-member",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-project-steps",
+        "target": "/productivity/project-step",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-project-steps",
+        "target": "/productivity/project-step",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-projects",
+        "target": "/productivity/project",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-projects",
+        "target": "/productivity/project",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-readiness",
+        "target": "/productivity/readiness",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-readiness",
+        "target": "/productivity/readiness",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-readiness-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/productivity/readiness/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-readiness-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/productivity/readiness/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-readiness-actions",
+        "target": "/productivity/readiness-action",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-readiness-actions",
+        "target": "/productivity/readiness-action",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-redesigns",
+        "target": "/productivity/redesign",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-redesigns",
+        "target": "/productivity/redesign",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-saving-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/productivity/saving/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-saving-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/productivity/saving/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-savings",
+        "target": "/productivity/saving",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-savings",
+        "target": "/productivity/saving",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-settings",
+        "target": "/productivity/settings",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-settings",
+        "target": "/productivity/settings",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-stages",
+        "target": "/productivity/stage",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-stages",
+        "target": "/productivity/stage",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-standardizations",
+        "target": "/productivity/standardization",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-standardizations",
+        "target": "/productivity/standardization",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-value-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/productivity/value/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-value-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/productivity/value/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-values",
+        "target": "/productivity/value",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-values",
+        "target": "/productivity/value",
+        "permanent": false
+      },
+      {
+        "pattern": "p/productivity-working-groups",
+        "target": "/productivity/working-group",
+        "permanent": false
+      },
+      {
+        "pattern": "productivity-working-groups",
+        "target": "/productivity/working-group",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-adherence",
+        "target": "/productivity/adherence/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-adherence/{id}",
+        "target": "/productivity/adherence/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-assessment",
+        "target": "/productivity/assessment/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-assessment/{id}",
+        "target": "/productivity/assessment/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-assessment-service",
+        "target": "/productivity/assessment-service/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-assessment-service/{id}",
+        "target": "/productivity/assessment-service/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-award-decision",
+        "target": "/productivity/award-decision/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-award-decision/{id}",
+        "target": "/productivity/award-decision/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-behaviour-code",
+        "target": "/productivity/behaviour-code/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-behaviour-code/{id}",
+        "target": "/productivity/behaviour-code/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-benchmark",
+        "target": "/productivity/benchmark/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-benchmark/{id}",
+        "target": "/productivity/benchmark/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-change-need",
+        "target": "/productivity/change-need/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-change-need/{id}",
+        "target": "/productivity/change-need/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-evidence-question",
+        "target": "/productivity/evidence-question/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-evidence-question/{id}",
+        "target": "/productivity/evidence-question/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-finding",
+        "target": "/productivity/finding/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-finding/{id}",
+        "target": "/productivity/finding/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-input",
+        "target": "/productivity/input/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-input/{id}",
+        "target": "/productivity/input/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-program",
+        "target": "/productivity/program/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-program/{id}",
+        "target": "/productivity/program/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-program-indicator",
+        "target": "/productivity/program-indicator/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-program-indicator/{id}",
+        "target": "/productivity/program-indicator/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-program-step",
+        "target": "/productivity/program-step/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-program-step/{id}",
+        "target": "/productivity/program-step/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-project",
+        "target": "/productivity/project/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-project/{id}",
+        "target": "/productivity/project/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-project-member",
+        "target": "/productivity/project-member/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-project-member/{id}",
+        "target": "/productivity/project-member/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-project-step",
+        "target": "/productivity/project-step/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-project-step/{id}",
+        "target": "/productivity/project-step/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-readiness",
+        "target": "/productivity/readiness/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-readiness/{id}",
+        "target": "/productivity/readiness/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-readiness-action",
+        "target": "/productivity/readiness-action/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-readiness-action/{id}",
+        "target": "/productivity/readiness-action/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-redesign",
+        "target": "/productivity/redesign/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-redesign/{id}",
+        "target": "/productivity/redesign/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-saving",
+        "target": "/productivity/saving/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-saving/{id}",
+        "target": "/productivity/saving/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-saving-finance/{id}",
+        "target": "/f/productivity.saving.finance/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-settings",
+        "target": "/productivity/settings/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-settings/{id}",
+        "target": "/productivity/settings/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-stage",
+        "target": "/productivity/stage/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-stage/{id}",
+        "target": "/productivity/stage/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-standardization",
+        "target": "/productivity/standardization/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-standardization/{id}",
+        "target": "/productivity/standardization/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-value",
+        "target": "/productivity/value/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-value/{id}",
+        "target": "/productivity/value/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-working-group",
+        "target": "/productivity/working-group/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/productivity-working-group/{id}",
+        "target": "/productivity/working-group/{id}/edit",
+        "permanent": false
       }
     ]
   }

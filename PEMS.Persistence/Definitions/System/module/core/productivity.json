@@ -8,8 +8,8 @@
     "en": "Productivity and transformation"
   },
   "description": {
-    "fa": "روشن یا خاموش بودن ماژول بهره‌وری و تحول در این نصب. با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «productivity-» شروع می‌شود پنهان می‌شوند و چیزی حذف نمی‌شود.",
-    "en": "Whether the Productivity and transformation module is switched on in this installation. With enabled false every definition whose key starts with \"productivity-\" is hidden; nothing is deleted."
+    "fa": "روشن یا خاموش بودن ماژول بهره‌وری و تحول در این نصب. با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «productivity-» یا «productivity.» شروع می‌شود پنهان می‌شوند و چیزی حذف نمی‌شود. داده‌های آن در ۲۵ مدل productivity.x است (شِمای [productivity]) و شش گردش‌کار آن مدل‌های assessment، benchmark، change-need، program، project و saving را می‌گردانند.",
+    "en": "Whether the Productivity and transformation module is switched on in this installation. With enabled false every definition whose key starts with \"productivity-\" or \"productivity.\" is hidden; nothing is deleted. Its data lives in the 25 models productivity.x (schema [productivity]), and six flows run the models assessment, benchmark, change-need, program, project and saving."
   },
   "payload": {
     "enabled": true
