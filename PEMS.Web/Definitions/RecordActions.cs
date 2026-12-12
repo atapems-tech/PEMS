@@ -240,7 +240,7 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
         if (await CheckUniqueAsync(db, type, p, row, null, invocation.UserName, ct) is { } duplicate) return duplicate;
         await using var own = flow is not null && db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;   // SCRUM-1264: the row and its start in the history together
         await InsertAsync(db, type, row, invocation.UserName, ct);
-        if (flow is not null) await ModelFlows.StartedAsync(db, flow, type, Convert.ToInt32(row["id"], CultureInfo.InvariantCulture), invocation.UserName, ct);
+        if (flow is not null && await ModelFlows.StartedAsync(services, db, flow, type, row, invocation, ct) is { } unstarted) return unstarted;   // SCRUM-1304 (F22): a Failed entry undoes the create
         await RecordRollups.RefreshAsync(services, db, type, [row], invocation.UserName, ct);   // SCRUM-35
         if (own is not null) await own.CommitAsync(ct);
         var returned = Shown(row).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(r.Value), StringComparer.Ordinal);
@@ -410,7 +410,7 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
             if (await RecordRules.CheckAsync(services, db, type, row, null, invocation.UserName, ct) is { } broken) return Refusal(p, broken);   // SCRUM-1007
             if (await CheckUniqueAsync(db, type, p, row, null, invocation.UserName, ct) is { } duplicate) return duplicate;
             await RecordCreateAction.InsertAsync(db, type, row, invocation.UserName, ct);
-            if (flow is not null) await ModelFlows.StartedAsync(db, flow, type, Convert.ToInt32(row["id"], CultureInfo.InvariantCulture), invocation.UserName, ct);
+            if (flow is not null && await ModelFlows.StartedAsync(services, db, flow, type, row, invocation, ct) is { } unstarted) return unstarted;   // SCRUM-1304 (F22): a Failed entry undoes them all
             written.Add(row);
         }
         await RecordRollups.RefreshAsync(services, db, type, written, invocation.UserName, ct);   // SCRUM-35: once for all the rows, inside the transaction

@@ -273,7 +273,9 @@ public sealed class ModelFlowSeparationTests
 
         var refused = await CheckAsync(services, "send-back", new FlowParties(5, 5), json);
         Assert.Equal((false, true, "Separation of duties: the workflow initiator cannot act on its approval stages."), (refused.Allowed, refused.Offered, En(refused)));
-        Assert.True((await CheckAsync(services, "send-back", new FlowParties(6, 5), json)).Allowed);
+        // SCRUM-1304: anyone else acts on a responsible status only as a selected candidate of its open task (B2)
+        var task = new FlowTask(1, "approval", DateTime.UtcNow, [new FlowCandidate(6, true, "RequesterManager")]);
+        Assert.True((await CheckAsync(services, "send-back", new FlowParties(6, 5) { Task = task }, json)).Allowed);
         Assert.True((await CheckAsync(services, "submit", new FlowParties(5, 5), json)).Allowed);            // leaves a role status
     }
 
