@@ -85,6 +85,9 @@ public sealed record ModelFieldInfo(string Slug, string Type, JsonObject Label, 
 
     /// <summary>SCRUM-1270: the field's short title (<c>shortTitle</c> of the model, text key <c>m.x.f.short</c>), the header of its list column; null = its title.</summary>
     public JsonObject? ShortLabel { get; init; }
+
+    /// <summary>SCRUM-1302 (E1-A8): a cascading lookup, target field to own field (<see cref="RecordField.Filter"/>); null = not filtered.</summary>
+    public IReadOnlyDictionary<string, string>? Filter { get; init; }
 }
 
 /// <summary>
@@ -136,7 +139,8 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
             var defaultText = field.Default is JsonValue dv && dv.GetValueKind() is not JsonValueKind.Null && EntityJson.Str(dv) is not ("$now" or "$utcnow" or "$user")
                 ? (EntityJson.Str(dv) ?? dv.ToJsonString()) : null;
             fields.Add(new ModelFieldInfo(field.Name, field.Type, ModelTexts.Text(fieldKey, node["title"], field.Name, lookup), help, field.Required, field.MaxLength, field.Multiline, field.Scale,
-                field.Target, choices, field.Min, field.Max, defaultText) { Formula = field.Compute, Rollup = field.Rollup is not null, Numbering = field.Numbering, ReadRoles = field.ReadRoles?.ToList(), WriteRoles = field.WriteRoles?.ToList(), ShortLabel = shortLabel });
+                field.Target, choices, field.Min, field.Max, defaultText) { Formula = field.Compute, Rollup = field.Rollup is not null, Numbering = field.Numbering, ReadRoles = field.ReadRoles?.ToList(), WriteRoles = field.WriteRoles?.ToList(), ShortLabel = shortLabel,
+                    Filter = field.Filter });
         }
         var title = ModelTexts.Text(key, ModelTexts.Parse(model.TitleJson), slug, lookup);
         var titleField = EntityJson.Str(root["titleField"]);
@@ -237,6 +241,8 @@ public static class ModelDefaults
 {
     public const string DetailSuffix = "_detail";
     public const string OptionsSuffix = "options";
+    /// <summary>SCRUM-1302 (E1-A8): the grid source <c>m.x.options-grid</c> a cascading lookup to the model reloads its choices from (<see cref="OptionsGrid"/>).</summary>
+    public const string OptionsGridSuffix = "options-grid";
     /// <summary>SCRUM-1264: the data source <c>m.x.workflow</c> (the record's statuses, transitions and history) and the action <c>m.x.transition</c> of a model with a workflow.</summary>
     public const string WorkflowSuffix = "workflow", TransitionSuffix = "transition";
     public static readonly IReadOnlyList<string> Actions = ["save", "delete", "export"];
@@ -295,6 +301,33 @@ public static class ModelDefaults
         var parameters = new JsonObject { ["recordType"] = model.Key };
         if (model.TitleField is { } title) parameters["label"] = title;
         return new JsonObject { ["kind"] = "provider", ["provider"] = "record-options", ["parameters"] = parameters };
+    }
+
+    /// <summary>
+    /// SCRUM-1302 (E1-A8): the grid source <c>m.x.options-grid</c> of a model that a cascading lookup points to: its active rows as choices (value the id, label the title field), with the
+    /// target fields the lookups filter by (<paramref name="filterFields"/>), so <c>GET /d/m.x.options-grid?f.{field}={value}</c> answers the choices of the chosen value (FormEngine
+    /// <c>dependsSource</c>). It reads with <c>m.x.read</c>, as the model's grid.
+    /// </summary>
+    public static JsonObject OptionsGrid(ModelInfo model, IEnumerable<string> filterFields)
+    {
+        var label = model.TitleField is { } t && (model.Field(t) is not null || RecordSql.ModelSystemColumns.Contains(t, StringComparer.Ordinal)) ? t : "id";
+        var fields = filterFields.Append(label).Where(n => n != "id").Distinct(StringComparer.Ordinal).Select(n => (JsonNode?)n).ToArray();
+        var parameters = new JsonObject
+        {
+            ["recordType"] = model.Key,
+            ["fields"] = new JsonArray(fields),
+            ["where"] = new JsonObject { ["is-active"] = true },
+            ["value"] = "id",
+            ["label"] = label,
+        };
+        if (label != "id") parameters["sort"] = new JsonArray((JsonNode?)label);
+        return new JsonObject
+        {
+            ["kind"] = "grid",
+            ["provider"] = "record",
+            ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "read"),
+            ["parameters"] = parameters,
+        };
     }
 
     /// <summary>
@@ -450,6 +483,14 @@ public static class ModelDefaults
             case "lookup":
                 field["kind"] = "select";
                 field["optionsFrom"] = f.Target + "." + OptionsSuffix;
+                // SCRUM-1302 (E1-A8): a cascading lookup reloads its choices when its first own field changes (FormEngine dependsOn); the save rule checks every entry
+                if (f.Filter is { Count: > 0 } filter)
+                {
+                    var (targetField, own) = filter.First();
+                    field["dependsOn"] = own;
+                    field["dependsSource"] = f.Target + "." + OptionsGridSuffix;
+                    field["dependsArg"] = targetField;
+                }
                 break;
             default:   // user
                 field["kind"] = "text";
@@ -497,6 +538,11 @@ public static class ModelDefaults
         arrangement ??= ScreenArrangement.None;
         var fields = new JsonArray(arrangement.Pick(model).Select(FormField).OfType<JsonObject>().Select(f => (JsonNode?)f).ToArray());
         var shown = fields.OfType<JsonObject>().Select(f => EntityJson.Str(f["name"])).ToHashSet(StringComparer.Ordinal);
+        // SCRUM-1302: a cascading lookup whose own field the arrangement leaves out keeps its full list (the save rule still checks it)
+        foreach (var cascading in fields.OfType<JsonObject>().Where(c => c["dependsOn"] is not null && !shown.Contains(EntityJson.Str(c["dependsOn"]))))
+        {
+            cascading.Remove("dependsOn"); cascading.Remove("dependsSource"); cascading.Remove("dependsArg");
+        }
         var form = new JsonObject
         {
             ["id"] = id ?? model.Key,
@@ -690,6 +736,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
         [
             ("page", modelKey), ("page", modelKey + "." + ModelDefaults.DetailSuffix), ("form", modelKey),
             ("data-source", modelKey), ("data-source", modelKey + "." + ModelDefaults.OptionsSuffix), ("data-source", modelKey + "." + ModelDefaults.WorkflowSuffix),
+            ("data-source", modelKey + "." + ModelDefaults.OptionsGridSuffix),   // SCRUM-1302: only while a cascading lookup points to the model
             .. ModelDefaults.Actions.Append(ModelDefaults.TransitionSuffix).Select(verb => ("action", modelKey + "." + verb)),
         ];
 
@@ -719,6 +766,11 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
             }
             case "data-source" when last == ModelDefaults.OptionsSuffix:
                 return Make(kind, key, ModelDefaults.Options(model), model, model.Title);
+            case "data-source" when last == ModelDefaults.OptionsGridSuffix:   // SCRUM-1302 (E1-A8)
+            {
+                var filterFields = await FilteredByAsync(model, appKey, ct);
+                return filterFields.Count == 0 ? null : Make(kind, key, ModelDefaults.OptionsGrid(model, filterFields), model, model.Title);
+            }
             case "data-source" when last == ModelDefaults.WorkflowSuffix:   // SCRUM-1264
                 return await HasWorkflowAsync(model, appKey, ct) ? Make(kind, key, ModelDefaults.WorkflowSource(model), model, model.Title) : null;
             case "action" when last == ModelDefaults.TransitionSuffix:   // SCRUM-1264
@@ -779,6 +831,22 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
             default:
                 return null;
         }
+    }
+
+    /// <summary>
+    /// SCRUM-1302 (E1-A8): the fields of <paramref name="target"/> that the cascading lookups of the published models filter by (empty when no lookup to it is filtered), in model order.
+    /// </summary>
+    private async Task<IReadOnlyList<string>> FilteredByAsync(ModelInfo target, string appKey, CancellationToken ct)
+    {
+        var names = new List<string>();
+        foreach (var d in await inner.ListPublishedAsync(SlugKinds.Model, appKey, ct))
+        {
+            if (!RecordSql.IsModelKey(d.Key, out var m, out var x)) continue;
+            foreach (var cascade in ModelRecords.Parse(m, x, d.PayloadJson).Fields.Where(l => l.Type == "lookup" && l.Target == target.Key && l.Filter is not null))
+                foreach (var name in cascade.Filter!.Keys)
+                    if (target.Field(name) is not null && !names.Contains(name)) names.Add(name);
+        }
+        return names;
     }
 
     /// <summary>SCRUM-1270: the title of the written screen that arranges a derived one (its heading, as the menu shows it); null without one.</summary>
