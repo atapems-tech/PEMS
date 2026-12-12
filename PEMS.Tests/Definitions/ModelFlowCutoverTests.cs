@@ -1,0 +1,418 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
+using PEMS.Persistence.Identity;
+using PEMS.Persistence.Workflow;
+using PEMS.Tests.TestSupport;
+using PEMS.Tests.Workflow;
+using PEMS.Web.Definitions;
+using PEMS.WorkflowPlatform.Entities;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>
+/// SCRUM-1303 (redesign C2): the cut-over of a record workflow to its model flow. The maps are pure (<see cref="ModelFlowCutover.StoredMap"/>, <see cref="ModelFlowCutover.StatusOf"/>,
+/// <see cref="ModelFlowCutover.HistoryRow"/>); the run reads and closes the WorkflowPlatform tables on EF InMemory and writes the model side through a recording <see cref="ICutoverTarget"/>
+/// (the SQL target runs in ModelFlowCutoverSqlTests). Synthetic slugs only (desk.request, old workflow desk-request-approval).
+/// </summary>
+public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
+{
+    private const string OldJson = """
+        { "module": "Desk", "context": "Request", "name": "Desk request approval",
+          "stages": [ { "key": "review", "name": "Review", "order": 1, "responsibleRole": "RoleA", "businessStatus": "in-review" },
+                      { "key": "head-approval", "name": "Head approval", "order": 2, "responsible": { "kind": "requester-manager", "level": 1 } } ],
+          "transitions": [ { "to": "review", "action": "Start" }, { "from": "review", "to": "head-approval", "action": "Approve" }, { "from": "head-approval", "action": "Approve" },
+                           { "from": "review", "action": "Reject" }, { "from": "review", "action": "Return" } ] }
+        """;
+
+    private const string Legacy = """
+        "legacy": { "workflow": "desk-request-approval", "recordType": "desk-request", "stages": { "review": "review", "head-approval": "head-approval" },
+                    "completed": "approved", "rejected": "rejected", "returned": "draft", "cancelled": "cancelled" }
+        """;
+
+    private const string FlowJson = """
+        { "slug": "request", "model": "request",
+        """ + Legacy + """
+        ,
+          "statuses": [
+            { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true },
+            { "slug": "review", "title": { "en": "Review", "fa": "بررسی" } },
+            { "slug": "head-approval", "title": { "en": "Head approval", "fa": "تأیید رئیس" }, "responsible": { "kind": "requester-manager", "level": 1, "skip": "approve" } },
+            { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" }, "final": true },
+            { "slug": "rejected", "title": { "en": "Rejected", "fa": "ردشده" }, "final": true },
+            { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" }, "final": true } ],
+          "transitions": [
+            { "slug": "submit", "title": { "en": "Submit", "fa": "ارسال" }, "from": [ "draft" ], "to": "review", "start": true },
+            { "slug": "approve-review", "title": { "en": "Approve", "fa": "تأیید" }, "from": [ "review" ], "to": "head-approval" },
+            { "slug": "approve", "title": { "en": "Approve", "fa": "تأیید" }, "from": [ "head-approval" ], "to": "approved" },
+            { "slug": "reject", "title": { "en": "Reject", "fa": "رد" }, "from": [ "review" ], "to": "rejected" },
+            { "slug": "cancel", "title": { "en": "Cancel", "fa": "لغو" }, "from": [ "draft" ], "to": "cancelled" } ] }
+        """;
+
+    // ruling 1: a flow whose initial status is responsible (the old workflow started on create)
+    private const string ResponsibleFirstJson = """
+        { "slug": "request", "model": "request",
+        """ + Legacy + """
+        ,
+          "statuses": [
+            { "slug": "head-approval", "title": { "en": "Head approval", "fa": "تأیید رئیس" }, "initial": true, "responsible": { "kind": "requester-manager", "level": 1, "skip": "approve" } },
+            { "slug": "review", "title": { "en": "Review", "fa": "بررسی" } },
+            { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" } },
+            { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" }, "final": true },
+            { "slug": "rejected", "title": { "en": "Rejected", "fa": "ردشده" }, "final": true },
+            { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" }, "final": true } ],
+          "transitions": [ { "slug": "approve", "title": { "en": "Approve", "fa": "تأیید" }, "from": [ "head-approval" ], "to": "approved" } ] }
+        """;
+
+    private const string ModelPayload = """
+        { "fields": [
+            { "slug": "title", "type": "text", "maxLength": 120, "title": { "fa": "عنوان", "en": "Title" } },
+            { "slug": "stage", "type": "status", "title": { "fa": "مرحله", "en": "Stage" } } ] }
+        """;
+
+    private static readonly ShippedWorkflow Old = ShippedWorkflow.Parse(OldJson).Workflow!;
+    private static readonly ModelFlow Flow = ModelFlow.Parse("desk.request", FlowJson)!;
+    private static readonly CutoverLegacy Map = CutoverLegacy.Of(JsonNode.Parse(FlowJson))!;
+    private static readonly RecordType Type = ModelRecords.Parse("desk", "request", ModelPayload);
+
+    private readonly WorkflowVersion _v1, _v2;
+    private readonly WorkflowStage _review, _head, _oldReview, _oldHead;
+
+    public ModelFlowCutoverTests()
+    {
+        var def = new WorkflowDefinition { Name = "Desk request approval", Category = "Request", Module = "Desk" };
+        Ctx.WorkflowDefinitions.Add(def);
+        Ctx.SaveChanges();
+        _v1 = new WorkflowVersion { WorkflowDefinitionId = def.WorkflowDefinitionId, VersionNumber = 1, Status = "Retired" };
+        _v2 = new WorkflowVersion { WorkflowDefinitionId = def.WorkflowDefinitionId, VersionNumber = 2, Status = "Published" };
+        Ctx.WorkflowVersions.AddRange(_v1, _v2);
+        Ctx.SaveChanges();
+        _review = new WorkflowStage { WorkflowVersionId = _v2.WorkflowVersionId, Name = "Review", StageOrder = 1, ResponsibleRole = "RoleA", BusinessStatus = "in-review" };
+        _head = new WorkflowStage { WorkflowVersionId = _v2.WorkflowVersionId, Name = "Head approval", StageOrder = 2 };   // no business status: the record stored its name
+        _oldReview = new WorkflowStage { WorkflowVersionId = _v1.WorkflowVersionId, Name = "Review", StageOrder = 1, ResponsibleRole = "RoleA" };
+        _oldHead = new WorkflowStage { WorkflowVersionId = _v1.WorkflowVersionId, Name = "Head of unit approval", StageOrder = 2, BusinessStatus = "head-approval" };
+        Ctx.WorkflowStages.AddRange(_review, _head, _oldReview, _oldHead);
+        Ctx.Users.AddRange(
+            new ApplicationUser { Id = 501, UserName = "desk.requester", NormalizedUserName = "DESK.REQUESTER", EmployeeId = 7, FullName = "Desk Requester" },
+            new ApplicationUser { Id = 502, UserName = "desk.reviewer", NormalizedUserName = "DESK.REVIEWER", EmployeeId = 21, FullName = "Desk Reviewer" });
+        Ctx.SaveChanges();
+    }
+
+    private sealed class Target(params Dictionary<string, object?>[] rows) : ICutoverTarget
+    {
+        public bool Done;
+        public ActionOutcome? StartRefusal;
+        public List<(int Id, string Status)> Statuses { get; } = [];
+        public List<(int Id, CutoverHistoryRow Row)> History { get; } = [];
+        public List<(int Id, string Status, DateTime At, string? State)> Tasks { get; } = [];
+        public List<(int Task, FlowCandidate Candidate)> Candidates { get; } = [];
+        public List<(int Id, string User)> Starts { get; } = [];
+        public CutoverReport? Ledger;
+
+        public Task<bool> DoneAsync(CancellationToken ct) => Task.FromResult(Done);
+        public Task<IReadOnlyList<Dictionary<string, object?>>> RecordsAsync(CancellationToken ct) => Task.FromResult<IReadOnlyList<Dictionary<string, object?>>>(rows);
+        public Task SetStatusAsync(int id, string status, CancellationToken ct) { Statuses.Add((id, status)); return Task.CompletedTask; }
+        public Task AddHistoryAsync(int id, CutoverHistoryRow row, CancellationToken ct) { History.Add((id, row)); return Task.CompletedTask; }
+        public Task<int> OpenTaskAsync(int id, string status, DateTime enteredAtUtc, string? state, string? details, CancellationToken ct) { Tasks.Add((id, status, enteredAtUtc, state)); return Task.FromResult(Tasks.Count); }
+        public Task AddCandidateAsync(int task, FlowCandidate candidate, CancellationToken ct) { Candidates.Add((task, candidate)); return Task.CompletedTask; }
+        public Task<ActionOutcome?> StartAsync(Dictionary<string, object?> row, string userName, CancellationToken ct) { Starts.Add((Convert.ToInt32(row["id"], CultureInfo.InvariantCulture), userName)); return Task.FromResult(StartRefusal); }
+        public Task LedgerAsync(CutoverReport report, CancellationToken ct) { Ledger = report; Done = true; return Task.CompletedTask; }
+    }
+
+    private static Dictionary<string, object?> Record(int id, string? stored, string? creator = "desk.requester")
+        => new() { ["id"] = id, ["title"] = "Request " + id, ["stage"] = stored, ["created-by"] = creator };
+
+    private WorkflowInstance Instance(int record, string status, WorkflowStage? current, string recordType = "desk-request", int? initiator = 7)
+    {
+        var instance = new WorkflowInstance
+        {
+            WorkflowVersionId = _v2.WorkflowVersionId, Module = "Desk", BusinessObjectType = recordType, BusinessObjectId = record, Status = status, CurrentStageId = current?.WorkflowStageId,
+            InitiatedById = initiator, StartDate = Now,
+        };
+        Ctx.WorkflowInstances.Add(instance);
+        Ctx.SaveChanges();
+        return instance;
+    }
+
+    private WorkflowHistory History(WorkflowInstance instance, WorkflowStage? from, WorkflowStage? to, string action, int? user, DateTime? at = null, string? comment = null)
+    {
+        var h = new WorkflowHistory { WorkflowInstanceId = instance.WorkflowInstanceId, FromStageId = from?.WorkflowStageId, ToStageId = to?.WorkflowStageId, ActionType = action, UserId = user, ActionDate = at ?? Now, Comment = comment };
+        Ctx.WorkflowHistories.Add(h);
+        Ctx.SaveChanges();
+        return h;
+    }
+
+    private IReadOnlyDictionary<int, string> StageKeys
+        => new[] { _review, _head, _oldReview, _oldHead }.ToDictionary(s => s.WorkflowStageId, s => ModelFlowCutover.KeyOf(Old, s)!);
+
+    private Task<CutoverReport> RunAsync(Target target, string flowJson = FlowJson)
+        => ModelFlowCutover.RunAsync(Ctx, Type, ModelFlow.Parse("desk.request", flowJson)!, Map, Old, target, default);
+
+    // ---- Map 1
+
+    [Fact]
+    public void A_value_stored_as_the_business_status_maps_to_its_slug()
+        => Assert.Equal("review", ModelFlowCutover.StoredMap(Old, [_review, _head], Map)["in-review"]);
+
+    [Fact]
+    public void A_value_stored_as_the_stage_name_maps_to_the_same_slug()
+    {
+        var map = ModelFlowCutover.StoredMap(Old, [_review, _head], Map);
+        Assert.Equal("head-approval", map["Head approval"]);   // the 25 old workflows without a business status, and a seeder-made install
+        Assert.Equal("review", map["Review"]);
+        Assert.Equal("head-approval", map["head-approval"]);
+    }
+
+    [Fact]
+    public void A_name_longer_than_100_is_matched_on_its_cut_value()
+    {
+        var name = new string('n', 120);
+        var old = ShippedWorkflow.Parse(OldJson.Replace("\"Head approval\"", "\"" + name + "\"", StringComparison.Ordinal)).Workflow!;
+        var row = new WorkflowStage { WorkflowStageId = 900, Name = name };
+
+        var map = ModelFlowCutover.StoredMap(old, [row], Map);
+
+        Assert.Equal("head-approval", map[name[..100]]);
+        Assert.False(map.ContainsKey(name));
+    }
+
+    [Fact]
+    public void Stages_of_an_old_version_map_too()
+        => Assert.Equal("head-approval", ModelFlowCutover.StoredMap(Old, [_review, _head, _oldReview, _oldHead], Map)["Head of unit approval"]);
+
+    [Fact]
+    public void Completed_and_rejected_map_to_the_flows_end_statuses()
+    {
+        var map = ModelFlowCutover.StoredMap(Old, [], Map);
+        Assert.Equal(("approved", "rejected"), (map["completed"], map["rejected"]));
+    }
+
+    // ---- the record's new status
+
+    [Fact]
+    public void A_returned_or_cancelled_instance_maps_by_its_state_not_its_stored_value()
+    {
+        var map = ModelFlowCutover.StoredMap(Old, [_review, _head], Map);
+        Assert.Equal("draft", ModelFlowCutover.StatusOf(new WorkflowInstance { Status = "Returned" }, StageKeys, "in-review", map, Map, Flow));
+        Assert.Equal("cancelled", ModelFlowCutover.StatusOf(new WorkflowInstance { Status = "Cancelled" }, StageKeys, "in-review", map, Map, Flow));
+        Assert.Equal("head-approval", ModelFlowCutover.StatusOf(new WorkflowInstance { Status = "Running", CurrentStageId = _head.WorkflowStageId }, StageKeys, "in-review", map, Map, Flow));
+    }
+
+    [Fact]
+    public async Task A_never_started_record_gets_the_initial_status()
+    {
+        var target = new Target(Record(1, null));
+
+        await RunAsync(target);
+
+        Assert.Equal(new[] { (1, "draft") }, target.Statuses);
+        Assert.Empty(target.Starts);   // a role status: written, not started
+    }
+
+    [Fact]
+    public async Task A_never_started_record_on_a_responsible_initial_status_is_started_by_its_creator()
+    {
+        var target = new Target(Record(1, null));
+
+        var report = await RunAsync(target, ResponsibleFirstJson);
+
+        Assert.Equal(new[] { (1, "desk.requester") }, target.Starts);   // ruling 1: as the old workflow started on create, with the creator's employee as the initiator
+        Assert.Equal(new[] { (1, "head-approval") }, target.Statuses);
+        Assert.True(report.Complete);
+    }
+
+    [Fact]
+    public async Task A_never_started_record_whose_creator_has_no_employee_is_reported_and_left_unchanged()
+    {
+        var target = new Target(Record(1, null, creator: "nobody"));
+
+        var report = await RunAsync(target, ResponsibleFirstJson);
+
+        Assert.Empty(target.Starts);
+        Assert.Empty(target.Statuses);
+        Assert.Contains("record 1", Assert.Single(report.Unknown));
+    }
+
+    [Fact]
+    public async Task A_value_no_map_knows_is_reported_and_left_unchanged()
+    {
+        var target = new Target(Record(1, "Archived"), Record(2, "in-review"));
+
+        var report = await RunAsync(target);
+
+        Assert.Equal(new[] { (2, "review") }, target.Statuses);
+        Assert.Equal("record 1: the stored status 'Archived'", Assert.Single(report.Unknown));
+        Assert.False(target.Ledger!.Complete);   // the cut-over is marked incomplete
+    }
+
+    // ---- Map 2
+
+    [Fact]
+    public void History_stage_ids_map_to_from_and_to_slugs()
+    {
+        var instance = Instance(1, "Running", _head);
+        var row = ModelFlowCutover.HistoryRow(History(instance, _review, _head, "Approve", 21), instance, StageKeys, Map, Flow, new Dictionary<int, string> { [21] = "desk.reviewer" });
+
+        Assert.Equal(("review", "head-approval", "approve-review"), (row.From, row.To, row.Transition));
+        Assert.Equal((true, "Approve"), (row.Legacy, row.Action));   // ruling 2: not a start row
+    }
+
+    [Fact]
+    public void A_history_row_that_ends_the_instance_maps_its_to_status_by_its_action()
+    {
+        var instance = Instance(1, "Completed", null);
+        CutoverHistoryRow Of(string action) => ModelFlowCutover.HistoryRow(History(instance, _review, null, action, 21), instance, StageKeys, Map, Flow, new Dictionary<int, string>());
+
+        Assert.Equal(("rejected", "reject"), (Of("Reject").To, Of("Reject").Transition));
+        var returned = Of("Return");
+        Assert.Null(returned.Transition);   // no review > draft step: the old action, legacy
+        Assert.Equal(("draft", true, "Return"), (returned.To, returned.Legacy, returned.Action));
+        Assert.Equal("cancelled", Of("Cancel").To);
+        Assert.Equal("approved", Of("Approve").To);
+        Assert.Equal("auto-skip: no manager", ModelFlowCutover.HistoryRow(History(instance, _review, null, "AutoSkip", null, comment: "no manager"), instance, StageKeys, Map, Flow, new Dictionary<int, string>()).Comment);
+    }
+
+    [Fact]
+    public async Task The_employee_of_a_history_row_becomes_the_user_name_and_an_unknown_one_is_counted()
+    {
+        var instance = Instance(1, "Completed", null);
+        History(instance, null, _review, "Start", 7, Now.AddHours(-3));
+        History(instance, _review, _head, "Approve", 21, Now.AddHours(-2));
+        History(instance, _head, null, "Approve", 99, Now.AddHours(-1));
+        var target = new Target(Record(1, "completed"));
+
+        var report = await RunAsync(target);
+
+        Assert.Equal(new[] { "desk.requester", "desk.reviewer", null }, target.History.Select(h => h.Row.CreatedBy));
+        Assert.Equal(new int?[] { 7, 21, 99 }, target.History.Select(h => h.Row.Employee));
+        Assert.Equal((3, 1), (report.History, report.HistoryWithoutUser));
+    }
+
+    [Fact]
+    public void Action_dates_are_stored_as_utc()
+    {
+        var instance = Instance(1, "Running", _review);
+        var local = new DateTime(2026, 6, 1, 10, 30, 0, DateTimeKind.Local);
+
+        var row = ModelFlowCutover.HistoryRow(History(instance, null, _review, "Start", 7, local), instance, StageKeys, Map, Flow, new Dictionary<int, string>());
+
+        Assert.Equal(local.ToUniversalTime(), row.CreatedAtUtc);
+        Assert.Equal(DateTimeKind.Utc, row.CreatedAtUtc.Kind);
+    }
+
+    [Fact]
+    public void The_initiator_employee_is_kept_on_the_start_row()
+    {
+        var instance = Instance(1, "Running", _review, initiator: 7);
+        var start = ModelFlowCutover.HistoryRow(History(instance, null, _review, "Start", 30), instance, StageKeys, Map, Flow, new Dictionary<int, string>());
+        var skip = ModelFlowCutover.HistoryRow(History(instance, _review, _head, "AutoSkip", null), instance, StageKeys, Map, Flow, new Dictionary<int, string>());
+
+        Assert.Null(start.Transition);
+        Assert.Equal(7, start.Employee);
+        Assert.False(start.Legacy);
+        // ruling 2: B1 reads the initiator from start rows only, so a later AutoSkip row with no employee does not change it
+        IReadOnlyDictionary<string, object?> Stored(CutoverHistoryRow r) => new Dictionary<string, object?> { ["transition"] = r.Transition, ["employee"] = r.Employee, ["legacy"] = r.Legacy };
+        Assert.Equal(7, ModelFlowActors.Initiator(Flow, [Stored(skip), Stored(start)]));
+    }
+
+    // ---- open work carried over, then closed
+
+    [Fact]
+    public async Task A_running_responsibility_stage_carries_its_candidate_snapshot_over_unchanged()
+    {
+        var instance = Instance(1, "Running", _head);
+        var assigned = new DateTime(2026, 6, 1, 8, 0, 0, DateTimeKind.Local);
+        var stage = new WorkflowInstanceStage
+        {
+            WorkflowInstanceId = instance.WorkflowInstanceId, WorkflowStageId = _head.WorkflowStageId, Status = "Pending", AssignedDate = assigned, ResolutionState = "Resolved",
+            Candidates =
+            [
+                new WorkflowInstanceStageCandidate { EmployeeId = 21, IsSelected = true, Reason = "RequesterManager" },
+                new WorkflowInstanceStageCandidate { EmployeeId = 22, IsSelected = false, Reason = "RequesterManager" },
+            ],
+        };
+        Ctx.WorkflowInstanceStages.Add(stage);
+        Ctx.SaveChanges();
+        var target = new Target(Record(1, "Head approval"));
+
+        await RunAsync(target);
+
+        Assert.Equal(new[] { (1, "head-approval", assigned.ToUniversalTime(), (string?)"Resolved") }, target.Tasks);
+        Assert.Equal(new[] { (1, new FlowCandidate(21, true, "RequesterManager")), (1, new FlowCandidate(22, false, "RequesterManager")) }, target.Candidates);
+        Assert.Empty(target.Statuses);   // the stored name already maps to head-approval: unchanged
+    }
+
+    [Fact]
+    public async Task A_running_instance_and_its_pending_stages_are_closed_and_MyWork_drops_them()
+    {
+        var instance = Instance(1, "Running", _review);
+        Ctx.WorkflowInstanceStages.Add(new WorkflowInstanceStage { WorkflowInstanceId = instance.WorkflowInstanceId, WorkflowStageId = _review.WorkflowStageId, Status = "Pending", AssignedToRole = "RoleA", AssignedDate = Now });
+        Ctx.SaveChanges();
+        Assert.Single(await Runtime.GetPendingTasksAsync(5, ["RoleA"]));
+
+        var report = await RunAsync(new Target(Record(1, "in-review")));
+
+        Assert.Empty(await Runtime.GetPendingTasksAsync(5, ["RoleA"]));
+        Assert.Equal("Migrated", Ctx.WorkflowInstances.Single(i => i.WorkflowInstanceId == instance.WorkflowInstanceId).Status);
+        Assert.All(Ctx.WorkflowInstanceStages.Where(s => s.WorkflowInstanceId == instance.WorkflowInstanceId), s => Assert.Equal("Migrated", s.Status));
+        Assert.Single(Ctx.WorkflowHistories, h => h.WorkflowInstanceId == instance.WorkflowInstanceId && h.ActionType == "Migrate");
+        Assert.Equal((1, 1), (report.Tasks, report.Closed));
+    }
+
+    [Fact]
+    public async Task A_second_run_changes_nothing()
+    {
+        var instance = Instance(1, "Completed", null);
+        History(instance, null, _review, "Start", 7);
+        var target = new Target(Record(1, "in-review"));
+
+        await RunAsync(target);
+        var second = await RunAsync(target);
+
+        Assert.True(second.AlreadyDone);
+        Assert.Single(target.History);
+        Assert.Single(target.Statuses);
+    }
+
+    [Fact]
+    public async Task Instances_of_other_record_types_are_left_alone()
+    {
+        var other = Instance(1, "Running", _review, recordType: "other-request");
+        History(other, null, _review, "Start", 7);
+        var target = new Target(Record(1, "in-review"));
+
+        await RunAsync(target);
+
+        Assert.Equal("Running", Ctx.WorkflowInstances.Single(i => i.WorkflowInstanceId == other.WorkflowInstanceId).Status);
+        Assert.Empty(target.History);
+        Assert.Empty(target.Tasks);
+        Assert.Equal(new[] { (1, "review") }, target.Statuses);   // by its stored value, as it has no instance of its own
+    }
+
+    // ---- the keyed check
+
+    [Fact]
+    public void legacy_must_map_every_old_stage_and_the_four_ends()
+    {
+        var root = JsonNode.Parse(FlowJson)!.AsObject();
+        Assert.Empty(ModelFlowCutover.Problems(root, Flow, Old));
+
+        root["legacy"]!.AsObject()["stages"]!.AsObject().Remove("head-approval");
+        root["legacy"]!.AsObject().Remove("cancelled");
+        root["legacy"]!["returned"] = "nowhere";
+
+        Assert.Equal(new[] { "/legacy/stages/head-approval", "/legacy/returned", "/legacy/cancelled" }, ModelFlowCutover.Problems(root, Flow, Old).Select(e => e.Pointer));
+    }
+
+    [Fact]
+    public async Task A_legacy_block_with_an_entity_is_left_to_the_entity_cut_over()
+    {
+        var json = FlowJson.Replace(Legacy, """ "legacy": { "entity": "Permit", "values": { "Draft": "draft" } } """, StringComparison.Ordinal);
+        var root = JsonNode.Parse(json)!.AsObject();
+
+        Assert.Null(CutoverLegacy.Of(root));   // the start step skips it
+        Assert.True(CutoverLegacy.IsEntityBlock(root));
+        Assert.Empty(ModelFlowCutover.Problems(root, Flow, Old));
+        Assert.Empty(await new ModelFlowCutoverCheck(new StubDefinitionStore()).CheckAsync("core", "desk.request", json));
+    }
+}

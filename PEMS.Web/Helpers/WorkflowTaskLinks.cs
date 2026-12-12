@@ -10,6 +10,9 @@ public static class WorkflowTaskLinks
     public static string? TryGetPath(string? module, string? businessObjectType, int id)
     {
         if (id <= 0 || string.IsNullOrWhiteSpace(businessObjectType)) return null;
+        // SCRUM-1303 (C3): a task of a model flow names its model m.x, whose record is /m/x/{id} (ModelAddresses)
+        if (PEMS.Web.Definitions.RecordSql.IsModelKey(businessObjectType, out var module, out var model))
+            return PEMS.Web.Definitions.ModelRecords.Address(module, model) + "/" + id.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
         return businessObjectType switch
         {
