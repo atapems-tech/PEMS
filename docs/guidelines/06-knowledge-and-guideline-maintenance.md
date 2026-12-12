@@ -11,6 +11,7 @@ Agent "memory" is per person and per machine - the team never sees it. Anything 
 | What is now supported / limited | plan page *Supportability Matrix* (`plan/sheets/supportability-matrix.md`) [R21] |
 | Scope, evidence, report of the task | plan row file `plan/rows/NNNN.md` (Evidence/Report, e.g. `plan_sync.py report <id>`) via PR; status stays in Jira |
 | A design decision | ADR under [plan/adr](../../plan/adr/README.md) (spec under `docs/`) + Decision row in the plan |
+| A bug class that cost a fix round, found by a train failure or a review | one numbered line at the end of its group in [13-known-pitfalls.md](13-known-pitfalls.md) (the main session adds it; never renumber), so agents check it before they push ([chapter 12](12-redesign-working-method.md)) |
 | What changed for users/devs | `CHANGELOG.md` |
 | Personal preference of one developer | your own agent memory, not the repo |
 
