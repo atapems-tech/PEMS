@@ -90,9 +90,9 @@ public sealed class EntityFlowCutoverTests
 
         Assert.Equal(4, result.Rows.Count); // merged, not de-duplicated (G13)
         Assert.Equal(result.Rows.OrderBy(r => r.At).Select(r => r.At), result.Rows.Select(r => r.At));
-        Assert.Equal(new EntityHistoryRow("41", null, "requested", null, t0, null, Legacy: true), result.Rows[0]);
+        Assert.Equal(new EntityHistoryRow("41", null, "requested", null, t0, null, Legacy: true) { Employee = 9, Action = "Requested" }, result.Rows[0]);
         Assert.False(result.Rows[1].Legacy);
-        Assert.Equal(new EntityHistoryRow("41", "isolated", "verified", "desk.agent", t0.AddHours(2), "checked", Legacy: true), result.Rows[2]);
+        Assert.Equal(new EntityHistoryRow("41", "isolated", "verified", "desk.agent", t0.AddHours(2), "checked", Legacy: true) { Employee = 7, Action = "Verified" }, result.Rows[2]);
         Assert.Equal(1, result.UnknownUsers);
         Assert.Equal(0, result.UnmappedValues);
     }
@@ -211,6 +211,75 @@ public sealed class EntityFlowCutoverTests
         var rows = EntityFlowCutover.HistoryOf(legacy, legacy.Histories[0], [Row(5, "Requested", "Isolated", 7, local, null)], [], User).Rows;
         Assert.Equal(DateTime.SpecifyKind(local, DateTimeKind.Local).ToUniversalTime(), rows[0].At);
         Assert.Equal(DateTimeKind.Utc, rows[0].At.Kind);
+    }
+
+    private const string MocFlow = """
+        { "slug": "moc", "model": "moc",
+          "statuses": [ { "slug": "pending-risk-assessment", "initial": true }, { "slug": "pending-approval" }, { "slug": "pending-senior-approval" }, { "slug": "approved" },
+                        { "slug": "implementing" }, { "slug": "pending-closure" }, { "slug": "closed", "final": true }, { "slug": "rejected", "final": true } ],
+          "transitions": [
+            { "slug": "assess", "from": [ "pending-risk-assessment" ], "to": "pending-approval" },
+            { "slug": "approve", "from": [ "pending-approval" ], "to": "approved" },
+            { "slug": "escalate", "from": [ "pending-approval" ], "to": "pending-senior-approval" },
+            { "slug": "reject", "from": [ "pending-approval", "pending-senior-approval" ], "to": "rejected" },
+            { "slug": "reject-late", "from": [ "pending-senior-approval" ], "to": "rejected" } ] }
+        """;
+
+    private static ModelFlow Flow() => ModelFlow.Parse("desk.moc", MocFlow)!;
+
+    [Fact]
+    public void An_open_stage_carries_its_candidates_over_unchanged()
+    {
+        var assigned = new DateTime(2026, 2, 1, 9, 0, 0, DateTimeKind.Unspecified);
+        FlowCandidate[] first = [new(11, true, "line manager"), new(12, false, "deputy, not selected")];
+        FlowCandidate[] second = [new(13, true, null)];
+        var task = EntityFlowCutover.Carry([new PendingStage(assigned.AddHours(3), "Resolved", "late", second), new PendingStage(assigned, "Resolved", "first", first)])!;
+
+        Assert.Equal(first.Concat(second), task.Candidates.OrderBy(c => c.Employee));   // every row as it was: the unselected one kept, none resolved again
+        Assert.Equal(DateTime.SpecifyKind(assigned, DateTimeKind.Local).ToUniversalTime(), task.EnteredAt);   // the earliest pending assignment, server local to UTC
+        Assert.Equal(("Resolved", "first"), (task.State, task.Details));
+        Assert.Null(EntityFlowCutover.Carry([]));
+    }
+
+    [Fact]
+    public void Old_instance_history_maps_its_stages_and_only_a_start_row_is_a_start()
+    {
+        var legacy = Parse(Moc);
+        Assert.Equal("Approval", EntityFlowCutover.StageKey(legacy, "Approval", "Manager approval"));   // the business status when it is a key
+        Assert.Equal("Closure", EntityFlowCutover.StageKey(legacy, null, "Closure"));                   // else the stage name
+        var at = new DateTime(2026, 1, 5, 8, 0, 0, DateTimeKind.Utc);
+
+        var start = EntityFlowCutover.FromInstance(Flow(), legacy, 41, "Start", null, "RiskAssessment", null, "MOC.Initiator", employee: 5, "desk.agent", at, initiator: 5);
+        Assert.Equal(new EntityHistoryInsert(41, null, null, "pending-risk-assessment", null, "MOC.Initiator", "desk.agent", 5, Legacy: false, null, at), start);
+
+        var approve = EntityFlowCutover.FromInstance(Flow(), legacy, 41, "Approve", "RiskAssessment", "Approval", "ok", "MOC.Lead", 6, "desk.lead", at, initiator: 5);
+        Assert.Equal(("assess", true, "Approve", (int?)6), (approve.Transition, approve.Legacy, approve.Action, approve.Employee));
+
+        // an end row (no to stage) matches no transition: the old action name stays
+        var reject = EntityFlowCutover.FromInstance(Flow(), legacy, 41, "Reject", "SeniorApproval", null, "no", "MOC.Senior", 8, null, at, initiator: 5);
+        Assert.Null(reject.Transition);
+        Assert.Null(reject.To);
+        Assert.Equal("pending-senior-approval", reject.From);
+        Assert.Equal("Reject", reject.Action);
+        Assert.True(reject.Legacy);
+
+        var skip = EntityFlowCutover.FromInstance(Flow(), legacy, 41, "AutoSkip", "Approval", "SeniorApproval", "no senior needed", null, null, null, at, initiator: 5);
+        Assert.Equal(("escalate", "auto-skip: no senior needed", (int?)null), (skip.Transition, skip.Comment, skip.Employee));   // an AutoSkip row never changes the initiator
+    }
+
+    [Fact]
+    public void A_status_history_row_takes_the_one_matching_transition_else_keeps_its_old_value()
+    {
+        var at = new DateTime(2026, 1, 5, 8, 0, 0, DateTimeKind.Utc);
+        var matched = EntityFlowCutover.FromStatusHistory(Flow(), 41, new EntityHistoryRow("41", "pending-approval", "approved", "desk.lead", at, "fine", Legacy: true) { Employee = 6, Action = "Approved" });
+        Assert.Equal(new EntityHistoryInsert(41, "approve", "pending-approval", "approved", "fine", null, "desk.lead", 6, Legacy: true, "Approved", at), matched);
+
+        var unmatched = EntityFlowCutover.FromStatusHistory(Flow(), 41, new EntityHistoryRow("41", "approved", "pending-closure", null, at, null, Legacy: true) { Action = "PendingClosure" });
+        Assert.Null(unmatched.Transition);
+        Assert.Equal(("PendingClosure", true), (unmatched.Action, unmatched.Legacy));
+
+        // two transitions lead from senior approval to rejected: no single match
+        Assert.Null(EntityFlowCutover.FromStatusHistory(Flow(), 41, new EntityHistoryRow("41", "pending-senior-approval", "rejected", null, at, null, Legacy: true) { Action = "Rejected" }).Transition);
     }
 
     [Fact]
