@@ -172,6 +172,10 @@ internal static class StagedImportFilesJson
                 break;
         }
     }
+}
+
+public sealed class StagedImportActionTests
+{
 
     // ---- SCRUM-1305 (IA4b): the record.import.template handler (the error report handler reads SQL: StagedImportSqlTests) ----
 
