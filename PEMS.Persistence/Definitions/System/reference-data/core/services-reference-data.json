@@ -1,0 +1,429 @@
+{
+  "kind": "reference-data",
+  "key": "services-reference-data",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "داده‌های مرجع خدمات",
+    "en": "Services reference data"
+  },
+  "description": {
+    "fa": "ردیف‌های شناسنامه‌ای که محصول در هفت مدل فهرستی خدمات می‌گذارد (اقلام اقامتگاه، نظافت، آشپزخانه و آبدارخانه، گروه‌های افراد، معیارهای ارزیابی کارکنان، زمان‌های کاری)؛ هر فهرست کلید خود را نگه می‌دارد و هر ردیف با کد خود شناخته می‌شود (SCRUM-1308).",
+    "en": "The catalogue rows the product ships into the seven services list models (accommodation, cleaning, kitchen and pantry items, person groups, staff criteria, work times); each list keeps its own key and each row is keyed by its code (SCRUM-1308)."
+  },
+  "payload": {
+    "lists": [
+      {
+        "key": "services-accommodation-item",
+        "list": "services-accommodation-item",
+        "recordType": "services.accommodation-item",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "ROOM_CLEAN",
+            "values": {
+              "title": "Room cleanliness",
+              "title-fa": "نظافت اتاق",
+              "display-order": 10
+            }
+          },
+          {
+            "key": "BEDDING",
+            "values": {
+              "title": "Bedding and linen",
+              "title-fa": "ملحفه و رختخواب",
+              "display-order": 20
+            }
+          },
+          {
+            "key": "BATHROOM",
+            "values": {
+              "title": "Bathroom and toilet hygiene",
+              "title-fa": "بهداشت حمام و سرویس",
+              "display-order": 30
+            }
+          },
+          {
+            "key": "HVAC",
+            "values": {
+              "title": "Heating and cooling",
+              "title-fa": "گرمایش و سرمایش",
+              "display-order": 40
+            }
+          },
+          {
+            "key": "LIGHTING",
+            "values": {
+              "title": "Lighting and electrical",
+              "title-fa": "روشنایی و برق",
+              "display-order": 50
+            }
+          },
+          {
+            "key": "FURNITURE",
+            "values": {
+              "title": "Furniture and fittings",
+              "title-fa": "مبلمان و تجهیزات",
+              "display-order": 60
+            }
+          },
+          {
+            "key": "FIRE_SAFETY",
+            "values": {
+              "title": "Fire safety equipment",
+              "title-fa": "تجهیزات ایمنی و آتش‌نشانی",
+              "display-order": 70
+            }
+          },
+          {
+            "key": "PEST",
+            "values": {
+              "title": "Pest control",
+              "title-fa": "کنترل حشرات و جوندگان",
+              "display-order": 80
+            }
+          },
+          {
+            "key": "WATER",
+            "values": {
+              "title": "Drinking water",
+              "title-fa": "آب آشامیدنی",
+              "display-order": 90
+            }
+          },
+          {
+            "key": "COMMON_AREA",
+            "values": {
+              "title": "Common areas",
+              "title-fa": "فضاهای مشترک",
+              "display-order": 100
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-cleaning-item",
+        "list": "services-cleaning-item",
+        "recordType": "services.cleaning-item",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "FLOOR",
+            "values": {
+              "title": "Sweep and mop floors",
+              "title-fa": "جارو و طی کف",
+              "display-order": 10
+            }
+          },
+          {
+            "key": "DUST",
+            "values": {
+              "title": "Dust desks and surfaces",
+              "title-fa": "گردگیری میز و سطوح",
+              "display-order": 20
+            }
+          },
+          {
+            "key": "BINS",
+            "values": {
+              "title": "Empty waste bins",
+              "title-fa": "تخلیه‌ی سطل‌های زباله",
+              "display-order": 30
+            }
+          },
+          {
+            "key": "TOILETS",
+            "values": {
+              "title": "Clean toilets and washrooms",
+              "title-fa": "نظافت سرویس‌های بهداشتی",
+              "display-order": 40
+            }
+          },
+          {
+            "key": "GLASS",
+            "values": {
+              "title": "Clean glass and windows",
+              "title-fa": "نظافت شیشه و پنجره",
+              "display-order": 50
+            }
+          },
+          {
+            "key": "CORRIDOR",
+            "values": {
+              "title": "Clean corridors and stairs",
+              "title-fa": "نظافت راهرو و پله",
+              "display-order": 60
+            }
+          },
+          {
+            "key": "MEETING",
+            "values": {
+              "title": "Prepare meeting rooms",
+              "title-fa": "آماده‌سازی اتاق جلسات",
+              "display-order": 70
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-kitchen-item",
+        "list": "services-kitchen-item",
+        "recordType": "services.kitchen-item",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "STAFF_HYGIENE",
+            "values": {
+              "title": "Staff personal hygiene",
+              "title-fa": "بهداشت فردی کارکنان",
+              "display-order": 10
+            }
+          },
+          {
+            "key": "KITCHEN_CLEAN",
+            "values": {
+              "title": "Kitchen and equipment cleanliness",
+              "title-fa": "نظافت آشپزخانه و تجهیزات",
+              "display-order": 20
+            }
+          },
+          {
+            "key": "STORAGE_TEMP",
+            "values": {
+              "title": "Raw-material storage temperature",
+              "title-fa": "دمای نگهداری مواد اولیه",
+              "display-order": 30
+            }
+          },
+          {
+            "key": "EXPIRY",
+            "values": {
+              "title": "Expiry and safety of materials",
+              "title-fa": "تاریخ مصرف و سلامت مواد",
+              "display-order": 40
+            }
+          },
+          {
+            "key": "AS_MENU",
+            "values": {
+              "title": "Meal as per menu",
+              "title-fa": "غذا مطابق منو",
+              "display-order": 50
+            }
+          },
+          {
+            "key": "QUANTITY",
+            "values": {
+              "title": "Quantity",
+              "title-fa": "مقدار غذا",
+              "display-order": 60
+            }
+          },
+          {
+            "key": "SERVING_TEMP",
+            "values": {
+              "title": "Serving temperature",
+              "title-fa": "دمای سرو غذا",
+              "display-order": 70
+            }
+          },
+          {
+            "key": "HALL_HYGIENE",
+            "values": {
+              "title": "Dining-hall hygiene",
+              "title-fa": "بهداشت سالن غذاخوری",
+              "display-order": 80
+            }
+          },
+          {
+            "key": "DISH_HYGIENE",
+            "values": {
+              "title": "Dish hygiene",
+              "title-fa": "بهداشت ظروف",
+              "display-order": 90
+            }
+          },
+          {
+            "key": "WASTE",
+            "values": {
+              "title": "Waste disposal",
+              "title-fa": "دفع پسماند",
+              "display-order": 100
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-pantry-item",
+        "list": "services-pantry-item",
+        "recordType": "services.pantry-item",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "TEA",
+            "values": {
+              "title": "Prepare and serve tea",
+              "title-fa": "تهیه و سرو چای",
+              "display-order": 10,
+              "frequency": "daily"
+            }
+          },
+          {
+            "key": "DISHES",
+            "values": {
+              "title": "Wash and sanitize dishes",
+              "title-fa": "شستشو و ضدعفونی ظروف",
+              "display-order": 20,
+              "frequency": "daily"
+            }
+          },
+          {
+            "key": "FRIDGE",
+            "values": {
+              "title": "Clean the refrigerator",
+              "title-fa": "نظافت یخچال",
+              "display-order": 30,
+              "frequency": "weekly"
+            }
+          },
+          {
+            "key": "COUNTER",
+            "values": {
+              "title": "Clean counters and sink",
+              "title-fa": "نظافت کابینت و سینک",
+              "display-order": 40,
+              "frequency": "daily"
+            }
+          },
+          {
+            "key": "SUPPLIES",
+            "values": {
+              "title": "Check supplies stock",
+              "title-fa": "کنترل موجودی ملزومات",
+              "display-order": 50,
+              "frequency": "weekly"
+            }
+          },
+          {
+            "key": "WATER",
+            "values": {
+              "title": "Check drinking water and dispenser",
+              "title-fa": "کنترل آب آشامیدنی و آب‌سردکن",
+              "display-order": 60,
+              "frequency": "daily"
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-person-group",
+        "list": "services-person-group",
+        "recordType": "services.person-group",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "ROTATING",
+            "values": {
+              "title": "Rotating shift",
+              "title-fa": "نوبت‌کاری چرخشی",
+              "display-order": 10
+            }
+          },
+          {
+            "key": "DAY_LOCAL",
+            "values": {
+              "title": "Day work, local",
+              "title-fa": "روزکار بومی",
+              "display-order": 20
+            }
+          },
+          {
+            "key": "DAY_NONLOCAL",
+            "values": {
+              "title": "Day work, non-local",
+              "title-fa": "روزکار غیربومی",
+              "display-order": 30
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-staff-criterion",
+        "list": "services-staff-criterion",
+        "recordType": "services.staff-criterion",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "DISCIPLINE",
+            "values": {
+              "title": "Discipline and attendance",
+              "title-fa": "انضباط و حضور",
+              "display-order": 10,
+              "max-score": 20
+            }
+          },
+          {
+            "key": "CHECKLIST",
+            "values": {
+              "title": "Checklist work",
+              "title-fa": "انجام کار طبق چک‌لیست",
+              "display-order": 20,
+              "max-score": 40
+            }
+          },
+          {
+            "key": "QUALITY",
+            "values": {
+              "title": "Quality and hygiene",
+              "title-fa": "کیفیت و بهداشت",
+              "display-order": 30,
+              "max-score": 20
+            }
+          },
+          {
+            "key": "BEHAVIOUR",
+            "values": {
+              "title": "Behaviour and dress",
+              "title-fa": "رفتار و پوشش",
+              "display-order": 40,
+              "max-score": 10
+            }
+          },
+          {
+            "key": "COOPERATION",
+            "values": {
+              "title": "Cooperation",
+              "title-fa": "همکاری",
+              "display-order": 50,
+              "max-score": 10
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-work-time",
+        "list": "services-work-time",
+        "recordType": "services.work-time",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "DAY",
+            "values": {
+              "title": "Day",
+              "title-fa": "روز",
+              "display-order": 10
+            }
+          },
+          {
+            "key": "NIGHT",
+            "values": {
+              "title": "Night",
+              "title-fa": "شب",
+              "display-order": 20
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
