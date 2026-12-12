@@ -427,7 +427,8 @@ public static class ModelFlows
         return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["id"] = id.ToString(CultureInfo.InvariantCulture), ["status"] = row.GetValueOrDefault(field.Name) as string ?? transition.To });
     }
 
-    private static async Task<ActionOutcome?> RunEffectAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, Dictionary<string, object?> row, RecordField statusField,
+    /// <summary>One effect of <paramref name="transition"/>, inside the move's transaction (internal for the tests of SCRUM-1304 B7: a call gets the move's services).</summary>
+    internal static async Task<ActionOutcome?> RunEffectAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, Dictionary<string, object?> row, RecordField statusField,
         FlowTransition transition, string? from, FlowEffect effect, ActionInvocation invocation, CancellationToken ct)
     {
         switch (effect.Kind)

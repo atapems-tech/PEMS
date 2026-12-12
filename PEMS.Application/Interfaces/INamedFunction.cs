@@ -4,6 +4,9 @@ namespace PEMS.Application.Interfaces;
 /// SCRUM-1264 (design §3.5): a <b>named function</b>, the one escape hatch for logic that a model rule, a formula or a workflow effect cannot say. Functions are registered in one list (the
 /// service collection, <c>AddScoped&lt;INamedFunction, ...&gt;</c>) and a workflow calls one by its name from a transition: <c>{ "kind": "call", "function": "shop.close-order" }</c>. The function runs
 /// inside the transition's transaction, on the same services (so the same database connection), after the status has moved; a refusal undoes the whole transition.
+/// SCRUM-1304 (E1-B7): one transaction across flow and data. <see cref="NamedFunctionCall.Services"/> is the move's own scope, so the scoped <c>PEMSDbContext</c> it gives is the move's context:
+/// an EF <c>SaveChanges</c> on it joins the open transaction, and a later refusal (of this function, a later effect or the entry into the new status) undoes the EF write with the move.
+/// A function must not open a scope of its own for its writes (a new scope is a new context, outside the transaction).
 /// </summary>
 public interface INamedFunction
 {
