@@ -1,0 +1,39 @@
+# 13 - Known pitfalls (check every line before you push; owner 2026-12-12, SCRUM-1250)
+
+Known bugs and gaps from earlier rounds. Each line cost at least one fix round already. The numbers are stable: briefs cite "pitfall N". After every train failure or review finding the main session adds a line ([chapter 12 section 4](12-redesign-working-method.md)); it is not renumbered.
+
+## Compile and merge
+
+1. Code written without a build had compile errors (6 in 35 PRs). Before you use any type, method, property or constructor, `git grep` it and read its exact signature, namespace and usings. No guessing names.
+2. In C#, a pattern or out variable in an if-condition stays in scope for the rest of the block. Do not reuse the same name later in the method (CS0136).
+3. When you append to `EntityCatalogDefaults.cs`, keep the closing `))` (PR 995 broke `main`). Re-read every edit to a shared list line by line.
+4. Two streams editing the same method conflict (B1 against the surface test in `ModelWorkflowRuntime.CheckAsync`). Stay inside your stream's files. If you must touch a shared method, add a small new method and call it, instead of rewriting the body.
+5. Never edit `Program.cs`, `PEMSDbContext.cs`, `RegisteredDefinitions.Menus.cs` or `EntityCatalogDefaults.cs` directly. Register through the `EngineRegistrations.*.cs` partials (C0).
+
+## Access and security
+
+6. Never catch `DbException` or `Exception` broadly inside an access or flow check: that fails open. Catch only the specific "not made yet" codes (SqlException 207, 208) and let everything else fail the action.
+7. A gate must call the same check the run calls (one code path). Never copy a rule into a second place, and never re-derive product rules inside a test.
+8. Widening access is a loss. That covers a new role, a role reaching more, a missing permission on a page or form, and a nonexistent role name ("Admin": map it to `SystemAdmin`).
+9. Role and permission names: in-memory comparison is case-sensitive, SQL Server's is not. Use the exact spelling.
+10. An admin-editable table that feeds an authorization decision (for example workflow history feeding separation of duties) is a security gap. Flag it in the PR.
+11. Keep the old order of checks exactly (section guard, then lifecycle, status, discipline, actor, dates, then deny, guards, check, write), including the refusal logs.
+
+## Parity (nothing lost)
+
+12. Reuse the old engine's rules before writing new ones. Example: `ActionConventions` derives an action only if a screen offers it; re-making that rule lost it once.
+13. Every user-visible text is fa and en. Reuse the old texts word for word when porting.
+14. Before adding a route, check the existing routes: `/f/{key}` belongs to `FormHostController`, so record files use `/rf/`.
+15. Legacy and carried-over rows must not change new behaviour (ruling 2: only `ActionType Start` rows are start rows; unmatched rows get `legacy:true`).
+16. In-memory test worlds skip SQL-only start-up steps. List each skipped step with its reason; never mark a step as run when it did not run.
+
+## UI
+
+17. No hand-built DOM in JS (`createElement`, `appendChild`, `innerHTML`); the AdoptionRatchet test fails on it. Put the markup in a server template and clone it with `PemsTemplate.clone` (SCRUM-1280, SCRUM-1291).
+
+## Registries and tests
+
+18. A new handler, provider, controller or test class updates, in the same commit: `ShippedKinds`, `plan/migration-classification.csv`, the rest-inventory classification, ratchet baselines and `OPTIMISED_TESTS.md` when the tiers change.
+19. Never loosen an existing assertion. Heavy (SQL) tests are written but not run until after R17.
+20. A test step longer than about 5 minutes gets its own timeout in `Run-OptimisedTests.ps1`.
+21. Tests assert behaviour (input, then the expected output); they do not restate the implementation or build the expected value with the code under test.

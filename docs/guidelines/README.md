@@ -1,6 +1,6 @@
 # PEMS Development Guideline
 
-Status: **v1.5 - 2026-12-03.** Owner: PM. Applies to every developer and every AI agent working in this repository.
+Status: **v1.6 - 2026-12-12.** Owner: PM. Applies to every developer and every AI agent working in this repository.
 
 **Our Developing Pattern is Robust Flexible DEC** (owner 2026-12-03, SCRUM-1038; named our Developing Pattern 2026-12-09), the one development pattern: **D**ata -> **E**ngines -> **C**omponents, made robust by the ladder **Use -> Extend -> Create**. The database holds every definition and record (JSON files are only the install package; reading files is development-only hot reload), the engines read only the database and know no module, they build every screen by choosing registered components, nothing is hard-coded, code grows only in the engines and the component library, and every text is in fa and en. Canonical text: [chapter 10 section 0](10-module-development-pattern.md#0-robust-flexible-dec-the-one-pattern-owner-2026-12-03-scrum-1038). The definition-only model, robust flexibility, Typed Baseline, a module is data and rebaselining are its parts.
 
@@ -35,6 +35,8 @@ Every task: chapters **0, 1 (section "Definition of done"), 6**. Then add by tas
 | [10 Robust Flexible DEC - the development pattern](10-module-development-pattern.md) | **every task that changes product behaviour: section 0, the pattern (rules, where a need goes, the ladder, never-list, development hot reload, PR line)**; **any new module or process**, and any change to an engine or the component library - a module is data (definitions shipped into the database), code only in engines and the library, the CI module guard, the how-to `docs/how-to/build-a-module-as-data.md` |
 | [11 Bklit UI](11-bklit-ui.md) | **any dashboard, analytics page, KPI/stat card, chart, graph or visualization** - every agent uses the project-local Bklit UI skill before changing the surface |
 | [09 AI agents and token efficiency](09-ai-agents-and-token-efficiency.md) | **every agent session** - what costs tokens (Jira calls, tests, skills), how to read, search and report cheaply, the project skills `.claude/skills/pems-*`, recommended tools |
+| [12 Redesign working method](12-redesign-working-method.md) | **any redesign work (SCRUM-1250)** - streams (one agent per set of files), the merge train (one build, PRs merged in order by the main session), acceptance and reviews, learn once |
+| [13 Known pitfalls](13-known-pitfalls.md) | **before every push in the redesign** - the numbered list of known bug classes; add one line after every train failure or review finding |
 | [Learnings log](learnings-log.md) | skim the last entries at the start; append at the end |
 
 ## 3. How this guideline reaches every task (enforcement layers)

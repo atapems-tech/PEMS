@@ -33,6 +33,8 @@ Every agent (Claude Code, Codex, Cursor, Copilot, ...) pays for what it reads, p
 
 **Subagents only for breadth.** A broad search across many files, or an independent review, may go to a subagent; a fix that needs this conversation's context stays here. Do not start sessions or subagents for what two tool calls answer.
 
+**One agent per stream, learn once.** In the redesign one agent owns one stream and keeps its context across the items, instead of one agent per slice that re-reads the specs; check your work against the numbered pitfalls ([chapter 13](13-known-pitfalls.md)) before you push, so a fix round is not needed ([chapter 12](12-redesign-working-method.md)).
+
 **Match effort to the work.** Mechanical conversions, test runs and Jira hand-overs do not need the deepest reasoning; design decisions, migrations and security do. Say so in the plan when you choose a lower effort.
 
 ## 3. The project skills (`.claude/skills/pems-*`)
