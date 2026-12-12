@@ -79,6 +79,9 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// </summary>
     public bool RequireActive { get; init; }
 
+    /// <summary>SCRUM-1302 (A8): the targets of a polymorphic reference (models m.x and platform entities entity:Name; <see cref="ModelReferences"/>); null for every other field.</summary>
+    public IReadOnlyList<string>? Targets { get; init; }
+
     /// <summary>SCRUM-1302 (A13, E2 IB7): the format of a text field; <c>html</c> (<see cref="RecordHtml.Format"/>) is rich text, cleaned on every write (<see cref="RecordHtml.Clean(PEMS.Application.Interfaces.IRichTextSanitizerService, string?)"/>).</summary>
     public string? Format { get; init; }
 
@@ -521,6 +524,7 @@ public static class RecordSql
         "datetime" => "datetime2",
         "bool" => "bit",
         "user" => "nvarchar(256)",
+        "reference" => "nvarchar(160)",   // SCRUM-1302 (A8): target/id
         "file" => "nvarchar(400)",
         _ => "nvarchar(100)",   // choice, status
     };
@@ -677,7 +681,8 @@ public static class ModelRecords
                     MaxFileMb = type == RecordFiles.FileType ? RecordFiles.LimitOf(f) : null,
                     Rank = type == "decimal" ? RecordRanks.Parse(f["rank"]) : null,
                     RequireActive = type == "lookup" && f["requireActive"] is JsonValue ra && ra.TryGetValue<bool>(out var requireActive) && requireActive,   // SCRUM-1302 (E1-A1)
-                    TargetLabel = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null ? EntityJson.Str(f["targetLabel"]) : null,   // SCRUM-1302 (E1-A9 part a)
+                    TargetLabel = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null || type == ModelReferences.Type ? EntityJson.Str(f["targetLabel"]) : null,   // SCRUM-1302 (E1-A9 part a, A8)
+                    Targets = ModelReferences.TargetsOf(f),   // SCRUM-1302 (A8)
                     // SCRUM-1302 (E1-A8): a cascading lookup (target field to own field); the own fields are checked below
                     Filter = type == "lookup" && f["filter"] is JsonObject filter
                         ? filter.Where(e => Slug.IsValid(e.Key) && Slug.IsValid(EntityJson.Str(e.Value)) && EntityJson.Str(e.Value) != slug).Take(ModelDefinitionKind.MaxFilters)
@@ -735,6 +740,7 @@ public static class RecordValues
         if (value is EntityJson.NotConvertible) return value;
         if (value is string s)
         {
+            if (field.Type == ModelReferences.Type) return ModelReferences.Fit(field, s) ?? (object)new EntityJson.NotConvertible();   // SCRUM-1302 (A8): target/id of a listed target
             var max = field.Type switch { "text" => field.MaxLength ?? (field.Multiline ? int.MaxValue : 200), "user" => 256, "file" => 400, _ => 100 };
             if (s.Length > max) return new EntityJson.NotConvertible();
             // SCRUM-1260 (design §3.1: the model owns its list of choices, the reference data inside the model): a model's choice field takes one of its choices' slugs only

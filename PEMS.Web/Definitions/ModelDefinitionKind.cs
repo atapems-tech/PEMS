@@ -19,11 +19,11 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
 
     public const string Kind = SlugKinds.Model;
 
-    public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { "text", "number", "decimal", "date", "datetime", "bool", "user", "file", "choice", "status", "lookup" };
+    public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { "text", "number", "decimal", "date", "datetime", "bool", "user", "file", "choice", "status", "lookup", "reference" };
 
     private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy", "unique", "adopt" };
     private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal)
-        { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering", "filter", "targetLabel", "requireActive", "profile", "maxFileMb", "format", "images", "rank" };
+        { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering", "filter", "targetLabel", "requireActive", "profile", "maxFileMb", "format", "images", "rank", "targets" };
     private static readonly HashSet<string> ChoiceProperties = new(StringComparer.Ordinal) { "slug", "title" };
     private static readonly HashSet<string> IndexProperties = new(StringComparer.Ordinal) { "fields", "unique" };
 
@@ -69,6 +69,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
                 errors.Add(new(at + "/target", "required", "Def_Err_Required", Both("A lookup names the model it points to as module.model (slugs), or a platform entity as entity:{Name}.", "فیلد ارجاعی مدل مقصد را به شکل module.model، یا موجودیت سامانه را به شکل entity:{Name} نام می‌برد.")));
             // SCRUM-1302 (A13): the formats of stream E's components: profile and maxFileMb on a file (RecordFiles), format html and images on a text (RecordHtml), rank on a decimal (after the loop)
             errors.AddRange(RecordFiles.Check(f, at));
+            ModelReferences.Validate(f, at, errors);   // SCRUM-1302 (A8): a reference's targets
             if (f["format"] is { } format && (type != "text" || !RecordHtml.IsHtml(KindChecks.Str(format))))
                 errors.Add(new(at + "/format", "wrong-type", "Def_Err_Type", Both("format is html, on a text field.", "format مقدار html است، روی فیلد متنی.")));
             if (f["images"] is { } imagesNode && (!RecordHtml.IsHtml(KindChecks.Str(f["format"])) || imagesNode is not JsonValue imv || !imv.TryGetValue<bool>(out _)))
@@ -80,7 +81,8 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
                 errors.Add(new(at + "/requireActive", "wrong-type", "Def_Err_Type", Both("requireActive is true or false, on a lookup to a model.", "requireActive مقدار true یا false است، روی فیلد ارجاعی به یک مدل.")));
             if (entityTarget && f["targetLabel"] is null)
                 errors.Add(new(at + "/targetLabel", "required", "Def_Err_Required", Both("A lookup to a platform entity names the property that labels it (targetLabel).", "ارجاع به موجودیت سامانه ویژگی برچسب آن را نام می‌برد (targetLabel).")));
-            else if (f["targetLabel"] is { } targetLabel && (!entityTarget || !RecordLookups.Label.IsMatch(KindChecks.Str(targetLabel) ?? "")))
+            else if (f["targetLabel"] is { } targetLabel && (!(entityTarget || ModelReferences.TargetsOf(f)?.Any(t => RecordEntityLookups.EntityName(t) is not null) == true)   // SCRUM-1302 (A8): or a reference with an entity target
+                         || !RecordLookups.Label.IsMatch(KindChecks.Str(targetLabel) ?? "")))
                 errors.Add(new(at + "/targetLabel", "wrong-type", "Def_Err_Type", Both("targetLabel is a property name of the platform entity a lookup points to (entity:{Name}).", "targetLabel نام ویژگی موجودیت سامانه‌ای است که فیلد ارجاعی به آن اشاره می‌کند.")));
             // SCRUM-1259 (W2-B): a computed field's formula, and the roles that may read or write the field (the model owns them, design §3.1a)
             if (f["formula"] is { } formula && KindChecks.Str(formula) is not { Length: > 0 and <= 2000 }) errors.Add(new(at + "/formula", "wrong-type", "Def_Err_Type", "formula is a text of at most 2000 characters."));
@@ -199,8 +201,9 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
     {
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [];
         return (root["fields"] as JsonArray ?? []).OfType<JsonObject>()
-            .Where(f => KindChecks.Str(f["type"]) == "lookup" && KindChecks.Str(f["target"]) is { } target && RecordEntityLookups.EntityName(target) is null)
-            .Select(f => new DefinitionRef(Kind, KindChecks.Str(f["target"])!, "lookup")).Distinct().ToList();
+            .SelectMany(f => KindChecks.Str(f["type"]) == "lookup" ? new[] { KindChecks.Str(f["target"]) } : (IEnumerable<string?>)(ModelReferences.TargetsOf(f) ?? Array.Empty<string>()))   // SCRUM-1302 (A8): and the models a reference points to
+            .Where(target => target is not null && RecordEntityLookups.EntityName(target) is null)
+            .Select(target => new DefinitionRef(Kind, target!, "lookup")).Distinct().ToList();
     }
 }
 
