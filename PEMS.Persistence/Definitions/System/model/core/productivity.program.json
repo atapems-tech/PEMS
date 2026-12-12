@@ -1,0 +1,185 @@
+{
+  "kind": "model",
+  "key": "productivity.program",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌ی تحول",
+    "en": "Transformation program"
+  },
+  "description": {
+    "en": "Charter and portfolio of transformation programs with Kotter's steps (form F19). Converted from the record type productivity-program (SCRUM-1307): its table [mod].[productivity_program] moves to [productivity].[program] once, with every row.",
+    "fa": "منشور و سبد برنامه‌های تحول با گام‌های کاتر (فرم F19). برگردانده از نوع رکورد productivity-program (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[program] می‌رود."
+  },
+  "payload": {
+    "titleField": "program-title",
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "maxLength": 30,
+        "numbering": "TP-{seq:2}"
+      },
+      {
+        "slug": "program-title",
+        "type": "text",
+        "title": {
+          "en": "Title",
+          "fa": "عنوان"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "slug": "owner",
+        "type": "user",
+        "title": {
+          "en": "Program owner",
+          "fa": "مالک برنامه"
+        },
+        "required": true
+      },
+      {
+        "slug": "members",
+        "type": "text",
+        "title": {
+          "en": "Members",
+          "fa": "همکاران"
+        },
+        "maxLength": 500
+      },
+      {
+        "slug": "program-type",
+        "type": "choice",
+        "title": {
+          "en": "Type",
+          "fa": "نوع"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "structural",
+            "title": {
+              "en": "Structural",
+              "fa": "ساختاری"
+            }
+          },
+          {
+            "slug": "process",
+            "title": {
+              "en": "Process",
+              "fa": "فرآیندی"
+            }
+          },
+          {
+            "slug": "cultural",
+            "title": {
+              "en": "Cultural",
+              "fa": "فرهنگی"
+            }
+          },
+          {
+            "slug": "digital",
+            "title": {
+              "en": "Digital",
+              "fa": "دیجیتال"
+            }
+          },
+          {
+            "slug": "excellence",
+            "title": {
+              "en": "Excellence",
+              "fa": "تعالی"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "from-date",
+        "type": "date",
+        "title": {
+          "en": "From",
+          "fa": "از"
+        }
+      },
+      {
+        "slug": "to-date",
+        "type": "date",
+        "title": {
+          "en": "To",
+          "fa": "تا"
+        }
+      },
+      {
+        "slug": "need-goal",
+        "type": "text",
+        "title": {
+          "en": "Need and goal (steps 1-3)",
+          "fa": "ضرورت و هدف (گام ۱ تا ۳)"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "slug": "risks",
+        "type": "text",
+        "title": {
+          "en": "Risks and links to projects and changes",
+          "fa": "ریسک‌ها و پیوند با پروژه‌ها و تغییرها"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "progress",
+        "type": "decimal",
+        "title": {
+          "en": "Progress (%)",
+          "fa": "پیشرفت (٪)"
+        },
+        "precision": 5,
+        "scale": 1,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "slug": "status",
+        "type": "status",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        }
+      }
+    ],
+    "workflow": "program",
+    "legacy": {
+      "recordType": "productivity-program",
+      "columns": {
+        "programTitle": "program-title",
+        "fromDate": "from-date",
+        "toDate": "to-date",
+        "needGoal": "need-goal"
+      },
+      "choices": [
+        {
+          "column": "programType",
+          "field": "program-type",
+          "recordType": "productivity-option",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "productivity-programs",
+          "columns": {
+            "programTypeName": "program-type",
+            "programType": "program-type"
+          }
+        }
+      ]
+    }
+  }
+}

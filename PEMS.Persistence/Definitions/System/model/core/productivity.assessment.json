@@ -1,0 +1,335 @@
+{
+  "kind": "model",
+  "key": "productivity.assessment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "خودارزیابی معیار",
+    "en": "Criterion self-assessment"
+  },
+  "description": {
+    "en": "EFQM 2025 self-assessment of one criterion with RADAR attribute scores (form F17). Converted from the record type productivity-assessment (SCRUM-1307): its table [mod].[productivity_assessment] moves to [productivity].[assessment] once, with every row.",
+    "fa": "خودارزیابی یک معیار EFQM 2025 با نمره‌ی ویژگی‌های RADAR (فرم F17). برگردانده از نوع رکورد productivity-assessment (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[assessment] می‌رود."
+  },
+  "payload": {
+    "titleField": "code",
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "maxLength": 30,
+        "numbering": "EA-{jyyyy}-{seq:3}"
+      },
+      {
+        "slug": "period",
+        "type": "text",
+        "title": {
+          "en": "Assessment period",
+          "fa": "دوره‌ی ارزیابی"
+        },
+        "maxLength": 20,
+        "required": true
+      },
+      {
+        "slug": "criterion",
+        "type": "choice",
+        "title": {
+          "en": "EFQM criterion",
+          "fa": "معیار EFQM"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "c1",
+            "title": {
+              "en": "Purpose, vision and strategy",
+              "fa": "مأموریت، چشم‌انداز و استراتژی"
+            }
+          },
+          {
+            "slug": "c2",
+            "title": {
+              "en": "Organizational culture and leadership",
+              "fa": "فرهنگ سازمانی و رهبری"
+            }
+          },
+          {
+            "slug": "c3",
+            "title": {
+              "en": "Engaging stakeholders",
+              "fa": "درگیرسازی ذی‌نفعان"
+            }
+          },
+          {
+            "slug": "c4",
+            "title": {
+              "en": "Creating sustainable value",
+              "fa": "ایجاد ارزش پایدار"
+            }
+          },
+          {
+            "slug": "c5",
+            "title": {
+              "en": "Driving performance and transformation",
+              "fa": "هدایت عملکرد و تحول"
+            }
+          },
+          {
+            "slug": "c6",
+            "title": {
+              "en": "Stakeholder perceptions",
+              "fa": "برداشت ذی‌نفعان"
+            }
+          },
+          {
+            "slug": "c7",
+            "title": {
+              "en": "Strategic and operational performance",
+              "fa": "عملکرد راهبردی و عملیاتی"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "working-group",
+        "type": "text",
+        "title": {
+          "en": "Working group",
+          "fa": "کارگروه"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "scoring-date",
+        "type": "date",
+        "title": {
+          "en": "Scoring date",
+          "fa": "تاریخ نمره‌دهی"
+        }
+      },
+      {
+        "slug": "assessor1",
+        "type": "user",
+        "title": {
+          "en": "Assessor 1",
+          "fa": "ارزیاب ۱"
+        },
+        "required": true
+      },
+      {
+        "slug": "assessor2",
+        "type": "user",
+        "title": {
+          "en": "Assessor 2",
+          "fa": "ارزیاب ۲"
+        },
+        "required": true
+      },
+      {
+        "slug": "s1",
+        "type": "decimal",
+        "title": {
+          "en": "1. Sound / Scope and relevance (%)",
+          "fa": "1. مستدل / دامنه و ارتباط (٪)"
+        },
+        "precision": 5,
+        "scale": 1,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "slug": "e1",
+        "type": "text",
+        "title": {
+          "en": "1. Evidence",
+          "fa": "1. شاهد"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "s2",
+        "type": "decimal",
+        "title": {
+          "en": "2. Aligned / Usability (%)",
+          "fa": "2. هم‌راستا / قابلیت استفاده (٪)"
+        },
+        "precision": 5,
+        "scale": 1,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "slug": "e2",
+        "type": "text",
+        "title": {
+          "en": "2. Evidence",
+          "fa": "2. شاهد"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "s3",
+        "type": "decimal",
+        "title": {
+          "en": "3. Implemented / Trends (%)",
+          "fa": "3. مستقرشده / روندها (٪)"
+        },
+        "precision": 5,
+        "scale": 1,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "slug": "e3",
+        "type": "text",
+        "title": {
+          "en": "3. Evidence",
+          "fa": "3. شاهد"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "s4",
+        "type": "decimal",
+        "title": {
+          "en": "4. Flexible / Targets (%)",
+          "fa": "4. انعطاف‌پذیر / هدف‌ها (٪)"
+        },
+        "precision": 5,
+        "scale": 1,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "slug": "e4",
+        "type": "text",
+        "title": {
+          "en": "4. Evidence",
+          "fa": "4. شاهد"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "s5",
+        "type": "decimal",
+        "title": {
+          "en": "5. Evaluated and understood / Comparisons (%)",
+          "fa": "5. ارزیابی‌شده و فهم‌شده / مقایسه‌ها (٪)"
+        },
+        "precision": 5,
+        "scale": 1,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "slug": "e5",
+        "type": "text",
+        "title": {
+          "en": "5. Evidence",
+          "fa": "5. شاهد"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "s6",
+        "type": "decimal",
+        "title": {
+          "en": "6. Learn and improve / Future confidence (%)",
+          "fa": "6. یادگیری و بهبود / اطمینان آتی (٪)"
+        },
+        "precision": 5,
+        "scale": 1,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "slug": "e6",
+        "type": "text",
+        "title": {
+          "en": "6. Evidence",
+          "fa": "6. شاهد"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "average",
+        "type": "decimal",
+        "title": {
+          "en": "Average of attributes (%)",
+          "fa": "میانگین ویژگی‌ها (٪)"
+        },
+        "precision": 5,
+        "scale": 1,
+        "formula": "round((coalesce(values.s1, 0) + coalesce(values.s2, 0) + coalesce(values.s3, 0) + coalesce(values.s4, 0) + coalesce(values.s5, 0) + coalesce(values.s6, 0)) / 6, 1)"
+      },
+      {
+        "slug": "final-pct",
+        "type": "decimal",
+        "title": {
+          "en": "Final score (%) - master rule",
+          "fa": "نمره‌ی نهایی (٪) - قاعده‌ی استاد"
+        },
+        "precision": 5,
+        "scale": 1,
+        "formula": "round(min(values.average, coalesce(values.s1, 0)), 1)"
+      },
+      {
+        "slug": "criterion-points",
+        "type": "number",
+        "title": {
+          "en": "Criterion points",
+          "fa": "امتیاز معیار"
+        },
+        "formula": "if(values.criterion == 'c1', settings['points-c1'], if(values.criterion == 'c2', settings['points-c2'], if(values.criterion == 'c3', settings['points-c3'], if(values.criterion == 'c4', settings['points-c4'], if(values.criterion == 'c5', settings['points-c5'], if(values.criterion == 'c6', settings['points-c6'], if(values.criterion == 'c7', settings['points-c7'], 0)))))))",
+        "settings": "productivity.settings"
+      },
+      {
+        "slug": "points",
+        "type": "decimal",
+        "title": {
+          "en": "Points earned",
+          "fa": "امتیاز کسب‌شده"
+        },
+        "precision": 6,
+        "scale": 1,
+        "formula": "round(values['final-pct'] * values['criterion-points'] / 100, 1)"
+      },
+      {
+        "slug": "status",
+        "type": "status",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        }
+      }
+    ],
+    "workflow": "assessment",
+    "rules": [
+      {
+        "when": "values.assessor1 == values.assessor2",
+        "message": {
+          "en": "The two assessors must be different people.",
+          "fa": "دو ارزیاب باید دو نفر متفاوت باشند."
+        }
+      }
+    ],
+    "legacy": {
+      "recordType": "productivity-assessment",
+      "columns": {
+        "workingGroup": "working-group",
+        "scoringDate": "scoring-date",
+        "finalPct": "final-pct",
+        "criterionPoints": "criterion-points"
+      },
+      "views": [
+        {
+          "key": "productivity-assessments"
+        }
+      ]
+    }
+  }
+}

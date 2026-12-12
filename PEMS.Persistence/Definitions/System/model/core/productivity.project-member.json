@@ -1,0 +1,139 @@
+{
+  "kind": "model",
+  "key": "productivity.project-member",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "عضو پروژه",
+    "en": "Project member"
+  },
+  "description": {
+    "en": "Team members and tools of a project. Converted from the record type productivity-project-member (SCRUM-1307): its table [mod].[productivity_project_member] moves to [productivity].[project-member] once, with every row.",
+    "fa": "اعضا و ابزارهای پروژه. برگردانده از نوع رکورد productivity-project-member (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[project-member] می‌رود."
+  },
+  "payload": {
+    "titleField": "member",
+    "fields": [
+      {
+        "slug": "project",
+        "type": "lookup",
+        "title": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "required": true,
+        "target": "productivity.project"
+      },
+      {
+        "slug": "member",
+        "type": "user",
+        "title": {
+          "en": "Member",
+          "fa": "عضو"
+        },
+        "required": true
+      },
+      {
+        "slug": "role",
+        "type": "text",
+        "title": {
+          "en": "Role",
+          "fa": "نقش"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "unit",
+        "type": "text",
+        "title": {
+          "en": "Unit",
+          "fa": "واحد"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "tool-choice",
+        "type": "choice",
+        "title": {
+          "en": "Tool or stage responsible",
+          "fa": "ابزار یا مرحله‌ی مسئول"
+        },
+        "choices": [
+          {
+            "slug": "x5s",
+            "title": {
+              "en": "5S",
+              "fa": "۵S"
+            }
+          },
+          {
+            "slug": "vsm",
+            "title": {
+              "en": "Value stream map",
+              "fa": "نقشه‌ی جریان ارزش"
+            }
+          },
+          {
+            "slug": "x5why",
+            "title": {
+              "en": "Five whys",
+              "fa": "پنج چرا"
+            }
+          },
+          {
+            "slug": "pareto",
+            "title": {
+              "en": "Pareto chart",
+              "fa": "نمودار پارتو"
+            }
+          },
+          {
+            "slug": "fishbone",
+            "title": {
+              "en": "Cause and effect diagram",
+              "fa": "نمودار علت و معلول"
+            }
+          },
+          {
+            "slug": "spc",
+            "title": {
+              "en": "Statistical process control",
+              "fa": "کنترل آماری فرآیند"
+            }
+          },
+          {
+            "slug": "smed",
+            "title": {
+              "en": "Quick changeover (SMED)",
+              "fa": "تعویض سریع (SMED)"
+            }
+          }
+        ]
+      }
+    ],
+    "legacy": {
+      "recordType": "productivity-project-member",
+      "columns": {
+        "projectId": "project"
+      },
+      "choices": [
+        {
+          "column": "tool",
+          "field": "tool-choice",
+          "recordType": "productivity-option",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "productivity-project-members",
+          "columns": {
+            "projectIdName": "project",
+            "toolName": "tool-choice",
+            "tool": "tool-choice"
+          }
+        }
+      ]
+    }
+  }
+}

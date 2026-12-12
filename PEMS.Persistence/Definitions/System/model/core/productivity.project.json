@@ -1,0 +1,281 @@
+{
+  "kind": "model",
+  "key": "productivity.project",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پروژه‌ی بهبود",
+    "en": "Improvement project"
+  },
+  "description": {
+    "en": "Charter, run and close of an improvement project (forms F20 and F18). Converted from the record type productivity-project (SCRUM-1307): its table [mod].[productivity_project] moves to [productivity].[project] once, with every row.",
+    "fa": "منشور، اجرا و پایان پروژه‌ی بهبود (فرم‌های F20 و F18). برگردانده از نوع رکورد productivity-project (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[project] می‌رود."
+  },
+  "payload": {
+    "titleField": "project-title",
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "maxLength": 30,
+        "numbering": "BP-{seq:3}"
+      },
+      {
+        "slug": "project-title",
+        "type": "text",
+        "title": {
+          "en": "Title",
+          "fa": "عنوان"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "slug": "unit",
+        "type": "text",
+        "title": {
+          "en": "Unit",
+          "fa": "واحد"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "leader",
+        "type": "user",
+        "title": {
+          "en": "Project leader",
+          "fa": "رهبر پروژه"
+        },
+        "default": "$user"
+      },
+      {
+        "slug": "input",
+        "type": "lookup",
+        "title": {
+          "en": "Source input",
+          "fa": "ورودی منبع"
+        },
+        "target": "productivity.input"
+      },
+      {
+        "slug": "approach",
+        "type": "choice",
+        "title": {
+          "en": "Approach",
+          "fa": "رویکرد"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "pdca",
+            "title": {
+              "en": "PDCA",
+              "fa": "PDCA (طرح، اجرا، بررسی، اقدام)"
+            }
+          },
+          {
+            "slug": "dmaic",
+            "title": {
+              "en": "DMAIC",
+              "fa": "DMAIC (تعریف، اندازه‌گیری، تحلیل، بهبود، کنترل)"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "stage",
+        "type": "lookup",
+        "title": {
+          "en": "Current stage",
+          "fa": "مرحله‌ی جاری"
+        },
+        "target": "productivity.stage",
+        "filter": {
+          "approach": "approach"
+        }
+      },
+      {
+        "slug": "problem",
+        "type": "text",
+        "title": {
+          "en": "Problem and goal",
+          "fa": "مسئله و هدف"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "slug": "scope",
+        "type": "text",
+        "title": {
+          "en": "Scope",
+          "fa": "دامنه"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "indicator-name",
+        "type": "text",
+        "title": {
+          "en": "Target indicator",
+          "fa": "شاخص هدف"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "uom",
+        "type": "text",
+        "title": {
+          "en": "Unit of measure",
+          "fa": "واحد اندازه"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "baseline",
+        "type": "decimal",
+        "title": {
+          "en": "Baseline",
+          "fa": "مقدار مبنا"
+        },
+        "precision": 18,
+        "scale": 2,
+        "required": true
+      },
+      {
+        "slug": "target",
+        "type": "decimal",
+        "title": {
+          "en": "Target",
+          "fa": "مقدار هدف"
+        },
+        "precision": 18,
+        "scale": 2,
+        "required": true
+      },
+      {
+        "slug": "target-date",
+        "type": "date",
+        "title": {
+          "en": "Target date",
+          "fa": "تاریخ هدف"
+        }
+      },
+      {
+        "slug": "actual",
+        "type": "decimal",
+        "title": {
+          "en": "Actual",
+          "fa": "مقدار واقعی"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "attainment",
+        "type": "decimal",
+        "title": {
+          "en": "Target attainment (%)",
+          "fa": "تحقق هدف (٪)"
+        },
+        "precision": 7,
+        "scale": 1,
+        "formula": "if(values.baseline == values.target, 0, round((values.baseline - coalesce(values.actual, values.baseline)) / (values.baseline - values.target) * 100, 1))"
+      },
+      {
+        "slug": "success",
+        "type": "bool",
+        "title": {
+          "en": "Target reached (80 % or more)",
+          "fa": "هدف محقق شد (۸۰٪ یا بیشتر)"
+        },
+        "formula": "values.attainment >= settings['success-pct']",
+        "settings": "productivity.settings"
+      },
+      {
+        "slug": "risks",
+        "type": "text",
+        "title": {
+          "en": "Risks",
+          "fa": "ریسک‌ها"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "actual-end",
+        "type": "date",
+        "title": {
+          "en": "Actual end",
+          "fa": "تاریخ پایان واقعی"
+        }
+      },
+      {
+        "slug": "delay-days",
+        "type": "number",
+        "title": {
+          "en": "Delay (days)",
+          "fa": "تأخیر (روز)"
+        },
+        "help": {
+          "en": "Actual end minus target date; negative means early. Empty until both dates are set.",
+          "fa": "پایان واقعی منهای تاریخ هدف؛ منفی یعنی زودتر. تا ثبت هر دو تاریخ خالی است."
+        },
+        "formula": "diffDays(values['actual-end'], values['target-date'])"
+      },
+      {
+        "slug": "change-needed",
+        "type": "bool",
+        "title": {
+          "en": "Organizational change needed",
+          "fa": "نیاز به تغییر سازمانی"
+        }
+      },
+      {
+        "slug": "lessons",
+        "type": "text",
+        "title": {
+          "en": "Lessons learned",
+          "fa": "درس‌آموخته‌ها"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "status",
+        "type": "status",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        }
+      }
+    ],
+    "workflow": "project",
+    "legacy": {
+      "recordType": "productivity-project",
+      "columns": {
+        "projectTitle": "project-title",
+        "inputId": "input",
+        "stageId": "stage",
+        "indicatorName": "indicator-name",
+        "targetDate": "target-date",
+        "actualEnd": "actual-end",
+        "delayDays": "delay-days",
+        "changeNeeded": "change-needed"
+      },
+      "views": [
+        {
+          "key": "productivity-projects",
+          "columns": {
+            "inputIdName": "input",
+            "stageIdName": "stage"
+          }
+        }
+      ]
+    }
+  }
+}

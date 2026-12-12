@@ -1,0 +1,207 @@
+{
+  "kind": "model",
+  "key": "productivity.input",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ورودی بهبود",
+    "en": "Improvement input"
+  },
+  "description": {
+    "en": "One register of every improvement input and its screening decision. Converted from the record type productivity-input (SCRUM-1307): its table [mod].[productivity_input] moves to [productivity].[input] once, with every row.",
+    "fa": "ثبت واحد همه‌ی ورودی‌های بهبود و تصمیم غربال آن‌ها. برگردانده از نوع رکورد productivity-input (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[input] می‌رود."
+  },
+  "payload": {
+    "titleField": "description",
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "maxLength": 30,
+        "numbering": "IN-{seq:3}"
+      },
+      {
+        "slug": "input-date",
+        "type": "date",
+        "title": {
+          "en": "Date",
+          "fa": "تاریخ"
+        },
+        "default": "$now"
+      },
+      {
+        "slug": "source-choice",
+        "type": "choice",
+        "title": {
+          "en": "Source",
+          "fa": "منبع"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "suggestion",
+            "title": {
+              "en": "Staff suggestion",
+              "fa": "پیشنهاد کارکنان"
+            }
+          },
+          {
+            "slug": "audit",
+            "title": {
+              "en": "Internal audit",
+              "fa": "ممیزی داخلی"
+            }
+          },
+          {
+            "slug": "indicator",
+            "title": {
+              "en": "Indicator off target",
+              "fa": "شاخص خارج از هدف"
+            }
+          },
+          {
+            "slug": "risk",
+            "title": {
+              "en": "Risk",
+              "fa": "ریسک"
+            }
+          },
+          {
+            "slug": "self-assessment",
+            "title": {
+              "en": "Self-assessment opportunity",
+              "fa": "فرصت خودارزیابی"
+            }
+          },
+          {
+            "slug": "customer",
+            "title": {
+              "en": "Customer feedback",
+              "fa": "نظر مشتری"
+            }
+          },
+          {
+            "slug": "mgmt-review",
+            "title": {
+              "en": "Management review",
+              "fa": "بازنگری مدیریت"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "unit",
+        "type": "text",
+        "title": {
+          "en": "Unit",
+          "fa": "واحد"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "شرح"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "slug": "decision",
+        "type": "choice",
+        "title": {
+          "en": "Screening decision",
+          "fa": "تصمیم غربال"
+        },
+        "choices": [
+          {
+            "slug": "project",
+            "title": {
+              "en": "Make a project",
+              "fa": "تبدیل به پروژه"
+            }
+          },
+          {
+            "slug": "queued",
+            "title": {
+              "en": "Queued",
+              "fa": "در صف"
+            }
+          },
+          {
+            "slug": "referred",
+            "title": {
+              "en": "Referred to another owner",
+              "fa": "ارجاع به مالک دیگر"
+            }
+          },
+          {
+            "slug": "rejected",
+            "title": {
+              "en": "Rejected",
+              "fa": "ردشده"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "reason",
+        "type": "text",
+        "title": {
+          "en": "Reason",
+          "fa": "دلیل"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "project",
+        "type": "lookup",
+        "title": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "target": "productivity.project"
+      }
+    ],
+    "rules": [
+      {
+        "when": "(values.decision == 'referred' or values.decision == 'rejected') and (values.reason == null or values.reason == '')",
+        "message": {
+          "en": "Give the reason of a referral or a rejection.",
+          "fa": "دلیل ارجاع یا رد را بنویسید."
+        }
+      }
+    ],
+    "legacy": {
+      "recordType": "productivity-input",
+      "columns": {
+        "inputDate": "input-date",
+        "projectId": "project"
+      },
+      "choices": [
+        {
+          "column": "source",
+          "field": "source-choice",
+          "recordType": "productivity-option",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "productivity-inputs",
+          "columns": {
+            "sourceName": "source-choice",
+            "source": "source-choice",
+            "projectIdName": "project"
+          }
+        }
+      ]
+    }
+  }
+}

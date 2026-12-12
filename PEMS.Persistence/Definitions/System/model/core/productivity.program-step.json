@@ -1,0 +1,202 @@
+{
+  "kind": "model",
+  "key": "productivity.program-step",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گام برنامه",
+    "en": "Program step"
+  },
+  "description": {
+    "en": "Kotter steps 4 to 8 of a program. Converted from the record type productivity-program-step (SCRUM-1307): its table [mod].[productivity_program_step] moves to [productivity].[program-step] once, with every row.",
+    "fa": "گام‌های ۴ تا ۸ کاتر در برنامه. برگردانده از نوع رکورد productivity-program-step (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[program-step] می‌رود."
+  },
+  "payload": {
+    "titleField": "activity",
+    "fields": [
+      {
+        "slug": "program",
+        "type": "lookup",
+        "title": {
+          "en": "Program",
+          "fa": "برنامه"
+        },
+        "required": true,
+        "target": "productivity.program"
+      },
+      {
+        "slug": "kotter-step",
+        "type": "choice",
+        "title": {
+          "en": "Kotter step",
+          "fa": "گام کاتر"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "k1",
+            "title": {
+              "en": "Create urgency",
+              "fa": "ایجاد احساس فوریت"
+            }
+          },
+          {
+            "slug": "k2",
+            "title": {
+              "en": "Build a guiding coalition",
+              "fa": "تشکیل ائتلاف هدایت‌گر"
+            }
+          },
+          {
+            "slug": "k3",
+            "title": {
+              "en": "Form vision and strategy",
+              "fa": "تدوین چشم‌انداز و استراتژی"
+            }
+          },
+          {
+            "slug": "k4",
+            "title": {
+              "en": "Communicate the vision",
+              "fa": "ابلاغ چشم‌انداز"
+            }
+          },
+          {
+            "slug": "k5",
+            "title": {
+              "en": "Enable action",
+              "fa": "توانمندسازی برای اقدام"
+            }
+          },
+          {
+            "slug": "k6",
+            "title": {
+              "en": "Generate short-term wins",
+              "fa": "ایجاد پیروزی‌های کوتاه‌مدت"
+            }
+          },
+          {
+            "slug": "k7",
+            "title": {
+              "en": "Sustain acceleration",
+              "fa": "تثبیت دستاوردها و ادامه‌ی تحول"
+            }
+          },
+          {
+            "slug": "k8",
+            "title": {
+              "en": "Institute change in culture",
+              "fa": "نهادینه‌سازی در فرهنگ"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "activity",
+        "type": "text",
+        "title": {
+          "en": "Activity",
+          "fa": "فعالیت"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "slug": "owner",
+        "type": "user",
+        "title": {
+          "en": "Owner",
+          "fa": "مسئول"
+        }
+      },
+      {
+        "slug": "due-date",
+        "type": "date",
+        "title": {
+          "en": "Time",
+          "fa": "زمان"
+        }
+      },
+      {
+        "slug": "output",
+        "type": "text",
+        "title": {
+          "en": "Output",
+          "fa": "خروجی"
+        },
+        "maxLength": 300
+      },
+      {
+        "slug": "step-status",
+        "type": "choice",
+        "title": {
+          "en": "State",
+          "fa": "وضعیت"
+        },
+        "choices": [
+          {
+            "slug": "planned",
+            "title": {
+              "en": "Planned",
+              "fa": "برنامه‌ریزی‌شده"
+            }
+          },
+          {
+            "slug": "running",
+            "title": {
+              "en": "In progress",
+              "fa": "در حال انجام"
+            }
+          },
+          {
+            "slug": "done",
+            "title": {
+              "en": "Done",
+              "fa": "انجام‌شده"
+            }
+          },
+          {
+            "slug": "cancelled",
+            "title": {
+              "en": "Cancelled",
+              "fa": "لغوشده"
+            }
+          }
+        ]
+      }
+    ],
+    "legacy": {
+      "recordType": "productivity-program-step",
+      "columns": {
+        "programId": "program",
+        "dueDate": "due-date"
+      },
+      "choices": [
+        {
+          "column": "kotterStep",
+          "field": "kotter-step",
+          "recordType": "productivity-option",
+          "value": "code"
+        },
+        {
+          "column": "stepStatus",
+          "field": "step-status",
+          "recordType": "productivity-option",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "productivity-program-steps",
+          "columns": {
+            "programIdName": "program",
+            "kotterStepName": "kotter-step",
+            "kotterStep": "kotter-step",
+            "stepStatusName": "step-status",
+            "stepStatus": "step-status"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "kind": "model",
+  "key": "productivity.change-need",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نیاز به تغییر",
+    "en": "Change need"
+  },
+  "description": {
+    "en": "A change that a project, program, strategic action or risk needs: recorded and referred here, decided in change management. Converted from the record type productivity-change-need (SCRUM-1307): its table [mod].[productivity_change_need] moves to [productivity].[change-need] once, with every row.",
+    "fa": "تغییری که پروژه، برنامه، اقدام استراتژیک یا ریسک لازم دارد: این‌جا ثبت و ارجاع و در مدیریت تغییر تصمیم‌گیری می‌شود. برگردانده از نوع رکورد productivity-change-need (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[change-need] می‌رود."
+  },
+  "payload": {
+    "titleField": "description",
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "maxLength": 30,
+        "numbering": "NT-{seq:3}"
+      },
+      {
+        "slug": "source-type",
+        "type": "choice",
+        "title": {
+          "en": "Source type",
+          "fa": "نوع منبع"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "project",
+            "title": {
+              "en": "Improvement project",
+              "fa": "پروژه‌ی بهبود"
+            }
+          },
+          {
+            "slug": "program",
+            "title": {
+              "en": "Transformation program",
+              "fa": "برنامه‌ی تحول"
+            }
+          },
+          {
+            "slug": "strategy",
+            "title": {
+              "en": "Strategic action",
+              "fa": "اقدام استراتژیک"
+            }
+          },
+          {
+            "slug": "risk",
+            "title": {
+              "en": "Risk",
+              "fa": "ریسک"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "project",
+        "type": "lookup",
+        "title": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "target": "productivity.project"
+      },
+      {
+        "slug": "source-ref",
+        "type": "text",
+        "title": {
+          "en": "Other source reference",
+          "fa": "ارجاع منبع دیگر"
+        },
+        "maxLength": 60
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "شرح"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "slug": "recorded-date",
+        "type": "date",
+        "title": {
+          "en": "Recorded on",
+          "fa": "تاریخ ثبت"
+        },
+        "default": "$now"
+      },
+      {
+        "slug": "referral-date",
+        "type": "date",
+        "title": {
+          "en": "Referred on",
+          "fa": "تاریخ ارجاع"
+        }
+      },
+      {
+        "slug": "referral-no",
+        "type": "text",
+        "title": {
+          "en": "Change request number",
+          "fa": "شماره‌ی درخواست تغییر"
+        },
+        "maxLength": 60
+      },
+      {
+        "slug": "result-choice",
+        "type": "choice",
+        "title": {
+          "en": "Result",
+          "fa": "نتیجه"
+        },
+        "choices": [
+          {
+            "slug": "approved",
+            "title": {
+              "en": "Approved and planned",
+              "fa": "تصویب و برنامه‌ریزی‌شده"
+            }
+          },
+          {
+            "slug": "done",
+            "title": {
+              "en": "Implemented",
+              "fa": "اجراشده"
+            }
+          },
+          {
+            "slug": "rejected",
+            "title": {
+              "en": "Rejected",
+              "fa": "ردشده"
+            }
+          },
+          {
+            "slug": "pending",
+            "title": {
+              "en": "Pending",
+              "fa": "در انتظار"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "result-date",
+        "type": "date",
+        "title": {
+          "en": "Result date",
+          "fa": "تاریخ نتیجه"
+        }
+      },
+      {
+        "slug": "status",
+        "type": "status",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        }
+      }
+    ],
+    "workflow": "change-need",
+    "legacy": {
+      "recordType": "productivity-change-need",
+      "columns": {
+        "projectId": "project",
+        "sourceRef": "source-ref",
+        "recordedDate": "recorded-date",
+        "referralDate": "referral-date",
+        "referralNo": "referral-no",
+        "resultDate": "result-date"
+      },
+      "choices": [
+        {
+          "column": "sourceType",
+          "field": "source-type",
+          "recordType": "productivity-option",
+          "value": "code"
+        },
+        {
+          "column": "result",
+          "field": "result-choice",
+          "recordType": "productivity-option",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "productivity-change-needs",
+          "columns": {
+            "sourceTypeName": "source-type",
+            "sourceType": "source-type",
+            "projectIdName": "project",
+            "resultName": "result-choice",
+            "result": "result-choice"
+          }
+        }
+      ]
+    }
+  }
+}

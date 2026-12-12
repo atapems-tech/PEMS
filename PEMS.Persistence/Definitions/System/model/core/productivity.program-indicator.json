@@ -1,0 +1,94 @@
+{
+  "kind": "model",
+  "key": "productivity.program-indicator",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "شاخص برنامه",
+    "en": "Program indicator"
+  },
+  "description": {
+    "en": "Target indicators of a program. Converted from the record type productivity-program-indicator (SCRUM-1307): its table [mod].[productivity_program_indicator] moves to [productivity].[program-indicator] once, with every row.",
+    "fa": "شاخص‌های هدف برنامه. برگردانده از نوع رکورد productivity-program-indicator (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[program-indicator] می‌رود."
+  },
+  "payload": {
+    "titleField": "indicator-name",
+    "fields": [
+      {
+        "slug": "program",
+        "type": "lookup",
+        "title": {
+          "en": "Program",
+          "fa": "برنامه"
+        },
+        "required": true,
+        "target": "productivity.program"
+      },
+      {
+        "slug": "indicator-name",
+        "type": "text",
+        "title": {
+          "en": "Indicator",
+          "fa": "شاخص"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "baseline",
+        "type": "decimal",
+        "title": {
+          "en": "Baseline",
+          "fa": "مبنا"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "target",
+        "type": "decimal",
+        "title": {
+          "en": "Target",
+          "fa": "هدف"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "current",
+        "type": "decimal",
+        "title": {
+          "en": "Current value",
+          "fa": "مقدار فعلی"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "strategic-link",
+        "type": "text",
+        "title": {
+          "en": "Strategic action or goal",
+          "fa": "اقدام یا هدف استراتژیک"
+        },
+        "maxLength": 100
+      }
+    ],
+    "legacy": {
+      "recordType": "productivity-program-indicator",
+      "columns": {
+        "programId": "program",
+        "indicatorName": "indicator-name",
+        "strategicLink": "strategic-link"
+      },
+      "views": [
+        {
+          "key": "productivity-program-indicators",
+          "columns": {
+            "programIdName": "program"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "kind": "model",
+  "key": "productivity.evidence-question",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پرسش چک‌لیست شواهد",
+    "en": "Evidence checklist question"
+  },
+  "description": {
+    "en": "Questions per criterion and the state of their evidence (no score). Converted from the record type productivity-evidence-question (SCRUM-1307): its table [mod].[productivity_evidence_question] moves to [productivity].[evidence-question] once, with every row.",
+    "fa": "پرسش‌های هر معیار و وضعیت شاهد آن‌ها (بدون نمره). برگردانده از نوع رکورد productivity-evidence-question (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[evidence-question] می‌رود."
+  },
+  "payload": {
+    "titleField": "question",
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "maxLength": 10,
+        "required": true,
+        "unique": true
+      },
+      {
+        "slug": "criterion",
+        "type": "choice",
+        "title": {
+          "en": "EFQM criterion",
+          "fa": "معیار EFQM"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "c1",
+            "title": {
+              "en": "Purpose, vision and strategy",
+              "fa": "مأموریت، چشم‌انداز و استراتژی"
+            }
+          },
+          {
+            "slug": "c2",
+            "title": {
+              "en": "Organizational culture and leadership",
+              "fa": "فرهنگ سازمانی و رهبری"
+            }
+          },
+          {
+            "slug": "c3",
+            "title": {
+              "en": "Engaging stakeholders",
+              "fa": "درگیرسازی ذی‌نفعان"
+            }
+          },
+          {
+            "slug": "c4",
+            "title": {
+              "en": "Creating sustainable value",
+              "fa": "ایجاد ارزش پایدار"
+            }
+          },
+          {
+            "slug": "c5",
+            "title": {
+              "en": "Driving performance and transformation",
+              "fa": "هدایت عملکرد و تحول"
+            }
+          },
+          {
+            "slug": "c6",
+            "title": {
+              "en": "Stakeholder perceptions",
+              "fa": "برداشت ذی‌نفعان"
+            }
+          },
+          {
+            "slug": "c7",
+            "title": {
+              "en": "Strategic and operational performance",
+              "fa": "عملکرد راهبردی و عملیاتی"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "question",
+        "type": "text",
+        "title": {
+          "en": "Question",
+          "fa": "پرسش"
+        },
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "slug": "question-fa",
+        "type": "text",
+        "title": {
+          "en": "Question (Persian)",
+          "fa": "پرسش (فارسی)"
+        },
+        "maxLength": 500
+      },
+      {
+        "slug": "evidence-state",
+        "type": "choice",
+        "title": {
+          "en": "Evidence state",
+          "fa": "وضعیت شاهد"
+        },
+        "choices": [
+          {
+            "slug": "deployed",
+            "title": {
+              "en": "Documented and deployed",
+              "fa": "مستند و مستقر"
+            }
+          },
+          {
+            "slug": "documented",
+            "title": {
+              "en": "Documented, not deployed",
+              "fa": "مستند، اجرانشده"
+            }
+          },
+          {
+            "slug": "partial",
+            "title": {
+              "en": "Partial",
+              "fa": "بخشی"
+            }
+          },
+          {
+            "slug": "none",
+            "title": {
+              "en": "No evidence",
+              "fa": "بدون شاهد"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "evidence-ref",
+        "type": "text",
+        "title": {
+          "en": "Evidence reference",
+          "fa": "ارجاع شاهد"
+        },
+        "maxLength": 300
+      }
+    ],
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "en": "This code already exists.",
+          "fa": "این کد قبلاً ثبت شده است."
+        }
+      }
+    ],
+    "legacy": {
+      "recordType": "productivity-evidence-question",
+      "columns": {
+        "questionFa": "question-fa",
+        "evidenceRef": "evidence-ref"
+      },
+      "choices": [
+        {
+          "column": "evidenceState",
+          "field": "evidence-state",
+          "recordType": "productivity-option",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "productivity-evidence-questions",
+          "columns": {
+            "evidenceStateName": "evidence-state",
+            "evidenceState": "evidence-state"
+          }
+        }
+      ]
+    }
+  }
+}
