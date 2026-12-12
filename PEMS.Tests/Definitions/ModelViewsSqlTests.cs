@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
 using PEMS.Tests.TestSupport;
+using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -86,5 +87,47 @@ public sealed class ModelViewsSqlTests
         // a drop where no transition leads is refused with the board's text
         var nowhere = await ModelViews.WorkflowMoveAsync(services, type, Drop(id, "open", await VersionAsync(sql, id)), default);
         Assert.Equal("Only allowed transitions are accepted.", nowhere.FormError!.Resolve(CultureInfo.GetCultureInfo("en")));
+    }
+
+    // ---- SCRUM-1294 (IB1c): view.move over a real model table (ModelSqlHarness)
+
+    private const string Job = """
+        { "titleField": "title",
+          "fields": [
+            { "slug": "title", "type": "text", "maxLength": 100, "title": { "fa": "عنوان", "en": "Title" } },
+            { "slug": "state", "type": "text", "maxLength": 20, "title": { "fa": "مرحله", "en": "State" } },
+            { "slug": "planned-start", "type": "datetime", "title": { "fa": "شروع", "en": "Start" } },
+            { "slug": "planned-finish", "type": "datetime", "title": { "fa": "پایان", "en": "Finish" } } ] }
+        """;
+
+    [Fact]
+    public async Task A_day_move_writes_start_and_end_and_a_stale_or_guarded_move_writes_nothing()
+    {
+        await using var h = await ModelSqlHarness.StartAsync(("job", Job));
+        var map = new JsonObject { ["title"] = "title", ["state"] = "state", ["planned-start"] = "planned-start", ["planned-finish"] = "planned-finish" };
+        foreach (var state in new[] { "assigned", "closed" })
+            Assert.True((await h.CreateAsync("job", map, new Dictionary<string, string?>
+                { ["title"] = "Pump service", ["state"] = state, ["planned-start"] = "2026-03-02T08:30:00", ["planned-finish"] = "2026-03-02T12:00:00" })).Ok);
+        var ids = await h.ColumnAsync("job", "id");
+        var move = JsonNode.Parse($$"""
+            { "recordType": "{{h.Key("job")}}", "start": "planned-start", "end": "planned-finish", "mode": "day",
+              "guards": [ { "when": "state != 'assigned'", "message": { "en": "Scheduling is only allowed during Preparation / Assignment.", "fa": "زمان‌بندی فقط در مرحله‌ی آماده‌سازی/تخصیص مجاز است." } } ] }
+            """)!.AsObject();
+        Dictionary<string, string?> Drop(string id, string? version = null) => new() { ["id"] = id, ["date"] = "2026-03-04", ["version"] = version };
+
+        // the binding test: a stale version is refused and nothing is written
+        var stale = await h.RunAsync(new ViewMoveAction(h.Scopes), move, Drop(ids[0]!, "00"));
+        Assert.False(stale.Ok);
+        Assert.StartsWith("2026-03-02 08:30", (await h.ColumnAsync("job", "planned-start"))[0]);
+
+        // a holding guard refuses with its message
+        var guarded = await h.RunAsync(new ViewMoveAction(h.Scopes), move, Drop(ids[1]!));
+        Assert.Equal("Scheduling is only allowed during Preparation / Assignment.", DefaultTexts.In(guarded.FormError!, "en"));
+        Assert.StartsWith("2026-03-02 08:30", (await h.ColumnAsync("job", "planned-start"))[1]);
+
+        // the day move keeps the time of day and the duration
+        Assert.True((await h.RunAsync(new ViewMoveAction(h.Scopes), move, Drop(ids[0]!))).Ok);
+        Assert.StartsWith("2026-03-04 08:30", (await h.ColumnAsync("job", "planned-start"))[0]);
+        Assert.StartsWith("2026-03-04 12:00", (await h.ColumnAsync("job", "planned-finish"))[0]);
     }
 }
