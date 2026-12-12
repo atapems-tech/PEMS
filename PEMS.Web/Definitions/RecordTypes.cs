@@ -675,7 +675,7 @@ public static class ModelRecords
         {
             var slug = EntityJson.Str(f["slug"]);
             var type = EntityJson.Str(f["type"]) ?? "text";
-            if (!Slug.IsValid(slug) || Slug.IsReserved(SlugKinds.Field, slug!) || Bool(f["retired"]) == true || !RecordTypeKind.FieldTypes.Contains(type)) continue;
+            if (!Slug.IsValid(slug) || Slug.IsReserved(SlugKinds.Field, slug!) || Bool(f["retired"]) == true || !(RecordTypeKind.FieldTypes.Contains(type) || type == ModelReferences.Type)) continue;   // SCRUM-1302 (A8): a model's reference too
             if (fields.Any(x => x.Name == slug)) continue;
             var choices = (f["choices"] as JsonArray)?.OfType<JsonObject>()
                 .Select(c => (Slug: EntityJson.Str(c["slug"]), Title: c["title"] as JsonObject))
