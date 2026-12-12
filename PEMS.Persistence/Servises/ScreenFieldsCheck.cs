@@ -12,6 +12,7 @@ namespace PEMS.Persistence.Services;
 /// <see cref="ScreenFields.UnknownAsync"/>. A model is read as it will be published: its open draft, else its published version (so a model draft of the same change set counts).
 /// SCRUM-1262: a module screen (<c>m.s</c>) has no model; it holds a whole page or form and arranges no field, and its slug is not one of a model of its module (both live at <c>/m/&lt;slug&gt;</c>);
 /// see <see cref="ScreenFields.ModuleScreen"/>. SCRUM-1270: a whole form lists no options of a choice field of the model (<see cref="ScreenFields.RepeatedChoices"/>).
+/// SCRUM-1294: the fields of a screen's view are checked with the others; its date, end and parent against their types, and its slug against the model's derived keys (<see cref="ScreenFields.ViewOnModel"/>).
 /// </summary>
 /// <remarks>
 /// SCRUM-1262: the models are read from the definition tables, not through <see cref="IDefinitionService"/>, so the definition service itself can run this check on validate and publish
@@ -37,7 +38,11 @@ public sealed class ScreenFieldsCheck(PEMSDbContext db) : IDefinitionKeyedCheck
             return errors;
         }
         var problems = (await ScreenFields.UnknownAsync(screen, Slug.Address(module, model), k => ModelAsync(app, k, ct))).ToList();
-        if (await ModelAsync(app, Slug.Address(module, model), ct) is { } own) problems.AddRange(ScreenFields.RepeatedChoices(screen, own));   // SCRUM-1270: the choices are the model's
+        if (await ModelAsync(app, Slug.Address(module, model), ct) is { } own)
+        {
+            problems.AddRange(ScreenFields.RepeatedChoices(screen, own));   // SCRUM-1270: the choices are the model's
+            problems.AddRange(ScreenFields.ViewOnModel(screen, slug, Slug.Address(module, model), own));   // SCRUM-1294: the view's field types, a self lookup, the screen's slug
+        }
         return problems;
     }
 
