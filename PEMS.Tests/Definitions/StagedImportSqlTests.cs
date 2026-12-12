@@ -195,6 +195,23 @@ public sealed class StagedImportSqlTests
             Assert.Equal([null], await h.ColumnAsync(cleared));
     }
 
+    [Fact]
+    public async Task The_error_report_lists_the_rows_of_a_batch_that_are_not_committed()
+    {
+        await using var h = await StagedImportSqlHarness.StartAsync(Tool);
+        var p = h.Profile(Columns + """, "identityKey": ["tag"] """);
+        var batch = await h.StageAsync(p, "Tag,Name\nT1,One\nT2,\n");   // T2 has no name
+
+        var report = await h.RunAsync(new StagedImportErrorsAction(h.Scopes), p, ("id", batch));
+
+        Assert.True(report.Ok);
+        Assert.Equal($"import-{batch}-errors.xlsx", report.File!.FileName);
+        using var wb = new ClosedXML.Excel.XLWorkbook(new MemoryStream(report.File.Bytes));
+        var ws = Assert.Single(wb.Worksheets);
+        Assert.Equal(2, ws.LastRowUsed()!.RowNumber());   // the header and the one line of T2; the included T1 is not reported
+        Assert.Equal("3", ws.Cell(2, 1).GetString());
+    }
+
     /// <summary>A commit step that counts the target rows it can see and refuses the tag <c>BAD</c>.</summary>
     private sealed class CheckStep : IImportStep
     {

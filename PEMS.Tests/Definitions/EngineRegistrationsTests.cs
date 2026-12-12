@@ -45,6 +45,8 @@ public class EngineRegistrationsTests
     private static readonly string[] AddedImports =
     [
         "Singleton PEMS.Web.Definitions.IActionHandler -> PEMS.Web.Definitions.StagedImportRejectAction",
+        "Singleton PEMS.Web.Definitions.IActionHandler -> PEMS.Web.Definitions.StagedImportTemplateAction",
+        "Singleton PEMS.Web.Definitions.IActionHandler -> PEMS.Web.Definitions.StagedImportErrorsAction",
     ];
 
     private static void BeforeSearch(IServiceCollection services)
