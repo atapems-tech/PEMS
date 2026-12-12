@@ -1,0 +1,60 @@
+{
+  "kind": "model",
+  "key": "admin.workflow-candidate",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نامزد کار گردش‌کار",
+    "en": "Workflow task candidate"
+  },
+  "description": {
+    "fa": "نامزدهای یک کار وضعیت مسئول‌دار، یک بار هنگام ورود ثبت می‌شوند و هرگز تغییر نمی‌کنند: کار، کارمند، انتخاب‌شده و دلیل. فقط نامزد انتخاب‌شده اقدام می‌کند.",
+    "en": "The candidates of a task of a responsible status, written once on entry and never changed: task, employee, selected and reason. Only a selected candidate acts."
+  },
+  "payload": {
+    "fields": [
+      {
+        "slug": "task",
+        "type": "number",
+        "title": {
+          "fa": "کار",
+          "en": "Task"
+        },
+        "required": true
+      },
+      {
+        "slug": "employee",
+        "type": "number",
+        "title": {
+          "fa": "کارمند",
+          "en": "Employee"
+        },
+        "required": true
+      },
+      {
+        "slug": "selected",
+        "type": "bool",
+        "title": {
+          "fa": "انتخاب‌شده",
+          "en": "Selected"
+        }
+      },
+      {
+        "slug": "reason",
+        "type": "text",
+        "title": {
+          "fa": "دلیل",
+          "en": "Reason"
+        },
+        "maxLength": 400
+      }
+    ],
+    "indexes": [
+      {
+        "fields": [
+          "task"
+        ]
+      }
+    ]
+  }
+}
