@@ -94,6 +94,13 @@ public class EngineRegistrationsTests
         return services.Skip(before).Select(Describe).ToList();
     }
 
+    /// <summary>The engine registrations added after the move, each by its slice (not lines of Program.cs).</summary>
+    private static readonly string[] NewSinceTheMove =
+    [
+        "Scoped PEMS.Application.Definitions.IDefinitionKeyedCheck -> PEMS.Web.Definitions.ModelFlowKeyedCheck",              // SCRUM-1304 (E1-B2)
+        "Scoped PEMS.Application.Definitions.IDefinitionPublished -> PEMS.Web.Definitions.ModelFlowResponsiblesOnPublish",    // SCRUM-1304 (E1-B2)
+    ];
+
     [Fact]
     public void The_moved_registrations_resolve_the_same_types()
     {
@@ -107,6 +114,7 @@ public class EngineRegistrationsTests
         foreach (var d in seamEngines)
             if (found < engines.Count && d == engines[found]) found++;
         Assert.True(found == engines.Count, $"AddModelEngines lacks, or reorders, the moved registration '{(found < engines.Count ? engines[found] : "")}'.");
+        Assert.All(NewSinceTheMove, d => Assert.Contains(d, seamEngines));   // SCRUM-1304: the flow stream's own registrations are there
 
         var search = Added(BeforeSearch);
         Assert.Single(search);
