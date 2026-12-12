@@ -43,6 +43,6 @@ public sealed class ModelFormInputsTests
     {
         var owner = ModelRecords.Parse("docs", "attachment", Attachment).Field("owner")!;
         Assert.Equal("desk.ticket/5", RecordValues.Convert(owner, "desk.ticket/5", null));
-        Assert.IsType<EntityJson.NotConvertible>(RecordValues.Convert(owner, "hr.person/5", null));
+        Assert.Equal("NotConvertible", RecordValues.Convert(owner, "hr.person/5", null)?.GetType().Name); // EntityJson is internal (pitfall 25)
     }
 }
