@@ -460,7 +460,14 @@ public sealed class ScreenViewsTests
     {
         var inputs = ScreenViews.Instance(Info(), "desk.ticket.files", DocPreview())["inputs"]!;
         Assert.Equal("/a/desk-comment-pin", (string?)inputs["saveUrl"]);
-        Assert.Null(ScreenViews.Instance(Info(), "desk.ticket.files", SubmissionPreview())["inputs"]!["saveUrl"]);   // no save action: read-only pins until the derived pin save lands
+        Assert.Equal("/a/desk.ticket.files", (string?)ScreenViews.Instance(Info(), "desk.ticket.files", SubmissionPreview())["inputs"]!["saveUrl"]);   // no save action: the derived pin save
+        var derived = ScreenViews.MoveAction(Info(), SubmissionPreview())!;   // the action at the screen's key
+        Assert.Equal(("preview.pin", "desk.ticket.write", "desk.ticket"), ((string?)derived["handler"], (string?)derived["permission"], (string?)derived["parameters"]!["recordType"]));
+        Assert.Null(ScreenViews.MoveAction(Info(), DocPreview()));   // a named save action: nothing derived
+        var readOnly = DocPreview();
+        readOnly.Remove("save");
+        Assert.Null(ScreenViews.Instance(Info(), "desk.ticket.files", readOnly)["inputs"]!["saveUrl"]);   // no save: read-only pins
+        Assert.Empty(new PreviewPinAction(null!).ValidateParameters(derived["parameters"]!.AsObject()));
     }
 
     [Fact]
@@ -499,7 +506,7 @@ public sealed class ScreenViewsTests
         };
         var files = ScreenViews.Attachments(rows, "desk.file", "title", "content");
         Assert.Equal([3, 2, 1], files.Select(f => (int)f["id"]!));   // newest first, the higher id first on the same time
-        Assert.Equal("/rf/desk.file.file?key=m%2Fdesk%2Ffile%2Fa1.pdf&id=1", (string?)files[2]["preview"]);
+        Assert.Equal("/a/desk.file.file?key=m%2Fdesk%2Ffile%2Fa1.pdf&id=1", (string?)files[2]["preview"]);
         Assert.Equal("b2.dwg", (string?)files[1]["name"]);   // no title: the stored file's name
         Assert.Null(files[0]["preview"]);   // no stored file, no link
         Assert.Equal("desk.ticket/7", ScreenViews.OwnerOf("desk.ticket", 7));   // the owner value of a reference field (A8)

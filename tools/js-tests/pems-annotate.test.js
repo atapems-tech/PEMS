@@ -47,7 +47,7 @@ expect('mirror twice gives the stored value back', () => {
 });
 
 // pageSrc: the page bar points the frame at one page
-expect('pageSrc adds #page= to the file address', () => assert.strictEqual(A.pageSrc('/rf/m.x.file?key=a&id=3', 2), '/rf/m.x.file?key=a&id=3#page=2'));
+expect('pageSrc adds #page= to the file address', () => assert.strictEqual(A.pageSrc('/a/m.x.file?key=a&id=3', 2), '/a/m.x.file?key=a&id=3#page=2'));
 expect('pageSrc replaces an earlier #page=', () => assert.strictEqual(A.pageSrc('/f/doc.pdf#page=4', 7), '/f/doc.pdf#page=7'));
 
 // in a page there is no module: the script registers window.PemsAnnotate and exports nothing
