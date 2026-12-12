@@ -18,7 +18,7 @@
       "template": "entity-list",
       "args": {
         "url": "/d/services.settings",
-        "viewsKey": "services-settings",
+        "viewsKey": "services.settings",
         "columns": [
           {
             "key": "title",

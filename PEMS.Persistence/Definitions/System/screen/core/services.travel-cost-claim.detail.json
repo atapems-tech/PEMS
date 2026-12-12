@@ -1,0 +1,170 @@
+{
+  "kind": "screen",
+  "key": "services.travel-cost-claim.detail",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هزینه‌ی ایاب‌وذهاب: ردیف‌ها و جمع",
+    "en": "Travel cost claim: rows and total"
+  },
+  "description": {
+    "fa": "هزینه‌ی ایاب‌وذهاب: ردیف‌ها و جمع",
+    "en": "Travel cost claim: rows and total"
+  },
+  "payload": {
+    "purpose": "detail",
+    "page": {
+      "layout": "detail-page",
+      "regions": {
+        "content": [
+          {
+            "id": "actions",
+            "component": "content-blocks",
+            "inputs": {
+              "id": "actions",
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/services/travel-cost-line/new?claim={{params.id}}",
+                  "text": {
+                    "fa": "افزودن ردیف",
+                    "en": "Add a row"
+                  }
+                },
+                {
+                  "type": "link",
+                  "href": "/services/travel-cost-claim",
+                  "text": {
+                    "fa": "بازگشت به فهرست",
+                    "en": "Back to the claims"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "total",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "total",
+              "title": {
+                "fa": "جمع",
+                "en": "Total"
+              },
+              "url": "/d/services.travel-cost-line.travel-cost-claim-total?f.claim={{params.id|url}}",
+              "idField": "claim",
+              "columns": [
+                {
+                  "key": "rows",
+                  "header": {
+                    "fa": "تعداد ردیف",
+                    "en": "Rows"
+                  },
+                  "width": 120,
+                  "type": "number"
+                },
+                {
+                  "key": "total",
+                  "header": {
+                    "fa": "جمع مبلغ",
+                    "en": "Total amount"
+                  },
+                  "width": 180,
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          {
+            "id": "rows",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "rows",
+              "title": {
+                "fa": "ردیف‌ها",
+                "en": "Rows"
+              },
+              "url": "/d/services.travel-cost-line?f.claim={{params.id|url}}",
+              "idField": "id",
+              "columns": [
+                {
+                  "key": "trip-date",
+                  "header": {
+                    "fa": "تاریخ",
+                    "en": "Date"
+                  },
+                  "width": 120,
+                  "type": "date"
+                },
+                {
+                  "key": "person",
+                  "header": {
+                    "fa": "شخص",
+                    "en": "Person"
+                  },
+                  "width": 150
+                },
+                {
+                  "key": "origin",
+                  "header": {
+                    "fa": "مبدأ",
+                    "en": "Origin"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "destination",
+                  "header": {
+                    "fa": "مقصد",
+                    "en": "Destination"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "nature_label",
+                  "header": {
+                    "fa": "ماهیت",
+                    "en": "Nature"
+                  },
+                  "width": 120
+                },
+                {
+                  "key": "amount",
+                  "header": {
+                    "fa": "مبلغ",
+                    "en": "Amount"
+                  },
+                  "width": 140,
+                  "type": "number"
+                },
+                {
+                  "key": "_actions",
+                  "type": "actions",
+                  "width": 180,
+                  "sortable": false,
+                  "filterable": false,
+                  "actions": [
+                    {
+                      "key": "edit",
+                      "url": "/services/travel-cost-line/{id}/edit",
+                      "method": "get"
+                    },
+                    {
+                      "key": "delete",
+                      "url": "/a/services.travel-cost-line.delete",
+                      "method": "post",
+                      "confirm": {
+                        "fa": "این ردیف حذف شود؟",
+                        "en": "Delete this row?"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

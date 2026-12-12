@@ -1,0 +1,104 @@
+{
+  "kind": "screen",
+  "key": "services.quota-delivery.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تحویل سهمیه‌ی ماهانه",
+    "en": "Monthly quota delivery"
+  },
+  "description": {
+    "fa": "تحویل سهمیه‌ی ماهانه",
+    "en": "Monthly quota delivery"
+  },
+  "payload": {
+    "purpose": "list",
+    "page": {
+      "layout": "list-page",
+      "template": "entity-list",
+      "args": {
+        "url": "/d/services.quota-delivery",
+        "viewsKey": "services.quota-delivery",
+        "columns": [
+          {
+            "key": "number",
+            "width": 140
+          },
+          {
+            "key": "period",
+            "header": {
+              "fa": "ماه",
+              "en": "Month"
+            },
+            "width": 90
+          },
+          {
+            "key": "delivery-date",
+            "header": {
+              "fa": "تاریخ تحویل",
+              "en": "Delivery date"
+            },
+            "width": 120,
+            "type": "date"
+          },
+          {
+            "key": "location",
+            "header": {
+              "fa": "محل",
+              "en": "Location"
+            },
+            "width": 170
+          },
+          {
+            "key": "receiver-name",
+            "header": {
+              "fa": "تحویل‌گیرنده",
+              "en": "Receiver"
+            },
+            "width": 150
+          },
+          {
+            "key": "officer",
+            "header": {
+              "fa": "مسئول",
+              "en": "Officer"
+            },
+            "width": 140
+          },
+          {
+            "key": "status",
+            "width": 140
+          },
+          {
+            "key": "_actions",
+            "type": "actions",
+            "width": 220,
+            "sortable": false,
+            "filterable": false,
+            "actions": [
+              {
+                "key": "details",
+                "label": {
+                  "fa": "ردیف‌ها و جمع",
+                  "en": "Rows and totals"
+                },
+                "url": "/services/quota-delivery/{id}",
+                "method": "get"
+              },
+              {
+                "key": "edit",
+                "url": "/services/quota-delivery/{id}/edit",
+                "method": "get"
+              }
+            ]
+          }
+        ],
+        "newUrl": "/services/quota-delivery/new",
+        "newLabel": {
+          "fa": "تحویل سهمیه‌ی جدید",
+          "en": "New quota delivery"
+        }
+      }
+    }
+  }
+}

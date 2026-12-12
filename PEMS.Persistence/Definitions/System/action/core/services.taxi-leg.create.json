@@ -1,0 +1,18 @@
+{
+  "kind": "action",
+  "key": "services.taxi-leg.create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن مسیر",
+    "en": "Add a route leg"
+  },
+  "description": {
+    "fa": "افزودن مسیر",
+    "en": "Add a route leg"
+  },
+  "payload": {
+    "kind": "convention",
+    "redirectBack": true
+  }
+}

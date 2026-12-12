@@ -18,7 +18,7 @@
       "template": "entity-list",
       "args": {
         "url": "/d/services.meal-count",
-        "viewsKey": "services-meal-count",
+        "viewsKey": "services.meal-count",
         "columns": [
           {
             "key": "count-date",

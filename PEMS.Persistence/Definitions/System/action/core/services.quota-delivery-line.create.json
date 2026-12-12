@@ -1,0 +1,18 @@
+{
+  "kind": "action",
+  "key": "services.quota-delivery-line.create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف: قلم سهمیه‌ی تحویلی",
+    "en": "Add a row: Quota item delivered"
+  },
+  "description": {
+    "fa": "افزودن ردیف: قلم سهمیه‌ی تحویلی",
+    "en": "Add a row: Quota item delivered"
+  },
+  "payload": {
+    "kind": "convention",
+    "redirectBack": true
+  }
+}

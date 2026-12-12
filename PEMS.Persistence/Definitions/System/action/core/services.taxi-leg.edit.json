@@ -1,0 +1,18 @@
+{
+  "kind": "action",
+  "key": "services.taxi-leg.edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش مسیر",
+    "en": "Edit a route leg"
+  },
+  "description": {
+    "fa": "ویرایش مسیر",
+    "en": "Edit a route leg"
+  },
+  "payload": {
+    "kind": "convention",
+    "redirectBack": true
+  }
+}

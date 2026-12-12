@@ -1,0 +1,45 @@
+{
+  "kind": "data-source",
+  "key": "services.sport-activity-plan.total-sport",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعالیت‌های ورزشی (کل)",
+    "en": "Sport activities (total)"
+  },
+  "description": {
+    "fa": "فعالیت‌های ورزشی (کل)",
+    "en": "Sport activities (total)"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services.sport-activity-plan",
+      "groupBy": "is-active",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "count"
+        },
+        {
+          "name": "participants",
+          "fn": "sum",
+          "field": "participants"
+        },
+        {
+          "name": "cost",
+          "fn": "sum",
+          "field": "cost"
+        }
+      ],
+      "where": {
+        "is-active": true
+      },
+      "filterable": [
+        "activity-date"
+      ]
+    },
+    "permission": "services.sport-activity-plan.read"
+  }
+}

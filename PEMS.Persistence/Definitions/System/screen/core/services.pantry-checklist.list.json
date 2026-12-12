@@ -18,7 +18,7 @@
       "template": "entity-list",
       "args": {
         "url": "/d/services.pantry-checklist",
-        "viewsKey": "services-pantry-checklist",
+        "viewsKey": "services.pantry-checklist",
         "columns": [
           {
             "key": "period",

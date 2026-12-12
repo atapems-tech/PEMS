@@ -1,0 +1,22 @@
+{
+  "kind": "action",
+  "key": "services.quota-delivery.edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: تحویل سهمیه‌ی ماهانه",
+    "en": "Edit: monthly quota delivery"
+  },
+  "description": {
+    "fa": "ویرایش: تحویل سهمیه‌ی ماهانه",
+    "en": "Edit: monthly quota delivery"
+  },
+  "payload": {
+    "kind": "convention",
+    "parameters": {
+      "required": [
+        "receiver"
+      ]
+    }
+  }
+}

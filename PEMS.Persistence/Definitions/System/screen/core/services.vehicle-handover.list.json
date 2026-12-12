@@ -18,7 +18,7 @@
       "template": "entity-list",
       "args": {
         "url": "/d/services.vehicle-handover",
-        "viewsKey": "services-vehicle-handover",
+        "viewsKey": "services.vehicle-handover",
         "columns": [
           {
             "key": "handover-at",

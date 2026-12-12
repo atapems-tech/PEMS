@@ -1,0 +1,48 @@
+{
+  "kind": "action",
+  "key": "services.travel-cost-claim.create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: هزینه‌ی ایاب‌وذهاب",
+    "en": "Create: travel cost claim"
+  },
+  "description": {
+    "fa": "ثبت: هزینه‌ی ایاب‌وذهاب",
+    "en": "Create: travel cost claim"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "services.travel-cost-claim",
+            "map": {
+              "unit": "unit",
+              "travel-kind": "travel-kind",
+              "payee": "payee",
+              "notes": "notes"
+            },
+            "required": [
+              "unit",
+              "travel-kind"
+            ],
+            "defaults": {
+              "claim-date": "$now",
+              "requester": "$user"
+            }
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ثبت شد. ردیف‌ها را از جزئیات آن اضافه کنید.",
+      "en": "Saved. Add the rows from the claim's details."
+    },
+    "redirect": "/services/travel-cost-claim"
+  }
+}

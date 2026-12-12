@@ -1,0 +1,22 @@
+{
+  "kind": "action",
+  "key": "services.travel-cost-line.delete",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "حذف ردیف هزینه",
+    "en": "Delete a travel cost row"
+  },
+  "description": {
+    "fa": "حذف ردیف هزینه",
+    "en": "Delete a travel cost row"
+  },
+  "payload": {
+    "kind": "convention",
+    "confirm": {
+      "fa": "این ردیف حذف شود؟",
+      "en": "Delete this row?"
+    },
+    "redirectBack": true
+  }
+}

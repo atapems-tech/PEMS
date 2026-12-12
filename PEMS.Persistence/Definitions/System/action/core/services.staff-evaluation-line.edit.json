@@ -1,0 +1,23 @@
+{
+  "kind": "action",
+  "key": "services.staff-evaluation-line.edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش ردیف: امتیاز معیار ارزیابی",
+    "en": "Edit a row: Evaluation criterion score"
+  },
+  "description": {
+    "fa": "ویرایش ردیف: امتیاز معیار ارزیابی",
+    "en": "Edit a row: Evaluation criterion score"
+  },
+  "payload": {
+    "kind": "convention",
+    "redirectBack": true,
+    "parameters": {
+      "required": [
+        "score"
+      ]
+    }
+  }
+}

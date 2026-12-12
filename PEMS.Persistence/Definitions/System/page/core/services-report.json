@@ -75,7 +75,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-vehicle-requests?f.requestDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+              "source": "/d/services.vehicle-request.total-vehicle-requests?f.request-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
               "first": true,
               "map": {
                 "value": "value"
@@ -95,7 +95,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-travel-cost?f.tripDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+              "source": "/d/services.travel-cost-line.total-travel-cost?f.trip-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
               "first": true,
               "map": {
                 "value": "value"
@@ -155,7 +155,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-day-labour?f.requestDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+              "source": "/d/services.day-labour-request.total-day-labour?f.request-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
               "first": true,
               "map": {
                 "value": "value"
@@ -175,7 +175,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-sport?f.activityDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+              "source": "/d/services.sport-activity-plan.total-sport?f.activity-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
               "first": true,
               "map": {
                 "value": "cost"
@@ -315,11 +315,11 @@
               "fa": "سهمیه‌ی تحویلی به تفکیک قلم",
               "en": "Quota delivered by item"
             },
-            "url": "/d/services-quota-by-item",
-            "idField": "itemId",
+            "url": "/d/services.quota-delivery-line.quota-by-item",
+            "idField": "item",
             "columns": [
               {
-                "key": "itemName",
+                "key": "item",
                 "header": {
                   "fa": "قلم",
                   "en": "Item"
@@ -356,8 +356,8 @@
               "fa": "ارزیابی نیروها به تفکیک معیار",
               "en": "Staff evaluation by criterion"
             },
-            "url": "/d/services-staff-evaluation-by-criterion",
-            "idField": "criterionId",
+            "url": "/d/services.staff-evaluation-line.staff-evaluation-by-criterion",
+            "idField": "criterion",
             "columns": [
               {
                 "key": "criterionName",
@@ -397,7 +397,7 @@
               "fa": "روزمزد به تفکیک وضعیت",
               "en": "Day-labour requests by status"
             },
-            "url": "/d/services-day-labour-by-status?f.requestDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+            "url": "/d/services.day-labour-request.day-labour-by-status?f.request-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
             "idField": "status",
             "columns": [
               {
@@ -427,11 +427,11 @@
               "fa": "فعالیت ورزشی به تفکیک نوع",
               "en": "Sport activities by type"
             },
-            "url": "/d/services-sport-by-activity?f.activityDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
-            "idField": "activityId",
+            "url": "/d/services.sport-activity-plan.sport-by-activity?f.activity-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+            "idField": "activity",
             "columns": [
               {
-                "key": "activityName",
+                "key": "activity",
                 "header": {
                   "fa": "فعالیت",
                   "en": "Activity"

@@ -1,0 +1,120 @@
+{
+  "kind": "screen",
+  "key": "services.day-labour-request.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست نیروی روزمزد",
+    "en": "Day-labour request"
+  },
+  "description": {
+    "fa": "درخواست نیروی روزمزد",
+    "en": "Day-labour request"
+  },
+  "payload": {
+    "purpose": "list",
+    "page": {
+      "layout": "list-page",
+      "template": "entity-list",
+      "args": {
+        "url": "/d/services.day-labour-request",
+        "viewsKey": "services.day-labour-request",
+        "columns": [
+          {
+            "key": "number",
+            "width": 130
+          },
+          {
+            "key": "request-date",
+            "header": {
+              "fa": "تاریخ",
+              "en": "Date"
+            },
+            "width": 110,
+            "type": "date"
+          },
+          {
+            "key": "unit",
+            "width": 140
+          },
+          {
+            "key": "worker-count",
+            "header": {
+              "fa": "نیرو",
+              "en": "Workers"
+            },
+            "width": 80,
+            "type": "number"
+          },
+          {
+            "key": "from-date",
+            "header": {
+              "fa": "از",
+              "en": "From"
+            },
+            "width": 110,
+            "type": "date"
+          },
+          {
+            "key": "to-date",
+            "header": {
+              "fa": "تا",
+              "en": "To"
+            },
+            "width": 110,
+            "type": "date"
+          },
+          {
+            "key": "days",
+            "header": {
+              "fa": "روز",
+              "en": "Days"
+            },
+            "width": 70,
+            "type": "number"
+          },
+          {
+            "key": "requester",
+            "header": {
+              "fa": "درخواست‌کننده",
+              "en": "Requester"
+            },
+            "width": 130
+          },
+          {
+            "key": "status",
+            "width": 140
+          },
+          {
+            "key": "_actions",
+            "type": "actions",
+            "width": 220,
+            "sortable": false,
+            "filterable": false,
+            "actions": [
+              {
+                "key": "details",
+                "label": {
+                  "fa": "ردیف‌ها و جمع",
+                  "en": "Rows and totals"
+                },
+                "url": "/services/day-labour-request/{id}",
+                "method": "get"
+              },
+              {
+                "key": "edit",
+                "url": "/services/day-labour-request/{id}/edit",
+                "method": "get"
+              }
+            ]
+          }
+        ],
+        "newUrl": "/services/day-labour-request/new",
+        "newLabel": {
+          "fa": "درخواست نیروی روزمزد جدید",
+          "en": "New day-labour request"
+        }
+      }
+    }
+  }
+}

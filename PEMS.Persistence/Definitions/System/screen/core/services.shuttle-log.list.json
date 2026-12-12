@@ -18,7 +18,7 @@
       "template": "entity-list",
       "args": {
         "url": "/d/services.shuttle-log",
-        "viewsKey": "services-shuttle-log",
+        "viewsKey": "services.shuttle-log",
         "columns": [
           {
             "key": "log-date",

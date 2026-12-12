@@ -18,7 +18,7 @@
       "template": "entity-list",
       "args": {
         "url": "/d/services.cleaning-checklist",
-        "viewsKey": "services-cleaning-checklist",
+        "viewsKey": "services.cleaning-checklist",
         "columns": [
           {
             "key": "week-start",

@@ -18,7 +18,7 @@
       "template": "entity-list",
       "args": {
         "url": "/d/services.accommodation-inspection",
-        "viewsKey": "services-accommodation-inspection",
+        "viewsKey": "services.accommodation-inspection",
         "columns": [
           {
             "key": "inspection-date",

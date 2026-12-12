@@ -1,0 +1,109 @@
+{
+  "kind": "screen",
+  "key": "services.taxi-request.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست آژانس",
+    "en": "Taxi request"
+  },
+  "description": {
+    "fa": "درخواست آژانس",
+    "en": "Taxi request"
+  },
+  "payload": {
+    "purpose": "list",
+    "page": {
+      "layout": "list-page",
+      "template": "entity-list",
+      "args": {
+        "url": "/d/services.taxi-request",
+        "viewsKey": "services.taxi-request",
+        "columns": [
+          {
+            "key": "number",
+            "width": 140
+          },
+          {
+            "key": "request-date",
+            "header": {
+              "fa": "تاریخ",
+              "en": "Date"
+            },
+            "width": 120,
+            "type": "date"
+          },
+          {
+            "key": "for-person",
+            "header": {
+              "fa": "برای شخص",
+              "en": "For person"
+            },
+            "width": 150
+          },
+          {
+            "key": "unit",
+            "width": 140
+          },
+          {
+            "key": "out-origin",
+            "header": {
+              "fa": "مبدأ",
+              "en": "Origin"
+            },
+            "width": 160
+          },
+          {
+            "key": "out-destination",
+            "header": {
+              "fa": "مقصد",
+              "en": "Destination"
+            },
+            "width": 160
+          },
+          {
+            "key": "out-at",
+            "header": {
+              "fa": "زمان رفت",
+              "en": "Outbound time"
+            },
+            "width": 150,
+            "type": "datetime"
+          },
+          {
+            "key": "status",
+            "width": 130
+          },
+          {
+            "key": "_actions",
+            "type": "actions",
+            "width": 160,
+            "sortable": false,
+            "filterable": false,
+            "actions": [
+              {
+                "key": "legs",
+                "label": {
+                  "fa": "مسیرها",
+                  "en": "Route legs"
+                },
+                "url": "/services/taxi-request/{id}",
+                "method": "get"
+              },
+              {
+                "key": "edit",
+                "url": "/services/taxi-request/{id}/edit",
+                "method": "get"
+              }
+            ]
+          }
+        ],
+        "newUrl": "/services/taxi-request/new",
+        "newLabel": {
+          "fa": "درخواست آژانس جدید",
+          "en": "New taxi request"
+        }
+      }
+    }
+  }
+}

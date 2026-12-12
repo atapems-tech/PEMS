@@ -1,0 +1,29 @@
+{
+  "kind": "data-source",
+  "key": "services.sport-registration.sport-registrations-by-discipline",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت‌نام به تفکیک رشته",
+    "en": "Registrations by discipline"
+  },
+  "description": {
+    "fa": "ثبت‌نام به تفکیک رشته",
+    "en": "Registrations by discipline"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services.sport-registration",
+      "groupBy": "discipline",
+      "measures": [
+        {
+          "name": "registrations",
+          "fn": "count"
+        }
+      ]
+    },
+    "permission": "services.sport-registration.read"
+  }
+}

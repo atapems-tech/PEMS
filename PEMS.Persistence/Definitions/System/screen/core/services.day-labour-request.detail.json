@@ -1,0 +1,177 @@
+{
+  "kind": "screen",
+  "key": "services.day-labour-request.detail",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست نیروی روزمزد: ردیف‌ها و جمع",
+    "en": "Day-labour request: rows and totals"
+  },
+  "description": {
+    "fa": "درخواست نیروی روزمزد: ردیف‌ها و جمع",
+    "en": "Day-labour request: rows and totals"
+  },
+  "payload": {
+    "purpose": "detail",
+    "page": {
+      "layout": "detail-page",
+      "regions": {
+        "content": [
+          {
+            "id": "actions",
+            "component": "content-blocks",
+            "inputs": {
+              "id": "actions",
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/services/day-labour-worker/new?request={{params.id}}",
+                  "text": {
+                    "fa": "افزودن ردیف",
+                    "en": "Add a row"
+                  }
+                },
+                {
+                  "type": "link",
+                  "href": "/services/day-labour-request",
+                  "text": {
+                    "fa": "بازگشت به فهرست",
+                    "en": "Back to the list"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "totals",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "totals",
+              "title": {
+                "fa": "جمع",
+                "en": "Totals"
+              },
+              "url": "/d/services.day-labour-worker.day-labour-request-totals?f.request={{params.id|url}}",
+              "idField": "request",
+              "columns": [
+                {
+                  "key": "workers",
+                  "header": {
+                    "fa": "کارگران",
+                    "en": "Workers"
+                  },
+                  "width": 90,
+                  "type": "number"
+                },
+                {
+                  "key": "days-worked",
+                  "header": {
+                    "fa": "روزهای کارکرد",
+                    "en": "Days worked"
+                  },
+                  "width": 120,
+                  "type": "number"
+                },
+                {
+                  "key": "amount",
+                  "header": {
+                    "fa": "مبلغ",
+                    "en": "Amount"
+                  },
+                  "width": 140,
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          {
+            "id": "rows",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "rows",
+              "title": {
+                "fa": "ردیف‌ها",
+                "en": "Rows"
+              },
+              "url": "/d/services.day-labour-worker?f.request={{params.id|url}}",
+              "idField": "id",
+              "columns": [
+                {
+                  "key": "worker-name",
+                  "header": {
+                    "fa": "کارگر",
+                    "en": "Worker"
+                  },
+                  "width": 180
+                },
+                {
+                  "key": "days-worked",
+                  "header": {
+                    "fa": "کارکرد",
+                    "en": "Days worked"
+                  },
+                  "width": 90,
+                  "type": "number"
+                },
+                {
+                  "key": "rate",
+                  "header": {
+                    "fa": "نرخ روزانه",
+                    "en": "Daily rate"
+                  },
+                  "width": 120,
+                  "type": "number"
+                },
+                {
+                  "key": "amount",
+                  "header": {
+                    "fa": "مبلغ",
+                    "en": "Amount"
+                  },
+                  "width": 130,
+                  "type": "number"
+                },
+                {
+                  "key": "attendance-confirmed",
+                  "header": {
+                    "fa": "حضور",
+                    "en": "Attendance"
+                  },
+                  "width": 90,
+                  "type": "bool"
+                },
+                {
+                  "key": "note",
+                  "width": 180
+                },
+                {
+                  "key": "_actions",
+                  "type": "actions",
+                  "width": 180,
+                  "sortable": false,
+                  "filterable": false,
+                  "actions": [
+                    {
+                      "key": "edit",
+                      "url": "/services/day-labour-worker/{id}/edit",
+                      "method": "get"
+                    },
+                    {
+                      "key": "delete",
+                      "url": "/a/services.day-labour-worker.delete",
+                      "method": "post",
+                      "confirm": {
+                        "fa": "این ردیف حذف شود؟",
+                        "en": "Delete this row?"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

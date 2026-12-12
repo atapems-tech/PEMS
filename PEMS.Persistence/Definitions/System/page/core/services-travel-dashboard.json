@@ -29,7 +29,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-vehicle-requests",
+              "source": "/d/services.vehicle-request.total-vehicle-requests",
               "first": true,
               "map": {
                 "value": "value"
@@ -49,7 +49,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-taxi-requests",
+              "source": "/d/services.taxi-request.total-taxi-requests",
               "first": true,
               "map": {
                 "value": "value"
@@ -129,7 +129,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-travel-cost",
+              "source": "/d/services.travel-cost-line.total-travel-cost",
               "first": true,
               "map": {
                 "value": "value"
@@ -148,11 +148,11 @@
               "fa": "درخواست خودرو به تفکیک نوع",
               "en": "Vehicle requests by type"
             },
-            "url": "/d/services-vehicle-requests-by-type",
-            "idField": "vehicleTypeId",
+            "url": "/d/services.vehicle-request.vehicle-requests-by-type",
+            "idField": "vehicle-type",
             "columns": [
               {
-                "key": "vehicleTypeName",
+                "key": "vehicle-type",
                 "header": {
                   "fa": "نوع خودرو",
                   "en": "Vehicle type"
@@ -180,11 +180,11 @@
               "fa": "درخواست خودرو به تفکیک پاسخ",
               "en": "Vehicle requests by answer"
             },
-            "url": "/d/services-vehicle-requests-by-answer",
-            "idField": "feasibilityId",
+            "url": "/d/services.vehicle-request.vehicle-requests-by-answer",
+            "idField": "feasibility",
             "columns": [
               {
-                "key": "feasibilityName",
+                "key": "feasibility",
                 "header": {
                   "fa": "پاسخ",
                   "en": "Answer"
@@ -246,11 +246,11 @@
               "fa": "هزینه‌ی سفر به تفکیک ماهیت",
               "en": "Travel cost by nature"
             },
-            "url": "/d/services-travel-cost-by-kind",
-            "idField": "natureId",
+            "url": "/d/services.travel-cost-line.travel-cost-by-kind",
+            "idField": "nature",
             "columns": [
               {
-                "key": "natureName",
+                "key": "nature",
                 "header": {
                   "fa": "ماهیت",
                   "en": "Nature"

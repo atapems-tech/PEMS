@@ -109,7 +109,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-staff-evaluations",
+              "source": "/d/services.staff-evaluation.total-staff-evaluations",
               "first": true,
               "map": {
                 "value": "value"
@@ -129,7 +129,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-day-labour",
+              "source": "/d/services.day-labour-request.total-day-labour",
               "first": true,
               "map": {
                 "value": "value"
@@ -149,7 +149,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-day-labour-amount",
+              "source": "/d/services.day-labour-worker.total-day-labour-amount",
               "first": true,
               "map": {
                 "value": "value"
@@ -281,8 +281,8 @@
               "fa": "ارزیابی نیروها به تفکیک معیار",
               "en": "Staff evaluation by criterion"
             },
-            "url": "/d/services-staff-evaluation-by-criterion",
-            "idField": "criterionId",
+            "url": "/d/services.staff-evaluation-line.staff-evaluation-by-criterion",
+            "idField": "criterion",
             "columns": [
               {
                 "key": "criterionName",
@@ -322,7 +322,7 @@
               "fa": "روزمزد به تفکیک وضعیت",
               "en": "Day-labour requests by status"
             },
-            "url": "/d/services-day-labour-by-status",
+            "url": "/d/services.day-labour-request.day-labour-by-status",
             "idField": "status",
             "columns": [
               {

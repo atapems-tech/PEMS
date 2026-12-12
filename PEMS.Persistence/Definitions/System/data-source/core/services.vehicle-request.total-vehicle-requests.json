@@ -1,0 +1,35 @@
+{
+  "kind": "data-source",
+  "key": "services.vehicle-request.total-vehicle-requests",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست‌های خودرو (کل)",
+    "en": "Vehicle requests (total)"
+  },
+  "description": {
+    "fa": "درخواست‌های خودرو (کل)",
+    "en": "Vehicle requests (total)"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services.vehicle-request",
+      "groupBy": "is-active",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "is-active": true
+      },
+      "filterable": [
+        "request-date"
+      ]
+    },
+    "permission": "services.vehicle-request.read"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "kind": "data-source",
+  "key": "services.staff-evaluation-line.staff-evaluation-by-criterion",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "میانگین امتیاز به تفکیک معیار",
+    "en": "Average score by criterion"
+  },
+  "description": {
+    "fa": "میانگین امتیاز به تفکیک معیار",
+    "en": "Average score by criterion"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services.staff-evaluation-line",
+      "groupBy": "criterion",
+      "measures": [
+        {
+          "name": "rows",
+          "fn": "count"
+        },
+        {
+          "name": "avgScore",
+          "fn": "avg",
+          "field": "score"
+        }
+      ],
+      "lookups": [
+        {
+          "name": "criterionName",
+          "field": "criterion",
+          "label": "title"
+        }
+      ]
+    },
+    "permission": "services.staff-evaluation-line.read"
+  }
+}

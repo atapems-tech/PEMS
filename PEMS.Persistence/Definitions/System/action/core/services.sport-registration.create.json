@@ -1,0 +1,19 @@
+{
+  "kind": "action",
+  "key": "services.sport-registration.create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف: ثبت‌نام مسابقات و کلاس‌ها",
+    "en": "Add a row: Contest and class registration"
+  },
+  "description": {
+    "fa": "افزودن ردیف: ثبت‌نام مسابقات و کلاس‌ها",
+    "en": "Add a row: Contest and class registration"
+  },
+  "payload": {
+    "kind": "convention",
+    "redirectBack": true,
+    "permission": "Services.Request"
+  }
+}

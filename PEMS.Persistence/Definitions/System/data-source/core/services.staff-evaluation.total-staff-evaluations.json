@@ -1,0 +1,32 @@
+{
+  "kind": "data-source",
+  "key": "services.staff-evaluation.total-staff-evaluations",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی‌های نیروها (کل)",
+    "en": "Staff evaluations (total)"
+  },
+  "description": {
+    "fa": "ارزیابی‌های نیروها (کل)",
+    "en": "Staff evaluations (total)"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services.staff-evaluation",
+      "groupBy": "is-active",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "is-active": true
+      }
+    },
+    "permission": "services.staff-evaluation.read"
+  }
+}

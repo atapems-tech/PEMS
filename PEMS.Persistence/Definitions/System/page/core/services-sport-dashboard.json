@@ -29,7 +29,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-sport",
+              "source": "/d/services.sport-activity-plan.total-sport",
               "first": true,
               "map": {
                 "value": "value"
@@ -49,7 +49,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-sport",
+              "source": "/d/services.sport-activity-plan.total-sport",
               "first": true,
               "map": {
                 "value": "participants"
@@ -69,7 +69,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-sport",
+              "source": "/d/services.sport-activity-plan.total-sport",
               "first": true,
               "map": {
                 "value": "cost"
@@ -89,7 +89,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-sport-registrations",
+              "source": "/d/services.sport-registration.total-sport-registrations",
               "first": true,
               "map": {
                 "value": "value"
@@ -109,7 +109,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-sport-registrations",
+              "source": "/d/services.sport-registration.total-sport-registrations",
               "first": true,
               "map": {
                 "value": "companions"
@@ -128,11 +128,11 @@
               "fa": "فعالیت به تفکیک نوع",
               "en": "Activities by type"
             },
-            "url": "/d/services-sport-by-activity",
-            "idField": "activityId",
+            "url": "/d/services.sport-activity-plan.sport-by-activity",
+            "idField": "activity",
             "columns": [
               {
-                "key": "activityName",
+                "key": "activity",
                 "header": {
                   "fa": "فعالیت",
                   "en": "Activity"
@@ -180,11 +180,11 @@
               "fa": "فعالیت به تفکیک مکان",
               "en": "Activities by venue"
             },
-            "url": "/d/services-sport-by-venue",
-            "idField": "venueId",
+            "url": "/d/services.sport-activity-plan.sport-by-venue",
+            "idField": "venue",
             "columns": [
               {
-                "key": "venueName",
+                "key": "venue",
                 "header": {
                   "fa": "مکان",
                   "en": "Venue"
@@ -221,7 +221,7 @@
               "fa": "فعالیت به تفکیک وضعیت",
               "en": "Activities by status"
             },
-            "url": "/d/services-sport-by-status",
+            "url": "/d/services.sport-activity-plan.sport-by-status",
             "idField": "status",
             "columns": [
               {
@@ -251,11 +251,11 @@
               "fa": "ثبت‌نام به تفکیک رشته",
               "en": "Registrations by discipline"
             },
-            "url": "/d/services-sport-registrations-by-discipline",
-            "idField": "disciplineId",
+            "url": "/d/services.sport-registration.sport-registrations-by-discipline",
+            "idField": "discipline",
             "columns": [
               {
-                "key": "disciplineName",
+                "key": "discipline",
                 "header": {
                   "fa": "رشته",
                   "en": "Discipline"

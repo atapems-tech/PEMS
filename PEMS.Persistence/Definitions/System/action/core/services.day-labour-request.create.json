@@ -1,0 +1,54 @@
+{
+  "kind": "action",
+  "key": "services.day-labour-request.create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: درخواست نیروی روزمزد",
+    "en": "Create: Day-labour request"
+  },
+  "description": {
+    "fa": "ثبت: درخواست نیروی روزمزد",
+    "en": "Create: Day-labour request"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "services.day-labour-request",
+            "map": {
+              "unit": "unit",
+              "worker-count": "worker-count",
+              "from-date": "from-date",
+              "to-date": "to-date",
+              "work-time": "work-time",
+              "description": "description"
+            },
+            "required": [
+              "unit",
+              "worker-count",
+              "from-date",
+              "to-date",
+              "work-time",
+              "description"
+            ],
+            "defaults": {
+              "request-date": "$now",
+              "requester": "$user"
+            }
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "برای تأیید خدمات ارسال شد. کارگران را از ردیف‌های آن اضافه کنید.",
+      "en": "Submitted for services approval. Add the workers from the request's rows."
+    },
+    "redirect": "/services/day-labour-request"
+  }
+}

@@ -18,7 +18,7 @@
       "template": "entity-list",
       "args": {
         "url": "/d/services.menu-plan",
-        "viewsKey": "services-menu-plan",
+        "viewsKey": "services.menu-plan",
         "columns": [
           {
             "key": "menu-date",

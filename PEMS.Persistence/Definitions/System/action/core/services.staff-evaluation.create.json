@@ -1,0 +1,68 @@
+{
+  "kind": "action",
+  "key": "services.staff-evaluation.create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: ارزیابی ماهانه‌ی نیروی خدماتی",
+    "en": "Create: Service-staff monthly evaluation"
+  },
+  "description": {
+    "fa": "ثبت: ارزیابی ماهانه‌ی نیروی خدماتی",
+    "en": "Create: Service-staff monthly evaluation"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "services.staff-evaluation",
+            "map": {
+              "period": "period",
+              "staff-name": "staff-name",
+              "position": "position",
+              "note": "note"
+            },
+            "required": [
+              "period",
+              "staff-name",
+              "position"
+            ],
+            "defaults": {
+              "evaluator": "$user"
+            }
+          }
+        },
+        {
+          "handler": "record.createFrom",
+          "as": "items",
+          "parameters": {
+            "recordType": "services.staff-evaluation-line",
+            "source": {
+              "recordType": "services.staff-criterion",
+              "order": "display-order"
+            },
+            "map": {
+              "id": "criterion",
+              "max-score": "max-score",
+              "display-order": "item-order"
+            },
+            "parent": "evaluation"
+          },
+          "values": {
+            "parentId": "step:row.id"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ثبت شد. برای هر معیار یک ردیف امتیاز اضافه شد؛ از «ردیف‌ها و جمع» امتیاز دهید.",
+      "en": "Saved. A score row per criterion was added; score them from Rows and totals."
+    },
+    "redirect": "/services/staff-evaluation"
+  }
+}

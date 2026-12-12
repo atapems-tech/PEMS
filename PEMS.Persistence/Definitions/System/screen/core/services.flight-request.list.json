@@ -18,7 +18,7 @@
       "template": "entity-list",
       "args": {
         "url": "/d/services.flight-request",
-        "viewsKey": "services-flight-request",
+        "viewsKey": "services.flight-request",
         "columns": [
           {
             "key": "register-date",
