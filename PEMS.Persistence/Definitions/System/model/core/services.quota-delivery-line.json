@@ -13,6 +13,10 @@
   },
   "payload": {
     "titleField": "note",
+    "rights": [
+      "create",
+      "edit"
+    ],
     "fields": [
       {
         "slug": "delivery",

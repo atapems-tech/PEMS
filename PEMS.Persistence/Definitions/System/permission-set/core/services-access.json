@@ -338,7 +338,7 @@
         ]
       },
       {
-        "permission": "services.day-labour-worker.write",
+        "permission": "services.day-labour-worker.create",
         "roles": [
           "Services.Manager",
           "Services.Analyst",
@@ -352,6 +352,14 @@
           "Services.Security",
           "Services.SportOfficer",
           "Services.Requester"
+        ]
+      },
+      {
+        "permission": "services.day-labour-worker.edit",
+        "roles": [
+          "Services.Manager",
+          "Services.GeneralServicesOfficer",
+          "Services.GroundsOfficer"
         ]
       },
       {
@@ -775,7 +783,14 @@
         ]
       },
       {
-        "permission": "services.quota-delivery-line.write",
+        "permission": "services.quota-delivery-line.create",
+        "roles": [
+          "Services.Manager",
+          "Services.AccommodationOfficer"
+        ]
+      },
+      {
+        "permission": "services.quota-delivery-line.edit",
         "roles": [
           "Services.Manager",
           "Services.Analyst",
@@ -905,7 +920,7 @@
         ]
       },
       {
-        "permission": "services.sport-registration.write",
+        "permission": "services.sport-registration.create",
         "roles": [
           "Services.Manager",
           "Services.Analyst",
@@ -919,6 +934,13 @@
           "Services.Security",
           "Services.SportOfficer",
           "Services.Requester"
+        ]
+      },
+      {
+        "permission": "services.sport-registration.edit",
+        "roles": [
+          "Services.Manager",
+          "Services.SportOfficer"
         ]
       },
       {
@@ -1571,9 +1593,9 @@
         "permission": "Services.Request",
         "by": [
           "services.day-labour-request.write",
-          "services.day-labour-worker.write",
-          "services.quota-delivery-line.write",
-          "services.sport-registration.write",
+          "services.day-labour-worker.create",
+          "services.quota-delivery-line.edit",
+          "services.sport-registration.create",
           "services.taxi-leg.write",
           "services.taxi-leg.delete",
           "services.taxi-request.write",
@@ -1657,7 +1679,7 @@
           "services.accommodation-inspection.write",
           "services.accommodation-inspection-line.write",
           "services.quota-delivery.write",
-          "services.quota-delivery-line.write",
+          "services.quota-delivery-line.create",
           "services.quota-delivery-line.delete"
         ]
       },
@@ -1666,7 +1688,7 @@
         "by": [
           "services.cleaning-checklist.write",
           "services.cleaning-checklist-line.write",
-          "services.day-labour-worker.write",
+          "services.day-labour-worker.edit",
           "services.day-labour-worker.delete",
           "services.grounds-log.write",
           "services.pantry-checklist.write",
@@ -1679,7 +1701,7 @@
         "permission": "Services.Sport",
         "by": [
           "services.sport-activity-plan.write",
-          "services.sport-registration.write",
+          "services.sport-registration.edit",
           "services.sport-registration.delete",
           "services.sport-activity-plan.done"
         ]

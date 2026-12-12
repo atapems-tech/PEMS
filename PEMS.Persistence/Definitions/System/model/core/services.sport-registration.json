@@ -13,6 +13,10 @@
   },
   "payload": {
     "titleField": "person-name",
+    "rights": [
+      "create",
+      "edit"
+    ],
     "fields": [
       {
         "slug": "activity",
