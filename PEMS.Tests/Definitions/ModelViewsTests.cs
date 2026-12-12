@@ -1,7 +1,10 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
+using PEMS.Application.Common;
 using PEMS.Application.Definitions;
+using PEMS.Application.Interfaces;
+using PEMS.Tests.TestSupport;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
 
@@ -427,5 +430,99 @@ public sealed class ModelViewsTests
         EngineRegistrations.AddModelEngines(services);
         Assert.Single(services, d => d.ServiceType == typeof(IGridDataProvider) && d.ImplementationType == typeof(ModelViewProvider) && d.Lifetime == ServiceLifetime.Singleton);
         Assert.Single(services, d => d.ServiceType == typeof(IActionHandler) && d.ImplementationType == typeof(WorkflowMoveAction) && d.Lifetime == ServiceLifetime.Singleton);
+    }
+
+    // ---- SCRUM-1294 (IB1c): view.move
+
+    private sealed class Check(Func<NamedFunctionCall, NamedFunctionResult> answer) : INamedFunction
+    {
+        public string Name => "desk.check-scheduler";
+        public List<NamedFunctionCall> Calls { get; } = [];
+        public Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct) { Calls.Add(call); return Task.FromResult(answer(call)); }
+    }
+
+    private static NamedFunctionCall MoveCall(IServiceProvider services)
+        => new("desk.ticket", 7, new Dictionary<string, object?> { ["status"] = "assigned" }, ScreenViews.MoveHandler, "assigned", "assigned", "desk.planner", ["Desk.Planner"], services);
+
+    [Fact]
+    public async Task A_refusing_check_refuses_the_move_with_its_reason()
+    {
+        var refusing = new Check(_ => NamedFunctionResult.Refused("Only the head or the deputy of the discipline may schedule.", "فقط سرپرست یا جانشین دیسیپلین می‌تواند زمان‌بندی کند."));
+        var services = new ServiceCollection().AddSingleton<INamedFunction>(refusing).BuildServiceProvider();
+        var reason = await ViewMoveAction.NamedCheckAsync(services, "desk.check-scheduler", MoveCall(services), default);
+        Assert.Equal("Only the head or the deputy of the discipline may schedule.", DefaultTexts.In(reason!, "en"));
+        Assert.True(Assert.Single(refusing.Calls).Check);   // asked as a check, not run as an effect
+
+        var allowing = new ServiceCollection().AddSingleton<INamedFunction>(new Check(_ => NamedFunctionResult.Done)).BuildServiceProvider();
+        Assert.Null(await ViewMoveAction.NamedCheckAsync(allowing, "desk.check-scheduler", MoveCall(allowing), default));
+        var failing = new ServiceCollection().AddSingleton<INamedFunction>(new Check(_ => throw new InvalidOperationException("synthetic"))).BuildServiceProvider();
+        Assert.Equal("The move was refused.", DefaultTexts.In((await ViewMoveAction.NamedCheckAsync(failing, "desk.check-scheduler", MoveCall(failing), default))!, "en"));   // fail closed
+        Assert.Equal("The action is not set up.", DefaultTexts.In((await ViewMoveAction.NamedCheckAsync(allowing, "desk.other", MoveCall(allowing), default))!, "en"));
+    }
+
+    private sealed class SectionGuard : IWorkOrderSectionGuard
+    {
+        public List<(int WorkOrder, WoSection Section, WoSectionAction Action)> Asked { get; } = [];
+
+        public Task<WoGuardResult> AuthorizeAsync(int workOrderId, WoSection section, WoSectionAction action, WoCaller caller, string? reason = null, string? recordRef = null)
+        {
+            Asked.Add((workOrderId, section, action));   // the real guard logs each refusal itself (WorkOrderChangeLog)
+            return Task.FromResult(new WoGuardResult(false, "phase", "زمان‌بندی در این مرحله مجاز نیست.", "Scheduling is not allowed in this phase.", WoPhase.Execution, 409));
+        }
+
+        public Task RecordChangeAsync(int workOrderId, WoSection section, WoSectionAction action, WoCaller caller, string? recordRef, string? reason, string? before, string? after) => Task.CompletedTask;
+        public Task<WoSectionPage?> GetPageAsync(int workOrderId, WoCaller caller) => Task.FromResult<WoSectionPage?>(null);
+    }
+
+    private const string Scheduled = """
+        { "fields": [
+            { "slug": "planned-start", "type": "datetime", "title": { "fa": "شروع", "en": "Start" } },
+            { "slug": "planned-finish", "type": "datetime", "title": { "fa": "پایان", "en": "Finish" } } ] }
+        """;
+
+    private static JsonObject DayMove() => JsonNode.Parse("""
+        { "recordType": "desk.ticket", "start": "planned-start", "end": "planned-finish", "mode": "day",
+          "guards": [ { "when": "planned-start == null", "message": { "en": "Not planned.", "fa": "برنامه‌ریزی نشده." } } ],
+          "check": "desk.check-scheduler",
+          "sectionGuard": { "section": "Schedule", "action": "Edit", "workOrderId": "field:id", "audit": "Date={date}" } }
+        """)!.AsObject();
+
+    [Fact]
+    public async Task The_section_guard_runs_first_and_its_refusal_stops_the_move()
+    {
+        // ruling 2: the section guard before the row; the in-memory database has no model table, so reaching the row would fail
+        var guard = new SectionGuard();
+        var provider = new ServiceCollection()
+            .AddScoped(_ => PemsDbContextFactory.CreateInMemory("view-move-" + Guid.NewGuid().ToString("N")))
+            .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("model", "desk.ticket", "core", 1, Scheduled, "h1", """{ "en": "Ticket", "fa": "تیکت" }""")))
+            .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
+            .AddSingleton<IWorkOrderSectionGuard>(guard)
+            .AddScoped<RecordTypeRegistry>()
+            .BuildServiceProvider();
+        var outcome = await new ViewMoveAction(provider.GetRequiredService<IServiceScopeFactory>()).ExecuteAsync(
+            new ActionInvocation(new Dictionary<string, string?> { ["id"] = "42", ["date"] = "2026-03-04", ["version"] = "00000000000007D1" }, "en", ["Desk.Planner"], "desk.planner", DayMove()), default);
+        Assert.False(outcome.Ok);
+        Assert.Equal("Scheduling is not allowed in this phase.", DefaultTexts.In(outcome.FormError!, "en"));
+        Assert.Equal((42, WoSection.Schedule, WoSectionAction.Edit), Assert.Single(guard.Asked));
+    }
+
+    [Fact]
+    public void View_move_checks_its_parameters_and_is_registered()
+    {
+        var action = new ViewMoveAction(null!);
+        Assert.Empty(action.ValidateParameters(DayMove()));
+        Assert.Empty(action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "lane": "assigned-team", "mode": "lane" }""")!.AsObject()));
+        var errors = action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "mode": "range", "guards": "x", "check": 3, "sectionGuard": { "section": "Nowhere", "action": "Edit", "workOrderId": "field:id" } }""")!.AsObject())
+            .Select(e => e.Pointer).ToList();
+        Assert.Contains("/mode", errors);
+        Assert.Contains("/guards", errors);
+        Assert.Contains("/check", errors);
+        Assert.Contains("/sectionGuard/section", errors);
+        Assert.Contains("/lane", action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "mode": "lane" }""")!.AsObject()).Select(e => e.Pointer));
+        Assert.Equal(ScreenViews.MoveHandler, action.Key);
+
+        var services = new ServiceCollection();
+        EngineRegistrations.AddModelEngines(services);
+        Assert.Single(services, d => d.ServiceType == typeof(IActionHandler) && d.ImplementationType == typeof(ViewMoveAction) && d.Lifetime == ServiceLifetime.Singleton);
     }
 }

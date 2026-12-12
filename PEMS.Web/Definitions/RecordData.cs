@@ -207,7 +207,10 @@ internal static class RecordFields
         ["updated-by"] = new("updated-by", "user", null, false, 18, 2, false, false, null, null, null, null, null, null),
     };
 
-    private static Dictionary<string, RecordField> SystemOf(RecordType type) => type.IsModel ? ModelSystemFields : SystemFields;
+    private static Dictionary<string, RecordField> SystemOf(RecordType type)
+        => type.Adopt is { } adopt   // SCRUM-1302 (A7): an adopted model has its id and the system columns it maps
+            ? ModelSystemFields.Where(s => s.Key == "id" || adopt.System.ContainsKey(s.Key)).ToDictionary(s => s.Key, s => s.Value, StringComparer.Ordinal)
+            : type.IsModel ? ModelSystemFields : SystemFields;
 
     public static RecordField? Of(RecordType type, string? name) => name is null ? null : type.Field(name) ?? SystemOf(type).GetValueOrDefault(name);
 
@@ -651,6 +654,9 @@ public static class RecordSchemaApplier
         var types = await registry.AllAsync(ct);
         var models = await registry.ModelsAsync(ct);   // SCRUM-1260: the models [m].[x] (their tables are the model schema applier's) join the rules and rollups checks
         if (types.Count == 0 && models.Count == 0) return problems;
+        // SCRUM-1302 (A7): the dbo table and columns of each adopted model, from the EF metadata of its catalog entity
+        if (services.GetService<EntityCatalog>() is { } adoptCatalog)
+            foreach (var adopted in models.Where(m => m.Adopt is not null)) problems.AddRange(ModelAdoptions.Register(adopted, adoptCatalog, db.Model));
         await RecordDb.ExecuteAsync(db, RecordSql.EnsureSchema, [], ct);
         // SCRUM-1270 (recovery): the record types whose table a model took over (its legacy); a table of theirs that is gone (moved) is not made again, empty, while one is still published
         var takenOver = new Dictionary<string, string>(StringComparer.Ordinal);
