@@ -19,5 +19,93 @@
     "reason": "Owner decision 2026-12-11: the grants to the role 'Admin', which does not exist, go to SystemAdmin. SystemAdmin already passes every permission, so no role gains or loses access; the applier no longer reports the dead grant.",
     "jira": "SCRUM-1303",
     "kind": "improvement"
+  },
+  {
+    "pointer": "/menus/indicators/rule",
+    "old": "Perm:Indicators.View",
+    "new": "Perm:indicators.dashboard.read",
+    "reason": "R1 conversion: the section shows on the derived read permission, which the permission set grants to every role that had Indicators.View; same roles see it.",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/indicators-dashboard/url",
+    "old": "/p/indicators-dashboard",
+    "new": "/indicators/dashboard",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/indicators-dashboard/rule",
+    "old": "Perm:Indicators.View",
+    "new": "Perm:indicators.dashboard.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Indicators.View.",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/indicators-bank/url",
+    "old": "/p/indicators-indicators",
+    "new": "/indicators/indicator",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/indicators-bank/rule",
+    "old": "Perm:Indicators.View",
+    "new": "Perm:indicators.indicator.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Indicators.View.",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/indicators-values/url",
+    "old": "/p/indicators-values",
+    "new": "/indicators/value",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/indicators-values/rule",
+    "old": "Perm:Indicators.View",
+    "new": "Perm:indicators.value.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Indicators.View.",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/erm-indicators-link/url",
+    "old": "/p/indicators-indicators",
+    "new": "/indicators/indicator",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/erm-indicators-link/rule",
+    "old": "Perm:Indicators.View",
+    "new": "Perm:indicators.indicator.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Indicators.View.",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/km-indicators/url",
+    "old": "/p/indicators-indicators",
+    "new": "/indicators/indicator",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/km-indicators/rule",
+    "old": "Perm:Indicators.View",
+    "new": "Perm:indicators.indicator.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Indicators.View.",
+    "jira": "SCRUM-1309",
+    "kind": "change"
   }
 ]
