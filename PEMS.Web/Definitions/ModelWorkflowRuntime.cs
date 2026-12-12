@@ -69,6 +69,12 @@ public sealed record FlowEffect(string Kind, string? Field, JsonNode? Value, str
 
     /// <summary>SCRUM-1304 (E1-B8): update-records, the step of the matched model's own workflow taken on each row.</summary>
     public string? Transition { get; init; }
+
+    /// <summary>SCRUM-1304 (E1-B9): clone-record, the copy's lookup back to this record (a lookup of the model to itself); null for none.</summary>
+    public string? Link { get; init; }
+
+    /// <summary>SCRUM-1304 (E1-B9): clone-record, the child models copied under the copy, each with its lookup to this model.</summary>
+    public IReadOnlyList<(string Model, string Parent)> Children { get; init; } = [];
 }
 
 /// <summary>One transition of a model workflow.</summary>
@@ -137,7 +143,9 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
                     KindChecks.Str(e["function"]))
                 {
                     Values = e["values"] as JsonObject, Match = e["match"] as JsonObject, Where = e["where"] as JsonObject, ExceptSelf = Flag(e["exceptSelf"]), Set = e["set"] as JsonObject,
-                    Transition = KindChecks.Str(e["transition"]),
+                    Transition = KindChecks.Str(e["transition"]), Link = KindChecks.Str(e["link"]),
+                    Children = (e["children"] as JsonArray ?? []).OfType<JsonObject>()
+                        .Select(c => (KindChecks.Str(c["model"]) ?? "", KindChecks.Str(c["parent"]) ?? "")).Where(c => c.Item1.Length > 0 && c.Item2.Length > 0).ToList(),
                 })
                 .ToList();
             var from = Names(t["from"]);
@@ -475,6 +483,8 @@ public static class ModelFlows
                 return await CreateRecordAsync(services, db, type, id, row, effect, invocation, ct);
             case "update-records":
                 return await UpdateRecordsAsync(services, db, type, id, row, effect, invocation, ct);
+            case "clone-record":
+                return await CloneRecordAsync(services, db, type, id, row, effect, invocation, ct);
             case "notify":
                 await NotifyAsync(services, db, type, id, transition, effect, invocation, ct);
                 return null;
@@ -503,6 +513,58 @@ public static class ModelFlows
         var (row, problem) = NewRow(type, id, record, target, effect, invocation.UserName, invocation.Roles);
         if (row is null) return ActionOutcome.Refused(problem ?? Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
         return await RecordWrites.CreateAsync(services, db, target, row, invocation.UserName, invocation.Roles, null, ct);
+    }
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B9): the values of <paramref name="source"/> a copy keeps: the fields of <paramref name="type"/> only (no id, stamps or other system column), without its numbered fields (a
+    /// copy gets its own number), its status (a copy starts in the initial status) and the fields the engine works out (formula, rollup). Pure.
+    /// </summary>
+    public static Dictionary<string, object?> Copied(RecordType type, IReadOnlyDictionary<string, object?> source)
+    {
+        var status = ModelFlow.StatusField(type)?.Name;
+        return type.Fields.Where(f => f.Name != status && f.Numbering is null && f.Rollup is null && f.Compute is null && source.ContainsKey(f.Name))
+            .ToDictionary(f => f.Name, f => source[f.Name] is DBNull ? null : source[f.Name], StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B9): the copy of a clone-record effect: <see cref="Copied"/>, its <c>link</c> to the source, then <c>set</c> worked out over the source and the user. Null with the reason
+    /// when a value of <c>set</c> cannot be worked out or does not fit. Pure.
+    /// </summary>
+    public static (Dictionary<string, object?>? Row, TranslatableText? Problem) CloneOf(RecordType type, int id, IReadOnlyDictionary<string, object?> source, FlowEffect effect, string? userName,
+        IReadOnlyCollection<string> roles)
+    {
+        var row = Copied(type, source);
+        if (effect.Link is { } link) row[link] = id;
+        return Worked(effect.Set, source, type, row, userName, roles) is { } problem ? (null, problem) : (row, null);
+    }
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B9): clone-record. The copy (<see cref="CloneOf"/>) is written through the create pipeline (its own number, initial status and start), then each child model's rows of the
+    /// source (at most <see cref="MaxUpdatedRecords"/> a model) are copied (<see cref="Copied"/>) under the copy, all in the step's transaction.
+    /// </summary>
+    private static async Task<ActionOutcome?> CloneRecordAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> row, FlowEffect effect,
+        ActionInvocation invocation, CancellationToken ct)
+    {
+        var (copy, problem) = CloneOf(type, id, row, effect, invocation.UserName, invocation.Roles);
+        if (copy is null) return ActionOutcome.Refused(problem!);
+        if (await RecordWrites.CreateAsync(services, db, type, copy, invocation.UserName, invocation.Roles, null, ct) is { } refused) return refused;
+        var copyId = Convert.ToInt32(copy["id"], CultureInfo.InvariantCulture);
+        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        foreach (var (model, parent) in effect.Children)
+        {
+            if (await registry.GetAsync(model, ct) is not { IsModel: true } child || child.Field(parent) is not { Type: "lookup" }) return NotSetUp();
+            var where = $" WHERE {RecordSql.Column(child, parent)} = @p0";
+            var count = Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(child.Key)}{where};", [id], ct), CultureInfo.InvariantCulture);
+            if (TooManyRecords(count) is { } tooMany) return tooMany;
+            var names = RecordFields.All(child);
+            foreach (var source in await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(child, n)))} FROM {RecordSql.Quoted(child.Key)}{where} ORDER BY {RecordSql.Sys(child, "id")};", [id], names, ct))
+            {
+                var childCopy = Copied(child, source);
+                childCopy[parent] = copyId;
+                if (await RecordWrites.CreateAsync(services, db, child, childCopy, invocation.UserName, invocation.Roles, null, ct) is { } childRefused) return childRefused;
+            }
+        }
+        return null;
     }
 
     /// <summary>SCRUM-1304 (E1-B8): the most rows one update-records effect changes; more refuses the step.</summary>

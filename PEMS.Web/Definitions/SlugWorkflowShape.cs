@@ -21,7 +21,7 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public static class SlugWorkflowShape
 {
-    public static readonly IReadOnlyList<string> EffectKinds = ["set-field", "create-record", "notify", "call", "update-records"];   // SCRUM-1304 B8: update-records
+    public static readonly IReadOnlyList<string> EffectKinds = ["set-field", "create-record", "notify", "call", "update-records", "clone-record"];   // SCRUM-1304 B8: update-records; B9: clone-record
 
     /// <summary>The roots a transition condition may read: the record (its fields by slug, <c>record["due-date"]</c>) and the user.</summary>
     public static readonly string[] ConditionRoots = ["record", "user"];
@@ -33,7 +33,7 @@ public static class SlugWorkflowShape
     // SCRUM-1287: forbidInitiator (separation of duties, the old ForbidInitiator) and start (the step starts the flow again; its actor becomes the initiator)
     // SCRUM-1304: requirePermission (the old RequiredPermission: m.x.<transition> is checked on a responsible status too)
     private static readonly HashSet<string> Transition = new(StringComparer.Ordinal) { "slug", "title", "from", "to", "roles", "condition", "effects", "retired", "forbidInitiator", "start", "requirePermission", "guards", "check" };   // SCRUM-1304 B5: guards (record rules over the record); B6: check (a named function that allows the step)
-    private static readonly HashSet<string> Effect = new(StringComparer.Ordinal) { "kind", "field", "value", "model", "roles", "text", "function", "values", "match", "where", "exceptSelf", "set", "transition" };   // SCRUM-1304 B4: values of create-record; B8: update-records
+    private static readonly HashSet<string> Effect = new(StringComparer.Ordinal) { "kind", "field", "value", "model", "roles", "text", "function", "values", "match", "where", "exceptSelf", "set", "transition", "children", "link" };   // SCRUM-1304 B4: values of create-record; B8: update-records; B9: clone-record
     /// <summary>SCRUM-1304 (E1-B3): the longest SLA of a status, one year in hours.</summary>
     public const int MaxSlaHours = 8760;
 
@@ -208,6 +208,48 @@ public static class SlugWorkflowShape
         if (hasTransition && !Slug.IsValid(KindChecks.Str(effect["transition"]))) errors.Add(new(e + "/transition", "invalid-name", "Def_Err_Key", "transition is the slug of a step of the matched model's workflow."));
     }
 
+    /// <summary>SCRUM-1304 (E1-B9): clone-record, a copy of this record (<c>set</c> over the source, <c>link</c> back to it) with the child rows of <c>children</c> under the copy.</summary>
+    private static void CloneRecord(JsonObject effect, string e, List<DefinitionFieldError> errors)
+    {
+        if (effect["link"] is { } link && !Slug.IsValid(KindChecks.Str(link))) errors.Add(new(e + "/link", "invalid-name", "Def_Err_Key", "link is the slug of this model's lookup to itself."));
+        if (effect["set"] is { } set) Values(set, e + "/set", errors);
+        if (effect["children"] is not { } node) return;
+        if (node is not JsonArray children || children.Count is 0 or > 5) { errors.Add(new(e + "/children", "wrong-type", "Def_Err_Type", "children is a list of 1 to 5 { model, parent }.")); return; }
+        for (var c = 0; c < children.Count; c++)
+            if (children[c] is not JsonObject child || !Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(child["model"]), out _, out _, out _) || !Slug.IsValid(KindChecks.Str(child["parent"])))
+                errors.Add(new($"{e}/children/{c}", "wrong-type", "Def_Err_Type", "A child is { model, parent }: the model as module.model and its lookup to this model."));
+    }
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B9): clone-record against the models: <c>link</c> is a lookup of this model to itself, <c>set</c> names its fields (never the status), and each child's <c>parent</c> is a
+    /// lookup of that model to this one (<paramref name="models"/>: the models by key; a child model not in it does not exist).
+    /// </summary>
+    public static IReadOnlyList<DefinitionFieldError> CloneAgainstModels(JsonObject root, RecordType model, IReadOnlyDictionary<string, RecordType> models)
+    {
+        var errors = new List<DefinitionFieldError>();
+        var transitions = root["transitions"] as JsonArray ?? [];
+        for (var t = 0; t < transitions.Count; t++)
+        {
+            var effects = (transitions[t] as JsonObject)?["effects"] as JsonArray ?? [];
+            for (var i = 0; i < effects.Count; i++)
+            {
+                if (effects[i] is not JsonObject effect || KindChecks.Str(effect["kind"]) != "clone-record") continue;
+                var at = $"/transitions/{t}/effects/{i}";
+                if (KindChecks.Str(effect["link"]) is { } link && !(model.Field(link) is { Type: "lookup" } self && self.Target == model.Key))
+                    errors.Add(new(at + "/link", "not-self-lookup", "Def_Err_UnknownField", "link is a lookup of this model to itself."));
+                var status = ModelFlow.StatusField(model)?.Name;
+                foreach (var (slug, _) in effect["set"] as JsonObject ?? [])
+                    if (slug == status || model.Field(slug) is null) errors.Add(new($"{at}/set/{slug}", "unknown-field", "Def_Err_UnknownField", "set names a field of this model that is not its status."));
+                var children = effect["children"] as JsonArray ?? [];
+                for (var c = 0; c < children.Count; c++)
+                    if (children[c] is JsonObject child && KindChecks.Str(child["model"]) is { } key
+                        && (!models.TryGetValue(key, out var childModel) || childModel.Field(KindChecks.Str(child["parent"]) ?? "") is not { Type: "lookup" } parent || parent.Target != model.Key))
+                        errors.Add(new($"{at}/children/{c}", "unknown-field", "Def_Err_UnknownField", $"{key} is a model with a lookup to this model named parent."));
+            }
+        }
+        return errors;
+    }
+
     /// <summary>
     /// SCRUM-1304 (E1-B8): update-records against the models (<paramref name="models"/>, as they will be published): the model exists, <c>set</c> and <c>match</c> name its fields and never its
     /// status (a status changes through its own flow's transition), and <c>match</c> names fields of <paramref name="source"/>.
@@ -276,6 +318,9 @@ public static class SlugWorkflowShape
                     break;
                 case "update-records":
                     UpdateRecords(effect, e, errors);
+                    break;
+                case "clone-record":
+                    CloneRecord(effect, e, errors);
                     break;
                 case "notify":
                     Roles(effect["roles"], e + "/roles", errors);
@@ -360,10 +405,14 @@ public sealed class ModelFlowKeyedCheck(PEMSDbContext db, IServiceProvider servi
         // SCRUM-1304 (E1-B4): the values of create-record name fields of the target
         var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);
         foreach (var target in (root["transitions"] as JsonArray ?? []).OfType<JsonObject>().SelectMany(t => (t["effects"] as JsonArray ?? []).OfType<JsonObject>())
-                     .Where(e => KindChecks.Str(e["kind"]) is "create-record" or "update-records").Select(e => KindChecks.Str(e["model"])).OfType<string>().Distinct(StringComparer.Ordinal))
+                     .Where(e => KindChecks.Str(e["kind"]) is "create-record" or "update-records").Select(e => KindChecks.Str(e["model"]))
+                     .Concat(/* SCRUM-1304 (E1-B9) */ (root["transitions"] as JsonArray ?? []).OfType<JsonObject>().SelectMany(t => (t["effects"] as JsonArray ?? []).OfType<JsonObject>())
+                         .SelectMany(e => (e["children"] as JsonArray ?? []).OfType<JsonObject>()).Select(c => KindChecks.Str(c["model"])))
+                     .OfType<string>().Distinct(StringComparer.Ordinal))
             if ((target == model.Key ? model : await ModelAsync(app, target, ct)) is { } found) targets[target] = found;
         errors.AddRange(SlugWorkflowShape.ValuesAgainstTargets(root, targets));
         errors.AddRange(SlugWorkflowShape.UpdateRecordsAgainstModels(root, model, targets));   // SCRUM-1304 (E1-B8)
+        errors.AddRange(SlugWorkflowShape.CloneAgainstModels(root, model, targets));           // SCRUM-1304 (E1-B9)
         // SCRUM-1304 (E1-B5): the guards' start check, over the models and record types they name (a model as it will be published, a record type as published)
         if (ModelFlow.Parse(key, payloadJson) is { } flow && flow.Transitions.Any(t => t.Guards.Count > 0))
         {
