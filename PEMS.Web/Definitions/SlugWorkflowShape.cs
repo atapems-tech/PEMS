@@ -37,10 +37,18 @@ public static class SlugWorkflowShape
     /// <summary>SCRUM-1304 (E1-B3): the longest SLA of a status, one year in hours.</summary>
     public const int MaxSlaHours = 8760;
 
-    private static readonly HashSet<string> Responsible = new(StringComparer.Ordinal) { "kind", "level", "field", "skip" };
+    // SCRUM-1304 (E1-B10): when (the first entry of a list whose when holds), key (kind responsibility), function (kind function)
+    private static readonly HashSet<string> Responsible = new(StringComparer.Ordinal) { "kind", "level", "field", "skip", "when", "key", "function" };
 
     /// <summary>SCRUM-1304: the kinds of a status's owner, the shapes of the old stage's <c>responsible</c> (<see cref="PEMS.Persistence.Workflow.ShippedResponsible"/>).</summary>
-    public static readonly IReadOnlyList<string> ResponsibleKinds = [PEMS.Persistence.Workflow.ShippedResponsible.RequesterManager, PEMS.Persistence.Workflow.ShippedResponsible.RecordField];
+    public static readonly IReadOnlyList<string> ResponsibleKinds = [PEMS.Persistence.Workflow.ShippedResponsible.RequesterManager, PEMS.Persistence.Workflow.ShippedResponsible.RecordField,
+        ResponsibilityKind, FunctionKind];   // SCRUM-1304 (E1-B10)
+
+    /// <summary>SCRUM-1304 (E1-B10): an owner that names a WorkflowActorResponsibility row (the old stage's responsibilityKey), so an admin changes the routing without a release.</summary>
+    public const string ResponsibilityKind = "responsibility";
+
+    /// <summary>SCRUM-1304 (E1-B10): an owner that is a named function returning the candidates (<c>NamedFunctionResult.Actors</c>).</summary>
+    public const string FunctionKind = "function";
 
     private static readonly Regex FunctionName = new(@"^[a-z][a-z0-9]*(-[a-z0-9]+)*(\.[a-z][a-z0-9]*(-[a-z0-9]+)*){0,3}$", RegexOptions.Compiled);
 
@@ -138,6 +146,14 @@ public static class SlugWorkflowShape
         KindChecks.UnknownProperties(r, at, Responsible, errors);
         var kind = KindChecks.Str(r["kind"]);
         if (kind is null || !ResponsibleKinds.Contains(kind)) errors.Add(new(at + "/kind", "unknown-kind", "Def_Err_Type", "kind is one of " + string.Join(", ", ResponsibleKinds) + "."));
+        else if (kind == ResponsibilityKind)
+        {
+            if (KindChecks.Str(r["key"]) is not { Length: > 0 and <= 100 }) errors.Add(new(at + "/key", "required", "Def_Err_Required", "A responsibility owner names the responsibility key (at most 100 characters)."));
+        }
+        else if (kind == FunctionKind)
+        {
+            if (!(KindChecks.Str(r["function"]) is { } fn && FunctionName.IsMatch(fn))) errors.Add(new(at + "/function", "required", "Def_Err_Required", "A function owner names the function (lowercase slugs joined by dots)."));
+        }
         else
         {
             int? level = r["level"] is JsonValue lv && lv.TryGetValue<int>(out var l) ? l : null;
@@ -145,6 +161,7 @@ public static class SlugWorkflowShape
             else if (new PEMS.Persistence.Workflow.ShippedResponsible { Kind = kind, Level = level, Field = KindChecks.Str(r["field"]) }.Problem() is { } problem)
                 errors.Add(new(at + (kind == PEMS.Persistence.Workflow.ShippedResponsible.RequesterManager ? "/level" : "/field"), "invalid", "Def_Err_Type", problem));
         }
+        if (r["when"] is { } when) Condition(when, at + "/when", errors);   // SCRUM-1304 (E1-B10)
         if (KindChecks.Str(r["skip"]) is not { Length: > 0 } skip)
             errors.Add(new(at + "/skip", "required", "Def_Err_Required", "skip names the transition taken when no one is responsible here (the old stage's Approve); it leaves this status."));
         else skips.Add((status, skip, at + "/skip"));
@@ -218,6 +235,20 @@ public static class SlugWorkflowShape
         for (var c = 0; c < children.Count; c++)
             if (children[c] is not JsonObject child || !Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(child["model"]), out _, out _, out _) || !Slug.IsValid(KindChecks.Str(child["parent"])))
                 errors.Add(new($"{e}/children/{c}", "wrong-type", "Def_Err_Type", "A child is { model, parent }: the model as module.model and its lookup to this model."));
+    }
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B10): the start problem of each responsibility owner whose key is not a responsibility (<paramref name="known"/>: the keys of the WorkflowActorResponsibility rows).
+    /// </summary>
+    public static IReadOnlyList<DefinitionFieldError> UnknownResponsibilities(JsonObject root, IReadOnlySet<string> known)
+    {
+        var errors = new List<DefinitionFieldError>();
+        var statuses = root["statuses"] as JsonArray ?? [];
+        for (var i = 0; i < statuses.Count; i++)
+            foreach (var (owner, at) in Owners(statuses[i] as JsonObject, $"/statuses/{i}/responsible"))
+                if (KindChecks.Str(owner["kind"]) == ResponsibilityKind && KindChecks.Str(owner["key"]) is { } key && !known.Contains(key))
+                    errors.Add(new(at + "/key", "unknown-responsibility", "Def_Err_UnknownField", $"The responsibility '{key}' does not exist."));
+        return errors;
     }
 
     /// <summary>
@@ -413,6 +444,14 @@ public sealed class ModelFlowKeyedCheck(PEMSDbContext db, IServiceProvider servi
         errors.AddRange(SlugWorkflowShape.ValuesAgainstTargets(root, targets));
         errors.AddRange(SlugWorkflowShape.UpdateRecordsAgainstModels(root, model, targets));   // SCRUM-1304 (E1-B8)
         errors.AddRange(SlugWorkflowShape.CloneAgainstModels(root, model, targets));           // SCRUM-1304 (E1-B9)
+        // SCRUM-1304 (E1-B10): a responsibility owner names a responsibility row
+        var keys = (root["statuses"] as JsonArray ?? []).OfType<JsonObject>().SelectMany(s => s["responsible"] is JsonArray list ? list.OfType<JsonObject>() : s["responsible"] is JsonObject one ? new[] { one } : Array.Empty<JsonObject>())
+            .Where(o => KindChecks.Str(o["kind"]) == SlugWorkflowShape.ResponsibilityKind).Select(o => KindChecks.Str(o["key"])).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
+        if (keys.Count > 0)
+        {
+            var known = await db.WorkflowActorResponsibilities.AsNoTracking().Where(r => keys.Contains(r.ResponsibilityKey)).Select(r => r.ResponsibilityKey).ToListAsync(ct);
+            errors.AddRange(SlugWorkflowShape.UnknownResponsibilities(root, known.ToHashSet(StringComparer.Ordinal)));
+        }
         // SCRUM-1304 (E1-B5): the guards' start check, over the models and record types they name (a model as it will be published, a record type as published)
         if (ModelFlow.Parse(key, payloadJson) is { } flow && flow.Transitions.Any(t => t.Guards.Count > 0))
         {

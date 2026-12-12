@@ -45,8 +45,20 @@ public sealed record FlowStatus(string Slug, string? En, string? Fa, bool Initia
 /// </summary>
 public sealed record FlowResponsible(string Kind, int? Level, string? Field, string? Skip)
 {
-    /// <summary>The responsibility key the resolver reads, the same as the old applier gives the shape (<see cref="PEMS.Persistence.Workflow.ShippedResponsible.Key"/>).</summary>
-    public string Key => new PEMS.Persistence.Workflow.ShippedResponsible { Kind = Kind, Level = Level, Field = Field }.Key;
+    /// <summary>SCRUM-1304 (E1-B10): the condition over record and user under which this entry of a list owns the status (the first that holds wins); null always holds.</summary>
+    public string? When { get; init; }
+
+    /// <summary>SCRUM-1304 (E1-B10): kind responsibility, the key of the WorkflowActorResponsibility row.</summary>
+    public string? Responsibility { get; init; }
+
+    /// <summary>SCRUM-1304 (E1-B10): kind function, the named function that returns the candidates.</summary>
+    public string? Function { get; init; }
+
+    /// <summary>
+    /// The responsibility key the resolver reads, the same as the old applier gives the shape (<see cref="PEMS.Persistence.Workflow.ShippedResponsible.Key"/>); SCRUM-1304 (E1-B10): a
+    /// responsibility owner's own key.
+    /// </summary>
+    public string Key => Kind == SlugWorkflowShape.ResponsibilityKind ? Responsibility ?? "" : new PEMS.Persistence.Workflow.ShippedResponsible { Kind = Kind, Level = Level, Field = Field }.Key;
 }
 
 /// <summary>One effect of a transition: set-field (field, value), create-record (model, field: the new record's lookup back to this one), notify (roles, text) or call (function).</summary>
@@ -129,7 +141,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
                 EscalationRole = KindChecks.Str(s["escalationRole"]),
                 Actors = (s["responsible"] is JsonArray list ? list.OfType<JsonObject>() : s["responsible"] is JsonObject one ? new[] { one } : Array.Empty<JsonObject>())
                     .Select(r => new FlowResponsible(KindChecks.Str(r["kind"]) ?? "", r["level"] is JsonValue lv && lv.TryGetValue<int>(out var level) ? (int?)level : null, KindChecks.Str(r["field"]),
-                        KindChecks.Str(r["skip"])))
+                        KindChecks.Str(r["skip"])) { When = KindChecks.Str(r["when"]), Responsibility = KindChecks.Str(r["key"]), Function = KindChecks.Str(r["function"]) })
                     .ToList(),
             });
         }
@@ -263,22 +275,40 @@ public static class ModelFlows
         => ModelFlowActors.EnterAsync(flow, left, status, new FlowEntry(services, db, type, row, ModelFlow.StatusField(type)!, initiator, invocation), ct);
 
     /// <summary>SCRUM-1304: an entry into a status over the database (see <see cref="ModelFlowActors.EnterAsync"/>).</summary>
-    private sealed class FlowEntry(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row, RecordField statusField, int? initiator,
+    internal sealed class FlowEntry(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row, RecordField statusField, int? initiator,
         ActionInvocation invocation) : IFlowEntry
     {
         private int Id => Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
 
         public async Task<FlowResolution> ResolveAsync(FlowStatus status, CancellationToken ct)
         {
-            var owner = status.Actors.FirstOrDefault();
+            // SCRUM-1304 (E1-B10): the first entry whose when holds; none skips the status, as the old engine skipped a stage whose EntryCondition was false (WorkflowRuntimeService.cs:523-524)
+            if (status.Actors.Count == 0) return new(FlowResolutionKind.Failed, PEMS.Application.ActorResolution.ActorResolutionStates.NoConfiguration, []);
+            if (ModelFlowActors.Pick(status.Actors, row, invocation.UserName, invocation.Roles) is not { } owner)
+                return new(FlowResolutionKind.Skipped, "EntryCondition", [], "EntryCondition", null, status.Actors[0].Skip);
+            if (owner.Kind == SlugWorkflowShape.FunctionKind) return await FunctionAsync(status, owner, ct);
             // no resolver configured: fail closed, as the old engine (WorkflowRuntimeService.cs:513)
-            if (owner is null || services.GetService<PEMS.WorkflowPlatform.Interfaces.IWorkflowActorResolutionHook>() is not { } hook)
+            if (services.GetService<PEMS.WorkflowPlatform.Interfaces.IWorkflowActorResolutionHook>() is not { } hook)
                 return new(FlowResolutionKind.Failed, PEMS.Application.ActorResolution.ActorResolutionStates.NoConfiguration, []);
             RecordSql.IsModelKey(type.Key, out var module, out _);
             var outcome = await hook.ResolveAsync(new PEMS.WorkflowPlatform.Interfaces.WorkflowActorResolutionContext(
                 new PEMS.WorkflowPlatform.Entities.WorkflowInstance { Module = module, BusinessObjectType = type.Key, BusinessObjectId = Id, InitiatedById = initiator },
                 new PEMS.WorkflowPlatform.Entities.WorkflowStage { Name = status.Slug, ResponsibilityKey = owner.Key }, ModelFlowActors.Facts(type, row), initiator), ct);
             return ModelFlowActors.From(outcome, owner.Skip);
+        }
+
+        /// <summary>SCRUM-1304 (E1-B10): a function owner's candidates (<see cref="NamedFunctionResult.Actors"/>), all selected; not registered or refused fails closed, none skips.</summary>
+        private async Task<FlowResolution> FunctionAsync(FlowStatus status, FlowResponsible owner, CancellationToken ct)
+        {
+            if (services.GetServices<INamedFunction>().FirstOrDefault(f => string.Equals(f.Name, owner.Function, StringComparison.Ordinal)) is not { } function)
+                return new(FlowResolutionKind.Failed, PEMS.Application.ActorResolution.ActorResolutionStates.NoConfiguration, []);
+            var result = await function.RunAsync(new NamedFunctionCall(type.Key, Id, new Dictionary<string, object?>(row, StringComparer.Ordinal), "", status.Slug, status.Slug, invocation.UserName,
+                invocation.Roles, services) { Check = true }, ct);
+            if (!result.Ok) return new(FlowResolutionKind.Failed, ModelFlowActors.FunctionRefused, [], null, result.ReasonEn ?? result.ReasonFa);
+            var actors = (result.Actors ?? []).Distinct().ToList();
+            return actors.Count == 0
+                ? new(FlowResolutionKind.Skipped, PEMS.Application.ActorResolution.ActorResolutionStates.NotApplicable, [], PEMS.Application.ActorResolution.ActorResolutionStates.NotApplicable, null, owner.Skip)
+                : new(FlowResolutionKind.Resolved, PEMS.Application.ActorResolution.ActorResolutionStates.Resolved, actors.Select(a => new FlowCandidate(a, true, "Function")).ToList(), null, null, owner.Skip);
         }
 
         public Task CloseAsync(string left, CancellationToken ct)

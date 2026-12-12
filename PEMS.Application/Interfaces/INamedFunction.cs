@@ -36,4 +36,13 @@ public sealed record NamedFunctionResult(bool Ok, string? ReasonEn = null, strin
     public static readonly NamedFunctionResult Done = new(true);
 
     public static NamedFunctionResult Refused(string en, string fa) => new(false, en, fa);
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B10): the employees a function names as the candidates of a status whose owner is the function (<c>"responsible": { "kind": "function", "function": "m.fn" }</c>); all of
+    /// them are selected. None (empty) skips the status, as the old resolver's NOT_APPLICABLE.
+    /// </summary>
+    public IReadOnlyList<int>? Actors { get; init; }
+
+    /// <summary>SCRUM-1304 (E1-B10): done, with <paramref name="employees"/> as the candidates.</summary>
+    public static NamedFunctionResult Candidates(IReadOnlyList<int> employees) => new(true) { Actors = employees };
 }
