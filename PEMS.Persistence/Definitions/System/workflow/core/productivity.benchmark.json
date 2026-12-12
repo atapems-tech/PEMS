@@ -1,0 +1,116 @@
+{
+  "kind": "workflow",
+  "key": "productivity.benchmark",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Benchmarking",
+    "fa": "هم‌طرازی"
+  },
+  "description": {
+    "en": "Benchmarking: the status lifecycle of productivity.benchmark. Converted from the workflow productivity-benchmark (SCRUM-1307); legacy maps its stages and ends for the cut-over.",
+    "fa": "هم‌طرازی: چرخه‌ی وضعیت productivity.benchmark. برگردانده از گردش‌کار productivity-benchmark (SCRUM-1307)؛ legacy مرحله‌ها و پایان‌های آن را برای جابه‌جایی نگاشت می‌کند."
+  },
+  "payload": {
+    "slug": "benchmark",
+    "model": "benchmark",
+    "statuses": [
+      {
+        "slug": "approval",
+        "title": {
+          "en": "Approval of the visit",
+          "fa": "تأیید بازدید"
+        },
+        "initial": true
+      },
+      {
+        "slug": "reporting",
+        "title": {
+          "en": "Report and lessons",
+          "fa": "گزارش و درس‌آموخته"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "en": "Completed",
+          "fa": "تکمیل‌شده"
+        },
+        "final": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "en": "Rejected",
+          "fa": "ردشده"
+        },
+        "final": true
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "en": "Cancelled",
+          "fa": "لغوشده"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve-the-visit",
+        "title": {
+          "en": "Approve the visit",
+          "fa": "تأیید بازدید"
+        },
+        "from": [
+          "approval"
+        ],
+        "to": "reporting",
+        "roles": [
+          "Productivity.Committee"
+        ],
+        "requirePermission": true
+      },
+      {
+        "slug": "reject",
+        "title": {
+          "en": "Reject",
+          "fa": "رد"
+        },
+        "from": [
+          "approval"
+        ],
+        "to": "rejected",
+        "roles": [
+          "Productivity.Committee"
+        ]
+      },
+      {
+        "slug": "report-recorded",
+        "title": {
+          "en": "Report recorded",
+          "fa": "گزارش ثبت شد"
+        },
+        "from": [
+          "reporting"
+        ],
+        "to": "completed",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      }
+    ],
+    "legacy": {
+      "workflow": "productivity-benchmark",
+      "recordType": "productivity-benchmark",
+      "stages": {
+        "approval": "approval",
+        "reporting": "reporting"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "approval",
+      "cancelled": "cancelled"
+    }
+  }
+}

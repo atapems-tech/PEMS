@@ -1,0 +1,131 @@
+{
+  "kind": "workflow",
+  "key": "productivity.saving",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Saving approval",
+    "fa": "تأیید صرفه"
+  },
+  "description": {
+    "en": "Saving approval: the status lifecycle of productivity.saving. Converted from the workflow productivity-saving (SCRUM-1307); legacy maps its stages and ends for the cut-over.",
+    "fa": "تأیید صرفه: چرخه‌ی وضعیت productivity.saving. برگردانده از گردش‌کار productivity-saving (SCRUM-1307)؛ legacy مرحله‌ها و پایان‌های آن را برای جابه‌جایی نگاشت می‌کند."
+  },
+  "payload": {
+    "slug": "saving",
+    "model": "saving",
+    "statuses": [
+      {
+        "slug": "check",
+        "title": {
+          "en": "Completeness check",
+          "fa": "بررسی کامل‌بودن"
+        },
+        "initial": true
+      },
+      {
+        "slug": "finance",
+        "title": {
+          "en": "Finance review",
+          "fa": "بررسی مالی"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "en": "Completed",
+          "fa": "تکمیل‌شده"
+        },
+        "final": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "en": "Rejected",
+          "fa": "ردشده"
+        },
+        "final": true
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "en": "Cancelled",
+          "fa": "لغوشده"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "send-to-finance",
+        "title": {
+          "en": "Send to finance",
+          "fa": "ارسال به مالی"
+        },
+        "from": [
+          "check"
+        ],
+        "to": "finance",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "slug": "return-to-the-author",
+        "title": {
+          "en": "Return to the author",
+          "fa": "بازگشت به تهیه‌کننده"
+        },
+        "from": [
+          "check"
+        ],
+        "to": "rejected",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "slug": "finance-result-recorded",
+        "title": {
+          "en": "Finance result recorded",
+          "fa": "نتیجه‌ی مالی ثبت شد"
+        },
+        "from": [
+          "finance"
+        ],
+        "to": "completed",
+        "roles": [
+          "Productivity.FinanceReviewer"
+        ],
+        "forbidInitiator": true,
+        "requirePermission": true
+      },
+      {
+        "slug": "needs-information",
+        "title": {
+          "en": "Needs information",
+          "fa": "نیازمند اطلاعات"
+        },
+        "from": [
+          "finance"
+        ],
+        "to": "check",
+        "roles": [
+          "Productivity.FinanceReviewer"
+        ]
+      }
+    ],
+    "legacy": {
+      "workflow": "productivity-saving",
+      "recordType": "productivity-saving",
+      "stages": {
+        "check": "check",
+        "finance": "finance"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "check",
+      "cancelled": "cancelled"
+    }
+  }
+}

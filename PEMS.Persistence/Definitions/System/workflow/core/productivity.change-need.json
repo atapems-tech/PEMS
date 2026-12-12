@@ -1,0 +1,115 @@
+{
+  "kind": "workflow",
+  "key": "productivity.change-need",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Change need",
+    "fa": "نیاز به تغییر"
+  },
+  "description": {
+    "en": "Change need: the status lifecycle of productivity.change-need. Converted from the workflow productivity-change-need (SCRUM-1307); legacy maps its stages and ends for the cut-over.",
+    "fa": "نیاز به تغییر: چرخه‌ی وضعیت productivity.change-need. برگردانده از گردش‌کار productivity-change-need (SCRUM-1307)؛ legacy مرحله‌ها و پایان‌های آن را برای جابه‌جایی نگاشت می‌کند."
+  },
+  "payload": {
+    "slug": "change-need",
+    "model": "change-need",
+    "statuses": [
+      {
+        "slug": "referral",
+        "title": {
+          "en": "Referral",
+          "fa": "ارجاع"
+        },
+        "initial": true
+      },
+      {
+        "slug": "awaiting-result",
+        "title": {
+          "en": "Awaiting result",
+          "fa": "در انتظار نتیجه"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "en": "Completed",
+          "fa": "تکمیل‌شده"
+        },
+        "final": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "en": "Rejected",
+          "fa": "ردشده"
+        },
+        "final": true
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "en": "Cancelled",
+          "fa": "لغوشده"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "referred",
+        "title": {
+          "en": "Referred",
+          "fa": "ارجاع شد"
+        },
+        "from": [
+          "referral"
+        ],
+        "to": "awaiting-result",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "slug": "not-needed",
+        "title": {
+          "en": "Not needed",
+          "fa": "لازم نیست"
+        },
+        "from": [
+          "referral"
+        ],
+        "to": "rejected",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "slug": "result-recorded",
+        "title": {
+          "en": "Result recorded",
+          "fa": "نتیجه ثبت شد"
+        },
+        "from": [
+          "awaiting-result"
+        ],
+        "to": "completed",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      }
+    ],
+    "legacy": {
+      "workflow": "productivity-change-need",
+      "recordType": "productivity-change-need",
+      "stages": {
+        "referral": "referral",
+        "awaiting-result": "awaiting-result"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "referral",
+      "cancelled": "cancelled"
+    }
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "kind": "workflow",
+  "key": "productivity.program",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Transformation program",
+    "fa": "برنامه‌ی تحول"
+  },
+  "description": {
+    "en": "Transformation program: the status lifecycle of productivity.program. Converted from the workflow productivity-program (SCRUM-1307); legacy maps its stages and ends for the cut-over.",
+    "fa": "برنامه‌ی تحول: چرخه‌ی وضعیت productivity.program. برگردانده از گردش‌کار productivity-program (SCRUM-1307)؛ legacy مرحله‌ها و پایان‌های آن را برای جابه‌جایی نگاشت می‌کند."
+  },
+  "payload": {
+    "slug": "program",
+    "model": "program",
+    "statuses": [
+      {
+        "slug": "approval",
+        "title": {
+          "en": "Committee approval",
+          "fa": "تصویب کمیته"
+        },
+        "initial": true
+      },
+      {
+        "slug": "running",
+        "title": {
+          "en": "Running",
+          "fa": "در اجرا"
+        }
+      },
+      {
+        "slug": "sustaining",
+        "title": {
+          "en": "Sustainability monitoring",
+          "fa": "پایش پایداری"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "en": "Completed",
+          "fa": "تکمیل‌شده"
+        },
+        "final": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "en": "Rejected",
+          "fa": "ردشده"
+        },
+        "final": true
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "en": "Cancelled",
+          "fa": "لغوشده"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve-the-charter",
+        "title": {
+          "en": "Approve the charter",
+          "fa": "تصویب منشور"
+        },
+        "from": [
+          "approval"
+        ],
+        "to": "running",
+        "roles": [
+          "Productivity.Committee"
+        ],
+        "forbidInitiator": true,
+        "requirePermission": true
+      },
+      {
+        "slug": "reject",
+        "title": {
+          "en": "Reject",
+          "fa": "رد"
+        },
+        "from": [
+          "approval"
+        ],
+        "to": "rejected",
+        "roles": [
+          "Productivity.Committee"
+        ]
+      },
+      {
+        "slug": "goal-reached",
+        "title": {
+          "en": "Goal reached",
+          "fa": "هدف محقق شد"
+        },
+        "from": [
+          "running"
+        ],
+        "to": "sustaining",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "slug": "close-the-program",
+        "title": {
+          "en": "Close the program",
+          "fa": "بستن برنامه"
+        },
+        "from": [
+          "sustaining"
+        ],
+        "to": "completed",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "slug": "back-to-running",
+        "title": {
+          "en": "Back to running",
+          "fa": "بازگشت به اجرا"
+        },
+        "from": [
+          "sustaining"
+        ],
+        "to": "running",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      }
+    ],
+    "legacy": {
+      "workflow": "productivity-program",
+      "recordType": "productivity-program",
+      "stages": {
+        "approval": "approval",
+        "running": "running",
+        "sustaining": "sustaining"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "approval",
+      "cancelled": "cancelled"
+    }
+  }
+}
