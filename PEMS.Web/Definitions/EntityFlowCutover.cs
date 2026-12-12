@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
@@ -188,11 +190,49 @@ public static class EntityFlowCutover
 
     private static object? Cell(IReadOnlyDictionary<string, object?> row, string column) => row.TryGetValue(column, out var v) && v is not DBNull ? v : null;
 
+    /// <summary>
+    /// The select of one <c>legacy.histories</c> table, with the columns in the order key, from, to, by, at, comment (a column not named reads null). The table and its columns are found in the
+    /// EF model (the table name and the column names EF maps), never taken as free text; a table or column EF does not map is the problem, and there is no select.
+    /// </summary>
+    public static (string? Sql, string? Problem) HistorySelect(IModel model, EntityHistoryMap map)
+    {
+        var type = model.GetEntityTypes().FirstOrDefault(t => string.Equals(t.GetTableName(), map.Table, StringComparison.Ordinal));
+        if (type is null) return (null, $"legacy.histories: '{map.Table}' is not a table of the EF model.");
+        var store = StoreObjectIdentifier.Table(map.Table, type.GetSchema());
+        var columns = type.GetProperties().Select(p => p.GetColumnName(store)).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var missing = new[] { map.Key, map.From, map.To, map.By, map.At, map.Comment }.OfType<string>().Where(c => !columns.Contains(c)).ToList();
+        if (missing.Count > 0) return (null, $"legacy.histories: {map.Table} has no column {string.Join(", ", missing.Select(c => "'" + c + "'"))}.");
+        static string Col(string? c) => c is null ? "NULL" : "[" + c + "]";
+        return ($"SELECT {Col(map.Key)}, {Col(map.From)}, {Col(map.To)}, {Col(map.By)}, {Col(map.At)}, {Col(map.Comment)} FROM [{type.GetSchema() ?? "dbo"}].[{map.Table}]", null);
+    }
+
+    /// <summary>A stored time as UTC: a value read from SQL Server (no kind) is the server's local time, as the services wrote it (<c>DateTime.Now</c>); the model history shows UTC.</summary>
     private static DateTime Time(object? raw) => raw switch
     {
-        DateTime d => d,
+        DateTime { Kind: DateTimeKind.Utc } d => d,
+        DateTime d => DateTime.SpecifyKind(d, DateTimeKind.Local).ToUniversalTime(),
         DateTimeOffset o => o.UtcDateTime,
         null => DateTime.MinValue,
-        _ => Convert.ToDateTime(raw, CultureInfo.InvariantCulture),
+        _ => Time(Convert.ToDateTime(raw, CultureInfo.InvariantCulture)),
     };
+}
+
+/// <summary>
+/// SCRUM-1300 (E2-IC1b): the keyed check of a model flow's EF <c>legacy</c> block (one with <c>entity</c>), run on validate and publish with the other checks of kind <c>workflow</c>. A block
+/// without <c>entity</c> is C2's (its four ends), except one with <c>businessObjectType</c>, which needs <c>entity</c> and is refused here. The flow's own statuses are those of its payload.
+/// </summary>
+public sealed class EntityFlowCheck : IDefinitionKeyedCheck
+{
+    public string Kind => SlugKinds.Workflow;
+
+    public Task<IReadOnlyList<DefinitionFieldError>> CheckAsync(string appKey, string key, string payloadJson, CancellationToken ct = default)
+    {
+        JsonObject? root;
+        try { root = JsonNode.Parse(payloadJson) as JsonObject; }
+        catch (System.Text.Json.JsonException) { return Task.FromResult<IReadOnlyList<DefinitionFieldError>>([]); }
+        if (root?["legacy"] is not JsonObject legacy || !SlugWorkflowShape.IsSlugShape(root)) return Task.FromResult<IReadOnlyList<DefinitionFieldError>>([]);
+        var statuses = (root["statuses"] as JsonArray ?? []).OfType<JsonObject>()
+            .Select(s => s["slug"] is JsonValue v && v.TryGetValue<string>(out var slug) ? slug : null).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
+        return Task.FromResult(EntityFlowCutover.Check(legacy, statuses));
+    }
 }

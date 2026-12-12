@@ -1,4 +1,6 @@
 using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
+using PEMS.Persistence.Context;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -99,15 +101,13 @@ public sealed class EntityFlowCutoverTests
     public void Both_lifecycles_of_one_entity_map_into_one_flow()
     {
         // WorkOrder V2 and legacy: the union of both value maps; a legacy-only status is a flow status with no inbound transition (G14).
-        var legacy = Parse("""
+        const string block = """
             { "entity": "WorkOrder", "businessObjectType": "WorkOrder", "workflow": "work-order",
               "values": { "Open": "open", "Draft": "draft", "InProgress": "in-progress", "Completed": "completed", "Closed": "closed" } }
-            """);
+            """;
+        var legacy = Parse(block);
         string[] flow = ["open", "draft", "in-progress", "completed", "closed"];
-        Assert.Empty(EntityFlowCutover.Check(JsonNode.Parse(Moc.Replace("\"MOC\"", "\"X\"")) is { } _ ? JsonNode.Parse("""
-            { "entity": "WorkOrder", "businessObjectType": "WorkOrder", "workflow": "work-order",
-              "values": { "Open": "open", "Draft": "draft", "InProgress": "in-progress", "Completed": "completed", "Closed": "closed" } }
-            """) : null, flow));
+        Assert.Empty(EntityFlowCutover.Check(JsonNode.Parse(block), flow));
         Assert.Equal("open", EntityFlowCutover.ValueOf(legacy, "Open").Status);
         Assert.Equal("in-progress", EntityFlowCutover.ValueOf(legacy, "InProgress").Status);
     }
@@ -159,6 +159,58 @@ public sealed class EntityFlowCutoverTests
         Assert.False(EntityFlowCutover.IsEntityBlock(recordWorkflow));
         Assert.Empty(EntityFlowCutover.Check(recordWorkflow, ["open", "closed"]));
         Assert.Null(EntityFlowCutover.Parse(recordWorkflow));
+    }
+
+    [Fact]
+    public async Task The_workflow_keyed_check_checks_an_entity_block_against_the_flows_statuses_and_leaves_other_blocks_to_C2()
+    {
+        var check = new EntityFlowCheck();
+        Assert.Equal("workflow", check.Kind);
+        var flow = new JsonObject
+        {
+            ["slug"] = "moc", ["model"] = "moc", ["transitions"] = new JsonArray(), ["legacy"] = JsonNode.Parse(Moc),
+            ["statuses"] = new JsonArray(MocStatuses.Select(s => (JsonNode?)new JsonObject { ["slug"] = s }).ToArray()),
+        };
+        Assert.Empty(await check.CheckAsync("core", "desk.moc", flow.ToJsonString()));
+
+        flow["statuses"]!.AsArray().Add(new JsonObject { ["slug"] = "on-hold" });
+        Assert.Contains(await check.CheckAsync("core", "desk.moc", flow.ToJsonString()), e => e.Pointer == "/legacy/values" && e.Message.Contains("on-hold"));
+
+        flow["legacy"] = JsonNode.Parse("""{ "workflow": "desk.ticket", "stages": { "Open": "open" } }""");
+        Assert.Empty(await check.CheckAsync("core", "desk.moc", flow.ToJsonString()));
+    }
+
+    [Fact]
+    public void Each_status_history_table_is_read_through_its_EF_table_and_columns_and_an_unknown_one_is_reported()
+    {
+        // a SQL Server model with no connection: the EF table and column names, nothing is opened
+        using var db = new PEMSDbContext(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer("Server=cutover.invalid;Database=none;Trusted_Connection=True;TrustServerCertificate=True").Options);
+        var (sql, problem) = EntityFlowCutover.HistorySelect(db.Model, Parse(Isolation).Histories[0]);
+        Assert.Null(problem);
+        Assert.Equal("SELECT [IsolationPointId], [FromStatus], [ToStatus], [ChangedById], [ChangedDate], [Reason] FROM [dbo].[IsolationStatusHistories]", sql);
+
+        // the 9 *StatusHistory tables of the spec (G13) share these columns
+        foreach (var (table, key) in new[] { ("IrnReceiptStatusHistories", "IrnReceiptId"), ("WorkRequestStatusHistories", "WorkRequestId"), ("PermitStatusHistories", "PermitId"),
+                     ("WorkOrderStatusHistories", "WorkOrderId"), ("StoreRequisitionStatusHistories", "StoreRequisitionId"), ("GasTestStatusHistories", "GasTestId"),
+                     ("SimopsConflictStatusHistories", "SimopsConflictId"), ("ShiftHandoverStatusHistories", "ShiftHandoverId") })
+            Assert.Null(EntityFlowCutover.HistorySelect(db.Model, new EntityHistoryMap(table, key, "FromStatus", "ToStatus", "ChangedById", "ChangedDate", "Reason")).Problem);
+
+        var noTable = EntityFlowCutover.HistorySelect(db.Model, new EntityHistoryMap("Nope; DROP TABLE x", "Id", null, "ToStatus", null, "ChangedDate", null));
+        Assert.Null(noTable.Sql);
+        Assert.Contains("is not a table", noTable.Problem);
+        var noColumn = EntityFlowCutover.HistorySelect(db.Model, new EntityHistoryMap("IsolationStatusHistories", "IsolationPointId", null, "NewStatus", null, "ChangedDate", null));
+        Assert.Null(noColumn.Sql);
+        Assert.Contains("'NewStatus'", noColumn.Problem);
+    }
+
+    [Fact]
+    public void Status_history_times_read_without_a_kind_are_server_local_and_stored_as_utc()
+    {
+        var legacy = Parse(Isolation);
+        var local = new DateTime(2026, 3, 1, 10, 30, 0, DateTimeKind.Unspecified);
+        var rows = EntityFlowCutover.HistoryOf(legacy, legacy.Histories[0], [Row(5, "Requested", "Isolated", 7, local, null)], [], User).Rows;
+        Assert.Equal(DateTime.SpecifyKind(local, DateTimeKind.Local).ToUniversalTime(), rows[0].At);
+        Assert.Equal(DateTimeKind.Utc, rows[0].At.Kind);
     }
 
     [Fact]
