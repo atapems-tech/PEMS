@@ -276,6 +276,17 @@ public static class StagedImportClassifier
         return new Result(output);
     }
 
+    /// <summary>
+    /// SCRUM-1305 (IA3): the identity key of a row by the profile's <c>identityKey</c> (field names, <c>{ date }</c>, <c>{ coalesce }</c>), the key <see cref="Classify"/> gives a staged row, so the stage
+    /// can key the existing target rows the same way; "" when the profile has none.
+    /// </summary>
+    public static string IdentityKeyOf(JsonObject parameters, IReadOnlyDictionary<string, object?> row)
+    {
+        var parts = KeyParts(parameters["identityKey"]);
+        var names = parts.Select((_, i) => "k" + i.ToString(CultureInfo.InvariantCulture)).ToList();
+        return StagedImportParser.BuildIdentityKey(KeyRow(parts, names, row), names);
+    }
+
     /// <summary>The profile's text for an outcome (<c>statuses</c> or <c>actions</c>, keyed by the camel-case outcome), else the default; <c>{Field}</c> is the Pascal-case field.</summary>
     private static string Text(JsonObject? map, IReadOnlyDictionary<string, string> defaults, string outcome, string? field)
     {

@@ -2,6 +2,13 @@
   "addresses": {},
   "appliers": {},
   "definitions": {
+    "data-source": [
+      "staged-import-review-batch",
+      "staged-import-review-rows"
+    ],
+    "page": [
+      "staged-import-review"
+    ],
     "record-type": [
       "staged-import-batch",
       "staged-import-row"

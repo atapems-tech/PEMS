@@ -1,0 +1,51 @@
+{
+  "kind": "data-source",
+  "key": "staged-import-review-batch",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دسته‌ی ایمپورت مرحله‌ای",
+    "en": "Staged import batch"
+  },
+  "description": {
+    "fa": "یک دسته‌ی ایمپورت مرحله‌ای با شمارنده‌ها و وضعیت آن، برای صفحه‌ی بازبینی عمومی ایمپورت.",
+    "en": "A staged import batch with its counters and status, for the generic import review page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "staged-import-batch",
+      "fields": [
+        "profileKey",
+        "targetRecordType",
+        "mappingVersion",
+        "fileName",
+        "sheetName",
+        "headerWarnings",
+        "status",
+        "totalRows",
+        "validRows",
+        "invalidRows",
+        "duplicateRows",
+        "conflictRows",
+        "unresolvedRows",
+        "createdRows",
+        "updatedRows",
+        "skippedRows",
+        "committedRows",
+        "committedBy",
+        "committedAt",
+        "createdAtUtc"
+      ],
+      "search": [
+        "fileName",
+        "profileKey",
+        "mappingVersion"
+      ],
+      "sort": [
+        "-createdAtUtc"
+      ]
+    }
+  }
+}
