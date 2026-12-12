@@ -1,0 +1,2838 @@
+{
+  "addresses": {
+    "/a/shift-handover-acknowledge": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "shift-handover-acknowledge",
+      "kind": "action",
+      "parameters": {
+        "action": "Acknowledge",
+        "args": {
+          "actorEmployeeId": "context:employeeId",
+          "id": "field:id"
+        },
+        "model": "ShiftHandover"
+      },
+      "redirect": "/ShiftHandover/Details/{id}",
+      "success": {
+        "en": "The handover was acknowledged.",
+        "fa": "تحویل شیفت تایید شد."
+      }
+    },
+    "/a/shift-handover-complete": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "shift-handover-complete",
+      "kind": "action",
+      "parameters": {
+        "action": "Complete",
+        "args": {
+          "actorEmployeeId": "context:employeeId",
+          "id": "field:id"
+        },
+        "model": "ShiftHandover"
+      },
+      "redirect": "/ShiftHandover/Details/{id}",
+      "success": {
+        "en": "The handover is complete.",
+        "fa": "تحویل شیفت نهایی شد."
+      }
+    },
+    "/a/shift-handover-create": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "shift-handover-create",
+      "kind": "action",
+      "parameters": {
+        "action": "Create",
+        "args": {
+          "handoverDate": "field:handoverDate",
+          "incomingEmployeeId": "field:incomingEmployeeId",
+          "notes": "field:notes",
+          "outgoingEmployeeId": "field:outgoingEmployeeId",
+          "shiftLabel": "field:shiftLabel"
+        },
+        "model": "ShiftHandover"
+      },
+      "redirect": "/p/shift-handovers",
+      "success": {
+        "en": "The shift handover was created.",
+        "fa": "تحویل شیفت ساخته شد."
+      }
+    },
+    "/a/shift-handover-prepare": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "shift-handover-prepare",
+      "kind": "action",
+      "parameters": {
+        "action": "Prepare",
+        "args": {
+          "actorEmployeeId": "context:employeeId",
+          "id": "field:id"
+        },
+        "model": "ShiftHandover"
+      },
+      "redirect": "/ShiftHandover/Details/{id}",
+      "success": {
+        "en": "The handover is prepared.",
+        "fa": "تحویل شیفت آماده شد."
+      }
+    },
+    "/d/shift-handover-head": {
+      "key": "shift-handover-head",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "ShiftHandover",
+        "fields": [
+          "OutgoingEmployeeId",
+          "IncomingEmployeeId",
+          "ShiftLabel",
+          "HandoverDate",
+          "Status",
+          "Notes",
+          "PreparedDate",
+          "AcknowledgedDate",
+          "CompletedDate"
+        ],
+        "lookups": [
+          {
+            "entity": "Employee",
+            "foreignKey": "OutgoingEmployeeId",
+            "label": "{FirstName} {LastName}",
+            "name": "outgoing"
+          },
+          {
+            "entity": "Employee",
+            "foreignKey": "IncomingEmployeeId",
+            "label": "{FirstName} {LastName}",
+            "name": "incoming"
+          }
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/shift-handover-history": {
+      "key": "shift-handover-history",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "ShiftHandoverStatusHistory",
+        "fields": [
+          "ShiftHandoverId",
+          "FromStatus",
+          "ToStatus",
+          "ChangedById",
+          "ChangedDate",
+          "Reason"
+        ],
+        "lookups": [
+          {
+            "entity": "Employee",
+            "foreignKey": "ChangedById",
+            "label": "{FirstName} {LastName}",
+            "name": "changedBy"
+          }
+        ],
+        "sort": [
+          "-ChangedDate"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/shift-handover-items": {
+      "key": "shift-handover-items",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "ShiftHandoverItem",
+        "fields": [
+          "ShiftHandoverId",
+          "ItemType",
+          "ReferenceType",
+          "ReferenceId",
+          "Description"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/shift-handover-list": {
+      "key": "shift-handover-list",
+      "kind": "data-source",
+      "parameters": {
+        "counts": [
+          {
+            "entity": "ShiftHandoverItem",
+            "foreignKey": "ShiftHandoverId",
+            "name": "itemCount"
+          }
+        ],
+        "entity": "ShiftHandover",
+        "fields": [
+          "OutgoingEmployeeId",
+          "IncomingEmployeeId",
+          "ShiftLabel",
+          "HandoverDate",
+          "Status",
+          "PreparedDate",
+          "AcknowledgedDate",
+          "CompletedDate"
+        ],
+        "lookups": [
+          {
+            "entity": "Employee",
+            "foreignKey": "OutgoingEmployeeId",
+            "label": "{FirstName} {LastName}",
+            "name": "outgoing"
+          },
+          {
+            "entity": "Employee",
+            "foreignKey": "IncomingEmployeeId",
+            "label": "{FirstName} {LastName}",
+            "name": "incoming"
+          }
+        ],
+        "sort": [
+          "-HandoverDate"
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/shift-handover-acknowledge": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Handover id",
+            "fa": "شناسه‌ی تحویل"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "shift-handover-acknowledge",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/shift-handover-acknowledge",
+      "title": {
+        "en": "Acknowledge the handover",
+        "fa": "تأیید تحویل"
+      }
+    },
+    "/f/shift-handover-acknowledge/{id}": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Handover id",
+            "fa": "شناسه‌ی تحویل"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "shift-handover-acknowledge",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/shift-handover-acknowledge",
+      "title": {
+        "en": "Acknowledge the handover",
+        "fa": "تأیید تحویل"
+      }
+    },
+    "/f/shift-handover-complete": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Handover id",
+            "fa": "شناسه‌ی تحویل"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "shift-handover-complete",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/shift-handover-complete",
+      "title": {
+        "en": "Complete the handover",
+        "fa": "نهایی‌سازی تحویل"
+      }
+    },
+    "/f/shift-handover-complete/{id}": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Handover id",
+            "fa": "شناسه‌ی تحویل"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "shift-handover-complete",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/shift-handover-complete",
+      "title": {
+        "en": "Complete the handover",
+        "fa": "نهایی‌سازی تحویل"
+      }
+    },
+    "/f/shift-handover-create": {
+      "fieldOrder": [
+        "outgoingEmployeeId",
+        "incomingEmployeeId",
+        "shiftLabel",
+        "handoverDate",
+        "notes"
+      ],
+      "fields": {
+        "handoverDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Handover date",
+            "fa": "تاریخ تحویل"
+          },
+          "labelHidden": false,
+          "messages": {
+            "pattern": {
+              "en": "Type the date and the time as YYYY-MM-DD HH:mm.",
+              "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید."
+            }
+          },
+          "multiple": false,
+          "name": "handoverDate",
+          "ordered": false,
+          "owner": "application",
+          "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
+          "placeholder": {
+            "en": "YYYY-MM-DD HH:mm",
+            "fa": "YYYY-MM-DD HH:mm"
+          },
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "incomingEmployeeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Incoming",
+            "fa": "تحویل‌گیرنده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "incomingEmployeeId",
+          "optionsFrom": "production-employees",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "notes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Notes",
+            "fa": "یادداشت"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "notes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "outgoingEmployeeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Outgoing",
+            "fa": "تحویل‌دهنده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "outgoingEmployeeId",
+          "optionsFrom": "production-employees",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "shiftLabel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Shift",
+            "fa": "شیفت"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "shiftLabel",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "shift-handover-create",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/shift-handover-create",
+      "title": {
+        "en": "New shift handover",
+        "fa": "تحویل شیفت جدید"
+      }
+    },
+    "/f/shift-handover-create/{id}": {
+      "fieldOrder": [
+        "outgoingEmployeeId",
+        "incomingEmployeeId",
+        "shiftLabel",
+        "handoverDate",
+        "notes"
+      ],
+      "fields": {
+        "handoverDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Handover date",
+            "fa": "تاریخ تحویل"
+          },
+          "labelHidden": false,
+          "messages": {
+            "pattern": {
+              "en": "Type the date and the time as YYYY-MM-DD HH:mm.",
+              "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید."
+            }
+          },
+          "multiple": false,
+          "name": "handoverDate",
+          "ordered": false,
+          "owner": "application",
+          "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
+          "placeholder": {
+            "en": "YYYY-MM-DD HH:mm",
+            "fa": "YYYY-MM-DD HH:mm"
+          },
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "incomingEmployeeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Incoming",
+            "fa": "تحویل‌گیرنده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "incomingEmployeeId",
+          "optionsFrom": "production-employees",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "notes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Notes",
+            "fa": "یادداشت"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "notes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "outgoingEmployeeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Outgoing",
+            "fa": "تحویل‌دهنده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "outgoingEmployeeId",
+          "optionsFrom": "production-employees",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "shiftLabel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Shift",
+            "fa": "شیفت"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "shiftLabel",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "shift-handover-create",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/shift-handover-create",
+      "title": {
+        "en": "New shift handover",
+        "fa": "تحویل شیفت جدید"
+      }
+    },
+    "/f/shift-handover-prepare": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Handover id",
+            "fa": "شناسه‌ی تحویل"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "shift-handover-prepare",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/shift-handover-prepare",
+      "title": {
+        "en": "Prepare the handover",
+        "fa": "آماده‌سازی تحویل"
+      }
+    },
+    "/f/shift-handover-prepare/{id}": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Handover id",
+            "fa": "شناسه‌ی تحویل"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "shift-handover-prepare",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/shift-handover-prepare",
+      "title": {
+        "en": "Prepare the handover",
+        "fa": "آماده‌سازی تحویل"
+      }
+    },
+    "/p/shift-handover-details": {
+      "key": "shift-handover-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "record",
+        "actions",
+        "items",
+        "items.title",
+        "items.grid",
+        "history",
+        "history.title",
+        "history.grid"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/shift-handover-prepare?id={{params.id}}",
+            "blocks[1].href": "/f/shift-handover-acknowledge?id={{params.id}}",
+            "blocks[2].href": "/f/shift-handover-complete?id={{params.id}}",
+            "blocks[3].href": "/p/shift-handovers"
+          }
+        },
+        "history": {
+          "columnOrder": [
+            "changedDate",
+            "fromStatus",
+            "toStatus",
+            "changedBy",
+            "reason"
+          ],
+          "columns": {
+            "changedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "changedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "changedDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "changedDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 140
+            },
+            "fromStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "From",
+                "fa": "از"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fromStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "reason": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reason",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "toStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "To",
+                "fa": "به"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "toStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Status history",
+            "fa": "تاریخچه‌ی وضعیت"
+          },
+          "links": {
+            "url": "/d/shift-handover-history?f.shiftHandoverId=eq:{{params.id|url}}"
+          }
+        },
+        "history.grid": {
+          "columnOrder": [
+            "changedDate",
+            "fromStatus",
+            "toStatus",
+            "changedBy",
+            "reason"
+          ],
+          "columns": {
+            "changedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "changedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "changedDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "changedDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 140
+            },
+            "fromStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "From",
+                "fa": "از"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fromStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "reason": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reason",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "toStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "To",
+                "fa": "به"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "toStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/shift-handover-history?f.shiftHandoverId=eq:{{params.id|url}}"
+          }
+        },
+        "history.title": {
+          "component": "content-blocks"
+        },
+        "items": {
+          "columnOrder": [
+            "itemType",
+            "referenceType",
+            "referenceId",
+            "description"
+          ],
+          "columns": {
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 400
+            },
+            "itemType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "itemType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "referenceId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "referenceId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "referenceType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reference",
+                "fa": "مرجع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "referenceType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Carried items",
+            "fa": "اقلام منتقل‌شده"
+          },
+          "links": {
+            "url": "/d/shift-handover-items?f.shiftHandoverId=eq:{{params.id|url}}"
+          }
+        },
+        "items.grid": {
+          "columnOrder": [
+            "itemType",
+            "referenceType",
+            "referenceId",
+            "description"
+          ],
+          "columns": {
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 400
+            },
+            "itemType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "itemType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "referenceId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "referenceId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "referenceType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reference",
+                "fa": "مرجع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "referenceType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/shift-handover-items?f.shiftHandoverId=eq:{{params.id|url}}"
+          }
+        },
+        "items.title": {
+          "component": "content-blocks"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "shiftLabel",
+            "handoverDate",
+            "outgoing",
+            "incoming",
+            "status",
+            "notes",
+            "preparedDate",
+            "acknowledgedDate",
+            "completedDate"
+          ],
+          "fields": {
+            "acknowledgedDate": {
+              "key": "acknowledgedDate",
+              "label": {
+                "en": "Acknowledged",
+                "fa": "تأیید"
+              },
+              "type": "date"
+            },
+            "completedDate": {
+              "key": "completedDate",
+              "label": {
+                "en": "Completed",
+                "fa": "نهایی"
+              },
+              "type": "date"
+            },
+            "handoverDate": {
+              "key": "handoverDate",
+              "label": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "type": "date"
+            },
+            "incoming": {
+              "key": "incoming",
+              "label": {
+                "en": "Incoming",
+                "fa": "تحویل‌گیرنده"
+              }
+            },
+            "notes": {
+              "key": "notes",
+              "label": {
+                "en": "Notes",
+                "fa": "یادداشت"
+              }
+            },
+            "outgoing": {
+              "key": "outgoing",
+              "label": {
+                "en": "Outgoing",
+                "fa": "تحویل‌دهنده"
+              }
+            },
+            "preparedDate": {
+              "key": "preparedDate",
+              "label": {
+                "en": "Prepared",
+                "fa": "آماده"
+              },
+              "type": "date"
+            },
+            "shiftLabel": {
+              "key": "shiftLabel",
+              "label": {
+                "en": "Shift",
+                "fa": "شیفت"
+              }
+            },
+            "status": {
+              "key": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              }
+            }
+          }
+        }
+      },
+      "permission": "ShiftHandover.View",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "route": "shift-handover-details",
+      "title": {
+        "en": "Shift handover",
+        "fa": "تحویل شیفت"
+      }
+    },
+    "/p/shift-handovers": {
+      "key": "shift-handovers",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "new",
+        "handovers"
+      ],
+      "parts": {
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "status"
+          ],
+          "fields": {
+            "status": {
+              "kind": "select",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "name": "status",
+              "options": [
+                {
+                  "label": {
+                    "en": "Draft",
+                    "fa": "پیش‌نویس"
+                  },
+                  "value": "Draft"
+                },
+                {
+                  "label": {
+                    "en": "Prepared",
+                    "fa": "آماده"
+                  },
+                  "value": "Prepared"
+                },
+                {
+                  "label": {
+                    "en": "Acknowledged",
+                    "fa": "تأییدشده"
+                  },
+                  "value": "Acknowledged"
+                },
+                {
+                  "label": {
+                    "en": "Completed",
+                    "fa": "نهایی"
+                  },
+                  "value": "Completed"
+                }
+              ],
+              "value": "{{params.status}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/shift-handovers"
+          }
+        },
+        "handovers": {
+          "columnOrder": [
+            "handoverDate",
+            "shiftLabel",
+            "outgoing",
+            "incoming",
+            "status",
+            "itemCount",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/shift-handover-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "handoverDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "handoverDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 140
+            },
+            "incoming": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Incoming",
+                "fa": "تحویل‌گیرنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "incoming",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "itemCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Items",
+                "fa": "اقلام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "itemCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "outgoing": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Outgoing",
+                "fa": "تحویل‌دهنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "outgoing",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "shiftLabel": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Shift",
+                "fa": "شیفت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "shiftLabel",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/shift-handover-list?f.status={{params.status|url}}"
+          }
+        },
+        "new": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/shift-handover-create"
+          }
+        }
+      },
+      "permission": "ShiftHandover.View",
+      "route": "shift-handovers",
+      "title": {
+        "en": "Shift Handovers",
+        "fa": "تحویل شیفت"
+      }
+    },
+    "redirect /shift-handover-details": {
+      "declared": "/p/shift-handover-details",
+      "definition": "shift-handover-details",
+      "goesTo": "/p/shift-handover-details",
+      "kind": "redirect",
+      "sample": "/shift-handover-details"
+    },
+    "redirect /shift-handovers": {
+      "declared": "/p/shift-handovers",
+      "definition": "shift-handovers",
+      "goesTo": "/p/shift-handovers",
+      "kind": "redirect",
+      "sample": "/shift-handovers"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "shift-handover-acknowledge",
+      "shift-handover-complete",
+      "shift-handover-create",
+      "shift-handover-prepare"
+    ],
+    "data-source": [
+      "shift-handover-head",
+      "shift-handover-history",
+      "shift-handover-items",
+      "shift-handover-list"
+    ],
+    "form": [
+      "shift-handover-acknowledge",
+      "shift-handover-complete",
+      "shift-handover-create",
+      "shift-handover-prepare"
+    ],
+    "page": [
+      "shift-handover-details",
+      "shift-handovers"
+    ]
+  },
+  "group": "platform/shift",
+  "menus": {
+    "cmms.shifthandover": {
+      "kind": "Link",
+      "order": 110,
+      "parent": "sec.cmms",
+      "rule": "CmmsItem:ShiftHandover",
+      "titleKey": "Shift Handovers",
+      "url": "/p/shift-handovers"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/shift-handover-acknowledge": true,
+        "/a/shift-handover-complete": true,
+        "/a/shift-handover-create": true,
+        "/a/shift-handover-prepare": true,
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true,
+        "/p/shift-handover-details": true,
+        "/p/shift-handovers": true
+      },
+      "menu": {
+        "cmms.shifthandover": true
+      },
+      "shows": {
+        "/p/shift-handover-details": {
+          "actions": true,
+          "history": true,
+          "history.grid": true,
+          "history.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        },
+        "/p/shift-handovers": {
+          "filters": true,
+          "handovers": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/shift-handover-acknowledge": true,
+        "/a/shift-handover-complete": true,
+        "/a/shift-handover-create": true,
+        "/a/shift-handover-prepare": true,
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true,
+        "/p/shift-handover-details": true,
+        "/p/shift-handovers": true
+      },
+      "menu": {
+        "cmms.shifthandover": true
+      },
+      "shows": {
+        "/p/shift-handover-details": {
+          "actions": true,
+          "history": true,
+          "history.grid": true,
+          "history.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        },
+        "/p/shift-handovers": {
+          "filters": true,
+          "handovers": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/shift-handover-acknowledge": true,
+        "/a/shift-handover-complete": true,
+        "/a/shift-handover-create": true,
+        "/a/shift-handover-prepare": true,
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true,
+        "/p/shift-handover-details": true,
+        "/p/shift-handovers": true
+      },
+      "menu": {
+        "cmms.shifthandover": true
+      },
+      "shows": {
+        "/p/shift-handover-details": {
+          "actions": true,
+          "history": true,
+          "history.grid": true,
+          "history.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        },
+        "/p/shift-handovers": {
+          "filters": true,
+          "handovers": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true,
+        "/p/shift-handover-details": true,
+        "/p/shift-handovers": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/shift-handover-details": {
+          "actions": true,
+          "history": true,
+          "history.grid": true,
+          "history.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        },
+        "/p/shift-handovers": {
+          "filters": true,
+          "handovers": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/shift-handover-acknowledge": true,
+        "/a/shift-handover-complete": true,
+        "/a/shift-handover-create": true,
+        "/a/shift-handover-prepare": true,
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true,
+        "/p/shift-handover-details": true,
+        "/p/shift-handovers": true
+      },
+      "menu": {
+        "cmms.shifthandover": true
+      },
+      "shows": {
+        "/p/shift-handover-details": {
+          "actions": true,
+          "history": true,
+          "history.grid": true,
+          "history.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        },
+        "/p/shift-handovers": {
+          "filters": true,
+          "handovers": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true,
+        "/p/shift-handover-details": true,
+        "/p/shift-handovers": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/shift-handover-details": {
+          "actions": true,
+          "history": true,
+          "history.grid": true,
+          "history.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        },
+        "/p/shift-handovers": {
+          "filters": true,
+          "handovers": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/shift-handover-acknowledge": true,
+        "/f/shift-handover-acknowledge/{id}": true,
+        "/f/shift-handover-complete": true,
+        "/f/shift-handover-complete/{id}": true,
+        "/f/shift-handover-create": true,
+        "/f/shift-handover-create/{id}": true,
+        "/f/shift-handover-prepare": true,
+        "/f/shift-handover-prepare/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

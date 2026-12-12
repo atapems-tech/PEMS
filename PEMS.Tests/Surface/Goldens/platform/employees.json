@@ -1,0 +1,1942 @@
+{
+  "addresses": {
+    "/d/employees-grid": {
+      "key": "employees-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "List",
+        "args": {
+          "departmentId": "param:departmentId",
+          "disciplineId": "param:disciplineId",
+          "search": "param:search"
+        },
+        "model": "Employee"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/p/employees": {
+      "key": "employees",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "add",
+        "import",
+        "export",
+        "employees"
+      ],
+      "parts": {
+        "add": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/employee"
+          }
+        },
+        "employees": {
+          "columnOrder": [
+            "personnelCode",
+            "fullName",
+            "position",
+            "department",
+            "discipline",
+            "personnelType",
+            "vendor",
+            "email",
+            "status",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "details",
+                  "label": {
+                    "en": "Details",
+                    "fa": "جزئیات"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/employee-details?id={id}",
+                  "values": {}
+                },
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/employee/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status of this employee?",
+                    "fa": "وضعیت این کارمند تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/employee-toggle-active",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 330
+            },
+            "department": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Department",
+                "fa": "دپارتمان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "department",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "discipline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "discipline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "email": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Email",
+                "fa": "ایمیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "email",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "fullName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fullName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "personnelCode": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "personnelCode",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "personnelType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "personnelType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "position": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Position",
+                "fa": "سمت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "position",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "vendor": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vendor",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/employees-grid?f.search={{params.q|url}}&f.departmentId={{params.departmentId|url}}&f.disciplineId={{params.disciplineId|url}}"
+          }
+        },
+        "export": {
+          "component": "action-button",
+          "label": {
+            "en": "Export to Excel",
+            "fa": "خروجی اکسل"
+          }
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "q",
+            "departmentId",
+            "disciplineId"
+          ],
+          "fields": {
+            "departmentId": {
+              "kind": "select",
+              "label": {
+                "en": "Department",
+                "fa": "دپارتمان"
+              },
+              "name": "departmentId",
+              "options": [],
+              "value": "{{params.departmentId}}"
+            },
+            "disciplineId": {
+              "kind": "select",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "name": "disciplineId",
+              "options": [],
+              "value": "{{params.disciplineId}}"
+            },
+            "q": {
+              "kind": "text",
+              "label": {
+                "en": "Search",
+                "fa": "جستجو"
+              },
+              "name": "q",
+              "value": "{{params.q}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/employees"
+          }
+        },
+        "import": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/employee-import"
+          }
+        }
+      },
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
+      "route": "employees",
+      "title": {
+        "en": "Employees",
+        "fa": "کارکنان"
+      }
+    },
+    "redirect /employees": {
+      "declared": "/p/employees",
+      "definition": "employees",
+      "goesTo": "/p/employees",
+      "kind": "redirect",
+      "sample": "/employees"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "employees-grid"
+    ],
+    "page": [
+      "employees"
+    ]
+  },
+  "group": "platform/employees",
+  "menus": {
+    "admin.employees": {
+      "kind": "Link",
+      "order": 20,
+      "parent": "admin.sub.org",
+      "rule": "Module:Administration",
+      "titleKey": "Employees",
+      "url": "/p/employees"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/employees-grid": true,
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/employees-grid": true,
+        "/p/employees": true
+      },
+      "menu": {
+        "admin.employees": true
+      },
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/p/employees": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/employees": {
+          "add": true,
+          "employees": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "export": true,
+          "filters": true,
+          "import": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

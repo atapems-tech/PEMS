@@ -1,0 +1,988 @@
+{
+  "addresses": {
+    "/p/settings": {
+      "key": "settings",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "preferences",
+        "administration"
+      ],
+      "parts": {
+        "administration": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[1].cards[0].links[0].href": "/Admin/Users",
+            "blocks[1].cards[1].links[0].href": "/Employee",
+            "blocks[1].cards[2].links[0].href": "/p/departments",
+            "blocks[1].cards[3].links[0].href": "/Discipline",
+            "blocks[1].cards[4].links[0].href": "/p/permission-matrix",
+            "blocks[1].cards[5].links[0].href": "/p/roles",
+            "blocks[1].cards[6].links[0].href": "/p/routing-rules",
+            "blocks[1].cards[7].links[0].href": "/p/audit-log",
+            "blocks[1].cards[8].links[0].href": "/p/storage-providers",
+            "blocks[1].cards[9].links[0].href": "/p/storage-routing"
+          },
+          "visible": "'SystemAdmin' in user.roles or 'EngineeringManager' in user.roles"
+        },
+        "preferences": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[1].cards[0].links[0].href": "/DashboardSettings",
+            "blocks[1].cards[1].links[0].href": "/Culture/SetCulture?culture=en&returnUrl=/p/settings",
+            "blocks[1].cards[1].links[1].href": "/Culture/SetCulture?culture=fa&returnUrl=/p/settings"
+          }
+        }
+      },
+      "route": "settings",
+      "title": {
+        "en": "Settings",
+        "fa": "تنظیمات"
+      }
+    },
+    "redirect /settings": {
+      "declared": "/p/settings",
+      "definition": "settings",
+      "goesTo": "/p/settings",
+      "kind": "redirect",
+      "sample": "/settings"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "page": [
+      "settings"
+    ]
+  },
+  "group": "platform/settings",
+  "menus": {
+    "admin.settings": {
+      "kind": "Link",
+      "order": 10,
+      "parent": "sec.admin",
+      "rule": "Module:Administration",
+      "titleKey": "Settings",
+      "url": "/p/settings"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "administration": true,
+          "preferences": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {
+        "admin.settings": true
+      },
+      "shows": {
+        "/p/settings": {
+          "administration": true,
+          "preferences": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/p/settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/settings": {
+          "preferences": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

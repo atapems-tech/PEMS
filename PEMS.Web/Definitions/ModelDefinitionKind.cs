@@ -8,6 +8,7 @@ namespace PEMS.Web.Definitions;
 /// <see cref="ModelSchemaApplier"/>. Payload: <c>fields</c> (each with <c>slug</c>, <c>type</c>, <c>title</c> in fa and en, and its size), <c>indexes</c>, <c>titleField</c>, <c>workflow</c>.
 /// The model owns every fact about the data; a screen only arranges it. SCRUM-1259: a field may also carry <c>formula</c> (a computed field) and <c>read</c> and <c>write</c> (the roles that may read or
 /// write it), edited by the model designer. SCRUM-1270: a field's <c>shortTitle</c> (fa and en, the header of its list column; the title otherwise), <c>rowAccess</c> (the rows each role sees, as a record type's) and <c>legacy</c> (the record type it was converted from, <see cref="ModelLegacy"/>).
+/// SCRUM-1284: a field's <c>unique</c> and <c>numbering</c>, and the model's <c>unique</c> rules over several fields, checked and read as a record type's.
 /// </summary>
 public sealed class ModelDefinitionKind : IDefinitionKind
 {
@@ -15,9 +16,9 @@ public sealed class ModelDefinitionKind : IDefinitionKind
 
     public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { "text", "number", "decimal", "date", "datetime", "bool", "user", "file", "choice", "status", "lookup" };
 
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy" };
+    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy", "unique" };
     private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal)
-        { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup" };
+        { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering" };
     private static readonly HashSet<string> ChoiceProperties = new(StringComparer.Ordinal) { "slug", "title" };
     private static readonly HashSet<string> IndexProperties = new(StringComparer.Ordinal) { "fields", "unique" };
 
@@ -76,6 +77,9 @@ public sealed class ModelDefinitionKind : IDefinitionKind
                 if (f[access] is { } roles && (roles is not JsonArray roleList || roleList.Count == 0 || roleList.Any(r => KindChecks.Str(r) is not { Length: > 0 and <= 256 })))
                     errors.Add(new(at + "/" + access, "wrong-type", "Def_Err_Type", access + " is a list of role names."));
             if (type is not null) RecordRollups.Validate(f, type, at, errors);   // SCRUM-1260: a total of child rows, as a record type's rollup field
+            // SCRUM-1284: a field that is unique among the rows (true or false), and a numbered text field (not with a formula), as a record type's
+            RecordTypeKind.ValidateUniqueField(f, at, errors);
+            RecordTypeKind.ValidateNumbering(f, type, at, "formula", errors);
             if (type == "text" && maxLength is null && f["multiline"] is JsonValue ml && ml.TryGetValue<bool>(out var multi) && multi && slug is not null) unindexable.Add(slug);
             if (f["choices"] is { } choices)
             {
@@ -101,6 +105,7 @@ public sealed class ModelDefinitionKind : IDefinitionKind
         RecordReminders.Validate(root["reminders"], parsed, errors);
         // SCRUM-1270: the rows each role sees (as a record type's rowAccess), and the record type the model was converted from (its table moves once, ModelSchemaApplier)
         RecordRowAccess.Validate(root["rowAccess"], parsed, errors);
+        RecordTypeKind.ValidateUnique(root["unique"], parsed, errors);   // SCRUM-1284: the unique rules over several fields (system columns included), as a record type's
         ModelLegacy.Validate(root["legacy"], fields.OfType<JsonObject>().Select(f => (Slug: KindChecks.Str(f["slug"]), Type: KindChecks.Str(f["type"]))).Where(f => f.Slug is not null)
             .GroupBy(f => f.Slug!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Type, StringComparer.Ordinal), errors);
 

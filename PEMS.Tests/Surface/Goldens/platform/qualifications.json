@@ -1,0 +1,2499 @@
+{
+  "addresses": {
+    "/a/qualifications-create": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "qualifications-create",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "CreatedDate": "$now",
+          "IsActive": true
+        },
+        "entity": "Qualification",
+        "map": {
+          "description": "Description",
+          "disciplineId": "DisciplineId",
+          "name": "Name"
+        },
+        "required": [
+          "Name"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "Name"
+            ],
+            "message": {
+              "en": "A qualification with this name already exists.",
+              "fa": "صلاحیتی با همین نام از قبل وجود دارد."
+            }
+          }
+        ]
+      },
+      "redirect": "/p/qualifications",
+      "success": {
+        "en": "Qualification created.",
+        "fa": "صلاحیت ایجاد شد."
+      }
+    },
+    "/a/qualifications-edit": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "qualifications-edit",
+      "kind": "action",
+      "parameters": {
+        "entity": "Qualification",
+        "map": {
+          "description": "Description",
+          "disciplineId": "DisciplineId",
+          "name": "Name"
+        },
+        "required": [
+          "Name"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "Name"
+            ],
+            "message": {
+              "en": "A qualification with this name already exists.",
+              "fa": "صلاحیتی با همین نام از قبل وجود دارد."
+            }
+          }
+        ]
+      },
+      "redirect": "/p/qualifications",
+      "success": {
+        "en": "Qualification saved.",
+        "fa": "صلاحیت ذخیره شد."
+      }
+    },
+    "/a/qualifications-toggle": {
+      "handler": "entity.toggle",
+      "handlerGate": true,
+      "key": "qualifications-toggle",
+      "kind": "action",
+      "parameters": {
+        "entity": "Qualification",
+        "property": "IsActive"
+      },
+      "redirect": "/p/qualifications",
+      "success": {
+        "en": "Status updated.",
+        "fa": "وضعیت به‌روز شد."
+      }
+    },
+    "/d/qualifications-grid": {
+      "key": "qualifications-grid",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Qualification",
+        "fields": [
+          "Name",
+          "Description",
+          "IsActive",
+          "DisciplineId"
+        ],
+        "lookups": [
+          {
+            "entity": "Discipline",
+            "foreignKey": "DisciplineId",
+            "label": "Name",
+            "name": "discipline"
+          }
+        ],
+        "search": [
+          "Name",
+          "Description"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/qualifications": {
+      "fieldOrder": [
+        "name",
+        "disciplineId",
+        "description"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "disciplineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Discipline",
+            "fa": "دیسیپلین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "disciplineId",
+          "optionsFrom": "skills-discipline-id-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "qualifications",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/qualifications-create",
+      "title": {
+        "en": "New qualification",
+        "fa": "صلاحیت جدید"
+      }
+    },
+    "/f/qualifications/{id}": {
+      "fieldOrder": [
+        "name",
+        "disciplineId",
+        "description"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "disciplineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Discipline",
+            "fa": "دیسیپلین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "disciplineId",
+          "optionsFrom": "skills-discipline-id-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "qualifications",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/qualifications-edit",
+      "title": {
+        "en": "Edit qualification",
+        "fa": "ویرایش صلاحیت"
+      }
+    },
+    "/p/qualifications": {
+      "key": "qualifications",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "name",
+            "discipline",
+            "description",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/qualifications/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/qualifications-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "discipline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "discipline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/qualifications-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New qualification",
+            "fa": "صلاحیت جدید"
+          },
+          "links": {
+            "href": "/f/qualifications"
+          }
+        }
+      },
+      "route": "qualifications",
+      "template": "entity-list",
+      "title": {
+        "en": "Qualifications",
+        "fa": "صلاحیت‌ها"
+      }
+    },
+    "/p/qualifications-details": {
+      "key": "qualifications-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/p/qualifications"
+          }
+        },
+        "edit": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/f/qualifications/{{params.id|url}}"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "name",
+            "discipline",
+            "description",
+            "isActive"
+          ],
+          "fields": {
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "wide": true
+            },
+            "discipline": {
+              "key": "discipline",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              }
+            },
+            "isActive": {
+              "key": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "type": "bool"
+            },
+            "name": {
+              "key": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              }
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Qualifications details",
+        "fa": "جزئیات صلاحیت‌ها"
+      }
+    },
+    "redirect /qualifications": {
+      "declared": "/p/qualifications",
+      "definition": "qualifications",
+      "goesTo": "/p/qualifications",
+      "kind": "redirect",
+      "sample": "/qualifications"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "qualifications-create",
+      "qualifications-edit",
+      "qualifications-toggle"
+    ],
+    "data-source": [
+      "qualifications-grid"
+    ],
+    "form": [
+      "qualifications"
+    ],
+    "page": [
+      "qualifications"
+    ]
+  },
+  "group": "platform/qualifications",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/qualifications-create": true,
+        "/a/qualifications-edit": true,
+        "/a/qualifications-toggle": true,
+        "/d/qualifications-grid": true,
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/qualifications-create": true,
+        "/a/qualifications-edit": true,
+        "/a/qualifications-toggle": true,
+        "/d/qualifications-grid": true,
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/qualifications-create": true,
+        "/a/qualifications-edit": true,
+        "/a/qualifications-toggle": true,
+        "/d/qualifications-grid": true,
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/qualifications-create": true,
+        "/a/qualifications-edit": true,
+        "/a/qualifications-toggle": true,
+        "/d/qualifications-grid": true,
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/qualifications-grid": true,
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/qualifications": true,
+        "/f/qualifications/{id}": true,
+        "/p/qualifications": true,
+        "/p/qualifications-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/qualifications": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/qualifications-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

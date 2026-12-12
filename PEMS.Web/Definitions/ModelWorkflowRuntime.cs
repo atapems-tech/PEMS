@@ -170,6 +170,20 @@ public static class ModelFlows
     }
 
     /// <summary>
+    /// SCRUM-1283: the part of <see cref="CheckAsync"/> that depends on the user's rights only, no row read: one of the transition's roles (when it names roles), then the permission
+    /// <c>m.x.{transition}</c> with the model's write roles. Null when they may; else why not. <see cref="CheckAsync"/> asks it first, and so does whoever lists who may take a step.
+    /// </summary>
+    public static async Task<TranslatableText?> RefusalAsync(IServiceProvider services, RecordType type, FlowTransition transition, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        if (transition.Roles.Count > 0 && !transition.Roles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)))
+            return Msg("Your role may not take this step.", "نقش شما اجازه‌ی این گام را ندارد.");
+        RecordSql.IsModelKey(type.Key, out var module, out var model);
+        if (!await RecordAccess.CanWriteAsync(services, type, ModelRecords.Permission(module, model, transition.Slug), roles, ct))
+            return Msg("You may not take this step.", "اجازه‌ی این گام را ندارید.");
+        return null;
+    }
+
+    /// <summary>
     /// Whether the user may take <paramref name="transition"/> on <paramref name="row"/>: one of its roles (when it names roles) and the permission <c>m.x.{transition}</c> (else it is not offered), then
     /// SCRUM-1287 separation of duties (<see cref="ModelFlowActors.Refusal"/>), then its condition over record and user (else it is offered but not allowed, with the reason).
     /// <paramref name="parties"/> are the actor's and the initiator's employees; when not given and the step needs them, they are read for the record <c>row["id"]</c>.
@@ -177,11 +191,7 @@ public static class ModelFlows
     public static async Task<FlowCheck> CheckAsync(IServiceProvider services, RecordType type, FlowTransition transition, IReadOnlyDictionary<string, object?> row, IReadOnlyCollection<string> roles,
         string? userName, CancellationToken ct, FlowParties? parties = null)
     {
-        if (transition.Roles.Count > 0 && !transition.Roles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)))
-            return new(false, false, Msg("Your role may not take this step.", "نقش شما اجازه‌ی این گام را ندارد."));
-        RecordSql.IsModelKey(type.Key, out var module, out var model);
-        if (!await RecordAccess.CanWriteAsync(services, type, ModelRecords.Permission(module, model, transition.Slug), roles, ct))
-            return new(false, false, Msg("You may not take this step.", "اجازه‌ی این گام را ندارید."));
+        if (await RefusalAsync(services, type, transition, roles, ct) is { } refused) return new(false, false, refused);
         if (ModelFlowActors.Needs(transition))
         {
             if (parties is null)
@@ -189,7 +199,7 @@ public static class ModelFlows
                 if (ModelFlowActors.Employee(row.GetValueOrDefault("id")) is not { } id || await ForAsync(services, type, ct) is not { } flow) return NotSetUpCheck();
                 parties = await ModelFlowActors.PartiesAsync(services.GetRequiredService<PEMSDbContext>(), flow, type, id, userName, ct);
             }
-            if (ModelFlowActors.Refusal(transition, parties) is { } refused) return refused;
+            if (ModelFlowActors.Refusal(transition, parties) is { } sod) return sod;
         }
         if (transition.Condition is not { Length: > 0 } condition) return FlowCheck.Yes;
         try
@@ -350,8 +360,22 @@ public static class ModelFlows
 /// <c>workflow-action-bar</c> posts it), <c>transition</c> (or <c>actionType</c>), <c>comment</c>. The checks and the move are <see cref="ModelFlows.MoveAsync"/>. Derived for every model with a workflow
 /// as the action <c>m.x.transition</c>; the API posts it as <c>POST /api/m/x/{id}/{transition}</c>.
 /// </summary>
-public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IActionHandler
+public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
 {
+    /// <summary>
+    /// SCRUM-1283: the rights part of the run's check (<see cref="ModelFlows.RefusalAsync"/>) for the posted transition; true when no transition of the model's flow is named (the run refuses that
+    /// for another reason).
+    /// </summary>
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        var slug = (invocation.Values.GetValueOrDefault("transition") is { Length: > 0 } t ? t : invocation.Values.GetValueOrDefault("actionType"))?.Trim();
+        using var scope = ActionScope.Open(scopes);
+        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct);
+        if (type is not { IsModel: true } || await ModelFlows.ForAsync(scope.ServiceProvider, type, ct) is not { } flow) return true;
+        var transition = flow.Transitions.FirstOrDefault(x => string.Equals(x.Slug, slug, StringComparison.Ordinal));
+        return transition is null || await ModelFlows.RefusalAsync(scope.ServiceProvider, type, transition, invocation.Roles, ct) is null;
+    }
+
     public string Key => "workflow.transition";
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
@@ -382,8 +406,11 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IAct
 /// the permission <c>m.x.{transition}</c> allow; one whose condition does not hold is shown disabled with the reason); <c>history</c> (title, detail from → to, actor, comment, when, tone).
 /// Derived for every model with a workflow as the data source <c>m.x.workflow</c>.
 /// </summary>
-public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
 {
+    /// <summary>SCRUM-1283: the read of the record type, as the run checks it once a record is named.</summary>
+    public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
+
     public string Key => "model-workflow";
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
@@ -402,8 +429,9 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDa
         if (part is not null && !RecordWorkflowProvider.Parts.Contains(part)) throw new GridQueryException("part is instance, stages, actions or history.");
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(request.Parameters.GetValueOrDefault("recordType"), ct) ?? throw new GridQueryException("unknown model");
-        if (!await RecordAccess.CanReadAsync(services, type, request.Roles, ct)) throw new UnauthorizedAccessException();
+        var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
+        var type = gated ?? throw new GridQueryException("unknown model");
+        if (!may) throw new UnauthorizedAccessException();
         var flow = await ModelFlows.ForAsync(services, type, ct);
         var field = ModelFlow.StatusField(type);
         if (flow is null || field is null) return ([], 0);

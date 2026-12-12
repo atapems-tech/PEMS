@@ -1,0 +1,2768 @@
+{
+  "addresses": {
+    "/a/database-update-apply": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "database-update-apply",
+      "kind": "action",
+      "parameters": {
+        "action": "Apply",
+        "args": {
+          "performedBy": "context:userName",
+          "trigger": "literal:Admin"
+        },
+        "model": "DatabaseUpdate",
+        "precondition": {
+          "action": "BuildEntitled",
+          "model": "Licence"
+        },
+        "require": {
+          "backupConfirmed": {
+            "en": "Confirm that a database backup has been taken before applying.",
+            "fa": "پیش از اعمال، تأیید کنید که از پایگاه داده نسخه‌ی پشتیبان گرفته شده است."
+          }
+        }
+      },
+      "redirect": "/p/database-update"
+    },
+    "/d/database-update-ownership-grid": {
+      "key": "database-update-ownership-grid",
+      "kind": "data-source",
+      "parameters": {},
+      "permission": "Definitions.View",
+      "provider": "ownership-preflight",
+      "serves": "grid"
+    },
+    "/d/database-update-pending": {
+      "key": "database-update-pending",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Status",
+        "model": "DatabaseUpdate",
+        "path": "PendingMigrations"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/database-update-runs": {
+      "key": "database-update-runs",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Status",
+        "model": "DatabaseUpdate",
+        "path": "RecentRuns"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/database-update-status": {
+      "key": "database-update-status",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Status",
+        "model": "DatabaseUpdate"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/database-update-apply": {
+      "fieldOrder": [
+        "backupConfirmed"
+      ],
+      "fields": {
+        "backupConfirmed": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "I confirm that a database backup has been taken",
+            "fa": "تأیید می‌کنم که از پایگاه داده نسخه‌ی پشتیبان گرفته شده است"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "backupConfirmed",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "database-update-apply",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/database-update-apply",
+      "title": {
+        "en": "Apply database update",
+        "fa": "اعمال به‌روزرسانی پایگاه داده"
+      }
+    },
+    "/f/database-update-apply/{id}": {
+      "fieldOrder": [
+        "backupConfirmed"
+      ],
+      "fields": {
+        "backupConfirmed": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "I confirm that a database backup has been taken",
+            "fa": "تأیید می‌کنم که از پایگاه داده نسخه‌ی پشتیبان گرفته شده است"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "backupConfirmed",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "database-update-apply",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/database-update-apply",
+      "title": {
+        "en": "Apply database update",
+        "fa": "اعمال به‌روزرسانی پایگاه داده"
+      }
+    },
+    "/p/database-update": {
+      "key": "database-update",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "intro",
+        "status",
+        "pending-link",
+        "list",
+        "list.new",
+        "list.grid",
+        "preflight-title",
+        "preflight"
+      ],
+      "parts": {
+        "intro": {
+          "component": "content-blocks"
+        },
+        "list": {
+          "columnOrder": [
+            "startedAtUtc",
+            "trigger",
+            "mode",
+            "fromMigration",
+            "toMigration",
+            "migrationsApplied",
+            "succeeded",
+            "performedBy",
+            "error"
+          ],
+          "columns": {
+            "error": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Error",
+                "fa": "خطا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "error",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "fromMigration": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "From",
+                "fa": "از"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fromMigration",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "migrationsApplied": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Applied",
+                "fa": "اعمال‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "migrationsApplied",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "mode": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Mode",
+                "fa": "حالت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "mode",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "performedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "performedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "startedAtUtc": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Started (UTC)",
+                "fa": "شروع (UTC)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "startedAtUtc",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 170
+            },
+            "succeeded": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Succeeded",
+                "fa": "موفق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "succeeded",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "toMigration": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "To",
+                "fa": "تا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "toMigration",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "trigger": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Trigger",
+                "fa": "آغازگر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "trigger",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "newUrl": "/f/database-update-apply",
+            "url": "/d/database-update-runs"
+          }
+        },
+        "list.grid": {
+          "columnOrder": [
+            "startedAtUtc",
+            "trigger",
+            "mode",
+            "fromMigration",
+            "toMigration",
+            "migrationsApplied",
+            "succeeded",
+            "performedBy",
+            "error"
+          ],
+          "columns": {
+            "error": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Error",
+                "fa": "خطا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "error",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "fromMigration": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "From",
+                "fa": "از"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fromMigration",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "migrationsApplied": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Applied",
+                "fa": "اعمال‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "migrationsApplied",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "mode": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Mode",
+                "fa": "حالت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "mode",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "performedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "performedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "startedAtUtc": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Started (UTC)",
+                "fa": "شروع (UTC)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "startedAtUtc",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 170
+            },
+            "succeeded": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Succeeded",
+                "fa": "موفق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "succeeded",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "toMigration": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "To",
+                "fa": "تا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "toMigration",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "trigger": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Trigger",
+                "fa": "آغازگر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "trigger",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/database-update-runs"
+          }
+        },
+        "list.new": {
+          "component": "button",
+          "label": {
+            "en": "Apply pending updates",
+            "fa": "اعمال به‌روزرسانی‌های در انتظار"
+          },
+          "links": {
+            "href": "/f/database-update-apply"
+          }
+        },
+        "pending-link": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/database-update-pending"
+          }
+        },
+        "preflight": {
+          "columnOrder": [
+            "form",
+            "field",
+            "code",
+            "reason"
+          ],
+          "columns": {
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "field": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Field",
+                "fa": "فیلد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "field",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "form": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Form",
+                "fa": "فرم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "form",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "reason": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reason",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 480
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/database-update-ownership-grid"
+          }
+        },
+        "preflight-title": {
+          "component": "content-blocks"
+        },
+        "status": {
+          "component": "record-view",
+          "fieldOrder": [
+            "state",
+            "summary",
+            "appliedMigrationCount",
+            "knownMigrationCount",
+            "lastAppliedMigration",
+            "latestKnownMigration"
+          ],
+          "fields": {
+            "appliedMigrationCount": {
+              "key": "appliedMigrationCount",
+              "label": {
+                "en": "Migrations applied",
+                "fa": "Migration های اعمال‌شده"
+              }
+            },
+            "knownMigrationCount": {
+              "key": "knownMigrationCount",
+              "label": {
+                "en": "Migrations in this application",
+                "fa": "Migration های این نسخه"
+              }
+            },
+            "lastAppliedMigration": {
+              "key": "lastAppliedMigration",
+              "label": {
+                "en": "Last applied",
+                "fa": "آخرین مورد اعمال‌شده"
+              }
+            },
+            "latestKnownMigration": {
+              "key": "latestKnownMigration",
+              "label": {
+                "en": "Latest in this application",
+                "fa": "آخرین مورد در این نسخه از برنامه"
+              }
+            },
+            "state": {
+              "key": "state",
+              "label": {
+                "en": "State",
+                "fa": "وضعیت"
+              }
+            },
+            "summary": {
+              "key": "summary",
+              "label": {
+                "en": "Summary",
+                "fa": "خلاصه"
+              }
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"status\": the record cannot be read here.": true
+      },
+      "route": "database-update",
+      "title": {
+        "en": "Database update",
+        "fa": "به‌روزرسانی پایگاه داده"
+      }
+    },
+    "/p/database-update-pending": {
+      "key": "database-update-pending",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "value"
+          ],
+          "columns": {
+            "value": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Migration",
+                "fa": "مهاجرت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "value",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 600
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/database-update-pending"
+          }
+        }
+      },
+      "route": "database-update-pending",
+      "template": "entity-list",
+      "title": {
+        "en": "Pending migrations",
+        "fa": "مهاجرت‌های در انتظار"
+      }
+    },
+    "redirect /database-update": {
+      "declared": "/p/database-update",
+      "definition": "database-update",
+      "goesTo": "/p/database-update",
+      "kind": "redirect",
+      "sample": "/database-update"
+    },
+    "redirect /database-update-pending": {
+      "declared": "/p/database-update-pending",
+      "definition": "database-update-pending",
+      "goesTo": "/p/database-update-pending",
+      "kind": "redirect",
+      "sample": "/database-update-pending"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "database-update-apply"
+    ],
+    "data-source": [
+      "database-update-ownership-grid",
+      "database-update-pending",
+      "database-update-runs",
+      "database-update-status"
+    ],
+    "form": [
+      "database-update-apply"
+    ],
+    "page": [
+      "database-update",
+      "database-update-pending"
+    ]
+  },
+  "group": "platform/database",
+  "menus": {
+    "admin.dbupdate": {
+      "kind": "Link",
+      "order": 25,
+      "parent": "admin.sub.monitoring",
+      "rule": "Module:Administration",
+      "titleKey": "Database Update",
+      "url": "/p/database-update"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/database-update-ownership-grid": true,
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/database-update-apply": true,
+        "/d/database-update-ownership-grid": true,
+        "/d/database-update-pending": true,
+        "/d/database-update-runs": true,
+        "/d/database-update-status": true,
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {
+        "admin.dbupdate": true
+      },
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/database-update-apply": true,
+        "/f/database-update-apply/{id}": true,
+        "/p/database-update": true,
+        "/p/database-update-pending": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/database-update": {
+          "intro": true,
+          "list": true,
+          "list.grid": true,
+          "list.new": true,
+          "pending-link": true,
+          "preflight": true,
+          "preflight-title": true,
+          "status": true
+        },
+        "/p/database-update-pending": {
+          "grid": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

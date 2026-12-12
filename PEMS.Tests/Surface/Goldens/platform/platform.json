@@ -1,0 +1,13 @@
+{
+  "addresses": {},
+  "appliers": {},
+  "definitions": {
+    "reference-data": [
+      "platform-reference-data"
+    ]
+  },
+  "group": "platform/platform",
+  "menus": {},
+  "roles": {},
+  "workflows": {}
+}

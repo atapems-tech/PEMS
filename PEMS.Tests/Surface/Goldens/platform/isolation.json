@@ -1,0 +1,2769 @@
+{
+  "addresses": {
+    "/a/isolation-cancel": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "isolation-cancel",
+      "kind": "action",
+      "parameters": {
+        "action": "AdvanceStatus",
+        "args": {
+          "actorEmployeeId": "context:employeeId",
+          "isolationPointId": "field:id",
+          "nextStatus": "literal:Cancelled",
+          "reason": "field:reason"
+        },
+        "model": "Isolation"
+      },
+      "permission": "LOTO.Cancel",
+      "redirect": "/Permit/Details/{permitId}",
+      "success": {
+        "en": "The isolation point was cancelled.",
+        "fa": "نقطه‌ی ایزوله‌سازی لغو شد."
+      }
+    },
+    "/a/isolation-create": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "isolation-create",
+      "kind": "action",
+      "parameters": {
+        "action": "Create",
+        "args": {
+          "energyType": "field:energyType",
+          "equipmentId": "field:equipmentId",
+          "isolationMethod": "field:isolationMethod",
+          "location": "field:location",
+          "normalState": "field:normalState",
+          "permitId": "field:permitId",
+          "requiredIsolationState": "field:requiredIsolationState"
+        },
+        "model": "Isolation"
+      },
+      "permission": "LOTO.Create",
+      "redirect": "/Permit/Details/{permitId}",
+      "success": {
+        "en": "The isolation point was recorded.",
+        "fa": "نقطه‌ی ایزوله‌سازی ثبت شد."
+      }
+    },
+    "/a/isolation-deisolate": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "isolation-deisolate",
+      "kind": "action",
+      "parameters": {
+        "action": "AdvanceStatus",
+        "args": {
+          "actorEmployeeId": "context:employeeId",
+          "isolationPointId": "field:id",
+          "nextStatus": "literal:Deisolated",
+          "reason": "field:reason"
+        },
+        "model": "Isolation"
+      },
+      "permission": "LOTO.Deisolate",
+      "redirect": "/Permit/Details/{permitId}",
+      "success": {
+        "en": "The isolation was removed.",
+        "fa": "ایزوله‌سازی برداشته شد."
+      }
+    },
+    "/a/isolation-mark-isolated": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "isolation-mark-isolated",
+      "kind": "action",
+      "parameters": {
+        "action": "AdvanceStatus",
+        "args": {
+          "actorEmployeeId": "context:employeeId",
+          "isolationPointId": "field:id",
+          "lockNumber": "field:lockNumber",
+          "nextStatus": "literal:Isolated",
+          "reason": "field:reason",
+          "tagNumber": "field:tagNumber"
+        },
+        "model": "Isolation"
+      },
+      "permission": "LOTO.Isolate",
+      "redirect": "/Permit/Details/{permitId}",
+      "success": {
+        "en": "The point was isolated.",
+        "fa": "نقطه ایزوله شد."
+      }
+    },
+    "/a/isolation-verify": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "isolation-verify",
+      "kind": "action",
+      "parameters": {
+        "action": "Verify",
+        "args": {
+          "employeeId": "context:employeeId",
+          "isolationPointId": "field:id",
+          "permitId": "field:permitId",
+          "reason": "field:reason",
+          "userId": "context:userId",
+          "userRoles": "context:roles"
+        },
+        "model": "Isolation"
+      },
+      "permission": "LOTO.Verify",
+      "redirect": "/Permit/Details/{permitId}",
+      "stepUp": true,
+      "success": {
+        "en": "The isolation was verified.",
+        "fa": "ایزوله‌سازی تایید شد."
+      }
+    },
+    "/f/isolation-cancel": {
+      "fieldOrder": [
+        "id",
+        "permitId",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Isolation point id",
+            "fa": "شناسه‌ی نقطه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "isolation-cancel",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/isolation-cancel",
+      "title": {
+        "en": "Cancel the isolation point",
+        "fa": "لغو نقطه‌ی ایزوله‌سازی"
+      }
+    },
+    "/f/isolation-cancel/{id}": {
+      "fieldOrder": [
+        "id",
+        "permitId",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Isolation point id",
+            "fa": "شناسه‌ی نقطه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "isolation-cancel",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/isolation-cancel",
+      "title": {
+        "en": "Cancel the isolation point",
+        "fa": "لغو نقطه‌ی ایزوله‌سازی"
+      }
+    },
+    "/f/isolation-create": {
+      "fieldOrder": [
+        "permitId",
+        "energyType",
+        "location",
+        "normalState",
+        "requiredIsolationState",
+        "isolationMethod"
+      ],
+      "fields": {
+        "energyType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Energy type",
+            "fa": "نوع انرژی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "energyType",
+          "options": [
+            {
+              "label": {
+                "en": "Electrical",
+                "fa": "Electrical"
+              },
+              "value": "Electrical"
+            },
+            {
+              "label": {
+                "en": "Mechanical",
+                "fa": "Mechanical"
+              },
+              "value": "Mechanical"
+            },
+            {
+              "label": {
+                "en": "Hydraulic",
+                "fa": "Hydraulic"
+              },
+              "value": "Hydraulic"
+            },
+            {
+              "label": {
+                "en": "Pneumatic",
+                "fa": "Pneumatic"
+              },
+              "value": "Pneumatic"
+            },
+            {
+              "label": {
+                "en": "Pressure",
+                "fa": "Pressure"
+              },
+              "value": "Pressure"
+            },
+            {
+              "label": {
+                "en": "Steam",
+                "fa": "Steam"
+              },
+              "value": "Steam"
+            },
+            {
+              "label": {
+                "en": "Thermal",
+                "fa": "Thermal"
+              },
+              "value": "Thermal"
+            },
+            {
+              "label": {
+                "en": "Chemical",
+                "fa": "Chemical"
+              },
+              "value": "Chemical"
+            },
+            {
+              "label": {
+                "en": "Gravity",
+                "fa": "Gravity"
+              },
+              "value": "Gravity"
+            },
+            {
+              "label": {
+                "en": "StoredEnergy",
+                "fa": "StoredEnergy"
+              },
+              "value": "StoredEnergy"
+            },
+            {
+              "label": {
+                "en": "ProcessEnergy",
+                "fa": "ProcessEnergy"
+              },
+              "value": "ProcessEnergy"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "isolationMethod": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Method",
+            "fa": "روش"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "isolationMethod",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "location": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Location",
+            "fa": "مکان"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "location",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "normalState": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Normal state",
+            "fa": "وضعیت عادی"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "normalState",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "requiredIsolationState": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Required isolation state",
+            "fa": "وضعیت ایزوله‌ی لازم"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "requiredIsolationState",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "isolation-create",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/isolation-create",
+      "title": {
+        "en": "New isolation point",
+        "fa": "نقطه‌ی ایزوله‌سازی جدید"
+      }
+    },
+    "/f/isolation-create/{id}": {
+      "fieldOrder": [
+        "permitId",
+        "energyType",
+        "location",
+        "normalState",
+        "requiredIsolationState",
+        "isolationMethod"
+      ],
+      "fields": {
+        "energyType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Energy type",
+            "fa": "نوع انرژی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "energyType",
+          "options": [
+            {
+              "label": {
+                "en": "Electrical",
+                "fa": "Electrical"
+              },
+              "value": "Electrical"
+            },
+            {
+              "label": {
+                "en": "Mechanical",
+                "fa": "Mechanical"
+              },
+              "value": "Mechanical"
+            },
+            {
+              "label": {
+                "en": "Hydraulic",
+                "fa": "Hydraulic"
+              },
+              "value": "Hydraulic"
+            },
+            {
+              "label": {
+                "en": "Pneumatic",
+                "fa": "Pneumatic"
+              },
+              "value": "Pneumatic"
+            },
+            {
+              "label": {
+                "en": "Pressure",
+                "fa": "Pressure"
+              },
+              "value": "Pressure"
+            },
+            {
+              "label": {
+                "en": "Steam",
+                "fa": "Steam"
+              },
+              "value": "Steam"
+            },
+            {
+              "label": {
+                "en": "Thermal",
+                "fa": "Thermal"
+              },
+              "value": "Thermal"
+            },
+            {
+              "label": {
+                "en": "Chemical",
+                "fa": "Chemical"
+              },
+              "value": "Chemical"
+            },
+            {
+              "label": {
+                "en": "Gravity",
+                "fa": "Gravity"
+              },
+              "value": "Gravity"
+            },
+            {
+              "label": {
+                "en": "StoredEnergy",
+                "fa": "StoredEnergy"
+              },
+              "value": "StoredEnergy"
+            },
+            {
+              "label": {
+                "en": "ProcessEnergy",
+                "fa": "ProcessEnergy"
+              },
+              "value": "ProcessEnergy"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "isolationMethod": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Method",
+            "fa": "روش"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "isolationMethod",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "location": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Location",
+            "fa": "مکان"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "location",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "normalState": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Normal state",
+            "fa": "وضعیت عادی"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "normalState",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "requiredIsolationState": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Required isolation state",
+            "fa": "وضعیت ایزوله‌ی لازم"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "requiredIsolationState",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "isolation-create",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/isolation-create",
+      "title": {
+        "en": "New isolation point",
+        "fa": "نقطه‌ی ایزوله‌سازی جدید"
+      }
+    },
+    "/f/isolation-deisolate": {
+      "fieldOrder": [
+        "id",
+        "permitId",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Isolation point id",
+            "fa": "شناسه‌ی نقطه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "isolation-deisolate",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/isolation-deisolate",
+      "title": {
+        "en": "De-isolate the point",
+        "fa": "برداشتن ایزوله‌سازی"
+      }
+    },
+    "/f/isolation-deisolate/{id}": {
+      "fieldOrder": [
+        "id",
+        "permitId",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Isolation point id",
+            "fa": "شناسه‌ی نقطه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "isolation-deisolate",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/isolation-deisolate",
+      "title": {
+        "en": "De-isolate the point",
+        "fa": "برداشتن ایزوله‌سازی"
+      }
+    },
+    "/f/isolation-mark-isolated": {
+      "fieldOrder": [
+        "id",
+        "permitId",
+        "lockNumber",
+        "tagNumber",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Isolation point id",
+            "fa": "شناسه‌ی نقطه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "lockNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Lock number",
+            "fa": "شماره‌ی قفل"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "lockNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "tagNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Tag number",
+            "fa": "شماره‌ی تگ"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "tagNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "isolation-mark-isolated",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/isolation-mark-isolated",
+      "title": {
+        "en": "Isolate the point",
+        "fa": "ایزوله کردن نقطه"
+      }
+    },
+    "/f/isolation-mark-isolated/{id}": {
+      "fieldOrder": [
+        "id",
+        "permitId",
+        "lockNumber",
+        "tagNumber",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Isolation point id",
+            "fa": "شناسه‌ی نقطه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "lockNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Lock number",
+            "fa": "شماره‌ی قفل"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "lockNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "tagNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Tag number",
+            "fa": "شماره‌ی تگ"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "tagNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "isolation-mark-isolated",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/isolation-mark-isolated",
+      "title": {
+        "en": "Isolate the point",
+        "fa": "ایزوله کردن نقطه"
+      }
+    },
+    "/f/isolation-verify": {
+      "fieldOrder": [
+        "id",
+        "permitId",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Isolation point id",
+            "fa": "شناسه‌ی نقطه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "isolation-verify",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/isolation-verify",
+      "title": {
+        "en": "Verify the isolation",
+        "fa": "تأیید ایزوله‌سازی"
+      }
+    },
+    "/f/isolation-verify/{id}": {
+      "fieldOrder": [
+        "id",
+        "permitId",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Isolation point id",
+            "fa": "شناسه‌ی نقطه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Permit id",
+            "fa": "شناسه‌ی مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "isolation-verify",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/isolation-verify",
+      "title": {
+        "en": "Verify the isolation",
+        "fa": "تأیید ایزوله‌سازی"
+      }
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "isolation-cancel",
+      "isolation-create",
+      "isolation-deisolate",
+      "isolation-mark-isolated",
+      "isolation-verify"
+    ],
+    "form": [
+      "isolation-cancel",
+      "isolation-create",
+      "isolation-deisolate",
+      "isolation-mark-isolated",
+      "isolation-verify"
+    ]
+  },
+  "group": "platform/isolation",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/isolation-cancel": true,
+        "/a/isolation-create": true,
+        "/a/isolation-deisolate": true,
+        "/a/isolation-mark-isolated": true,
+        "/a/isolation-verify": true,
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/isolation-cancel": true,
+        "/a/isolation-create": true,
+        "/a/isolation-deisolate": true,
+        "/a/isolation-mark-isolated": true,
+        "/a/isolation-verify": true,
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/isolation-cancel": true,
+        "/a/isolation-create": true,
+        "/a/isolation-deisolate": true,
+        "/a/isolation-mark-isolated": true,
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/isolation-cancel": true,
+        "/a/isolation-create": true,
+        "/a/isolation-deisolate": true,
+        "/a/isolation-mark-isolated": true,
+        "/a/isolation-verify": true,
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/isolation-cancel": true,
+        "/f/isolation-cancel/{id}": true,
+        "/f/isolation-create": true,
+        "/f/isolation-create/{id}": true,
+        "/f/isolation-deisolate": true,
+        "/f/isolation-deisolate/{id}": true,
+        "/f/isolation-mark-isolated": true,
+        "/f/isolation-mark-isolated/{id}": true,
+        "/f/isolation-verify": true,
+        "/f/isolation-verify/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

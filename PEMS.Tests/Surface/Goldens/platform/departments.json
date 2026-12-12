@@ -1,0 +1,3084 @@
+{
+  "addresses": {
+    "/a/departments-create": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "departments-create",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "CreatedDate": "$now",
+          "IsActive": true
+        },
+        "entity": "Department",
+        "map": {
+          "code": "Code",
+          "description": "Description",
+          "name": "Name"
+        },
+        "required": [
+          "Name"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "Name"
+            ],
+            "message": {
+              "en": "A department with this name already exists.",
+              "fa": "دپارتمانی با همین نام از قبل وجود دارد."
+            }
+          },
+          {
+            "fields": [
+              "Code"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "A department with this code already exists.",
+              "fa": "دپارتمانی با همین کد از قبل وجود دارد."
+            }
+          }
+        ]
+      },
+      "redirect": "/p/departments",
+      "success": {
+        "en": "Department created.",
+        "fa": "دپارتمان ایجاد شد."
+      }
+    },
+    "/a/departments-edit": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "departments-edit",
+      "kind": "action",
+      "parameters": {
+        "entity": "Department",
+        "map": {
+          "code": "Code",
+          "description": "Description",
+          "name": "Name"
+        },
+        "required": [
+          "Name"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "Name"
+            ],
+            "message": {
+              "en": "A department with this name already exists.",
+              "fa": "دپارتمانی با همین نام از قبل وجود دارد."
+            }
+          },
+          {
+            "fields": [
+              "Code"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "A department with this code already exists.",
+              "fa": "دپارتمانی با همین کد از قبل وجود دارد."
+            }
+          }
+        ]
+      },
+      "redirect": "/p/departments",
+      "success": {
+        "en": "Department saved.",
+        "fa": "دپارتمان ذخیره شد."
+      }
+    },
+    "/a/departments-export": {
+      "handler": "file.export",
+      "handlerGate": true,
+      "key": "departments-export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "code",
+            "header": {
+              "en": "Code",
+              "fa": "کد"
+            }
+          },
+          {
+            "field": "name",
+            "header": {
+              "en": "Name",
+              "fa": "نام"
+            }
+          },
+          {
+            "field": "description",
+            "header": {
+              "en": "Description",
+              "fa": "توضیحات"
+            }
+          },
+          {
+            "field": "isActive",
+            "header": {
+              "en": "Active",
+              "fa": "فعال"
+            }
+          }
+        ],
+        "dataSource": "departments-grid",
+        "fileName": "Departments",
+        "format": "xlsx"
+      }
+    },
+    "/a/departments-import": {
+      "handler": "entity.import",
+      "handlerGate": true,
+      "key": "departments-import",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          "Code",
+          "Name",
+          "Description"
+        ],
+        "defaults": {
+          "CreatedDate": "$now",
+          "IsActive": true
+        },
+        "entity": "Department",
+        "redirect": "/p/departments",
+        "required": [
+          "Name"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "Name"
+            ],
+            "message": {
+              "en": "A department with this name already exists.",
+              "fa": "دپارتمانی با همین نام از قبل وجود دارد."
+            }
+          }
+        ]
+      },
+      "redirect": "/p/departments",
+      "success": {
+        "en": "Import finished.",
+        "fa": "ایمپورت تمام شد."
+      }
+    },
+    "/a/departments-toggle": {
+      "handler": "entity.toggle",
+      "handlerGate": true,
+      "key": "departments-toggle",
+      "kind": "action",
+      "parameters": {
+        "entity": "Department",
+        "property": "IsActive"
+      },
+      "redirect": "/p/departments",
+      "success": {
+        "en": "Status updated.",
+        "fa": "وضعیت به‌روز شد."
+      }
+    },
+    "/d/departments-grid": {
+      "key": "departments-grid",
+      "kind": "data-source",
+      "parameters": {
+        "counts": [
+          {
+            "entity": "Employee",
+            "foreignKey": "DepartmentId",
+            "name": "employees",
+            "where": {
+              "IsActive": true
+            }
+          }
+        ],
+        "entity": "Department",
+        "fields": [
+          "Code",
+          "Name",
+          "Description",
+          "IsActive"
+        ],
+        "search": [
+          "Code",
+          "Name",
+          "Description"
+        ],
+        "sort": [
+          "Name"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/departments": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "description"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "messages": {
+            "pattern": {
+              "en": "The code may only contain letters, digits, hyphen and underscore.",
+              "fa": "کد فقط می‌تواند شامل حروف انگلیسی، عدد، خط تیره و زیرخط باشد."
+            }
+          },
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "platform",
+          "pattern": "[A-Za-z0-9_-]+",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "minLength": 2,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "departments",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/departments-create",
+      "title": {
+        "en": "New department",
+        "fa": "دپارتمان جدید"
+      }
+    },
+    "/f/departments-import": {
+      "fieldOrder": [
+        "file"
+      ],
+      "fields": {
+        "file": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Spreadsheet",
+            "fa": "صفحه‌گسترده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "file",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "departments-import",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/departments-import",
+      "title": {
+        "en": "Import departments (.xlsx: Code, Name, Description)",
+        "fa": "ایمپورت دپارتمان‌ها (xlsx: کد، نام، توضیحات)"
+      }
+    },
+    "/f/departments-import/{id}": {
+      "fieldOrder": [
+        "file"
+      ],
+      "fields": {
+        "file": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Spreadsheet",
+            "fa": "صفحه‌گسترده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "file",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "departments-import",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/departments-import",
+      "title": {
+        "en": "Import departments (.xlsx: Code, Name, Description)",
+        "fa": "ایمپورت دپارتمان‌ها (xlsx: کد، نام، توضیحات)"
+      }
+    },
+    "/f/departments/{id}": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "description"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "messages": {
+            "pattern": {
+              "en": "The code may only contain letters, digits, hyphen and underscore.",
+              "fa": "کد فقط می‌تواند شامل حروف انگلیسی، عدد، خط تیره و زیرخط باشد."
+            }
+          },
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "platform",
+          "pattern": "[A-Za-z0-9_-]+",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "minLength": 2,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "departments",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/departments-edit",
+      "title": {
+        "en": "Edit department",
+        "fa": "ویرایش دپارتمان"
+      }
+    },
+    "/p/departments": {
+      "key": "departments",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "import",
+        "export",
+        "grid"
+      ],
+      "parts": {
+        "export": {
+          "component": "action-button",
+          "label": {
+            "en": "Export",
+            "fa": "خروجی"
+          }
+        },
+        "grid": {
+          "columnOrder": [
+            "code",
+            "name",
+            "description",
+            "employees",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/departments/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/departments-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "employees": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active employees",
+                "fa": "کارکنان فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/p/employees?departmentId={id}",
+              "inlineActions": 1,
+              "key": "employees",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/departments-grid"
+          }
+        },
+        "import": {
+          "component": "button",
+          "label": {
+            "en": "Import",
+            "fa": "ایمپورت"
+          },
+          "links": {
+            "href": "/f/departments-import"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New department",
+            "fa": "دپارتمان جدید"
+          },
+          "links": {
+            "href": "/f/departments"
+          }
+        }
+      },
+      "route": "departments",
+      "template": "entity-list",
+      "title": {
+        "en": "Departments",
+        "fa": "دپارتمان‌ها"
+      }
+    },
+    "/p/departments-details": {
+      "key": "departments-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/p/departments"
+          }
+        },
+        "edit": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/f/departments/{{params.id|url}}"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "code",
+            "name",
+            "description",
+            "employees",
+            "isActive"
+          ],
+          "fields": {
+            "code": {
+              "key": "code",
+              "label": {
+                "en": "Code",
+                "fa": "کد"
+              }
+            },
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "wide": true
+            },
+            "employees": {
+              "key": "employees",
+              "label": {
+                "en": "Active employees",
+                "fa": "کارکنان فعال"
+              },
+              "type": "number"
+            },
+            "isActive": {
+              "key": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "type": "bool"
+            },
+            "name": {
+              "key": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              }
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Departments details",
+        "fa": "جزئیات دپارتمان‌ها"
+      }
+    },
+    "redirect /departments": {
+      "declared": "/p/departments",
+      "definition": "departments",
+      "goesTo": "/p/departments",
+      "kind": "redirect",
+      "sample": "/departments"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "departments-create",
+      "departments-edit",
+      "departments-export",
+      "departments-import",
+      "departments-toggle"
+    ],
+    "data-source": [
+      "departments-grid"
+    ],
+    "form": [
+      "departments",
+      "departments-import"
+    ],
+    "page": [
+      "departments"
+    ]
+  },
+  "group": "platform/departments",
+  "menus": {
+    "admin.departments": {
+      "kind": "Link",
+      "order": 10,
+      "parent": "admin.sub.org",
+      "rule": "Module:Administration",
+      "titleKey": "Departments",
+      "url": "/p/departments"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/departments-create": true,
+        "/a/departments-edit": true,
+        "/a/departments-export": true,
+        "/a/departments-import": true,
+        "/a/departments-toggle": true,
+        "/d/departments-grid": true,
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/departments-create": true,
+        "/a/departments-edit": true,
+        "/a/departments-export": true,
+        "/a/departments-import": true,
+        "/a/departments-toggle": true,
+        "/d/departments-grid": true,
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {
+        "admin.departments": true
+      },
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/departments": true,
+        "/f/departments-import": true,
+        "/f/departments-import/{id}": true,
+        "/f/departments/{id}": true,
+        "/p/departments": true,
+        "/p/departments-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/departments": {
+          "export": true,
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "import": true,
+          "new": true
+        },
+        "/p/departments-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

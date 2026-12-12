@@ -1,0 +1,1830 @@
+{
+  "addresses": {
+    "/d/notifications-grid": {
+      "key": "notifications-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Inbox",
+        "args": {
+          "filter": "param:filter",
+          "userName": "context:userName"
+        },
+        "model": "Notification"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/p/notifications": {
+      "key": "notifications",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "mark-all",
+        "dismiss-all",
+        "inbox"
+      ],
+      "parts": {
+        "dismiss-all": {
+          "component": "action-button",
+          "label": {
+            "en": "Dismiss all",
+            "fa": "رد کردن همه"
+          }
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "filter"
+          ],
+          "fields": {
+            "filter": {
+              "kind": "select",
+              "label": {
+                "en": "Show",
+                "fa": "نمایش"
+              },
+              "name": "filter",
+              "options": [
+                {
+                  "label": {
+                    "en": "Unread",
+                    "fa": "خوانده‌نشده"
+                  },
+                  "value": "unread"
+                },
+                {
+                  "label": {
+                    "en": "Read",
+                    "fa": "خوانده‌شده"
+                  },
+                  "value": "read"
+                },
+                {
+                  "label": {
+                    "en": "Dismissed",
+                    "fa": "ردشده"
+                  },
+                  "value": "dismissed"
+                }
+              ],
+              "value": "{{params.filter}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/notifications"
+          }
+        },
+        "inbox": {
+          "columnOrder": [
+            "title",
+            "message",
+            "createdDate",
+            "status",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/x/notification-open?id={id}",
+                  "values": {}
+                },
+                {
+                  "key": "read",
+                  "label": {
+                    "en": "Mark read",
+                    "fa": "خوانده شد"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/notification-mark-read",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Dismiss this notification?",
+                    "fa": "این اعلان رد شود؟"
+                  },
+                  "key": "dismiss",
+                  "label": {
+                    "en": "Dismiss",
+                    "fa": "رد کردن"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/notification-dismiss",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 220
+            },
+            "createdDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "createdDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "message": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Message",
+                "fa": "پیام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "message",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 420
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/notifications-grid?f.filter={{params.filter|url}}"
+          }
+        },
+        "mark-all": {
+          "component": "action-button",
+          "label": {
+            "en": "Mark all read",
+            "fa": "همه خوانده شد"
+          }
+        }
+      },
+      "route": "notifications",
+      "title": {
+        "en": "Notifications",
+        "fa": "اعلان‌ها"
+      }
+    },
+    "redirect /notifications": {
+      "declared": "/p/notifications",
+      "definition": "notifications",
+      "goesTo": "/p/notifications",
+      "kind": "redirect",
+      "sample": "/notifications"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "notifications-grid"
+    ],
+    "page": [
+      "notifications"
+    ]
+  },
+  "group": "platform/notifications",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/notifications-grid": true,
+        "/p/notifications": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/notifications": {
+          "dismiss-all": true,
+          "filters": true,
+          "inbox": {
+            "dismiss": true,
+            "open": true,
+            "read": true
+          },
+          "mark-all": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

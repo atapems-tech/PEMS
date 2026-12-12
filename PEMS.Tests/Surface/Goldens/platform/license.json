@@ -1,0 +1,2209 @@
+{
+  "addresses": {
+    "/a/license-request": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "license-request",
+      "kind": "action",
+      "parameters": {
+        "action": "CreateRequest",
+        "args": {
+          "customerRef": "field:customerRef",
+          "orderRef": "field:orderRef",
+          "reason": "field:reason",
+          "requestType": "field:requestType"
+        },
+        "model": "Licence"
+      }
+    },
+    "/a/license-upload": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "license-upload",
+      "kind": "action",
+      "parameters": {
+        "action": "Apply",
+        "args": {
+          "file": "file:file"
+        },
+        "model": "Licence",
+        "upload": {
+          "maxFileMb": 1,
+          "profile": "licenceFile"
+        }
+      },
+      "redirect": "/p/license"
+    },
+    "/d/license-status": {
+      "key": "license-status",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Status",
+        "model": "Licence"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/license-request": {
+      "fieldOrder": [
+        "requestType",
+        "customerRef",
+        "orderRef",
+        "reason"
+      ],
+      "fields": {
+        "customerRef": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Customer reference",
+            "fa": "مرجع مشتری"
+          },
+          "labelHidden": false,
+          "maxLength": 64,
+          "multiple": false,
+          "name": "customerRef",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "orderRef": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Order reference",
+            "fa": "مرجع سفارش"
+          },
+          "labelHidden": false,
+          "maxLength": 64,
+          "multiple": false,
+          "name": "orderRef",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "requestType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Request type",
+            "fa": "نوع درخواست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "requestType",
+          "options": [
+            {
+              "label": {
+                "en": "activation",
+                "fa": "activation"
+              },
+              "value": "activation"
+            },
+            {
+              "label": {
+                "en": "renewal",
+                "fa": "renewal"
+              },
+              "value": "renewal"
+            },
+            {
+              "label": {
+                "en": "refresh",
+                "fa": "refresh"
+              },
+              "value": "refresh"
+            },
+            {
+              "label": {
+                "en": "transfer",
+                "fa": "transfer"
+              },
+              "value": "transfer"
+            },
+            {
+              "label": {
+                "en": "restore",
+                "fa": "restore"
+              },
+              "value": "restore"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "license-request",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/license-request",
+      "title": {
+        "en": "Licence request file",
+        "fa": "فایل درخواست مجوز"
+      }
+    },
+    "/f/license-request/{id}": {
+      "fieldOrder": [
+        "requestType",
+        "customerRef",
+        "orderRef",
+        "reason"
+      ],
+      "fields": {
+        "customerRef": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Customer reference",
+            "fa": "مرجع مشتری"
+          },
+          "labelHidden": false,
+          "maxLength": 64,
+          "multiple": false,
+          "name": "customerRef",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "orderRef": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Order reference",
+            "fa": "مرجع سفارش"
+          },
+          "labelHidden": false,
+          "maxLength": 64,
+          "multiple": false,
+          "name": "orderRef",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "requestType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Request type",
+            "fa": "نوع درخواست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "requestType",
+          "options": [
+            {
+              "label": {
+                "en": "activation",
+                "fa": "activation"
+              },
+              "value": "activation"
+            },
+            {
+              "label": {
+                "en": "renewal",
+                "fa": "renewal"
+              },
+              "value": "renewal"
+            },
+            {
+              "label": {
+                "en": "refresh",
+                "fa": "refresh"
+              },
+              "value": "refresh"
+            },
+            {
+              "label": {
+                "en": "transfer",
+                "fa": "transfer"
+              },
+              "value": "transfer"
+            },
+            {
+              "label": {
+                "en": "restore",
+                "fa": "restore"
+              },
+              "value": "restore"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "license-request",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/license-request",
+      "title": {
+        "en": "Licence request file",
+        "fa": "فایل درخواست مجوز"
+      }
+    },
+    "/f/license-upload": {
+      "fieldOrder": [
+        "file"
+      ],
+      "fields": {
+        "file": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Licence file",
+            "fa": "فایل مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "file",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "license-upload",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/license-upload",
+      "title": {
+        "en": "Upload a licence (.pemslic or .zip)",
+        "fa": "بارگذاری مجوز (‎.pemslic یا ‎.zip)"
+      }
+    },
+    "/f/license-upload/{id}": {
+      "fieldOrder": [
+        "file"
+      ],
+      "fields": {
+        "file": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Licence file",
+            "fa": "فایل مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "file",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "license-upload",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/license-upload",
+      "title": {
+        "en": "Upload a licence (.pemslic or .zip)",
+        "fa": "بارگذاری مجوز (‎.pemslic یا ‎.zip)"
+      }
+    },
+    "/p/license": {
+      "key": "license",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "state",
+            "reasons",
+            "licenceType",
+            "edition",
+            "expiresUtc",
+            "daysLeft",
+            "updatesUntil",
+            "installId",
+            "fingerprintShort",
+            "enforce",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "request",
+                  "label": {
+                    "en": "Download a request file",
+                    "fa": "دریافت فایل درخواست"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/license-request",
+                  "values": {}
+                },
+                {
+                  "key": "upload",
+                  "label": {
+                    "en": "Upload a licence",
+                    "fa": "بارگذاری مجوز"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/license-upload",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 320
+            },
+            "daysLeft": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Days left",
+                "fa": "روز باقی‌مانده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "daysLeft",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "number",
+              "width": 110
+            },
+            "edition": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Edition",
+                "fa": "نسخه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "edition",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 120
+            },
+            "enforce": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Enforced",
+                "fa": "اعمال‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "enforce",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "bool",
+              "width": 110
+            },
+            "expiresUtc": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Expires (UTC)",
+                "fa": "انقضا (UTC)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "expiresUtc",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "datetime",
+              "width": 160
+            },
+            "fingerprintShort": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Fingerprint",
+                "fa": "اثر انگشت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fingerprintShort",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            },
+            "installId": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Install id",
+                "fa": "شناسه‌ی نصب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "installId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 260
+            },
+            "licenceType": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "licenceType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 120
+            },
+            "reasons": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Reasons",
+                "fa": "دلایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reasons",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 260
+            },
+            "state": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "State",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "state",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 160
+            },
+            "updatesUntil": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Updates until (UTC)",
+                "fa": "به‌روزرسانی تا (UTC)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "updatesUntil",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "datetime",
+              "width": 170
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/license-status"
+          }
+        }
+      },
+      "route": "license",
+      "template": "entity-list",
+      "title": {
+        "en": "Licence",
+        "fa": "مجوز"
+      }
+    },
+    "redirect /license": {
+      "declared": "/p/license",
+      "definition": "license",
+      "goesTo": "/p/license",
+      "kind": "redirect",
+      "sample": "/license"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "license-request",
+      "license-upload"
+    ],
+    "data-source": [
+      "license-status"
+    ],
+    "form": [
+      "license-request",
+      "license-upload"
+    ],
+    "page": [
+      "license"
+    ]
+  },
+  "group": "platform/license",
+  "menus": {
+    "admin.license": {
+      "kind": "Link",
+      "order": 26,
+      "parent": "admin.sub.monitoring",
+      "rule": "Module:Administration",
+      "titleKey": "Licence",
+      "url": "/p/license"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/license-request": true,
+        "/a/license-upload": true,
+        "/d/license-status": true,
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {
+        "admin.license": true
+      },
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/license-request": true,
+        "/f/license-request/{id}": true,
+        "/f/license-upload": true,
+        "/f/license-upload/{id}": true,
+        "/p/license": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/license": {
+          "grid": {
+            "request": true,
+            "upload": true
+          }
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

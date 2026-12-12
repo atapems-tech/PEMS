@@ -58,4 +58,23 @@ public sealed class SidebarComponentTests
         Assert.Contains("e.key === 'Enter' || e.key === ' '", js);
         Assert.Contains("setAttribute('title'", js);
     }
+
+    [Fact]
+    public void The_rail_and_tree_toggles_are_shell_templates_the_script_clones()
+    {
+        // SCRUM-1280 / SCRUM-1291: pems-sidebar.js builds no markup; the mailbox rail toggle and the side-panel-nav tree toggle are script templates
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "PEMS.UI", "wwwroot", "pems-sidebar.js"))) dir = dir.Parent;
+        var js = File.ReadAllText(Path.Combine(dir!.FullName, "PEMS.UI", "wwwroot", "pems-sidebar.js"));
+        var razor = File.ReadAllText(Path.Combine(dir.FullName, "PEMS.UI", "Components", "PemsScriptTemplates.razor"));
+        Assert.DoesNotContain("createElement", js);
+        foreach (var name in new[] { "mailbox-rail-toggle", "sidenav-tree-toggle" })
+        {
+            Assert.Contains("PemsTemplate.clone('" + name + "')", js);
+            Assert.Contains($"data-pems-template=\"{name}\"", razor);
+        }
+        Assert.Contains("<button type=\"button\" class=\"pems-sidenav__tree-toggle\" aria-expanded=\"true\"><i class=\"bi bi-chevron-down\" aria-hidden=\"true\"></i></button>", razor);
+        Assert.Contains("'باز یا بسته کردن: ' : 'Expand or collapse: '", js);   // fa + en tooltip and aria-label
+        Assert.Contains("pems.sidenav.collapsed", js);   // the remembered open/closed state
+    }
 }

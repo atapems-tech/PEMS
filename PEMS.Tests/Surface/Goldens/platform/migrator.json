@@ -1,0 +1,527 @@
+{
+  "addresses": {
+    "/a/migrator-inspect": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "migrator-inspect",
+      "kind": "action",
+      "parameters": {
+        "action": "Inspect",
+        "args": {
+          "actor": "context:userName",
+          "package": "file:file"
+        },
+        "model": "Migrator",
+        "upload": {
+          "maxFileMb": 100,
+          "profile": "migrationPackage"
+        }
+      },
+      "redirect": "/f/migrator-inspect",
+      "success": {
+        "en": "The package was read.",
+        "fa": "بسته خوانده شد."
+      }
+    },
+    "/a/migrator-run": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "migrator-run",
+      "kind": "action",
+      "parameters": {
+        "action": "Run",
+        "args": {
+          "actor": "context:userName",
+          "confirm": "field:confirm",
+          "package": "file:file"
+        },
+        "model": "Migrator",
+        "upload": {
+          "maxFileMb": 100,
+          "profile": "migrationPackage"
+        }
+      },
+      "redirect": "/p/migrator-history",
+      "success": {
+        "en": "The package was run.",
+        "fa": "بسته اجرا شد."
+      }
+    },
+    "/d/migrator-history-grid": {
+      "key": "migrator-history-grid",
+      "kind": "data-source",
+      "parameters": {},
+      "permission": "Definitions.Create",
+      "provider": "migrator-history",
+      "providerRoles": [
+        "SystemAdmin"
+      ],
+      "serves": "grid"
+    },
+    "/f/migrator-inspect": {
+      "fieldOrder": [
+        "file"
+      ],
+      "fields": {
+        "file": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Package (.zip)",
+            "fa": "بسته (‎.zip)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "file",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "migrator-inspect",
+      "kind": "form",
+      "mode": "create",
+      "permission": "Definitions.Create",
+      "submits": "/a/migrator-inspect",
+      "title": {
+        "en": "Migrator center: inspect a package",
+        "fa": "مرکز مهاجرت: بررسی بسته"
+      }
+    },
+    "/f/migrator-inspect/{id}": {
+      "fieldOrder": [
+        "file"
+      ],
+      "fields": {
+        "file": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Package (.zip)",
+            "fa": "بسته (‎.zip)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "file",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "migrator-inspect",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "Definitions.Create",
+      "submits": "/a/migrator-inspect",
+      "title": {
+        "en": "Migrator center: inspect a package",
+        "fa": "مرکز مهاجرت: بررسی بسته"
+      }
+    },
+    "/f/migrator-run": {
+      "fieldOrder": [
+        "file",
+        "confirm"
+      ],
+      "fields": {
+        "confirm": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "I confirm that this run changes the database (a backup is taken first when it is configured)",
+            "fa": "تأیید می‌کنم که این اجرا پایگاه داده را تغییر می‌دهد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "confirm",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "file": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Package (.zip)",
+            "fa": "بسته (‎.zip)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "file",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "migrator-run",
+      "kind": "form",
+      "mode": "create",
+      "permission": "Definitions.Create",
+      "submits": "/a/migrator-run",
+      "title": {
+        "en": "Run a package (inspect it first; the run changes the database)",
+        "fa": "اجرای بسته (نخست بررسی کنید؛ اجرا پایگاه داده را تغییر می‌دهد)"
+      }
+    },
+    "/f/migrator-run/{id}": {
+      "fieldOrder": [
+        "file",
+        "confirm"
+      ],
+      "fields": {
+        "confirm": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "I confirm that this run changes the database (a backup is taken first when it is configured)",
+            "fa": "تأیید می‌کنم که این اجرا پایگاه داده را تغییر می‌دهد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "confirm",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "file": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Package (.zip)",
+            "fa": "بسته (‎.zip)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "file",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "migrator-run",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "Definitions.Create",
+      "submits": "/a/migrator-run",
+      "title": {
+        "en": "Run a package (inspect it first; the run changes the database)",
+        "fa": "اجرای بسته (نخست بررسی کنید؛ اجرا پایگاه داده را تغییر می‌دهد)"
+      }
+    },
+    "/p/migrator-history": {
+      "key": "migrator-history",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "at",
+            "kind",
+            "version",
+            "result",
+            "summary",
+            "backup",
+            "by",
+            "hash"
+          ],
+          "columns": {
+            "at": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Run (UTC)",
+                "fa": "اجرا (UTC)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "at",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 170
+            },
+            "backup": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Backup point",
+                "fa": "نقطه پشتیبان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "backup",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "by": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "by",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "hash": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Package",
+                "fa": "بسته"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "hash",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "kind": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Kind",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "kind",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            },
+            "result": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Result",
+                "fa": "نتیجه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "result",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "summary": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "What it did",
+                "fa": "نتیجه کار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "summary",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 420
+            },
+            "version": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "version",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/migrator-history-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "Run a package",
+            "fa": "اجرای بسته"
+          },
+          "links": {
+            "href": "/f/migrator-run"
+          }
+        }
+      },
+      "permission": "Definitions.Create",
+      "route": "migrator-history",
+      "template": "entity-list",
+      "title": {
+        "en": "Migrator center history",
+        "fa": "تاریخچه مرکز مهاجرت"
+      }
+    },
+    "redirect /migrator-history": {
+      "declared": "/p/migrator-history",
+      "definition": "migrator-history",
+      "goesTo": "/p/migrator-history",
+      "kind": "redirect",
+      "sample": "/migrator-history"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "migrator-inspect",
+      "migrator-run"
+    ],
+    "data-source": [
+      "migrator-history-grid"
+    ],
+    "form": [
+      "migrator-inspect",
+      "migrator-run"
+    ],
+    "page": [
+      "migrator-history"
+    ]
+  },
+  "group": "platform/migrator",
+  "menus": {
+    "definition-studio.migrator": {
+      "kind": "Link",
+      "order": 70,
+      "parent": "definition-studio",
+      "rule": "Module:Administration&Perm:Definitions.Create",
+      "title": {
+        "en": "Migrator center",
+        "fa": "مرکز مهاجرت"
+      },
+      "titleKey": "Migrator center",
+      "url": "/p/migrator-history"
+    }
+  },
+  "roles": {
+    "Definitions.Editor": {
+      "may": {
+        "/f/migrator-inspect": true,
+        "/f/migrator-inspect/{id}": true,
+        "/f/migrator-run": true,
+        "/f/migrator-run/{id}": true,
+        "/p/migrator-history": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/migrator-history": {
+          "grid": true,
+          "new": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/migrator-inspect": true,
+        "/a/migrator-run": true,
+        "/d/migrator-history-grid": true,
+        "/f/migrator-inspect": true,
+        "/f/migrator-inspect/{id}": true,
+        "/f/migrator-run": true,
+        "/f/migrator-run/{id}": true,
+        "/p/migrator-history": true
+      },
+      "menu": {
+        "definition-studio.migrator": true
+      },
+      "shows": {
+        "/p/migrator-history": {
+          "grid": true,
+          "new": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

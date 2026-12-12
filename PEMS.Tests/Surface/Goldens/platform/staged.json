@@ -1,0 +1,14 @@
+{
+  "addresses": {},
+  "appliers": {},
+  "definitions": {
+    "record-type": [
+      "staged-import-batch",
+      "staged-import-row"
+    ]
+  },
+  "group": "platform/staged",
+  "menus": {},
+  "roles": {},
+  "workflows": {}
+}

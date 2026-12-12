@@ -1,0 +1,3874 @@
+{
+  "addresses": {
+    "/p/engineering-dashboard": {
+      "key": "engineering-dashboard",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "h-summary",
+        "t-total",
+        "t-approved",
+        "t-pending",
+        "t-rejected",
+        "t-frozen",
+        "t-overdue",
+        "t-health",
+        "h-quality",
+        "t-first-pass",
+        "t-approved-rate",
+        "h-rejected",
+        "most-rejected",
+        "h-revision",
+        "revision-pressure",
+        "mdr-link",
+        "h-attention",
+        "attention",
+        "h-risk",
+        "discipline-risk"
+      ],
+      "parts": {
+        "attention": {
+          "columnOrder": [
+            "documentNo",
+            "discipline",
+            "reason",
+            "severity",
+            "revisions",
+            "rejections",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/EngineeringDocuments/Details/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 110
+            },
+            "discipline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "discipline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document",
+                "fa": "مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "reason": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reason",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "rejections": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Rejections",
+                "fa": "ردها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rejections",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "revisions": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Revisions",
+                "fa": "بازنگری‌ها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "revisions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "severity": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Severity",
+                "fa": "شدت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "severity",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/eng-dash-attention?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}"
+          }
+        },
+        "discipline-risk": {
+          "columnOrder": [
+            "discipline",
+            "documents",
+            "rejections",
+            "averageRevisions",
+            "riskScore"
+          ],
+          "columns": {
+            "averageRevisions": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Avg revisions",
+                "fa": "میانگین بازنگری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "averageRevisions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "discipline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "discipline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "documents": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Documents",
+                "fa": "مدارک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documents",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "rejections": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Rejections",
+                "fa": "ردها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rejections",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "riskScore": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Risk (0-100)",
+                "fa": "ریسک (۰ تا ۱۰۰)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "riskScore",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 130
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/eng-dash-discipline-risk?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}"
+          }
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "projectId",
+            "disciplineId",
+            "minRevisionCount"
+          ],
+          "fields": {
+            "disciplineId": {
+              "kind": "select",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "name": "disciplineId",
+              "options": [],
+              "value": "{{params.disciplineId}}"
+            },
+            "minRevisionCount": {
+              "kind": "text",
+              "label": {
+                "en": "Min revision count",
+                "fa": "حداقل تعداد بازنگری"
+              },
+              "name": "minRevisionCount",
+              "value": "{{params.minRevisionCount}}"
+            },
+            "projectId": {
+              "kind": "select",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "name": "projectId",
+              "options": [],
+              "value": "{{params.projectId}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/engineering-dashboard"
+          }
+        },
+        "h-attention": {
+          "component": "content-blocks"
+        },
+        "h-quality": {
+          "component": "content-blocks"
+        },
+        "h-rejected": {
+          "component": "content-blocks"
+        },
+        "h-revision": {
+          "component": "content-blocks"
+        },
+        "h-risk": {
+          "component": "content-blocks"
+        },
+        "h-summary": {
+          "component": "content-blocks"
+        },
+        "mdr-link": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/eng-docs?minRevisionCount={{params.minRevisionCount|url}}"
+          }
+        },
+        "most-rejected": {
+          "columnOrder": [
+            "documentNo",
+            "discipline",
+            "vendor",
+            "status",
+            "rejections",
+            "revisions",
+            "firstPass",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/EngineeringDocuments/Details/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 110
+            },
+            "discipline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "discipline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document",
+                "fa": "مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "firstPass": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "First pass",
+                "fa": "تأیید در اولین بار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "firstPass",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "rejections": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Rejections",
+                "fa": "ردها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rejections",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "revisions": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Revisions",
+                "fa": "بازنگری‌ها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "revisions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "vendor": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vendor",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/eng-dash-most-rejected?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}"
+          }
+        },
+        "revision-pressure": {
+          "columnOrder": [
+            "documentNo",
+            "discipline",
+            "vendor",
+            "status",
+            "rejections",
+            "revisions",
+            "firstPass",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/EngineeringDocuments/Details/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 110
+            },
+            "discipline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "discipline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document",
+                "fa": "مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "firstPass": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "First pass",
+                "fa": "تأیید در اولین بار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "firstPass",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "rejections": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Rejections",
+                "fa": "ردها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rejections",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "revisions": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Revisions",
+                "fa": "بازنگری‌ها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "revisions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "vendor": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vendor",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/eng-dash-revision-pressure?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}"
+          }
+        },
+        "t-approved": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Approved",
+            "fa": "تأیید شده"
+          }
+        },
+        "t-approved-rate": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Approved rate",
+            "fa": "نرخ تأیید"
+          }
+        },
+        "t-first-pass": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "First-pass approval rate",
+            "fa": "نرخ تأیید در اولین بار"
+          }
+        },
+        "t-frozen": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Frozen",
+            "fa": "منجمد"
+          }
+        },
+        "t-health": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Engineering health (0-100)",
+            "fa": "سلامت مهندسی (۰ تا ۱۰۰)"
+          }
+        },
+        "t-overdue": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Delayed",
+            "fa": "دارای تأخیر"
+          }
+        },
+        "t-pending": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Pending review",
+            "fa": "در انتظار بررسی"
+          }
+        },
+        "t-rejected": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Rejected",
+            "fa": "ردشده"
+          }
+        },
+        "t-total": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Total",
+            "fa": "کل"
+          }
+        }
+      },
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true,
+        "Instance \"t-approved\": the record cannot be read here.": true,
+        "Instance \"t-approved-rate\": the record cannot be read here.": true,
+        "Instance \"t-first-pass\": the record cannot be read here.": true,
+        "Instance \"t-frozen\": the record cannot be read here.": true,
+        "Instance \"t-health\": the record cannot be read here.": true,
+        "Instance \"t-overdue\": the record cannot be read here.": true,
+        "Instance \"t-pending\": the record cannot be read here.": true,
+        "Instance \"t-rejected\": the record cannot be read here.": true,
+        "Instance \"t-total\": the record cannot be read here.": true
+      },
+      "route": "engineering-dashboard",
+      "title": {
+        "en": "Engineering Dashboard",
+        "fa": "داشبورد مهندسی"
+      }
+    },
+    "redirect /engineering-dashboard": {
+      "declared": "/p/engineering-dashboard",
+      "definition": "engineering-dashboard",
+      "goesTo": "/p/engineering-dashboard",
+      "kind": "redirect",
+      "sample": "/engineering-dashboard"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "page": [
+      "engineering-dashboard"
+    ],
+    "permission-set": [
+      "engineering-documents-discipline-access",
+      "engineering-documents-governance"
+    ]
+  },
+  "group": "platform/engineering",
+  "menus": {
+    "eng.dashboard": {
+      "kind": "Link",
+      "order": 10,
+      "parent": "sec.eng",
+      "rule": "Always",
+      "titleKey": "EngineeringDashboard",
+      "url": "/p/engineering-dashboard"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {
+        "eng.dashboard": true
+      },
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {
+        "eng.dashboard": true
+      },
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {
+        "eng.dashboard": true
+      },
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {
+        "eng.dashboard": true
+      },
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {
+        "eng.dashboard": true
+      },
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {
+        "eng.dashboard": true
+      },
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/p/engineering-dashboard": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/engineering-dashboard": {
+          "attention": {
+            "open": true
+          },
+          "discipline-risk": true,
+          "filters": true,
+          "h-attention": true,
+          "h-quality": true,
+          "h-rejected": true,
+          "h-revision": true,
+          "h-risk": true,
+          "h-summary": true,
+          "mdr-link": true,
+          "most-rejected": {
+            "open": true
+          },
+          "revision-pressure": {
+            "open": true
+          },
+          "t-approved": true,
+          "t-approved-rate": true,
+          "t-first-pass": true,
+          "t-frozen": true,
+          "t-health": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-rejected": true,
+          "t-total": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

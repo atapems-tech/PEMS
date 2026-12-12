@@ -1,0 +1,2532 @@
+{
+  "addresses": {
+    "/a/skills-create": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "skills-create",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "CreatedDate": "$now",
+          "IsActive": true
+        },
+        "entity": "Skill",
+        "map": {
+          "description": "Description",
+          "disciplineId": "DisciplineId",
+          "name": "Name"
+        },
+        "required": [
+          "Name"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "Name"
+            ],
+            "message": {
+              "en": "A skill with this name already exists.",
+              "fa": "مهارتی با همین نام از قبل وجود دارد."
+            }
+          }
+        ]
+      },
+      "redirect": "/p/skills",
+      "success": {
+        "en": "Skill created.",
+        "fa": "مهارت ایجاد شد."
+      }
+    },
+    "/a/skills-edit": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "skills-edit",
+      "kind": "action",
+      "parameters": {
+        "entity": "Skill",
+        "map": {
+          "description": "Description",
+          "disciplineId": "DisciplineId",
+          "name": "Name"
+        },
+        "required": [
+          "Name"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "Name"
+            ],
+            "message": {
+              "en": "A skill with this name already exists.",
+              "fa": "مهارتی با همین نام از قبل وجود دارد."
+            }
+          }
+        ]
+      },
+      "redirect": "/p/skills",
+      "success": {
+        "en": "Skill saved.",
+        "fa": "مهارت ذخیره شد."
+      }
+    },
+    "/a/skills-toggle": {
+      "handler": "entity.toggle",
+      "handlerGate": true,
+      "key": "skills-toggle",
+      "kind": "action",
+      "parameters": {
+        "entity": "Skill",
+        "property": "IsActive"
+      },
+      "redirect": "/p/skills",
+      "success": {
+        "en": "Status updated.",
+        "fa": "وضعیت به‌روز شد."
+      }
+    },
+    "/d/skills-discipline-id-options": {
+      "key": "skills-discipline-id-options",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "Discipline",
+        "label": "Name",
+        "value": "DisciplineId"
+      },
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/skills-grid": {
+      "key": "skills-grid",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Skill",
+        "fields": [
+          "Name",
+          "Description",
+          "IsActive",
+          "DisciplineId"
+        ],
+        "lookups": [
+          {
+            "entity": "Discipline",
+            "foreignKey": "DisciplineId",
+            "label": "Name",
+            "name": "discipline"
+          }
+        ],
+        "search": [
+          "Name",
+          "Description"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/skills": {
+      "fieldOrder": [
+        "name",
+        "disciplineId",
+        "description"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "disciplineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Discipline",
+            "fa": "دیسیپلین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "disciplineId",
+          "optionsFrom": "skills-discipline-id-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "skills",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/skills-create",
+      "title": {
+        "en": "New skill",
+        "fa": "مهارت جدید"
+      }
+    },
+    "/f/skills/{id}": {
+      "fieldOrder": [
+        "name",
+        "disciplineId",
+        "description"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "disciplineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Discipline",
+            "fa": "دیسیپلین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "disciplineId",
+          "optionsFrom": "skills-discipline-id-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "skills",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/skills-edit",
+      "title": {
+        "en": "Edit skill",
+        "fa": "ویرایش مهارت"
+      }
+    },
+    "/p/skills": {
+      "key": "skills",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "name",
+            "discipline",
+            "description",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/skills/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/skills-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "discipline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "discipline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/skills-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New skill",
+            "fa": "مهارت جدید"
+          },
+          "links": {
+            "href": "/f/skills"
+          }
+        }
+      },
+      "route": "skills",
+      "template": "entity-list",
+      "title": {
+        "en": "Skills",
+        "fa": "مهارت‌ها"
+      }
+    },
+    "/p/skills-details": {
+      "key": "skills-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/p/skills"
+          }
+        },
+        "edit": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/f/skills/{{params.id|url}}"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "name",
+            "discipline",
+            "description",
+            "isActive"
+          ],
+          "fields": {
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "wide": true
+            },
+            "discipline": {
+              "key": "discipline",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              }
+            },
+            "isActive": {
+              "key": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "type": "bool"
+            },
+            "name": {
+              "key": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              }
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Skills details",
+        "fa": "جزئیات مهارت‌ها"
+      }
+    },
+    "redirect /skills": {
+      "declared": "/p/skills",
+      "definition": "skills",
+      "goesTo": "/p/skills",
+      "kind": "redirect",
+      "sample": "/skills"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "skills-create",
+      "skills-edit",
+      "skills-toggle"
+    ],
+    "data-source": [
+      "skills-discipline-id-options",
+      "skills-grid"
+    ],
+    "form": [
+      "skills"
+    ],
+    "page": [
+      "skills"
+    ]
+  },
+  "group": "platform/skills",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/d/skills-discipline-id-options": true,
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/skills-discipline-id-options": true,
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/d/skills-discipline-id-options": true,
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/skills-create": true,
+        "/a/skills-edit": true,
+        "/a/skills-toggle": true,
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/skills-create": true,
+        "/a/skills-edit": true,
+        "/a/skills-toggle": true,
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/skills-discipline-id-options": true,
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/skills-discipline-id-options": true,
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/skills-discipline-id-options": true,
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/skills-discipline-id-options": true,
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/skills-discipline-id-options": true,
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/skills-discipline-id-options": true,
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/skills-create": true,
+        "/a/skills-edit": true,
+        "/a/skills-toggle": true,
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/skills-discipline-id-options": true,
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/skills-discipline-id-options": true,
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/skills-discipline-id-options": true,
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/skills-create": true,
+        "/a/skills-edit": true,
+        "/a/skills-toggle": true,
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/skills-discipline-id-options": true,
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/skills-discipline-id-options": true,
+        "/f/skills": true,
+        "/f/skills/{id}": true,
+        "/p/skills": true,
+        "/p/skills-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/skills": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/skills-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

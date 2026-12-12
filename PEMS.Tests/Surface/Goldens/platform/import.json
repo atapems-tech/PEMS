@@ -1,0 +1,3897 @@
+{
+  "addresses": {
+    "/a/import-preview-commit": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "import-preview-commit",
+      "kind": "action",
+      "parameters": {
+        "action": "Commit",
+        "args": {
+          "token": "field:token"
+        },
+        "model": "ImportPreview",
+        "require": {
+          "confirm": {
+            "en": "Confirm the save first.",
+            "fa": "ابتدا ذخیره را تأیید کنید."
+          }
+        }
+      },
+      "redirect": "/p/import-preview?token={result}",
+      "success": {
+        "en": "The valid rows were saved.",
+        "fa": "ردیف‌های معتبر ذخیره شدند."
+      }
+    },
+    "/a/import-preview-errors": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "import-preview-errors",
+      "kind": "action",
+      "parameters": {
+        "action": "Errors",
+        "args": {
+          "token": "field:token"
+        },
+        "model": "ImportPreview"
+      }
+    },
+    "/d/import-center-grid": {
+      "key": "import-center-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Entries",
+        "args": {
+          "userRoles": "context:roles"
+        },
+        "model": "ImportCenter"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/import-preview-rows": {
+      "key": "import-preview-rows",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Rows",
+        "args": {
+          "token": "param:token"
+        },
+        "model": "ImportPreview"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/import-preview-summary": {
+      "key": "import-preview-summary",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Summary",
+        "args": {
+          "token": "param:token"
+        },
+        "model": "ImportPreview"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/import-preview-commit": {
+      "fieldOrder": [
+        "token",
+        "confirm"
+      ],
+      "fields": {
+        "confirm": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Save the valid rows of the validated file (rejected rows are skipped)",
+            "fa": "ردیف‌های معتبر فایل اعتبارسنجی‌شده ذخیره شوند (ردیف‌های ردشده ثبت نمی‌شوند)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "confirm",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "token": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Preview",
+            "fa": "پیش‌نمایش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "token",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "import-preview-commit",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/import-preview-commit",
+      "title": {
+        "en": "Commit the valid rows",
+        "fa": "ثبت ردیف‌های معتبر"
+      }
+    },
+    "/f/import-preview-commit/{id}": {
+      "fieldOrder": [
+        "token",
+        "confirm"
+      ],
+      "fields": {
+        "confirm": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Save the valid rows of the validated file (rejected rows are skipped)",
+            "fa": "ردیف‌های معتبر فایل اعتبارسنجی‌شده ذخیره شوند (ردیف‌های ردشده ثبت نمی‌شوند)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "confirm",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "token": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Preview",
+            "fa": "پیش‌نمایش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "token",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "import-preview-commit",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/import-preview-commit",
+      "title": {
+        "en": "Commit the valid rows",
+        "fa": "ثبت ردیف‌های معتبر"
+      }
+    },
+    "/f/import-preview-errors": {
+      "fieldOrder": [
+        "token"
+      ],
+      "fields": {
+        "token": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Preview",
+            "fa": "پیش‌نمایش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "token",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "import-preview-errors",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/import-preview-errors",
+      "title": {
+        "en": "Download the error report",
+        "fa": "دریافت گزارش خطا"
+      }
+    },
+    "/f/import-preview-errors/{id}": {
+      "fieldOrder": [
+        "token"
+      ],
+      "fields": {
+        "token": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Preview",
+            "fa": "پیش‌نمایش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "token",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "import-preview-errors",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/import-preview-errors",
+      "title": {
+        "en": "Download the error report",
+        "fa": "دریافت گزارش خطا"
+      }
+    },
+    "/p/import-center": {
+      "key": "import-center",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "intro",
+        "entries"
+      ],
+      "parts": {
+        "entries": {
+          "columnOrder": [
+            "category",
+            "title",
+            "description",
+            "fileTypes",
+            "flow",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "{raw.url}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 110
+            },
+            "category": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Category",
+                "fa": "دسته"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "category",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "What it does",
+                "fa": "توضیح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 420
+            },
+            "fileTypes": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "File types",
+                "fa": "نوع فایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileTypes",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "flow": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Workflow",
+                "fa": "گردش کار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "flow",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 360
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Import",
+                "fa": "ایمپورت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/import-center-grid"
+          }
+        },
+        "intro": {
+          "component": "content-blocks"
+        }
+      },
+      "route": "import-center",
+      "title": {
+        "en": "Import Center",
+        "fa": "مرکز ایمپورت"
+      }
+    },
+    "/p/import-preview": {
+      "key": "import-preview",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "intro",
+        "stage",
+        "read",
+        "accepted",
+        "rejected",
+        "detail",
+        "head",
+        "rows",
+        "links"
+      ],
+      "parts": {
+        "accepted": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Accepted",
+            "fa": "پذیرفته‌شده"
+          }
+        },
+        "detail": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Changes",
+            "fa": "تغییرات"
+          }
+        },
+        "head": {
+          "columnOrder": [
+            "kind",
+            "stage",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "icon": "bi-check2-all",
+                  "key": "commit",
+                  "label": {
+                    "en": "Commit valid rows",
+                    "fa": "ثبت ردیف‌های معتبر"
+                  },
+                  "method": "get",
+                  "showWhen": "row.canCommit == true",
+                  "tone": "secondary",
+                  "url": "/f/import-preview-commit?token={id}",
+                  "values": {}
+                },
+                {
+                  "icon": "bi-download",
+                  "key": "errors",
+                  "label": {
+                    "en": "Error report",
+                    "fa": "گزارش خطا"
+                  },
+                  "method": "get",
+                  "showWhen": "row.hasRejected == true",
+                  "tone": "secondary",
+                  "url": "/f/import-preview-errors?token={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 320
+            },
+            "kind": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Import",
+                "fa": "ورود"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "kind",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "stage": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Stage",
+                "fa": "مرحله"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "stage",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/import-preview-summary?token={{params.token|url}}"
+          }
+        },
+        "intro": {
+          "component": "content-blocks"
+        },
+        "links": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/strategy-import",
+            "blocks[1].href": "/p/organization-import"
+          }
+        },
+        "read": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Rows read",
+            "fa": "ردیف‌های خوانده‌شده"
+          }
+        },
+        "rejected": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Rejected",
+            "fa": "ردشده"
+          }
+        },
+        "rows": {
+          "columnOrder": [
+            "rowNumber",
+            "reference",
+            "status",
+            "messages"
+          ],
+          "columns": {
+            "messages": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Messages",
+                "fa": "پیام‌ها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "messages",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 520
+            },
+            "reference": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reference",
+                "fa": "مرجع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reference",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "rowNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "#",
+                "fa": "#"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rowNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 70
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/import-preview-rows?token={{params.token|url}}"
+          }
+        },
+        "stage": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Stage",
+            "fa": "مرحله"
+          }
+        }
+      },
+      "problems": {
+        "Instance \"accepted\": the record cannot be read here.": true,
+        "Instance \"detail\": the record cannot be read here.": true,
+        "Instance \"read\": the record cannot be read here.": true,
+        "Instance \"rejected\": the record cannot be read here.": true,
+        "Instance \"stage\": the record cannot be read here.": true
+      },
+      "route": "import-preview",
+      "title": {
+        "en": "Import preview",
+        "fa": "پیش‌نمایش ورود"
+      }
+    },
+    "redirect /import-center": {
+      "declared": "/p/import-center",
+      "definition": "import-center",
+      "goesTo": "/p/import-center",
+      "kind": "redirect",
+      "sample": "/import-center"
+    },
+    "redirect /import-preview": {
+      "declared": "/p/import-preview",
+      "definition": "import-preview",
+      "goesTo": "/p/import-preview",
+      "kind": "redirect",
+      "sample": "/import-preview"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "import-preview-commit",
+      "import-preview-errors"
+    ],
+    "data-source": [
+      "import-center-grid",
+      "import-preview-rows",
+      "import-preview-summary"
+    ],
+    "form": [
+      "import-preview-commit",
+      "import-preview-errors"
+    ],
+    "page": [
+      "import-center",
+      "import-preview"
+    ]
+  },
+  "group": "platform/import",
+  "menus": {
+    "importcenter": {
+      "kind": "Link",
+      "order": 40,
+      "rule": "Module:ImportCenter",
+      "titleKey": "IC_Title",
+      "url": "/p/import-center"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {
+        "importcenter": true
+      },
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {
+        "importcenter": true
+      },
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {
+        "importcenter": true
+      },
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {
+        "importcenter": true
+      },
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {
+        "importcenter": true
+      },
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {
+        "importcenter": true
+      },
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {
+        "importcenter": true
+      },
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {
+        "importcenter": true
+      },
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/import-preview-commit": true,
+        "/a/import-preview-errors": true,
+        "/d/import-center-grid": true,
+        "/d/import-preview-rows": true,
+        "/d/import-preview-summary": true,
+        "/f/import-preview-commit": true,
+        "/f/import-preview-commit/{id}": true,
+        "/f/import-preview-errors": true,
+        "/f/import-preview-errors/{id}": true,
+        "/p/import-center": true,
+        "/p/import-preview": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/import-center": {
+          "entries": {
+            "open": true
+          },
+          "intro": true
+        },
+        "/p/import-preview": {
+          "accepted": true,
+          "detail": true,
+          "head": {
+            "commit": true,
+            "errors": true
+          },
+          "intro": true,
+          "links": true,
+          "read": true,
+          "rejected": true,
+          "rows": true,
+          "stage": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

@@ -1,0 +1,1681 @@
+{
+  "addresses": {
+    "/d/security-events-grid": {
+      "key": "security-events-grid",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "SecurityEvent",
+        "fields": [
+          "OccurredAtUtc",
+          "EventType",
+          "Method",
+          "Result",
+          "FailureReason",
+          "ActorUserName",
+          "TargetUserName",
+          "IpAddress",
+          "ForwardedToSiemAt"
+        ],
+        "search": [
+          "EventType",
+          "Method",
+          "FailureReason",
+          "ActorUserName",
+          "TargetUserName"
+        ],
+        "sort": [
+          "-OccurredAtUtc"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/p/security-events": {
+      "key": "security-events",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "occurredAtUtc",
+            "eventType",
+            "method",
+            "result",
+            "failureReason",
+            "actorUserName",
+            "targetUserName",
+            "ipAddress",
+            "forwardedToSiemAt"
+          ],
+          "columns": {
+            "actorUserName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Actor",
+                "fa": "انجام‌دهنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "actorUserName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "eventType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Event",
+                "fa": "رویداد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "eventType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 170
+            },
+            "failureReason": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Failure reason",
+                "fa": "دلیل شکست"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "failureReason",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "forwardedToSiemAt": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Forwarded",
+                "fa": "ارسال‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "forwardedToSiemAt",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 170
+            },
+            "ipAddress": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "IP address",
+                "fa": "نشانی IP"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "ipAddress",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "method": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Method",
+                "fa": "روش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "method",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "occurredAtUtc": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "When (UTC)",
+                "fa": "زمان (UTC)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "occurredAtUtc",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 170
+            },
+            "result": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Result",
+                "fa": "نتیجه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "result",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "targetUserName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Target account",
+                "fa": "حساب هدف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "targetUserName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/security-events-grid"
+          }
+        }
+      },
+      "route": "security-events",
+      "template": "entity-list",
+      "title": {
+        "en": "Security events",
+        "fa": "رویدادهای امنیتی"
+      }
+    },
+    "/p/security-events-details": {
+      "key": "security-events-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/p/security-events"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "occurredAtUtc",
+            "eventType",
+            "method",
+            "result",
+            "failureReason",
+            "actorUserName",
+            "targetUserName",
+            "ipAddress"
+          ],
+          "fields": {
+            "actorUserName": {
+              "key": "actorUserName",
+              "label": {
+                "en": "Actor",
+                "fa": "انجام‌دهنده"
+              }
+            },
+            "eventType": {
+              "key": "eventType",
+              "label": {
+                "en": "Event",
+                "fa": "رویداد"
+              }
+            },
+            "failureReason": {
+              "key": "failureReason",
+              "label": {
+                "en": "Failure reason",
+                "fa": "دلیل شکست"
+              }
+            },
+            "ipAddress": {
+              "key": "ipAddress",
+              "label": {
+                "en": "IP address",
+                "fa": "نشانی IP"
+              }
+            },
+            "method": {
+              "key": "method",
+              "label": {
+                "en": "Method",
+                "fa": "روش"
+              }
+            },
+            "occurredAtUtc": {
+              "key": "occurredAtUtc",
+              "label": {
+                "en": "When (UTC)",
+                "fa": "زمان (UTC)"
+              },
+              "type": "datetime"
+            },
+            "result": {
+              "key": "result",
+              "label": {
+                "en": "Result",
+                "fa": "نتیجه"
+              }
+            },
+            "targetUserName": {
+              "key": "targetUserName",
+              "label": {
+                "en": "Target account",
+                "fa": "حساب هدف"
+              }
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Security events details",
+        "fa": "جزئیات رویدادهای امنیتی"
+      }
+    },
+    "redirect /Admin/SecurityEvents/{*rest}": {
+      "declared": "/p/security-events",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/security-events",
+      "kind": "redirect",
+      "sample": "/Admin/SecurityEvents"
+    },
+    "redirect /security-events": {
+      "declared": "/p/security-events",
+      "definition": "security-events",
+      "goesTo": "/p/security-events",
+      "kind": "redirect",
+      "sample": "/security-events"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "security-events-grid"
+    ],
+    "page": [
+      "security-events"
+    ]
+  },
+  "group": "platform/security",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/security-events-grid": true,
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/p/security-events": true,
+        "/p/security-events-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/security-events": {
+          "grid": true
+        },
+        "/p/security-events-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

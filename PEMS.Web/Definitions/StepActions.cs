@@ -84,8 +84,28 @@ public interface IStepResultKeys
 /// A source is <c>field:name</c> (a posted value), <c>literal:text</c> or <c>step:as.key</c> (a value an earlier step returned). The values every step returned are returned by the action as <c>as.key</c>,
 /// so the redirect of the action definition can use <c>{as.key}</c>. An <c>entity.update</c> or <c>entity.toggle</c> step returns <c>before.X</c> and <c>after.X</c> (SCRUM-1164).
 /// </summary>
-public sealed class StepsAction(IServiceProvider services, IActionTransaction transaction) : IActionHandler
+public sealed class StepsAction(IServiceProvider services, IActionTransaction transaction) : IActionHandler, IAccessGate<ActionInvocation>
 {
+    /// <summary>SCRUM-1283: the run's check of a step's handler roles (a step runs only for a user its handler's roles allow).</summary>
+    private static bool StepAllowed(IActionHandler handler, IReadOnlyCollection<string> roles)
+        => handler.AllowedRoles is null || handler.AllowedRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// SCRUM-1283: the gate of the run: every step's handler roles (<see cref="StepAllowed"/>) and every step's own gate with that step's parameters (the check each step's run makes first).
+    /// A step that names no registered handler is refused for the definition, not the user.
+    /// </summary>
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        var handlers = Handlers();
+        foreach (var node in (invocation.Parameters?["steps"] as JsonArray ?? []).OfType<JsonObject>())
+        {
+            if (DataSourceDefinitionKind.Str(node["handler"]) is not { } key || !handlers.TryGetValue(key, out var handler)) continue;
+            if (!StepAllowed(handler, invocation.Roles)) return false;
+            if (handler is IAccessGate<ActionInvocation> gate && !await gate.MayAsync(invocation with { Parameters = node["parameters"] as JsonObject }, ct)) return false;
+        }
+        return true;
+    }
+
     public const string HandlerKey = "action.steps";
     public const int MaxSteps = 20;
     private static readonly Regex Name = new("^[A-Za-z][A-Za-z0-9_]*$", RegexOptions.Compiled);
@@ -163,7 +183,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
             foreach (var node in steps.OfType<JsonObject>())
             {
                 var handler = handlers[DataSourceDefinitionKind.Str(node["handler"])!];
-                if (handler.AllowedRoles is not null && !handler.AllowedRoles.Any(r => invocation.Roles.Contains(r, StringComparer.OrdinalIgnoreCase)))
+                if (!StepAllowed(handler, invocation.Roles))
                     return ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")));
 
                 var values = new Dictionary<string, string?>(invocation.Values, StringComparer.Ordinal);

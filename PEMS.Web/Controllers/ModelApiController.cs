@@ -25,6 +25,23 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
 {
     private const int MaxBody = 65536;
 
+    /// <summary>
+    /// SCRUM-1283: what each route of this controller runs, by its method name: the grid data source <c>/d/{model}</c> or an action <c>/a/{model}.{verb}</c>, where <c>{model}</c> is the model's
+    /// key <c>m.x</c>. The methods read the key they run from here (<see cref="Runs"/>), so the list is what the API does.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string> Runners = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        [nameof(List)] = "/d/{model}", [nameof(One)] = "/d/{model}", [nameof(Export)] = "/a/{model}.export",
+        [nameof(Create)] = "/a/{model}.save", [nameof(Update)] = "/a/{model}.save", [nameof(Delete)] = "/a/{model}.delete",
+        [nameof(Transition)] = "/a/{model}." + ModelDefaults.TransitionSuffix,
+    };
+
+    /// <summary>SCRUM-1283: the address a route method runs for the model <paramref name="key"/> (<see cref="Runners"/>).</summary>
+    public static string Runs(string method, string key) => Runners[method].Replace("{model}", key, StringComparison.Ordinal);
+
+    /// <summary>The definition key of <see cref="Runs"/> (the address without its host prefix).</summary>
+    private static string KeyRun(string method, string key) => Runs(method, key)[3..];
+
     private List<string> Roles() => User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList();
 
     private static string? KeyOf(string module, string model)
@@ -35,7 +52,7 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
     {
         if (KeyOf(module, model) is not { } key) return NotFound();
         var query = Request.Query.Select(q => new KeyValuePair<string, string?>(q.Key, q.Value.ToString()));
-        return Answer(await data.QueryAsync(key, query, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, Roles(), currentUser.UserName, "core", ct), all: true);
+        return Answer(await data.QueryAsync(KeyRun(nameof(List), key), query, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, Roles(), currentUser.UserName, "core", ct), all: true);
     }
 
     [HttpGet("{id:int:min(1)}")]
@@ -43,7 +60,7 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
     {
         if (KeyOf(module, model) is not { } key) return NotFound();
         var query = new[] { new KeyValuePair<string, string?>("f.id", "eq:" + id.ToString(CultureInfo.InvariantCulture)), new KeyValuePair<string, string?>("pageSize", "1") };
-        return Answer(await data.QueryAsync(key, query, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, Roles(), currentUser.UserName, "core", ct), all: false);
+        return Answer(await data.QueryAsync(KeyRun(nameof(One), key), query, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, Roles(), currentUser.UserName, "core", ct), all: false);
     }
 
     [HttpGet("export")]
@@ -51,7 +68,7 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
     {
         if (KeyOf(module, model) is not { } key) return NotFound();
         var values = Request.Query.Where(q => q.Key.Length <= 64).Take(100).ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.Ordinal);
-        return await RunAsync(key + ".export", values, ct);
+        return await RunAsync(KeyRun(nameof(Export), key), values, ct);
     }
 
     [HttpPost("")]
@@ -61,7 +78,7 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
         if (KeyOf(module, model) is not { } key) return NotFound();
         var values = await ValuesAsync(ct);
         values.Remove("id");   // a new row; the id is the database's
-        return await RunAsync(key + ".save", values, ct);
+        return await RunAsync(KeyRun(nameof(Create), key), values, ct);
     }
 
     [HttpPut("{id:int:min(1)}")]
@@ -71,7 +88,7 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
         if (KeyOf(module, model) is not { } key) return NotFound();
         var values = await ValuesAsync(ct);
         values["id"] = id.ToString(CultureInfo.InvariantCulture);
-        return await RunAsync(key + ".save", values, ct);
+        return await RunAsync(KeyRun(nameof(Update), key), values, ct);
     }
 
     [HttpDelete("{id:int:min(1)}")]
@@ -79,7 +96,7 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
     public async Task<IActionResult> Delete(string module, string model, int id, CancellationToken ct)
     {
         if (KeyOf(module, model) is not { } key) return NotFound();
-        return await RunAsync(key + ".delete", new Dictionary<string, string?>(StringComparer.Ordinal) { ["id"] = id.ToString(CultureInfo.InvariantCulture) }, ct);
+        return await RunAsync(KeyRun(nameof(Delete), key), new Dictionary<string, string?>(StringComparer.Ordinal) { ["id"] = id.ToString(CultureInfo.InvariantCulture) }, ct);
     }
 
     /// <summary>SCRUM-1264: <c>POST /api/m/x/{id}/{transition}</c> takes a transition of the model's workflow (action <c>m.x.transition</c>); the body may carry a <c>comment</c>.</summary>
@@ -91,7 +108,7 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
         var values = await ValuesAsync(ct);
         values["id"] = id.ToString(CultureInfo.InvariantCulture);
         values["transition"] = transition;
-        return await RunAsync(key + "." + ModelDefaults.TransitionSuffix, values, ct);
+        return await RunAsync(KeyRun(nameof(Transition), key), values, ct);
     }
 
     private IActionResult Answer(DataResult result, bool all) => result.Status switch

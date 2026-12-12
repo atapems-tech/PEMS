@@ -14,7 +14,7 @@ namespace PEMS.Web.Definitions;
 // {id} and {field} placeholders). The record type adds its own rules: a required field must have a value, a unique field may not repeat, a value must fit the type, size and range of its field.
 // The posted id names the row for update, delete and toggle. The new row's id is returned as "id", so a following step reads it as step:{as}.id.
 
-public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key) : IActionHandler
+public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key) : IActionHandler, IAccessGate<ActionInvocation>
 {
     public string Key => key;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -56,18 +56,39 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        var p = invocation.Parameters;
-        if (p is null) return NotSetUp();
         using var scope = ActionScope.Open(scopes);
-        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p["recordType"]), ct);
-        if (type is null || RecordSchemaApplier.Usage("action", p, new Dictionary<string, RecordType> { [type.Key] = type }).Any()) return NotSetUp();
+        var (type, gate) = await GateAsync(scope.ServiceProvider, invocation, ct);
+        if (gate.Refusal is { } refused) return refused;
+        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        return await RunAsync(scope.ServiceProvider, db, type!, invocation.Parameters!, invocation, ct);
+    }
+
+    /// <summary>SCRUM-1283: the gate of the run (<see cref="IAccessGate{TRequest}"/>): the same decision <see cref="ExecuteAsync"/> takes before it writes.</summary>
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        return !(await GateAsync(scope.ServiceProvider, invocation, ct)).Gate.Denied;
+    }
+
+    /// <summary>
+    /// SCRUM-1283: the checks before the run, no row read: the record type of the parameters and what the definition may write (else not set up), then the type's write roles and the permission of
+    /// the verb (else denied), then <see cref="GateMoreAsync"/>.
+    /// </summary>
+    private async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
+    {
+        var p = invocation.Parameters;
+        if (p is null) return (null, GateResult.Stop(NotSetUp()));
+        var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p["recordType"]), ct);
+        if (type is null || RecordSchemaApplier.Usage("action", p, new Dictionary<string, RecordType> { [type.Key] = type }).Any()) return (null, GateResult.Stop(NotSetUp()));
         // a definition writes fields and isActive only: the id, the record key and the stamps are the engine's
         var targets = ((p["map"] as JsonObject)?.Select(m => EntityJson.Str(m.Value) ?? "") ?? []).Concat((p["defaults"] as JsonObject)?.Select(d => d.Key) ?? []);
-        if (targets.Any(t => (type.Field(t) is null && t != RecordSql.SystemName(type, "isActive")) || type.Field(t)?.Rollup is not null)) return NotSetUp();   // SCRUM-35: the engine writes a rollup; SCRUM-1258: is-active in a model
-        if (!await RecordAccess.CanWriteAsync(scope.ServiceProvider, type, PermissionOf(type), invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
-        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        return await RunAsync(scope.ServiceProvider, db, type, p, invocation, ct);
+        if (targets.Any(t => (type.Field(t) is null && t != RecordSql.SystemName(type, "isActive")) || type.Field(t)?.Rollup is not null)) return (null, GateResult.Stop(NotSetUp()));   // SCRUM-35: the engine writes a rollup; SCRUM-1258: is-active in a model
+        if (!await RecordAccess.CanWriteAsync(services, type, PermissionOf(type), invocation.Roles, ct)) return (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
+        return (type, await GateMoreAsync(services, type, p, invocation, ct));
     }
+
+    /// <summary>SCRUM-1283: a verb's own checks before its run, no row read (the template list of createFrom); <see cref="GateResult.Pass"/> by default.</summary>
+    protected virtual Task<GateResult> GateMoreAsync(IServiceProvider services, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct) => Task.FromResult(GateResult.Pass);
 
     protected abstract Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct);
 
@@ -321,15 +342,25 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
         return null;
     }
 
-    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
+    /// <summary>SCRUM-1283: the template list must be readable, and the copied fields readable in it and writable in the child (the checks the run made first, moved into the gate).</summary>
+    protected override async Task<GateResult> GateMoreAsync(IServiceProvider services, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        if (p["source"] is not JsonObject source || p["map"] is not JsonObject map) return NotSetUp();
+        if (p["source"] is not JsonObject source || p["map"] is not JsonObject map) return GateResult.Stop(NotSetUp());
         var sourceType = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(source["recordType"]), ct);
-        if (sourceType is null || RecordSchemaApplier.SourceUsage("action", p, new Dictionary<string, RecordType> { [sourceType.Key] = sourceType }).Any()) return NotSetUp();
-        if (!await RecordAccess.CanReadAsync(services, sourceType, invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not read the template list.", "اجازه‌ی خواندن فهرست الگو را ندارید."));
+        if (sourceType is null || RecordSchemaApplier.SourceUsage("action", p, new Dictionary<string, RecordType> { [sourceType.Key] = sourceType }).Any()) return GateResult.Stop(NotSetUp());
+        if (!await RecordAccess.CanReadAsync(services, sourceType, invocation.Roles, ct)) return GateResult.Deny(ActionOutcome.Refused(Msg("You may not read the template list.", "اجازه‌ی خواندن فهرست الگو را ندارید.")));
         // SCRUM-1263: the copied fields are read from the source and written into the child with the user's field roles
         if (map.Any(m => sourceType.Field(m.Key) is { } src && !src.CanRead(invocation.Roles) || type.Field(EntityJson.Str(m.Value)) is { } dst && !dst.CanWrite(invocation.Roles)))
-            return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+            return GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.")));
+        return GateResult.Pass;
+    }
+
+    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
+    {
+        // the gate (GateMoreAsync) has checked the source, the map and the rights
+        var source = (JsonObject)p["source"]!;
+        var map = (JsonObject)p["map"]!;
+        var sourceType = (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(source["recordType"]), ct))!;
 
         object? parentId = null;
         if (EntityJson.Str(p["parent"]) is { } parentName)

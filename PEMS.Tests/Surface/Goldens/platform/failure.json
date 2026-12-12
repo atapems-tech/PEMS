@@ -1,0 +1,1733 @@
+{
+  "addresses": {
+    "/a/failure-mode-create": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "failure-mode-create",
+      "kind": "action",
+      "parameters": {
+        "action": "Create",
+        "args": {
+          "causeIds": "field:causeIds",
+          "code": "field:code",
+          "description": "field:description",
+          "equipmentClassId": "field:equipmentClassId",
+          "isActive": "field:isActive",
+          "name": "field:name",
+          "nameFa": "field:nameFa"
+        },
+        "model": "FailureMode"
+      },
+      "redirect": "/p/failure-mode-catalog",
+      "success": {
+        "en": "Catalogue saved.",
+        "fa": "کاتالوگ ذخیره شد."
+      }
+    },
+    "/a/failure-mode-deactivate": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "failure-mode-deactivate",
+      "kind": "action",
+      "parameters": {
+        "entity": "FailureMode",
+        "map": {
+          "active": "IsActive"
+        },
+        "transform": {
+          "IsActive": [
+            {
+              "expression": "false",
+              "kind": "compute"
+            }
+          ]
+        }
+      },
+      "success": {
+        "en": "Failure mode deactivated.",
+        "fa": "حالت خرابی غیرفعال شد."
+      }
+    },
+    "/a/failure-mode-edit": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "failure-mode-edit",
+      "kind": "action",
+      "parameters": {
+        "action": "Edit",
+        "args": {
+          "causeIds": "field:causeIds",
+          "code": "field:code",
+          "description": "field:description",
+          "equipmentClassId": "field:equipmentClassId",
+          "failureModeId": "field:failureModeId",
+          "isActive": "field:isActive",
+          "name": "field:name",
+          "nameFa": "field:nameFa"
+        },
+        "model": "FailureMode"
+      },
+      "redirect": "/p/failure-mode-catalog",
+      "success": {
+        "en": "Catalogue saved.",
+        "fa": "کاتالوگ ذخیره شد."
+      }
+    },
+    "/a/failure-mode-toggle": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "failure-mode-toggle",
+      "kind": "action",
+      "parameters": {
+        "entity": "FailureMode",
+        "map": {
+          "active": "IsActive"
+        },
+        "required": [
+          "IsActive"
+        ]
+      },
+      "redirect": "/p/failure-mode-catalog",
+      "success": {
+        "en": "Catalogue saved.",
+        "fa": "کاتالوگ ذخیره شد."
+      }
+    },
+    "/d/failure-mode-cause-options": {
+      "key": "failure-mode-cause-options",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "FailureCause",
+        "label": "Name",
+        "orderBy": "Name",
+        "value": "FailureCauseId"
+      },
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/failure-mode-class-filter": {
+      "key": "failure-mode-class-filter",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "EquipmentClass",
+        "fields": [
+          "Name",
+          "Code"
+        ],
+        "labels": [
+          {
+            "name": "label",
+            "template": "{Name} ({Code})"
+          }
+        ],
+        "sort": [
+          "Name"
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/failure-mode-grid": {
+      "key": "failure-mode-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "List",
+        "args": {
+          "classId": "param:classId",
+          "q": "param:q"
+        },
+        "model": "FailureModePage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/failure-mode": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "nameFa",
+        "equipmentClassId",
+        "causeIds",
+        "description",
+        "isActive"
+      ],
+      "fields": {
+        "causeIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Failure causes",
+            "fa": "علل خرابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "causeIds",
+          "optionsFrom": "failure-mode-cause-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "equipmentClassId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Equipment class (empty: all classes)",
+            "fa": "کلاس تجهیز (خالی: همه کلاس‌ها)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentClassId",
+          "optionsFrom": "strategy-bulk-classes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "isActive": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "isActive",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name (English)",
+            "fa": "نام (انگلیسی)"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "nameFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name (Persian)",
+            "fa": "نام (فارسی)"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "nameFa",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "failure-mode",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/failure-mode-create",
+      "title": {
+        "en": "New failure mode",
+        "fa": "حالت خرابی جدید"
+      }
+    },
+    "/f/failure-mode/{id}": {
+      "fieldOrder": [
+        "failureModeId",
+        "code",
+        "name",
+        "nameFa",
+        "equipmentClassId",
+        "causeIds",
+        "description",
+        "isActive"
+      ],
+      "fields": {
+        "causeIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Failure causes",
+            "fa": "علل خرابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "causeIds",
+          "optionsFrom": "failure-mode-cause-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "equipmentClassId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Equipment class (empty: all classes)",
+            "fa": "کلاس تجهیز (خالی: همه کلاس‌ها)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentClassId",
+          "optionsFrom": "strategy-bulk-classes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "failureModeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Id",
+            "fa": "شناسه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "failureModeId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "isActive": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "isActive",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name (English)",
+            "fa": "نام (انگلیسی)"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "nameFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name (Persian)",
+            "fa": "نام (فارسی)"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "nameFa",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "failure-mode",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/failure-mode-edit",
+      "title": {
+        "en": "Edit failure mode",
+        "fa": "ویرایش حالت خرابی"
+      }
+    },
+    "/p/failure-mode-catalog": {
+      "key": "failure-mode-catalog",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "intro",
+        "filters",
+        "catalog",
+        "catalog.new",
+        "catalog.grid"
+      ],
+      "parts": {
+        "catalog": {
+          "columnOrder": [
+            "code",
+            "name",
+            "nameFa",
+            "equipmentClassName",
+            "causes",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/failure-mode?formMode=edit&failureModeId={id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Deactivate this failure mode?",
+                    "fa": "این حالت خرابی غیرفعال شود؟"
+                  },
+                  "key": "deactivate",
+                  "label": {
+                    "en": "Deactivate",
+                    "fa": "غیرفعال‌سازی"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/failure-mode-deactivate",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 150
+            },
+            "causes": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Failure causes",
+                "fa": "علل خرابی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "causes",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "equipmentClassName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment class",
+                "fa": "کلاس تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentClassName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Failure mode",
+                "fa": "حالت خرابی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "nameFa": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name (fa)",
+                "fa": "نام (فارسی)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "nameFa",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "newUrl": "/f/failure-mode",
+            "url": "/d/failure-mode-grid?f.classId={{params.classId|url}}&f.q={{params.q|url}}"
+          }
+        },
+        "catalog.grid": {
+          "columnOrder": [
+            "code",
+            "name",
+            "nameFa",
+            "equipmentClassName",
+            "causes",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/failure-mode?formMode=edit&failureModeId={id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Deactivate this failure mode?",
+                    "fa": "این حالت خرابی غیرفعال شود؟"
+                  },
+                  "key": "deactivate",
+                  "label": {
+                    "en": "Deactivate",
+                    "fa": "غیرفعال‌سازی"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/failure-mode-deactivate",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 150
+            },
+            "causes": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Failure causes",
+                "fa": "علل خرابی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "causes",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "equipmentClassName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment class",
+                "fa": "کلاس تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentClassName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Failure mode",
+                "fa": "حالت خرابی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "nameFa": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name (fa)",
+                "fa": "نام (فارسی)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "nameFa",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/failure-mode-grid?f.classId={{params.classId|url}}&f.q={{params.q|url}}"
+          }
+        },
+        "catalog.new": {
+          "component": "button",
+          "label": {
+            "en": "New failure mode",
+            "fa": "حالت خرابی جدید"
+          },
+          "links": {
+            "href": "/f/failure-mode"
+          }
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "q",
+            "classId"
+          ],
+          "fields": {
+            "classId": {
+              "kind": "select",
+              "label": {
+                "en": "Equipment class",
+                "fa": "کلاس تجهیز"
+              },
+              "name": "classId",
+              "value": "{{params.classId}}"
+            },
+            "q": {
+              "kind": "text",
+              "label": {
+                "en": "Search",
+                "fa": "جستجو"
+              },
+              "name": "q",
+              "value": "{{params.q}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/failure-mode-catalog"
+          }
+        },
+        "intro": {
+          "component": "content-blocks"
+        }
+      },
+      "permission": "MaintenanceMasterData.View",
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
+      "route": "failure-mode-catalog",
+      "title": {
+        "en": "Failure mode catalogue",
+        "fa": "کاتالوگ حالت‌های خرابی"
+      }
+    },
+    "redirect /FailureModeCatalog/Edit": {
+      "declared": "/f/failure-mode",
+      "definition": "legacy-redirects",
+      "goesTo": "/f/failure-mode",
+      "kind": "redirect",
+      "sample": "/FailureModeCatalog/Edit"
+    },
+    "redirect /FailureModeCatalog/Edit/{id}": {
+      "declared": "/f/failure-mode?formMode=edit&failureModeId={id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/f/failure-mode?formMode=edit&failureModeId=1",
+      "kind": "redirect",
+      "sample": "/FailureModeCatalog/Edit/1"
+    },
+    "redirect /failure-mode-catalog": {
+      "declared": "/p/failure-mode-catalog",
+      "definition": "failure-mode-catalog",
+      "goesTo": "/p/failure-mode-catalog",
+      "kind": "redirect",
+      "sample": "/failure-mode-catalog"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "failure-mode-create",
+      "failure-mode-deactivate",
+      "failure-mode-edit",
+      "failure-mode-toggle"
+    ],
+    "data-source": [
+      "failure-mode-cause-options",
+      "failure-mode-class-filter",
+      "failure-mode-grid"
+    ],
+    "form": [
+      "failure-mode"
+    ],
+    "page": [
+      "failure-mode-catalog"
+    ]
+  },
+  "group": "platform/failure",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/failure-mode-cause-options": true,
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/failure-mode-create": true,
+        "/a/failure-mode-deactivate": true,
+        "/a/failure-mode-edit": true,
+        "/a/failure-mode-toggle": true,
+        "/d/failure-mode-cause-options": true,
+        "/d/failure-mode-class-filter": true,
+        "/d/failure-mode-grid": true,
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true,
+        "/p/failure-mode-catalog": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/failure-mode-catalog": {
+          "catalog": {
+            "deactivate": true,
+            "edit": true
+          },
+          "catalog.grid": {
+            "deactivate": true,
+            "edit": true
+          },
+          "catalog.new": true,
+          "filters": true,
+          "intro": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/failure-mode-create": true,
+        "/a/failure-mode-deactivate": true,
+        "/a/failure-mode-edit": true,
+        "/a/failure-mode-toggle": true,
+        "/d/failure-mode-cause-options": true,
+        "/d/failure-mode-class-filter": true,
+        "/d/failure-mode-grid": true,
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true,
+        "/p/failure-mode-catalog": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/failure-mode-catalog": {
+          "catalog": {
+            "deactivate": true,
+            "edit": true
+          },
+          "catalog.grid": {
+            "deactivate": true,
+            "edit": true
+          },
+          "catalog.new": true,
+          "filters": true,
+          "intro": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/failure-mode-cause-options": true,
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/failure-mode-cause-options": true,
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/failure-mode-cause-options": true,
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/failure-mode-cause-options": true,
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/failure-mode-cause-options": true,
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/failure-mode-cause-options": true,
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/failure-mode-create": true,
+        "/a/failure-mode-deactivate": true,
+        "/a/failure-mode-edit": true,
+        "/a/failure-mode-toggle": true,
+        "/d/failure-mode-cause-options": true,
+        "/d/failure-mode-class-filter": true,
+        "/d/failure-mode-grid": true,
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true,
+        "/p/failure-mode-catalog": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/failure-mode-catalog": {
+          "catalog": {
+            "deactivate": true,
+            "edit": true
+          },
+          "catalog.grid": {
+            "deactivate": true,
+            "edit": true
+          },
+          "catalog.new": true,
+          "filters": true,
+          "intro": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/failure-mode-cause-options": true,
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/failure-mode-create": true,
+        "/a/failure-mode-deactivate": true,
+        "/a/failure-mode-edit": true,
+        "/a/failure-mode-toggle": true,
+        "/d/failure-mode-cause-options": true,
+        "/d/failure-mode-class-filter": true,
+        "/d/failure-mode-grid": true,
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true,
+        "/p/failure-mode-catalog": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/failure-mode-catalog": {
+          "catalog": {
+            "deactivate": true,
+            "edit": true
+          },
+          "catalog.grid": {
+            "deactivate": true,
+            "edit": true
+          },
+          "catalog.new": true,
+          "filters": true,
+          "intro": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/failure-mode-cause-options": true,
+        "/d/failure-mode-class-filter": true,
+        "/d/failure-mode-grid": true,
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true,
+        "/p/failure-mode-catalog": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/failure-mode-catalog": {
+          "catalog": {
+            "deactivate": true,
+            "edit": true
+          },
+          "catalog.grid": {
+            "deactivate": true,
+            "edit": true
+          },
+          "catalog.new": true,
+          "filters": true,
+          "intro": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/failure-mode": true,
+        "/f/failure-mode/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

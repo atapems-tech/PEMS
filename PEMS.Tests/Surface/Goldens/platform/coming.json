@@ -1,0 +1,956 @@
+{
+  "addresses": {
+    "/p/coming-soon": {
+      "key": "coming-soon",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "note"
+      ],
+      "parts": {
+        "note": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[3].href": "/p/home"
+          }
+        }
+      },
+      "route": "coming-soon",
+      "title": {
+        "en": "Coming soon",
+        "fa": "به‌زودی"
+      }
+    },
+    "redirect /coming-soon": {
+      "declared": "/p/coming-soon",
+      "definition": "coming-soon",
+      "goesTo": "/p/coming-soon",
+      "kind": "redirect",
+      "sample": "/coming-soon"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "page": [
+      "coming-soon"
+    ]
+  },
+  "group": "platform/coming",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/p/coming-soon": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/coming-soon": {
+          "note": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

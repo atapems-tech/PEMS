@@ -1,0 +1,1656 @@
+{
+  "addresses": {
+    "/a/crew-add-member": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "crew-add-member",
+      "kind": "action",
+      "parameters": {
+        "action": "AddMember",
+        "args": {
+          "crewId": "field:crewId",
+          "employeeId": "context:employeeId",
+          "employeeIdToAdd": "field:employeeIdToAdd",
+          "ip": "context:ip",
+          "roleId": "field:roleId",
+          "userId": "context:userId",
+          "userName": "context:userName",
+          "userRoles": "context:roles"
+        },
+        "model": "CrewAdmin"
+      },
+      "redirect": "/p/crews",
+      "success": {
+        "en": "The member was added.",
+        "fa": "عضو اضافه شد."
+      }
+    },
+    "/a/crew-create": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "crew-create",
+      "kind": "action",
+      "parameters": {
+        "action": "CreateCrew",
+        "args": {
+          "code": "field:code",
+          "employeeId": "context:employeeId",
+          "ip": "context:ip",
+          "name": "field:name",
+          "userId": "context:userId",
+          "userName": "context:userName",
+          "userRoles": "context:roles",
+          "workOrderId": "field:workOrderId"
+        },
+        "model": "CrewAdmin"
+      },
+      "redirect": "/p/crews",
+      "success": {
+        "en": "The crew was created.",
+        "fa": "Crew ساخته شد."
+      }
+    },
+    "/a/crew-remove-member": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "crew-remove-member",
+      "kind": "action",
+      "parameters": {
+        "action": "RemoveMember",
+        "args": {
+          "crewMemberId": "field:crewMemberId",
+          "employeeId": "context:employeeId",
+          "ip": "context:ip",
+          "userId": "context:userId",
+          "userName": "context:userName",
+          "userRoles": "context:roles"
+        },
+        "model": "CrewAdmin"
+      },
+      "redirect": "/p/crews",
+      "success": {
+        "en": "The member was removed from the crew.",
+        "fa": "عضو از Crew خارج شد."
+      }
+    },
+    "/d/crew-employees": {
+      "key": "crew-employees",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "Employee",
+        "label": "{FirstName} {LastName}",
+        "value": "EmployeeId"
+      },
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/crew-list": {
+      "key": "crew-list",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Crews",
+        "model": "CrewAdmin"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/crew-members": {
+      "key": "crew-members",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Members",
+        "model": "CrewAdmin"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/crew-roles": {
+      "key": "crew-roles",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "MaintenanceRole",
+        "label": "Name",
+        "value": "MaintenanceRoleId"
+      },
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/crew-work-orders": {
+      "key": "crew-work-orders",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "WorkOrder",
+        "label": "WorkOrderNumber",
+        "orderBy": "-CreatedDate",
+        "value": "WorkOrderId",
+        "where": {
+          "Status": {
+            "notIn": [
+              "Closed"
+            ]
+          }
+        }
+      },
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/f/crew-add-member": {
+      "fieldOrder": [
+        "crewId",
+        "employeeIdToAdd",
+        "roleId"
+      ],
+      "fields": {
+        "crewId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Crew id",
+            "fa": "شناسه‌ی گروه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "crewId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "employeeIdToAdd": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Person",
+            "fa": "فرد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "employeeIdToAdd",
+          "optionsFrom": "crew-employees",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "roleId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Role",
+            "fa": "نقش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "roleId",
+          "optionsFrom": "crew-roles",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "crew-add-member",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/crew-add-member",
+      "title": {
+        "en": "Add a crew member",
+        "fa": "افزودن عضو"
+      }
+    },
+    "/f/crew-add-member/{id}": {
+      "fieldOrder": [
+        "crewId",
+        "employeeIdToAdd",
+        "roleId"
+      ],
+      "fields": {
+        "crewId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Crew id",
+            "fa": "شناسه‌ی گروه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "crewId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "employeeIdToAdd": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Person",
+            "fa": "فرد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "employeeIdToAdd",
+          "optionsFrom": "crew-employees",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "roleId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Role",
+            "fa": "نقش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "roleId",
+          "optionsFrom": "crew-roles",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "crew-add-member",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/crew-add-member",
+      "title": {
+        "en": "Add a crew member",
+        "fa": "افزودن عضو"
+      }
+    },
+    "/f/crew-create": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "workOrderId"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "workOrderId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Work order (optional)",
+            "fa": "دستورکار (اختیاری)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "workOrderId",
+          "optionsFrom": "crew-work-orders",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "crew-create",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/crew-create",
+      "title": {
+        "en": "New crew",
+        "fa": "گروه جدید"
+      }
+    },
+    "/f/crew-create/{id}": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "workOrderId"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "workOrderId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Work order (optional)",
+            "fa": "دستورکار (اختیاری)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "workOrderId",
+          "optionsFrom": "crew-work-orders",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "crew-create",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/crew-create",
+      "title": {
+        "en": "New crew",
+        "fa": "گروه جدید"
+      }
+    },
+    "/f/crew-remove-member": {
+      "fieldOrder": [
+        "crewMemberId"
+      ],
+      "fields": {
+        "crewMemberId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Member id",
+            "fa": "شناسه‌ی عضو"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "crewMemberId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "crew-remove-member",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/crew-remove-member",
+      "title": {
+        "en": "Remove a crew member",
+        "fa": "خروج عضو"
+      }
+    },
+    "/f/crew-remove-member/{id}": {
+      "fieldOrder": [
+        "crewMemberId"
+      ],
+      "fields": {
+        "crewMemberId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Member id",
+            "fa": "شناسه‌ی عضو"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "crewMemberId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "crew-remove-member",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/crew-remove-member",
+      "title": {
+        "en": "Remove a crew member",
+        "fa": "خروج عضو"
+      }
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "crew-add-member",
+      "crew-create",
+      "crew-remove-member"
+    ],
+    "data-source": [
+      "crew-employees",
+      "crew-list",
+      "crew-members",
+      "crew-roles",
+      "crew-work-orders"
+    ],
+    "form": [
+      "crew-add-member",
+      "crew-create",
+      "crew-remove-member"
+    ]
+  },
+  "group": "platform/crew",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/d/crew-employees": true,
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/crew-employees": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/d/crew-employees": true,
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/crew-add-member": true,
+        "/a/crew-create": true,
+        "/a/crew-remove-member": true,
+        "/d/crew-employees": true,
+        "/d/crew-list": true,
+        "/d/crew-members": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/crew-add-member": true,
+        "/a/crew-create": true,
+        "/a/crew-remove-member": true,
+        "/d/crew-employees": true,
+        "/d/crew-list": true,
+        "/d/crew-members": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/crew-employees": true,
+        "/d/crew-work-orders": true,
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/crew-employees": true,
+        "/d/crew-work-orders": true,
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/crew-employees": true,
+        "/d/crew-work-orders": true,
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/crew-employees": true,
+        "/d/crew-work-orders": true,
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/crew-employees": true,
+        "/d/crew-work-orders": true,
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/crew-employees": true,
+        "/d/crew-work-orders": true,
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/crew-add-member": true,
+        "/a/crew-create": true,
+        "/a/crew-remove-member": true,
+        "/d/crew-employees": true,
+        "/d/crew-list": true,
+        "/d/crew-members": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/crew-employees": true,
+        "/d/crew-work-orders": true,
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/crew-employees": true,
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/d/crew-employees": true,
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/crew-add-member": true,
+        "/a/crew-create": true,
+        "/a/crew-remove-member": true,
+        "/d/crew-employees": true,
+        "/d/crew-list": true,
+        "/d/crew-members": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/d/crew-employees": true,
+        "/d/crew-list": true,
+        "/d/crew-members": true,
+        "/d/crew-roles": true,
+        "/d/crew-work-orders": true,
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/crew-employees": true,
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/crew-add-member": true,
+        "/f/crew-add-member/{id}": true,
+        "/f/crew-create": true,
+        "/f/crew-create/{id}": true,
+        "/f/crew-remove-member": true,
+        "/f/crew-remove-member/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

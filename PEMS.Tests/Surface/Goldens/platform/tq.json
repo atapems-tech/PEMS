@@ -1,0 +1,2421 @@
+{
+  "addresses": {
+    "/a/tq-raise": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "tq-raise",
+      "kind": "action",
+      "parameters": {
+        "action": "Raise",
+        "args": {
+          "actorRoles": "context:roles",
+          "description": "field:description",
+          "disciplineId": "field:disciplineId",
+          "ipAddress": "context:ip",
+          "priority": "field:priority",
+          "projectId": "field:projectId",
+          "queryType": "field:queryType",
+          "raisedByEmployeeId": "context:employeeId",
+          "relatedDocumentId": "field:relatedDocumentId",
+          "relatedEquipmentId": "field:relatedEquipmentId",
+          "requiredResponseDate": "field:requiredResponseDate",
+          "subject": "field:subject",
+          "userAgent": "context:userAgent"
+        },
+        "model": "TechnicalQuery"
+      },
+      "redirect": "/p/technical-queries",
+      "success": {
+        "en": "Raised.",
+        "fa": "ثبت شد."
+      }
+    },
+    "/a/tq-upload-attachment": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "tq-upload-attachment",
+      "kind": "action",
+      "parameters": {
+        "action": "UploadAttachment",
+        "args": {
+          "employeeId": "context:employeeId",
+          "file": "file:file",
+          "fileName": "field:fileName",
+          "technicalQueryId": "field:technicalQueryId"
+        },
+        "model": "TechnicalQueryPage",
+        "upload": {
+          "maxFileMb": 20,
+          "profile": "attachment"
+        }
+      },
+      "redirect": "/TechnicalQuery/Details/{technicalQueryId}",
+      "success": {
+        "en": "The attachment was added.",
+        "fa": "پیوست اضافه شد."
+      }
+    },
+    "/d/tq-attachments": {
+      "key": "tq-attachments",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Attachments",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "TechnicalQueryPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/tq-counts": {
+      "key": "tq-counts",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Counts",
+        "args": {
+          "projectId": "param:projectId",
+          "queryType": "param:queryType",
+          "status": "param:status"
+        },
+        "model": "TechnicalQueryPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/tq-disciplines": {
+      "key": "tq-disciplines",
+      "kind": "data-source",
+      "parameters": {
+        "action": "DisciplineChoices",
+        "label": "label",
+        "model": "TechnicalQueryPage",
+        "value": "value"
+      },
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/tq-head": {
+      "key": "tq-head",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Head",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "TechnicalQueryPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/tq-list": {
+      "key": "tq-list",
+      "kind": "data-source",
+      "parameters": {
+        "action": "List",
+        "args": {
+          "projectId": "param:projectId",
+          "queryType": "param:queryType",
+          "status": "param:status"
+        },
+        "model": "TechnicalQueryPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/tq-projects-filter": {
+      "key": "tq-projects-filter",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Project",
+        "fields": [
+          "ProjectName"
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/tq-raise": {
+      "fieldOrder": [
+        "queryType",
+        "subject",
+        "description",
+        "projectId",
+        "disciplineId",
+        "relatedDocumentId",
+        "relatedEquipmentId",
+        "requiredResponseDate",
+        "priority"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "maxLength": 4000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "disciplineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Discipline",
+            "fa": "دیسیپلین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "disciplineId",
+          "optionsFrom": "tq-disciplines",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "priority": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Priority",
+            "fa": "اولویت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "priority",
+          "options": [
+            {
+              "label": {
+                "en": "Low",
+                "fa": "کم"
+              },
+              "value": "Low"
+            },
+            {
+              "label": {
+                "en": "Normal",
+                "fa": "عادی"
+              },
+              "value": "Normal"
+            },
+            {
+              "label": {
+                "en": "High",
+                "fa": "زیاد"
+              },
+              "value": "High"
+            },
+            {
+              "label": {
+                "en": "Urgent",
+                "fa": "فوری"
+              },
+              "value": "Urgent"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "projectId",
+          "optionsFrom": "report-projects",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "queryType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Type",
+            "fa": "نوع"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "queryType",
+          "options": [
+            {
+              "label": {
+                "en": "TQ",
+                "fa": "TQ"
+              },
+              "value": "TQ"
+            },
+            {
+              "label": {
+                "en": "TSR",
+                "fa": "TSR"
+              },
+              "value": "TSR"
+            },
+            {
+              "label": {
+                "en": "RFI",
+                "fa": "RFI"
+              },
+              "value": "RFI"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "relatedDocumentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Related document id",
+            "fa": "شناسه‌ی سند مرتبط"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "relatedDocumentId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "relatedEquipmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Related equipment id",
+            "fa": "شناسه‌ی تجهیز مرتبط"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "relatedEquipmentId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "requiredResponseDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Required response date",
+            "fa": "تاریخ پاسخ مورد نیاز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "requiredResponseDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "subject": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Subject",
+            "fa": "موضوع"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "subject",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "tq-raise",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/tq-raise",
+      "title": {
+        "en": "New TQ / TSR / RFI",
+        "fa": "TQ / TSR / RFI جدید"
+      }
+    },
+    "/f/tq-raise/{id}": {
+      "fieldOrder": [
+        "queryType",
+        "subject",
+        "description",
+        "projectId",
+        "disciplineId",
+        "relatedDocumentId",
+        "relatedEquipmentId",
+        "requiredResponseDate",
+        "priority"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "maxLength": 4000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "disciplineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Discipline",
+            "fa": "دیسیپلین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "disciplineId",
+          "optionsFrom": "tq-disciplines",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "priority": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Priority",
+            "fa": "اولویت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "priority",
+          "options": [
+            {
+              "label": {
+                "en": "Low",
+                "fa": "کم"
+              },
+              "value": "Low"
+            },
+            {
+              "label": {
+                "en": "Normal",
+                "fa": "عادی"
+              },
+              "value": "Normal"
+            },
+            {
+              "label": {
+                "en": "High",
+                "fa": "زیاد"
+              },
+              "value": "High"
+            },
+            {
+              "label": {
+                "en": "Urgent",
+                "fa": "فوری"
+              },
+              "value": "Urgent"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "projectId",
+          "optionsFrom": "report-projects",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "queryType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Type",
+            "fa": "نوع"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "queryType",
+          "options": [
+            {
+              "label": {
+                "en": "TQ",
+                "fa": "TQ"
+              },
+              "value": "TQ"
+            },
+            {
+              "label": {
+                "en": "TSR",
+                "fa": "TSR"
+              },
+              "value": "TSR"
+            },
+            {
+              "label": {
+                "en": "RFI",
+                "fa": "RFI"
+              },
+              "value": "RFI"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "relatedDocumentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Related document id",
+            "fa": "شناسه‌ی سند مرتبط"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "relatedDocumentId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "relatedEquipmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Related equipment id",
+            "fa": "شناسه‌ی تجهیز مرتبط"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "relatedEquipmentId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "requiredResponseDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Required response date",
+            "fa": "تاریخ پاسخ مورد نیاز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "requiredResponseDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "subject": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Subject",
+            "fa": "موضوع"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "subject",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "tq-raise",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/tq-raise",
+      "title": {
+        "en": "New TQ / TSR / RFI",
+        "fa": "TQ / TSR / RFI جدید"
+      }
+    },
+    "/f/tq-upload-attachment": {
+      "fieldOrder": [
+        "technicalQueryId",
+        "file",
+        "fileName"
+      ],
+      "fields": {
+        "file": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "File",
+            "fa": "فایل"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "file",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "fileName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "File name (with extension)",
+            "fa": "نام فایل (با پسوند)"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "fileName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "technicalQueryId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "TQ id",
+            "fa": "شناسه‌ی TQ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "technicalQueryId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "tq-upload-attachment",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/tq-upload-attachment",
+      "title": {
+        "en": "Add an attachment",
+        "fa": "افزودن پیوست"
+      }
+    },
+    "/f/tq-upload-attachment/{id}": {
+      "fieldOrder": [
+        "technicalQueryId",
+        "file",
+        "fileName"
+      ],
+      "fields": {
+        "file": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "File",
+            "fa": "فایل"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "file",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "fileName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "File name (with extension)",
+            "fa": "نام فایل (با پسوند)"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "fileName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "technicalQueryId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "TQ id",
+            "fa": "شناسه‌ی TQ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "technicalQueryId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "tq-upload-attachment",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/tq-upload-attachment",
+      "title": {
+        "en": "Add an attachment",
+        "fa": "افزودن پیوست"
+      }
+    },
+    "redirect /TechnicalQuery/Raise": {
+      "declared": "/f/tq-raise",
+      "definition": "legacy-redirects",
+      "goesTo": "/f/tq-raise",
+      "kind": "redirect",
+      "sample": "/TechnicalQuery/Raise"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "tq-raise",
+      "tq-upload-attachment"
+    ],
+    "data-source": [
+      "tq-attachments",
+      "tq-counts",
+      "tq-disciplines",
+      "tq-head",
+      "tq-list",
+      "tq-projects-filter"
+    ],
+    "form": [
+      "tq-raise",
+      "tq-upload-attachment"
+    ]
+  },
+  "group": "platform/tq",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/tq-raise": true,
+        "/a/tq-upload-attachment": true,
+        "/d/tq-attachments": true,
+        "/d/tq-counts": true,
+        "/d/tq-disciplines": true,
+        "/d/tq-head": true,
+        "/d/tq-list": true,
+        "/d/tq-projects-filter": true,
+        "/f/tq-raise": true,
+        "/f/tq-raise/{id}": true,
+        "/f/tq-upload-attachment": true,
+        "/f/tq-upload-attachment/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

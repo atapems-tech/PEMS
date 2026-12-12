@@ -1,0 +1,329 @@
+{
+  "addresses": {
+    "/p/barcodes": {
+      "key": "barcodes",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "go",
+        "recent"
+      ],
+      "parts": {
+        "go": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/barcode-scan",
+            "blocks[1].href": "/p/barcode-verify",
+            "blocks[2].href": "/p/barcode-bulk"
+          }
+        },
+        "recent": {
+          "columnOrder": [
+            "code",
+            "symbology",
+            "targetType",
+            "targetId",
+            "status",
+            "createdDate",
+            "printCount",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "label",
+                  "label": {
+                    "en": "Label (PDF)",
+                    "fa": "برچسب (PDF)"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/x/barcode-label-pdf?id={id}",
+                  "values": {}
+                },
+                {
+                  "key": "print",
+                  "label": {
+                    "en": "Print and record",
+                    "fa": "چاپ و ثبت"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/barcode-print?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 220
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "createdDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Created",
+                "fa": "ایجاد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "createdDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 140
+            },
+            "printCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Prints",
+                "fa": "چاپ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "printCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "symbology": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Symbology",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "symbology",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "targetId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Target id",
+                "fa": "شناسه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "targetId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "targetType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Target",
+                "fa": "هدف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "targetType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/barcode-recent"
+          }
+        }
+      },
+      "permission": "Barcode.View",
+      "route": "barcodes",
+      "title": {
+        "en": "Barcode",
+        "fa": "بارکد"
+      }
+    },
+    "redirect /barcodes": {
+      "declared": "/p/barcodes",
+      "definition": "barcodes",
+      "goesTo": "/p/barcodes",
+      "kind": "redirect",
+      "sample": "/barcodes"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "page": [
+      "barcodes"
+    ]
+  },
+  "group": "platform/barcodes",
+  "menus": {
+    "cmms.barcode": {
+      "kind": "Link",
+      "order": 240,
+      "parent": "sec.cmms",
+      "rule": "CmmsItem:Barcode",
+      "titleKey": "Barcode",
+      "url": "/p/barcodes"
+    }
+  },
+  "roles": {
+    "EngineeringManager": {
+      "may": {
+        "/p/barcodes": true
+      },
+      "menu": {
+        "cmms.barcode": true
+      },
+      "shows": {
+        "/p/barcodes": {
+          "go": true,
+          "recent": {
+            "label": true,
+            "print": true
+          }
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/p/barcodes": true
+      },
+      "menu": {
+        "cmms.barcode": true
+      },
+      "shows": {
+        "/p/barcodes": {
+          "go": true,
+          "recent": {
+            "label": true,
+            "print": true
+          }
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/p/barcodes": true
+      },
+      "menu": {
+        "cmms.barcode": true
+      },
+      "shows": {
+        "/p/barcodes": {
+          "go": true,
+          "recent": {
+            "label": true,
+            "print": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/barcodes": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/barcodes": {
+          "go": true,
+          "recent": {
+            "label": true,
+            "print": true
+          }
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/p/barcodes": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/barcodes": {
+          "go": true,
+          "recent": {
+            "label": true,
+            "print": true
+          }
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/p/barcodes": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/barcodes": {
+          "go": true,
+          "recent": {
+            "label": true,
+            "print": true
+          }
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

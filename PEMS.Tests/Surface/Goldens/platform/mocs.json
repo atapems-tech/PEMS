@@ -1,0 +1,1851 @@
+{
+  "addresses": {
+    "/p/mocs": {
+      "key": "mocs",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "new",
+        "k-total",
+        "k-open",
+        "k-high",
+        "mocs"
+      ],
+      "parts": {
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "riskLevel",
+            "status",
+            "projectId"
+          ],
+          "fields": {
+            "projectId": {
+              "kind": "select",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "name": "projectId",
+              "options": [],
+              "value": "{{params.projectId}}"
+            },
+            "riskLevel": {
+              "kind": "select",
+              "label": {
+                "en": "Risk",
+                "fa": "ریسک"
+              },
+              "name": "riskLevel",
+              "options": [
+                {
+                  "label": {
+                    "en": "Low",
+                    "fa": "Low"
+                  },
+                  "value": "Low"
+                },
+                {
+                  "label": {
+                    "en": "Medium",
+                    "fa": "Medium"
+                  },
+                  "value": "Medium"
+                },
+                {
+                  "label": {
+                    "en": "High",
+                    "fa": "High"
+                  },
+                  "value": "High"
+                }
+              ],
+              "value": "{{params.riskLevel}}"
+            },
+            "status": {
+              "kind": "select",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "name": "status",
+              "options": [
+                {
+                  "label": {
+                    "en": "Draft",
+                    "fa": "پیش‌نویس"
+                  },
+                  "value": "Draft"
+                },
+                {
+                  "label": {
+                    "en": "RiskAssessment",
+                    "fa": "ارزیابی ریسک"
+                  },
+                  "value": "RiskAssessment"
+                },
+                {
+                  "label": {
+                    "en": "PendingApproval",
+                    "fa": "در انتظار تأیید"
+                  },
+                  "value": "PendingApproval"
+                },
+                {
+                  "label": {
+                    "en": "Approved",
+                    "fa": "تأییدشده"
+                  },
+                  "value": "Approved"
+                },
+                {
+                  "label": {
+                    "en": "Implemented",
+                    "fa": "اجراشده"
+                  },
+                  "value": "Implemented"
+                },
+                {
+                  "label": {
+                    "en": "Closed",
+                    "fa": "بسته"
+                  },
+                  "value": "Closed"
+                },
+                {
+                  "label": {
+                    "en": "Rejected",
+                    "fa": "ردشده"
+                  },
+                  "value": "Rejected"
+                }
+              ],
+              "value": "{{params.status}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/mocs"
+          }
+        },
+        "k-high": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "High risk open",
+            "fa": "ریسک زیاد باز"
+          }
+        },
+        "k-open": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Open",
+            "fa": "باز"
+          }
+        },
+        "k-total": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Total",
+            "fa": "کل"
+          }
+        },
+        "mocs": {
+          "columnOrder": [
+            "mocNumber",
+            "title",
+            "discipline",
+            "changeType",
+            "riskLevel",
+            "status",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/moc-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "changeType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "changeType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "discipline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "discipline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "mocNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Number",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "mocNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "riskLevel": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Risk",
+                "fa": "ریسک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "riskLevel",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/moc-list?f.riskLevel={{params.riskLevel|url}}&f.status={{params.status|url}}&f.projectId={{params.projectId|url}}"
+          }
+        },
+        "new": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/moc-raise"
+          }
+        }
+      },
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true,
+        "Instance \"k-high\": the record cannot be read here.": true,
+        "Instance \"k-open\": the record cannot be read here.": true,
+        "Instance \"k-total\": the record cannot be read here.": true
+      },
+      "route": "mocs",
+      "title": {
+        "en": "Management of Change (MOC)",
+        "fa": "مدیریت تغییر (MOC)"
+      }
+    },
+    "redirect /mocs": {
+      "declared": "/p/mocs",
+      "definition": "mocs",
+      "goesTo": "/p/mocs",
+      "kind": "redirect",
+      "sample": "/mocs"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "page": [
+      "mocs"
+    ]
+  },
+  "group": "platform/mocs",
+  "menus": {
+    "quality.moc": {
+      "kind": "Link",
+      "order": 20,
+      "parent": "sec.quality",
+      "rule": "Always",
+      "titleKey": "MOC",
+      "url": "/p/mocs"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {
+        "quality.moc": true
+      },
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {
+        "quality.moc": true
+      },
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {
+        "quality.moc": true
+      },
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {
+        "quality.moc": true
+      },
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {
+        "quality.moc": true
+      },
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/p/mocs": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mocs": {
+          "filters": true,
+          "k-high": true,
+          "k-open": true,
+          "k-total": true,
+          "mocs": {
+            "open": true
+          },
+          "new": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

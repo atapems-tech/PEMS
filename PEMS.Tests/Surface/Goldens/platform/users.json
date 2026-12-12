@@ -1,0 +1,6298 @@
+{
+  "addresses": {
+    "/a/users-create": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "users-create",
+      "kind": "action",
+      "parameters": {
+        "action": "Create",
+        "args": {
+          "input": {
+            "DepartmentId": "field:departmentId",
+            "DisciplineId": "field:disciplineId",
+            "Email": "field:email",
+            "ExistingEmployeeId": "field:existingEmployeeId",
+            "FullName": "field:fullName",
+            "Id": "literal:0",
+            "IsActive": "field:isActive",
+            "Password": "field:password",
+            "PositionId": "field:positionId",
+            "Roles": "field:roles",
+            "UserName": "field:userName"
+          }
+        },
+        "model": "Users"
+      },
+      "redirect": "/p/users",
+      "success": {
+        "en": "User created successfully.",
+        "fa": "کاربر با موفقیت ایجاد شد."
+      }
+    },
+    "/a/users-edit": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "users-edit",
+      "kind": "action",
+      "parameters": {
+        "action": "Update",
+        "args": {
+          "actorId": "context:userId",
+          "actorName": "context:userName",
+          "input": {
+            "DepartmentId": "field:departmentId",
+            "DisciplineId": "field:disciplineId",
+            "Email": "field:email",
+            "ExistingEmployeeId": "field:existingEmployeeId",
+            "FullName": "field:fullName",
+            "Id": "field:id",
+            "IsActive": "field:isActive",
+            "Password": "field:password",
+            "PositionId": "field:positionId",
+            "Roles": "field:roles",
+            "UserName": "field:userName"
+          },
+          "ip": "context:ip"
+        },
+        "load": {
+          "operation": {
+            "action": "UserOf",
+            "args": {
+              "id": "param:id"
+            },
+            "model": "Users"
+          }
+        },
+        "model": "Users"
+      },
+      "redirect": "/p/users",
+      "success": {
+        "en": "User updated successfully.",
+        "fa": "کاربر با موفقیت به‌روزرسانی شد."
+      }
+    },
+    "/a/users-export": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "users-export",
+      "kind": "action",
+      "parameters": {
+        "action": "Export",
+        "args": {
+          "onlyActive": "field:onlyActive"
+        },
+        "model": "Users"
+      }
+    },
+    "/a/users-reset-admin": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "users-reset-admin",
+      "kind": "action",
+      "parameters": {
+        "action": "ResetAdmin",
+        "args": {
+          "actorId": "context:userId",
+          "id": "field:id",
+          "ip": "context:ip"
+        },
+        "model": "Users",
+        "require": {
+          "confirm": {
+            "en": "Confirm the reset first.",
+            "fa": "ابتدا ریست را تأیید کنید."
+          }
+        }
+      }
+    },
+    "/a/users-toggle": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "users-toggle",
+      "kind": "action",
+      "parameters": {
+        "action": "ToggleActive",
+        "args": {
+          "id": "field:id"
+        },
+        "model": "Users"
+      },
+      "redirect": "/p/users"
+    },
+    "/d/users-audit-rows": {
+      "key": "users-audit-rows",
+      "kind": "data-source",
+      "parameters": {
+        "action": "AuditRows",
+        "args": {
+          "userId": "param:userId"
+        },
+        "model": "Users"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/users-grid": {
+      "key": "users-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Rows",
+        "model": "Users"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/users-roles": {
+      "key": "users-roles",
+      "kind": "data-source",
+      "parameters": {
+        "action": "RoleOptions",
+        "label": "label",
+        "model": "Users",
+        "value": "value"
+      },
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/users-sod-rows": {
+      "key": "users-sod-rows",
+      "kind": "data-source",
+      "parameters": {
+        "action": "SodRows",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "Users"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/users-summary": {
+      "key": "users-summary",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Summary",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "Users"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/users": {
+      "fieldOrder": [
+        "userName",
+        "fullName",
+        "email",
+        "password",
+        "isActive",
+        "roles",
+        "existingEmployeeId",
+        "departmentId",
+        "disciplineId",
+        "positionId"
+      ],
+      "fields": {
+        "departmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Department (to create an employee when none is chosen)",
+            "fa": "دپارتمان (برای ساخت کارمند در صورت انتخاب نشدن کارمند)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "departmentId",
+          "optionsFrom": "organization-departments",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "disciplineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Discipline (to create an employee)",
+            "fa": "دیسیپلین (برای ساخت کارمند)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "disciplineId",
+          "optionsFrom": "skills-discipline-id-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "email": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Email",
+            "fa": "ایمیل"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "messages": {
+            "required": {
+              "en": "Email is required.",
+              "fa": "ایمیل الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "email",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "existingEmployeeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Existing employee",
+            "fa": "کارمند موجود"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "existingEmployeeId",
+          "optionsFrom": "organization-employees",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "fullName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Full name",
+            "fa": "نام کامل"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "messages": {
+            "required": {
+              "en": "Full name is required.",
+              "fa": "نام کامل الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "fullName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "isActive": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "isActive",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "password": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "password",
+          "label": {
+            "en": "Password",
+            "fa": "گذرواژه"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Password is required for a new user.",
+              "fa": "گذرواژه برای کاربر جدید الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "password",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "positionId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Position (to create an employee)",
+            "fa": "سمت (برای ساخت کارمند)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "positionId",
+          "optionsFrom": "organization-positions-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "roles": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "columns": [
+            {
+              "label": {
+                "en": "Member",
+                "fa": "عضو"
+              },
+              "value": "Member"
+            }
+          ],
+          "hidden": false,
+          "kind": "checkboxMatrix",
+          "label": {
+            "en": "Roles",
+            "fa": "نقش‌ها"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "roles",
+          "optionsFrom": "users-roles",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "userName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "User name",
+            "fa": "نام کاربری"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "messages": {
+            "required": {
+              "en": "User name is required.",
+              "fa": "نام کاربری الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "userName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "users",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/users-create",
+      "title": {
+        "en": "New user",
+        "fa": "کاربر جدید"
+      }
+    },
+    "/f/users-export": {
+      "fieldOrder": [
+        "onlyActive"
+      ],
+      "fields": {
+        "onlyActive": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Only active users",
+            "fa": "فقط کاربران فعال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "onlyActive",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "users-export",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/users-export",
+      "title": {
+        "en": "Export users",
+        "fa": "خروجی کاربران"
+      }
+    },
+    "/f/users-export/{id}": {
+      "fieldOrder": [
+        "onlyActive"
+      ],
+      "fields": {
+        "onlyActive": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Only active users",
+            "fa": "فقط کاربران فعال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "onlyActive",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "users-export",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/users-export",
+      "title": {
+        "en": "Export users",
+        "fa": "خروجی کاربران"
+      }
+    },
+    "/f/users-reset-admin": {
+      "fieldOrder": [
+        "confirm"
+      ],
+      "fields": {
+        "confirm": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "I understand: this issues a one-time temporary password, forces a password change, resets MFA and signs the account out everywhere. It cannot be undone.",
+            "fa": "متوجه‌ام: یک رمز موقت یک‌بارنمایش صادر می‌شود، تغییر رمز اجباری می‌شود، MFA ریست می‌شود و حساب از همه‌جا خارج می‌شود. برگشت‌پذیر نیست."
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "confirm",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "users-reset-admin",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/users-reset-admin",
+      "title": {
+        "en": "Reset administrator account",
+        "fa": "ریست حساب مدیر"
+      }
+    },
+    "/f/users-reset-admin/{id}": {
+      "fieldOrder": [
+        "confirm"
+      ],
+      "fields": {
+        "confirm": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "I understand: this issues a one-time temporary password, forces a password change, resets MFA and signs the account out everywhere. It cannot be undone.",
+            "fa": "متوجه‌ام: یک رمز موقت یک‌بارنمایش صادر می‌شود، تغییر رمز اجباری می‌شود، MFA ریست می‌شود و حساب از همه‌جا خارج می‌شود. برگشت‌پذیر نیست."
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "confirm",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "users-reset-admin",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/users-reset-admin",
+      "title": {
+        "en": "Reset administrator account",
+        "fa": "ریست حساب مدیر"
+      }
+    },
+    "/f/users/{id}": {
+      "fieldOrder": [
+        "userName",
+        "fullName",
+        "email",
+        "password",
+        "isActive",
+        "roles",
+        "existingEmployeeId",
+        "departmentId",
+        "disciplineId",
+        "positionId"
+      ],
+      "fields": {
+        "departmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Department (to create an employee when none is chosen)",
+            "fa": "دپارتمان (برای ساخت کارمند در صورت انتخاب نشدن کارمند)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "departmentId",
+          "optionsFrom": "organization-departments",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "disciplineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Discipline (to create an employee)",
+            "fa": "دیسیپلین (برای ساخت کارمند)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "disciplineId",
+          "optionsFrom": "skills-discipline-id-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "email": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Email",
+            "fa": "ایمیل"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "messages": {
+            "required": {
+              "en": "Email is required.",
+              "fa": "ایمیل الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "email",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "existingEmployeeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Existing employee",
+            "fa": "کارمند موجود"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "existingEmployeeId",
+          "optionsFrom": "organization-employees",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "fullName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Full name",
+            "fa": "نام کامل"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "messages": {
+            "required": {
+              "en": "Full name is required.",
+              "fa": "نام کامل الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "fullName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "isActive": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "isActive",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "password": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "password",
+          "label": {
+            "en": "Password (blank keeps the current one)",
+            "fa": "گذرواژه (خالی = بدون تغییر)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "password",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "positionId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Position (to create an employee)",
+            "fa": "سمت (برای ساخت کارمند)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "positionId",
+          "optionsFrom": "organization-positions-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "roles": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "columns": [
+            {
+              "label": {
+                "en": "Member",
+                "fa": "عضو"
+              },
+              "value": "Member"
+            }
+          ],
+          "hidden": false,
+          "kind": "checkboxMatrix",
+          "label": {
+            "en": "Roles",
+            "fa": "نقش‌ها"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "roles",
+          "optionsFrom": "users-roles",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "userName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "User name",
+            "fa": "نام کاربری"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "userName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": true,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "users",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/users-edit",
+      "title": {
+        "en": "Edit user",
+        "fa": "ویرایش کاربر"
+      }
+    },
+    "/p/users": {
+      "key": "users",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "export",
+        "grid"
+      ],
+      "parts": {
+        "export": {
+          "component": "button",
+          "label": {
+            "en": "Export",
+            "fa": "خروجی"
+          },
+          "links": {
+            "href": "/f/users-export"
+          }
+        },
+        "grid": {
+          "columnOrder": [
+            "userName",
+            "fullName",
+            "email",
+            "roles",
+            "isActive",
+            "lockedOut",
+            "lastLoginDate",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "details",
+                  "label": {
+                    "en": "Access",
+                    "fa": "دسترسی"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/users-details?id={id}",
+                  "values": {}
+                },
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/users/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Deactivate this user?",
+                    "fa": "این کاربر غیرفعال شود؟"
+                  },
+                  "key": "deactivate",
+                  "label": {
+                    "en": "Deactivate",
+                    "fa": "غیرفعال‌سازی"
+                  },
+                  "method": "post",
+                  "showWhen": "row.isActive == true",
+                  "tone": "danger",
+                  "url": "/a/users-toggle",
+                  "values": {}
+                },
+                {
+                  "key": "activate",
+                  "label": {
+                    "en": "Activate",
+                    "fa": "فعال‌سازی"
+                  },
+                  "method": "post",
+                  "showWhen": "row.isActive == false",
+                  "tone": "secondary",
+                  "url": "/a/users-toggle",
+                  "values": {}
+                },
+                {
+                  "key": "reset",
+                  "label": {
+                    "en": "Reset administrator",
+                    "fa": "ریست مدیر"
+                  },
+                  "method": "get",
+                  "showWhen": "row.isAdmin == true",
+                  "tone": "danger",
+                  "url": "/f/users-reset-admin/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 420
+            },
+            "email": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Email",
+                "fa": "ایمیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "email",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "fullName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Full name",
+                "fa": "نام کامل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fullName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "lastLoginDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Last sign-in",
+                "fa": "آخرین ورود"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "lastLoginDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 160
+            },
+            "lockedOut": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Locked out",
+                "fa": "قفل‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "lockedOut",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "roles": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Roles",
+                "fa": "نقش‌ها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "roles",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "userName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "User name",
+                "fa": "نام کاربری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "userName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/users-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New user",
+            "fa": "کاربر جدید"
+          },
+          "links": {
+            "href": "/f/users"
+          }
+        }
+      },
+      "route": "users",
+      "title": {
+        "en": "Users",
+        "fa": "کاربران"
+      }
+    },
+    "/p/users-details": {
+      "key": "users-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit",
+        "user",
+        "user-organization",
+        "user-roles",
+        "roles-note",
+        "assignments-title",
+        "assignments",
+        "access-links",
+        "access-note",
+        "effective-permissions-title",
+        "effective-permissions",
+        "simulator-title",
+        "simulator-filters",
+        "simulator",
+        "sod-title",
+        "sod",
+        "navigation-title",
+        "navigation",
+        "audit"
+      ],
+      "parts": {
+        "access-links": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/permission-matrix",
+            "blocks[1].href": "/p/authorization-simulate"
+          }
+        },
+        "access-note": {
+          "component": "content-blocks"
+        },
+        "assignments": {
+          "columnOrder": [
+            "roleName",
+            "scopeType",
+            "scopeValue",
+            "assignmentType",
+            "effectiveFrom",
+            "effectiveTo",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "permissions",
+                  "label": {
+                    "en": "Edit permissions",
+                    "fa": "ویرایش مجوزها"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/permission-matrix-edit/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 160
+            },
+            "assignmentType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "assignmentType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "effectiveFrom": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "From",
+                "fa": "از"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "effectiveFrom",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 150
+            },
+            "effectiveTo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "To",
+                "fa": "تا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "effectiveTo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 150
+            },
+            "roleName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "roleName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "scopeType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Scope",
+                "fa": "دامنه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "scopeType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "scopeValue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Scope value",
+                "fa": "مقدار دامنه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "scopeValue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/authorization-user-assignments-grid?f.userId=eq:{{params.id|url}}"
+          }
+        },
+        "assignments-title": {
+          "component": "content-blocks"
+        },
+        "audit": {
+          "columnOrder": [
+            "timestamp",
+            "resourceName",
+            "actionName",
+            "resourceId",
+            "decision",
+            "reason"
+          ],
+          "columns": {
+            "actionName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Action",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "actionName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "decision": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Decision",
+                "fa": "تصمیم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "decision",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "reason": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reason",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "resourceId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Resource id",
+                "fa": "شناسه منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "resourceId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "resourceName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Resource",
+                "fa": "منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "resourceName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "timestamp": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Time",
+                "fa": "زمان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "timestamp",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 170
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/users-audit-rows?f.userId=eq:{{params.id|url}}"
+          }
+        },
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/p/users"
+          }
+        },
+        "edit": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/f/users/{{params.id}}"
+          }
+        },
+        "effective-permissions": {
+          "columnOrder": [
+            "resourceName",
+            "actionName",
+            "allowed",
+            "isDestructive",
+            "detail"
+          ],
+          "columns": {
+            "actionName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Action",
+                "fa": "کنش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "actionName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "allowed": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Allowed",
+                "fa": "مجاز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "allowed",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "detail": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Detail",
+                "fa": "جزئیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "detail",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 360
+            },
+            "isDestructive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Destructive",
+                "fa": "مخرب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isDestructive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 110
+            },
+            "resourceName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Resource",
+                "fa": "منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "resourceName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/authorization-effective-user-grid?f.userId=eq:{{params.id|url}}"
+          }
+        },
+        "effective-permissions-title": {
+          "component": "content-blocks"
+        },
+        "navigation": {
+          "columnOrder": [
+            "node",
+            "defaultVisible",
+            "override",
+            "effectiveVisible",
+            "source"
+          ],
+          "columns": {
+            "defaultVisible": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Default",
+                "fa": "پیش‌فرض"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "defaultVisible",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 110
+            },
+            "effectiveVisible": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Effective",
+                "fa": "مؤثر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "effectiveVisible",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 110
+            },
+            "node": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Node",
+                "fa": "گره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "node",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            },
+            "override": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Override",
+                "fa": "استثنا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "override",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "source": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Source",
+                "fa": "منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "source",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/navigation-visibility-user-rows?f.userId=eq:{{params.id|url}}"
+          }
+        },
+        "navigation-title": {
+          "component": "content-blocks"
+        },
+        "roles-note": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[1].href": "/f/users/{{params.id}}"
+          }
+        },
+        "simulator": {
+          "columnOrder": [
+            "allowed",
+            "reason",
+            "detail",
+            "matchedRoleName",
+            "matchedScopeType"
+          ],
+          "columns": {
+            "allowed": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Decision",
+                "fa": "تصمیم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "allowed",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "detail": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Detail",
+                "fa": "جزئیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "detail",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "matchedRoleName": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Matched role",
+                "fa": "نقش منطبق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "matchedRoleName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "matchedScopeType": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Scope",
+                "fa": "دامنه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "matchedScopeType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "reason": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reason",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/authorization-simulate-grid?f.userId=eq:{{params.id|url}}&f.resourceName={{params.resourceName|url}}&f.actionName={{params.actionName|url}}&f.resourceId={{params.resourceId|url}}"
+          }
+        },
+        "simulator-filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "id",
+            "resourceName",
+            "actionName",
+            "resourceId"
+          ],
+          "fields": {
+            "actionName": {
+              "kind": "text",
+              "label": {
+                "en": "Action",
+                "fa": "کنش"
+              },
+              "name": "actionName",
+              "value": "{{params.actionName}}"
+            },
+            "id": {
+              "hidden": true,
+              "label": {
+                "en": "User",
+                "fa": "کاربر"
+              },
+              "name": "id",
+              "value": "{{params.id}}"
+            },
+            "resourceId": {
+              "kind": "text",
+              "label": {
+                "en": "Resource id (optional)",
+                "fa": "شناسه منبع (اختیاری)"
+              },
+              "name": "resourceId",
+              "value": "{{params.resourceId}}"
+            },
+            "resourceName": {
+              "kind": "text",
+              "label": {
+                "en": "Resource",
+                "fa": "منبع"
+              },
+              "name": "resourceName",
+              "value": "{{params.resourceName}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/users-details?id={{params.id|url}}"
+          }
+        },
+        "simulator-title": {
+          "component": "content-blocks"
+        },
+        "sod": {
+          "columnOrder": [
+            "permissionA",
+            "permissionB",
+            "policy",
+            "userHoldsBoth"
+          ],
+          "columns": {
+            "permissionA": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Permission A",
+                "fa": "مجوز الف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "permissionA",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "permissionB": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Permission B",
+                "fa": "مجوز ب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "permissionB",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "policy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Policy",
+                "fa": "سیاست"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "policy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "userHoldsBoth": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "User holds both",
+                "fa": "کاربر هر دو را دارد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "userHoldsBoth",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/users-sod-rows?f.id=eq:{{params.id|url}}"
+          }
+        },
+        "sod-title": {
+          "component": "content-blocks"
+        },
+        "user": {
+          "component": "record-view",
+          "fieldOrder": [
+            "userName",
+            "fullName",
+            "email",
+            "isActive",
+            "lockedOut",
+            "lastLoginDate"
+          ],
+          "fields": {
+            "email": {
+              "key": "email",
+              "label": {
+                "en": "Email",
+                "fa": "ایمیل"
+              }
+            },
+            "fullName": {
+              "key": "fullName",
+              "label": {
+                "en": "Full name",
+                "fa": "نام کامل"
+              }
+            },
+            "isActive": {
+              "key": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "type": "bool"
+            },
+            "lastLoginDate": {
+              "key": "lastLoginDate",
+              "label": {
+                "en": "Last sign-in",
+                "fa": "آخرین ورود"
+              },
+              "type": "datetime"
+            },
+            "lockedOut": {
+              "key": "lockedOut",
+              "label": {
+                "en": "Locked out",
+                "fa": "قفل‌شده"
+              },
+              "type": "bool"
+            },
+            "userName": {
+              "key": "userName",
+              "label": {
+                "en": "User name",
+                "fa": "نام کاربری"
+              }
+            }
+          }
+        },
+        "user-organization": {
+          "component": "record-view",
+          "fieldOrder": [
+            "department",
+            "discipline",
+            "position",
+            "hasLinkedEmployee"
+          ],
+          "fields": {
+            "department": {
+              "key": "department",
+              "label": {
+                "en": "Department",
+                "fa": "دپارتمان"
+              }
+            },
+            "discipline": {
+              "key": "discipline",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              }
+            },
+            "hasLinkedEmployee": {
+              "key": "hasLinkedEmployee",
+              "label": {
+                "en": "Linked employee",
+                "fa": "کارمند مرتبط"
+              },
+              "type": "bool"
+            },
+            "position": {
+              "key": "position",
+              "label": {
+                "en": "Position",
+                "fa": "سمت"
+              }
+            }
+          }
+        },
+        "user-roles": {
+          "component": "record-view",
+          "fieldOrder": [
+            "roles"
+          ],
+          "fields": {
+            "roles": {
+              "key": "roles",
+              "label": {
+                "en": "Roles",
+                "fa": "نقش‌ها"
+              },
+              "wide": true
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"user\": the record cannot be read here.": true,
+        "Instance \"user-organization\": the record cannot be read here.": true,
+        "Instance \"user-roles\": the record cannot be read here.": true
+      },
+      "route": "users-details",
+      "title": {
+        "en": "User access",
+        "fa": "دسترسی کاربر"
+      }
+    },
+    "redirect /Admin/Users/{*rest}": {
+      "declared": "/p/users",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/users",
+      "kind": "redirect",
+      "sample": "/Admin/Users"
+    },
+    "redirect /users": {
+      "declared": "/p/users",
+      "definition": "users",
+      "goesTo": "/p/users",
+      "kind": "redirect",
+      "sample": "/users"
+    },
+    "redirect /users-details": {
+      "declared": "/p/users-details",
+      "definition": "users-details",
+      "goesTo": "/p/users-details",
+      "kind": "redirect",
+      "sample": "/users-details"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "users-create",
+      "users-edit",
+      "users-export",
+      "users-reset-admin",
+      "users-toggle"
+    ],
+    "data-source": [
+      "users-audit-rows",
+      "users-grid",
+      "users-roles",
+      "users-sod-rows",
+      "users-summary"
+    ],
+    "form": [
+      "users",
+      "users-export",
+      "users-reset-admin"
+    ],
+    "page": [
+      "users"
+    ]
+  },
+  "group": "platform/users",
+  "menus": {
+    "admin.users": {
+      "kind": "Link",
+      "order": 10,
+      "parent": "admin.sub.access",
+      "rule": "Module:Administration",
+      "titleKey": "Users",
+      "url": "/p/users"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/users-create": true,
+        "/a/users-edit": true,
+        "/a/users-export": true,
+        "/a/users-reset-admin": true,
+        "/a/users-toggle": true,
+        "/d/users-audit-rows": true,
+        "/d/users-grid": true,
+        "/d/users-roles": true,
+        "/d/users-sod-rows": true,
+        "/d/users-summary": true,
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {
+        "admin.users": true
+      },
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/users": true,
+        "/f/users-export": true,
+        "/f/users-export/{id}": true,
+        "/f/users-reset-admin": true,
+        "/f/users-reset-admin/{id}": true,
+        "/f/users/{id}": true,
+        "/p/users": true,
+        "/p/users-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/users": {
+          "export": true,
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "details": true,
+            "edit": true,
+            "reset": true
+          },
+          "new": true
+        },
+        "/p/users-details": {
+          "access-links": true,
+          "access-note": true,
+          "assignments": {
+            "permissions": true
+          },
+          "assignments-title": true,
+          "audit": true,
+          "back": true,
+          "edit": true,
+          "effective-permissions": true,
+          "effective-permissions-title": true,
+          "navigation": true,
+          "navigation-title": true,
+          "roles-note": true,
+          "simulator": true,
+          "simulator-filters": true,
+          "simulator-title": true,
+          "sod": true,
+          "sod-title": true,
+          "user": true,
+          "user-organization": true,
+          "user-roles": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

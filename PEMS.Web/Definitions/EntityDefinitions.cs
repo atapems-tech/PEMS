@@ -927,10 +927,37 @@ internal static class EntityJson
 /// SCRUM-1076 (B2): <c>"limit": 20</c> caps the rows the grid can reach (1 to 5000, as the <c>entity-options</c> limit): the first rows under the fixed <c>where</c> and the default <c>sort</c>;
 /// the user's filters, sort and paging then work within them, so the total and the page count never pass the cap (a "newest 20" list).
 /// </summary>
-public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : IGridDataProvider
+public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : IGridDataProvider, IAccessGate<GridDataRequest>
 {
     public string Key => "entity";
     public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    /// <summary>
+    /// SCRUM-1283: the rights checks of the query before a row is read: the properties the user may read (SCRUM-1171: the full read or a read grant), which must cover what the definition reads,
+    /// and the related entity of a default sort through a reference (SCRUM-1190). Null when the user may not read; a malformed definition throws as the query does.
+    /// </summary>
+    private async Task<IReadOnlySet<string>?> GateAsync(IServiceProvider services, EntityRegistration entity, GridDataRequest request, CancellationToken ct)
+    {
+        var readable = await EntityAccess.ReadableAsync(services, entity, request.Roles, ct);
+        if (readable is null) return null;
+        string[] Names(string key) => (JsonNode.Parse(request.Parameters.GetValueOrDefault(key) ?? "[]") as JsonArray ?? []).Select(x => EntityJson.Str(x) ?? "").ToArray();
+        if (!EntityAccess.Covers(readable, entity, Used(request.Parameters, Names("fields"), Names("search"), Names("apply")))) return null;
+        // SCRUM-1190: a default sort through a reference (Crew.Name), under the same rules as a where path: never under a read grant, and the related entity must be readable
+        foreach (var s in Names("sort").Where(s => s.Contains('.')))
+        {
+            if (!ReferenceEquals(readable, entity.Readable)) throw new GridQueryException($"The sort '{s}' is not readable under this permission.");
+            if (SortPath(entity, s, catalog) is not { } sortTarget || !await EntityAccess.CanReadAsync(services, sortTarget.Related, request.Roles, ct)) return null;
+        }
+        return readable;
+    }
+
+    public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
+    {
+        if (catalog.Get(request.Parameters.GetValueOrDefault("entity")) is not { } entity) return true;
+        using var scope = scopes.CreateScope();
+        try { return await GateAsync(scope.ServiceProvider, entity, request, ct) is not null; }
+        catch (GridQueryException) { return true; }   // refused for the definition, not for the user
+    }
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
@@ -1050,18 +1077,11 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
     {
         var entity = catalog.Get(request.Parameters.GetValueOrDefault("entity")) ?? throw new GridQueryException("unknown entity");
         using var scope = scopes.CreateScope();
-        var readable = await EntityAccess.ReadableAsync(scope.ServiceProvider, entity, request.Roles, ct) ?? throw new UnauthorizedAccessException();   // SCRUM-1171: the full read or a read grant
+        var readable = await GateAsync(scope.ServiceProvider, entity, request, ct) ?? throw new UnauthorizedAccessException();   // SCRUM-1283: the gate MayAsync asks
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, request.Roles, request.UserName, ct, catalog: catalog, purpose: request.Parameters.GetValueOrDefault("rows"));   // SCRUM-1154, SCRUM-1184
         string[] Names(string key) => (JsonNode.Parse(request.Parameters.GetValueOrDefault(key) ?? "[]") as JsonArray ?? []).Select(x => EntityJson.Str(x) ?? "").ToArray();
         var fields = Names("fields");
-        if (!EntityAccess.Covers(readable, entity, Used(request.Parameters, fields, Names("search"), Names("apply")))) throw new UnauthorizedAccessException();
-        // SCRUM-1190: a default sort through a reference (Crew.Name), under the same rules as a where path: never under a read grant, and the related entity must be readable
-        foreach (var s in Names("sort").Where(s => s.Contains('.')))
-        {
-            if (!ReferenceEquals(readable, entity.Readable)) throw new GridQueryException($"The sort '{s}' is not readable under this permission.");
-            if (SortPath(entity, s, catalog) is not { } sortTarget || !await EntityAccess.CanReadAsync(scope.ServiceProvider, sortTarget.Related, request.Roles, ct)) throw new UnauthorizedAccessException();
-        }
         var grid = request.Grid.Sort.Count == 0 && Names("sort").Length > 0
             ? request.Grid with { Sort = Names("sort").Select(s => new GridSort(EntityCatalog.Camel(s.TrimStart('-')), s.StartsWith('-'))).ToList() } : request.Grid;
         // SCRUM-1191 (E1): a parameter of the fixed where comes from the url equality filter of the same name ("f.documentId=eq:7" or "f.documentId=7"), which it consumes; a missing one reads no row
@@ -1502,8 +1522,30 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
 /// where (plain values are equality, the other forms go through <see cref="EntityFilters"/>), <c>orderBy</c> lists properties (<c>"-"</c> for descending; without it the options are ordered by
 /// label) and <c>limit</c> caps the rows (1 to 5000; 2000 when not set) (E4). Every property named must be readable, and a read grant must cover it.
 /// </summary>
-public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : IDataSourceProvider
+public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : IDataSourceProvider, IAccessGate<DataSourceRequest>
 {
+    /// <summary>
+    /// SCRUM-1283: the rights part of the load that needs no row: a full read or a read grant that covers the value, the plain placeholders of the label, the keys of its related placeholders,
+    /// the fallback, active and the order (a part of what the load checks, so a refusal here is a refusal there).
+    /// </summary>
+    private bool Gate(IReadOnlySet<string>? readable, EntityRegistration entity, IReadOnlyDictionary<string, string?> p)
+    {
+        if (readable is null) return false;
+        var label = p.GetValueOrDefault("label") ?? "";
+        var related = EntityLabel.Fields(label).Where(EntityLabel.IsRelated).Select(f => Related(entity, f, catalog)).ToList();
+        if (related.Any(r => r is null)) return true;   // not set up: refused for the definition, not for the user
+        IEnumerable<string?> used = [p.GetValueOrDefault("value"), .. EntityLabel.Fields(label).Where(f => !EntityLabel.IsRelated(f)), .. related.Select(r => r!.Value.Key), p.GetValueOrDefault("labelFallback"),
+            p.GetValueOrDefault("active"), .. OrderBy(p.GetValueOrDefault("orderBy")).Select(o => o.TrimStart('-'))];
+        return EntityAccess.Covers(readable, entity, used.OfType<string>().Where(u => u.Length > 0));
+    }
+
+    public async Task<bool> MayAsync(DataSourceRequest request, CancellationToken ct)
+    {
+        if (catalog.Get(request.Parameters.GetValueOrDefault("entity")) is not { } entity) return true;
+        using var scope = scopes.CreateScope();
+        return Gate(await EntityAccess.ReadableAsync(scope.ServiceProvider, entity, request.Roles, ct), entity, request.Parameters);
+    }
+
     public string Key => "entity-options";
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
@@ -1544,6 +1586,7 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         var entity = catalog.Get(request.Parameters.GetValueOrDefault("entity")) ?? throw new InvalidOperationException("unknown entity");
         using var scope = scopes.CreateScope();
         var readable = await EntityAccess.ReadableAsync(scope.ServiceProvider, entity, request.Roles, ct);   // SCRUM-1171: the full read or a read grant that covers value, label and active
+        if (!Gate(readable, entity, request.Parameters)) return [];   // SCRUM-1283: the gate MayAsync asks (the full check below covers the where as well)
         var p = request.Parameters;
         var label = p.GetValueOrDefault("label") ?? "";
         // SCRUM-1177 (B9): a related placeholder ({Discipline.Name}) reads the reference's key here (a read grant must hold it, like any other property) and the related property under the
@@ -1689,7 +1732,7 @@ public sealed class EntityRecordLoader(IServiceScopeFactory scopes, EntityCatalo
 /// <c>{Property}</c> placeholders of the new row); <c>validate</c> (create and update, SCRUM-774: <c>{ model, action, args }</c>, a <c>[PemsOperation]</c> that runs before the write with the form values, usually
 /// the validation of the service that owns the rule; a refusal shows the service message and nothing is written). The values of the form carry <c>id</c> for update, delete and toggle.
 /// </summary>
-public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatalog catalog, string key) : IActionHandler
+public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatalog catalog, string key) : IActionHandler, IAccessGate<ActionInvocation>
 {
     public string Key => key;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -1893,14 +1936,32 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
+        using var scope = ActionScope.Open(scopes);
+        var (entity, gate) = await GateAsync(scope.ServiceProvider, invocation, ct);
+        if (gate.Refusal is { } refused) return refused;
+        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        return await RunAsync(db, entity!, invocation.Parameters!, invocation, ct);
+    }
+
+    /// <summary>SCRUM-1283: the gate of the run (<see cref="IAccessGate{TRequest}"/>): the same decision <see cref="ExecuteAsync"/> takes before it writes.</summary>
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        return !(await GateAsync(scope.ServiceProvider, invocation, ct)).Gate.Denied;
+    }
+
+    /// <summary>SCRUM-1283: the checks before the run, no row read: the entity of the parameters (else not set up), its write roles and the permission of the verb (else denied), then <see cref="GateMoreAsync"/>.</summary>
+    private async Task<(EntityRegistration? Entity, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
+    {
         var p = invocation.Parameters;
         var entity = catalog.Get(EntityJson.Str(p?["entity"]));
-        if (entity is null) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
-        using var scope = ActionScope.Open(scopes);
-        if (!await EntityAccess.CanWriteAsync(scope.ServiceProvider, entity, PermissionOf(entity), invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
-        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        return await RunAsync(db, entity, p!, invocation, ct);
+        if (entity is null) return (null, GateResult.Stop(ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."))));
+        if (!await EntityAccess.CanWriteAsync(services, entity, PermissionOf(entity), invocation.Roles, ct)) return (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
+        return (entity, await GateMoreAsync(services, entity, p!, invocation, ct));
     }
+
+    /// <summary>SCRUM-1283: a verb's own rights checks before its run, no row read (the source entities of createMany); <see cref="GateResult.Pass"/> by default.</summary>
+    protected virtual Task<GateResult> GateMoreAsync(IServiceProvider services, EntityRegistration entity, JsonObject p, ActionInvocation invocation, CancellationToken ct) => Task.FromResult(GateResult.Pass);
 
     protected abstract Task<ActionOutcome> RunAsync(PEMSDbContext db, EntityRegistration entity, JsonObject p, ActionInvocation invocation, CancellationToken ct);
 
@@ -2461,6 +2522,18 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
             }
         }
         return errors;
+    }
+
+    /// <summary>SCRUM-1283: every source entity must be readable (the check the run makes before it reads each one, asked for all of them first).</summary>
+    protected override async Task<GateResult> GateMoreAsync(IServiceProvider services, EntityRegistration entity, JsonObject p, ActionInvocation invocation, CancellationToken ct)
+    {
+        foreach (var source in (p["sources"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+        {
+            var from = Catalog.Get(EntityJson.Str(source["entity"]));
+            if (from is null || source["map"] is not JsonObject) return GateResult.Stop(ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است.")));
+            if (!await EntityAccess.CanReadAsync(services, from, invocation.Roles, ct)) return GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.")));
+        }
+        return GateResult.Pass;
     }
 
     protected override async Task<ActionOutcome> RunAsync(PEMSDbContext db, EntityRegistration entity, JsonObject p, ActionInvocation invocation, CancellationToken ct)
