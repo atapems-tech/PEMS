@@ -1,0 +1,172 @@
+using System.Text.Json.Nodes;
+using PEMS.Web.Definitions;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>
+/// SCRUM-1300 (E2-IC1a, spec IC1 and ruling 3): the cut-over of an EF entity flow, pure. A <c>legacy</c> block with <c>entity</c> maps the entity's stored status column through an explicit, case
+/// sensitive <c>values</c> map, imports its <c>*StatusHistory</c> rows as legacy history rows, decides by the column first (the instance only supplies the open task) and is checked here, not by C2.
+/// </summary>
+public sealed class EntityFlowCutoverTests
+{
+    private const string Moc = """
+        { "entity": "MOC", "businessObjectType": "MOC", "workflow": "moc",
+          "values": { "PendingRiskAssessment": "pending-risk-assessment", "PendingApproval": "pending-approval", "PendingSeniorApproval": "pending-senior-approval",
+                      "Approved": "approved", "Implementing": "implementing", "PendingClosure": "pending-closure", "Closed": "closed", "Rejected": "rejected" },
+          "stages": { "RiskAssessment": "pending-risk-assessment", "Approval": "pending-approval", "SeniorApproval": "pending-senior-approval", "Closure": "pending-closure" },
+          "histories": [] }
+        """;
+
+    private const string Isolation = """
+        { "entity": "IsolationPoint",
+          "values": { "Requested": "requested", "Isolated": "isolated", "Verified": "verified", "Deisolated": "deisolated", "Cancelled": "cancelled" },
+          "histories": [ { "table": "IsolationStatusHistories", "key": "IsolationPointId", "from": "FromStatus", "to": "ToStatus", "by": "ChangedById", "at": "ChangedDate", "comment": "Reason" } ] }
+        """;
+
+    private static readonly string[] MocStatuses = ["pending-risk-assessment", "pending-approval", "pending-senior-approval", "approved", "implementing", "pending-closure", "closed", "rejected"];
+    private static readonly string[] IsolationStatuses = ["requested", "isolated", "verified", "deisolated", "cancelled"];
+
+    private static EntityFlowLegacy Parse(string json) => EntityFlowCutover.Parse(JsonNode.Parse(json))!;
+
+    private static IReadOnlyDictionary<string, object?> Row(int id, string? from, string to, int by, DateTime at, string? reason) => new Dictionary<string, object?>
+    {
+        ["IsolationPointId"] = id, ["FromStatus"] = from, ["ToStatus"] = to, ["ChangedById"] = by, ["ChangedDate"] = at, ["Reason"] = reason,
+    };
+
+    private static string? User(object? id) => id is 7 ? "desk.agent" : null;
+
+    [Fact]
+    public void A_stored_value_maps_through_the_values_map_case_sensitively()
+    {
+        var legacy = Parse(Moc);
+        Assert.Equal(new EntityValue("PendingClosure", "pending-closure", true), EntityFlowCutover.ValueOf(legacy, "PendingClosure"));
+        Assert.False(EntityFlowCutover.ValueOf(legacy, "pendingclosure").Mapped);
+        Assert.False(EntityFlowCutover.ValueOf(legacy, "PENDINGCLOSURE").Mapped);
+    }
+
+    [Fact]
+    public void A_value_missing_from_the_map_is_reported_and_left_unchanged()
+    {
+        var legacy = Parse(Moc);
+        var value = EntityFlowCutover.ValueOf(legacy, "OnHold");
+        Assert.False(value.Mapped);
+        Assert.Equal("OnHold", value.Status);
+        var decision = EntityFlowCutover.Decide(legacy, "OnHold", instanceType: null, instanceStage: null);
+        Assert.Equal("OnHold", decision.Status);
+        Assert.Contains("OnHold", decision.Report);
+    }
+
+    [Fact]
+    public void The_column_wins_over_a_disagreeing_instance_and_the_row_is_reported()
+    {
+        var legacy = Parse(Moc);
+        // MOC PendingClosure is set by the service with no runtime move (MOCService.cs:150-156): the instance still stands at Approval.
+        var decision = EntityFlowCutover.Decide(legacy, "PendingClosure", "MOC", "Approval");
+        Assert.True(decision.Applies);
+        Assert.Equal("pending-closure", decision.Status);
+        Assert.NotNull(decision.Report);
+        Assert.Contains("Approval", decision.Report);
+
+        var agreeing = EntityFlowCutover.Decide(legacy, "PendingApproval", "MOC", "Approval");
+        Assert.Equal("pending-approval", agreeing.Status);
+        Assert.Null(agreeing.Report);
+    }
+
+    [Fact]
+    public void Status_history_table_rows_become_legacy_history_rows_in_time_order()
+    {
+        var legacy = Parse(Isolation);
+        var t0 = new DateTime(2026, 1, 1, 8, 0, 0, DateTimeKind.Utc);
+        var existing = new[] { new EntityHistoryRow("41", "requested", "isolated", "desk.lead", t0.AddHours(1), null, Legacy: false) };
+        var rows = new[]
+        {
+            Row(41, "Isolated", "Verified", 7, t0.AddHours(2), "checked"),
+            Row(41, null, "Requested", 9, t0, null),
+            Row(41, "Isolated", "Verified", 7, t0.AddHours(2), "checked"),
+        };
+        var result = EntityFlowCutover.HistoryOf(legacy, legacy.Histories[0], rows, existing, User);
+
+        Assert.Equal(4, result.Rows.Count); // merged, not de-duplicated (G13)
+        Assert.Equal(result.Rows.OrderBy(r => r.At).Select(r => r.At), result.Rows.Select(r => r.At));
+        Assert.Equal(new EntityHistoryRow("41", null, "requested", null, t0, null, Legacy: true), result.Rows[0]);
+        Assert.False(result.Rows[1].Legacy);
+        Assert.Equal(new EntityHistoryRow("41", "isolated", "verified", "desk.agent", t0.AddHours(2), "checked", Legacy: true), result.Rows[2]);
+        Assert.Equal(1, result.UnknownUsers);
+        Assert.Equal(0, result.UnmappedValues);
+    }
+
+    [Fact]
+    public void Both_lifecycles_of_one_entity_map_into_one_flow()
+    {
+        // WorkOrder V2 and legacy: the union of both value maps; a legacy-only status is a flow status with no inbound transition (G14).
+        var legacy = Parse("""
+            { "entity": "WorkOrder", "businessObjectType": "WorkOrder", "workflow": "work-order",
+              "values": { "Open": "open", "Draft": "draft", "InProgress": "in-progress", "Completed": "completed", "Closed": "closed" } }
+            """);
+        string[] flow = ["open", "draft", "in-progress", "completed", "closed"];
+        Assert.Empty(EntityFlowCutover.Check(JsonNode.Parse(Moc.Replace("\"MOC\"", "\"X\"")) is { } _ ? JsonNode.Parse("""
+            { "entity": "WorkOrder", "businessObjectType": "WorkOrder", "workflow": "work-order",
+              "values": { "Open": "open", "Draft": "draft", "InProgress": "in-progress", "Completed": "completed", "Closed": "closed" } }
+            """) : null, flow));
+        Assert.Equal("open", EntityFlowCutover.ValueOf(legacy, "Open").Status);
+        Assert.Equal("in-progress", EntityFlowCutover.ValueOf(legacy, "InProgress").Status);
+    }
+
+    [Fact]
+    public void An_entity_without_a_platform_flow_imports_its_values_and_history_and_has_no_instance_step()
+    {
+        var legacy = Parse(Isolation);
+        Assert.False(legacy.HasInstanceStep);
+        Assert.Empty(EntityFlowCutover.Check(JsonNode.Parse(Isolation), IsolationStatuses));
+        Assert.Equal("cancelled", EntityFlowCutover.ValueOf(legacy, "Cancelled").Status); // ruling 3 (IsolationService.cs:26)
+        var decision = EntityFlowCutover.Decide(legacy, "Verified", instanceType: null, instanceStage: null);
+        Assert.True(decision.Applies);
+        Assert.Equal("verified", decision.Status);
+        Assert.False(decision.InstanceStep);
+        var history = EntityFlowCutover.HistoryOf(legacy, legacy.Histories[0], [Row(5, "Requested", "Cancelled", 7, DateTime.UtcNow, "x")], [], User);
+        Assert.Single(history.Rows);
+        Assert.True(history.Rows[0].Legacy);
+    }
+
+    [Fact]
+    public void Instances_of_other_business_object_types_are_left_alone()
+    {
+        var legacy = Parse(Moc);
+        var decision = EntityFlowCutover.Decide(legacy, "PendingApproval", "TechnicalQuery", "Approval");
+        Assert.False(decision.Applies);
+        Assert.Null(decision.Status);
+        Assert.True(EntityFlowCutover.Decide(legacy, "PendingApproval", "MOC", "Approval").InstanceStep);
+    }
+
+    [Fact]
+    public void legacy_values_must_cover_every_status_of_the_flow_it_names()
+    {
+        Assert.Empty(EntityFlowCutover.Check(JsonNode.Parse(Moc), MocStatuses));
+        var missing = EntityFlowCutover.Check(JsonNode.Parse(Moc), [.. MocStatuses, "on-hold"]);
+        Assert.Contains(missing, e => e.Pointer == "/legacy/values" && e.Message.Contains("on-hold"));
+        var unknown = EntityFlowCutover.Check(JsonNode.Parse(Moc), MocStatuses.Where(s => s != "rejected").ToArray());
+        Assert.Contains(unknown, e => e.Pointer == "/legacy/values/Rejected");
+        var badStage = EntityFlowCutover.Check(JsonNode.Parse(Moc.Replace("\"Closure\": \"pending-closure\"", "\"Closure\": \"closing\"")), MocStatuses);
+        Assert.Contains(badStage, e => e.Pointer == "/legacy/stages/Closure");
+    }
+
+    [Fact]
+    public void An_entity_block_needs_no_four_ends_and_a_block_without_entity_is_not_checked_here()
+    {
+        Assert.True(EntityFlowCutover.IsEntityBlock(JsonNode.Parse(Moc)));
+        Assert.DoesNotContain(EntityFlowCutover.Check(JsonNode.Parse(Moc), MocStatuses), e => e.Message.Contains("cancelled") || e.Message.Contains("returned"));
+        var recordWorkflow = JsonNode.Parse("""{ "workflow": "desk.ticket", "stages": { "Open": "open" } }""");
+        Assert.False(EntityFlowCutover.IsEntityBlock(recordWorkflow));
+        Assert.Empty(EntityFlowCutover.Check(recordWorkflow, ["open", "closed"]));
+        Assert.Null(EntityFlowCutover.Parse(recordWorkflow));
+    }
+
+    [Fact]
+    public void businessObjectType_without_entity_is_refused()
+    {
+        var errors = EntityFlowCutover.Check(JsonNode.Parse("""{ "businessObjectType": "MOC", "values": { "Closed": "closed" } }"""), ["closed"]);
+        Assert.Contains(errors, e => e.Pointer == "/legacy/entity" && e.Code == "required");
+        var stagesWithoutType = EntityFlowCutover.Check(JsonNode.Parse("""{ "entity": "IsolationPoint", "values": { "Requested": "requested" }, "stages": { "A": "requested" } }"""), ["requested"]);
+        Assert.Contains(stagesWithoutType, e => e.Pointer == "/legacy/businessObjectType");
+    }
+}
