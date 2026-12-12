@@ -53,11 +53,14 @@ public sealed record ModelTable(string Module, string Slug, IReadOnlyList<ModelF
         var indexes = (payload["indexes"] as JsonArray ?? []).OfType<JsonObject>()
             .Select(i => new ModelIndex((i["fields"] as JsonArray ?? []).Select(KindChecks.Str).OfType<string>().ToList(), i["unique"] is JsonValue u && u.TryGetValue<bool>(out var uq) && uq))
             .Where(i => i.Fields.Count > 0).ToList();
-        return new ModelTable(module, slug, fields, indexes, version) { Legacy = ModelLegacy.Parse(payload["legacy"]) };
+        return new ModelTable(module, slug, fields, indexes, version) { Legacy = ModelLegacy.Parse(payload["legacy"]), Adopted = payload["adopt"] is JsonObject };
     }
 
     /// <summary>SCRUM-1270: the record type table this model takes over once (a converted module, design §4), or null.</summary>
     public ModelLegacy? Legacy { get; init; }
+
+    /// <summary>SCRUM-1302 (A7): the model adopts a platform entity's dbo table; the schema plans nothing for it.</summary>
+    public bool Adopted { get; init; }
 }
 
 /// <summary>
@@ -346,6 +349,7 @@ public static class ModelSchemaPlanner
 {
     public static (IReadOnlyList<SchemaChange> Changes, IReadOnlyList<string> Problems) Plan(ModelTable model, ExistingTable? existing)
     {
+        if (model.Adopted) return ([], []);   // SCRUM-1302 (A7): the table is the entity's (EF migrations); its mapped columns are checked at start (ModelAdoptions.Register)
         var changes = new List<SchemaChange>();
         var problems = new List<string>();
         var where = $"model {model.Module}.{model.Slug}";
@@ -564,6 +568,7 @@ public static class ModelSchemaApplier
             }
             foreach (var model in models.FirstOrDefault(g => g.Key == module) ?? Enumerable.Empty<ModelTable>())
             {
+                if (model.Adopted) continue;   // SCRUM-1302 (A7): no table of its own
                 ExistingTable? existing;
                 try { existing = exists ? await ReadAsync(db, model, ct) : null; }
                 catch (DbException ex) { problems.Add($"model {model.Module}.{model.Slug}: {ex.Message}"); continue; }

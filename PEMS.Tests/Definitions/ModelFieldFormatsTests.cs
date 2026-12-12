@@ -74,6 +74,15 @@ public sealed class ModelFieldFormatsTests
     }
 
     [Fact]
+    public async Task The_image_action_is_derived_only_for_a_model_whose_editor_takes_pictures()
+    {
+        var image = JsonNode.Parse((await new DerivedModelStore(new Store(Model())).GetPublishedAsync("action", "desk.ticket.image"))!.PayloadJson)!;
+        Assert.Equal((EditorImageAction.HandlerKey, "desk.ticket.write"), ((string?)image["handler"], (string?)image["permission"]));
+        var noPictures = new PublishedDefinition(SlugKinds.Model, "desk.ticket", "core", 1, Ticket.Replace("\"images\": true, ", "", StringComparison.Ordinal), "h-ticket", """{ "fa": "تیکت", "en": "Ticket" }""");
+        Assert.Null(await new DerivedModelStore(new Store(noPictures)).GetPublishedAsync("action", "desk.ticket.image"));
+    }
+
+    [Fact]
     public void The_list_shows_no_rich_text_column()   // the grid never shows raw HTML: a multiline field is not a column
     {
         var columns = JsonNode.Parse(ModelDefaults.ListPage(ModelInfo.From(Model())!).ToJsonString())!.ToJsonString();
