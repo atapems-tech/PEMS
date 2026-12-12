@@ -151,6 +151,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1302 (A7): the dbo table of a platform entity a model adopts (<see cref="ModelAdoption"/>); null for a model with a table of its own and for a record type.</summary>
     public ModelAdoption? Adopt { get; init; }
 
+    /// <summary>SCRUM-1302 (A12): a singleton settings model (<see cref="ModelSingletons"/>): one active row.</summary>
+    public bool Singleton { get; init; }
+
     /// <summary>SCRUM-1258: a model of the redesign (see <see cref="Module"/>).</summary>
     public bool IsModel => Module is not null;
 
@@ -663,6 +666,10 @@ public static class ModelRecords
         return (rules ?? []).Concat(filtered.Select(f => FilterRule(f, titles))).ToList();
     }
 
+    /// <summary>SCRUM-1302 (A12): a singleton's counts rule after the others.</summary>
+    private static IReadOnlyList<RecordRule>? WithSingletonRule(IReadOnlyList<RecordRule>? rules, JsonObject root, string key)
+        => ModelSingletons.IsSingleton(root) ? (rules ?? []).Append(ModelSingletons.Rule(key)).ToList() : rules;
+
     public static RecordType Parse(string module, string model, JsonObject root)
     {
         static bool? Bool(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) ? b : null;
@@ -729,9 +736,10 @@ public static class ModelRecords
         {
             Module = module,
             Adopt = ModelAdoption.Parse(root["adopt"]),   // SCRUM-1302 (A7)
+            Singleton = ModelSingletons.IsSingleton(root),   // SCRUM-1302 (A12)
             RowAccess = RecordRowAccess.Parse(root["rowAccess"]),
             RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]),
-            Rules = WithFilterRules(RecordRules.Parse(root["rules"]), fields, titles),   // SCRUM-1302: the rules of the cascading lookups after the model's own
+            Rules = WithSingletonRule(WithFilterRules(RecordRules.Parse(root["rules"]), fields, titles), root, Slug.Address(module, model)),   // SCRUM-1302: the rules of the cascading lookups after the model's own; A12: the singleton's
             Search = RecordSearch.Parse(root["search"], titleField, detail),
             Reminders = RecordReminders.Parse(root["reminders"], detail),
             UniqueRules = RecordTypeKind.ParseUnique(root["unique"]),   // SCRUM-1284: the model's unique rules over several fields, read by the engine's unique check as a record type's
