@@ -473,14 +473,15 @@ public static class RecordSql
     public static bool IsReserved(string name) => SystemColumns.Keys.Any(k => string.Equals(k, name, StringComparison.OrdinalIgnoreCase)) || string.Equals(name, "rowVersion", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// SCRUM-1258 (design §3.4d): the system columns of a model table, by the slug a definition uses (the column has the same name). A model has no <c>recordKey</c>; <c>row-version</c> is never read.
+    /// SCRUM-1258 (design §3.4d): the system columns of a model table, by the slug a definition uses (the column has the same name); <c>row-version</c> is never read. SCRUM-1303 (G-RD):
+    /// <c>record-key</c> is a model's <c>recordKey</c>, the stable key of a shipped row.
     /// </summary>
-    public static readonly IReadOnlyList<string> ModelSystemColumns = ["id", "is-active", "created-at", "created-by", "updated-at", "updated-by"];
+    public static readonly IReadOnlyList<string> ModelSystemColumns = ["id", "record-key", "is-active", "created-at", "created-by", "updated-at", "updated-by"];
 
     /// <summary>SCRUM-1258: the engine's own name of a system column (the camel-case name of a record type) to the slug of the same column in a model table.</summary>
     private static readonly IReadOnlyDictionary<string, string> ModelSystemNames = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["id"] = "id", ["isActive"] = "is-active", ["createdAtUtc"] = "created-at", ["createdBy"] = "created-by", ["updatedAtUtc"] = "updated-at", ["updatedBy"] = "updated-by",
+        ["id"] = "id", ["recordKey"] = "record-key", ["isActive"] = "is-active", ["createdAtUtc"] = "created-at", ["createdBy"] = "created-by", ["updatedAtUtc"] = "updated-at", ["updatedBy"] = "updated-by",
     };
 
     public static string TableName(string key)

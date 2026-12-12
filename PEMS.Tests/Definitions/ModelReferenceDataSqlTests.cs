@@ -10,7 +10,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1303 (G-RD), heavy: reference data that targets a model m.x is written into [m].[x] by the record-type path of <see cref="RecordReferenceDataApplier"/>, keyed by the model's unique field,
-/// idempotently, with a lookup named by the key of a row of another model. Written now, run with the heavy tier after R17. Synthetic slugs only.
+/// idempotently, with a lookup named by the key of a row of another model; a model with no unique field by its system record-key. Written now, run with the heavy tier after R17. Synthetic slugs only.
 /// </summary>
 public sealed class ModelReferenceDataSqlTests
 {
@@ -27,12 +27,20 @@ public sealed class ModelReferenceDataSqlTests
             { "slug": "category", "type": "lookup", "target": "desk.category", "title": { "fa": "دسته", "en": "Category" } } ] }
         """;
 
+    private const string Note = """
+        { "fields": [
+            { "slug": "text", "type": "text", "maxLength": 200, "title": { "fa": "متن", "en": "Text" } },
+            { "slug": "ticket", "type": "lookup", "target": "desk.ticket", "title": { "fa": "درخواست", "en": "Ticket" } } ] }
+        """;
+
     private const string Lists = """
         { "lists": [
             { "key": "desk-category-seed", "list": "desk-category-seed", "recordType": "desk.category", "owner": "application",
               "rows": [ { "key": "HW", "values": { "name": "Hardware" } }, { "key": "SW", "values": { "name": "Software" } } ] },
             { "key": "desk-ticket-seed", "list": "desk-ticket-seed", "recordType": "desk.ticket", "keyField": "code", "owner": "application",
-              "rows": [ { "key": "T-1", "values": { "name": "Printer", "category": "HW" } } ] } ] }
+              "rows": [ { "key": "T-1", "values": { "name": "Printer", "category": "HW" } } ] },
+            { "key": "desk-note-seed", "list": "desk-note-seed", "recordType": "desk.note", "keyField": "record-key", "owner": "application",
+              "rows": [ { "key": "N-1", "values": { "text": "Call back", "ticket": "T-1" } } ] } ] }
         """;
 
     private static async Task<IReadOnlyList<string>> ApplyAsync(PEMSDbContext db, string lists)
@@ -40,6 +48,7 @@ public sealed class ModelReferenceDataSqlTests
         var store = new StubDefinitionStore(
             new PublishedDefinition(SlugKinds.Model, "desk.category", "core", 1, Category, "c"),
             new PublishedDefinition(SlugKinds.Model, "desk.ticket", "core", 1, Ticket, "t"),
+            new PublishedDefinition(SlugKinds.Model, "desk.note", "core", 1, Note, "n"),
             new PublishedDefinition("reference-data", "desk-seed", "core", 1, lists, "l"));
         var services = new ServiceCollection().AddSingleton(db).AddSingleton<IDefinitionStore>(store).BuildServiceProvider();
         return await RecordReferenceDataApplier.ApplyAsync(services);
@@ -48,8 +57,12 @@ public sealed class ModelReferenceDataSqlTests
     private static async Task CreateTablesAsync(PEMSDbContext db)
     {
         await db.Database.ExecuteSqlRawAsync(ModelSql.EnsureSchema("desk"));
-        foreach (var (model, payload) in new[] { ("category", Category), ("ticket", Ticket) })
-            await db.Database.ExecuteSqlRawAsync(ModelSql.CreateTable(ModelTable.Parse("desk", model, JsonNode.Parse(payload)!.AsObject())));
+        foreach (var (model, payload) in new[] { ("category", Category), ("ticket", Ticket), ("note", Note) })
+        {
+            var table = ModelTable.Parse("desk", model, JsonNode.Parse(payload)!.AsObject());
+            await db.Database.ExecuteSqlRawAsync(ModelSql.CreateTable(table));
+            await db.Database.ExecuteSqlRawAsync(ModelSql.CreateRecordKeyIndex(table));
+        }
     }
 
     [Fact]
@@ -65,7 +78,9 @@ public sealed class ModelReferenceDataSqlTests
         Assert.Equal(2, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [desk].[category] WHERE [created-by] = N'system'"));
         Assert.Equal(1, await sql.ScalarIntAsync(
             "SELECT COUNT(*) FROM [desk].[ticket] t JOIN [desk].[category] c ON c.[id] = t.[category] WHERE t.[code] = N'T-1' AND t.[name] = N'Printer' AND c.[code] = N'HW'"));
-        Assert.Equal(3, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [ReferenceDataRowStates] WHERE [ListKey] LIKE N'desk-%'"));
+        Assert.Equal(1, await sql.ScalarIntAsync(   // a model with no unique field: keyed by its system record-key
+            "SELECT COUNT(*) FROM [desk].[note] n JOIN [desk].[ticket] t ON t.[id] = n.[ticket] WHERE n.[record-key] = N'N-1' AND n.[text] = N'Call back' AND t.[code] = N'T-1'"));
+        Assert.Equal(4, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [ReferenceDataRowStates] WHERE [ListKey] LIKE N'desk-%'"));
     }
 
     [Fact]
@@ -79,7 +94,8 @@ public sealed class ModelReferenceDataSqlTests
 
         var next = Lists.Replace("""{ "key": "SW", "values": { "name": "Software" } }""", """{ "key": "NET", "values": { "name": "Network" } }""")
                         .Replace("""{ "name": "Hardware" }""", """{ "name": "Hardware and devices" }""")
-                        .Replace("""{ "name": "Printer", "category": "HW" }""", """{ "name": "Printer jam", "category": "HW" }""");
+                        .Replace("""{ "name": "Printer", "category": "HW" }""", """{ "name": "Printer jam", "category": "HW" }""")
+                        .Replace("""{ "text": "Call back", "ticket": "T-1" }""", """{ "text": "Call back today", "ticket": "T-1" }""");
         var problems = await ApplyAsync(db, next);
 
         Assert.Contains(problems, p => p.Contains("row HW was changed by the customer", StringComparison.Ordinal));
@@ -87,5 +103,6 @@ public sealed class ModelReferenceDataSqlTests
         Assert.Equal(1, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [desk].[category] WHERE [code] = N'SW' AND [is-active] = 0"));
         Assert.Equal(1, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [desk].[category] WHERE [code] = N'NET' AND [is-active] = 1"));
         Assert.Equal(1, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [desk].[ticket] WHERE [code] = N'T-1' AND [name] = N'Printer jam' AND [updated-by] = N'system'"));
+        Assert.Equal(1, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [desk].[note] WHERE [record-key] = N'N-1' AND [text] = N'Call back today'"));
     }
 }

@@ -98,7 +98,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
         // SCRUM-1303 (G-RD): or to a model (m.x), keyed by its unique field (keyField, else the model's only unique field)
         if (root["recordType"] is { } rt && (Str(rt) is not { } recordType || !IsTargetKey(recordType))) errors.Add(new(prefix + "/recordType", "invalid-key", "Def_Err_Key", "recordType is the key of a record type (small letters, digits and -) or the address of a model (module.model)."));
         if (root["keyField"] is { } kf && (Str(kf) is not { } keyField || !Slug.IsValid(keyField) || !(Str(root["recordType"]) ?? "").Contains('.')))
-            errors.Add(new(prefix + "/keyField", "invalid-key", "Def_Err_Key", "keyField is the slug of a unique field of the model the rows go to (recordType module.model)."));
+            errors.Add(new(prefix + "/keyField", "invalid-key", "Def_Err_Key", "keyField is the slug of a unique field of the model the rows go to (recordType module.model), or record-key, its system row key."));
         if (root["sample"] is { } sample && !(sample is JsonValue sv && sv.TryGetValue<bool>(out _))) errors.Add(new(prefix + "/sample", "wrong-type", "Def_Err_Type", "sample is true or false."));
         if (root["sample"] is JsonValue sf && sf.TryGetValue<bool>(out var isSample) && isSample && root["recordType"] is null) errors.Add(new(prefix + "/sample", "needs-record-type", "Def_Err_Type", "Sample rows go to a record type (recordType)."));
 
