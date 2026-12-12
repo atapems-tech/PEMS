@@ -31,6 +31,12 @@ public sealed record FlowStatus(string Slug, string? En, string? Fa, bool Initia
     /// <summary>SCRUM-1304: the owners of a responsible status (one, or a list whose first matching entry wins); empty for a role status.</summary>
     public IReadOnlyList<FlowResponsible> Actors { get; init; } = [];
 
+    /// <summary>SCRUM-1304 (E1-B3): the hours a record may stay here (the old stage's TimeoutHours); null for none.</summary>
+    public int? SlaHours { get; init; }
+
+    /// <summary>SCRUM-1304 (E1-B3): the role told when the SLA is passed, data for the inbox only (the old engine never executed escalation).</summary>
+    public string? EscalationRole { get; init; }
+
     public string Title(string? culture) => (culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? Fa ?? En : En ?? Fa) ?? Slug;
 }
 
@@ -88,6 +94,8 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
             statuses.Add(new FlowStatus(slug, en, fa, Flag(s["initial"]), Flag(s["final"]), Flag(s["retired"]))
             {
                 Responsible = s["responsible"] is JsonObject or JsonArray,
+                SlaHours = s["slaHours"] is JsonValue sla && sla.TryGetValue<int>(out var hours) && hours > 0 ? (int?)hours : null,
+                EscalationRole = KindChecks.Str(s["escalationRole"]),
                 Actors = (s["responsible"] is JsonArray list ? list.OfType<JsonObject>() : s["responsible"] is JsonObject one ? new[] { one } : Array.Empty<JsonObject>())
                     .Select(r => new FlowResponsible(KindChecks.Str(r["kind"]) ?? "", r["level"] is JsonValue lv && lv.TryGetValue<int>(out var level) ? (int?)level : null, KindChecks.Str(r["field"]),
                         KindChecks.Str(r["skip"])))
@@ -112,6 +120,20 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
         }
         return statuses.Count == 0 ? null : new ModelFlow(modelKey, KindChecks.Str(root["slug"]) ?? model, statuses, transitions);
     }
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B3): when a record in <paramref name="status"/> is due, the old rule (WorkflowReadModelService.cs:92-108): the earliest entry of its open tasks plus the status's SLA hours.
+    /// Null for no SLA, a final status, or no open task (a record from before the tasks).
+    /// </summary>
+    public static DateTime? Due(FlowStatus? status, IEnumerable<DateTime> openEntries)
+    {
+        if (status is not { SlaHours: { } hours, Final: false }) return null;
+        var entries = openEntries.ToList();
+        return entries.Count == 0 ? null : entries.Min().AddHours(hours);
+    }
+
+    /// <summary>SCRUM-1304 (E1-B3): overdue when due and now is past it (the old IsOverdue; the status is the current one).</summary>
+    public static bool Overdue(DateTime? due, DateTime now) => due is { } d && d < now;
 
     /// <summary>The status a new record starts in: the live status marked initial, else the first live status.</summary>
     public FlowStatus? Initial => Statuses.FirstOrDefault(s => s.Initial && !s.Retired) ?? Statuses.FirstOrDefault(s => !s.Retired);
@@ -554,13 +576,18 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDa
                 foreach (var u in await db.Users.AsNoTracking().Where(u => names.Contains(u.UserName!)).Select(u => new { u.UserName, u.FullName }).ToListAsync(ct))
                     if (u.UserName is not null && !string.IsNullOrWhiteSpace(u.FullName)) actors[u.UserName] = u.FullName.Trim();
         }
-        var rows = Rows(flow, id, row.GetValueOrDefault(field.Name), request.Culture, part, checks, history, actors);
+        // SCRUM-1304 (E1-B3): the entries of the open tasks of the current status, for its SLA
+        var current = flow.Status(flow.Current(row.GetValueOrDefault(field.Name)));
+        var entries = part is null or "stages" && current?.SlaHours is not null ? await ModelFlowActors.OpenEntriesAsync(db, type, id, current.Slug, ct) : [];
+        var rows = Rows(flow, id, row.GetValueOrDefault(field.Name), request.Culture, part, checks, history, actors, entries);
         return (rows, rows.Count);
     }
 
     /// <summary>The rows of one record's workflow for one part (all parts when null). Pure, so it is tested without a database.</summary>
+    /// <param name="openEntries">SCRUM-1304 (E1-B3): when the record entered its current status (the open tasks' entered-at, UTC), for the SLA of the current stage.</param>
+    /// <param name="now">The time the SLA is judged at (UTC); now when not given.</param>
     public static List<object> Rows(ModelFlow flow, int id, object? stored, string culture, string? part, IReadOnlyList<(FlowTransition Transition, FlowCheck Check)> checks,
-        IReadOnlyList<Dictionary<string, object?>> history, IReadOnlyDictionary<string, string>? actors = null)
+        IReadOnlyList<Dictionary<string, object?>> history, IReadOnlyDictionary<string, string>? actors = null, IReadOnlyList<DateTime>? openEntries = null, DateTime? now = null)
     {
         var fa = culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
         var current = flow.Current(stored);
@@ -577,7 +604,15 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDa
                 order++;
                 if (s.Retired && s.Slug != current && !visited.Contains(s.Slug)) continue;
                 var state = s.Slug == current ? "current" : visited.Contains(s.Slug) ? "done" : "upcoming";
-                rows.Add(new Dictionary<string, object?> { ["part"] = "stage", ["instanceId"] = id, ["key"] = s.Slug, ["label"] = s.Title(culture), ["state"] = state, ["order"] = order });
+                // SCRUM-1304 (E1-B3): the SLA of the stage, its due and overdue on the current one (the old WorkflowSlaView)
+                var due = s.Slug == current ? ModelFlow.Due(s, openEntries ?? []) : null;
+                rows.Add(new Dictionary<string, object?>
+                {
+                    ["part"] = "stage", ["instanceId"] = id, ["key"] = s.Slug, ["label"] = s.Title(culture), ["state"] = state, ["order"] = order,
+                    ["slaHours"] = s.SlaHours, ["escalationRole"] = s.EscalationRole,
+                    ["due"] = due is { } d ? DateTime.SpecifyKind(d, DateTimeKind.Utc).ToString("o", CultureInfo.InvariantCulture) : null,
+                    ["overdue"] = ModelFlow.Overdue(due, now ?? DateTime.UtcNow),
+                });
             }
         }
         if (part is null or "actions")

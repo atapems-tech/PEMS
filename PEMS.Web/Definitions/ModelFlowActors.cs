@@ -269,6 +269,18 @@ public static class ModelFlowActors
         catch (SqlException e) when (NotMadeYet(e.Number)) { return null; }
     }
 
+    public const string OpenEntriesSelect = """
+        SELECT [entered-at] FROM [admin].[workflow-task] WHERE [module] = @p0 AND [model] = @p1 AND [record] = @p2 AND [status] = @p3 AND [closed-at] IS NULL;
+        """;
+
+    /// <summary>SCRUM-1304 (E1-B3): when the record entered <paramref name="status"/>, from its open tasks (UTC); empty when none or the task table is not made yet.</summary>
+    public static async Task<IReadOnlyList<DateTime>> OpenEntriesAsync(PEMSDbContext db, RecordType type, int id, string status, CancellationToken ct)
+    {
+        RecordSql.IsModelKey(type.Key, out var module, out var model);
+        try { return (await RecordDb.RowsAsync(db, OpenEntriesSelect, [module, model, id, status], ["entered-at"], ct)).Select(r => r.GetValueOrDefault("entered-at")).OfType<DateTime>().ToList(); }
+        catch (SqlException e) when (NotMadeYet(e.Number)) { return []; }
+    }
+
     /// <summary>Ruling 3: whether <paramref name="userName"/> is a selected candidate of the record's open task, so that row access does not hide that record from them.</summary>
     public static async Task<bool> IsSelectedCandidateAsync(PEMSDbContext db, RecordType type, int id, string? userName, CancellationToken ct)
         => await EmployeeOfAsync(db, userName, ct) is { } actor && await OpenTaskAsync(db, type, id, ct) is { } task && task.Candidates.Any(c => c.Selected && c.Employee == actor);

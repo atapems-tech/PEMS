@@ -29,11 +29,14 @@ public static class SlugWorkflowShape
     // SCRUM-1287: legacy is the map of a flow converted from an old workflow (its content is the cut-over's keyed check)
     private static readonly HashSet<string> Root = new(StringComparer.Ordinal) { "slug", "model", "statuses", "transitions", "legacy" };
     // SCRUM-1304 (E1-B2): responsible (the owner of the status as the old responsibility stage has it; only its candidates act)
-    private static readonly HashSet<string> Status = new(StringComparer.Ordinal) { "slug", "title", "initial", "final", "retired", "responsible" };
+    private static readonly HashSet<string> Status = new(StringComparer.Ordinal) { "slug", "title", "initial", "final", "retired", "responsible", "slaHours", "escalationRole" };   // SCRUM-1304 B3: the SLA
     // SCRUM-1287: forbidInitiator (separation of duties, the old ForbidInitiator) and start (the step starts the flow again; its actor becomes the initiator)
     // SCRUM-1304: requirePermission (the old RequiredPermission: m.x.<transition> is checked on a responsible status too)
     private static readonly HashSet<string> Transition = new(StringComparer.Ordinal) { "slug", "title", "from", "to", "roles", "condition", "effects", "retired", "forbidInitiator", "start", "requirePermission" };
     private static readonly HashSet<string> Effect = new(StringComparer.Ordinal) { "kind", "field", "value", "model", "roles", "text", "function" };
+    /// <summary>SCRUM-1304 (E1-B3): the longest SLA of a status, one year in hours.</summary>
+    public const int MaxSlaHours = 8760;
+
     private static readonly HashSet<string> Responsible = new(StringComparer.Ordinal) { "kind", "level", "field", "skip" };
 
     /// <summary>SCRUM-1304: the kinds of a status's owner, the shapes of the old stage's <c>responsible</c> (<see cref="PEMS.Persistence.Workflow.ShippedResponsible"/>).</summary>
@@ -68,6 +71,11 @@ public static class SlugWorkflowShape
                 foreach (var flag in new[] { "initial", "final", "retired" })
                     if (s[flag] is { } v && !(v is JsonValue b && b.TryGetValue<bool>(out _))) errors.Add(new(at + "/" + flag, "wrong-type", "Def_Err_Type", flag + " is true or false."));
                 if (s["initial"] is JsonValue iv && iv.TryGetValue<bool>(out var isInitial) && isInitial) initial++;
+                // SCRUM-1304 (E1-B3): the old stage's TimeoutHours and EscalationRole (escalation is never executed, as in the old engine; the role is data for the inbox)
+                if (s["slaHours"] is { } sla && !(sla is JsonValue sv && sv.TryGetValue<int>(out var hours) && hours is >= 1 and <= MaxSlaHours))
+                    errors.Add(new(at + "/slaHours", "range", "Def_Err_Range", $"slaHours is a whole number of hours from 1 to {MaxSlaHours}."));
+                if (s["escalationRole"] is { } escalation && KindChecks.Str(escalation) is not { Length: > 0 and <= 256 })
+                    errors.Add(new(at + "/escalationRole", "wrong-type", "Def_Err_Type", "escalationRole is a role name."));
                 if (s["responsible"] is { } owner)
                 {
                     var slug = KindChecks.Str(s["slug"]) ?? "";
