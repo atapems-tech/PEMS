@@ -8,8 +8,8 @@
     "en": "Services reference data"
   },
   "description": {
-    "fa": "ردیف‌های شناسنامه‌ای که محصول در هفت مدل فهرستی خدمات می‌گذارد (اقلام اقامتگاه، نظافت، آشپزخانه و آبدارخانه، گروه‌های افراد، معیارهای ارزیابی کارکنان، زمان‌های کاری)؛ هر فهرست کلید خود را نگه می‌دارد و هر ردیف با کد خود شناخته می‌شود (SCRUM-1308).",
-    "en": "The catalogue rows the product ships into the seven services list models (accommodation, cleaning, kitchen and pantry items, person groups, staff criteria, work times); each list keeps its own key and each row is keyed by its code (SCRUM-1308)."
+    "fa": "ردیف‌های شناسنامه‌ای که محصول در هفت مدل فهرستی خدمات می‌گذارد (اقلام اقامتگاه، نظافت، آشپزخانه و آبدارخانه، گروه‌های افراد، معیارهای ارزیابی کارکنان، زمان‌های کاری)، هر ردیف با کد خود، و ردیف‌های نمونه‌ی نمایشی ۲۸ مدل دیگر (sample، فقط با Definitions:Samples:Apply) با کلید سیستمی record-key؛ هر فهرست و هر ردیف کلید قدیم خود را نگه می‌دارد (SCRUM-1308).",
+    "en": "The catalogue rows the product ships into the seven services list models (accommodation, cleaning, kitchen and pantry items, person groups, staff criteria, work times), each keyed by its code, and the demo sample rows of 28 other models (sample, applied only with Definitions:Samples:Apply), keyed by the system column record-key; every list and row keeps its old key (SCRUM-1308)."
   },
   "payload": {
     "lists": [
@@ -420,6 +420,822 @@
               "title": "Night",
               "title-fa": "شب",
               "display-order": 20
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-accommodation-inspection-1-heads",
+        "list": "services-sample-accommodation-inspection-1-heads",
+        "recordType": "services.accommodation-inspection",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-AI-001",
+            "values": {
+              "inspection-date": "2030-01-06",
+              "block": "BLOCK-1",
+              "inspector": "demo.user"
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-accommodation-inspection-2-rows",
+        "list": "services-sample-accommodation-inspection-2-rows",
+        "recordType": "services.accommodation-inspection-line",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-AIL-001",
+            "values": {
+              "inspection": "DEMO-AI-001",
+              "item": "ROOM_CLEAN",
+              "result": "conform"
+            }
+          },
+          {
+            "key": "DEMO-AIL-002",
+            "values": {
+              "inspection": "DEMO-AI-001",
+              "item": "HVAC",
+              "result": "nonconform",
+              "note": "HVAC-01"
+            }
+          },
+          {
+            "key": "DEMO-AIL-003",
+            "values": {
+              "inspection": "DEMO-AI-001",
+              "item": "FIRE_SAFETY",
+              "result": "conform"
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-cleaning-1-heads",
+        "list": "services-sample-cleaning-1-heads",
+        "recordType": "services.cleaning-checklist",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-CC-001",
+            "values": {
+              "week-start": "2030-01-04",
+              "staff-name": "STAFF-01",
+              "area": "BLDG-A-F1",
+              "officer": "demo.user"
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-cleaning-2-rows",
+        "list": "services-sample-cleaning-2-rows",
+        "recordType": "services.cleaning-checklist-line",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-CCL-001",
+            "values": {
+              "checklist": "DEMO-CC-001",
+              "item": "FLOOR",
+              "sat": true,
+              "sun": true,
+              "mon": true,
+              "tue": true,
+              "wed": true,
+              "thu": false,
+              "fri": false
+            }
+          },
+          {
+            "key": "DEMO-CCL-002",
+            "values": {
+              "checklist": "DEMO-CC-001",
+              "item": "TOILETS",
+              "sat": true,
+              "sun": true,
+              "mon": false,
+              "tue": true,
+              "wed": true,
+              "thu": false,
+              "fri": false
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-day-labour-1-requests",
+        "list": "services-sample-day-labour-1-requests",
+        "recordType": "services.day-labour-request",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-DL-001",
+            "values": {
+              "request-date": "2030-01-06",
+              "unit": "U-03",
+              "worker-count": 2,
+              "from-date": "2030-01-08",
+              "to-date": "2030-01-10",
+              "work-time": "DAY",
+              "description": "TASK-01",
+              "requester": "demo.user"
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-day-labour-2-workers",
+        "list": "services-sample-day-labour-2-workers",
+        "recordType": "services.day-labour-worker",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-DLW-001",
+            "values": {
+              "request": "DEMO-DL-001",
+              "worker-name": "WORKER-01",
+              "days-worked": 3,
+              "rate": 1000,
+              "attendance-confirmed": true
+            }
+          },
+          {
+            "key": "DEMO-DLW-002",
+            "values": {
+              "request": "DEMO-DL-001",
+              "worker-name": "WORKER-02",
+              "days-worked": 2,
+              "rate": 1000,
+              "attendance-confirmed": false
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-flights",
+        "list": "services-sample-flights",
+        "recordType": "services.flight-request",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-FL-001",
+            "values": {
+              "register-date": "2030-01-03",
+              "person": "PRS-03",
+              "person-group": "ROTATING",
+              "traveller": "self",
+              "route": "AP-01 / AP-02",
+              "flight-date": "2030-01-10",
+              "result": "approved",
+              "quota-period": "2030-01"
+            }
+          },
+          {
+            "key": "DEMO-FL-002",
+            "values": {
+              "register-date": "2030-01-04",
+              "person": "PRS-04",
+              "person-group": "DAY_LOCAL",
+              "traveller": "spouse",
+              "route": "AP-02 / AP-01",
+              "flight-date": "2030-01-12",
+              "result": "quota-used",
+              "quota-period": "2030"
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-grounds-logs",
+        "list": "services-sample-grounds-logs",
+        "recordType": "services.grounds-log",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-GL-001",
+            "values": {
+              "log-date": "2030-01-05",
+              "area": "AREA-N",
+              "activity": "irrigation",
+              "quantity-done": "ZONES-2",
+              "workers": 2,
+              "supervisor-check": "conform",
+              "officer": "demo.user"
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-kitchen-inspection-1-heads",
+        "list": "services-sample-kitchen-inspection-1-heads",
+        "recordType": "services.kitchen-inspection",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-KI-001",
+            "values": {
+              "inspection-date": "2030-01-05",
+              "meal": "lunch",
+              "inspector": "demo.user"
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-kitchen-inspection-2-rows",
+        "list": "services-sample-kitchen-inspection-2-rows",
+        "recordType": "services.kitchen-inspection-line",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-KIL-001",
+            "values": {
+              "inspection": "DEMO-KI-001",
+              "item": "STAFF_HYGIENE",
+              "result": "conform"
+            }
+          },
+          {
+            "key": "DEMO-KIL-002",
+            "values": {
+              "inspection": "DEMO-KI-001",
+              "item": "SERVING_TEMP",
+              "result": "nonconform",
+              "note": "T-LOW"
+            }
+          },
+          {
+            "key": "DEMO-KIL-003",
+            "values": {
+              "inspection": "DEMO-KI-001",
+              "item": "WASTE",
+              "result": "conform"
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-meal-count-1-heads",
+        "list": "services-sample-meal-count-1-heads",
+        "recordType": "services.meal-count",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-MC-001",
+            "values": {
+              "count-date": "2030-01-05",
+              "supervisor": "demo.user"
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-meal-count-2-rows",
+        "list": "services-sample-meal-count-2-rows",
+        "recordType": "services.meal-count-line",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-MCL-001",
+            "values": {
+              "count": "2030-01-05",
+              "unit": "U-01",
+              "headcount": 40,
+              "site-breakfast": 12,
+              "site-lunch": 35,
+              "site-dinner": 8,
+              "site-night": 4,
+              "acc-breakfast": 10,
+              "acc-lunch": 0,
+              "acc-dinner": 9
+            }
+          },
+          {
+            "key": "DEMO-MCL-002",
+            "values": {
+              "count": "2030-01-05",
+              "unit": "U-02",
+              "headcount": 25,
+              "site-breakfast": 6,
+              "site-lunch": 22,
+              "site-dinner": 3,
+              "site-night": 2,
+              "acc-breakfast": 5,
+              "acc-lunch": 0,
+              "acc-dinner": 5
+            }
+          },
+          {
+            "key": "DEMO-MCL-003",
+            "values": {
+              "count": "2030-01-05",
+              "unit": "U-03",
+              "headcount": 15,
+              "site-breakfast": 4,
+              "site-lunch": 13,
+              "site-dinner": 2,
+              "site-night": 0,
+              "acc-breakfast": 2,
+              "acc-lunch": 0,
+              "acc-dinner": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-menu-plans",
+        "list": "services-sample-menu-plans",
+        "recordType": "services.menu-plan",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-MP-001",
+            "values": {
+              "menu-date": "2030-01-05",
+              "meal": "lunch",
+              "menu": "MENU-A",
+              "approval": "approved",
+              "prepared-by": "demo.user"
+            }
+          },
+          {
+            "key": "DEMO-MP-002",
+            "values": {
+              "menu-date": "2030-01-05",
+              "meal": "dinner",
+              "menu": "MENU-B",
+              "approval": "needs-change",
+              "prepared-by": "demo.user"
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-pantry-1-heads",
+        "list": "services-sample-pantry-1-heads",
+        "recordType": "services.pantry-checklist",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-PC-001",
+            "values": {
+              "period": "2030-01",
+              "staff-name": "STAFF-02",
+              "pantry": "PANTRY-A1",
+              "officer": "demo.user"
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-pantry-2-rows",
+        "list": "services-sample-pantry-2-rows",
+        "recordType": "services.pantry-checklist-line",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-PCL-001",
+            "values": {
+              "checklist": "DEMO-PC-001",
+              "item": "TEA",
+              "frequency": "daily",
+              "rating": 4
+            }
+          },
+          {
+            "key": "DEMO-PCL-002",
+            "values": {
+              "checklist": "DEMO-PC-001",
+              "item": "FRIDGE",
+              "frequency": "weekly",
+              "rating": 3
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-quota-1-deliveries",
+        "list": "services-sample-quota-1-deliveries",
+        "recordType": "services.quota-delivery",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-QD-001",
+            "values": {
+              "period": "2030-01",
+              "delivery-date": "2030-01-03",
+              "location": "BLOCK-1",
+              "receiver-name": "RESIDENT-A",
+              "officer": "demo.user"
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-quota-2-items",
+        "list": "services-sample-quota-2-items",
+        "recordType": "services.quota-delivery-line",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-QDL-001",
+            "values": {
+              "delivery": "DEMO-QD-001",
+              "item": "shampoo",
+              "quantity": 2,
+              "confirmed": true
+            }
+          },
+          {
+            "key": "DEMO-QDL-002",
+            "values": {
+              "delivery": "DEMO-QD-001",
+              "item": "tissue",
+              "quantity": 4,
+              "confirmed": true
+            }
+          },
+          {
+            "key": "DEMO-QDL-003",
+            "values": {
+              "delivery": "DEMO-QD-001",
+              "item": "tea",
+              "quantity": 1,
+              "confirmed": false
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-settings",
+        "list": "services-sample-settings",
+        "recordType": "services.settings",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-SETTINGS",
+            "values": {
+              "title": "Sample settings",
+              "title-fa": "تنظیمات نمونه",
+              "flight-quota-per-year": 4
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-shuttle-logs",
+        "list": "services-sample-shuttle-logs",
+        "recordType": "services.shuttle-log",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-SH-001",
+            "values": {
+              "log-date": "2030-01-05",
+              "route": "RT-01",
+              "shift": "day",
+              "vehicle": "BUS-01",
+              "driver": "DRV-02",
+              "planned-time": "06:30",
+              "departure-time": "06:35",
+              "passengers": 32,
+              "delay-minutes": 5
+            }
+          },
+          {
+            "key": "DEMO-SH-002",
+            "values": {
+              "log-date": "2030-01-05",
+              "route": "RT-02",
+              "shift": "shift",
+              "vehicle": "BUS-02",
+              "driver": "DRV-03",
+              "planned-time": "18:00",
+              "departure-time": "18:00",
+              "passengers": 27,
+              "delay-minutes": 0
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-sport-1-activities",
+        "list": "services-sample-sport-1-activities",
+        "recordType": "services.sport-activity-plan",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-SP-001",
+            "values": {
+              "activity-date": "2030-01-08",
+              "activity": "contest",
+              "discipline": "futsal",
+              "venue": "hall",
+              "occasion": "OCC-01",
+              "planned-participants": 20,
+              "planned-cost": 1200,
+              "participants": 24,
+              "cost": 1000,
+              "officer": "demo.user"
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-sport-2-registrations",
+        "list": "services-sample-sport-2-registrations",
+        "recordType": "services.sport-registration",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-SR-001",
+            "values": {
+              "activity": "DEMO-SP-001",
+              "person-name": "PRS-01",
+              "unit": "U-01",
+              "discipline": "futsal",
+              "companions": 0,
+              "accepted": true,
+              "registered-by": "demo.user"
+            }
+          },
+          {
+            "key": "DEMO-SR-002",
+            "values": {
+              "activity": "DEMO-SP-001",
+              "person-name": "PRS-02",
+              "unit": "U-02",
+              "discipline": "futsal",
+              "companions": 2,
+              "accepted": false,
+              "registered-by": "demo.user"
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-staff-evaluation-1-heads",
+        "list": "services-sample-staff-evaluation-1-heads",
+        "recordType": "services.staff-evaluation",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-SE-001",
+            "values": {
+              "period": "2030-01",
+              "staff-name": "STAFF-01",
+              "position": "cleaner",
+              "evaluator": "demo.user"
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-staff-evaluation-2-scores",
+        "list": "services-sample-staff-evaluation-2-scores",
+        "recordType": "services.staff-evaluation-line",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-SEL-001",
+            "values": {
+              "evaluation": "DEMO-SE-001",
+              "criterion": "DISCIPLINE",
+              "score": 18
+            }
+          },
+          {
+            "key": "DEMO-SEL-002",
+            "values": {
+              "evaluation": "DEMO-SE-001",
+              "criterion": "CHECKLIST",
+              "score": 34
+            }
+          },
+          {
+            "key": "DEMO-SEL-003",
+            "values": {
+              "evaluation": "DEMO-SE-001",
+              "criterion": "QUALITY",
+              "score": 17
+            }
+          },
+          {
+            "key": "DEMO-SEL-004",
+            "values": {
+              "evaluation": "DEMO-SE-001",
+              "criterion": "BEHAVIOUR",
+              "score": 9
+            }
+          },
+          {
+            "key": "DEMO-SEL-005",
+            "values": {
+              "evaluation": "DEMO-SE-001",
+              "criterion": "COOPERATION",
+              "score": 8
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-taxi-1-requests",
+        "list": "services-sample-taxi-1-requests",
+        "recordType": "services.taxi-request",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-TX-001",
+            "values": {
+              "number": "DEMO-TX-001",
+              "request-date": "2030-01-06",
+              "for-person": "PRS-05",
+              "unit": "U-02",
+              "requester": "demo.user",
+              "out-origin": "LOC-01",
+              "out-destination": "LOC-04",
+              "out-at": "2030-01-07T08:00:00"
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-taxi-2-legs",
+        "list": "services-sample-taxi-2-legs",
+        "recordType": "services.taxi-leg",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-TXL-001",
+            "values": {
+              "taxi-request": "DEMO-TX-001",
+              "leg": "out1",
+              "origin": "LOC-01",
+              "destination": "LOC-04",
+              "time-from": "08:00",
+              "time-to": "08:40"
+            }
+          },
+          {
+            "key": "DEMO-TXL-002",
+            "values": {
+              "taxi-request": "DEMO-TX-001",
+              "leg": "ret1",
+              "origin": "LOC-04",
+              "destination": "LOC-01",
+              "time-from": "13:00",
+              "time-to": "13:40"
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-travel-cost-claims",
+        "list": "services-sample-travel-cost-claims",
+        "recordType": "services.travel-cost-claim",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-TC-001",
+            "values": {
+              "number": "DEMO-TC-001",
+              "claim-date": "2030-01-08",
+              "unit": "U-01",
+              "travel-kind": "land",
+              "payee": "PAY-01",
+              "requester": "demo.user"
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-travel-cost-lines",
+        "list": "services-sample-travel-cost-lines",
+        "recordType": "services.travel-cost-line",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-TCL-001",
+            "values": {
+              "claim": "DEMO-TC-001",
+              "trip-date": "2030-01-06",
+              "person": "PRS-01",
+              "origin": "LOC-01",
+              "destination": "LOC-02",
+              "nature": "mission",
+              "amount": 450000
+            }
+          },
+          {
+            "key": "DEMO-TCL-002",
+            "values": {
+              "claim": "DEMO-TC-001",
+              "trip-date": "2030-01-07",
+              "person": "PRS-02",
+              "origin": "LOC-02",
+              "destination": "LOC-01",
+              "nature": "guest",
+              "amount": 300000
+            }
+          }
+        ]
+      },
+      {
+        "key": "services-sample-vehicle-requests",
+        "list": "services-sample-vehicle-requests",
+        "recordType": "services.vehicle-request",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-VR-001",
+            "values": {
+              "number": "DEMO-VR-001",
+              "request-date": "2030-01-05",
+              "vehicle-type": "car",
+              "unit": "U-01",
+              "requester": "demo.user",
+              "use-from": "2030-01-06T08:00:00",
+              "return-by": "2030-01-06T14:00:00",
+              "origin": "LOC-01",
+              "destination": "LOC-02",
+              "feasibility": "feasible",
+              "plate": "TEST-101",
+              "driver": "DRV-01"
+            }
+          },
+          {
+            "key": "DEMO-VR-002",
+            "values": {
+              "number": "DEMO-VR-002",
+              "request-date": "2030-01-05",
+              "vehicle-type": "pickup",
+              "unit": "U-02",
+              "requester": "demo.user",
+              "use-from": "2030-01-07T09:00:00",
+              "return-by": "2030-01-07T12:00:00",
+              "origin": "LOC-03",
+              "destination": "LOC-01",
+              "feasibility": "not-feasible"
             }
           }
         ]
