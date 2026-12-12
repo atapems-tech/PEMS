@@ -200,6 +200,7 @@ internal static class RecordFields
     private static readonly Dictionary<string, RecordField> ModelSystemFields = new(StringComparer.Ordinal)
     {
         ["id"] = new("id", "number", null, false, 18, 2, false, false, null, null, null, null, null, null),
+        ["record-key"] = new("record-key", "choice", null, false, 18, 2, false, false, null, null, null, null, null, null),   // SCRUM-1303 (G-RD), as a record type's recordKey
         ["is-active"] = new("is-active", "bool", null, false, 18, 2, false, false, null, null, null, null, null, null),
         ["created-at"] = new("created-at", "datetime", null, false, 18, 2, false, false, null, null, null, null, null, null),
         ["created-by"] = new("created-by", "user", null, false, 18, 2, false, false, null, null, null, null, null, null),
