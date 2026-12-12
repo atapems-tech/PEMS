@@ -211,6 +211,21 @@
           "en": "A row with errors cannot be included for commit; fix the file and stage it again."
         }
       }
-    ]
+    ],
+    "rowAccess": {
+      "default": "none",
+      "rules": [
+        {
+          "roles": [
+            "SystemAdmin"
+          ]
+        }
+      ],
+      "grant": {
+        "field": "batchId",
+        "through": "profileKey",
+        "source": "staged-import.read"
+      }
+    }
   }
 }

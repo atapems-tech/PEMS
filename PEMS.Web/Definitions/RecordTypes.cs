@@ -124,6 +124,12 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1032: a role that no row access rule names sees every row ("default": "all"); false = it sees none.</summary>
     public bool RowAccessDefaultAll { get; init; }
 
+    /// <summary>SCRUM-1310: the grant of the row access (null = none); see <see cref="RecordRowAccess"/>.</summary>
+    public RowAccessGrant? RowGrant { get; init; }
+
+    /// <summary>SCRUM-1310: the grant bound to one user (<see cref="RecordRowAccess.BindAsync"/>); null on the shared type, which then sees no granted row.</summary>
+    public RowAccessGranted? RowGranted { get; init; }
+
     /// <summary>SCRUM-1007: the save rules over values, settings and counts (null = none); see <see cref="RecordRules"/>.</summary>
     public IReadOnlyList<RecordRule>? Rules { get; init; }
 
@@ -299,7 +305,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         var roles = root["roles"] as JsonObject;
         IReadOnlyCollection<string>? Roles(string k) => roles?[k] is JsonArray a ? a.Select(EntityJson.Str).OfType<string>().ToList() : null;
         return new RecordType(key, fields, EntityJson.Str(root["titleField"]), EntityJson.Str(perms?["read"]), EntityJson.Str(perms?["create"]), EntityJson.Str(perms?["edit"]), EntityJson.Str(perms?["delete"]), Roles("read"), Roles("write"))
-            { RowAccess = RecordRowAccess.Parse(root["rowAccess"]), RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]), Rules = RecordRules.Parse(root["rules"]), Search = RecordSearch.Parse(root["search"], EntityJson.Str(root["titleField"])),
+            { RowAccess = RecordRowAccess.Parse(root["rowAccess"]), RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]), RowGrant = RecordRowAccess.ParseGrant(root["rowAccess"]), Rules = RecordRules.Parse(root["rules"]), Search = RecordSearch.Parse(root["search"], EntityJson.Str(root["titleField"])),
               Reminders = RecordReminders.Parse(root["reminders"]),
               ListPage = EntityJson.Str(root["listPage"]), UniqueRules = ParseUnique(root["unique"]), Defaults = root["defaults"]?.DeepClone() as JsonObject };   // SCRUM-1233
     }
@@ -747,6 +753,7 @@ public static class ModelRecords
             System = ModelSystemTables.IsSystem(root),   // SCRUM-1302 (SCRUM-1292)
             RowAccess = RecordRowAccess.Parse(root["rowAccess"]),
             RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]),
+            RowGrant = RecordRowAccess.ParseGrant(root["rowAccess"]),   // SCRUM-1310
             Rules = WithSingletonRule(WithFilterRules(RecordRules.Parse(root["rules"]), fields, titles), root, Slug.Address(module, model)),   // SCRUM-1302: the rules of the cascading lookups after the model's own; A12: the singleton's
             Search = RecordSearch.Parse(root["search"], titleField, detail),
             Reminders = RecordReminders.Parse(root["reminders"], detail),

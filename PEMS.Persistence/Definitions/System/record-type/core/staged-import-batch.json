@@ -221,6 +221,20 @@
         },
         "multiline": true
       }
-    ]
+    ],
+    "rowAccess": {
+      "default": "none",
+      "rules": [
+        {
+          "roles": [
+            "SystemAdmin"
+          ]
+        }
+      ],
+      "grant": {
+        "field": "profileKey",
+        "source": "staged-import.read"
+      }
+    }
   }
 }

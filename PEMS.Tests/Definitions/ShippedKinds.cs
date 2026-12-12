@@ -36,6 +36,9 @@ internal static class ShippedKinds
             new GridViewSaveAction(sc), new GridViewDeleteAction(sc), new EntityImportAction(sc, cat, null!), new StagedImportStageAction(sc, null!), new StagedImportCommitAction(sc), new StagedImportDiscardAction(sc), new StagedImportRejectAction(sc), new StagedImportTemplateAction(sc), new StagedImportErrorsAction(sc), new OperationInvokeAction(sc, ops) };
     }
 
+    /// <summary>SCRUM-1310: every row grant source the engine registrations add (EngineRegistrations.Imports.cs), so a world that reads granted record types reads them as the app does.</summary>
+    public static IRowGrantSource[] RowGrantSources() => [new StagedImportReadGrant()];
+
     /// <summary>Every options provider Program.cs registers (no scope unless one is given).</summary>
     public static IDataSourceProvider[] OptionsProviders(EntityCatalog? entities = null, IServiceScopeFactory? scopes = null)
     {

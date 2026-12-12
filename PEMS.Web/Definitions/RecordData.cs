@@ -33,7 +33,10 @@ internal static class RecordAccess
     public static async Task<(RecordType? Type, bool May)> ReadGateAsync(IServiceProvider scope, IReadOnlyDictionary<string, string?> parameters, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         var type = await scope.GetRequiredService<RecordTypeRegistry>().GetAsync(parameters.GetValueOrDefault("recordType"), ct);
-        return (type, type is null || await CanReadAsync(scope, type, roles, ct));
+        if (type is null || !await CanReadAsync(scope, type, roles, ct)) return (type, type is null);
+        // SCRUM-1310: the type bound to the user's row grant, which the run filters by; a grant that gives the user no row at all closes the type
+        var bound = await RecordRowAccess.BindAsync(scope, type, roles, ct);
+        return (bound, RecordRowAccess.Reaches(bound, roles));
     }
 
     /// <summary>SCRUM-1283: <see cref="ReadGateAsync"/> in its own scope, for <see cref="IAccessGate{TRequest}.MayAsync"/>.</summary>
