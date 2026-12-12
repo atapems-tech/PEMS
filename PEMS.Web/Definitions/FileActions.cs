@@ -25,7 +25,7 @@ public sealed record UploadedFile(string Field, string FileName, string? Content
 
 /// <summary>
 /// A file an action produced for the user to download (SCRUM-615). SCRUM-1296: <paramref name="Inline"/> marks a file that may be shown in the page (<c>file.download</c> with <c>inline: true</c>);
-/// only the GET route <c>/rf/{action}</c> reads the mark, under the rule of <c>/Files/Preview</c>. The POST hosts (<c>/a/{key}</c>, the model API) ignore it and always send an attachment.
+/// only the GET route <c>GET /a/{key}</c> reads the mark, under the rule of <c>/Files/Preview</c>. The POST hosts (<c>POST /a/{key}</c>, the model API) ignore it and always send an attachment.
 /// </summary>
 public sealed record FileResult(byte[] Bytes, string FileName, string ContentType, bool Inline = false);
 
@@ -417,8 +417,8 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
 /// be in, for example <c>vdr/comments</c>: a key outside it is refused, so a definition can only serve the files of the folder it names), <c>fileName</c> (optional name shown to the user; default the stored name), <c>maxMb</c> (default 50).
 /// The action's own permission and roles decide who may run it. <c>authorizeBy</c> (SCRUM-801) is the record-level decision: <c>{ "dataSource": "key", "filter": "fileKey" }</c> reads the grid data source of the owning record, filtered by the file key (<c>f.fileKey=eq:key</c>),
 /// with the rights of the user (its permission and row-level rules); the file is served only when that read returns a record, so a user who may not read the record that owns the file gets nothing.
-/// SCRUM-1296: <c>inline</c> (true or false, default false) marks the produced file as one that may be shown in the page; only such an action runs on the GET route <c>/rf/{action}</c>
-/// (<see cref="PEMS.Web.Controllers.RecordFilesController"/>). The POST hosts ignore the mark, so <c>/a/{key}</c> stays an attachment.
+/// SCRUM-1296: <c>inline</c> (true or false, default false) marks the produced file as one that may be shown in the page; only such an action runs on the GET route <c>GET /a/{key}</c>
+/// (<see cref="PEMS.Web.Controllers.ActionHostController.Show"/>). The POST hosts ignore the mark, so <c>POST /a/{key}</c> stays an attachment.
 /// </summary>
 public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHandler
 {

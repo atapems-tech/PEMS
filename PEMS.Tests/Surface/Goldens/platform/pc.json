@@ -13040,6 +13040,10 @@
       "pc-requests"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/pc",
   "menus": {
     "proc.wh.partcatalogue": {

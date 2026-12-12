@@ -1,0 +1,463 @@
+{
+  "kind": "page",
+  "key": "staged-import-review",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بازبینی و ثبت نهایی دسته‌ی ایمپورت",
+    "en": "Review & commit an import batch"
+  },
+  "description": {
+    "fa": "صفحه‌ی عمومی بازبینی هر ایمپورت مرحله‌ای: شمارنده‌ها، ردیف‌ها با سطح و وضعیت، پذیرش/حذف، ثبت نهایی، رد، گزارش خطا و لغو. پارامترها: batchId و import (پیشوند کنش‌های ایمپورت، مثلاً equipment-import برای equipment-import-commit).",
+    "en": "The generic review page of any staged import: counters, rows with level and status, include/exclude, commit, reject, error report and discard. Parameters: batchId and import (the prefix of the import's actions and forms, e.g. equipment-import for equipment-import-commit)."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "staged-import-review",
+    "regions": {
+      "content": [
+        {
+          "id": "t-file",
+          "component": "kpi-tile",
+          "inputs": {
+            "label": {
+              "fa": "فایل منبع",
+              "en": "Source file"
+            },
+            "icon": "bi-file-earmark-spreadsheet"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+              "first": true,
+              "map": {
+                "value": "fileName"
+              }
+            }
+          }
+        },
+        {
+          "id": "t-sheets",
+          "component": "kpi-tile",
+          "inputs": {
+            "label": {
+              "fa": "برگه‌ها",
+              "en": "Sheets"
+            },
+            "icon": "bi-layers"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+              "first": true,
+              "map": {
+                "value": "sheetName"
+              }
+            }
+          }
+        },
+        {
+          "id": "t-status",
+          "component": "kpi-tile",
+          "inputs": {
+            "label": {
+              "fa": "وضعیت دسته",
+              "en": "Batch status"
+            },
+            "icon": "bi-flag"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+              "first": true,
+              "map": {
+                "value": "status"
+              }
+            }
+          }
+        },
+        {
+          "id": "t-total",
+          "component": "kpi-tile",
+          "inputs": {
+            "label": {
+              "fa": "کل ردیف‌ها",
+              "en": "All rows"
+            },
+            "icon": "bi-list-ol"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+              "first": true,
+              "map": {
+                "value": "totalRows"
+              }
+            }
+          }
+        },
+        {
+          "id": "t-valid",
+          "component": "kpi-tile",
+          "inputs": {
+            "label": {
+              "fa": "پذیرفته‌شده",
+              "en": "Included"
+            },
+            "icon": "bi-check-circle"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+              "first": true,
+              "map": {
+                "value": "validRows"
+              }
+            }
+          }
+        },
+        {
+          "id": "t-invalid",
+          "component": "kpi-tile",
+          "inputs": {
+            "label": {
+              "fa": "دارای خطا",
+              "en": "With errors"
+            },
+            "icon": "bi-exclamation-triangle"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+              "first": true,
+              "map": {
+                "value": "invalidRows"
+              }
+            }
+          }
+        },
+        {
+          "id": "t-dup",
+          "component": "kpi-tile",
+          "inputs": {
+            "label": {
+              "fa": "تکراری یا موجود",
+              "en": "Repeated or existing"
+            },
+            "icon": "bi-files"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+              "first": true,
+              "map": {
+                "value": "duplicateRows"
+              }
+            }
+          }
+        },
+        {
+          "id": "t-conflict",
+          "component": "kpi-tile",
+          "inputs": {
+            "label": {
+              "fa": "متعارض",
+              "en": "Conflicts"
+            },
+            "icon": "bi-shuffle"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+              "first": true,
+              "map": {
+                "value": "conflictRows"
+              }
+            }
+          }
+        },
+        {
+          "id": "t-unresolved",
+          "component": "kpi-tile",
+          "inputs": {
+            "label": {
+              "fa": "تطبیق‌نیافته",
+              "en": "Unresolved"
+            },
+            "icon": "bi-question-circle"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+              "first": true,
+              "map": {
+                "value": "unresolvedRows"
+              }
+            }
+          }
+        },
+        {
+          "id": "t-created",
+          "component": "kpi-tile",
+          "inputs": {
+            "label": {
+              "fa": "ایجادشده",
+              "en": "Created"
+            },
+            "icon": "bi-plus-circle"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+              "first": true,
+              "map": {
+                "value": "createdRows"
+              }
+            }
+          }
+        },
+        {
+          "id": "t-updated",
+          "component": "kpi-tile",
+          "inputs": {
+            "label": {
+              "fa": "به‌روزشده",
+              "en": "Updated"
+            },
+            "icon": "bi-arrow-repeat"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+              "first": true,
+              "map": {
+                "value": "updatedRows"
+              }
+            }
+          }
+        },
+        {
+          "id": "t-skipped",
+          "component": "kpi-tile",
+          "inputs": {
+            "label": {
+              "fa": "ردشده",
+              "en": "Skipped"
+            },
+            "icon": "bi-skip-forward"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+              "first": true,
+              "map": {
+                "value": "skippedRows"
+              }
+            }
+          }
+        },
+        {
+          "id": "t-committed",
+          "component": "kpi-tile",
+          "inputs": {
+            "label": {
+              "fa": "ثبت‌شده",
+              "en": "Committed"
+            },
+            "icon": "bi-check2-all"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+              "first": true,
+              "map": {
+                "value": "committedRows"
+              }
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "inputs": {
+            "id": "staged-import-batch-actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/{{params.import|url}}-commit?id={{params.batchId|url}}",
+                "text": {
+                  "fa": "ثبت نهایی ردیف‌های تأییدشده",
+                  "en": "Commit approved rows"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/f/{{params.import|url}}-reject?id={{params.batchId|url}}",
+                "text": {
+                  "fa": "رد ردیف‌ها",
+                  "en": "Reject rows"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/f/{{params.import|url}}-errors?id={{params.batchId|url}}",
+                "text": {
+                  "fa": "دریافت گزارش خطا",
+                  "en": "Download the error report"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/f/{{params.import|url}}-template",
+                "text": {
+                  "fa": "دریافت قالب فایل",
+                  "en": "Download the file template"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/f/{{params.import|url}}-discard?id={{params.batchId|url}}",
+                "text": {
+                  "fa": "لغو دسته",
+                  "en": "Discard batch"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/import-center",
+                "text": {
+                  "fa": "بازگشت به مرکز ایمپورت",
+                  "en": "Back to the import center"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "rows",
+          "component": "data-grid",
+          "settings": {
+            "pageSize": 50,
+            "height": 540
+          },
+          "inputs": {
+            "id": "staged-import-rows",
+            "url": "/d/staged-import-review-rows?f.batchId=eq:{{params.batchId|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "sourceRowNumber",
+                "header": {
+                  "fa": "ردیف",
+                  "en": "Row"
+                },
+                "width": 75,
+                "type": "number"
+              },
+              {
+                "key": "sheetName",
+                "header": {
+                  "fa": "برگه",
+                  "en": "Sheet"
+                },
+                "width": 120
+              },
+              {
+                "key": "previewTitle",
+                "header": {
+                  "fa": "عنوان",
+                  "en": "Title"
+                },
+                "width": 260
+              },
+              {
+                "key": "previewSubtitle",
+                "header": {
+                  "fa": "جزئیات",
+                  "en": "Details"
+                },
+                "width": 220
+              },
+              {
+                "key": "level",
+                "header": {
+                  "fa": "سطح",
+                  "en": "Level"
+                },
+                "width": 90
+              },
+              {
+                "key": "rowStatus",
+                "header": {
+                  "fa": "وضعیت ردیف",
+                  "en": "Row status"
+                },
+                "width": 150
+              },
+              {
+                "key": "rowAction",
+                "header": {
+                  "fa": "اقدام",
+                  "en": "Action"
+                },
+                "width": 100
+              },
+              {
+                "key": "decision",
+                "header": {
+                  "fa": "تصمیم",
+                  "en": "Decision"
+                },
+                "width": 100
+              },
+              {
+                "key": "validationErrors",
+                "header": {
+                  "fa": "پیام‌ها",
+                  "en": "Messages"
+                },
+                "width": 260
+              },
+              {
+                "key": "committedRecordId",
+                "header": {
+                  "fa": "شناسه ثبت‌شده",
+                  "en": "Committed ID"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 160,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "include",
+                    "label": {
+                      "fa": "پذیرش",
+                      "en": "Include"
+                    },
+                    "url": "/a/{{params.import|url}}-row-include",
+                    "method": "post"
+                  },
+                  {
+                    "key": "exclude",
+                    "label": {
+                      "fa": "حذف",
+                      "en": "Exclude"
+                    },
+                    "url": "/a/{{params.import|url}}-row-exclude",
+                    "method": "post"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

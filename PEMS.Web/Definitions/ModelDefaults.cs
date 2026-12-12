@@ -875,7 +875,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
             case "data-source" when last == ModelDefaults.WorkflowSuffix:   // SCRUM-1264
                 return await HasWorkflowAsync(model, appKey, ct) ? Make(kind, key, ModelDefaults.WorkflowSource(model), model, model.Title) : null;
             case "action" when last == ModelDefaults.ImageSuffix:   // SCRUM-1302 (A13, E2 IB7): the pictures of the rich-text editor, under the model's write permission
-                return model.Fields.Any(f => RecordHtml.IsHtml(f.Format) && f.Images) ? Make(kind, key, EditorImageAction.Definition(model.Module, model.Slug), model, model.Title) : null;
+                return model.Fields.Any(f => RecordHtml.IsHtml(f.Format) && f.Images) ? Make(kind, key, EditorImageAction.Definition(model), model, model.Title) : null;
             case "action" when last == ModelDefaults.TransitionSuffix:   // SCRUM-1264
                 return await HasWorkflowAsync(model, appKey, ct) ? Make(kind, key, ModelDefaults.TransitionAction(model), model, model.Title) : null;
             case "action" when last is "save" && model.System:   // SCRUM-1302 (SCRUM-1292): users only read a system model

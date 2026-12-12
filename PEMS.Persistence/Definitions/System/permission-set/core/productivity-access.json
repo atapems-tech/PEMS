@@ -112,7 +112,7 @@
           "Productivity.ProjectLeader",
           "Productivity.UnitManager",
           "Productivity.FinanceReviewer",
-          "Admin"
+          "SystemAdmin"
         ]
       },
       {
@@ -121,7 +121,7 @@
           "Productivity.Specialist",
           "Productivity.ProjectLeader",
           "Productivity.UnitManager",
-          "Admin"
+          "SystemAdmin"
         ]
       },
       {
@@ -130,7 +130,7 @@
           "Productivity.Specialist",
           "Productivity.ProcessOwner",
           "Productivity.Committee",
-          "Admin"
+          "SystemAdmin"
         ]
       },
       {
@@ -138,14 +138,14 @@
         "roles": [
           "Productivity.Assessor",
           "Productivity.Specialist",
-          "Admin"
+          "SystemAdmin"
         ]
       },
       {
         "permission": "Productivity.Finance",
         "roles": [
           "Productivity.FinanceReviewer",
-          "Admin"
+          "SystemAdmin"
         ]
       }
     ]

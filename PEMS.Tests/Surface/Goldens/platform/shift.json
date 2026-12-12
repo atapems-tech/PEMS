@@ -1491,6 +1491,10 @@
       "shift-handovers"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/shift",
   "menus": {
     "cmms.shifthandover": {

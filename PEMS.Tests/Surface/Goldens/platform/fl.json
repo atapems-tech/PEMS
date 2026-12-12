@@ -1348,6 +1348,10 @@
       "fl-import-review"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/fl",
   "menus": {},
   "roles": {

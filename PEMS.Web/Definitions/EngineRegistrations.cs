@@ -34,6 +34,7 @@ public static partial class EngineRegistrations
     public static IServiceCollection AddModelEngineJobs(this IServiceCollection services, IConfiguration configuration)
     {
         AddModelJobs(services, configuration);
+        AddFlowJobs(services, configuration);   // SCRUM-1304 (E1-B12): stream B's jobs, after stream A's
         return services;
     }
 
@@ -47,4 +48,5 @@ public static partial class EngineRegistrations
     static partial void AddCutover(IServiceCollection services);
     static partial void AddModelSearch(IServiceCollection services);
     static partial void AddModelJobs(IServiceCollection services, IConfiguration configuration);
+    static partial void AddFlowJobs(IServiceCollection services, IConfiguration configuration);
 }

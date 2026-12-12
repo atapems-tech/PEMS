@@ -914,6 +914,10 @@
       "cmms-readiness-equipment"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/cmms",
   "menus": {
     "cmms.operations": {

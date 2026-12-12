@@ -9023,6 +9023,10 @@
       "tm-watch"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/tm",
   "menus": {},
   "roles": {

@@ -55,7 +55,7 @@ public sealed class SlugTests
     {
         foreach (var m in new[] { "admin", "dbo", "sys", "guest", "information-schema", "api", "account", "preview", "p", "f", "d", "a" }) Assert.True(Slug.IsReserved(SlugKinds.Module, m), m);
         foreach (var x in new[] { "new", "edit" }) Assert.True(Slug.IsReserved(SlugKinds.Model, x), x);
-        foreach (var f in new[] { "id", "is-active", "created-at", "created-by", "updated-at", "updated-by", "row-version" }) Assert.True(Slug.IsReserved(SlugKinds.Field, f), f);
+        foreach (var f in new[] { "id", "record-key", "is-active", "created-at", "created-by", "updated-at", "updated-by", "row-version" }) Assert.True(Slug.IsReserved(SlugKinds.Field, f), f);
         Assert.False(Slug.IsReserved(SlugKinds.Field, "admin"));      // a field may be called admin
         Assert.False(Slug.IsReserved(SlugKinds.Module, "id"));        // a module may be called id
         Assert.Equal(SlugProblem.Reserved, Slug.Check(SlugKinds.Field, "created-at", []).Problem);

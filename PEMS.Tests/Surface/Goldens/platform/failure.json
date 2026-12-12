@@ -947,6 +947,10 @@
       "failure-mode-catalog"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/failure",
   "menus": {},
   "roles": {

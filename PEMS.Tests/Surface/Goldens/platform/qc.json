@@ -4627,6 +4627,10 @@
       "qc-ncrs"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/qc",
   "menus": {
     "quality.qc": {

@@ -16184,6 +16184,10 @@
       "work-order-governance"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/work",
   "menus": {
     "cmms.workorder": {

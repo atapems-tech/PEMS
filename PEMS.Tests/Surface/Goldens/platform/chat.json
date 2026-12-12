@@ -187,6 +187,10 @@
       "chat-assistant"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/chat",
   "menus": {
     "ai.chat": {

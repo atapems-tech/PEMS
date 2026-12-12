@@ -10415,6 +10415,286 @@
       "survey.results"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {
+      "survey-answer": {
+        "fields": {
+          "answeredWeight": {
+            "formula": "if(values.rating == null, null, coalesce(values.weight, 1))"
+          },
+          "campaignId": {},
+          "comment": {},
+          "groupName": {},
+          "groupNameFa": {},
+          "itemOrder": {},
+          "kindId": {
+            "choices": [
+              "rating",
+              "text"
+            ]
+          },
+          "pct": {
+            "formula": "if(values.rating == null, null, round(values.rating * 100 / coalesce(values['scale-max'], 5), 1))"
+          },
+          "questionId": {},
+          "questionnaireId": {},
+          "rating": {},
+          "respondent": {
+            "default": "$user"
+          },
+          "responseId": {},
+          "scaleMax": {},
+          "weight": {},
+          "weightedScore": {
+            "formula": "if(values.rating == null, null, round(values.rating * 100 / coalesce(values['scale-max'], 5), 1) * coalesce(values.weight, 1))"
+          }
+        },
+        "read": {
+          "permission": "survey.answer.read"
+        },
+        "rowAccess": [
+          {
+            "roles": [
+              "SystemAdmin",
+              "Admin",
+              "Survey.Manager",
+              "Survey.Analyst"
+            ]
+          },
+          {
+            "roles": [
+              "Survey.Respondent"
+            ],
+            "where": {
+              "respondent": "$user"
+            }
+          }
+        ],
+        "rules": [
+          {
+            "counts": [],
+            "field": "rating",
+            "lookups": {},
+            "message": {
+              "en": "The score is higher than the scale of the question.",
+              "fa": "امتیاز از مقیاس پرسش بیشتر است."
+            },
+            "when": "values.rating != null && values.rating > coalesce(values['scale-max'], 5)"
+          },
+          {
+            "counts": [],
+            "field": "rating",
+            "lookups": {},
+            "message": {
+              "en": "This question is answered in text, without a score.",
+              "fa": "این پرسش با متن پاسخ داده می‌شود، بدون امتیاز."
+            },
+            "when": "values.rating != null && values.kind == 'text'"
+          },
+          {
+            "counts": [],
+            "field": "rating",
+            "lookups": {
+              "campaign": "campaign"
+            },
+            "message": {
+              "en": "The campaign is not open today.",
+              "fa": "دوره‌ی نظرسنجی امروز باز نیست."
+            },
+            "when": "diffDays(today(), lookups.campaign['open-date']) < 0 || diffDays(lookups.campaign['close-date'], today()) < 0"
+          }
+        ],
+        "write": {
+          "create": "survey.answer.write",
+          "delete": "survey.answer.delete",
+          "edit": "survey.answer.write"
+        }
+      },
+      "survey-campaign": {
+        "afterSave": "list",
+        "fields": {
+          "audience": {},
+          "closeDate": {},
+          "note": {},
+          "openDate": {},
+          "period": {},
+          "questionnaireId": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "survey.campaign.read"
+        },
+        "rules": [
+          {
+            "counts": [],
+            "field": "close-date",
+            "lookups": {},
+            "message": {
+              "en": "The campaign closes before it opens.",
+              "fa": "تاریخ پایان دوره پیش از شروع آن است."
+            },
+            "when": "diffDays(values['close-date'], values['open-date']) < 0"
+          }
+        ],
+        "write": {
+          "create": "survey.campaign.write",
+          "delete": "survey.campaign.delete",
+          "edit": "survey.campaign.write"
+        }
+      },
+      "survey-campaign-question": {
+        "fields": {
+          "campaignId": {},
+          "groupName": {},
+          "groupNameFa": {},
+          "itemOrder": {},
+          "kindId": {
+            "choices": [
+              "rating",
+              "text"
+            ]
+          },
+          "questionnaireId": {},
+          "scaleMax": {
+            "default": 5
+          },
+          "text": {},
+          "textFa": {},
+          "weight": {
+            "default": 1
+          }
+        },
+        "read": {
+          "permission": "survey.campaign-question.read"
+        },
+        "write": {
+          "create": "survey.campaign-question.write",
+          "delete": "survey.campaign-question.delete",
+          "edit": "survey.campaign-question.write"
+        }
+      },
+      "survey-question": {
+        "fields": {
+          "groupName": {},
+          "groupNameFa": {},
+          "itemOrder": {},
+          "kindId": {
+            "choices": [
+              "rating",
+              "text"
+            ]
+          },
+          "questionnaireId": {},
+          "scaleMax": {
+            "default": 5
+          },
+          "text": {},
+          "textFa": {},
+          "weight": {
+            "default": 1
+          }
+        },
+        "read": {
+          "permission": "survey.question.read"
+        },
+        "write": {
+          "create": "survey.question.write",
+          "delete": "survey.question.delete",
+          "edit": "survey.question.write"
+        }
+      },
+      "survey-questionnaire": {
+        "afterSave": "list",
+        "fields": {
+          "description": {},
+          "descriptionFa": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "survey.questionnaire.read"
+        },
+        "write": {
+          "create": "survey.questionnaire.write",
+          "delete": "survey.questionnaire.delete",
+          "edit": "survey.questionnaire.write"
+        }
+      },
+      "survey-response": {
+        "fields": {
+          "campaignId": {},
+          "note": {},
+          "respondent": {
+            "default": "$user"
+          },
+          "responseDate": {
+            "default": "$now"
+          }
+        },
+        "read": {
+          "permission": "survey.response.read"
+        },
+        "rowAccess": [
+          {
+            "roles": [
+              "SystemAdmin",
+              "Admin",
+              "Survey.Manager",
+              "Survey.Analyst"
+            ]
+          },
+          {
+            "roles": [
+              "Survey.Respondent"
+            ],
+            "where": {
+              "respondent": "$user"
+            }
+          }
+        ],
+        "rules": [
+          {
+            "counts": [],
+            "field": "campaign",
+            "lookups": {
+              "campaign": "campaign"
+            },
+            "message": {
+              "en": "The campaign is not open today.",
+              "fa": "دوره‌ی نظرسنجی امروز باز نیست."
+            },
+            "when": "diffDays(today(), lookups.campaign['open-date']) < 0 || diffDays(lookups.campaign['close-date'], today()) < 0"
+          },
+          {
+            "counts": [
+              {
+                "match": {
+                  "campaign": "campaign",
+                  "respondent": "respondent"
+                },
+                "name": "mine",
+                "recordType": "survey.response"
+              }
+            ],
+            "field": "campaign",
+            "lookups": {},
+            "message": {
+              "en": "You have already answered this campaign; open your response from the list.",
+              "fa": "به این دوره پاسخ داده‌اید؛ پاسخ خود را از فهرست باز کنید."
+            },
+            "when": "counts.mine >= 1"
+          }
+        ],
+        "write": {
+          "create": "survey.response.write",
+          "delete": "survey.response.delete",
+          "edit": "survey.response.write"
+        }
+      }
+    }
+  },
   "group": "survey",
   "menus": {
     "survey": {

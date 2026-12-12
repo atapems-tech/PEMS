@@ -12481,6 +12481,10 @@
       "production-governance"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/production",
   "menus": {
     "ops.dashboard": {

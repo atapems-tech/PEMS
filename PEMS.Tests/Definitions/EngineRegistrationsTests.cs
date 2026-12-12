@@ -110,9 +110,13 @@ public class EngineRegistrationsTests
 
         var engines = Added(BeforeEngines);
         Assert.Equal(19, engines.Count);
+        // SCRUM-1303 (main session ruling): the seam may grow (stream partials add their engines), so the 19 moved descriptors must all be there, in the same relative order
         var seamEngines = Added(s => EngineRegistrations.AddModelEngines(s));
-        Assert.Equal(engines, seamEngines.Where(d => !NewSinceTheMove.Contains(d)).ToList());   // the moved lines, unchanged and in their order
-        Assert.All(NewSinceTheMove, d => Assert.Contains(d, seamEngines));
+        var found = 0;
+        foreach (var d in seamEngines)
+            if (found < engines.Count && d == engines[found]) found++;
+        Assert.True(found == engines.Count, $"AddModelEngines lacks, or reorders, the moved registration '{(found < engines.Count ? engines[found] : "")}'.");
+        Assert.All(NewSinceTheMove, d => Assert.Contains(d, seamEngines));   // SCRUM-1304: the flow stream's own registrations are there
 
         var search = Added(BeforeSearch);
         Assert.Single(search);
@@ -120,7 +124,10 @@ public class EngineRegistrationsTests
 
         var jobs = Added(s => BeforeJobs(s, config));
         Assert.Equal(3, jobs.Count);   // the change-token source and the configure step of the options, then the hosted service
-        Assert.Equal(jobs, Added(s => EngineRegistrations.AddModelEngineJobs(s, config)));
+        var seamJobs = Added(s => EngineRegistrations.AddModelEngineJobs(s, config));
+        Assert.Equal(jobs, seamJobs.Take(jobs.Count).ToList());   // the moved lines first, unchanged and in their order
+        Assert.Equal(3, seamJobs.Count - jobs.Count);   // SCRUM-1304 (E1-B12): then the flow timers' options and hosted service
+        Assert.Contains("Singleton Microsoft.Extensions.Hosting.IHostedService -> PEMS.Web.Definitions.ModelFlowTimerBackgroundService", seamJobs);
 
         // the options still bind the RecordReminders section
         var seam = new ServiceCollection();

@@ -58,6 +58,9 @@ public sealed record FlowVote(string Strategy, int? Minimum, string Approve, str
     };
 }
 
+/// <summary>SCRUM-1304 (E1-B12): a timer of a flow: after <see cref="AfterHours"/> in <see cref="Status"/> (again every <see cref="RepeatHours"/>), notify the roles or take the transition.</summary>
+public sealed record FlowTimer(string Status, int AfterHours, int? RepeatHours, IReadOnlyList<string> Roles, JsonObject? Text, string? Transition);
+
 public sealed record FlowResponsible(string Kind, int? Level, string? Field, string? Skip)
 {
     /// <summary>SCRUM-1304 (E1-B10): the condition over record and user under which this entry of a list owns the status (the first that holds wins); null always holds.</summary>
@@ -192,8 +195,18 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
                 CheckFunction = KindChecks.Str(t["check"]),
             });
         }
-        return statuses.Count == 0 ? null : new ModelFlow(modelKey, KindChecks.Str(root["slug"]) ?? model, statuses, transitions);
+        // SCRUM-1304 (E1-B12): the timers of the flow
+        var timers = (root["timers"] as JsonArray ?? []).OfType<JsonObject>()
+            .Select(t => (Status: KindChecks.Str(t["status"]), After: t["afterHours"] is JsonValue a && a.TryGetValue<int>(out var after) ? after : 0,
+                Repeat: t["repeatHours"] is JsonValue r && r.TryGetValue<int>(out var repeat) && repeat > 0 ? (int?)repeat : null, Node: t))
+            .Where(t => t.Status is not null && t.After > 0)
+            .Select(t => new FlowTimer(t.Status!, t.After, t.Repeat, Names(t.Node["notify"]?["roles"]), t.Node["notify"]?["text"] as JsonObject, KindChecks.Str(t.Node["transition"])))
+            .ToList();
+        return statuses.Count == 0 ? null : new ModelFlow(modelKey, KindChecks.Str(root["slug"]) ?? model, statuses, transitions) { Timers = timers };
     }
+
+    /// <summary>SCRUM-1304 (E1-B12): the timers of the flow (<see cref="ModelFlowTimers"/>).</summary>
+    public IReadOnlyList<FlowTimer> Timers { get; init; } = [];
 
     /// <summary>
     /// SCRUM-1304 (E1-B3): when a record in <paramref name="status"/> is due, the old rule (WorkflowReadModelService.cs:92-108): the earliest entry of its open tasks plus the status's SLA hours.
@@ -297,7 +310,6 @@ public static class ModelFlows
         int? initiator, ActionInvocation invocation, CancellationToken ct)
         => ModelFlowActors.EnterAsync(flow, left, status, new FlowEntry(services, db, type, row, ModelFlow.StatusField(type)!, initiator, invocation), ct);
 
-    /// <summary>SCRUM-1304: an entry into a status over the database (see <see cref="ModelFlowActors.EnterAsync"/>).</summary>
     /// <summary>The entry into a status of a record on SQL (SCRUM-1304 B2, B10: its task, its owner's candidates, its skips).</summary>
     public sealed class FlowEntry(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row, RecordField statusField, int? initiator,
         ActionInvocation invocation) : IFlowEntry
@@ -525,6 +537,27 @@ public static class ModelFlows
             ? await VoteAsync(services, db, flow, type, id, row, field, stored, current, transition, vote, comment, actor, initiator, invocation, ct)
             : await TakeAsync(services, db, flow, type, id, row, field, stored, current, transition, comment, actor, initiator, invocation, ct);
         if (taken.Ok && own is not null) await own.CommitAsync(ct);   // a refusal disposes the transaction uncommitted: the whole step is undone
+        return taken;
+    }
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B12): takes <paramref name="transitionSlug"/> on the record as the system (a timer): no role, permission or candidate check, the move, effects, history and entry in one
+    /// transaction, from the status the record is in. Not taken (refused) when the record is gone or the step does not leave its status any more.
+    /// </summary>
+    public static async Task<ActionOutcome> TakeAsSystemAsync(IServiceProvider services, RecordType type, int id, string transitionSlug, CancellationToken ct)
+    {
+        if (await ForAsync(services, type, ct) is not { } flow || ModelFlow.StatusField(type) is not { } field) return NotSetUp();
+        var db = services.GetRequiredService<PEMSDbContext>();
+        if (await RecordFields.RowAsync(db, type, id, ct) is not { } row) return ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
+        var stored = row.GetValueOrDefault(field.Name) as string;
+        var current = flow.Current(stored);
+        if (flow.Leaving(current, transitionSlug) is not { } transition)
+            return ActionOutcome.Refused(Msg("This step is not available at the record's current status.", "این گام در وضعیت فعلی رکورد در دسترس نیست."));
+        var initiator = flow.Statuses.Any(s => s.Responsible) ? await ModelFlowActors.InitiatorAsync(db, flow, type, id, ct) : null;
+        await using var own = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;
+        var taken = await TakeAsync(services, db, flow, type, id, row, field, stored, current, transition, null, null, initiator,
+            new ActionInvocation(new Dictionary<string, string?>(), "fa", [], ModelFlowTimers.SystemUser), ct);
+        if (taken.Ok && own is not null) await own.CommitAsync(ct);
         return taken;
     }
 

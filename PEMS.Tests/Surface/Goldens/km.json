@@ -20460,6 +20460,1258 @@
       "km-suggestion"
     ]
   },
+  "facts": {
+    "flows": {
+      "km-interview": {
+        "statuses": {
+          "draft-approval": {
+            "actors": {
+              "roles": [
+                "Knowledge.UnitManager"
+              ]
+            },
+            "sla": {
+              "escalates": false,
+              "escalationRole": "Knowledge.ProcessOwner",
+              "hours": 240
+            }
+          },
+          "held": {
+            "actors": {
+              "roles": [
+                "Knowledge.Specialist"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > held": {
+            "from": "(start)",
+            "roles": [],
+            "to": "held"
+          },
+          "draft-approval > (completed)": {
+            "from": "draft-approval",
+            "roles": [
+              "Knowledge.UnitManager"
+            ],
+            "to": "(completed)"
+          },
+          "draft-approval > held": {
+            "from": "draft-approval",
+            "roles": [
+              "Knowledge.UnitManager"
+            ],
+            "to": "held"
+          },
+          "held > draft-approval": {
+            "from": "held",
+            "roles": [
+              "Knowledge.Specialist"
+            ],
+            "to": "draft-approval"
+          }
+        }
+      },
+      "km-lesson-review": {
+        "statuses": {
+          "completeness-check": {
+            "actors": {
+              "roles": [
+                "Knowledge.Specialist"
+              ]
+            },
+            "sla": {
+              "escalates": false,
+              "escalationRole": "Knowledge.ProcessOwner",
+              "hours": 120
+            }
+          },
+          "expert-review": {
+            "actors": {
+              "roles": [
+                "Knowledge.ExpertReviewer"
+              ]
+            }
+          },
+          "in-action": {
+            "actors": {
+              "roles": [
+                "Knowledge.Specialist"
+              ]
+            }
+          },
+          "publication": {
+            "actors": {
+              "roles": [
+                "Knowledge.Specialist"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > completeness-check": {
+            "from": "(start)",
+            "roles": [],
+            "to": "completeness-check"
+          },
+          "completeness-check > (rejected)": {
+            "from": "completeness-check",
+            "roles": [
+              "Knowledge.Specialist"
+            ],
+            "to": "(rejected)"
+          },
+          "completeness-check > expert-review": {
+            "from": "completeness-check",
+            "roles": [
+              "Knowledge.Specialist"
+            ],
+            "to": "expert-review"
+          },
+          "expert-review > (rejected)": {
+            "from": "expert-review",
+            "roles": [
+              "Knowledge.ExpertReviewer"
+            ],
+            "to": "(rejected)"
+          },
+          "expert-review > completeness-check": {
+            "from": "expert-review",
+            "roles": [
+              "Knowledge.ExpertReviewer"
+            ],
+            "to": "completeness-check"
+          },
+          "expert-review > publication": {
+            "from": "expert-review",
+            "roles": [
+              "Knowledge.ExpertReviewer"
+            ],
+            "to": "publication"
+          },
+          "in-action > (completed)": {
+            "from": "in-action",
+            "roles": [
+              "Knowledge.Specialist"
+            ],
+            "to": "(completed)"
+          },
+          "publication > in-action": {
+            "from": "publication",
+            "roles": [
+              "Knowledge.Specialist"
+            ],
+            "to": "in-action"
+          }
+        }
+      },
+      "km-round-approval": {
+        "statuses": {
+          "owner-approval": {
+            "actors": {
+              "roles": [
+                "Knowledge.ProcessOwner"
+              ]
+            }
+          },
+          "unit-review": {
+            "actors": {
+              "roles": [
+                "Knowledge.UnitManager"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > unit-review": {
+            "from": "(start)",
+            "roles": [],
+            "to": "unit-review"
+          },
+          "owner-approval > (completed)": {
+            "from": "owner-approval",
+            "roles": [
+              "Knowledge.ProcessOwner"
+            ],
+            "to": "(completed)"
+          },
+          "owner-approval > unit-review": {
+            "from": "owner-approval",
+            "roles": [
+              "Knowledge.ProcessOwner"
+            ],
+            "to": "unit-review"
+          },
+          "unit-review > owner-approval": {
+            "from": "unit-review",
+            "roles": [
+              "Knowledge.UnitManager"
+            ],
+            "to": "owner-approval"
+          }
+        }
+      },
+      "km-suggestion": {
+        "statuses": {
+          "acknowledgement": {
+            "actors": {
+              "roles": [
+                "Knowledge.SuggestionSecretary"
+              ]
+            },
+            "sla": {
+              "escalates": false,
+              "escalationRole": "Knowledge.ProcessOwner",
+              "hours": 72
+            }
+          },
+          "committee": {
+            "actors": {
+              "roles": [
+                "Knowledge.SuggestionCommittee"
+              ]
+            }
+          },
+          "expert-review": {
+            "actors": {
+              "roles": [
+                "Knowledge.ExpertReviewer"
+              ]
+            },
+            "sla": {
+              "escalates": false,
+              "escalationRole": "Knowledge.ProcessOwner",
+              "hours": 720
+            }
+          },
+          "implementation": {
+            "actors": {
+              "roles": [
+                "Knowledge.SuggestionSecretary"
+              ]
+            }
+          },
+          "reward": {
+            "actors": {
+              "roles": [
+                "Knowledge.Hr"
+              ]
+            }
+          },
+          "screening": {
+            "actors": {
+              "roles": [
+                "Knowledge.SuggestionSecretary"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > acknowledgement": {
+            "from": "(start)",
+            "roles": [],
+            "to": "acknowledgement"
+          },
+          "acknowledgement > screening": {
+            "from": "acknowledgement",
+            "roles": [
+              "Knowledge.SuggestionSecretary"
+            ],
+            "to": "screening"
+          },
+          "committee > (rejected)": {
+            "from": "committee",
+            "roles": [
+              "Knowledge.SuggestionCommittee"
+            ],
+            "to": "(rejected)"
+          },
+          "committee > expert-review": {
+            "from": "committee",
+            "roles": [
+              "Knowledge.SuggestionCommittee"
+            ],
+            "to": "expert-review"
+          },
+          "committee > implementation": {
+            "from": "committee",
+            "roles": [
+              "Knowledge.SuggestionCommittee"
+            ],
+            "to": "implementation"
+          },
+          "expert-review > committee": {
+            "from": "expert-review",
+            "roles": [
+              "Knowledge.ExpertReviewer"
+            ],
+            "to": "committee"
+          },
+          "expert-review > screening": {
+            "from": "expert-review",
+            "roles": [
+              "Knowledge.ExpertReviewer"
+            ],
+            "to": "screening"
+          },
+          "implementation > reward": {
+            "from": "implementation",
+            "roles": [
+              "Knowledge.SuggestionSecretary"
+            ],
+            "to": "reward"
+          },
+          "reward > (completed)": {
+            "from": "reward",
+            "roles": [
+              "Knowledge.Hr"
+            ],
+            "to": "(completed)"
+          },
+          "screening > (rejected)": {
+            "from": "screening",
+            "roles": [
+              "Knowledge.SuggestionSecretary"
+            ],
+            "to": "(rejected)"
+          },
+          "screening > expert-review": {
+            "from": "screening",
+            "roles": [
+              "Knowledge.SuggestionSecretary"
+            ],
+            "to": "expert-review"
+          }
+        }
+      }
+    },
+    "records": {
+      "km-bank-item": {
+        "afterSave": "list",
+        "fields": {
+          "accessLevel": {},
+          "accessLevelFa": {
+            "formula": "values.accessLevel == 'Public' ? 'عمومی' : (values.accessLevel == 'Internal' ? 'داخلی' : (values.accessLevel == 'Confidential' ? 'محرمانه' : ('')))"
+          },
+          "categoryId": {
+            "choices": [
+              "dk-01",
+              "dk-02",
+              "dk-03",
+              "dk-04",
+              "dk-05",
+              "dk-06",
+              "dk-07",
+              "dk-08",
+              "dk-09",
+              "dk-10"
+            ]
+          },
+          "code": {
+            "numbering": "KB-{seq:3}",
+            "unique": true
+          },
+          "document": {},
+          "itemDate": {},
+          "itemKind": {},
+          "itemKindFa": {
+            "formula": "values.itemKind == 'Lesson' ? 'درس‌آموخته' : (values.itemKind == 'Interview' ? 'مصاحبه' : (values.itemKind == 'VisitReport' ? 'گزارش بازدید' : (values.itemKind == 'Study' ? 'مطالعه' : (values.itemKind == 'Presentation' ? 'ارائه' : (values.itemKind == 'ExternalReference' ? 'مرجع بیرونی' : (''))))))"
+          },
+          "itemStatus": {},
+          "itemStatusFa": {
+            "formula": "values.itemStatus == 'Draft' ? 'پیش‌نویس' : (values.itemStatus == 'Published' ? 'منتشرشده' : (values.itemStatus == 'UnderReview' ? 'در بازنگری' : (values.itemStatus == 'Archived' ? 'بایگانی‌شده' : (''))))"
+          },
+          "itemVersion": {},
+          "keywords": {},
+          "nextReviewDate": {},
+          "origin": {},
+          "title": {},
+          "titleFa": {},
+          "unit": {},
+          "unitFa": {}
+        },
+        "read": {
+          "permission": "Knowledge.View"
+        },
+        "rowAccess": [
+          {
+            "roles": [
+              "SystemAdmin",
+              "Knowledge.ProcessOwner",
+              "Knowledge.Specialist",
+              "Knowledge.Committee"
+            ]
+          },
+          {
+            "roles": [
+              "Knowledge.UnitManager",
+              "Knowledge.Contributor",
+              "Knowledge.ExpertReviewer",
+              "Knowledge.Hr",
+              "Knowledge.SuggestionSecretary",
+              "Knowledge.SuggestionCommittee"
+            ],
+            "where": {
+              "accessLevel": {
+                "in": [
+                  "Public",
+                  "Internal"
+                ]
+              },
+              "itemStatus": "Published"
+            }
+          }
+        ],
+        "search": {
+          "fields": [
+            "title",
+            "titleFa",
+            "keywords",
+            "code"
+          ],
+          "label": "title",
+          "subLabel": "code",
+          "title": {
+            "en": "Knowledge bank",
+            "fa": "بانک دانش"
+          },
+          "url": "/p/km-bank-view?id={id}",
+          "where": {
+            "itemStatus": "Published"
+          }
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Knowledge.Publish",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.Publish"
+        }
+      },
+      "km-category": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "priority": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Knowledge.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Knowledge.Admin",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.Admin"
+        }
+      },
+      "km-criterion": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "maxScore": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Knowledge.SuggestionView"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Knowledge.Admin",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.Admin"
+        }
+      },
+      "km-critical-item": {
+        "afterSave": "list",
+        "fields": {
+          "categoryId": {
+            "choices": [
+              "dk-01",
+              "dk-02",
+              "dk-03",
+              "dk-04",
+              "dk-05",
+              "dk-06",
+              "dk-07",
+              "dk-08",
+              "dk-09",
+              "dk-10"
+            ]
+          },
+          "code": {
+            "numbering": "KN-{seq:4}",
+            "unique": true
+          },
+          "description": {},
+          "descriptionFa": {},
+          "importance": {},
+          "knowledgeType": {},
+          "knowledgeTypeFa": {
+            "formula": "values.knowledgeType == 'Tacit' ? 'ضمنی' : (values.knowledgeType == 'Explicit' ? 'صریح' : (''))"
+          },
+          "lossProbability": {},
+          "lossRisk": {
+            "formula": "coalesce(values.importance, 0) * coalesce(values.lossProbability, 0)"
+          },
+          "mapStatus": {},
+          "mapStatusFa": {
+            "formula": "values.mapStatus == 'Identified' ? 'شناسایی‌شده' : (values.mapStatus == 'Documented' ? 'مستندشده' : (values.mapStatus == 'Transferred' ? 'منتقل‌شده' : (values.mapStatus == 'Retired' ? 'بازنشسته' : (''))))"
+          },
+          "priority": {
+            "formula": "values.lossRisk >= 15 ? 1 : (values.lossRisk >= 8 ? 2 : 3)"
+          },
+          "title": {},
+          "titleFa": {},
+          "unit": {},
+          "unitFa": {}
+        },
+        "read": {
+          "permission": "Knowledge.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Knowledge.Create",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.Edit"
+        }
+      },
+      "km-exit-check": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Knowledge.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Knowledge.Admin",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.Admin"
+        }
+      },
+      "km-exit-item": {
+        "afterSave": "list",
+        "fields": {
+          "checkId": {
+            "choices": [
+              "kc-1",
+              "kc-2",
+              "kc-3"
+            ]
+          },
+          "confirmedBy": {},
+          "confirmedOn": {},
+          "done": {},
+          "keyEmployeeId": {
+            "choices": [
+              "ke-demo-01"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Knowledge.View"
+        },
+        "write": {
+          "create": "Knowledge.Edit",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.Edit"
+        }
+      },
+      "km-interview": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "numbering": "INT-{seq:3}",
+            "unique": true
+          },
+          "criticalItemId": {
+            "choices": [
+              "kn-demo-01",
+              "kn-demo-02",
+              "kn-demo-03"
+            ]
+          },
+          "interviewDate": {},
+          "interviewer": {},
+          "keyEmployeeId": {
+            "choices": [
+              "ke-demo-01"
+            ]
+          },
+          "outputs": {},
+          "recordingConsent": {},
+          "status": {}
+        },
+        "read": {
+          "permission": "Knowledge.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Knowledge.Edit",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.Edit"
+        }
+      },
+      "km-interview-answer": {
+        "afterSave": "list",
+        "fields": {
+          "answer": {},
+          "interviewId": {},
+          "questionId": {
+            "choices": [
+              "iq-1",
+              "iq-2",
+              "iq-3",
+              "iq-4",
+              "iq-5",
+              "iq-6"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Knowledge.View"
+        },
+        "write": {
+          "create": "Knowledge.Edit",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.Edit"
+        }
+      },
+      "km-key-employee": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "numbering": "KE-{seq:3}",
+            "unique": true
+          },
+          "exitYear": {},
+          "jobTitle": {},
+          "jobTitleFa": {},
+          "person": {},
+          "remainingYears": {
+            "formula": "coalesce(values.exitYear, 0) - jalaliYear(today())"
+          },
+          "successor": {},
+          "transferPriority": {
+            "formula": "values.remainingYears < 2 ? 1 : (values.remainingYears <= 4 ? 2 : 3)"
+          },
+          "transferStatus": {},
+          "transferStatusFa": {
+            "formula": "values.transferStatus == 'NotStarted' ? 'شروع‌نشده' : (values.transferStatus == 'InProgress' ? 'در جریان' : (values.transferStatus == 'Completed' ? 'تکمیل‌شده' : ('')))"
+          },
+          "unit": {},
+          "unitFa": {}
+        },
+        "read": {
+          "permission": "Knowledge.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Knowledge.Edit",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.Edit"
+        }
+      },
+      "km-key-knowledge": {
+        "afterSave": "list",
+        "fields": {
+          "criticalItemId": {
+            "choices": [
+              "kn-demo-01",
+              "kn-demo-02",
+              "kn-demo-03"
+            ]
+          },
+          "keyEmployeeId": {
+            "choices": [
+              "ke-demo-01"
+            ]
+          },
+          "note": {}
+        },
+        "read": {
+          "permission": "Knowledge.View"
+        },
+        "write": {
+          "create": "Knowledge.Edit",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.Edit"
+        }
+      },
+      "km-lesson": {
+        "afterSave": "list",
+        "fields": {
+          "categoryId": {
+            "choices": [
+              "dk-01",
+              "dk-02",
+              "dk-03",
+              "dk-04",
+              "dk-05",
+              "dk-06",
+              "dk-07",
+              "dk-08",
+              "dk-09",
+              "dk-10"
+            ]
+          },
+          "code": {
+            "numbering": "LL-{seq:4}",
+            "unique": true
+          },
+          "experience": {},
+          "experienceFa": {},
+          "followUpOwner": {},
+          "impact": {},
+          "isGroup": {},
+          "kind": {},
+          "kindFa": {
+            "formula": "values.kind == 'BestPractice' ? 'بهترین روش' : (values.kind == 'Problem' ? 'مسئله' : (''))"
+          },
+          "lesson": {},
+          "lessonFa": {},
+          "rank": {
+            "formula": "coalesce(values.impact, 0) * coalesce(values.repeatability, 0)"
+          },
+          "repeatability": {},
+          "sourceKind": {},
+          "sourceKindFa": {
+            "formula": "values.sourceKind == 'Project' ? 'پروژه' : (values.sourceKind == 'Shutdown' ? 'توقف برنامه‌ریزی‌شده' : (values.sourceKind == 'StartUp' ? 'راه‌اندازی' : (values.sourceKind == 'Overhaul' ? 'تعمیرات اساسی' : (values.sourceKind == 'Incident' ? 'رویداد' : (values.sourceKind == 'Audit' ? 'ممیزی' : (values.sourceKind == 'Visit' ? 'بازدید' : (values.sourceKind == 'ProblemSolving' ? 'حل مسئله' : (values.sourceKind == 'Interview' ? 'مصاحبه' : (values.sourceKind == 'Session' ? 'جلسه‌ی اشتراک' : (''))))))))))"
+          },
+          "speed": {},
+          "speedFa": {
+            "formula": "values.speed == 'Quick' ? 'سریع' : (values.speed == 'Medium' ? 'متوسط' : (values.speed == 'Long' ? 'بلندمدت' : ('')))"
+          },
+          "status": {},
+          "subject": {},
+          "subjectFa": {},
+          "unit": {},
+          "unitFa": {}
+        },
+        "read": {
+          "permission": "Knowledge.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Knowledge.Create",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.Edit"
+        }
+      },
+      "km-lesson-score": {
+        "afterSave": "list",
+        "fields": {
+          "comment": {},
+          "lessonId": {
+            "choices": [
+              "ll-demo-01",
+              "ll-demo-02"
+            ]
+          },
+          "score": {}
+        },
+        "read": {
+          "permission": "Knowledge.Review"
+        },
+        "write": {
+          "create": "Knowledge.Review",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.Review"
+        }
+      },
+      "km-question": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Knowledge.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Knowledge.Admin",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.Admin"
+        }
+      },
+      "km-rejection-reason": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Knowledge.SuggestionView"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Knowledge.Admin",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.Admin"
+        }
+      },
+      "km-round": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "numbering": "KH-{jyyyy}-{seq:3}",
+            "unique": true
+          },
+          "notes": {},
+          "reviewDate": {},
+          "reviewer": {},
+          "roundYear": {},
+          "status": {},
+          "unit": {},
+          "unitFa": {}
+        },
+        "read": {
+          "permission": "Knowledge.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Knowledge.Create",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.Edit"
+        }
+      },
+      "km-session": {
+        "afterSave": "list",
+        "fields": {
+          "actions": {},
+          "actionsFa": {},
+          "attendeeCount": {},
+          "categoryId": {
+            "choices": [
+              "dk-01",
+              "dk-02",
+              "dk-03",
+              "dk-04",
+              "dk-05",
+              "dk-06",
+              "dk-07",
+              "dk-08",
+              "dk-09",
+              "dk-10"
+            ]
+          },
+          "code": {
+            "unique": true
+          },
+          "feedbackScore": {},
+          "followUpOwner": {},
+          "meetingId": {},
+          "presenter": {},
+          "program": {},
+          "programFa": {},
+          "summary": {},
+          "summaryFa": {},
+          "topic": {},
+          "topicFa": {},
+          "unit": {},
+          "unitFa": {}
+        },
+        "read": {
+          "permission": "Knowledge.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Knowledge.Create",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.Edit"
+        }
+      },
+      "km-settings": {
+        "afterSave": "list",
+        "fields": {
+          "horizonYears": {},
+          "savingPoints1": {},
+          "savingPoints2": {},
+          "savingPoints3": {},
+          "savingPoints4": {},
+          "savingTier1": {},
+          "savingTier2": {},
+          "savingTier3": {},
+          "savingTier4": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Knowledge.View"
+        },
+        "write": {
+          "create": "Knowledge.Admin",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.Admin"
+        }
+      },
+      "km-suggestion": {
+        "afterSave": "list",
+        "fields": {
+          "adjustedSaving": {
+            "formula": "round(values.netSaving * coalesce(values.confidence, 1), 2)"
+          },
+          "anonymous": {},
+          "channel": {},
+          "channelFa": {
+            "formula": "values.channel == 'Electronic' ? 'سامانه' : (values.channel == 'Box' ? 'صندوق' : (values.channel == 'Booklet' ? 'دفترچه' : (values.channel == 'VisitorForm' ? 'فرم بازدیدکننده' : (''))))"
+          },
+          "code": {
+            "numbering": "SG-{jyyyy}-{seq:4}",
+            "unique": true
+          },
+          "confidence": {},
+          "costAfter": {},
+          "costBefore": {},
+          "currentSituation": {},
+          "currentSituationFa": {},
+          "decision": {},
+          "decisionFa": {
+            "formula": "values.decision == 'Accepted' ? 'پذیرفته' : (values.decision == 'Rejected' ? 'مردود' : (values.decision == 'NeedsExpertReview' ? 'نیازمند کارشناسی' : ('')))"
+          },
+          "dueDate": {},
+          "expectedBenefit": {},
+          "externalName": {},
+          "followUpMember": {},
+          "grossSaving": {
+            "formula": "(coalesce(values.costBefore, 0) - coalesce(values.costAfter, 0)) * coalesce(values.yearlyQuantity, 0) + coalesce(values.otherSaving, 0)"
+          },
+          "horizonSaving": {
+            "formula": "values.adjustedSaving * coalesce(settings.horizonYears, 3) - coalesce(values.investment, 0)",
+            "formulaSettings": "km-settings"
+          },
+          "hrAnswer": {},
+          "implementer": {},
+          "investment": {},
+          "kind": {},
+          "kindFa": {
+            "formula": "values.kind == 'Suggestion' ? 'پیشنهاد' : (values.kind == 'Critique' ? 'انتقاد' : (''))"
+          },
+          "netSaving": {
+            "formula": "values.grossSaving - coalesce(values.runningCost, 0)"
+          },
+          "otherSaving": {},
+          "paybackMonths": {
+            "formula": "values.adjustedSaving > 0 ? round(coalesce(values.investment, 0) / (values.adjustedSaving / 12), 1) : 0"
+          },
+          "proposal": {},
+          "proposalFa": {},
+          "quantitative": {},
+          "realSaving": {},
+          "rejectionReasonId": {
+            "choices": [
+              "critique-only",
+              "duplicate",
+              "expired",
+              "no-economic-case",
+              "not-feasible",
+              "out-of-scope",
+              "own-duty"
+            ]
+          },
+          "runningCost": {},
+          "savingScore": {
+            "formula": "values.adjustedSaving >= settings.savingTier4 ? settings.savingPoints4 : (values.adjustedSaving >= settings.savingTier3 ? settings.savingPoints3 : (values.adjustedSaving >= settings.savingTier2 ? settings.savingPoints2 : (values.adjustedSaving >= settings.savingTier1 ? settings.savingPoints1 : 0)))",
+            "formulaSettings": "km-settings"
+          },
+          "sentToHrOn": {},
+          "status": {},
+          "title": {},
+          "titleFa": {},
+          "unit": {},
+          "unitFa": {},
+          "yearlyQuantity": {}
+        },
+        "read": {
+          "permission": "Knowledge.SuggestionView"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Knowledge.SuggestionCreate",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.SuggestionReview"
+        }
+      },
+      "km-suggestion-score": {
+        "afterSave": "list",
+        "fields": {
+          "comment": {},
+          "criterionId": {
+            "choices": [
+              "sc-1",
+              "sc-2",
+              "sc-3",
+              "sc-4",
+              "sc-5",
+              "sc-6",
+              "sc-7"
+            ]
+          },
+          "score": {},
+          "suggestionId": {
+            "choices": [
+              "sg-demo-01",
+              "sg-demo-02"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Knowledge.SuggestionReview"
+        },
+        "rules": [
+          {
+            "counts": [],
+            "field": "score",
+            "lookups": {
+              "criterion": "criterionId"
+            },
+            "message": {
+              "en": "The score is higher than the maximum score of this criterion.",
+              "fa": "امتیاز از سقف امتیاز این معیار بیشتر است."
+            },
+            "when": "values.score != null && lookups.criterion.maxScore != null && values.score > lookups.criterion.maxScore"
+          }
+        ],
+        "write": {
+          "create": "Knowledge.SuggestionReview",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.SuggestionReview"
+        }
+      },
+      "km-transfer-plan": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "numbering": "KT-{seq:3}",
+            "unique": true
+          },
+          "keyEmployeeId": {
+            "choices": [
+              "ke-demo-01"
+            ]
+          },
+          "planStatus": {},
+          "planStatusFa": {
+            "formula": "values.planStatus == 'NotStarted' ? 'شروع‌نشده' : (values.planStatus == 'InProgress' ? 'در جریان' : (values.planStatus == 'Completed' ? 'تکمیل‌شده' : ('')))"
+          },
+          "startDate": {},
+          "successor": {}
+        },
+        "read": {
+          "permission": "Knowledge.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Knowledge.Edit",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.Edit"
+        }
+      },
+      "km-transfer-step": {
+        "afterSave": "list",
+        "fields": {
+          "dueDate": {},
+          "evidenceNote": {},
+          "learningCheck": {},
+          "learningCheckFa": {
+            "formula": "values.learningCheck == 'SupervisedTask' ? 'انجام کار زیر نظر' : (values.learningCheck == 'ExplainBack' ? 'بازگویی توسط فراگیر' : (values.learningCheck == 'PracticalTest' ? 'آزمون عملی' : ('')))"
+          },
+          "method": {},
+          "methodFa": {
+            "formula": "values.method == 'Interview' ? 'مصاحبه‌ی ساخت‌یافته' : (values.method == 'Observation' ? 'مشاهده‌ی میدانی' : (values.method == 'Workshop' ? 'کارگاه' : (values.method == 'Shadowing' ? 'همراهی در کار' : (values.method == 'Mentoring' ? 'منتورینگ' : (values.method == 'AfterActionReview' ? 'بازبینی پس از اقدام' : (''))))))"
+          },
+          "planId": {},
+          "progress": {
+            "default": 0
+          },
+          "topic": {}
+        },
+        "read": {
+          "permission": "Knowledge.View"
+        },
+        "write": {
+          "create": "Knowledge.Edit",
+          "delete": "Knowledge.Admin",
+          "edit": "Knowledge.Edit"
+        }
+      }
+    }
+  },
   "group": "km",
   "menus": {
     "km": {

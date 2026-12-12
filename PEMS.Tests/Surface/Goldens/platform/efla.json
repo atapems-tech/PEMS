@@ -1635,6 +1635,10 @@
       "efla-review"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/efla",
   "menus": {},
   "roles": {

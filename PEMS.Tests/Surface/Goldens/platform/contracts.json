@@ -512,6 +512,10 @@
       "contracts-governance"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/contracts",
   "menus": {
     "proc.contracts": {

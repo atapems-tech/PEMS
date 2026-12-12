@@ -1679,6 +1679,10 @@
       "replenishment"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/replenishment",
   "menus": {
     "proc.wh.replenishment": {

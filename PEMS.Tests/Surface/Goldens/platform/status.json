@@ -40,6 +40,10 @@
       "status-page"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/status",
   "menus": {},
   "roles": {

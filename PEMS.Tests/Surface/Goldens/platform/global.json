@@ -145,6 +145,10 @@
       "global-search"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/global",
   "menus": {},
   "roles": {

@@ -1387,6 +1387,10 @@
       "history-import-review"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/history",
   "menus": {},
   "roles": {

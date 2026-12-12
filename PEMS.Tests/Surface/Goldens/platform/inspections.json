@@ -294,6 +294,10 @@
       "inspections"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/inspections",
   "menus": {
     "cmms.inspection": {

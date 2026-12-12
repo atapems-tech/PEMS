@@ -22874,6 +22874,1614 @@
       "erm-identification"
     ]
   },
+  "facts": {
+    "flows": {
+      "erm-approval": {
+        "statuses": {
+          "draft": {
+            "actors": {
+              "roles": [
+                "Erm.RiskManager"
+              ]
+            }
+          },
+          "review": {
+            "actors": {
+              "roles": [
+                "Erm.Committee"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > draft": {
+            "from": "(start)",
+            "roles": [],
+            "to": "draft"
+          },
+          "draft > review": {
+            "from": "draft",
+            "permission": true,
+            "roles": [
+              "Erm.RiskManager"
+            ],
+            "to": "review"
+          },
+          "review > (completed)": {
+            "forbidInitiator": true,
+            "from": "review",
+            "permission": true,
+            "roles": [
+              "Erm.Committee"
+            ],
+            "to": "(completed)"
+          },
+          "review > draft": {
+            "from": "review",
+            "permission": true,
+            "roles": [
+              "Erm.Committee"
+            ],
+            "to": "draft"
+          }
+        }
+      },
+      "erm-audit": {
+        "statuses": {
+          "in-progress": {
+            "actors": {
+              "roles": [
+                "Erm.Auditor"
+              ]
+            }
+          },
+          "planned": {
+            "actors": {
+              "roles": [
+                "Erm.Auditor"
+              ]
+            }
+          },
+          "reported": {
+            "actors": {
+              "roles": [
+                "Erm.RiskManager"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > planned": {
+            "from": "(start)",
+            "roles": [],
+            "to": "planned"
+          },
+          "in-progress > reported": {
+            "from": "in-progress",
+            "permission": true,
+            "roles": [
+              "Erm.Auditor"
+            ],
+            "to": "reported"
+          },
+          "planned > (rejected)": {
+            "from": "planned",
+            "permission": true,
+            "roles": [
+              "Erm.Auditor"
+            ],
+            "to": "(rejected)"
+          },
+          "planned > in-progress": {
+            "from": "planned",
+            "permission": true,
+            "roles": [
+              "Erm.Auditor"
+            ],
+            "to": "in-progress"
+          },
+          "reported > (completed)": {
+            "from": "reported",
+            "permission": true,
+            "roles": [
+              "Erm.RiskManager"
+            ],
+            "to": "(completed)"
+          }
+        }
+      },
+      "erm-event-review": {
+        "statuses": {
+          "reported": {
+            "actors": {
+              "roles": [
+                "Erm.RiskExpert"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > reported": {
+            "from": "(start)",
+            "roles": [],
+            "to": "reported"
+          },
+          "reported > (completed)": {
+            "from": "reported",
+            "permission": true,
+            "roles": [
+              "Erm.RiskExpert"
+            ],
+            "to": "(completed)"
+          },
+          "reported > (rejected)": {
+            "from": "reported",
+            "permission": true,
+            "roles": [
+              "Erm.RiskExpert"
+            ],
+            "to": "(rejected)"
+          }
+        }
+      },
+      "erm-identification": {
+        "statuses": {
+          "active": {
+            "actors": {
+              "roles": [
+                "Erm.RiskOwner"
+              ]
+            }
+          },
+          "submitted": {
+            "actors": {
+              "roles": [
+                "Erm.RiskExpert"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > submitted": {
+            "from": "(start)",
+            "roles": [],
+            "to": "submitted"
+          },
+          "active > (completed)": {
+            "from": "active",
+            "permission": true,
+            "roles": [
+              "Erm.RiskOwner"
+            ],
+            "to": "(completed)"
+          },
+          "submitted > (rejected)": {
+            "from": "submitted",
+            "permission": true,
+            "roles": [
+              "Erm.RiskExpert"
+            ],
+            "to": "(rejected)"
+          },
+          "submitted > active": {
+            "from": "submitted",
+            "permission": true,
+            "roles": [
+              "Erm.RiskExpert"
+            ],
+            "to": "active"
+          }
+        }
+      }
+    },
+    "records": {
+      "erm-action": {
+        "afterSave": "list",
+        "fields": {
+          "actionState": {
+            "choices": [
+              "cancelled",
+              "done",
+              "in-progress",
+              "planned"
+            ],
+            "default": "planned"
+          },
+          "code": {
+            "numbering": "ACT-{jyyyy}-{seq:4}",
+            "unique": true
+          },
+          "description": {},
+          "descriptionFa": {},
+          "doer": {},
+          "dueOn": {},
+          "entryId": {
+            "choices": [
+              "fin-001",
+              "its-001",
+              "mnt-001",
+              "prd-001"
+            ]
+          },
+          "evidence": {},
+          "followUpOwner": {},
+          "progress": {
+            "default": 0
+          },
+          "startOn": {},
+          "unitId": {
+            "choices": [
+              "fin",
+              "its",
+              "mnt",
+              "prd"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "reminders": [
+          {
+            "message": {
+              "en": "The risk action {code} ({description}) was due on {dueOn} and is not done.",
+              "fa": "سررسید اقدام ریسک {code} ({description}) در {dueOn} گذشته و انجام نشده است."
+            },
+            "name": "overdue",
+            "title": {
+              "en": "Overdue risk action",
+              "fa": "اقدام ریسک با سررسید گذشته"
+            },
+            "to": [
+              "doer",
+              "followUpOwner"
+            ],
+            "url": "/p/erm-entry-details?id={entryId}",
+            "when": "values.dueOn != null and diffDays(today(), values.dueOn) > 0 and values.actionState != 'DONE' and values.actionState != 'CANCELLED'"
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلا ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Erm.Manage",
+          "delete": "Erm.Manage",
+          "edit": "Erm.Manage"
+        }
+      },
+      "erm-action-state": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-appetite": {
+        "afterSave": "list",
+        "fields": {
+          "approvedOn": {},
+          "area": {},
+          "areaFa": {},
+          "indicator": {},
+          "indicatorFa": {},
+          "level": {
+            "choices": [
+              "averse",
+              "high",
+              "low",
+              "moderate"
+            ]
+          },
+          "statement": {},
+          "statementFa": {},
+          "status": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-appetite-level": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-assessment": {
+        "afterSave": "list",
+        "fields": {
+          "assessedOn": {},
+          "assessor": {},
+          "entryId": {
+            "choices": [
+              "fin-001",
+              "its-001",
+              "mnt-001",
+              "prd-001"
+            ]
+          },
+          "kind": {
+            "choices": [
+              "inherent",
+              "residual"
+            ]
+          },
+          "level": {
+            "choices": [
+              "high",
+              "low",
+              "medium"
+            ],
+            "formula": "values.rpn >= coalesce(settings.highFrom, 10) ? 'HIGH' : (values.rpn >= coalesce(settings.mediumFrom, 6) ? 'MEDIUM' : 'LOW')",
+            "formulaSettings": "erm-criteria"
+          },
+          "probability": {},
+          "rpn": {
+            "formula": "values.severity * values.probability"
+          },
+          "severity": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Manage",
+          "delete": "Erm.Manage",
+          "edit": "Erm.Manage"
+        }
+      },
+      "erm-assessment-kind": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-audit": {
+        "afterSave": "list",
+        "fields": {
+          "auditKind": {
+            "choices": [
+              "external",
+              "process",
+              "unit"
+            ]
+          },
+          "auditedOn": {},
+          "auditor": {},
+          "checkAverage": {
+            "rollup": {
+              "field": "score",
+              "measure": "avg",
+              "parent": "auditId",
+              "recordType": "erm-audit-check",
+              "where": {
+                "isActive": true
+              }
+            }
+          },
+          "code": {
+            "numbering": "AUD-{jyyyy}-{seq:3}",
+            "unique": true
+          },
+          "criteria": {},
+          "criticalFindings": {
+            "rollup": {
+              "measure": "count",
+              "parent": "auditId",
+              "recordType": "erm-finding",
+              "where": {
+                "findingClass": "CRITICAL",
+                "isActive": true
+              }
+            }
+          },
+          "immediateAction": {
+            "formula": "values.criticalFindings > 0"
+          },
+          "recommendations": {},
+          "reportFile": {},
+          "result": {
+            "choices": [
+              "acceptable",
+              "good",
+              "immediate",
+              "ineffective",
+              "very-good",
+              "weak"
+            ],
+            "formula": "values.score >= 90 ? 'VERY_GOOD' : (values.score >= 80 ? 'GOOD' : (values.score >= 70 ? 'ACCEPTABLE' : (values.score >= 60 ? 'WEAK' : 'INEFFECTIVE')))"
+          },
+          "score": {},
+          "status": {},
+          "strengths": {},
+          "summary": {},
+          "unitId": {
+            "choices": [
+              "fin",
+              "its",
+              "mnt",
+              "prd"
+            ]
+          },
+          "weaknesses": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلا ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Erm.Audit",
+          "delete": "Erm.Manage",
+          "edit": "Erm.Audit"
+        }
+      },
+      "erm-audit-check": {
+        "afterSave": "list",
+        "fields": {
+          "area": {},
+          "areaFa": {},
+          "auditId": {
+            "choices": [
+              "aud-001"
+            ]
+          },
+          "evidence": {},
+          "guide": {},
+          "guideFa": {},
+          "question": {},
+          "questionFa": {},
+          "score": {},
+          "sortOrder": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Audit",
+          "delete": "Erm.Manage",
+          "edit": "Erm.Audit"
+        }
+      },
+      "erm-audit-kind": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-audit-result": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-body": {
+        "afterSave": "list",
+        "fields": {
+          "chairRole": {},
+          "chairRoleFa": {},
+          "code": {
+            "unique": true
+          },
+          "documentRef": {},
+          "meetingsPerYear": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلا ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-body-meeting": {
+        "afterSave": "list",
+        "fields": {
+          "bodyId": {
+            "choices": [
+              "bd-01",
+              "bd-02"
+            ]
+          },
+          "decisions": {},
+          "decisionsFa": {},
+          "followUp": {},
+          "meetingId": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Manage",
+          "delete": "Erm.Manage",
+          "edit": "Erm.Manage"
+        }
+      },
+      "erm-checklist-item": {
+        "afterSave": "list",
+        "fields": {
+          "area": {},
+          "areaFa": {},
+          "guide": {},
+          "guideFa": {},
+          "question": {},
+          "questionFa": {},
+          "sortOrder": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-control": {
+        "afterSave": "list",
+        "fields": {
+          "assessedOn": {},
+          "controlType": {
+            "choices": [
+              "corrective",
+              "detective",
+              "preventive"
+            ]
+          },
+          "description": {},
+          "descriptionFa": {},
+          "effectiveness": {},
+          "entryId": {
+            "choices": [
+              "fin-001",
+              "its-001",
+              "mnt-001",
+              "prd-001"
+            ]
+          },
+          "owner": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Manage",
+          "delete": "Erm.Manage",
+          "edit": "Erm.Manage"
+        }
+      },
+      "erm-control-type": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-criteria": {
+        "afterSave": "list",
+        "fields": {
+          "approvedOn": {},
+          "highFrom": {
+            "default": 10
+          },
+          "mediumFrom": {
+            "default": 6
+          },
+          "status": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-declaration-result": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-dimension": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-direction": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-entry": {
+        "afterSave": "list",
+        "fields": {
+          "cause": {},
+          "causeFa": {},
+          "code": {
+            "numbering": "RSK-{jyyyy}-{seq:4}",
+            "unique": true
+          },
+          "consequence": {},
+          "consequenceFa": {},
+          "description": {},
+          "descriptionFa": {},
+          "entryType": {
+            "choices": [
+              "opportunity",
+              "risk"
+            ]
+          },
+          "identifiedOn": {},
+          "level": {
+            "choices": [
+              "high",
+              "low",
+              "medium"
+            ],
+            "formula": "values.rpn >= coalesce(settings.highFrom, 10) ? 'HIGH' : (values.rpn >= coalesce(settings.mediumFrom, 6) ? 'MEDIUM' : 'LOW')",
+            "formulaSettings": "erm-criteria"
+          },
+          "objectiveId": {},
+          "origin": {
+            "choices": [
+              "environmental",
+              "external",
+              "human",
+              "legal",
+              "managerial",
+              "technical"
+            ]
+          },
+          "owner": {},
+          "probability": {},
+          "rbsId": {
+            "choices": [
+              "rbs-1",
+              "rbs-2",
+              "rbs-3",
+              "rbs-4"
+            ]
+          },
+          "rpn": {
+            "formula": "values.severity * values.probability"
+          },
+          "sameAsId": {
+            "choices": [
+              "fin-001",
+              "its-001",
+              "mnt-001",
+              "prd-001"
+            ]
+          },
+          "severity": {},
+          "status": {},
+          "strategy": {
+            "choices": [
+              "accept",
+              "avoid",
+              "enhance",
+              "exploit",
+              "reduce",
+              "transfer"
+            ]
+          },
+          "targetLevel": {
+            "choices": [
+              "high",
+              "low",
+              "medium"
+            ]
+          },
+          "unitId": {
+            "choices": [
+              "fin",
+              "its",
+              "mnt",
+              "prd"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "rowAccess": [
+          {
+            "roles": [
+              "SystemAdmin",
+              "Erm.RiskManager",
+              "Erm.RiskExpert",
+              "Erm.Committee",
+              "Erm.Auditor"
+            ]
+          },
+          {
+            "roles": [
+              "Erm.RiskOwner"
+            ],
+            "where": {
+              "owner": "$user"
+            }
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلا ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Erm.Identify",
+          "delete": "Erm.Manage",
+          "edit": "Erm.Identify"
+        }
+      },
+      "erm-entry-type": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-event": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "numbering": "EVT-{jyyyy}-{seq:4}",
+            "unique": true
+          },
+          "consequence": {},
+          "consequenceFa": {},
+          "description": {},
+          "descriptionFa": {},
+          "entryId": {
+            "choices": [
+              "fin-001",
+              "its-001",
+              "mnt-001",
+              "prd-001"
+            ]
+          },
+          "lesson": {},
+          "lessonFa": {},
+          "loss": {},
+          "occurredOn": {},
+          "reporter": {},
+          "status": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلا ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Erm.Identify",
+          "delete": "Erm.Manage",
+          "edit": "Erm.Identify"
+        }
+      },
+      "erm-finding": {
+        "afterSave": "list",
+        "fields": {
+          "auditId": {
+            "choices": [
+              "aud-001"
+            ]
+          },
+          "capaRef": {},
+          "dueOn": {},
+          "findingClass": {
+            "choices": [
+              "critical",
+              "major",
+              "minor",
+              "ofi"
+            ]
+          },
+          "text": {},
+          "textFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Audit",
+          "delete": "Erm.Manage",
+          "edit": "Erm.Audit"
+        }
+      },
+      "erm-finding-class": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-initiative": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "numbering": "INI-{jyyyy}-{seq:3}",
+            "unique": true
+          },
+          "dimension": {
+            "choices": [
+              "data",
+              "governance",
+              "people",
+              "process",
+              "reporting",
+              "technology"
+            ]
+          },
+          "endOn": {},
+          "fromLevel": {},
+          "initiativeState": {
+            "choices": [
+              "cancelled",
+              "done",
+              "in-progress",
+              "planned"
+            ],
+            "default": "planned"
+          },
+          "owner": {},
+          "progress": {
+            "default": 0
+          },
+          "startOn": {},
+          "title": {},
+          "titleFa": {},
+          "toLevel": {},
+          "unitId": {
+            "choices": [
+              "fin",
+              "its",
+              "mnt",
+              "prd"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلا ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Erm.Manage",
+          "delete": "Erm.Manage",
+          "edit": "Erm.Manage"
+        }
+      },
+      "erm-kri": {
+        "afterSave": "list",
+        "fields": {
+          "bankCode": {},
+          "breach": {},
+          "code": {
+            "numbering": "KRI-{seq:3}",
+            "unique": true
+          },
+          "direction": {
+            "choices": [
+              "up-bad",
+              "up-good"
+            ]
+          },
+          "entryId": {
+            "choices": [
+              "fin-001",
+              "its-001",
+              "mnt-001",
+              "prd-001"
+            ]
+          },
+          "indicatorId": {
+            "choices": [
+              "erm-01",
+              "erm-02",
+              "erm-03",
+              "erm-04",
+              "erm-05",
+              "erm-06",
+              "erm-07"
+            ]
+          },
+          "kriState": {
+            "choices": [
+              "breach",
+              "no-data",
+              "normal",
+              "tolerance",
+              "warning"
+            ],
+            "formula": "values.lastValue == null ? 'NO_DATA' : (values.direction == 'UP_GOOD' ? (values.breach != null and values.lastValue <= values.breach ? 'BREACH' : (values.tolerance != null and values.lastValue <= values.tolerance ? 'TOLERANCE' : (values.warning != null and values.lastValue <= values.warning ? 'WARNING' : 'NORMAL'))) : (values.breach != null and values.lastValue >= values.breach ? 'BREACH' : (values.tolerance != null and values.lastValue >= values.tolerance ? 'TOLERANCE' : (values.warning != null and values.lastValue >= values.warning ? 'WARNING' : 'NORMAL'))))"
+          },
+          "lastValue": {
+            "rollup": {
+              "field": "value",
+              "measure": "latest",
+              "order": "period",
+              "parent": "kriId",
+              "recordType": "erm-kri-value",
+              "where": {
+                "isActive": true,
+                "verified": true
+              }
+            }
+          },
+          "period": {
+            "choices": [
+              "event",
+              "monthly",
+              "quarterly",
+              "yearly"
+            ]
+          },
+          "target": {},
+          "title": {},
+          "titleFa": {},
+          "tolerance": {},
+          "unitId": {
+            "choices": [
+              "fin",
+              "its",
+              "mnt",
+              "prd"
+            ]
+          },
+          "warning": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلا ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Erm.Manage",
+          "delete": "Erm.Manage",
+          "edit": "Erm.Manage"
+        }
+      },
+      "erm-kri-state": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-kri-value": {
+        "afterSave": "list",
+        "fields": {
+          "kriId": {
+            "choices": [
+              "kri-01",
+              "kri-02"
+            ]
+          },
+          "period": {},
+          "value": {},
+          "verified": {
+            "default": false
+          }
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Manage",
+          "delete": "Erm.Manage",
+          "edit": "Erm.Manage"
+        }
+      },
+      "erm-level": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-objective": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "parentId": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلا ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-origin": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-period": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-programme": {
+        "afterSave": "list",
+        "fields": {
+          "assessedOn": {},
+          "code": {
+            "unique": true
+          },
+          "declarationResult": {
+            "choices": [
+              "mandatory",
+              "watch"
+            ]
+          },
+          "declaredOn": {},
+          "highestLevel": {
+            "choices": [
+              "high",
+              "low",
+              "medium"
+            ]
+          },
+          "owner": {},
+          "perspective": {},
+          "perspectiveFa": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلا ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Erm.Manage",
+          "delete": "Erm.Manage",
+          "edit": "Erm.Manage"
+        }
+      },
+      "erm-quarterly": {
+        "afterSave": "list",
+        "fields": {
+          "highRisks": {},
+          "notes": {},
+          "openActions": {},
+          "quarter": {},
+          "reporter": {},
+          "status": {},
+          "unitId": {
+            "choices": [
+              "fin",
+              "its",
+              "mnt",
+              "prd"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Identify",
+          "delete": "Erm.Manage",
+          "edit": "Erm.Identify"
+        }
+      },
+      "erm-rbs": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "level": {},
+          "parentId": {
+            "choices": [
+              "rbs-1",
+              "rbs-2",
+              "rbs-3",
+              "rbs-4"
+            ]
+          },
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلا ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-report": {
+        "afterSave": "list",
+        "fields": {
+          "author": {},
+          "code": {
+            "numbering": "RPT-{jyyyy}-{seq:3}",
+            "unique": true
+          },
+          "file": {},
+          "framework": {},
+          "highCount": {
+            "rollup": {
+              "measure": "count",
+              "parent": "reportId",
+              "recordType": "erm-report-line",
+              "where": {
+                "isActive": true,
+                "level": "HIGH"
+              }
+            }
+          },
+          "lineCount": {
+            "rollup": {
+              "measure": "count",
+              "parent": "reportId",
+              "recordType": "erm-report-line",
+              "where": {
+                "isActive": true
+              }
+            }
+          },
+          "remark": {},
+          "reportDate": {},
+          "title": {},
+          "titleFa": {},
+          "validity": {
+            "choices": [
+              "current",
+              "needs-review",
+              "superseded"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلا ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Erm.Manage",
+          "delete": "Erm.Manage",
+          "edit": "Erm.Manage"
+        }
+      },
+      "erm-report-line": {
+        "afterSave": "list",
+        "fields": {
+          "code": {},
+          "description": {},
+          "descriptionFa": {},
+          "entryStatus": {},
+          "entryType": {
+            "choices": [
+              "opportunity",
+              "risk"
+            ]
+          },
+          "level": {
+            "choices": [
+              "high",
+              "low",
+              "medium"
+            ]
+          },
+          "reportId": {},
+          "rpn": {},
+          "strategy": {
+            "choices": [
+              "accept",
+              "avoid",
+              "enhance",
+              "exploit",
+              "reduce",
+              "transfer"
+            ]
+          },
+          "unitId": {
+            "choices": [
+              "fin",
+              "its",
+              "mnt",
+              "prd"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Manage",
+          "delete": "Erm.Manage",
+          "edit": "Erm.Manage"
+        }
+      },
+      "erm-report-validity": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-strategy": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm-unit": {
+        "afterSave": "list",
+        "fields": {
+          "category": {},
+          "categoryFa": {},
+          "code": {
+            "unique": true
+          },
+          "departmentId": {},
+          "specialistOwner": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلا ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      }
+    }
+  },
   "group": "erm",
   "menus": {
     "erm": {

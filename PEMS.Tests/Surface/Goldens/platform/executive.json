@@ -66,6 +66,10 @@
       "executive-dashboard"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/executive",
   "menus": {
     "exec.dashboard": {

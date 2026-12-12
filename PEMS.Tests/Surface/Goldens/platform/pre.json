@@ -1657,6 +1657,10 @@
       "pre-procurement"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/pre",
   "menus": {
     "proc.preprocurement": {

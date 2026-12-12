@@ -1817,6 +1817,10 @@
       "purchase-order-governance"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/purchase",
   "menus": {
     "proc.po": {

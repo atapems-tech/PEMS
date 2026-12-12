@@ -712,6 +712,10 @@
       "inspection-create"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/inspection",
   "menus": {},
   "roles": {

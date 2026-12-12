@@ -193,6 +193,10 @@
       "dw-vdr-items"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/dw",
   "menus": {},
   "roles": {

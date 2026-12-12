@@ -758,6 +758,10 @@
       "simops-resolve"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/simops",
   "menus": {},
   "roles": {

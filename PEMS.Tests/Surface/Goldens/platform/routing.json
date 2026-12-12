@@ -1032,6 +1032,10 @@
       "routing-rules"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/routing",
   "menus": {
     "admin.routing": {

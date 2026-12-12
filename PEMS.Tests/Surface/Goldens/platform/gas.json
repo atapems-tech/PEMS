@@ -804,6 +804,10 @@
       "gas-test-invalidate"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/gas",
   "menus": {},
   "roles": {

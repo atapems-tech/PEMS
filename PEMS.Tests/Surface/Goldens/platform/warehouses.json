@@ -971,6 +971,10 @@
       "warehouses"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/warehouses",
   "menus": {},
   "roles": {

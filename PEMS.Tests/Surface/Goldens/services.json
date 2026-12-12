@@ -27004,6 +27004,2069 @@
       "services-vehicle-request-approval"
     ]
   },
+  "facts": {
+    "flows": {
+      "services-day-labour-flow": {
+        "statuses": {
+          "attendance": {
+            "actors": {
+              "roles": [
+                "Services.GeneralServicesOfficer"
+              ]
+            }
+          },
+          "security-approval": {
+            "actors": {
+              "roles": [
+                "Services.Security"
+              ]
+            }
+          },
+          "services-approval": {
+            "actors": {
+              "roles": [
+                "Services.Manager"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > services-approval": {
+            "from": "(start)",
+            "roles": [],
+            "to": "services-approval"
+          },
+          "attendance > (completed)": {
+            "from": "attendance",
+            "roles": [
+              "Services.GeneralServicesOfficer"
+            ],
+            "to": "(completed)"
+          },
+          "security-approval > (rejected)": {
+            "from": "security-approval",
+            "roles": [
+              "Services.Security"
+            ],
+            "to": "(rejected)"
+          },
+          "security-approval > attendance": {
+            "from": "security-approval",
+            "roles": [
+              "Services.Security"
+            ],
+            "to": "attendance"
+          },
+          "services-approval > (rejected)": {
+            "from": "services-approval",
+            "roles": [
+              "Services.Manager"
+            ],
+            "to": "(rejected)"
+          },
+          "services-approval > security-approval": {
+            "from": "services-approval",
+            "roles": [
+              "Services.Manager"
+            ],
+            "to": "security-approval"
+          }
+        }
+      },
+      "services-quota-delivery-flow": {
+        "statuses": {
+          "delivery": {
+            "actors": {
+              "roles": [
+                "Services.AccommodationOfficer"
+              ]
+            }
+          },
+          "receipt": {
+            "actors": {
+              "candidatesOnly": true,
+              "employeeRequired": true,
+              "initiatorRefused": true,
+              "onFailed": "refuse",
+              "onSkipped": "(completed)",
+              "responsible": "record-field.receiver",
+              "roleBypass": false
+            }
+          }
+        },
+        "transitions": {
+          "(start) > delivery": {
+            "from": "(start)",
+            "roles": [],
+            "to": "delivery"
+          },
+          "delivery > receipt": {
+            "from": "delivery",
+            "roles": [
+              "Services.AccommodationOfficer"
+            ],
+            "to": "receipt"
+          },
+          "receipt > (completed)": {
+            "from": "receipt",
+            "roles": [],
+            "to": "(completed)"
+          },
+          "receipt > delivery": {
+            "from": "receipt",
+            "roles": [],
+            "to": "delivery"
+          }
+        }
+      },
+      "services-sport-activity-flow": {
+        "statuses": {
+          "plan-approval": {
+            "actors": {
+              "roles": [
+                "Services.Manager"
+              ]
+            }
+          },
+          "planned": {
+            "actors": {
+              "roles": [
+                "Services.SportOfficer"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > plan-approval": {
+            "from": "(start)",
+            "roles": [],
+            "to": "plan-approval"
+          },
+          "plan-approval > (rejected)": {
+            "from": "plan-approval",
+            "roles": [
+              "Services.Manager"
+            ],
+            "to": "(rejected)"
+          },
+          "plan-approval > planned": {
+            "from": "plan-approval",
+            "roles": [
+              "Services.Manager"
+            ],
+            "to": "planned"
+          },
+          "planned > (completed)": {
+            "from": "planned",
+            "roles": [
+              "Services.SportOfficer"
+            ],
+            "to": "(completed)"
+          },
+          "planned > (rejected)": {
+            "from": "planned",
+            "roles": [
+              "Services.SportOfficer"
+            ],
+            "to": "(rejected)"
+          }
+        }
+      },
+      "services-staff-evaluation-flow": {
+        "statuses": {
+          "manager-approval": {
+            "actors": {
+              "roles": [
+                "Services.Manager"
+              ]
+            }
+          },
+          "scoring": {
+            "actors": {
+              "roles": [
+                "Services.GeneralServicesOfficer"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > scoring": {
+            "from": "(start)",
+            "roles": [],
+            "to": "scoring"
+          },
+          "manager-approval > (completed)": {
+            "from": "manager-approval",
+            "roles": [
+              "Services.Manager"
+            ],
+            "to": "(completed)"
+          },
+          "manager-approval > scoring": {
+            "from": "manager-approval",
+            "roles": [
+              "Services.Manager"
+            ],
+            "to": "scoring"
+          },
+          "scoring > manager-approval": {
+            "from": "scoring",
+            "roles": [
+              "Services.GeneralServicesOfficer"
+            ],
+            "to": "manager-approval"
+          }
+        }
+      },
+      "services-taxi-request-approval": {
+        "statuses": {
+          "head-approval": {
+            "actors": {
+              "roles": [
+                "Services.Manager"
+              ]
+            }
+          },
+          "manager-approval": {
+            "actors": {
+              "candidatesOnly": true,
+              "employeeRequired": true,
+              "initiatorRefused": true,
+              "onFailed": "refuse",
+              "onSkipped": "head-approval",
+              "responsible": "requester-manager-1",
+              "roleBypass": false
+            }
+          }
+        },
+        "transitions": {
+          "(start) > manager-approval": {
+            "from": "(start)",
+            "roles": [],
+            "to": "manager-approval"
+          },
+          "head-approval > (completed)": {
+            "from": "head-approval",
+            "roles": [
+              "Services.Manager"
+            ],
+            "to": "(completed)"
+          },
+          "head-approval > (rejected)": {
+            "from": "head-approval",
+            "roles": [
+              "Services.Manager"
+            ],
+            "to": "(rejected)"
+          },
+          "manager-approval > (rejected)": {
+            "from": "manager-approval",
+            "roles": [],
+            "to": "(rejected)"
+          },
+          "manager-approval > head-approval": {
+            "from": "manager-approval",
+            "roles": [],
+            "to": "head-approval"
+          }
+        }
+      },
+      "services-travel-cost-approval": {
+        "statuses": {
+          "finance-handoff": {
+            "actors": {
+              "roles": [
+                "Services.Manager"
+              ]
+            }
+          },
+          "head-approval": {
+            "actors": {
+              "roles": [
+                "Services.Manager"
+              ]
+            }
+          },
+          "manager-approval": {
+            "actors": {
+              "candidatesOnly": true,
+              "employeeRequired": true,
+              "initiatorRefused": true,
+              "onFailed": "refuse",
+              "onSkipped": "travel-check",
+              "responsible": "requester-manager-1",
+              "roleBypass": false
+            }
+          },
+          "travel-check": {
+            "actors": {
+              "roles": [
+                "Services.TravelOfficer"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > manager-approval": {
+            "from": "(start)",
+            "roles": [],
+            "to": "manager-approval"
+          },
+          "finance-handoff > (completed)": {
+            "from": "finance-handoff",
+            "roles": [
+              "Services.Manager"
+            ],
+            "to": "(completed)"
+          },
+          "head-approval > (rejected)": {
+            "from": "head-approval",
+            "roles": [
+              "Services.Manager"
+            ],
+            "to": "(rejected)"
+          },
+          "head-approval > finance-handoff": {
+            "from": "head-approval",
+            "roles": [
+              "Services.Manager"
+            ],
+            "to": "finance-handoff"
+          },
+          "manager-approval > (rejected)": {
+            "from": "manager-approval",
+            "roles": [],
+            "to": "(rejected)"
+          },
+          "manager-approval > travel-check": {
+            "from": "manager-approval",
+            "roles": [],
+            "to": "travel-check"
+          },
+          "travel-check > (rejected)": {
+            "from": "travel-check",
+            "roles": [
+              "Services.TravelOfficer"
+            ],
+            "to": "(rejected)"
+          },
+          "travel-check > head-approval": {
+            "from": "travel-check",
+            "roles": [
+              "Services.TravelOfficer"
+            ],
+            "to": "head-approval"
+          }
+        }
+      },
+      "services-vehicle-request-approval": {
+        "statuses": {
+          "allocation": {
+            "actors": {
+              "roles": [
+                "Services.VehicleOfficer"
+              ]
+            }
+          },
+          "head-approval": {
+            "actors": {
+              "roles": [
+                "Services.Manager"
+              ]
+            }
+          },
+          "in-use": {
+            "actors": {
+              "roles": [
+                "Services.VehicleOfficer"
+              ]
+            }
+          },
+          "manager-approval": {
+            "actors": {
+              "candidatesOnly": true,
+              "employeeRequired": true,
+              "initiatorRefused": true,
+              "onFailed": "refuse",
+              "onSkipped": "head-approval",
+              "responsible": "requester-manager-1",
+              "roleBypass": false
+            }
+          }
+        },
+        "transitions": {
+          "(start) > manager-approval": {
+            "from": "(start)",
+            "roles": [],
+            "to": "manager-approval"
+          },
+          "allocation > (rejected)": {
+            "from": "allocation",
+            "roles": [
+              "Services.VehicleOfficer"
+            ],
+            "to": "(rejected)"
+          },
+          "allocation > in-use": {
+            "from": "allocation",
+            "roles": [
+              "Services.VehicleOfficer"
+            ],
+            "to": "in-use"
+          },
+          "head-approval > (rejected)": {
+            "from": "head-approval",
+            "roles": [
+              "Services.Manager"
+            ],
+            "to": "(rejected)"
+          },
+          "head-approval > allocation": {
+            "from": "head-approval",
+            "roles": [
+              "Services.Manager"
+            ],
+            "to": "allocation"
+          },
+          "in-use > (completed)": {
+            "from": "in-use",
+            "roles": [
+              "Services.VehicleOfficer"
+            ],
+            "to": "(completed)"
+          },
+          "manager-approval > (rejected)": {
+            "from": "manager-approval",
+            "roles": [],
+            "to": "(rejected)"
+          },
+          "manager-approval > head-approval": {
+            "from": "manager-approval",
+            "roles": [],
+            "to": "head-approval"
+          }
+        }
+      }
+    },
+    "records": {
+      "services-accommodation-inspection": {
+        "afterSave": "list",
+        "fields": {
+          "block": {},
+          "inspectionDate": {
+            "default": "$now"
+          },
+          "inspector": {
+            "default": "$user"
+          },
+          "note": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Accommodation",
+          "delete": "Services.Manage",
+          "edit": "Services.Accommodation"
+        }
+      },
+      "services-accommodation-inspection-line": {
+        "afterSave": "list",
+        "fields": {
+          "inspectionId": {
+            "choices": [
+              "demo-ai-001"
+            ]
+          },
+          "itemId": {
+            "choices": [
+              "bathroom",
+              "bedding",
+              "common-area",
+              "fire-safety",
+              "furniture",
+              "hvac",
+              "lighting",
+              "pest",
+              "room-clean",
+              "water"
+            ]
+          },
+          "itemOrder": {},
+          "note": {},
+          "resultId": {
+            "choices": [
+              "conform",
+              "na",
+              "nonconform"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Accommodation",
+          "delete": "Services.Manage",
+          "edit": "Services.Accommodation"
+        }
+      },
+      "services-accommodation-item": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-cleaning-checklist": {
+        "afterSave": "list",
+        "fields": {
+          "area": {},
+          "note": {},
+          "officer": {
+            "default": "$user"
+          },
+          "staffName": {},
+          "weekStart": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.General",
+          "delete": "Services.Manage",
+          "edit": "Services.General"
+        }
+      },
+      "services-cleaning-checklist-line": {
+        "afterSave": "list",
+        "fields": {
+          "checklistId": {
+            "choices": [
+              "demo-cc-001"
+            ]
+          },
+          "doneDays": {
+            "formula": "if(values.sat == true, 1, 0) + if(values.sun == true, 1, 0) + if(values.mon == true, 1, 0) + if(values.tue == true, 1, 0) + if(values.wed == true, 1, 0) + if(values.thu == true, 1, 0) + if(values.fri == true, 1, 0)"
+          },
+          "donePct": {
+            "formula": "round((if(values.sat == true, 1, 0) + if(values.sun == true, 1, 0) + if(values.mon == true, 1, 0) + if(values.tue == true, 1, 0) + if(values.wed == true, 1, 0) + if(values.thu == true, 1, 0) + if(values.fri == true, 1, 0)) * 100 / 7, 1)"
+          },
+          "fri": {
+            "default": false
+          },
+          "itemId": {
+            "choices": [
+              "bins",
+              "corridor",
+              "dust",
+              "floor",
+              "glass",
+              "meeting",
+              "toilets"
+            ]
+          },
+          "itemOrder": {},
+          "mon": {
+            "default": false
+          },
+          "remarks": {},
+          "sat": {
+            "default": false
+          },
+          "sun": {
+            "default": false
+          },
+          "thu": {
+            "default": false
+          },
+          "tue": {
+            "default": false
+          },
+          "wed": {
+            "default": false
+          }
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.General",
+          "delete": "Services.Manage",
+          "edit": "Services.General"
+        }
+      },
+      "services-cleaning-item": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-conformity": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-day-labour-request": {
+        "afterSave": "list",
+        "fields": {
+          "days": {
+            "formula": "coalesce(diffDays(values.toDate, values.fromDate), -1) + 1"
+          },
+          "description": {},
+          "fromDate": {},
+          "number": {
+            "numbering": "DL-{jyyyy}-{seq:4}"
+          },
+          "requestDate": {
+            "default": "$now"
+          },
+          "requester": {
+            "default": "$user"
+          },
+          "status": {},
+          "toDate": {},
+          "unit": {},
+          "workTimeId": {
+            "choices": [
+              "day",
+              "night"
+            ]
+          },
+          "workerCount": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "rowAccess": [
+          {
+            "roles": [
+              "Services.Requester"
+            ],
+            "where": {
+              "requester": "$user"
+            }
+          }
+        ],
+        "rowAccessDefaultAll": true,
+        "write": {
+          "create": "Services.Request",
+          "delete": "Services.Manage",
+          "edit": "Services.Request"
+        }
+      },
+      "services-day-labour-worker": {
+        "afterSave": "list",
+        "fields": {
+          "amount": {
+            "formula": "coalesce(values.daysWorked, 0) * coalesce(values.rate, 0)"
+          },
+          "attendanceConfirmed": {
+            "default": false
+          },
+          "daysWorked": {
+            "default": 0
+          },
+          "note": {},
+          "rate": {},
+          "requestId": {
+            "choices": [
+              "demo-dl-001"
+            ]
+          },
+          "workerName": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Request",
+          "delete": "Services.General",
+          "edit": "Services.General"
+        }
+      },
+      "services-feasibility": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-flight-request": {
+        "afterSave": "list",
+        "fields": {
+          "externalRequestNo": {},
+          "flightDate": {},
+          "notes": {},
+          "person": {},
+          "personGroupId": {
+            "choices": [
+              "day-local",
+              "day-nonlocal",
+              "rotating"
+            ]
+          },
+          "quotaPeriod": {
+            "formula": "text(jalaliYear(values.flightDate))"
+          },
+          "registerDate": {
+            "default": "$now"
+          },
+          "resultId": {
+            "choices": [
+              "approved",
+              "quota-used",
+              "rejected"
+            ]
+          },
+          "route": {},
+          "travellerId": {
+            "choices": [
+              "child",
+              "self",
+              "spouse"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "rules": [
+          {
+            "counts": [
+              {
+                "match": {
+                  "person": "person",
+                  "quotaPeriod": "quotaPeriod"
+                },
+                "name": "used",
+                "recordType": "services-flight-request",
+                "where": {
+                  "resultId": "APPROVED"
+                }
+              }
+            ],
+            "field": "resultId",
+            "lookups": {
+              "group": "personGroupId",
+              "result": "resultId"
+            },
+            "message": {
+              "en": "This person has used the flight quota of the year: approving one more flight is not allowed.",
+              "fa": "سهمیه‌ی پرواز سالانه‌ی این شخص تمام شده است؛ تأیید پرواز دیگر مجاز نیست."
+            },
+            "when": "lookups.result.recordKey == 'APPROVED' && lookups.group.flightQuotaPerYear != null && counts.used >= lookups.group.flightQuotaPerYear"
+          },
+          {
+            "counts": [
+              {
+                "match": {
+                  "person": "person",
+                  "quotaPeriod": "quotaPeriod"
+                },
+                "name": "used",
+                "recordType": "services-flight-request",
+                "where": {
+                  "resultId": "APPROVED"
+                }
+              }
+            ],
+            "field": "resultId",
+            "lookups": {
+              "group": "personGroupId",
+              "result": "resultId"
+            },
+            "message": {
+              "en": "This person has used the flight quota of the year: approving one more flight is not allowed.",
+              "fa": "سهمیه‌ی پرواز سالانه‌ی این شخص تمام شده است؛ تأیید پرواز دیگر مجاز نیست."
+            },
+            "settings": "services-settings",
+            "when": "lookups.result.recordKey == 'APPROVED' && lookups.group.flightQuotaPerYear == null && settings.flightQuotaPerYear != null && counts.used >= settings.flightQuotaPerYear"
+          }
+        ],
+        "write": {
+          "create": "Services.Travel",
+          "delete": "Services.Manage",
+          "edit": "Services.Travel"
+        }
+      },
+      "services-flight-result": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-frequency": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-grounds-activity": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-grounds-log": {
+        "afterSave": "list",
+        "fields": {
+          "activityId": {
+            "choices": [
+              "cleaning",
+              "fertilizing",
+              "irrigation",
+              "mowing",
+              "pest",
+              "planting",
+              "pruning"
+            ]
+          },
+          "area": {},
+          "logDate": {
+            "default": "$now"
+          },
+          "note": {},
+          "officer": {
+            "default": "$user"
+          },
+          "quantityDone": {},
+          "supervisorCheckId": {
+            "choices": [
+              "conform",
+              "na",
+              "nonconform"
+            ]
+          },
+          "workers": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.General",
+          "delete": "Services.Manage",
+          "edit": "Services.General"
+        }
+      },
+      "services-handover-direction": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-kitchen-inspection": {
+        "afterSave": "list",
+        "fields": {
+          "inspectionDate": {},
+          "inspector": {
+            "default": "$user"
+          },
+          "mealId": {
+            "choices": [
+              "breakfast",
+              "dinner",
+              "lunch",
+              "night"
+            ]
+          },
+          "note": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Catering",
+          "delete": "Services.Manage",
+          "edit": "Services.Catering"
+        }
+      },
+      "services-kitchen-inspection-line": {
+        "afterSave": "list",
+        "fields": {
+          "inspectionId": {
+            "choices": [
+              "demo-ki-001"
+            ]
+          },
+          "itemId": {
+            "choices": [
+              "as-menu",
+              "dish-hygiene",
+              "expiry",
+              "hall-hygiene",
+              "kitchen-clean",
+              "quantity",
+              "serving-temp",
+              "staff-hygiene",
+              "storage-temp",
+              "waste"
+            ]
+          },
+          "itemOrder": {},
+          "note": {},
+          "resultId": {
+            "choices": [
+              "conform",
+              "na",
+              "nonconform"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Catering",
+          "delete": "Services.Manage",
+          "edit": "Services.Catering"
+        }
+      },
+      "services-kitchen-item": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-meal": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-meal-count": {
+        "afterSave": "list",
+        "fields": {
+          "countDate": {
+            "unique": true
+          },
+          "note": {},
+          "supervisor": {
+            "default": "$user"
+          }
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Catering",
+          "delete": "Services.Manage",
+          "edit": "Services.Catering"
+        }
+      },
+      "services-meal-count-line": {
+        "afterSave": "list",
+        "fields": {
+          "accBreakfast": {
+            "default": 0
+          },
+          "accDinner": {
+            "default": 0
+          },
+          "accLunch": {
+            "default": 0
+          },
+          "countId": {
+            "choices": [
+              "demo-mc-001"
+            ]
+          },
+          "headcount": {},
+          "mealsTotal": {
+            "formula": "coalesce(values.siteBreakfast, 0) + coalesce(values.siteLunch, 0) + coalesce(values.siteDinner, 0) + coalesce(values.siteNight, 0) + coalesce(values.accBreakfast, 0) + coalesce(values.accLunch, 0) + coalesce(values.accDinner, 0)"
+          },
+          "note": {},
+          "siteBreakfast": {
+            "default": 0
+          },
+          "siteDinner": {
+            "default": 0
+          },
+          "siteLunch": {
+            "default": 0
+          },
+          "siteNight": {
+            "default": 0
+          },
+          "unit": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Catering",
+          "delete": "Services.Manage",
+          "edit": "Services.Catering"
+        }
+      },
+      "services-menu-approval": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-menu-plan": {
+        "afterSave": "list",
+        "fields": {
+          "approvalId": {
+            "choices": [
+              "approved",
+              "needs-change",
+              "pending"
+            ]
+          },
+          "mealId": {
+            "choices": [
+              "breakfast",
+              "dinner",
+              "lunch",
+              "night"
+            ]
+          },
+          "menu": {},
+          "menuDate": {},
+          "note": {},
+          "preparedBy": {
+            "default": "$user"
+          }
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Catering",
+          "delete": "Services.Manage",
+          "edit": "Services.Catering"
+        }
+      },
+      "services-pantry-checklist": {
+        "afterSave": "list",
+        "fields": {
+          "note": {},
+          "officer": {
+            "default": "$user"
+          },
+          "pantry": {},
+          "period": {},
+          "staffName": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.General",
+          "delete": "Services.Manage",
+          "edit": "Services.General"
+        }
+      },
+      "services-pantry-checklist-line": {
+        "afterSave": "list",
+        "fields": {
+          "checklistId": {
+            "choices": [
+              "demo-pc-001"
+            ]
+          },
+          "frequencyId": {
+            "choices": [
+              "ad-hoc",
+              "daily",
+              "monthly",
+              "weekly",
+              "yearly"
+            ]
+          },
+          "itemId": {
+            "choices": [
+              "counter",
+              "dishes",
+              "fridge",
+              "supplies",
+              "tea",
+              "water"
+            ]
+          },
+          "itemOrder": {},
+          "rating": {},
+          "remarks": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.General",
+          "delete": "Services.Manage",
+          "edit": "Services.General"
+        }
+      },
+      "services-pantry-item": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "frequencyId": {
+            "choices": [
+              "ad-hoc",
+              "daily",
+              "monthly",
+              "weekly",
+              "yearly"
+            ]
+          },
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-person-group": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "flightQuotaPerYear": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-quota-delivery": {
+        "afterSave": "list",
+        "fields": {
+          "deliveryDate": {
+            "default": "$now"
+          },
+          "location": {},
+          "note": {},
+          "number": {
+            "numbering": "QD-{jyyyy}-{seq:4}"
+          },
+          "officer": {
+            "default": "$user"
+          },
+          "period": {},
+          "receiver": {},
+          "receiverName": {},
+          "status": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Accommodation",
+          "delete": "Services.Manage",
+          "edit": "Services.Accommodation"
+        }
+      },
+      "services-quota-delivery-line": {
+        "afterSave": "list",
+        "fields": {
+          "confirmed": {
+            "default": false
+          },
+          "deliveryId": {
+            "choices": [
+              "demo-qd-001"
+            ]
+          },
+          "itemId": {
+            "choices": [
+              "body-wash",
+              "dish-liquid",
+              "laundry",
+              "shampoo",
+              "sugar",
+              "tea",
+              "tissue",
+              "toilet-paper"
+            ]
+          },
+          "note": {},
+          "quantity": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Accommodation",
+          "delete": "Services.Accommodation",
+          "edit": "Services.Request"
+        }
+      },
+      "services-quota-item": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-route-leg": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-settings": {
+        "afterSave": "list",
+        "fields": {
+          "flightQuotaPerYear": {},
+          "note": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-shift": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-shuttle-log": {
+        "afterSave": "list",
+        "fields": {
+          "delayMinutes": {},
+          "departureTime": {},
+          "driver": {},
+          "logDate": {
+            "default": "$now"
+          },
+          "passengers": {},
+          "plannedTime": {},
+          "problem": {},
+          "route": {},
+          "shiftId": {
+            "choices": [
+              "day",
+              "shift"
+            ]
+          },
+          "vehicle": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Vehicle",
+          "delete": "Services.Manage",
+          "edit": "Services.Vehicle"
+        }
+      },
+      "services-sport-activity": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-sport-activity-plan": {
+        "afterSave": "list",
+        "fields": {
+          "activityDate": {},
+          "activityId": {
+            "choices": [
+              "class",
+              "contest",
+              "excursion",
+              "morning",
+              "venue"
+            ]
+          },
+          "cost": {},
+          "disciplineId": {
+            "choices": [
+              "chess",
+              "fitness",
+              "football",
+              "futsal",
+              "mountaineering",
+              "swimming",
+              "table-tennis",
+              "volleyball"
+            ]
+          },
+          "note": {},
+          "number": {
+            "numbering": "SP-{jyyyy}-{seq:4}"
+          },
+          "occasion": {},
+          "officer": {
+            "default": "$user"
+          },
+          "participants": {},
+          "plannedCost": {},
+          "plannedParticipants": {},
+          "status": {},
+          "venueId": {
+            "choices": [
+              "field",
+              "gym",
+              "hall",
+              "other",
+              "pool"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Sport",
+          "delete": "Services.Manage",
+          "edit": "Services.Sport"
+        }
+      },
+      "services-sport-discipline": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-sport-registration": {
+        "afterSave": "list",
+        "fields": {
+          "accepted": {
+            "default": false
+          },
+          "activityId": {
+            "choices": [
+              "demo-sp-001"
+            ]
+          },
+          "companions": {
+            "default": 0
+          },
+          "contact": {},
+          "disciplineId": {
+            "choices": [
+              "chess",
+              "fitness",
+              "football",
+              "futsal",
+              "mountaineering",
+              "swimming",
+              "table-tennis",
+              "volleyball"
+            ]
+          },
+          "note": {},
+          "personName": {},
+          "registeredBy": {
+            "default": "$user"
+          },
+          "unit": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "rowAccess": [
+          {
+            "roles": [
+              "Services.Requester"
+            ],
+            "where": {
+              "registeredBy": "$user"
+            }
+          }
+        ],
+        "rowAccessDefaultAll": true,
+        "write": {
+          "create": "Services.Request",
+          "delete": "Services.Sport",
+          "edit": "Services.Sport"
+        }
+      },
+      "services-sport-venue": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-staff-criterion": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "maxScore": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-staff-evaluation": {
+        "afterSave": "list",
+        "fields": {
+          "evaluator": {
+            "default": "$user"
+          },
+          "note": {},
+          "number": {
+            "numbering": "SE-{jyyyy}-{seq:4}"
+          },
+          "period": {},
+          "positionId": {
+            "choices": [
+              "cleaner",
+              "pantry"
+            ]
+          },
+          "staffName": {},
+          "status": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.General",
+          "delete": "Services.Manage",
+          "edit": "Services.General"
+        }
+      },
+      "services-staff-evaluation-line": {
+        "afterSave": "list",
+        "fields": {
+          "criterionId": {
+            "choices": [
+              "behaviour",
+              "checklist",
+              "cooperation",
+              "discipline",
+              "quality"
+            ]
+          },
+          "evaluationId": {
+            "choices": [
+              "demo-se-001"
+            ]
+          },
+          "itemOrder": {},
+          "maxScore": {},
+          "note": {},
+          "score": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "rules": [
+          {
+            "counts": [],
+            "field": "score",
+            "lookups": {},
+            "message": {
+              "en": "The score is higher than the weight of the criterion.",
+              "fa": "امتیاز از وزن معیار بیشتر است."
+            },
+            "when": "values.score != null && values.maxScore != null && values.score > values.maxScore"
+          }
+        ],
+        "write": {
+          "create": "Services.General",
+          "delete": "Services.Manage",
+          "edit": "Services.General"
+        }
+      },
+      "services-staff-position": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-taxi-leg": {
+        "afterSave": "list",
+        "fields": {
+          "destination": {},
+          "legId": {
+            "choices": [
+              "out1",
+              "out2",
+              "ret1",
+              "ret2"
+            ]
+          },
+          "note": {},
+          "origin": {},
+          "taxiRequestId": {
+            "choices": [
+              "demo-tx-001"
+            ]
+          },
+          "timeFrom": {},
+          "timeTo": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Request",
+          "delete": "Services.Request",
+          "edit": "Services.Request"
+        }
+      },
+      "services-taxi-request": {
+        "afterSave": "list",
+        "fields": {
+          "forPerson": {},
+          "notes": {},
+          "number": {
+            "numbering": "TX-{jyyyy}-{seq:4}",
+            "unique": true
+          },
+          "outAt": {},
+          "outDestination": {},
+          "outOrigin": {},
+          "requestDate": {
+            "default": "$now"
+          },
+          "requester": {
+            "default": "$user"
+          },
+          "returnAt": {},
+          "returnDestination": {},
+          "returnOrigin": {},
+          "status": {},
+          "unit": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "rowAccess": [
+          {
+            "roles": [
+              "Services.Requester"
+            ],
+            "where": {
+              "requester": "$user"
+            }
+          }
+        ],
+        "rowAccessDefaultAll": true,
+        "write": {
+          "create": "Services.Request",
+          "delete": "Services.Manage",
+          "edit": "Services.Request"
+        }
+      },
+      "services-travel-cost-claim": {
+        "afterSave": "list",
+        "fields": {
+          "claimDate": {
+            "default": "$now"
+          },
+          "notes": {},
+          "number": {
+            "numbering": "TC-{jyyyy}-{seq:4}",
+            "unique": true
+          },
+          "payee": {},
+          "requester": {
+            "default": "$user"
+          },
+          "status": {},
+          "travelKindId": {
+            "choices": [
+              "air",
+              "land"
+            ]
+          },
+          "unit": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "rowAccess": [
+          {
+            "roles": [
+              "Services.Requester"
+            ],
+            "where": {
+              "requester": "$user"
+            }
+          }
+        ],
+        "rowAccessDefaultAll": true,
+        "write": {
+          "create": "Services.Request",
+          "delete": "Services.Manage",
+          "edit": "Services.Request"
+        }
+      },
+      "services-travel-cost-line": {
+        "afterSave": "list",
+        "fields": {
+          "amount": {},
+          "claimId": {
+            "choices": [
+              "demo-tc-001"
+            ]
+          },
+          "destination": {},
+          "natureId": {
+            "choices": [
+              "guest",
+              "mission"
+            ]
+          },
+          "notes": {},
+          "origin": {},
+          "person": {},
+          "tripDate": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Request",
+          "delete": "Services.Request",
+          "edit": "Services.Request"
+        }
+      },
+      "services-travel-kind": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-traveller": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-trip-nature": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-vehicle-handover": {
+        "afterSave": "list",
+        "fields": {
+          "directionId": {
+            "choices": [
+              "back",
+              "out"
+            ]
+          },
+          "handoverAt": {
+            "default": "$now"
+          },
+          "modelYear": {},
+          "odometerKm": {},
+          "plate": {},
+          "receiver": {},
+          "vehicle": {},
+          "vehicleRequest": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Vehicle",
+          "delete": "Services.Manage",
+          "edit": "Services.Vehicle"
+        }
+      },
+      "services-vehicle-request": {
+        "afterSave": "list",
+        "fields": {
+          "destination": {},
+          "driver": {},
+          "feasibilityId": {
+            "choices": [
+              "feasible",
+              "not-feasible"
+            ]
+          },
+          "notes": {},
+          "number": {
+            "numbering": "VR-{jyyyy}-{seq:4}",
+            "unique": true
+          },
+          "origin": {},
+          "plate": {},
+          "requestDate": {
+            "default": "$now"
+          },
+          "requester": {
+            "default": "$user"
+          },
+          "returnBy": {},
+          "status": {},
+          "unit": {},
+          "useFrom": {},
+          "vehicleTypeId": {
+            "choices": [
+              "bus",
+              "car",
+              "pickup",
+              "van"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "rowAccess": [
+          {
+            "roles": [
+              "Services.Requester"
+            ],
+            "where": {
+              "requester": "$user"
+            }
+          }
+        ],
+        "rowAccessDefaultAll": true,
+        "write": {
+          "create": "Services.Request",
+          "delete": "Services.Manage",
+          "edit": "Services.Request"
+        }
+      },
+      "services-vehicle-type": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      },
+      "services-work-time": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "rate": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Services.View"
+        },
+        "write": {
+          "create": "Services.Manage",
+          "delete": "Services.Manage",
+          "edit": "Services.Manage"
+        }
+      }
+    }
+  },
   "group": "services",
   "menus": {
     "services": {

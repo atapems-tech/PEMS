@@ -330,6 +330,10 @@
       "audit-log"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/audit",
   "menus": {
     "admin.auditlog": {

@@ -32,6 +32,10 @@
       "performance"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/performance",
   "menus": {
     "admin.performance": {

@@ -54,6 +54,10 @@
       "cal-team-options"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/cal",
   "menus": {},
   "roles": {

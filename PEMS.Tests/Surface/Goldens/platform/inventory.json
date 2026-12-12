@@ -1250,6 +1250,10 @@
       "inventory-master-data"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/inventory",
   "menus": {
     "proc.wh.dashboard": {

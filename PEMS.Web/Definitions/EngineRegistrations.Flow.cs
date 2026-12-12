@@ -10,4 +10,11 @@ public static partial class EngineRegistrations
         services.AddScoped<PEMS.Application.Definitions.IDefinitionKeyedCheck, PEMS.Web.Definitions.ModelFlowKeyedCheck>();   // SCRUM-1304: a model flow against its model (record-field owners)
         services.AddScoped<PEMS.Application.Definitions.IDefinitionPublished, PEMS.Web.Definitions.ModelFlowResponsiblesOnPublish>();   // SCRUM-1304: publishing a model flow creates its responsibility rows
     }
+
+    static partial void AddFlowJobs(IServiceCollection services, IConfiguration configuration)
+    {
+        // SCRUM-1304 (E1-B12): the timers of the model flows (notify or take a step after hours in a status)
+        services.Configure<PEMS.Web.Definitions.ModelFlowTimerOptions>(configuration.GetSection("ModelFlowTimers"));
+        services.AddHostedService<PEMS.Web.Definitions.ModelFlowTimerBackgroundService>();
+    }
 }

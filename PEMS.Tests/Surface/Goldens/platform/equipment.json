@@ -10459,6 +10459,10 @@
       "equipment-passport"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/equipment",
   "menus": {
     "cmms.criticality": {

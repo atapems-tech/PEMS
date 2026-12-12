@@ -812,6 +812,10 @@
       "departments"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/departments",
   "menus": {
     "admin.departments": {
