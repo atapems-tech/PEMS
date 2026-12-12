@@ -143,6 +143,32 @@ public sealed class ModelAdoptionTests
         Assert.Contains("WHEN N'O''Brien' THEN", ModelAdoptions.ReadSql(new AdoptedReference("[RelatedId]", "[RelatedType]", new Dictionary<string, string> { ["desk.meeting"] = "O'Brien" }), ["desk.meeting"]), StringComparison.Ordinal);
     }
 
+    // SCRUM-1302 (A7): a writable adoption of an entity the catalog does not write, every system column mapped
+    private const string Kpi = """
+        { "adopt": { "entity": "KpiTarget", "columns": { "key": "KpiKey", "target": "TargetValue", "warn": "WarnValue" },
+                     "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": "ModifiedDate", "updated-by": "ModifiedBy" }, "write": true },
+          "titleField": "key",
+          "fields": [
+            { "slug": "key", "type": "text", "maxLength": 60, "required": true, "title": { "fa": "کلید", "en": "Key" } },
+            { "slug": "target", "type": "decimal", "precision": 18, "scale": 4, "required": true, "title": { "fa": "هدف", "en": "Target" } },
+            { "slug": "warn", "type": "decimal", "precision": 18, "scale": 4, "title": { "fa": "هشدار", "en": "Warning" } } ] }
+        """;
+
+    private static IReadOnlyList<DefinitionFieldError> CheckKpi(string payload)
+        => new ModelDefinitionKind(new EntityCatalog().Add<KpiTarget>("KpiTargetId", b => b.Read("Kpi.Read").Readable("KpiKey", "TargetValue", "WarnValue", "IsActive", "CreatedDate")))
+            .Validate(payload, new DefinitionLimits());
+
+    [Fact]
+    public void A_writable_adoption_maps_every_system_column()
+    {
+        Assert.Empty(CheckKpi(Kpi));
+        var type = ModelRecords.Parse("desk", "kpi", Kpi);
+        Assert.True(type.Adopt!.Write);
+        Assert.Null(RecordWrites.ReadOnly(type));   // the engine writes it
+        Assert.Contains(CheckKpi(Kpi.Replace(", \"updated-by\": \"ModifiedBy\"", "", StringComparison.Ordinal)), e => e.Pointer == "/adopt/system/updated-by" && e.Code == "required");
+        Assert.Contains(CheckKpi(Kpi.Replace("\"updated-at\": \"ModifiedDate\"", "\"updated-at\": \"Modified\"", StringComparison.Ordinal)), e => e.Pointer == "/adopt/system/updated-at");
+    }
+
     [Fact]
     public void A_read_only_adoption_refuses_every_write()
     {

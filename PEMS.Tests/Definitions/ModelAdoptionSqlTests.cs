@@ -1,5 +1,8 @@
 using System.Globalization;
+using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using PEMS.Application.Definitions;
 using PEMS.Domain.Entities;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
@@ -79,6 +82,73 @@ public sealed class ModelAdoptionSqlTests
         {
             db.TaskItems.RemoveRange(minute, other);
             await db.SaveChangesAsync();
+        }
+    }
+
+    // SCRUM-1302 (A7): a writable adoption of an entity the catalog does not write, every system column mapped (KpiTarget: IsActive, CreatedDate, CreatedBy, ModifiedDate, ModifiedBy)
+    private const string Kpi = """
+        { "adopt": { "entity": "KpiTarget", "columns": { "key": "KpiKey", "target": "TargetValue", "warn": "WarnValue" },
+                     "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": "ModifiedDate", "updated-by": "ModifiedBy" }, "write": true },
+          "titleField": "key",
+          "fields": [
+            { "slug": "key", "type": "text", "maxLength": 60, "required": true, "title": { "fa": "کلید", "en": "Key" } },
+            { "slug": "target", "type": "decimal", "precision": 18, "scale": 4, "required": true, "title": { "fa": "هدف", "en": "Target" } },
+            { "slug": "warn", "type": "decimal", "precision": 18, "scale": 4, "title": { "fa": "هشدار", "en": "Warning" } } ] }
+        """;
+
+    private sealed class Store(params PublishedDefinition[] definitions) : IDefinitionStore
+    {
+        public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult(definitions.FirstOrDefault(d => d.Kind == kind && d.Key == key));
+        public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<PublishedDefinition>>(definitions.Where(d => d.Kind == kind).ToList());
+    }
+
+    private sealed class Access : IDefinitionAccess
+    {
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(true);
+    }
+
+    [Fact]
+    public async Task The_record_engine_writes_a_writable_adoption()
+    {
+        var catalog = new EntityCatalog().Add<KpiTarget>("KpiTargetId", b => b.Read("Kpi.Read").Readable("KpiKey", "TargetValue", "WarnValue", "IsActive", "CreatedDate"));
+        Assert.Empty(new ModelDefinitionKind(catalog).Validate(Kpi, new DefinitionLimits()));
+        var module = "qa" + Guid.NewGuid().ToString("N")[..12];
+        var key = Slug.Address(module, "kpi");
+        await using var services = new ServiceCollection()
+            .AddScoped(_ => PemsDbContextFactory.CreateSqlServerOrThrow())
+            .AddSingleton<IDefinitionStore>(new Store(new PublishedDefinition(SlugKinds.Model, key, "core", 1, Kpi, "h-kpi", """{ "fa": "هدف شاخص", "en": "KPI target" }""")))
+            .AddSingleton<IDefinitionAccess>(new Access())
+            .AddScoped<RecordTypeRegistry>()
+            .AddScoped<PEMS.Application.Interfaces.IRichTextSanitizerService, PEMS.Persistence.Services.RichTextSanitizerService>()
+            .BuildServiceProvider();
+        var scopes = services.GetRequiredService<IServiceScopeFactory>();
+        await using var db = PemsDbContextFactory.CreateSqlServerOrThrow();
+        Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse(module, "kpi", Kpi), catalog, db.Model));
+        var kpiKey = "qa_" + Guid.NewGuid().ToString("N")[..12];
+        int? id = null;
+        try
+        {
+            var created = await new RecordCreateAction(scopes).ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["key"] = kpiKey, ["target"] = "12.5", ["warn"] = null }, "en", ["Tester"], "tester",
+                new JsonObject { ["recordType"] = key, ["map"] = new JsonObject { ["key"] = "key", ["target"] = "target", ["warn"] = "warn" } }), CancellationToken.None);
+            Assert.True(created.Ok);
+            id = int.Parse(created.Returned!["id"]!, CultureInfo.InvariantCulture);
+            var row = await db.KpiTargets.AsNoTracking().SingleAsync(k => k.KpiTargetId == id);
+            Assert.Equal((kpiKey, 12.5m, true, "tester"), (row.KpiKey, row.TargetValue, row.IsActive, row.CreatedBy));   // active and stamped by the engine
+            Assert.True(row.CreatedDate > DateTime.UtcNow.AddHours(-1) && row.CreatedDate < DateTime.UtcNow.AddHours(1));
+            Assert.Null(row.ModifiedDate);
+
+            var updated = await new RecordUpdateAction(scopes).ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["id"] = id.Value.ToString(CultureInfo.InvariantCulture), ["target"] = "15" }, "en", ["Tester"], "tester",
+                new JsonObject { ["recordType"] = key, ["map"] = new JsonObject { ["target"] = "target" } }), CancellationToken.None);
+            Assert.True(updated.Ok);
+            row = await db.KpiTargets.AsNoTracking().SingleAsync(k => k.KpiTargetId == id);
+            Assert.Equal((15m, "tester", kpiKey), (row.TargetValue, row.ModifiedBy, row.KpiKey));
+            Assert.NotNull(row.ModifiedDate);
+        }
+        finally
+        {
+            if (id is int made) await db.KpiTargets.Where(k => k.KpiTargetId == made).ExecuteDeleteAsync();
         }
     }
 }

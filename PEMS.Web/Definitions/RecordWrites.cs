@@ -358,6 +358,12 @@ public static class RecordWrites
                 columns.Add(column);
                 values.Add("@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture));
             }
+        if (type.Adopt is { Write: true })   // SCRUM-1302 (A7): the entity's table has none of the engine's defaults: a new row is active (unless the save sets it) and stamped
+        {
+            if (!row.ContainsKey(RecordSql.SystemName(type, "isActive"))) { columns.Add(RecordSql.Sys(type, "isActive")); values.Add("1"); }
+            columns.Add(RecordSql.Sys(type, "createdAtUtc"));
+            values.Add("SYSUTCDATETIME()");
+        }
         var output = "INSERTED." + RecordSql.Sys(type, "id");
         if (numbered is not null)
         {
