@@ -181,6 +181,40 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
         return values;
     }
 
+    /// <summary>
+    /// SCRUM-1294 (E2 IB4, owner ruling "more generic is better"): the stored actions a GET may run: only an inline <c>file.download</c> (<c>"inline": true</c>), whose produced file is shown in
+    /// the page (an <c>&lt;iframe src&gt;</c> or <c>&lt;img src&gt;</c> needs a GET). Every other action stays POST only, with its antiforgery token.
+    /// </summary>
+    public static bool Servable(System.Text.Json.Nodes.JsonObject? action)
+        => action is not null && DataSourceDefinitionKind.Str(action["handler"]) == FileDownloadAction.HandlerKey && FileDownloadAction.IsInline(action["parameters"] as System.Text.Json.Nodes.JsonObject);
+
+    /// <summary>
+    /// SCRUM-1294 (E2 IB4): <c>GET /a/{key}?key=...&amp;id=...</c> shows a stored file of an inline <c>file.download</c> action in the page, under the rule of <c>/Files/Preview</c> (PDF, images and
+    /// text inline, every other type as an attachment); signed-in only (the global filter), the action's permission and row check as on POST. Anything else is not found, and a refusal (outside
+    /// the folder, no readable row, not stored) is not found too, so a GET never tells why.
+    /// </summary>
+    [HttpGet("")]
+    public async Task<IActionResult> Show(string key, CancellationToken ct)
+    {
+        if (!KeyShape.IsMatch(key) || !Servable(await actions.ResolveAsync(key, "core", ct))) return NotFound();
+        // the values of the download: the address's, except a name (the name decides the type served, so only the definition or the stored key gives it)
+        var values = Request.Query.Where(q => q.Key != "fileName").ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.Ordinal);
+        var roles = User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList();
+        var result = await actions.RunAsync(key, new ActionInvocation(values, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, roles, currentUser.UserName, null,
+            HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString()), "core", ct);
+        switch (result.Status)
+        {
+            case ActionStatus.Forbidden:
+            case ActionStatus.StepUpRequired:      // a GET cannot run the security-key ceremony
+                return Forbid();
+            case ActionStatus.Ok when result.Outcome?.File is { Inline: true } file:
+                PEMS.Web.Security.Uploads.SafeFileHeaders.Apply(Response, file.ContentType, file.FileName, inline: RecordFiles.ShownInline(file.FileName));
+                return File(file.Bytes, file.ContentType);
+            default:
+                return NotFound();
+        }
+    }
+
     [HttpPost("")]
     [PEMS.Web.Security.Uploads.DefinitionUploadPolicy]   // SCRUM-596: files of an action are checked by file.upload with the profile the definition names
     [ValidateAntiForgeryToken]

@@ -1378,6 +1378,10 @@
       "asset-details"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/asset",
   "menus": {},
   "roles": {

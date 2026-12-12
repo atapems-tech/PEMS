@@ -598,6 +598,10 @@
       "uoms"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/uoms",
   "menus": {},
   "roles": {

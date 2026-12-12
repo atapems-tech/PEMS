@@ -14652,6 +14652,10 @@
       "eng-intel-review"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/eng",
   "menus": {
     "ai.docintel": {

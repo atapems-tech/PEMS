@@ -4582,6 +4582,10 @@
       "definition-workbench"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/definition",
   "menus": {
     "definition-studio.import": {

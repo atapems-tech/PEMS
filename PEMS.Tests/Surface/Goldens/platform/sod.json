@@ -557,6 +557,10 @@
       "sod-policies"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/sod",
   "menus": {},
   "roles": {

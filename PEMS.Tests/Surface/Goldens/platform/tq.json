@@ -919,6 +919,10 @@
       "tq-upload-attachment"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/tq",
   "menus": {},
   "roles": {

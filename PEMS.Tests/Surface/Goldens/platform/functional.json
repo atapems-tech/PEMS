@@ -756,6 +756,10 @@
       "functional-locations"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/functional",
   "menus": {
     "cmms.fl": {

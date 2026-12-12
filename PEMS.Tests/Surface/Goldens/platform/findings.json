@@ -326,6 +326,10 @@
       "findings"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/findings",
   "menus": {},
   "roles": {

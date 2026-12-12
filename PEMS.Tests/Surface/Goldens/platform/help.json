@@ -5106,6 +5106,10 @@
       "help-visuals"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/help",
   "menus": {
     "admin.help": {

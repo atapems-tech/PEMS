@@ -1078,6 +1078,10 @@
       "projects"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/projects",
   "menus": {
     "eng.projects": {

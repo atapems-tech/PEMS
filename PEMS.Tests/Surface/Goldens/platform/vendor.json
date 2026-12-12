@@ -1643,6 +1643,10 @@
       "vendor-details"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/vendor",
   "menus": {},
   "roles": {

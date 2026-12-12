@@ -18,6 +18,10 @@
       "mrq-grid"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/mrq",
   "menus": {},
   "roles": {

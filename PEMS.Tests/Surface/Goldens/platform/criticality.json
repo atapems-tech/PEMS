@@ -2657,6 +2657,10 @@
       "criticality-assessments"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/criticality",
   "menus": {
     "cmms.assessment": {

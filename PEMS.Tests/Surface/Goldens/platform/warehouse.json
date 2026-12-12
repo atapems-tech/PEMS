@@ -734,6 +734,10 @@
       "warehouse-intake"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/warehouse",
   "menus": {},
   "roles": {

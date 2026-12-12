@@ -1,0 +1,206 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using PEMS.Application.Definitions;
+using PEMS.Application.DTOs;
+using PEMS.Application.Expressions;
+using PEMS.Application.Interfaces;
+using PEMS.Persistence.Context;
+
+namespace PEMS.Web.Definitions;
+
+// SCRUM-1303 (redesign C3): the tasks of model flows in MyWork. A record is a row of the user's inbox when it has an open [admin].[workflow-task] (ruling 4: no open task, no row) and the user may
+// take one of the steps that leave its status, by the checks the move makes (ModelFlows.CheckAsync), split so that nothing runs per row against the database:
+// - the gate (the step's roles and the permission m.x.<t>, ModelFlows.RefusalAsync) once per transition of the model;
+// - the rows: one query per model (at most MaxPerModel): the records in a role status the gate leaves open, through row access, and the records of the user's selected candidate tasks, which
+//   row access does not hide (ruling 3); with each its open task and its initiator; plus one query for the user's candidate tasks across all models;
+// - in memory: on a responsible status the candidate and initiator rules (ModelFlowActors.MayAct, the old inbox's WorkflowRuntimeService.cs:812-817), separation of duties, then the condition.
+// The row key is minus the task id, so it never collides with a platform row; due and overdue are B3's, from the task's entry.
+
+/// <summary>SCRUM-1303 (C3): one record of a model as the inbox reads it: its values, its open task (id, status, entry), its initiator and whether the user is a selected candidate of that task.</summary>
+public sealed record InboxRow(IReadOnlyDictionary<string, object?> Record, int Task, string? TaskStatus, DateTime EnteredAt, int? Initiator, bool Selected);
+
+/// <summary>SCRUM-1303 (C3): the inbox of model flows (see the file comment). <see cref="Items"/> is pure, so the rules are tested without a database.</summary>
+public static class ModelInbox
+{
+    /// <summary>The most rows one model gives the inbox.</summary>
+    public const int MaxPerModel = 200;
+
+    public const string CandidateTasksSelect = """
+        SELECT DISTINCT t.[id], t.[module], t.[model], t.[record] FROM [admin].[workflow-task] AS t JOIN [admin].[workflow-candidate] AS c ON c.[task] = t.[id]
+        WHERE c.[employee] = @p0 AND c.[selected] = 1 AND t.[closed-at] IS NULL;
+        """;
+
+    /// <summary>The transitions of <paramref name="flow"/> the user passes the gate of (roles and permission, <see cref="ModelFlows.RefusalAsync"/>): one check per transition, never per row.</summary>
+    public static async Task<IReadOnlySet<string>> GateAsync(IServiceProvider services, RecordType type, ModelFlow flow, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        var open = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var t in flow.Transitions.Where(t => !t.Retired))
+            if (await ModelFlows.RefusalAsync(services, type, t, roles, ct) is null) open.Add(t.Slug);
+        return open;
+    }
+
+    /// <summary>The condition of a step over the record and the user, as the move works it out (ModelFlows.CheckAsync); a condition that cannot be worked out does not hold.</summary>
+    public static bool Holds(FlowTransition transition, IReadOnlyDictionary<string, object?> record, IReadOnlyCollection<string> roles, string? userName)
+    {
+        if (transition.Condition is not { Length: > 0 } condition) return true;
+        try
+        {
+            var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
+            {
+                ["record"] = record.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
+                ["user"] = new Dictionary<string, object?> { ["name"] = userName, ["roles"] = roles.ToList() },
+            }, DateTime.Now);
+            return ExpressionCompiler.Compile(condition, SlugWorkflowShape.ConditionRoots).EvaluateCondition(context);
+        }
+        catch (ExpressionException) { return false; }
+    }
+
+    /// <summary>
+    /// The inbox items of one model: each row (in order, at most <see cref="MaxPerModel"/>) in a live, not final status with a step the user may take: in <paramref name="open"/> (the gate), on a
+    /// responsible status a selected candidate who is not the initiator, separation of duties, then <paramref name="condition"/>. <paramref name="now"/> is the local time the due date is compared with.
+    /// </summary>
+    public static IReadOnlyList<MyApprovalItemDto> Items(RecordType type, ModelFlow flow, IReadOnlyList<InboxRow> rows, IReadOnlySet<string> open, int? actor,
+        Func<FlowTransition, IReadOnlyDictionary<string, object?>, bool> condition, string? moduleEn, string? moduleFa, DateTime now)
+    {
+        RecordSql.IsModelKey(type.Key, out var module, out _);
+        var items = new List<MyApprovalItemDto>();
+        if (ModelFlow.StatusField(type) is not { } statusField) return items;
+        foreach (var row in rows)
+        {
+            if (items.Count == MaxPerModel) break;
+            if (flow.Status(flow.Current(row.Record.GetValueOrDefault(statusField.Name))) is not { Final: false, Retired: false } status
+                || ModelFlowActors.Employee(row.Record.GetValueOrDefault("id")) is not { } id)
+                continue;
+            var parties = new FlowParties(actor, row.Initiator)
+            {
+                Task = new FlowTask(row.Task, row.TaskStatus ?? status.Slug, row.EnteredAt, row.Selected && actor is { } a ? new[] { new FlowCandidate(a, true, null) } : Array.Empty<FlowCandidate>()),
+            };
+            if (!flow.Leaving(status.Slug).Any(t => open.Contains(t.Slug) && MayAct(t, parties) && condition(t, row.Record))) continue;
+            var due = ModelFlow.Due(status, [row.EnteredAt]);
+            items.Add(new MyApprovalItemDto
+            {
+                WorkflowInstanceId = 0,
+                WorkflowInstanceStageId = -row.Task,
+                Module = module,
+                ModuleTitle = moduleEn,
+                ModuleTitleFa = moduleFa,
+                BusinessObjectType = type.Key,
+                BusinessObjectId = id,
+                StageName = status.En ?? status.Fa ?? status.Slug,
+                StageNameFa = status.Fa,
+                AssignedDate = row.EnteredAt,
+                DueDate = due,
+                IsOverdue = ModelFlow.Overdue(due, now),
+                IsPersonal = status.Responsible,
+            });
+        }
+        return items;
+    }
+
+    // the order of ModelFlows.CheckAsync after the gate: on a responsible status the no-employee, initiator and candidate rules, then separation of duties
+    private static bool MayAct(FlowTransition t, FlowParties parties)
+    {
+        if (!ModelFlowActors.Needs(t)) return true;
+        if (t.FromResponsible && ModelFlowActors.MayAct(t, parties.Task, parties.Actor, parties.Initiator) is not null) return false;
+        return ModelFlowActors.Refusal(t, parties) is null;
+    }
+
+    /// <summary>The user's open tasks where they are a selected candidate, across all models; empty when the task tables are not made yet.</summary>
+    public static async Task<IReadOnlyList<(int Task, string Module, string Model, int Record)>> CandidateTasksAsync(PEMSDbContext db, int employee, CancellationToken ct)
+    {
+        try
+        {
+            return (await RecordDb.RowsAsync(db, CandidateTasksSelect, [employee], ["id", "module", "model", "record"], ct))
+                .Select(r => (ModelFlowActors.Employee(r["id"]) ?? 0, r["module"] as string ?? "", r["model"] as string ?? "", ModelFlowActors.Employee(r["record"]) ?? 0)).ToList();
+        }
+        catch (SqlException e) when (ModelFlowActors.NotMadeYet(e.Number)) { return []; }
+    }
+
+    /// <summary>
+    /// The rows of one model for the inbox, in one query: the records in <paramref name="roleStatuses"/> the user may see (row access), and the records <paramref name="candidateRecords"/> (row
+    /// access does not apply to a selected candidate, ruling 3); each with its open task (none: not read) and its initiator (the newest start row, as <see cref="ModelFlowActors.InitiatorAsync"/>).
+    /// </summary>
+    public static async Task<IReadOnlyList<InboxRow>> RowsAsync(PEMSDbContext db, RecordType type, ModelFlow flow, IReadOnlyList<string> roleStatuses, IReadOnlyList<int> candidateRecords,
+        IReadOnlySet<int> selectedTasks, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
+    {
+        if (ModelFlow.StatusField(type) is not { } statusField || (roleStatuses.Count == 0 && candidateRecords.Count == 0)) return [];
+        RecordSql.IsModelKey(type.Key, out var module, out var model);
+        var parameters = new List<object?> { module, model, MaxPerModel };
+        string Param(object? value) { parameters.Add(value); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
+
+        var any = new List<string>();
+        if (roleStatuses.Count > 0)
+        {
+            var inStatus = $"{RecordSql.Column(type, statusField.Name)} IN ({string.Join(", ", roleStatuses.Select(s => Param(s)))})";
+            any.Add(RecordRowAccess.Condition(type, roles, userName, Param) is { } seen ? $"({inStatus} AND {seen})" : inStatus);
+        }
+        var id = RecordSql.Sys(type, "id");
+        if (candidateRecords.Count > 0) any.Add($"{id} IN ({string.Join(", ", candidateRecords.Select(r => Param(r)))})");
+        var starts = string.Concat(flow.Transitions.Where(t => t.Start).Select((t, i) => (i == 0 ? " OR [transition] IN (" : ", ") + Param(t.Slug)));
+        if (starts.Length > 0) starts += ")";
+
+        var names = RecordFields.All(type);
+        var sql = $"""
+            SELECT TOP (@p2) {string.Join(", ", names.Select(n => "r." + RecordSql.Column(type, n)))}, t.[inbox:task], t.[inbox:status], t.[inbox:entered], h.[inbox:initiator]
+            FROM {RecordSql.Quoted(type.Key)} AS r
+            CROSS APPLY (SELECT TOP (1) [id] AS [inbox:task], [status] AS [inbox:status], [entered-at] AS [inbox:entered] FROM [admin].[workflow-task]
+                WHERE [module] = @p0 AND [model] = @p1 AND [record] = r.{id} AND [closed-at] IS NULL ORDER BY [id] DESC) AS t
+            OUTER APPLY (SELECT TOP (1) [employee] AS [inbox:initiator] FROM [admin].[workflow-history]
+                WHERE [module] = @p0 AND [model] = @p1 AND [record] = r.{id} AND ISNULL([legacy], 0) = 0 AND ([transition] IS NULL{starts}) ORDER BY [id] DESC) AS h
+            WHERE {string.Join(" OR ", any)}
+            ORDER BY r.{id};
+            """;
+        List<Dictionary<string, object?>> read;
+        try { read = await RecordDb.RowsAsync(db, sql, parameters, [.. names, "inbox:task", "inbox:status", "inbox:entered", "inbox:initiator"], ct); }
+        catch (SqlException e) when (ModelFlowActors.NotMadeYet(e.Number)) { return []; }
+        return read.Select(r =>
+        {
+            var task = ModelFlowActors.Employee(r["inbox:task"]) ?? 0;
+            var entered = r["inbox:entered"] is DateTime at ? DateTime.SpecifyKind(at, DateTimeKind.Utc).ToLocalTime() : default;
+            return new InboxRow(names.ToDictionary(n => n, n => r[n], StringComparer.Ordinal), task, r["inbox:status"] as string, entered, ModelFlowActors.Employee(r["inbox:initiator"]),
+                selectedTasks.Contains(task));
+        }).ToList();
+    }
+}
+
+/// <summary>
+/// SCRUM-1303 (C3): the source of MyWork that lists the tasks of model flows (<see cref="ModelInbox"/>). The user name (row access, conditions) comes from <see cref="ICurrentUserContext"/>
+/// (ruling 5); the employee and roles are the ones MyWork passes. The module's title (fa, en) labels the rows, as a model module has no resx key.
+/// </summary>
+public sealed class ModelInboxSource(IServiceProvider services, ICurrentUserContext user) : IMyWorkSource
+{
+    public async Task<IReadOnlyList<MyApprovalItemDto>> PendingAsync(int employeeId, IReadOnlyList<string> roles, CancellationToken ct)
+    {
+        var flows = new List<(RecordType Type, ModelFlow Flow)>();
+        foreach (var type in await services.GetRequiredService<RecordTypeRegistry>().ModelsAsync(ct))
+            if (await ModelFlows.ForAsync(services, type, ct) is { } flow) flows.Add((type, flow));
+        if (flows.Count == 0) return [];
+
+        var db = services.GetRequiredService<PEMSDbContext>();
+        var userName = user.UserId is { } userId ? await db.Users.Where(u => u.Id == userId).Select(u => u.UserName).FirstOrDefaultAsync(ct) : null;
+        int? actor = employeeId > 0 ? employeeId : null;
+        var tasks = actor is { } employee ? await ModelInbox.CandidateTasksAsync(db, employee, ct) : Array.Empty<(int Task, string Module, string Model, int Record)>();
+        var selected = tasks.Select(t => t.Task).ToHashSet();
+        var store = services.GetRequiredService<IDefinitionStore>();
+        var titles = new Dictionary<string, (string? En, string? Fa)>(StringComparer.Ordinal);
+        var items = new List<MyApprovalItemDto>();
+        foreach (var (type, flow) in flows)
+        {
+            RecordSql.IsModelKey(type.Key, out var module, out var model);
+            var open = await ModelInbox.GateAsync(services, type, flow, roles, ct);
+            var roleStatuses = flow.Statuses.Where(s => !s.Responsible && !s.Final && !s.Retired && flow.Leaving(s.Slug).Any(t => open.Contains(t.Slug))).Select(s => s.Slug).ToList();
+            var mine = tasks.Where(t => t.Module == module && t.Model == model).Select(t => t.Record).Distinct().ToList();
+            var rows = await ModelInbox.RowsAsync(db, type, flow, roleStatuses, mine, selected, roles, userName, ct);
+            if (rows.Count == 0) continue;
+            if (!titles.TryGetValue(module, out var title))
+            {
+                var node = (await store.GetPublishedAsync(SlugKinds.Module, module, "core", ct))?.TitleJson is { } json ? JsonNode.Parse(json) : null;
+                title = titles[module] = node is JsonObject o ? (EntityJson.Str(o["en"]), EntityJson.Str(o["fa"])) : (EntityJson.Str(node), EntityJson.Str(node));
+            }
+            items.AddRange(ModelInbox.Items(type, flow, rows, open, actor, (t, record) => ModelInbox.Holds(t, record, roles, userName), title.En, title.Fa, DateTime.Now));
+        }
+        return items;
+    }
+}

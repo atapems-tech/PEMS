@@ -14668,6 +14668,10 @@
       "letter-template"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/letter",
   "menus": {
     "corr.referrals": {

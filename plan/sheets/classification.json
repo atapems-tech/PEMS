@@ -429,6 +429,30 @@
     },
     {
       "kind": "hostedService",
+      "type": "PEMS.Web.Definitions.ComputedQueryStartCheck",
+      "status": "static",
+      "reason": "start check (SCRUM-1303 C5): checks the named queries of computed data sources at start; start-up validation is code by decision"
+    },
+    {
+      "kind": "hostedService",
+      "type": "PEMS.Web.Definitions.EntityFlowCutoverStart",
+      "status": "static",
+      "reason": "start step (SCRUM-1300 IC1b): the one-time cut-over of entity workflows to model flows at start; migration steps are code by decision"
+    },
+    {
+      "kind": "hostedService",
+      "type": "PEMS.Web.Definitions.ModelFlowCutoverStep",
+      "status": "static",
+      "reason": "start step (SCRUM-1303 C2): the one-time cut-over of record workflows to model flows at start; migration steps are code by decision"
+    },
+    {
+      "kind": "hostedService",
+      "type": "PEMS.Web.Definitions.ModelFlowTimerBackgroundService",
+      "status": "static",
+      "reason": "background job (SCRUM-1304 B12): the hourly run of the timers the model flows declare; scheduled work is code by decision"
+    },
+    {
+      "kind": "hostedService",
       "type": "PEMS.Web.Licensing.LicenseStartupService",
       "status": "static",
       "reason": "background job: scheduled work is code by decision"

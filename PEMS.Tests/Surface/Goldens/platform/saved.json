@@ -49,6 +49,10 @@
       "saved-filter-save"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/saved",
   "menus": {},
   "roles": {

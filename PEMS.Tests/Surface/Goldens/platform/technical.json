@@ -1127,6 +1127,10 @@
       "technical-query-details"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/technical",
   "menus": {
     "corr.tq": {

@@ -446,6 +446,10 @@
       "tenders"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/tenders",
   "menus": {
     "proc.tender": {

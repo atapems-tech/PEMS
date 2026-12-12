@@ -261,6 +261,10 @@
       "execution-gate-start-work"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/execution",
   "menus": {},
   "roles": {

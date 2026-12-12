@@ -593,6 +593,10 @@
       "crew-remove-member"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/crew",
   "menus": {},
   "roles": {

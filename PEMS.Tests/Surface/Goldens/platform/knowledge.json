@@ -130,6 +130,10 @@
       "knowledge-base"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/knowledge",
   "menus": {
     "ai.kb": {

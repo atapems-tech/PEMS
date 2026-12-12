@@ -1,14 +1,3056 @@
 {
-  "addresses": {},
+  "addresses": {
+    "/d/staged-import-review-batch": {
+      "key": "staged-import-review-batch",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "profileKey",
+          "targetRecordType",
+          "mappingVersion",
+          "fileName",
+          "sheetName",
+          "headerWarnings",
+          "status",
+          "totalRows",
+          "validRows",
+          "invalidRows",
+          "duplicateRows",
+          "conflictRows",
+          "unresolvedRows",
+          "createdRows",
+          "updatedRows",
+          "skippedRows",
+          "committedRows",
+          "committedBy",
+          "committedAt",
+          "createdAtUtc"
+        ],
+        "recordType": "staged-import-batch",
+        "search": [
+          "fileName",
+          "profileKey",
+          "mappingVersion"
+        ],
+        "sort": [
+          "-createdAtUtc"
+        ]
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/staged-import-review-rows": {
+      "key": "staged-import-review-rows",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "batchId",
+          "rowNumber",
+          "sourceRowNumber",
+          "sheetName",
+          "previewTitle",
+          "previewSubtitle",
+          "level",
+          "rowStatus",
+          "rowAction",
+          "decision",
+          "validationErrors",
+          "identityKey",
+          "targetRecordId",
+          "committedRecordId",
+          "reviewedBy",
+          "reviewedAt"
+        ],
+        "recordType": "staged-import-row",
+        "search": [
+          "previewTitle",
+          "previewSubtitle",
+          "identityKey",
+          "validationErrors",
+          "rowStatus"
+        ],
+        "sort": [
+          "sheetName",
+          "rowNumber"
+        ]
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/p/staged-import-review": {
+      "key": "staged-import-review",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "t-file",
+        "t-sheets",
+        "t-status",
+        "t-total",
+        "t-valid",
+        "t-invalid",
+        "t-dup",
+        "t-conflict",
+        "t-unresolved",
+        "t-created",
+        "t-updated",
+        "t-skipped",
+        "t-committed",
+        "actions",
+        "rows"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/{{params.import|url}}-commit?id={{params.batchId|url}}",
+            "blocks[1].href": "/f/{{params.import|url}}-reject?id={{params.batchId|url}}",
+            "blocks[2].href": "/f/{{params.import|url}}-errors?id={{params.batchId|url}}",
+            "blocks[3].href": "/f/{{params.import|url}}-template",
+            "blocks[4].href": "/f/{{params.import|url}}-discard?id={{params.batchId|url}}",
+            "blocks[5].href": "/p/import-center"
+          }
+        },
+        "rows": {
+          "columnOrder": [
+            "sourceRowNumber",
+            "sheetName",
+            "previewTitle",
+            "previewSubtitle",
+            "level",
+            "rowStatus",
+            "rowAction",
+            "decision",
+            "validationErrors",
+            "committedRecordId",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "include",
+                  "label": {
+                    "en": "Include",
+                    "fa": "پذیرش"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/{{params.import|url}}-row-include",
+                  "values": {}
+                },
+                {
+                  "key": "exclude",
+                  "label": {
+                    "en": "Exclude",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/{{params.import|url}}-row-exclude",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 160
+            },
+            "committedRecordId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Committed ID",
+                "fa": "شناسه ثبت‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "committedRecordId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "decision": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Decision",
+                "fa": "تصمیم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "decision",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "level": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Level",
+                "fa": "سطح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "level",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            },
+            "previewSubtitle": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Details",
+                "fa": "جزئیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "previewSubtitle",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "previewTitle": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "previewTitle",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "rowAction": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Action",
+                "fa": "اقدام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rowAction",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "rowStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Row status",
+                "fa": "وضعیت ردیف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rowStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "sheetName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Sheet",
+                "fa": "برگه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sheetName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "sourceRowNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Row",
+                "fa": "ردیف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourceRowNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 75
+            },
+            "validationErrors": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Messages",
+                "fa": "پیام‌ها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "validationErrors",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/staged-import-review-rows?f.batchId=eq:{{params.batchId|url}}"
+          }
+        },
+        "t-committed": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Committed",
+            "fa": "ثبت‌شده"
+          }
+        },
+        "t-conflict": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Conflicts",
+            "fa": "متعارض"
+          }
+        },
+        "t-created": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Created",
+            "fa": "ایجادشده"
+          }
+        },
+        "t-dup": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Repeated or existing",
+            "fa": "تکراری یا موجود"
+          }
+        },
+        "t-file": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Source file",
+            "fa": "فایل منبع"
+          }
+        },
+        "t-invalid": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "With errors",
+            "fa": "دارای خطا"
+          }
+        },
+        "t-sheets": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Sheets",
+            "fa": "برگه‌ها"
+          }
+        },
+        "t-skipped": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Skipped",
+            "fa": "ردشده"
+          }
+        },
+        "t-status": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Batch status",
+            "fa": "وضعیت دسته"
+          }
+        },
+        "t-total": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "All rows",
+            "fa": "کل ردیف‌ها"
+          }
+        },
+        "t-unresolved": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Unresolved",
+            "fa": "تطبیق‌نیافته"
+          }
+        },
+        "t-updated": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Updated",
+            "fa": "به‌روزشده"
+          }
+        },
+        "t-valid": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Included",
+            "fa": "پذیرفته‌شده"
+          }
+        }
+      },
+      "problems": {
+        "Instance \"t-committed\": the record cannot be read here.": true,
+        "Instance \"t-conflict\": the record cannot be read here.": true,
+        "Instance \"t-created\": the record cannot be read here.": true,
+        "Instance \"t-dup\": the record cannot be read here.": true,
+        "Instance \"t-file\": the record cannot be read here.": true,
+        "Instance \"t-invalid\": the record cannot be read here.": true,
+        "Instance \"t-sheets\": the record cannot be read here.": true,
+        "Instance \"t-skipped\": the record cannot be read here.": true,
+        "Instance \"t-status\": the record cannot be read here.": true,
+        "Instance \"t-total\": the record cannot be read here.": true,
+        "Instance \"t-unresolved\": the record cannot be read here.": true,
+        "Instance \"t-updated\": the record cannot be read here.": true,
+        "Instance \"t-valid\": the record cannot be read here.": true
+      },
+      "route": "staged-import-review",
+      "title": {
+        "en": "Review & commit an import batch",
+        "fa": "بازبینی و ثبت نهایی دسته‌ی ایمپورت"
+      }
+    },
+    "redirect /staged-import-review": {
+      "declared": "/p/staged-import-review",
+      "definition": "staged-import-review",
+      "goesTo": "/p/staged-import-review",
+      "kind": "redirect",
+      "sample": "/staged-import-review"
+    }
+  },
   "appliers": {},
   "definitions": {
+    "data-source": [
+      "staged-import-review-batch",
+      "staged-import-review-rows"
+    ],
+    "page": [
+      "staged-import-review"
+    ],
     "record-type": [
       "staged-import-batch",
       "staged-import-row"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {
+      "staged-import-batch": {
+        "afterSave": "list",
+        "fields": {
+          "committedAt": {},
+          "committedBy": {},
+          "committedRows": {},
+          "conflictRows": {},
+          "createdRows": {},
+          "duplicateRows": {},
+          "fileKey": {},
+          "fileName": {},
+          "fileSha256": {},
+          "fileSizeBytes": {},
+          "headerWarnings": {},
+          "invalidRows": {},
+          "mappingVersion": {},
+          "notes": {},
+          "parentRecordId": {},
+          "profileKey": {},
+          "sheetName": {},
+          "skippedRows": {},
+          "status": {
+            "default": "Staged"
+          },
+          "targetRecordType": {},
+          "totalRows": {},
+          "unresolvedRows": {},
+          "updatedRows": {},
+          "validRows": {}
+        },
+        "read": {},
+        "write": {}
+      },
+      "staged-import-row": {
+        "afterSave": "list",
+        "fields": {
+          "batchId": {},
+          "classification": {},
+          "committedRecordId": {},
+          "decision": {
+            "default": "Include"
+          },
+          "groupKey": {},
+          "identityKey": {},
+          "level": {},
+          "payloadJson": {},
+          "previewSubtitle": {},
+          "previewTitle": {},
+          "replaceExisting": {},
+          "resolvedJson": {},
+          "reviewedAt": {},
+          "reviewedBy": {},
+          "rowAction": {},
+          "rowNumber": {},
+          "rowStatus": {},
+          "sheetName": {},
+          "sourceRowNumber": {},
+          "targetRecordId": {},
+          "validationErrors": {}
+        },
+        "read": {},
+        "rules": [
+          {
+            "counts": [],
+            "field": "decision",
+            "lookups": {},
+            "message": {
+              "en": "A row with errors cannot be included for commit; fix the file and stage it again.",
+              "fa": "ردیفی که خطا دارد برای ثبت نهایی انتخاب نمی‌شود؛ فایل را اصلاح و دوباره بارگذاری کنید."
+            },
+            "when": "values.decision == 'Include' && values.level == 'Error'"
+          }
+        ],
+        "write": {}
+      }
+    }
+  },
   "group": "platform/staged",
   "menus": {},
-  "roles": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    }
+  },
   "workflows": {}
 }

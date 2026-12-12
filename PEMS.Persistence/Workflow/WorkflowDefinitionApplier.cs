@@ -23,7 +23,12 @@ public static class WorkflowDefinitionApplier
         var outcomes = new Dictionary<ShipOutcome, int>();
         foreach (var definition in await store.ListPublishedAsync("workflow", "core", ct))
         {
-            if (IsModelWorkflow(definition.PayloadJson)) continue;   // SCRUM-1264: a redesign workflow of a model runs in the model runtime (ModelFlows), not in the platform
+            if (IsModelWorkflow(definition.PayloadJson))
+            {
+                // SCRUM-1264: a redesign workflow of a model runs in the model runtime (ModelFlows), not in the platform; SCRUM-1304: its owners get their responsibility rows here too
+                await ResponsibilityRows.EnsureAsync(db, ResponsibilityRows.OfModelFlow(definition.PayloadJson), ct);
+                continue;
+            }
             var (shipped, invalid) = ShippedWorkflow.Parse(definition.PayloadJson);
             if (shipped is null) { problems.Add($"workflow {definition.Key}: {string.Join(" ", invalid)}"); continue; }
             foreach (var stage in shipped.Stages) stage.BusinessStatus ??= stage.Key;
@@ -54,12 +59,29 @@ public static class WorkflowDefinitionApplier
     /// </summary>
     public static async Task<int> EnsureResponsiblesAsync(PEMSDbContext db, ShippedWorkflow shipped, CancellationToken ct)
     {
-        var created = 0;
+        var owners = new List<ShippedResponsible>();
         foreach (var stage in shipped.Stages.Where(s => s.Responsible is not null))
         {
             var r = stage.Responsible!;
             stage.ResponsibilityKey = r.Key;
             stage.Responsible = null;   // the shipped document hashes as the key it ships
+            owners.Add(r);
+        }
+        return await ResponsibilityRows.EnsureAsync(db, owners, ct);   // SCRUM-1304: the same rows for a model flow
+    }
+}
+
+/// <summary>
+/// SCRUM-1304 (E1-B2): the platform responsibility rows of the owners a workflow declares, extracted from <see cref="WorkflowDefinitionApplier.EnsureResponsiblesAsync"/> so that the old workflow
+/// documents and the model flows (their statuses' <c>responsible</c>) get them the same way: the row of each owner's key is created when it is missing; an existing row is the customer's and is kept.
+/// </summary>
+public static class ResponsibilityRows
+{
+    public static async Task<int> EnsureAsync(PEMSDbContext db, IEnumerable<ShippedResponsible> owners, CancellationToken ct)
+    {
+        var created = 0;
+        foreach (var r in owners)
+        {
             if (await db.WorkflowActorResponsibilities.AnyAsync(x => x.ResponsibilityKey == r.Key, ct) || db.WorkflowActorResponsibilities.Local.Any(x => x.ResponsibilityKey == r.Key)) continue;
             var manager = r.Kind == ShippedResponsible.RequesterManager;
             var level = r.Level ?? 1;
@@ -78,5 +100,34 @@ public static class WorkflowDefinitionApplier
         }
         if (created > 0) await db.SaveChangesAsync(ct);
         return created;
+    }
+
+    /// <summary>
+    /// The owners a model flow declares: each <c>responsible</c> of its statuses (an object, or a list of them, SCRUM-1304 B10) of the kind requester-manager or record-field whose shape is
+    /// valid. A <c>responsibility</c> entry names a row the customer configures, so it ships none. Empty for a payload that does not parse.
+    /// </summary>
+    public static IReadOnlyList<ShippedResponsible> OfModelFlow(string payloadJson)
+    {
+        System.Text.Json.Nodes.JsonObject? root;
+        try { root = System.Text.Json.Nodes.JsonNode.Parse(payloadJson) as System.Text.Json.Nodes.JsonObject; }
+        catch (System.Text.Json.JsonException) { return []; }
+        static string? Str(System.Text.Json.Nodes.JsonNode? n) => n is System.Text.Json.Nodes.JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
+        static int? Int(System.Text.Json.Nodes.JsonNode? n) => n is System.Text.Json.Nodes.JsonValue v && v.TryGetValue<int>(out var i) ? i : null;
+        var owners = new List<ShippedResponsible>();
+        foreach (var status in (root?["statuses"] as System.Text.Json.Nodes.JsonArray ?? []).OfType<System.Text.Json.Nodes.JsonObject>())
+        {
+            var entries = status["responsible"] switch
+            {
+                System.Text.Json.Nodes.JsonObject one => new List<System.Text.Json.Nodes.JsonObject> { one },
+                System.Text.Json.Nodes.JsonArray list => list.OfType<System.Text.Json.Nodes.JsonObject>().ToList(),
+                _ => new List<System.Text.Json.Nodes.JsonObject>(),
+            };
+            foreach (var e in entries)
+            {
+                var owner = new ShippedResponsible { Kind = Str(e["kind"]) ?? "", Level = Int(e["level"]), Field = Str(e["field"]) };
+                if (owner.Kind is ShippedResponsible.RequesterManager or ShippedResponsible.RecordField && owner.Problem() is null && owners.All(o => o.Key != owner.Key)) owners.Add(owner);
+            }
+        }
+        return owners;
     }
 }

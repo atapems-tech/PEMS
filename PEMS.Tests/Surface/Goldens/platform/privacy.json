@@ -32,6 +32,10 @@
       "privacy"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/privacy",
   "menus": {},
   "roles": {

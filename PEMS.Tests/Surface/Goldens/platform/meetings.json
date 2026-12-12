@@ -220,6 +220,10 @@
       "meetings"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/meetings",
   "menus": {
     "proj.meetings": {

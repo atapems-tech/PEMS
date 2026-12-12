@@ -21,7 +21,7 @@ public sealed class MyWorkOperations(IMyWorkService myWork, INotificationService
         {
             var result = await myWork.GetApprovalsAsync(employeeId ?? 0, roles ?? [], null, false, false, page, PageSize);
             foreach (var t in result.Page.Items)
-                rows.Add(new MyWorkRow(t.WorkflowInstanceStageId, t.Module, Label("MyWork_Module_" + t.Module, t.Module, culture), Stage(t, fa, culture), t.IsPersonal, t.BusinessObjectId,
+                rows.Add(new MyWorkRow(t.WorkflowInstanceStageId, t.Module, Module(t, fa, culture), Stage(t, fa, culture), t.IsPersonal, t.BusinessObjectId,
                     WorkflowTaskLinks.TryGetPath(t.Module, t.BusinessObjectType, t.BusinessObjectId) ?? "", t.AssignedDate, t.DueDate, t.IsOverdue));
             if (result.Page.Items.Count == 0 || rows.Count >= result.Page.TotalCount) break;
         }
@@ -35,6 +35,13 @@ public sealed class MyWorkOperations(IMyWorkService myWork, INotificationService
         var unread = userId is { } u ? await notifications.GetUnreadCountAsync(u) : 0;
         var open = userId is { } a ? await tasks.GetOpenActionItemCountAsync(a) : 0;
         return new MyWorkSummaryRow(1, summary.Total, summary.Personal, summary.Overdue, summary.WithSla, unread, open);
+    }
+
+    /// <summary>SCRUM-1303 (C3): the module's own title when the source gives one (a model module has no resx key), else the resx label of the platform module.</summary>
+    private string Module(MyApprovalItemDto t, bool fa, string? culture)
+    {
+        if (t.ModuleTitle is not null || t.ModuleTitleFa is not null) return (fa ? t.ModuleTitleFa ?? t.ModuleTitle : t.ModuleTitle ?? t.ModuleTitleFa)!;
+        return Label("MyWork_Module_" + t.Module, t.Module, culture);
     }
 
     private string Stage(MyApprovalItemDto t, bool fa, string? culture)

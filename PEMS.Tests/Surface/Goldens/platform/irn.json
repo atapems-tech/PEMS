@@ -4484,6 +4484,10 @@
       "irn-receipts"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/irn",
   "menus": {
     "proc.wh.irn": {

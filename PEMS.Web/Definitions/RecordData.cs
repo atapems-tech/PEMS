@@ -200,6 +200,7 @@ internal static class RecordFields
     private static readonly Dictionary<string, RecordField> ModelSystemFields = new(StringComparer.Ordinal)
     {
         ["id"] = new("id", "number", null, false, 18, 2, false, false, null, null, null, null, null, null),
+        ["record-key"] = new("record-key", "choice", null, false, 18, 2, false, false, null, null, null, null, null, null),   // SCRUM-1303 (G-RD), as a record type's recordKey
         ["is-active"] = new("is-active", "bool", null, false, 18, 2, false, false, null, null, null, null, null, null),
         ["created-at"] = new("created-at", "datetime", null, false, 18, 2, false, false, null, null, null, null, null, null),
         ["created-by"] = new("created-by", "user", null, false, 18, 2, false, false, null, null, null, null, null, null),
@@ -207,7 +208,10 @@ internal static class RecordFields
         ["updated-by"] = new("updated-by", "user", null, false, 18, 2, false, false, null, null, null, null, null, null),
     };
 
-    private static Dictionary<string, RecordField> SystemOf(RecordType type) => type.IsModel ? ModelSystemFields : SystemFields;
+    private static Dictionary<string, RecordField> SystemOf(RecordType type)
+        => type.Adopt is { } adopt   // SCRUM-1302 (A7): an adopted model has its id and the system columns it maps
+            ? ModelSystemFields.Where(s => s.Key == "id" || adopt.System.ContainsKey(s.Key)).ToDictionary(s => s.Key, s => s.Value, StringComparer.Ordinal)
+            : type.IsModel ? ModelSystemFields : SystemFields;
 
     public static RecordField? Of(RecordType type, string? name) => name is null ? null : type.Field(name) ?? SystemOf(type).GetValueOrDefault(name);
 
@@ -651,6 +655,9 @@ public static class RecordSchemaApplier
         var types = await registry.AllAsync(ct);
         var models = await registry.ModelsAsync(ct);   // SCRUM-1260: the models [m].[x] (their tables are the model schema applier's) join the rules and rollups checks
         if (types.Count == 0 && models.Count == 0) return problems;
+        // SCRUM-1302 (A7): the dbo table and columns of each adopted model, from the EF metadata of its catalog entity
+        if (services.GetService<EntityCatalog>() is { } adoptCatalog)
+            foreach (var adopted in models.Where(m => m.Adopt is not null)) problems.AddRange(ModelAdoptions.Register(adopted, adoptCatalog, db.Model));
         await RecordDb.ExecuteAsync(db, RecordSql.EnsureSchema, [], ct);
         // SCRUM-1270 (recovery): the record types whose table a model took over (its legacy); a table of theirs that is gone (moved) is not made again, empty, while one is still published
         var takenOver = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -694,15 +701,14 @@ public static class RecordSchemaApplier
             catch (DbException ex) { problems.Add($"record-type {type.Key}: {ex.Message}"); }
         }
         problems.AddRange(await CheckUsagesAsync(services.GetRequiredService<IDefinitionStore>(), types.Concat(models).ToList(), ct));   // SCRUM-1258: a data source or action may name a model m.x
-        // SCRUM-1006: a lookup to a platform entity names an entity of the catalog with a whole-number key
+        // SCRUM-1006: a lookup to a platform entity names an entity of the catalog with a whole-number key; SCRUM-1302 (E1-A9 part a): a model's too, and its targetLabel is readable
         if (services.GetService<EntityCatalog>() is { } catalog)
-            foreach (var t in types)
-                foreach (var f in t.Fields)
-                    if (f.Type == "lookup" && RecordEntityLookups.EntityName(f.Target) is { } entityName && RecordEntityLookups.Problem(catalog, entityName) is { } problem)
-                        problems.Add($"record-type {t.Key}: the field '{f.Name}': {problem}");
+            foreach (var t in types.Concat(models)) problems.AddRange(RecordEntityLookups.Problems(t, catalog));
         // SCRUM-1007: the settings and counted record types of the save rules exist and have the names the rules use
         var typesByKey = types.Concat(models).ToDictionary(t => t.Key, StringComparer.Ordinal);   // SCRUM-1260: a rule or rollup may name a model, a model's a record type
         foreach (var t in types.Concat(models)) problems.AddRange(RecordRules.Problems(t, typesByKey));
+        foreach (var t in types.Concat(models)) problems.AddRange(RecordRowAccess.Problems(t, typesByKey));   // SCRUM-1302 (E1-A2): the member models of exists
+        foreach (var t in types.Concat(models)) problems.AddRange(RecordTrees.Problems(t));   // SCRUM-1302 (A11): a tree lookup points to its own model
         // SCRUM-35: the child record types of the rollup fields exist and point back; a rollup column just added is worked out for the rows the table has
         foreach (var t in types.Concat(models)) problems.AddRange(RecordRollups.Problems(t, typesByKey));
         foreach (var (t, names) in addedRollups)

@@ -32,6 +32,17 @@ public static class RecordEntityLookups
         return null;
     }
 
+    /// <summary>
+    /// The start check of the lookups of <paramref name="type"/> to platform entities: each names an entity of the catalog with a whole-number key; SCRUM-1302 (E1-A9 part a): a model's names a
+    /// readable property as its <c>targetLabel</c> too.
+    /// </summary>
+    public static IEnumerable<string> Problems(RecordType type, EntityCatalog catalog)
+    {
+        foreach (var f in type.Fields)
+            if (f.Type == "lookup" && EntityName(f.Target) is { } entityName && Problem(catalog, entityName, f.TargetLabel) is { } problem)
+                yield return $"{(type.IsModel ? "model" : "record-type")} {type.Key}: the field '{f.Name}': {problem}";
+    }
+
     /// <summary>The labels of the given ids, read with the entity's own read rights; null when the user may not read the entity (the column stays empty).</summary>
     public static async Task<Dictionary<int, object?>?> LabelsAsync(IServiceProvider scope, string entityName, string label, IReadOnlyCollection<int> ids, IReadOnlyCollection<string> roles, CancellationToken ct)
     {

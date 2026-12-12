@@ -48,6 +48,10 @@
       "definition-studio-access"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "definition-studio",
   "menus": {
     "definition-studio": {

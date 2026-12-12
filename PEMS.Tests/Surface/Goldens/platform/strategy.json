@@ -8524,6 +8524,10 @@
       "strategy-tag"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/strategy",
   "menus": {
     "cmms.strategy": {

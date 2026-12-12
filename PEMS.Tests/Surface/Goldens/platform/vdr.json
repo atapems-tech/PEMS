@@ -9951,6 +9951,10 @@
       "vdr-import-review"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/vdr",
   "menus": {
     "eng.vdr": {

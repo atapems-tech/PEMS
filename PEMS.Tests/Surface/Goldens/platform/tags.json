@@ -161,6 +161,10 @@
       "tags"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/tags",
   "menus": {},
   "roles": {

@@ -2329,6 +2329,10 @@
       "moc-details"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/moc",
   "menus": {},
   "roles": {

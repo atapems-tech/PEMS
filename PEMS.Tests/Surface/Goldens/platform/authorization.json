@@ -1522,6 +1522,10 @@
       "authorization-user-assignments"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/authorization",
   "menus": {
     "admin.authaudit": {

@@ -5818,6 +5818,10 @@
       "mmd-update-condition-priority-mapping"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/mmd",
   "menus": {},
   "roles": {

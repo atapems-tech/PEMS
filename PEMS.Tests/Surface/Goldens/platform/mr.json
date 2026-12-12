@@ -3113,6 +3113,10 @@
       "mr-quotations"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/mr",
   "menus": {},
   "roles": {

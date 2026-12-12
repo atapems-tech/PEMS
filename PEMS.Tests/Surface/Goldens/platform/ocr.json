@@ -354,6 +354,10 @@
       "ocr-processing"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/ocr",
   "menus": {
     "admin.ocr": {

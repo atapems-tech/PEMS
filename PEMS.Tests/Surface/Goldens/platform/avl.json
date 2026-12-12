@@ -3355,6 +3355,78 @@
       "avl-version"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {
+      "avl-entry": {
+        "afterSave": "list",
+        "fields": {
+          "approvalStatus": {
+            "default": "Approved"
+          },
+          "brandModel": {},
+          "companyName": {},
+          "discipline": {},
+          "equipmentGroupCode": {},
+          "equipmentGroupName": {},
+          "expiryDate": {},
+          "identityKey": {},
+          "listVersionId": {},
+          "matchStatus": {
+            "default": "Unmatched"
+          },
+          "notes": {},
+          "origin": {},
+          "sourcePage": {},
+          "sourceRow": {},
+          "vendorId": {}
+        },
+        "read": {
+          "permission": "Avl.View"
+        },
+        "write": {
+          "create": "Avl.Manage",
+          "delete": "Avl.Manage",
+          "edit": "Avl.Manage"
+        }
+      },
+      "avl-version": {
+        "afterSave": "list",
+        "fields": {
+          "authority": {},
+          "code": {
+            "numbering": "AVL-{jyyyy}-{seq:3}",
+            "unique": true
+          },
+          "edition": {},
+          "effectiveDate": {},
+          "entryCount": {
+            "rollup": {
+              "measure": "count",
+              "parent": "listVersionId",
+              "recordType": "avl-entry"
+            }
+          },
+          "listType": {},
+          "notes": {},
+          "sourcePdf": {},
+          "sourceSha256": {},
+          "sourceUrl": {},
+          "status": {
+            "default": "Active"
+          }
+        },
+        "read": {
+          "permission": "Avl.View"
+        },
+        "write": {
+          "create": "Avl.Manage",
+          "delete": "Avl.Manage",
+          "edit": "Avl.Manage"
+        }
+      }
+    }
+  },
   "group": "platform/avl",
   "menus": {
     "proc.avl.entries": {

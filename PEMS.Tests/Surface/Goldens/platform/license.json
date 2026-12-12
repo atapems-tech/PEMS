@@ -693,6 +693,10 @@
       "license"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/license",
   "menus": {
     "admin.license": {

@@ -427,6 +427,10 @@
       "permits"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/permits",
   "menus": {
     "cmms.permit": {

@@ -2331,11 +2331,7 @@
       "sample": "/indicators-values"
     }
   },
-  "appliers": {
-    "permission-set indicators-access: the role 'Admin' does not exist; 'Indicators.Approve' is not granted to it.": true,
-    "permission-set indicators-access: the role 'Admin' does not exist; 'Indicators.Edit' is not granted to it.": true,
-    "permission-set indicators-access: the role 'Admin' does not exist; 'Indicators.View' is not granted to it.": true
-  },
+  "appliers": {},
   "definitions": {
     "data-source": [
       "indicators-by-process",
@@ -2374,6 +2370,123 @@
     "reference-data": [
       "indicators-reference-data"
     ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {
+      "indicators-indicator": {
+        "afterSave": "list",
+        "fields": {
+          "approval": {
+            "choices": [
+              "approved",
+              "draft",
+              "retired"
+            ]
+          },
+          "code": {
+            "unique": true
+          },
+          "direction": {
+            "choices": [
+              "approved",
+              "draft",
+              "retired"
+            ]
+          },
+          "formula": {},
+          "name": {},
+          "nameFa": {},
+          "owner": {},
+          "period": {
+            "choices": [
+              "approved",
+              "draft",
+              "retired"
+            ]
+          },
+          "process": {},
+          "source": {
+            "choices": [
+              "approved",
+              "draft",
+              "retired"
+            ]
+          },
+          "target": {},
+          "uom": {}
+        },
+        "read": {
+          "permission": "Indicators.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Indicators.Edit",
+          "delete": "Indicators.Approve",
+          "edit": "Indicators.Edit"
+        }
+      },
+      "indicators-option": {
+        "afterSave": "list",
+        "fields": {
+          "code": {},
+          "displayOrder": {
+            "default": 0
+          },
+          "list": {},
+          "name": {},
+          "nameFa": {}
+        },
+        "read": {
+          "permission": "Indicators.View"
+        },
+        "write": {
+          "create": "Indicators.Approve",
+          "delete": "Indicators.Approve",
+          "edit": "Indicators.Approve"
+        }
+      },
+      "indicators-value": {
+        "afterSave": "list",
+        "fields": {
+          "enteredBy": {
+            "default": "$user"
+          },
+          "indicatorId": {
+            "choices": [
+              "erm-01",
+              "erm-02",
+              "erm-03",
+              "erm-04",
+              "erm-05",
+              "erm-06",
+              "erm-07"
+            ]
+          },
+          "note": {},
+          "period": {},
+          "value": {}
+        },
+        "read": {
+          "permission": "Indicators.View"
+        },
+        "write": {
+          "create": "Indicators.Edit",
+          "delete": "Indicators.Approve",
+          "edit": "Indicators.Edit"
+        }
+      }
+    }
   },
   "group": "indicators",
   "menus": {

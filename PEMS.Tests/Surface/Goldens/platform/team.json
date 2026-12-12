@@ -4089,6 +4089,10 @@
       "team-org-chart"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/team",
   "menus": {},
   "roles": {

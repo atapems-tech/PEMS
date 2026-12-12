@@ -977,6 +977,10 @@
       "disciplines"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/disciplines",
   "menus": {
     "admin.disciplines": {

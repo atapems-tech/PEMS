@@ -94,6 +94,15 @@ public class EngineRegistrationsTests
         return services.Skip(before).Select(Describe).ToList();
     }
 
+    /// <summary>The engine registrations added after the move, each by its slice (not lines of Program.cs).</summary>
+    private static readonly string[] NewSinceTheMove =
+    [
+        "Scoped PEMS.Application.Definitions.IDefinitionKeyedCheck -> PEMS.Web.Definitions.ModelFlowKeyedCheck",              // SCRUM-1304 (E1-B2)
+        "Scoped PEMS.Application.Definitions.IDefinitionPublished -> PEMS.Web.Definitions.ModelFlowResponsiblesOnPublish",    // SCRUM-1304 (E1-B2)
+        "Singleton PEMS.Web.Definitions.IGridDataProvider -> PEMS.Web.Definitions.ModelViewProvider",                         // SCRUM-1294 (IB1b), met in the merge of stream A
+        "Singleton PEMS.Web.Definitions.IActionHandler -> PEMS.Web.Definitions.WorkflowMoveAction",                            // SCRUM-1294 (IB1b), met in the merge of stream A
+    ];
+
     [Fact]
     public void The_moved_registrations_resolve_the_same_types()
     {
@@ -101,7 +110,13 @@ public class EngineRegistrationsTests
 
         var engines = Added(BeforeEngines);
         Assert.Equal(19, engines.Count);
-        Assert.Equal(engines, Added(s => EngineRegistrations.AddModelEngines(s)));
+        // SCRUM-1303 (main session ruling): the seam may grow (stream partials add their engines), so the 19 moved descriptors must all be there, in the same relative order
+        var seamEngines = Added(s => EngineRegistrations.AddModelEngines(s));
+        var found = 0;
+        foreach (var d in seamEngines)
+            if (found < engines.Count && d == engines[found]) found++;
+        Assert.True(found == engines.Count, $"AddModelEngines lacks, or reorders, the moved registration '{(found < engines.Count ? engines[found] : "")}'.");
+        Assert.All(NewSinceTheMove, d => Assert.Contains(d, seamEngines));   // SCRUM-1304: the flow stream's own registrations are there
 
         var search = Added(BeforeSearch);
         Assert.Single(search);
@@ -109,7 +124,10 @@ public class EngineRegistrationsTests
 
         var jobs = Added(s => BeforeJobs(s, config));
         Assert.Equal(3, jobs.Count);   // the change-token source and the configure step of the options, then the hosted service
-        Assert.Equal(jobs, Added(s => EngineRegistrations.AddModelEngineJobs(s, config)));
+        var seamJobs = Added(s => EngineRegistrations.AddModelEngineJobs(s, config));
+        Assert.Equal(jobs, seamJobs.Take(jobs.Count).ToList());   // the moved lines first, unchanged and in their order
+        Assert.Equal(3, seamJobs.Count - jobs.Count);   // SCRUM-1304 (E1-B12): then the flow timers' options and hosted service
+        Assert.Contains("Singleton Microsoft.Extensions.Hosting.IHostedService -> PEMS.Web.Definitions.ModelFlowTimerBackgroundService", seamJobs);
 
         // the options still bind the RecordReminders section
         var seam = new ServiceCollection();

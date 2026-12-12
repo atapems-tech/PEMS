@@ -607,6 +607,10 @@
       "vendors"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/vendors",
   "menus": {
     "proc.vendors": {
