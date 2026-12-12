@@ -5,14 +5,22 @@
 //   deleteUrl  POST { id }                             (a stored action)
 // Without saveUrl the pins are read only. x and y are percent from the left and the top of the page, so a pin keeps its place in RTL and LTR (the layer mirrors the value, the page does not).
 // Keyboard: the annotate toggle turns the layer into a focusable area, arrow keys move the crosshair, Enter puts a pin and opens its note; pins are buttons. All markup is a registered script template (fp-*).
+// Pure helpers (clamp, mirror, pageSrc) are exported through the module.exports guard for the Node test tools/js-tests/pems-annotate.test.js; the page part needs window and never runs there.
 (function () {
     'use strict';
+
+    // ---- pure helpers (no DOM) ----
+    function clamp(v) { return Math.max(0, Math.min(100, v)); }                 // a percent coordinate stays on the page
+    function mirror(x, rtl) { return rtl ? 100 - x : x; }                       // x is stored from the left; an RTL layer draws it from the right
+    function pageSrc(base, page) { return String(base || '').split('#')[0] + '#page=' + page; }   // the PDF frame shows one page
+    var helpers = { clamp: clamp, mirror: mirror, pageSrc: pageSrc };
+    if (typeof module === 'object' && module.exports) { module.exports = helpers; return; }
+
     if (window.PemsAnnotate) return;
 
     function tpl(name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name), values || {}); }
     function slot(el, name) { return el.matches('[data-slot="' + name + '"]') ? el : el.querySelector('[data-slot="' + name + '"]'); }
     function token() { var el = document.querySelector('input[name="__RequestVerificationToken"]'); return el ? el.value : ''; }
-    function clamp(v) { return Math.max(0, Math.min(100, v)); }
     function post(url, body) {
         return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'RequestVerificationToken': token() }, body: JSON.stringify(body) })
             .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
@@ -43,11 +51,11 @@
         stage.appendChild(layer);
         if (!canEdit) toggle.hidden = true;
         function say(text) { status.textContent = text || ''; }
-        function place(el, x, y) { el.style.setProperty('--x', String(rtl ? 100 - x : x)); el.style.setProperty('--y', String(y)); }
+        function place(el, x, y) { el.style.setProperty('--x', String(mirror(x, rtl))); el.style.setProperty('--y', String(y)); }
 
         function goto(n) {
             page = Math.max(1, n); pageInput.value = String(page);
-            frame.setAttribute('src', base.split('#')[0] + '#page=' + page);
+            frame.setAttribute('src', pageSrc(base, page));
             close(); draw();
         }
         function draw() {
