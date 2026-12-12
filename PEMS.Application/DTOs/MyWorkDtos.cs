@@ -21,6 +21,11 @@ public class MyApprovalItemDto
 
     /// <summary>true = مستقیماً به خود کاربر ارجاع شده (کاندیدای انتخاب‌شده)؛ false = صف نقش.</summary>
     public bool IsPersonal { get; set; }
+
+    /// <summary>SCRUM-1303 (C3): the module's own title (en, fa) for a source whose module has no resx key <c>MyWork_Module_&lt;Module&gt;</c>, such as a model module; null for platform rows.</summary>
+    public string? ModuleTitle { get; set; }
+
+    public string? ModuleTitleFa { get; set; }
 }
 
 public class MyApprovalsSummaryDto
