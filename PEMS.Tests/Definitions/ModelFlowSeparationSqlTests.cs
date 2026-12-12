@@ -58,13 +58,15 @@ public sealed class ModelFlowSeparationSqlTests
         var type = ModelRecords.Parse("desk", "ticket", ModelPayload);
         var flow = ModelFlow.Parse("desk.ticket", Workflow)!;
         var id = await sql.ScalarIntAsync("INSERT INTO [desk].[ticket] ([title], [stage], [created-by]) VALUES (N'Printer', N'approval', N'sod.requester'); SELECT CAST(SCOPE_IDENTITY() AS int);");
-        await ModelFlows.StartedAsync(db, flow, type, id, "sod.requester", default);
 
         var services = new ServiceCollection()
             .AddSingleton(db)
             .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("workflow", "desk.ticket", "core", 1, Workflow, "w1")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
+            .AddSingleton(sp => new RecordTypeRegistry(sp.GetRequiredService<IDefinitionStore>()))   // SCRUM-1304 (B4): a move refreshes the rollups
             .BuildServiceProvider();
+        // SCRUM-1304: the start takes the services and the create's row and invocation (the entry into the initial status may be refused)
+        Assert.Null(await ModelFlows.StartedAsync(services, db, flow, type, new Dictionary<string, object?> { ["id"] = id, ["title"] = "Printer", ["stage"] = "approval" }, As("sod.requester"), default));
         return new Seeded(type, flow, id, requester.EmployeeId, approver.EmployeeId, services);
     }
 

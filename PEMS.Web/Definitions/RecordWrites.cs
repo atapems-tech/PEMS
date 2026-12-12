@@ -97,7 +97,7 @@ public static class RecordWrites
                 Rules => await RulesAsync(services, db, type, parameters, row, null, userName, ct),
                 Unique => await CheckUniqueAsync(db, type, parameters, row, null, userName, ct),
                 Insert => await InsertAsync(db, type, row, userName, ct, tokens),
-                History => await HistoryAsync(db, flow!, type, row, userName, ct),
+                History => await HistoryAsync(services, db, flow!, type, row, userName, roles, ct),
                 Rollups => rollups ? await RollupsAsync(services, db, type, [row], userName, ct) : null,
                 _ => throw new InvalidOperationException(step),
             };
@@ -212,12 +212,13 @@ public static class RecordWrites
         return null;
     }
 
-    /// <summary>SCRUM-1264: the start of the new row in the workflow history (from nothing to the initial status).</summary>
-    private static async Task<ActionOutcome?> HistoryAsync(PEMSDbContext db, ModelFlow flow, RecordType type, Dictionary<string, object?> row, string? userName, CancellationToken ct)
-    {
-        await ModelFlows.StartedAsync(db, flow, type, Convert.ToInt32(row["id"], CultureInfo.InvariantCulture), userName, ct);
-        return null;
-    }
+    /// <summary>
+    /// SCRUM-1264: the start of the new row in the workflow history (from nothing to the initial status). SCRUM-1304 (E1-B2, F22): and the entry into the initial status (its task, a
+    /// responsible status's candidates); a Failed entry refuses, which undoes the create.
+    /// </summary>
+    private static Task<ActionOutcome?> HistoryAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type, Dictionary<string, object?> row, string? userName,
+        IReadOnlyCollection<string> roles, CancellationToken ct)
+        => ModelFlows.StartedAsync(services, db, flow, type, row, new ActionInvocation(new Dictionary<string, string?>(), CultureInfo.CurrentUICulture.Name, roles, userName), ct);
 
     /// <summary>SCRUM-1264: the status a workflow drives changes only through its transitions (posting the same value back is fine).</summary>
     private static async Task<ActionOutcome?> StatusGuardAsync(IServiceProvider services, RecordType type, IReadOnlyDictionary<string, object?> current, Dictionary<string, object?> changes, CancellationToken ct)
