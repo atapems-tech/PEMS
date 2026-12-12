@@ -507,7 +507,7 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : IGridDataPr
 
     /// <summary>
     /// SCRUM-1294 (IB5): the files of the record <c>f.id</c> of the screen's model: the record must be one the user sees, the file model is read through its own read gate and grid (row
-    /// access, hidden fields), filtered on its reference <c>owner</c> (<c>m.x/id</c>), newest first with the <c>/rf/</c> address of each file (<see cref="ScreenViews.Attachments"/>).
+    /// access, hidden fields), filtered on its reference <c>owner</c> (<c>m.x/id</c>), newest first with the <c>/a/</c> address of each file (<see cref="ScreenViews.Attachments"/>).
     /// </summary>
     private async Task<(IReadOnlyList<object> Items, int Total)> AttachmentsAsync(IServiceProvider services, RecordType type, GridDataRequest request, CancellationToken ct)
     {

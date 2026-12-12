@@ -499,7 +499,7 @@ public sealed class ScreenViewsTests
         };
         var files = ScreenViews.Attachments(rows, "desk.file", "title", "content");
         Assert.Equal([3, 2, 1], files.Select(f => (int)f["id"]!));   // newest first, the higher id first on the same time
-        Assert.Equal("/rf/desk.file.file?key=m%2Fdesk%2Ffile%2Fa1.pdf&id=1", (string?)files[2]["preview"]);
+        Assert.Equal("/a/desk.file.file?key=m%2Fdesk%2Ffile%2Fa1.pdf&id=1", (string?)files[2]["preview"]);
         Assert.Equal("b2.dwg", (string?)files[1]["name"]);   // no title: the stored file's name
         Assert.Null(files[0]["preview"]);   // no stored file, no link
         Assert.Equal("desk.ticket/7", ScreenViews.OwnerOf("desk.ticket", 7));   // the owner value of a reference field (A8)

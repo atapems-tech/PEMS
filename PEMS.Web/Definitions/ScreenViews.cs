@@ -535,7 +535,7 @@ public static class ScreenViews
 
     /// <summary>
     /// The attachments instance: <c>def:related-table</c> (reused) over the rows of the screen's source (<c>f.id</c>: the record), newest first, the name linking to the file's
-    /// <c>/rf/</c> address (shown in the page for PDF, images and text, else downloaded), and the upload date.
+    /// <c>/a/</c> address (shown in the page for PDF, images and text, else downloaded), and the upload date.
     /// </summary>
     private static JsonObject AttachmentsInstance(string screenKey, JsonObject view) => new()
     {
@@ -559,7 +559,7 @@ public static class ScreenViews
 
     /// <summary>
     /// The files of a record as the list shows them: newest first (upload time, then id), each with <c>name</c> (the <c>name</c> field, else the stored file's name) and <c>preview</c>, the
-    /// <c>/rf/</c> address of its file field (<see cref="RecordFiles.PreviewSrc"/>); a row without a stored file has no preview.
+    /// <c>/a/</c> address of its file field (<see cref="RecordFiles.PreviewSrc"/>); a row without a stored file has no preview.
     /// </summary>
     public static List<Dictionary<string, object?>> Attachments(IEnumerable<Dictionary<string, object?>> rows, string fileModelKey, string? nameField, string? fileField)
     {

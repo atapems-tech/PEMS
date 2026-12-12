@@ -13,7 +13,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1296 (E2 IB4a), heavy: the GET route <c>/rf/{action}</c> over a real table and the record engine's row access. A synthetic record type <c>desk-ticket</c> whose rows a
+/// SCRUM-1296 (E2 IB4a), heavy: the GET route <c>GET /a/{key}</c> over a real table and the record engine's row access. A synthetic record type <c>desk-ticket</c> whose rows a
 /// <c>Staff</c> user sees only when he owns them; its file field holds keys of the folder <c>m/desk/ticket</c>. Runs on a throwaway database (after R17, with the other SQL classes).
 /// </summary>
 public sealed class RecordFilesSqlTests
@@ -72,21 +72,21 @@ public sealed class RecordFilesSqlTests
         var scopes = services.BuildServiceProvider().GetRequiredService<IServiceScopeFactory>();
         var actions = new ActionExecutor(store, access, [new FileDownloadAction(scopes)]);
 
-        RecordFilesController Route(string key)
+        ActionHostController Route(string key)
         {
             var http = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Role, "Staff")], "test")) };
             http.Request.Method = "GET";
             http.Request.QueryString = new QueryString("?key=" + Uri.EscapeDataString(key));
-            return new RecordFilesController(actions, new FakeCurrentUserService { UserName = "hamid" }) { ControllerContext = new ControllerContext { HttpContext = http } };
+            return new ActionHostController(actions, new FakeCurrentUserService { UserName = "hamid" }) { ControllerContext = new ControllerContext { HttpContext = http } };
         }
 
         var own = Route(mine);
-        var shown = Assert.IsType<FileContentResult>(await own.Get("desk.ticket.file", default));
+        var shown = Assert.IsType<FileContentResult>(await own.Show("desk.ticket.file", default));
         Assert.Equal("application/pdf", shown.ContentType);
         Assert.StartsWith("inline", own.Response.Headers.ContentDisposition.ToString(), StringComparison.Ordinal);
         Assert.Equal(SafeFileHeadersPdfPolicy, own.Response.Headers.ContentSecurityPolicy.ToString());
 
-        Assert.IsType<NotFoundResult>(await Route(theirs).Get("desk.ticket.file", default));     // a row the user may not read: the same answer as no file
+        Assert.IsType<NotFoundResult>(await Route(theirs).Show("desk.ticket.file", default));     // a row the user may not read: the same answer as no file
     }
 
     private static string SafeFileHeadersPdfPolicy => PEMS.Web.Security.Uploads.SafeFileHeaders.PdfPolicy;
