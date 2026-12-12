@@ -160,7 +160,8 @@ public sealed class EntityFlowCutoverSqlTests
         Assert.Equal(0, await CountAsync(sql, "[dbo].[WorkflowInstanceStages] WHERE [Status] = N'Pending' AND [WorkflowInstanceId] IN (@a, @b)", ("@a", open.WorkflowInstanceId), ("@b", late.WorkflowInstanceId)));
         Assert.Equal(1, await CountAsync(sql, "[dbo].[WorkflowInstances] WHERE [WorkflowInstanceId] = @id AND [Status] = N'Running'", ("@id", other.WorkflowInstanceId)));
         Assert.Equal(2, await CountAsync(sql, "[dbo].[WorkflowHistories] WHERE [ActionType] = N'Migrate'"));
-        Assert.Equal(1, await CountAsync(sql, "[admin].[schema-ledger] WHERE [module] = N'desk' AND [model] = N'moc' AND [change] = N'entity-cutover' AND [result] = N'applied'"));
+        // run once, marked incomplete (failed) because two rows were reported, as C2 marks its cut-over
+        Assert.Equal(1, await CountAsync(sql, "[admin].[schema-ledger] WHERE [module] = N'desk' AND [model] = N'moc' AND [change] = N'entity-cutover' AND [result] = N'failed'"));
     }
 
     [Fact]
@@ -210,6 +211,6 @@ public sealed class EntityFlowCutoverSqlTests
         Assert.Empty(await EntityFlowCutoverRun.ApplyAsync(services, default));
         Assert.Equal(history, await CountAsync(sql, "[admin].[workflow-history]"));
         Assert.Equal(1, await CountAsync(sql, "[desk].[isolation-point] WHERE [id] = @id AND [status] = N'Isolated'", ("@id", point)));   // not run again: the ledger says it ran
-        Assert.Equal(1, await CountAsync(sql, "[admin].[schema-ledger] WHERE [change] = N'entity-cutover'"));
+        Assert.Equal(1, await CountAsync(sql, "[admin].[schema-ledger] WHERE [change] = N'entity-cutover' AND [result] = N'applied'"));
     }
 }

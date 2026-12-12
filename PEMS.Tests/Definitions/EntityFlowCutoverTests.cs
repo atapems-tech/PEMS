@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Persistence.Context;
 using PEMS.Web.Definitions;
+using PEMS.WorkflowPlatform.Entities;
 
 namespace PEMS.Tests.Definitions;
 
@@ -242,29 +243,34 @@ public sealed class EntityFlowCutoverTests
     }
 
     [Fact]
-    public void Old_instance_history_maps_its_stages_and_only_a_start_row_is_a_start()
+    public void Old_instance_history_maps_its_stages_through_C2s_Map_2_and_only_a_start_row_is_a_start()
     {
         var legacy = Parse(Moc);
         Assert.Equal("Approval", EntityFlowCutover.StageKey(legacy, "Approval", "Manager approval"));   // the business status when it is a key
         Assert.Equal("Closure", EntityFlowCutover.StageKey(legacy, null, "Closure"));                   // else the stage name
-        var at = new DateTime(2026, 1, 5, 8, 0, 0, DateTimeKind.Utc);
+        var local = new DateTime(2026, 1, 5, 8, 0, 0, DateTimeKind.Unspecified);
+        var utc = DateTime.SpecifyKind(local, DateTimeKind.Local).ToUniversalTime();
+        var stageKeys = new Dictionary<int, string> { [1] = "RiskAssessment", [2] = "Approval", [3] = "SeniorApproval" };
+        var users = new Dictionary<int, string> { [5] = "desk.agent", [6] = "desk.lead" };
+        var owner = new WorkflowInstance { WorkflowInstanceId = 90, BusinessObjectType = "MOC", BusinessObjectId = 41, InitiatedById = 5 };
+        EntityHistoryInsert Step(string action, int? from, int? to, int? user, string? comment = null)
+            => EntityFlowCutover.InstanceHistory(Flow(), legacy, new WorkflowHistory { WorkflowInstanceId = 90, ActionType = action, FromStageId = from, ToStageId = to, UserId = user, Comment = comment, Role = "MOC.Role", ActionDate = local },
+                owner, stageKeys, users);
 
-        var start = EntityFlowCutover.FromInstance(Flow(), legacy, 41, "Start", null, "RiskAssessment", null, "MOC.Initiator", employee: 5, "desk.agent", at, initiator: 5);
-        Assert.Equal(new EntityHistoryInsert(41, null, null, "pending-risk-assessment", null, "MOC.Initiator", "desk.agent", 5, Legacy: false, null, at), start);
+        Assert.Equal(new EntityHistoryInsert(41, null, null, "pending-risk-assessment", null, "MOC.Role", "desk.agent", 5, Legacy: false, "Start", utc), Step("Start", null, 1, 9));   // the initiator, not the row's user
 
-        var approve = EntityFlowCutover.FromInstance(Flow(), legacy, 41, "Approve", "RiskAssessment", "Approval", "ok", "MOC.Lead", 6, "desk.lead", at, initiator: 5);
-        Assert.Equal(("assess", true, "Approve", (int?)6), (approve.Transition, approve.Legacy, approve.Action, approve.Employee));
+        var approve = Step("Approve", 1, 2, 6, "ok");
+        Assert.Equal(("assess", true, "Approve", (int?)6, "desk.lead"), (approve.Transition, approve.Legacy, approve.Action, approve.Employee, approve.CreatedBy));
 
-        // an end row (no to stage) matches no transition: the old action name stays
-        var reject = EntityFlowCutover.FromInstance(Flow(), legacy, 41, "Reject", "SeniorApproval", null, "no", "MOC.Senior", 8, null, at, initiator: 5);
+        // an end row (no next stage): an EF block has no ends, so no to and no transition; the old action name stays
+        var reject = Step("Reject", 3, null, 8, "no");
         Assert.Null(reject.Transition);
         Assert.Null(reject.To);
-        Assert.Equal("pending-senior-approval", reject.From);
-        Assert.Equal("Reject", reject.Action);
-        Assert.True(reject.Legacy);
+        Assert.Null(reject.CreatedBy);   // employee 8 has no user
+        Assert.Equal(("pending-senior-approval", "Reject", true), (reject.From, reject.Action, reject.Legacy));
 
-        var skip = EntityFlowCutover.FromInstance(Flow(), legacy, 41, "AutoSkip", "Approval", "SeniorApproval", "no senior needed", null, null, null, at, initiator: 5);
-        Assert.Equal(("escalate", "auto-skip: no senior needed", (int?)null), (skip.Transition, skip.Comment, skip.Employee));   // an AutoSkip row never changes the initiator
+        var skip = Step("AutoSkip", 2, 3, null, "no senior needed");
+        Assert.Equal(("auto-skip: no senior needed", (int?)null, true), (skip.Comment, skip.Employee, skip.Legacy));   // an AutoSkip row never changes the initiator
     }
 
     [Fact]

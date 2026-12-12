@@ -232,19 +232,15 @@ public static class EntityFlowCutover
         => new(record, TransitionOf(flow, row.From, row.To), row.From, row.To, row.Comment, null, row.By, row.Employee, Legacy: true, Cap(row.Action, 60), row.At);
 
     /// <summary>
-    /// A <c>WorkflowHistory</c> row of an old instance as a model history row (C2's Map 2 and ruling 2): its stages map through <c>legacy.stages</c>; only an ActionType <c>Start</c> row is a start row
-    /// (no transition, not legacy, the instance's initiator as its employee); every other row is carried over (<c>legacy</c>) with the flow's transition when exactly one matches and its old action
-    /// name; an <c>AutoSkip</c> comment starts with "auto-skip: ".
+    /// A <c>WorkflowHistory</c> row of an old instance as a model history row, through C2's Map 2 (<see cref="ModelFlowCutover.HistoryRow"/>, one rule for both cut-overs): the stages map through
+    /// <c>legacy.stages</c> (<paramref name="stageKeys"/>: stage id to its <see cref="StageKey"/>); only a Start row is a start row (the initiator as its employee), every other row keeps its old
+    /// action and is legacy. An EF block has no ends, so a row with no next stage has no <c>to</c>.
     /// </summary>
-    public static EntityHistoryInsert FromInstance(ModelFlow flow, EntityFlowLegacy legacy, int record, string actionType, string? fromStage, string? toStage, string? comment, string? role,
-        int? employee, string? createdBy, DateTime at, int? initiator)
+    public static EntityHistoryInsert InstanceHistory(ModelFlow flow, EntityFlowLegacy legacy, PEMS.WorkflowPlatform.Entities.WorkflowHistory h, PEMS.WorkflowPlatform.Entities.WorkflowInstance owner,
+        IReadOnlyDictionary<int, string> stageKeys, IReadOnlyDictionary<int, string> userNames)
     {
-        var from = fromStage is not null && legacy.Stages.TryGetValue(fromStage, out var f) ? f : null;
-        var to = toStage is not null && legacy.Stages.TryGetValue(toStage, out var t) ? t : null;
-        if (string.Equals(actionType, "Start", StringComparison.Ordinal))
-            return new(record, null, null, to, comment, role, createdBy, initiator ?? employee, Legacy: false, null, Time(at));
-        var note = string.Equals(actionType, "AutoSkip", StringComparison.Ordinal) ? "auto-skip: " + comment : comment;
-        return new(record, TransitionOf(flow, from, to), from, to, note, role, createdBy, employee, Legacy: true, Cap(actionType, 60), Time(at));
+        var row = ModelFlowCutover.HistoryRow(h, owner, stageKeys, new CutoverLegacy(legacy.Workflow ?? "", legacy.BusinessObjectType ?? legacy.Entity, legacy.Stages, null, null, null, null), flow, userNames);
+        return new(owner.BusinessObjectId, row.Transition, row.From, row.To, row.Comment, row.Role, row.CreatedBy, row.Employee, row.Legacy, Cap(row.Action, 60), row.CreatedAtUtc);
     }
 
     /// <summary>
@@ -319,7 +315,7 @@ public static class EntityFlowCutoverRun
     public const string Change = "entity-cutover";
 
     public const string DoneSelect = """
-        SELECT COUNT(*) FROM [admin].[schema-ledger] WHERE [module] = @p0 AND [model] = @p1 AND [change] = @p2 AND [result] = N'applied';
+        SELECT COUNT(*) FROM [admin].[schema-ledger] WHERE [module] = @p0 AND [model] = @p1 AND [change] = @p2;
         """;
 
     /// <summary>A carried-over history row keeps its own time, its legacy mark and its old action name.</summary>
@@ -370,7 +366,7 @@ public static class EntityFlowCutoverRun
                 await using var tx = await db.Database.BeginTransactionAsync(ct);
                 report = await CutOverAsync(db, type, flow, legacy, ct);
                 await RecordDb.ExecuteAsync(db, ModelSql.Ledger,
-                    [module, model, null, Change, legacy.Entity, null, "applied", report.Count == 0 ? null : string.Join(Environment.NewLine, report), Change, null], ct);
+                    [module, model, null, Change, legacy.Entity, null, report.Count == 0 ? "applied" : "failed", report.Count == 0 ? null : string.Join(Environment.NewLine, report), Change, null], ct);
                 await tx.CommitAsync(ct);
             });
             db.ChangeTracker.Clear();
@@ -385,8 +381,8 @@ public static class EntityFlowCutoverRun
         RecordSql.IsModelKey(type.Key, out var module, out var model);
         var statusColumn = RecordSql.Column(type, ModelFlow.StatusField(type)!.Name);
         var rows = await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Sys(type, "id")}, {statusColumn} FROM {RecordSql.Quoted(type.Key)};", [], ["id", "status"], ct);
-        var userNames = (await db.Users.AsNoTracking().Where(u => u.EmployeeId != null).Select(u => new { Employee = u.EmployeeId!.Value, u.UserName }).ToListAsync(ct))
-            .GroupBy(u => u.Employee).ToDictionary(g => g.Key, g => g.First().UserName);
+        var userNames = (await db.Users.AsNoTracking().Where(u => u.EmployeeId != null && u.UserName != null).Select(u => new { Employee = u.EmployeeId!.Value, u.UserName }).ToListAsync(ct))
+            .GroupBy(u => u.Employee).ToDictionary(g => g.Key, g => g.First().UserName!);
         string? UserOf(object? employee) => ModelFlowActors.Employee(employee) is { } e && userNames.TryGetValue(e, out var name) ? name : null;
 
         // the old instances of this business-object type only (an entity with no platform flow has none); the newest one of a record supplies its open task
@@ -429,15 +425,10 @@ public static class EntityFlowCutoverRun
             var ids = instances.Select(i => i.WorkflowInstanceId).ToList();
             var steps = await db.WorkflowHistories.AsNoTracking().Where(h => ids.Contains(h.WorkflowInstanceId)).OrderBy(h => h.WorkflowHistoryId).ToListAsync(ct);
             var stageIds = steps.SelectMany(h => new[] { h.FromStageId, h.ToStageId }).OfType<int>().Distinct().ToList();
-            var stages = await db.WorkflowStages.AsNoTracking().Where(s => stageIds.Contains(s.WorkflowStageId)).ToDictionaryAsync(s => s.WorkflowStageId, ct);
-            string? KeyOf(int? stageId) => stageId is { } sid && stages.TryGetValue(sid, out var s) ? EntityFlowCutover.StageKey(legacy, s.BusinessStatus, s.Name) : null;
+            var stageKeys = (await db.WorkflowStages.AsNoTracking().Where(s => stageIds.Contains(s.WorkflowStageId)).ToListAsync(ct))
+                .ToDictionary(s => s.WorkflowStageId, s => EntityFlowCutover.StageKey(legacy, s.BusinessStatus, s.Name));
             var byId = instances.ToDictionary(i => i.WorkflowInstanceId);
-            foreach (var h in steps)
-            {
-                var owner = byId[h.WorkflowInstanceId];
-                Add(EntityFlowCutover.FromInstance(flow, legacy, owner.BusinessObjectId, h.ActionType, KeyOf(h.FromStageId), KeyOf(h.ToStageId), h.Comment, h.Role, h.UserId, UserOf(h.UserId),
-                    h.ActionDate, owner.InitiatedById));
-            }
+            foreach (var h in steps) Add(EntityFlowCutover.InstanceHistory(flow, legacy, h, byId[h.WorkflowInstanceId], stageKeys, userNames));
         }
 
         // the *StatusHistory tables, through the EF model
@@ -469,7 +460,8 @@ public static class EntityFlowCutoverRun
                 pending.Status = "Migrated";
             db.WorkflowHistories.Add(new PEMS.WorkflowPlatform.Entities.WorkflowHistory
             {
-                WorkflowInstanceId = instance.WorkflowInstanceId, FromStageId = instance.CurrentStageId, ActionType = "Migrate", Comment = $"Cut over to the model flow {type.Key}.", ActionDate = DateTime.Now,
+                WorkflowInstanceId = instance.WorkflowInstanceId, FromStageId = instance.CurrentStageId, ToStageId = null, ActionType = "Migrate", Decision = "Migrate",
+                Comment = "cut over to the model flow " + flow.ModelKey, ActionDate = DateTime.Now,   // the same row as C2's
             });
         }
         await db.SaveChangesAsync(ct);
