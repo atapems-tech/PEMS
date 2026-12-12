@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
@@ -11,6 +12,8 @@ namespace PEMS.Web.Definitions;
 // platform lists (ReferenceDataSync.Plan, SCRUM-516/803): the product's rows are inserted and, while nobody edited them, updated; a row the customer owns or edited is never written; a row the product stopped
 // shipping is made inactive, never deleted. The row key is the record's RecordKey; what the product wrote is remembered in ReferenceDataRowStates. A lookup value may name the RecordKey of the target row
 // ("categoryId": "HAND"); it is stored as that row's Id. A list with "sample": true is synthetic demo data and is applied only where Definitions:Samples:Apply is true (demo, UAT, development).
+// SCRUM-1303 (G-RD): "recordType" may be a model m.x: the same path writes into [m].[x], keyed by the model's unique field (the definition's "keyField", else the model's only unique field) instead
+// of RecordKey, with the model's system columns; a lookup value names the key of the target row the same way (RecordKey of a record type, the unique field of a model).
 
 public static class RecordReferenceDataApplier
 {
@@ -22,6 +25,7 @@ public static class RecordReferenceDataApplier
     /// </summary>
     public static bool IsForeign(string listKey, string recordTypeKey)
     {
+        if (RecordSql.IsModelKey(recordTypeKey, out var module, out _)) return !listKey.StartsWith(module + "-", StringComparison.Ordinal);   // SCRUM-1303: a model's module
         var dash = recordTypeKey.IndexOf('-');
         var prefix = dash > 0 ? recordTypeKey[..(dash + 1)] : recordTypeKey + "-";
         return !listKey.StartsWith(prefix, StringComparison.Ordinal);
@@ -44,8 +48,12 @@ public static class RecordReferenceDataApplier
         {
             var type = await registry.GetAsync(recordTypeKey, ct);
             if (type is null) { problems.Add($"reference-data {definition.Key}: the record type '{recordTypeKey}' does not exist."); continue; }
+            if (KeyName(type, ReferenceDataKind.KeyField(definition.PayloadJson)) is not { } key)
+            { problems.Add($"reference-data {definition.Key}: {type.Key} has no unique field to key the rows by (name one with keyField)."); continue; }
             var rows = ReferenceDataKind.Rows(definition.PayloadJson);
-            if (rows.SelectMany(r => r.Values.Keys).FirstOrDefault(n => type.Field(n) is null && n != "isActive") is { } unknown) { problems.Add($"reference-data {definition.Key}: '{unknown}' is not a field of {type.Key}."); continue; }
+            var isActive = RecordSql.SystemName(type, "isActive");
+            if (rows.SelectMany(r => r.Values.Keys).FirstOrDefault(n => (type.Field(n) is null && n != isActive) || n == key) is { } unknown)
+            { problems.Add($"reference-data {definition.Key}: '{unknown}' is not a field of {type.Key}{(unknown == key ? " to set (the row key fills it)" : "")}."); continue; }
             // SCRUM-1003 (bilingual rule): a row that fills a text field with a Persian twin fills the twin too; a list that breaks it is not written
             if (rows.SelectMany(r => r.Values.Where(v => !string.IsNullOrWhiteSpace(v.Value) && type.Twin(v.Key) is { } twin && string.IsNullOrWhiteSpace(r.Values.GetValueOrDefault(twin.Name))).Select(v => $"row {r.Key}: '{v.Key}' has no Persian '{v.Key}Fa'")).FirstOrDefault() is { } untranslated)
             { problems.Add($"reference-data {definition.Key}: {untranslated} (fa and en are both required)."); continue; }
@@ -54,19 +62,19 @@ public static class RecordReferenceDataApplier
                 var shipped = new List<ShippedRow>();
                 foreach (var r in rows) shipped.Add(r with { Values = await CanonicalAsync(db, registry, type, r, problems, definition.Key, ct) });
                 var names = shipped.SelectMany(r => r.Values.Keys).Distinct(StringComparer.Ordinal).ToList();
-                var stored = await StoredAsync(db, type, definition.Key, names, ct);
+                var stored = await StoredAsync(db, type, key, definition.Key, names, ct);
                 foreach (var step in ReferenceDataSync.Plan(shipped, stored))
                 {
                     var row = shipped.FirstOrDefault(r => r.Key == step.Key);
                     switch (step.Action)
                     {
                         case RowAction.Insert:
-                            await InsertAsync(db, type, row!, ct);
+                            await InsertAsync(db, type, key, row!, ct);
                             db.ReferenceDataRowStates.Add(State(definition.Key, row!));
                             inserted++;
                             break;
                         case RowAction.Update:
-                            await UpdateAsync(db, type, row!, ct);
+                            await UpdateAsync(db, type, key, row!, ct);
                             var state = await db.ReferenceDataRowStates.FirstAsync(s => s.ListKey == definition.Key && s.RowKey == step.Key, ct);
                             state.ShippedHash = ReferenceDataSync.Fingerprint(row!.Values);
                             state.Owner = row.Owner;
@@ -80,7 +88,7 @@ public static class RecordReferenceDataApplier
                             problems.Add($"reference-data {definition.Key}: row {step.Key} was changed by the customer and is kept ({string.Join(", ", step.ChangedFields)}).");
                             break;
                         case RowAction.Retire:
-                            await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET [IsActive] = 0, [UpdatedAtUtc] = SYSUTCDATETIME(), [UpdatedBy] = N'system' WHERE [RecordKey] = @p0;", [step.Key], ct);
+                            await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {RecordSql.Sys(type, "isActive")} = 0, {Audit(type)} WHERE {RecordSql.Column(type, key)} = @p0;", [KeyValue(type, key, step.Key)], ct);
                             retired++;
                             break;
                     }
@@ -122,7 +130,8 @@ public static class RecordReferenceDataApplier
             if (field.Type == "lookup" && text is not null && !int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out _))
             {
                 var target = await registry.GetAsync(field.Target, ct);
-                var id = target is null ? null : await RecordDb.ScalarAsync(db, $"SELECT [Id] FROM {RecordSql.Quoted(target.Key)} WHERE [RecordKey] = @p0;", [text], ct);
+                var targetKey = target is null ? null : KeyName(target, null);
+                var id = targetKey is null ? null : await RecordDb.ScalarAsync(db, $"SELECT {RecordSql.Sys(target!, "id")} FROM {RecordSql.Quoted(target!.Key)} WHERE {RecordSql.Column(target!, targetKey)} = @p0;", [KeyValue(target!, targetKey, text)], ct);
                 if (id is null) problems.Add($"reference-data {list}: row {row.Key}: '{text}' is not a row key of {field.Target}.");
                 values[name] = id is null ? null : Canon(id);
                 continue;
@@ -133,23 +142,24 @@ public static class RecordReferenceDataApplier
         return values;
     }
 
-    private static async Task<List<StoredRow>> StoredAsync(PEMSDbContext db, RecordType type, string list, IReadOnlyList<string> names, CancellationToken ct)
+    private static async Task<List<StoredRow>> StoredAsync(PEMSDbContext db, RecordType type, string keyName, string list, IReadOnlyList<string> names, CancellationToken ct)
     {
-        var columns = names.Append("recordKey").Append("isActive").Distinct(StringComparer.Ordinal).ToList();
-        var rows = await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", columns.Select(c => RecordSql.Column(type, c)))} FROM {RecordSql.Quoted(type.Key)} WHERE [RecordKey] IS NOT NULL;", [], columns, ct);
+        var isActive = RecordSql.SystemName(type, "isActive");
+        var columns = names.Append(keyName).Append(isActive).Distinct(StringComparer.Ordinal).ToList();
+        var rows = await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", columns.Select(c => RecordSql.Column(type, c)))} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, keyName)} IS NOT NULL;", [], columns, ct);
         var states = (await db.ReferenceDataRowStates.Where(s => s.ListKey == list).ToListAsync(ct)).ToDictionary(s => s.RowKey, StringComparer.Ordinal);
         return rows.Select(r =>
         {
-            var key = (string)r["recordKey"]!;
+            var key = Canon(r[keyName])!;
             states.TryGetValue(key, out var state);
-            return new StoredRow(key, state?.Owner ?? DataOwners.Application, names.ToDictionary(n => n, n => Canon(r[n]), StringComparer.Ordinal), state?.ShippedHash, r["isActive"] is not false, state is not null);
+            return new StoredRow(key, state?.Owner ?? DataOwners.Application, names.ToDictionary(n => n, n => Canon(r[n]), StringComparer.Ordinal), state?.ShippedHash, r[isActive] is not false, state is not null);
         }).ToList();
     }
 
-    private static async Task InsertAsync(PEMSDbContext db, RecordType type, ShippedRow row, CancellationToken ct)
+    private static async Task InsertAsync(PEMSDbContext db, RecordType type, string keyName, ShippedRow row, CancellationToken ct)
     {
-        var parameters = new List<object?> { row.Key };
-        var columns = new List<string> { "[RecordKey]", "[CreatedBy]" };
+        var parameters = new List<object?> { KeyValue(type, keyName, row.Key) };
+        var columns = new List<string> { RecordSql.Column(type, keyName), RecordSql.Sys(type, "createdBy") };
         var values = new List<string> { "@p0", "N'system'" };
         foreach (var (name, text) in row.Values)
         {
@@ -160,17 +170,34 @@ public static class RecordReferenceDataApplier
         await RecordDb.ExecuteAsync(db, $"INSERT INTO {RecordSql.Quoted(type.Key)} ({string.Join(", ", columns)}) VALUES ({string.Join(", ", values)});", parameters, ct);
     }
 
-    private static async Task UpdateAsync(PEMSDbContext db, RecordType type, ShippedRow row, CancellationToken ct)
+    private static async Task UpdateAsync(PEMSDbContext db, RecordType type, string keyName, ShippedRow row, CancellationToken ct)
     {
-        var parameters = new List<object?> { row.Key };
-        var sets = new List<string> { "[UpdatedAtUtc] = SYSUTCDATETIME()", "[UpdatedBy] = N'system'" };
+        var parameters = new List<object?> { KeyValue(type, keyName, row.Key) };
+        var sets = new List<string> { Audit(type) };
         foreach (var (name, text) in row.Values)
         {
             parameters.Add(Value(type, name, text));
             sets.Add($"{RecordSql.Column(type, name)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}");
         }
-        await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {string.Join(", ", sets)} WHERE [RecordKey] = @p0;", parameters, ct);
+        await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {string.Join(", ", sets)} WHERE {RecordSql.Column(type, keyName)} = @p0;", parameters, ct);
     }
+
+    /// <summary>
+    /// SCRUM-1303 (G-RD): the name of the column that holds a row's key: <c>recordKey</c> for a record type; for a model the unique field <paramref name="keyField"/> names, else its only unique
+    /// field; null when there is none (a model whose rows cannot be keyed). A unique field is one marked <c>unique</c> or the only field of a unique rule (SCRUM-1284).
+    /// </summary>
+    public static string? KeyName(RecordType type, string? keyField)
+    {
+        if (!type.IsModel) return "recordKey";
+        var unique = type.Fields.Where(f => f.Unique || (type.UniqueRules ?? []).Any(r => r["fields"] is JsonArray { Count: 1 } one && (string?)one[0] == f.Name)).Select(f => f.Name).ToList();
+        if (keyField is not null) return unique.Contains(keyField, StringComparer.Ordinal) ? keyField : null;
+        return unique.Count == 1 ? unique[0] : null;
+    }
+
+    /// <summary>A row key as its column stores it: the text itself for RecordKey, the converted value for a model's key field (a number key of a number field).</summary>
+    private static object? KeyValue(RecordType type, string keyName, string key) => type.IsModel ? Value(type, keyName, key) : key;
+
+    private static string Audit(RecordType type) => $"{RecordSql.Sys(type, "updatedAtUtc")} = SYSUTCDATETIME(), {RecordSql.Sys(type, "updatedBy")} = N'system'";
 
     private static object? Value(RecordType type, string name, string? canonical)
         => RecordValues.TryConvert(RecordFields.Of(type, name)!, canonical, "system", out var v) ? v : null;
