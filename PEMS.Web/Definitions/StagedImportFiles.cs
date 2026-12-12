@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using ClosedXML.Excel;
+using PEMS.Application.Definitions;
+using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
@@ -10,7 +12,7 @@ namespace PEMS.Web.Definitions;
 // Reused: the workbook shape of StrategyImportService.BuildTemplate (bold header row, one example row, fitted columns) and BuildErrorReport
 // (Row, Reference, Status, Message; one line per message; rows not accepted or with messages), the `columns` forms of record.import.stage
 // and its staged-import-row fields. Extended: the headers come from the import profile (the stage action's parameters), the texts are fa+en
-// by culture and a Persian report reads right to left. Not wired: the record.import.template and .errors handlers are IA4b.
+// by culture and a Persian report reads right to left. SCRUM-1305 (IA4b): wired by the record.import.template and .errors handlers below.
 
 /// <summary>Builds the template workbook of an import profile and the error report of its staged rows. Pure: no database, no services.</summary>
 public static class StagedImportFiles
@@ -199,5 +201,143 @@ public static class StagedImportFiles
         using var ms = new MemoryStream();
         wb.SaveAs(ms);
         return ms.ToArray();
+    }
+}
+
+/// <summary>
+/// <c>record.import.template</c> (SCRUM-1305, E2-A IA4b): downloads the template workbook of an import profile (<see cref="StagedImportFiles.Template"/>). With <c>profile</c> it reads
+/// the stage action of that key (<see cref="StagedImportProfile.OfAsync"/>); without, its own <c>columns</c>, <c>header</c>, <c>skipRows</c>, <c>sheets</c> and <c>template</c> are the profile.
+/// The right is the one of staging: the profile's <c>permissions.stage</c>, else the target's create right. The run and the gate call the same check.
+/// </summary>
+public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
+{
+    public const string HandlerKey = "record.import.template";
+    public const string XlsxType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "recordType", "profile", "columns", "header", "skipRows", "sheets", "template" };
+
+    public string Key => HandlerKey;
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        var errors = new List<DefinitionFieldError>();
+        if (parameters is null) { errors.Add(new("", "required", "Def_Err_Required", "parameters is required.")); return errors; }
+        foreach (var p in parameters) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a setting of {HandlerKey}."));
+        RecordFields.CheckKey(parameters, errors);
+        StagedImportProfile.CheckProfileKey(parameters, errors);
+        if (parameters["profile"] is null) StagedImportProfile.CheckColumns(parameters["columns"], errors);   // its own columns are the profile
+        return errors;
+    }
+
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        return (await StagedImportFileActions.OpenAsync(scope.ServiceProvider, invocation, ct)).May;
+    }
+
+    public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        var (target, profile, refusal, may) = await StagedImportFileActions.OpenAsync(scope.ServiceProvider, invocation, ct);
+        if (refusal is not null) return ActionOutcome.Refused(refusal);
+        if (!may) return ActionOutcome.Refused(StagedImportFileActions.Msg("You do not have permission to import into this register.", "اجازه‌ی ایمپورت در این فهرست را ندارید."));
+        if (StagedImportFiles.Template(profile!) is not { } bytes)
+            return ActionOutcome.Refused(StagedImportFileActions.Msg("The import has no columns for a template.", "ایمپورت ستونی برای قالب ندارد."));
+        var name = (EntityJson.Str(invocation.Parameters!["profile"]) ?? target!.Key) + "-template.xlsx";
+        return ActionOutcome.Download(new FileResult(bytes, name, XlsxType));
+    }
+}
+
+/// <summary>
+/// <c>record.import.errors</c> (SCRUM-1305, E2-A IA4b): downloads the error report of a staged batch (<see cref="StagedImportFiles.ErrorReport"/>) in the user's culture: the rows not
+/// committed or with messages. The batch is posted as <c>id</c> (or <c>batchField</c>); it must be of the action's record type and profile, as for the commit. The right is the one of
+/// staging (the profile's <c>permissions.stage</c>, else the target's create right) and the read right of staged-import-row.
+/// </summary>
+public sealed class StagedImportErrorsAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
+{
+    public const string HandlerKey = "record.import.errors";
+    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "recordType", "profile", "batchField" };
+    private static readonly string[] Fields = [.. StagedImportFiles.ReportRow.StagedFields, "sourceRowNumber", "sheetName"];
+
+    public string Key => HandlerKey;
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        var errors = new List<DefinitionFieldError>();
+        if (parameters is null) { errors.Add(new("", "required", "Def_Err_Required", "parameters is required.")); return errors; }
+        foreach (var p in parameters) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a setting of {HandlerKey}."));
+        RecordFields.CheckKey(parameters, errors);
+        StagedImportProfile.CheckProfileKey(parameters, errors);
+        return errors;
+    }
+
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        return await MayReadAsync(scope.ServiceProvider, invocation, await StagedImportFileActions.OpenAsync(scope.ServiceProvider, invocation, ct), ct);
+    }
+
+    private static async Task<bool> MayReadAsync(IServiceProvider services, ActionInvocation invocation, (RecordType? Target, JsonObject? Profile, TranslatableText? Refusal, bool May) opened, CancellationToken ct)
+        => opened.May && (opened.Target is null || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(StagedImportStageAction.RowRecordType, ct) is not { } rowType
+            || await RecordAccess.CanReadAsync(services, rowType, invocation.Roles, ct));
+
+    public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        var p = invocation.Parameters;
+        if (p is null) return ActionOutcome.Refused(StagedImportFileActions.Msg("The error report action is not set up.", "کنش گزارش خطا درست تنظیم نشده است."));
+        if (!int.TryParse(invocation.Values.GetValueOrDefault(EntityJson.Str(p["batchField"]) ?? "id"), NumberStyles.None, CultureInfo.InvariantCulture, out var batchId) || batchId <= 0)
+            return ActionOutcome.Refused(StagedImportFileActions.Msg("Batch ID is missing or invalid.", "شناسه دسته ایمپورت معتبر نیست."));
+
+        using var scope = ActionScope.Open(scopes);
+        var services = scope.ServiceProvider;
+        var opened = await StagedImportFileActions.OpenAsync(services, invocation, ct);
+        if (opened.Refusal is not null) return ActionOutcome.Refused(opened.Refusal);
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(StagedImportStageAction.RowRecordType, ct) is null)
+            return ActionOutcome.Refused(StagedImportFileActions.Msg("Import record types are not available.", "نوع رکوردهای ایمپورت در دسترس نیستند."));
+        if (!await MayReadAsync(services, invocation, opened, ct))
+            return ActionOutcome.Refused(StagedImportFileActions.Msg("You do not have permission to see this import.", "اجازه‌ی دیدن این ایمپورت را ندارید."));
+
+        var db = services.GetRequiredService<PEMSDbContext>();
+        var batch = (await RecordDb.RowsAsync(db,
+            $"SELECT [TargetRecordType], [ProfileKey] FROM {RecordSql.Quoted(StagedImportStageAction.BatchRecordType)} WHERE [Id] = @p0;",
+            [batchId], ["targetRecordType", "profileKey"], ct)).FirstOrDefault();
+        if (batch is null)
+            return ActionOutcome.Refused(StagedImportFileActions.Msg("Import batch was not found.", "دسته‌ی ایمپورت یافت نشد."));
+        if (!string.Equals(batch.GetValueOrDefault("targetRecordType") as string, opened.Target!.Key, StringComparison.Ordinal))
+            return ActionOutcome.Refused(StagedImportFileActions.Msg("This batch belongs to a different register.", "این دسته متعلق به فهرست دیگری است."));
+        if (StagedImportProfile.ForBatch(p, opened.Profile, batch.GetValueOrDefault("profileKey") as string, opened.Target.Key).Refusal is { } different)
+            return ActionOutcome.Refused(different);
+
+        var rows = await RecordDb.RowsAsync(db,
+            $"SELECT {string.Join(", ", Fields.Select(f => "[" + f + "]"))} FROM {RecordSql.Quoted(StagedImportStageAction.RowRecordType)} WHERE [BatchId] = @p0 ORDER BY [RowNumber], [Id];",
+            [batchId], Fields, ct);
+        var bytes = StagedImportFiles.ErrorReport(rows.Select(r => StagedImportFiles.ReportRow.FromStaged(r)), StagedImportFileActions.CultureOf(invocation.Culture));
+        return ActionOutcome.Download(new FileResult(bytes, $"import-{batchId.ToString(CultureInfo.InvariantCulture)}-errors.xlsx", StagedImportTemplateAction.XlsxType));
+    }
+}
+
+/// <summary>SCRUM-1305: what the template and error-report actions share: the target, the profile, and the right of staging (asked by the run and the gate alike).</summary>
+internal static class StagedImportFileActions
+{
+    public static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
+
+    public static CultureInfo CultureOf(string? culture)
+        => string.Equals(culture, "fa", StringComparison.OrdinalIgnoreCase) || (culture?.StartsWith("fa-", StringComparison.OrdinalIgnoreCase) ?? false)
+            ? CultureInfo.GetCultureInfo("fa") : CultureInfo.GetCultureInfo("en");
+
+    /// <summary>
+    /// The target type and the profile of the invocation, a refusal when either is not available, and whether the user may stage with it. With no record type or parameters
+    /// the gate lets the run refuse it (the definition's fault, not the user's).
+    /// </summary>
+    public static async Task<(RecordType? Target, JsonObject? Profile, TranslatableText? Refusal, bool May)> OpenAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
+    {
+        var p = invocation.Parameters;
+        if (p is null) return (null, null, Msg("The import action is not set up.", "کنش ایمپورت درست تنظیم نشده است."), true);
+        var target = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p["recordType"]), ct);
+        if (target is null) return (null, null, Msg("Import record types are not available.", "نوع رکوردهای ایمپورت در دسترس نیستند."), true);
+        var (profile, notAvailable) = await StagedImportProfile.OfAsync(services.GetRequiredService<IDefinitionStore>(), p, ct);
+        if (notAvailable is not null) return (target, null, notAvailable, true);
+        return (target, profile, null, await StagedImportGate.MayAsync(services, target, profile, StagedImportGate.Stage, invocation.Roles, ct));
     }
 }
