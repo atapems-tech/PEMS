@@ -17,7 +17,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1296 (E2 IB4a, spec IB4 and ruling 1): the pure parts of a model file field (<see cref="RecordFiles"/>), the inline mode of <c>file.download</c>, and the GET route
-/// <c>/rf/{action}</c> (<see cref="RecordFilesController"/>) that shows a stored file inline under the rule of <c>/Files/Preview</c>. Synthetic model <c>desk.ticket</c>; fakes only, no database.
+/// <c>GET /a/{key}</c> (<see cref="ActionHostController"/>) that shows a stored file inline under the rule of <c>/Files/Preview</c>. Synthetic model <c>desk.ticket</c>; fakes only, no database.
 /// </summary>
 public sealed class RecordFilesTests
 {
@@ -90,7 +90,7 @@ public sealed class RecordFilesTests
         return http;
     }
 
-    private static RecordFilesController Route(ActionExecutor actions, string query)
+    private static ActionHostController Route(ActionExecutor actions, string query)
         => new(actions, new FakeCurrentUserService { UserName = "hamid" }) { ControllerContext = new ControllerContext { HttpContext = Http(query) } };
 
     // ---- 4. the settings of a file field
@@ -179,7 +179,7 @@ public sealed class RecordFilesTests
     {
         var key = Folder + "/" + name;
         var route = Route(Engine(1, true, key).Actions, "?key=" + Uri.EscapeDataString(key) + "&id=4");
-        var result = Assert.IsType<FileContentResult>(await route.Get("desk.ticket.file", default));
+        var result = Assert.IsType<FileContentResult>(await route.Show("desk.ticket.file", default));
         Assert.Equal([7, 8, 9], result.FileContents);
         Assert.Equal(type, result.ContentType);
         Assert.True(string.IsNullOrEmpty(result.FileDownloadName));                 // the disposition is SafeFileHeaders', never MVC's attachment
@@ -195,7 +195,7 @@ public sealed class RecordFilesTests
     {
         var key = Folder + "/a1.html";
         var route = Route(Engine(1, true, key).Actions, "?key=" + Uri.EscapeDataString(key) + "&fileName=a1.pdf");
-        var result = Assert.IsType<FileContentResult>(await route.Get("desk.ticket.file", default));
+        var result = Assert.IsType<FileContentResult>(await route.Show("desk.ticket.file", default));
         Assert.Equal("application/octet-stream", result.ContentType);
         Assert.StartsWith("attachment", route.Response.Headers.ContentDisposition.ToString(), StringComparison.Ordinal);
     }
@@ -208,12 +208,12 @@ public sealed class RecordFilesTests
         var key = Folder + "/a1.pdf";
         var (actions, _, delete) = Engine(1, true, key);
         var query = "?key=" + Uri.EscapeDataString(key) + "&id=4";
-        Assert.IsType<NotFoundResult>(await Route(actions, query).Get("desk.ticket.delete", default));     // a writing action
+        Assert.IsType<NotFoundResult>(await Route(actions, query).Show("desk.ticket.delete", default));     // a writing action
         Assert.Equal(0, delete.Runs);
-        Assert.IsType<NotFoundResult>(await Route(actions, query).Get("desk.ticket.plain", default));      // a file.download without inline
-        Assert.IsType<NotFoundResult>(await Route(actions, query).Get("desk.ticket.none", default));       // no such action
-        Assert.IsType<NotFoundResult>(await Route(actions, query).Get("Desk/../x", default));              // not a key
-        Assert.IsType<FileContentResult>(await Route(actions, query).Get("desk.ticket.file", default));
+        Assert.IsType<NotFoundResult>(await Route(actions, query).Show("desk.ticket.plain", default));      // a file.download without inline
+        Assert.IsType<NotFoundResult>(await Route(actions, query).Show("desk.ticket.none", default));       // no such action
+        Assert.IsType<NotFoundResult>(await Route(actions, query).Show("Desk/../x", default));              // not a key
+        Assert.IsType<FileContentResult>(await Route(actions, query).Show("desk.ticket.file", default));
     }
 
     [Fact]
@@ -221,10 +221,10 @@ public sealed class RecordFilesTests
     {
         var key = Folder + "/a1.pdf";
         var query = "?key=" + Uri.EscapeDataString(key);
-        Assert.IsType<ForbidResult>(await Route(Engine(1, false, key).Actions, query).Get("desk.ticket.file", default));     // the action's permission
-        Assert.IsType<NotFoundResult>(await Route(Engine(0, true, key).Actions, query).Get("desk.ticket.file", default));    // no readable row: nothing is revealed
-        Assert.IsType<NotFoundResult>(await Route(Engine(1, true).Actions, query).Get("desk.ticket.file", default));         // not stored
-        Assert.IsType<NotFoundResult>(await Route(Engine(1, true, "m/desk/other/a1.pdf").Actions, "?key=m%2Fdesk%2Fother%2Fa1.pdf").Get("desk.ticket.file", default));
+        Assert.IsType<ForbidResult>(await Route(Engine(1, false, key).Actions, query).Show("desk.ticket.file", default));     // the action's permission
+        Assert.IsType<NotFoundResult>(await Route(Engine(0, true, key).Actions, query).Show("desk.ticket.file", default));    // no readable row: nothing is revealed
+        Assert.IsType<NotFoundResult>(await Route(Engine(1, true).Actions, query).Show("desk.ticket.file", default));         // not stored
+        Assert.IsType<NotFoundResult>(await Route(Engine(1, true, "m/desk/other/a1.pdf").Actions, "?key=m%2Fdesk%2Fother%2Fa1.pdf").Show("desk.ticket.file", default));
     }
 
     // ---- 8. parity: the POST host still sends an attachment
@@ -271,31 +271,31 @@ public sealed class RecordFilesTests
         else Assert.Contains(errors, e => e.Pointer == pointer);
     }
 
-    // ---- ruling 1: /f/ stays the form host's; /rf/ is a GET of inline downloads only
+    // ---- ruling 1 and the owner's "more generic is better": /f/ stays the form host's; the GET of /a/{key} runs only inline downloads
 
     [Fact]
-    public void The_f_route_stays_the_form_host_and_rf_serves_only_inline_downloads()
+    public void The_f_route_stays_the_form_host_and_a_get_of_an_action_serves_only_inline_downloads()
     {
         static string? Template(Type t) => t.GetCustomAttribute<RouteAttribute>()?.Template;
         Assert.Equal("f/{key}", Template(typeof(FormHostController)));
-        Assert.Equal("rf/{actionKey}", Template(typeof(RecordFilesController)));
+        Assert.Equal("a/{key}", Template(typeof(ActionHostController)));
 
         var controllers = typeof(FormHostController).Assembly.GetTypes().Where(t => typeof(ControllerBase).IsAssignableFrom(t) && !t.IsAbstract).ToList();
         Assert.Equal(new[] { typeof(FormHostController) }, controllers.Where(t => Template(t) is { } r && (r.StartsWith("f/", StringComparison.Ordinal) || r.StartsWith("/f/", StringComparison.Ordinal))));
-        Assert.Equal(new[] { typeof(RecordFilesController) }, controllers.Where(t => Template(t) is { } r && (r.StartsWith("rf/", StringComparison.Ordinal) || r.StartsWith("/rf/", StringComparison.Ordinal))));
+        Assert.Empty(controllers.Where(t => Template(t) is { } r && (r.StartsWith("rf/", StringComparison.Ordinal) || r.StartsWith("/rf/", StringComparison.Ordinal))));   // no own file route
 
-        var actions = typeof(RecordFilesController).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Where(m => !m.IsSpecialName).ToList();
-        Assert.NotEmpty(actions);
-        Assert.All(actions, m => Assert.All(m.GetCustomAttributes<HttpMethodAttribute>(), a => Assert.Equal(new[] { "GET" }, a.HttpMethods)));
-        Assert.All(actions, m => Assert.NotEmpty(m.GetCustomAttributes<HttpMethodAttribute>()));
-        Assert.Null(typeof(RecordFilesController).GetCustomAttribute<AllowAnonymousAttribute>());     // the global auth filter keeps it signed-in only
-        Assert.All(actions, m => Assert.Null(m.GetCustomAttribute<AllowAnonymousAttribute>()));
+        var gets = typeof(ActionHostController).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+            .Where(m => m.GetCustomAttributes<HttpMethodAttribute>().Any(a => a.HttpMethods.Contains("GET"))).ToList();
+        Assert.Equal([nameof(ActionHostController.Show)], gets.Select(m => m.Name));   // the one GET, of inline downloads
+        Assert.NotNull(typeof(ActionHostController).GetMethod(nameof(ActionHostController.Run))!.GetCustomAttribute<ValidateAntiForgeryTokenAttribute>());   // every other run stays a POST with its token
+        Assert.Null(typeof(ActionHostController).GetCustomAttribute<AllowAnonymousAttribute>());     // the global auth filter keeps it signed-in only
+        Assert.All(gets, m => Assert.Null(m.GetCustomAttribute<AllowAnonymousAttribute>()));
 
-        Assert.True(RecordFilesController.Servable(P(FileAction)));
-        Assert.False(RecordFilesController.Servable(P(PlainDownload)));
-        Assert.False(RecordFilesController.Servable(P(DeleteAction)));
-        Assert.False(RecordFilesController.Servable(P("""{ "kind": "handler", "handler": "record.delete", "parameters": { "inline": true } }""")));
-        Assert.False(RecordFilesController.Servable(null));
-        Assert.Equal("/rf/desk.ticket.file?key=m%2Fdesk%2Fticket%2Fa1.pdf&id=4", RecordFiles.PreviewSrc("desk", "ticket", Folder + "/a1.pdf", "4"));
+        Assert.True(ActionHostController.Servable(P(FileAction)));
+        Assert.False(ActionHostController.Servable(P(PlainDownload)));
+        Assert.False(ActionHostController.Servable(P(DeleteAction)));
+        Assert.False(ActionHostController.Servable(P("""{ "kind": "handler", "handler": "record.delete", "parameters": { "inline": true } }""")));
+        Assert.False(ActionHostController.Servable(null));
+        Assert.Equal("/a/desk.ticket.file?key=m%2Fdesk%2Fticket%2Fa1.pdf&id=4", RecordFiles.PreviewSrc("desk", "ticket", Folder + "/a1.pdf", "4"));
     }
 }
