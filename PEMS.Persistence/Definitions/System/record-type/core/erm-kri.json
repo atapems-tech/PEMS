@@ -169,7 +169,7 @@
       {
         "name": "indicatorId",
         "type": "lookup",
-        "target": "indicators-indicator",
+        "target": "indicators.indicator",
         "title": {
           "fa": "شاخص (بانک شاخص‌ها)",
           "en": "Indicator (indicator bank)"

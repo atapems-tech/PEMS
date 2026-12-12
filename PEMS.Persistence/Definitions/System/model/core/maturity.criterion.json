@@ -1,0 +1,94 @@
+{
+  "kind": "model",
+  "key": "maturity.criterion",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maturity criterion",
+    "fa": "معیار بلوغ"
+  },
+  "description": {
+    "en": "What a process or sub-process must show to reach a level (1 Initial to 5 Continuous improvement). Converted from the record type maturity-criterion (SCRUM-1309): its table [mod].[maturity_criterion] moves to [maturity].[criterion] once, with every row.",
+    "fa": "آنچه فرآیند یا زیرفرآیند برای رسیدن به یک سطح باید نشان دهد (۱ آغازین تا ۵ بهبود مستمر). برگردانده از نوع رکورد maturity-criterion (SCRUM-1309): جدول آن یک بار با همه‌ی ردیف‌ها به [maturity].[criterion] می‌رود."
+  },
+  "payload": {
+    "titleField": "criterion",
+    "fields": [
+      {
+        "slug": "process",
+        "type": "text",
+        "title": {
+          "en": "Process",
+          "fa": "فرآیند"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "sub-process",
+        "type": "text",
+        "title": {
+          "en": "Sub-process",
+          "fa": "زیرفرآیند"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "level",
+        "type": "number",
+        "title": {
+          "en": "Level (1-5)",
+          "fa": "سطح (۱ تا ۵)"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "slug": "criterion",
+        "type": "text",
+        "title": {
+          "en": "Criterion",
+          "fa": "معیار"
+        },
+        "maxLength": 1000,
+        "required": true
+      },
+      {
+        "slug": "criterion-fa",
+        "type": "text",
+        "title": {
+          "en": "Criterion (Persian)",
+          "fa": "معیار (فارسی)"
+        },
+        "maxLength": 1000
+      },
+      {
+        "slug": "record-key",
+        "type": "text",
+        "title": {
+          "en": "Key",
+          "fa": "کلید"
+        },
+        "maxLength": 100,
+        "unique": true,
+        "help": {
+          "en": "The key of a row the product ships (reference data); empty for the rows users add.",
+          "fa": "کلید ردیفی که محصول می‌فرستد (داده‌ی مرجع)؛ برای ردیف‌هایی که کاربران می‌افزایند خالی است."
+        }
+      }
+    ],
+    "legacy": {
+      "recordType": "maturity-criterion",
+      "columns": {
+        "subProcess": "sub-process",
+        "criterionFa": "criterion-fa"
+      },
+      "views": [
+        {
+          "key": "maturity-criteria"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "kind": "model",
+  "key": "maturity.assessment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maturity assessment",
+    "fa": "ارزیابی بلوغ"
+  },
+  "description": {
+    "en": "Yearly maturity assessment of a process (form F14). Overall level = the lowest level whose criteria are all met. Converted from the record type maturity-assessment (SCRUM-1309): its table [mod].[maturity_assessment] moves to [maturity].[assessment] once, with every row.",
+    "fa": "ارزیابی سالانه‌ی بلوغ یک فرآیند (فرم F14). سطح کلی = پایین‌ترین سطحی که همه‌ی معیارهایش احراز شده. برگردانده از نوع رکورد maturity-assessment (SCRUM-1309): جدول آن یک بار با همه‌ی ردیف‌ها به [maturity].[assessment] می‌رود."
+  },
+  "payload": {
+    "titleField": "code",
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "maxLength": 30,
+        "numbering": "MA-{jyyyy}-{seq:2}"
+      },
+      {
+        "slug": "process",
+        "type": "text",
+        "title": {
+          "en": "Process",
+          "fa": "فرآیند"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "period",
+        "type": "text",
+        "title": {
+          "en": "Period",
+          "fa": "دوره"
+        },
+        "maxLength": 20,
+        "required": true
+      },
+      {
+        "slug": "assess-date",
+        "type": "date",
+        "title": {
+          "en": "Date",
+          "fa": "تاریخ"
+        }
+      },
+      {
+        "slug": "assessor",
+        "type": "user",
+        "title": {
+          "en": "Assessor",
+          "fa": "ارزیاب"
+        },
+        "default": "$user"
+      },
+      {
+        "slug": "approver",
+        "type": "user",
+        "title": {
+          "en": "Approver",
+          "fa": "تأییدکننده"
+        }
+      },
+      {
+        "slug": "overall-level",
+        "type": "number",
+        "title": {
+          "en": "Overall level",
+          "fa": "سطح کلی"
+        },
+        "min": 1,
+        "max": 5,
+        "rollup": {
+          "recordType": "maturity.row",
+          "parent": "assessment",
+          "measure": "min",
+          "field": "current-level",
+          "where": {
+            "is-active": true
+          }
+        },
+        "help": {
+          "en": "Lowest current level of the assessment's sub-process rows; kept by the system.",
+          "fa": "کمترین سطح فعلی ردیف‌های زیرفرآیند این ارزیابی؛ سامانه آن را نگه می‌دارد."
+        }
+      },
+      {
+        "slug": "status",
+        "type": "status",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        }
+      },
+      {
+        "slug": "record-key",
+        "type": "text",
+        "title": {
+          "en": "Key",
+          "fa": "کلید"
+        },
+        "maxLength": 100,
+        "unique": true,
+        "help": {
+          "en": "The key of a row the product ships (reference data); empty for the rows users add.",
+          "fa": "کلید ردیفی که محصول می‌فرستد (داده‌ی مرجع)؛ برای ردیف‌هایی که کاربران می‌افزایند خالی است."
+        }
+      }
+    ],
+    "workflow": "assessment",
+    "legacy": {
+      "recordType": "maturity-assessment",
+      "columns": {
+        "assessDate": "assess-date",
+        "overallLevel": "overall-level"
+      },
+      "views": [
+        {
+          "key": "maturity-assessments"
+        }
+      ]
+    }
+  }
+}

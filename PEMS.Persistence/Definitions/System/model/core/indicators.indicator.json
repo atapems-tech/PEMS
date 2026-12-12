@@ -1,0 +1,278 @@
+{
+  "kind": "model",
+  "key": "indicators.indicator",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Indicator",
+    "fa": "شاخص"
+  },
+  "description": {
+    "en": "One indicator with the common columns every process uses, so a dashboard reads every process the same way. Converted from the record type indicators-indicator (SCRUM-1309): its table [mod].[indicators_indicator] moves to [indicators].[indicator] once, with every row.",
+    "fa": "یک شاخص با ستون‌های مشترکی که همه‌ی فرآیندها به‌کار می‌برند تا داشبورد همه را یکسان بخواند. برگردانده از نوع رکورد indicators-indicator (SCRUM-1309): جدول آن یک بار با همه‌ی ردیف‌ها به [indicators].[indicator] می‌رود."
+  },
+  "payload": {
+    "titleField": "name",
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "maxLength": 30,
+        "required": true,
+        "unique": true
+      },
+      {
+        "slug": "process",
+        "type": "text",
+        "title": {
+          "en": "Process",
+          "fa": "فرآیند"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "en": "Indicator",
+          "fa": "شاخص"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "slug": "name-fa",
+        "type": "text",
+        "title": {
+          "en": "Indicator (Persian)",
+          "fa": "شاخص (فارسی)"
+        },
+        "maxLength": 300
+      },
+      {
+        "slug": "formula",
+        "type": "text",
+        "title": {
+          "en": "Formula",
+          "fa": "فرمول"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "uom",
+        "type": "text",
+        "title": {
+          "en": "Unit",
+          "fa": "واحد"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "direction-choice",
+        "type": "choice",
+        "title": {
+          "en": "Direction",
+          "fa": "جهت مطلوب"
+        },
+        "choices": [
+          {
+            "slug": "up",
+            "title": {
+              "en": "Higher is better",
+              "fa": "بیشتر بهتر"
+            }
+          },
+          {
+            "slug": "down",
+            "title": {
+              "en": "Lower is better",
+              "fa": "کمتر بهتر"
+            }
+          },
+          {
+            "slug": "range",
+            "title": {
+              "en": "Within a range",
+              "fa": "در بازه"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "owner",
+        "type": "user",
+        "title": {
+          "en": "Owner",
+          "fa": "مالک"
+        }
+      },
+      {
+        "slug": "period-choice",
+        "type": "choice",
+        "title": {
+          "en": "Period",
+          "fa": "دوره"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "month",
+            "title": {
+              "en": "Monthly",
+              "fa": "ماهانه"
+            }
+          },
+          {
+            "slug": "quarter",
+            "title": {
+              "en": "Quarterly",
+              "fa": "فصلی"
+            }
+          },
+          {
+            "slug": "half",
+            "title": {
+              "en": "Half-yearly",
+              "fa": "شش‌ماهه"
+            }
+          },
+          {
+            "slug": "year",
+            "title": {
+              "en": "Yearly",
+              "fa": "سالانه"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "target",
+        "type": "decimal",
+        "title": {
+          "en": "Target",
+          "fa": "هدف"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "slug": "source-choice",
+        "type": "choice",
+        "title": {
+          "en": "Source",
+          "fa": "منبع"
+        },
+        "choices": [
+          {
+            "slug": "bank",
+            "title": {
+              "en": "Indicator bank",
+              "fa": "بانک شاخص"
+            }
+          },
+          {
+            "slug": "proposed",
+            "title": {
+              "en": "Proposed",
+              "fa": "پیشنهادی"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "approval-choice",
+        "type": "choice",
+        "title": {
+          "en": "Approval",
+          "fa": "تصویب"
+        },
+        "choices": [
+          {
+            "slug": "draft",
+            "title": {
+              "en": "Draft",
+              "fa": "پیش‌نویس"
+            }
+          },
+          {
+            "slug": "approved",
+            "title": {
+              "en": "Approved",
+              "fa": "تصویب‌شده"
+            }
+          },
+          {
+            "slug": "retired",
+            "title": {
+              "en": "Retired",
+              "fa": "کنارگذاشته"
+            }
+          }
+        ]
+      }
+    ],
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "en": "This code already exists.",
+          "fa": "این کد قبلاً ثبت شده است."
+        }
+      }
+    ],
+    "legacy": {
+      "recordType": "indicators-indicator",
+      "columns": {
+        "nameFa": "name-fa"
+      },
+      "choices": [
+        {
+          "column": "direction",
+          "field": "direction-choice",
+          "recordType": "indicators-option",
+          "value": "code"
+        },
+        {
+          "column": "period",
+          "field": "period-choice",
+          "recordType": "indicators-option",
+          "value": "code"
+        },
+        {
+          "column": "source",
+          "field": "source-choice",
+          "recordType": "indicators-option",
+          "value": "code"
+        },
+        {
+          "column": "approval",
+          "field": "approval-choice",
+          "recordType": "indicators-option",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "indicators-indicators",
+          "columns": {
+            "directionName": "direction-choice",
+            "direction": "direction-choice",
+            "periodName": "period-choice",
+            "period": "period-choice",
+            "sourceName": "source-choice",
+            "source": "source-choice",
+            "approvalName": "approval-choice",
+            "approval": "approval-choice"
+          }
+        }
+      ]
+    }
+  }
+}

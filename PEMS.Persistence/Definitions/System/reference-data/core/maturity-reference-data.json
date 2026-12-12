@@ -16,7 +16,8 @@
       {
         "key": "maturity-sample-a-assessments",
         "list": "maturity-sample-a-assessments",
-        "recordType": "maturity-assessment",
+        "recordType": "maturity.assessment",
+        "keyField": "record-key",
         "owner": "application",
         "sample": true,
         "rows": [
@@ -26,7 +27,7 @@
               "code": "DEMO-MA-01",
               "process": "Productivity and transformation",
               "period": "2030",
-              "assessDate": "2030-12-10",
+              "assess-date": "2030-12-10",
               "assessor": "demo.assessor6",
               "approver": "demo.manager2",
               "status": "completed"
@@ -37,44 +38,45 @@
       {
         "key": "maturity-sample-b-rows",
         "list": "maturity-sample-b-rows",
-        "recordType": "maturity-row",
+        "recordType": "maturity.row",
+        "keyField": "record-key",
         "owner": "application",
         "sample": true,
         "rows": [
           {
             "key": "DEMO-MA-1-R1",
             "values": {
-              "assessmentId": "DEMO-MA-1",
-              "subProcess": "Self-assessment and benchmarking",
-              "currentLevel": 2,
-              "targetLevel": 3
+              "assessment": "DEMO-MA-1",
+              "sub-process": "Self-assessment and benchmarking",
+              "current-level": 2,
+              "target-level": 3
             }
           },
           {
             "key": "DEMO-MA-1-R2",
             "values": {
-              "assessmentId": "DEMO-MA-1",
-              "subProcess": "Continuous improvement",
-              "currentLevel": 2,
-              "targetLevel": 3
+              "assessment": "DEMO-MA-1",
+              "sub-process": "Continuous improvement",
+              "current-level": 2,
+              "target-level": 3
             }
           },
           {
             "key": "DEMO-MA-1-R3",
             "values": {
-              "assessmentId": "DEMO-MA-1",
-              "subProcess": "Transformation",
-              "currentLevel": 1,
-              "targetLevel": 2
+              "assessment": "DEMO-MA-1",
+              "sub-process": "Transformation",
+              "current-level": 1,
+              "target-level": 2
             }
           },
           {
             "key": "DEMO-MA-1-R4",
             "values": {
-              "assessmentId": "DEMO-MA-1",
-              "subProcess": "Maturity and review",
-              "currentLevel": 2,
-              "targetLevel": 3
+              "assessment": "DEMO-MA-1",
+              "sub-process": "Maturity and review",
+              "current-level": 2,
+              "target-level": 3
             }
           }
         ]

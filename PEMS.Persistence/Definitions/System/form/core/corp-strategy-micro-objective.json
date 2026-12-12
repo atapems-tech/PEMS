@@ -72,7 +72,7 @@
           "en": "Indicator (indicator bank)"
         },
         "kind": "select",
-        "optionsFrom": "indicators-indicator-options"
+        "optionsFrom": "indicators.indicator.options"
       },
       {
         "name": "period",
