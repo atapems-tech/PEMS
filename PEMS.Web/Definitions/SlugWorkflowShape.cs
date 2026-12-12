@@ -32,7 +32,7 @@ public static class SlugWorkflowShape
     private static readonly HashSet<string> Status = new(StringComparer.Ordinal) { "slug", "title", "initial", "final", "retired", "responsible", "slaHours", "escalationRole" };   // SCRUM-1304 B3: the SLA
     // SCRUM-1287: forbidInitiator (separation of duties, the old ForbidInitiator) and start (the step starts the flow again; its actor becomes the initiator)
     // SCRUM-1304: requirePermission (the old RequiredPermission: m.x.<transition> is checked on a responsible status too)
-    private static readonly HashSet<string> Transition = new(StringComparer.Ordinal) { "slug", "title", "from", "to", "roles", "condition", "effects", "retired", "forbidInitiator", "start", "requirePermission", "guards" };   // SCRUM-1304 B5: guards (record rules over the record)
+    private static readonly HashSet<string> Transition = new(StringComparer.Ordinal) { "slug", "title", "from", "to", "roles", "condition", "effects", "retired", "forbidInitiator", "start", "requirePermission", "guards", "check" };   // SCRUM-1304 B5: guards (record rules over the record); B6: check (a named function that allows the step)
     private static readonly HashSet<string> Effect = new(StringComparer.Ordinal) { "kind", "field", "value", "model", "roles", "text", "function" };
     /// <summary>SCRUM-1304 (E1-B3): the longest SLA of a status, one year in hours.</summary>
     public const int MaxSlaHours = 8760;
@@ -114,6 +114,8 @@ public static class SlugWorkflowShape
                     Roles(t["roles"], at + "/roles", errors);
                     if (t["condition"] is { } condition) Condition(condition, at + "/condition", errors);
                     if (t["effects"] is { } effects) Effects(effects, at + "/effects", errors);
+                    if (t["check"] is { } check && !(KindChecks.Str(check) is { } fn && FunctionName.IsMatch(fn)))   // SCRUM-1304 (E1-B6): the name pattern of call
+                        errors.Add(new(at + "/check", "invalid-name", "Def_Err_Key", "check names a function (lowercase slugs joined by dots, for example permits.check-approver-authority)."));
                     foreach (var flag in new[] { "retired", "forbidInitiator", "start", "requirePermission" })
                         if (t[flag] is { } v && !(v is JsonValue b && b.TryGetValue<bool>(out _))) errors.Add(new(at + "/" + flag, "wrong-type", "Def_Err_Type", flag + " is true or false."));
                 }
