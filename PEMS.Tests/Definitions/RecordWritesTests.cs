@@ -45,7 +45,10 @@ public sealed class RecordWritesTests
         var post = new Dictionary<string, string?> { ["subject"] = "blocked", ["priority"] = null };
         var row = new Dictionary<string, object?> { ["subject"] = "blocked", ["priority"] = null };
         var required = RecordWrites.CheckRequired(Type(), Parameters, row, onlyMapped: false);
-        var denied = EntityJson.Denied(Parameters["deny"], null, post, "tester", ["Tester"]);
+        // EntityJson is internal (pitfall 25): reach its Denied(deny, row, values, user, roles) by reflection
+        var denied = typeof(RecordWrites).Assembly.GetType("PEMS.Web.Definitions.EntityJson", throwOnError: true)!
+            .GetMethod("Denied", [typeof(System.Text.Json.Nodes.JsonNode), typeof(IReadOnlyDictionary<string, object?>), typeof(IReadOnlyDictionary<string, string?>), typeof(string), typeof(IReadOnlyCollection<string>)])!
+            .Invoke(null, [Parameters["deny"], null, post, "tester", new[] { "Tester" }]);
         Assert.NotNull(denied);
         Assert.Equal("priority", Assert.Single(required!.FieldErrors!).Key);
         Assert.True(steps.IndexOf("required") < steps.IndexOf("gate"));
