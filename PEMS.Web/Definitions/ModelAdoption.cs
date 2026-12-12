@@ -16,6 +16,9 @@ namespace PEMS.Web.Definitions;
 // plans no DDL for it (ModelSchemaPlanner). Every record path reads it through RecordSql (Quoted, Column, Sys) as it reads any model: id is the entity's key, each field and each
 // mapped system column is the property's column. A model maps is-active and created-at (the derived list reads them); a writable one (write: true) maps every system column, and
 // may not adopt an entity the catalog itself writes (one writer per table). A read-only adoption refuses every write (RecordWrites.ReadOnly).
+// SCRUM-1302 (A8): a reference field may map to the entity's two columns, its key column and (where the entity has one) its type or module column with the value each target holds:
+//   "columns": { "related": { "id": "RelatedId", "type": "RelatedType", "types": { "entity:Letter": "Letter", "desk.meeting": "Meeting" } } }
+// A read composes the value target/id from them (a type value no target names reads empty); a write splits it into the two columns. With one target the type column may be left out.
 
 /// <summary>The <c>adopt</c> of a model: the catalog entity, its field and system columns (slug to property), and whether the record engine may write it.</summary>
 public sealed record ModelAdoption(string Entity, IReadOnlyDictionary<string, string> Columns, IReadOnlyDictionary<string, string> System, bool Write)
@@ -26,12 +29,35 @@ public sealed record ModelAdoption(string Entity, IReadOnlyDictionary<string, st
         if (node is not JsonObject o || EntityJson.Str(o["entity"]) is not { } entity) return null;
         static Dictionary<string, string> Map(JsonNode? n) => (n as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null)
             .ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal);
-        return new ModelAdoption(entity, Map(o["columns"]), Map(o["system"]), o["write"] is JsonValue w && w.TryGetValue<bool>(out var write) && write);
+        var references = (o["columns"] as JsonObject ?? []).Select(p => (p.Key, Reference: AdoptedReference.Parse(p.Value))).Where(p => p.Reference is not null)
+            .ToDictionary(p => p.Key, p => p.Reference!, StringComparer.Ordinal);   // SCRUM-1302 (A8)
+        return new ModelAdoption(entity, Map(o["columns"]), Map(o["system"]), o["write"] is JsonValue w && w.TryGetValue<bool>(out var write) && write) { References = references };
     }
+
+    /// <summary>SCRUM-1302 (A8): the reference fields mapped to two columns of the entity, slug to their map (property names).</summary>
+    public IReadOnlyDictionary<string, AdoptedReference> References { get; init; } = new Dictionary<string, AdoptedReference>(StringComparer.Ordinal);
+}
+
+/// <summary>
+/// SCRUM-1302 (A8): the two columns of a reference field on an adopted table: <see cref="Id"/> the key, <see cref="Type"/> the type (or module) column (null: the field has one target and
+/// the entity no such column), and <see cref="Types"/> the value the type column holds for each target. In <see cref="ModelAdoption"/> they are property names, in <see cref="AdoptedTable"/>
+/// bracketed columns.
+/// </summary>
+public sealed record AdoptedReference(string Id, string? Type, IReadOnlyDictionary<string, string> Types)
+{
+    /// <summary>The map of a reference column entry <c>{ id, type, types }</c>; null when it is not one (a plain column name).</summary>
+    public static AdoptedReference? Parse(JsonNode? node)
+        => node is JsonObject o && EntityJson.Str(o["id"]) is { } id
+            ? new AdoptedReference(id, EntityJson.Str(o["type"]), (o["types"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal))
+            : null;
 }
 
 /// <summary>The resolved table of an adopted model: <c>[dbo].[Meetings]</c>, and the bracketed column of each slug it reads (id and the mapped system columns included).</summary>
-public sealed record AdoptedTable(string Table, IReadOnlyDictionary<string, string> Columns);
+public sealed record AdoptedTable(string Table, IReadOnlyDictionary<string, string> Columns)
+{
+    /// <summary>SCRUM-1302 (A8): the reference fields on two columns, slug to their bracketed columns; <see cref="Columns"/> holds the expression that reads each one as target/id.</summary>
+    public IReadOnlyDictionary<string, AdoptedReference> References { get; init; } = new Dictionary<string, AdoptedReference>(StringComparer.Ordinal);
+}
 
 public static class ModelAdoptions
 {
@@ -50,6 +76,34 @@ public static class ModelAdoptions
     public static void Set(string key, AdoptedTable table) => Tables[key] = table;
 
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
+
+    private static string Literal(string text) => "N'" + text.Replace("'", "''", StringComparison.Ordinal) + "'";
+
+    /// <summary>
+    /// SCRUM-1302 (A8): the expression that reads a reference on two columns (<paramref name="columns"/>, bracketed) as <c>target/id</c>: with a type column, the target whose type value the
+    /// row holds (none of <paramref name="targets"/>: empty); without one, the field's one target. An empty key reads empty.
+    /// </summary>
+    public static string ReadSql(AdoptedReference columns, IReadOnlyList<string> targets)
+    {
+        var id = $"CAST({columns.Id} AS nvarchar(20))";
+        if (columns.Type is not { } typeColumn) return targets.Count == 0 ? "CAST(NULL AS nvarchar(160))" : $"({Literal(targets[0] + "/")} + {id})";
+        var whens = targets.Where(columns.Types.ContainsKey).Select(t => $" WHEN {Literal(columns.Types[t])} THEN {Literal(t + "/")} + {id}").ToList();
+        return whens.Count == 0 ? "CAST(NULL AS nvarchar(160))" : $"(CASE {typeColumn}{string.Concat(whens)} END)";
+    }
+
+    /// <summary>SCRUM-1302 (A8): the two columns a reference value <c>target/id</c> is written to: the key, and the type value of its target (empty for an empty or unlisted value).</summary>
+    public static IReadOnlyList<(string Column, object? Value)> Split(AdoptedReference columns, object? value)
+    {
+        var parsed = ModelReferences.Parse(value as string);
+        var key = (columns.Id, (object?)parsed?.Id);
+        return columns.Type is { } typeColumn
+            ? [key, (typeColumn, (object?)(parsed is { } r ? columns.Types.GetValueOrDefault(r.Target) : null))]
+            : [key];
+    }
+
+    /// <summary>SCRUM-1302 (A8): the columns a write of the field <paramref name="name"/> sets, with their values: its own column, or the two columns of a reference on an adopted table.</summary>
+    public static IReadOnlyList<(string Column, object? Value)> WriteColumns(RecordType type, string name, object? value)
+        => type.Adopt is not null && TableOf(type.Key)?.References.GetValueOrDefault(name) is { } reference ? Split(reference, value) : [(RecordSql.Column(type, name), value)];
 
     /// <summary>Whether a field type fits a property's CLR type (nullable or not).</summary>
     public static bool Fits(string? type, Type clr)
@@ -70,7 +124,8 @@ public static class ModelAdoptions
     /// property whose CLR type fits, the system columns among <see cref="SystemSlugs"/> (is-active and created-at always; all of them when writable), no <c>legacy</c> and no
     /// <c>indexes</c> (the table is not the model's), and no write of an entity the catalog writes.
     /// </summary>
-    public static void Validate(JsonObject root, IReadOnlyDictionary<string, string?> fieldTypes, EntityCatalog catalog, List<DefinitionFieldError> errors)
+    public static void Validate(JsonObject root, IReadOnlyDictionary<string, string?> fieldTypes, EntityCatalog catalog, List<DefinitionFieldError> errors,
+        IReadOnlyDictionary<string, IReadOnlyList<string>>? referenceTargets = null)
     {
         if (root["adopt"] is not { } node) return;
         const string at = "/adopt";
@@ -86,8 +141,32 @@ public static class ModelAdoptions
         }
         PropertyInfo? Property(string name) => entity.ClrType.GetProperty(name, BindingFlags.Public | BindingFlags.Instance);
         var columns = adopt["columns"] as JsonObject ?? [];
+        // SCRUM-1302 (A8): a reference field on the entity's two columns: { id, type, types }
+        void Reference(string slug, JsonObject refMap, IReadOnlyList<string> targets)
+        {
+            var refAt = $"{at}/columns/{slug}";
+            foreach (var refPart in refMap)
+                if (refPart.Key is not ("id" or "type" or "types")) errors.Add(new($"{refAt}/{refPart.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{refPart.Key}' is not a property of a reference column map (id, type, types)."));
+            if (EntityJson.Str(refMap["id"]) is not { } idName || Property(idName) is not { } idProperty || !IsScalar(idProperty.PropertyType) || !Fits("number", idProperty.PropertyType))
+                errors.Add(new(refAt + "/id", "unknown-property", "Def_Err_UnknownProperty", Both($"id is a whole-number property of {entity.Name}, the key of the row the reference points to.", $"id ویژگیِ عددیِ {entity.Name} است، کلیدِ ردیفی که ارجاع به آن اشاره می‌کند.")));
+            if (refMap["type"] is null)
+            {
+                if (targets.Count != 1) errors.Add(new(refAt + "/type", "required", "Def_Err_Required", Both("A reference with more than one target maps the type (or module) column too.", "ارجاعِ چندمقصدی ستونِ نوع (یا ماژول) را هم نگاشت می‌کند.")));
+                return;
+            }
+            if (EntityJson.Str(refMap["type"]) is not { } typeName || Property(typeName) is not { } typeProperty || !IsScalar(typeProperty.PropertyType) || !Fits("text", typeProperty.PropertyType))
+                errors.Add(new(refAt + "/type", "unknown-property", "Def_Err_UnknownProperty", Both($"type is a text property of {entity.Name}, the type or module of the row.", $"type ویژگیِ متنیِ {entity.Name} است، نوع یا ماژولِ ردیف.")));
+            var refTypes = refMap["types"] as JsonObject;
+            var storedValues = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var target in targets)
+                if (EntityJson.Str(refTypes?[target]) is not { Length: > 0 } stored || !storedValues.Add(stored))
+                    errors.Add(new($"{refAt}/types/{target}", "required", "Def_Err_Required", Both($"The target '{target}' has its own value of the type column.", $"مقصدِ «{target}» مقدارِ خودش را در ستونِ نوع دارد.")));
+            foreach (var (listed, _) in refTypes ?? [])
+                if (!targets.Contains(listed, StringComparer.Ordinal)) errors.Add(new($"{refAt}/types/{listed}", "unknown-target", "Def_Err_Type", Both($"'{listed}' is not a target of the field.", $"«{listed}» مقصدِ این فیلد نیست.")));
+        }
         foreach (var (slug, type) in fieldTypes)
         {
+            if (type == ModelReferences.Type && columns[slug] is JsonObject twoColumns) { Reference(slug, twoColumns, referenceTargets?.GetValueOrDefault(slug) ?? []); continue; }
             if (EntityJson.Str(columns[slug]) is not { } propertyName) { errors.Add(new($"{at}/columns/{slug}", "required", "Def_Err_Required", Both($"The field '{slug}' is mapped to a property of {entity.Name}.", $"فیلد «{slug}» به ویژگی‌ای از {entity.Name} نگاشت می‌شود."))); continue; }
             if (Property(propertyName) is not { } property || !IsScalar(property.PropertyType))
                 errors.Add(new($"{at}/columns/{slug}", "unknown-property", "Def_Err_UnknownProperty", Both($"'{propertyName}' is not a mapped property of {entity.Name}.", $"«{propertyName}» ویژگیِ نگاشت‌شده‌ی {entity.Name} نیست.")));
@@ -131,8 +210,25 @@ public static class ModelAdoptions
             if (efType.FindProperty(propertyName)?.GetColumnName(store) is { } column) columns[slug] = "[" + column.Replace("]", "]]") + "]";
             else problems.Add($"{where}: '{propertyName}' is not a mapped column of {entity.Name}.");
         }
+        // SCRUM-1302 (A8): a reference on two columns reads as target/id and is written to both
+        string? ColumnOf(string propertyName)
+        {
+            if (efType.FindProperty(propertyName)?.GetColumnName(store) is { } found) return "[" + found.Replace("]", "]]") + "]";
+            problems.Add($"{where}: '{propertyName}' is not a mapped column of {entity.Name}.");
+            return null;
+        }
+        var references = new Dictionary<string, AdoptedReference>(StringComparer.Ordinal);
+        foreach (var (slug, map) in adopt.References)
+        {
+            var idColumn = ColumnOf(map.Id);
+            var typeColumn = map.Type is null ? null : ColumnOf(map.Type);
+            if (idColumn is null || (map.Type is not null && typeColumn is null)) continue;
+            var resolved = new AdoptedReference(idColumn, typeColumn, map.Types);
+            references[slug] = resolved;
+            columns[slug] = ReadSql(resolved, type.Field(slug)?.Targets ?? []);
+        }
         if (problems.Count > 0) return problems;
-        Set(type.Key, new AdoptedTable($"[{(efType.GetSchema() ?? "dbo").Replace("]", "]]")}].[{tableName.Replace("]", "]]")}]", columns));
+        Set(type.Key, new AdoptedTable($"[{(efType.GetSchema() ?? "dbo").Replace("]", "]]")}].[{tableName.Replace("]", "]]")}]", columns) { References = references });
         return [];
     }
 }

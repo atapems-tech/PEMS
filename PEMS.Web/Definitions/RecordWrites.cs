@@ -352,11 +352,12 @@ public static class RecordWrites
         var columns = new List<string> { RecordSql.Sys(type, "createdBy") };
         var values = new List<string> { "@p0" };
         foreach (var (name, value) in writable)
-        {
-            parameters.Add(value);
-            columns.Add(RecordSql.Column(type, name));
-            values.Add("@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture));
-        }
+            foreach (var (column, stored) in ModelAdoptions.WriteColumns(type, name, value))   // SCRUM-1302 (A8): a reference on an adopted table fills two columns
+            {
+                parameters.Add(stored);
+                columns.Add(column);
+                values.Add("@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture));
+            }
         var output = "INSERTED." + RecordSql.Sys(type, "id");
         if (numbered is not null)
         {
@@ -465,10 +466,11 @@ public static class RecordWrites
         var parameters = new List<object?> { userName, id };
         var sets = new List<string> { RecordSql.Sys(type, "updatedAtUtc") + " = SYSUTCDATETIME()", RecordSql.Sys(type, "updatedBy") + " = @p0" };
         foreach (var (name, value) in changes.Where(c => c.Key != "id"))
-        {
-            parameters.Add(value);
-            sets.Add($"{RecordSql.Column(type, name)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}");
-        }
+            foreach (var (column, stored) in ModelAdoptions.WriteColumns(type, name, value))   // SCRUM-1302 (A8): a reference on an adopted table fills two columns
+            {
+                parameters.Add(stored);
+                sets.Add($"{column} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}");
+            }
         var still = "";
         if (version is not null)   // SCRUM-1302 (A13): the model's [row-version], a record type's [RowVersion]
         {
