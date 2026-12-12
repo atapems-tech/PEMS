@@ -101,6 +101,10 @@ public sealed class ScreenViewsTests
         // the derived view.move action of the screen: day mode, the start, end and lane it moves, the write right
         var move = ScreenViews.MoveAction(Info(), view)!;
         Assert.Equal(("handler", "view.move", "desk.ticket.write"), ((string?)move["kind"], (string?)move["handler"], (string?)move["permission"]));
+        var split = ModelInfo.From(new PublishedDefinition("model", "desk.ticket", "core", 1, Ticket.Replace("{ \"titleField\"", "{ \"rights\": [\"create\", \"edit\"], \"titleField\"", StringComparison.Ordinal), "h2",
+            """{ "en": "Ticket", "fa": "تیکت" }"""))!;
+        Assert.Equal(new[] { "create", "edit" }, split.Rights);
+        Assert.Equal("desk.ticket.edit", (string?)ScreenViews.MoveAction(split, view)!["permission"]);   // SCRUM-1302 G-CE: a model with split rights moves with m.x.edit
         Assert.Equal(("desk.ticket", "planned-start", "planned-finish", "assigned-team", "day"),
             ((string?)move["parameters"]!["recordType"], (string?)move["parameters"]!["start"], (string?)move["parameters"]!["end"], (string?)move["parameters"]!["lane"], (string?)move["parameters"]!["mode"]));
 
@@ -463,6 +467,9 @@ public sealed class ScreenViewsTests
         Assert.Equal("/a/desk.ticket.files", (string?)ScreenViews.Instance(Info(), "desk.ticket.files", SubmissionPreview())["inputs"]!["saveUrl"]);   // no save action: the derived pin save
         var derived = ScreenViews.MoveAction(Info(), SubmissionPreview())!;   // the action at the screen's key
         Assert.Equal(("preview.pin", "desk.ticket.write", "desk.ticket"), ((string?)derived["handler"], (string?)derived["permission"], (string?)derived["parameters"]!["recordType"]));
+        var split = ModelInfo.From(new PublishedDefinition("model", "desk.ticket", "core", 1, Ticket.Replace("{ \"titleField\"", "{ \"rights\": [\"create\", \"edit\"], \"titleField\"", StringComparison.Ordinal), "h2",
+            """{ "en": "Ticket", "fa": "تیکت" }"""))!;
+        Assert.Equal("desk.ticket.edit", (string?)ScreenViews.MoveAction(split, SubmissionPreview())!["permission"]);   // G-CE: owner-edit is m.x.edit with split rights
         Assert.Null(ScreenViews.MoveAction(Info(), DocPreview()));   // a named save action: nothing derived
         var readOnly = DocPreview();
         readOnly.Remove("save");
@@ -527,5 +534,18 @@ public sealed class ScreenViewsTests
         Assert.Contains("/view/model", errors);
         Assert.Contains("/view/owner", errors);
         Assert.Equal(["/view/owner", "/view/name", "/view/file"], ScreenFields.PreviewReferences(new JsonObject { ["view"] = Files() }).Select(r => r.Pointer));
+    }
+
+    [Fact]
+    public void The_attachments_view_has_an_upload_button_to_the_file_form_with_the_owner_preset()
+    {
+        var upload = ScreenViews.UploadButton(Info(), Files())!;
+        Assert.Equal(("button", "desk.ticket.write"), ((string?)upload["component"], (string?)upload["permission"]));   // owner-edit
+        Assert.Equal("/desk/file/new?owner=desk.ticket%2F{{params.id|url}}", (string?)upload["inputs"]!["href"]);
+        Assert.Equal(("Upload a file", "بارگذاری فایل"), ((string?)upload["inputs"]!["label"]!["en"], (string?)upload["inputs"]!["label"]!["fa"]));
+        Assert.Null(ScreenViews.UploadButton(Info(), View("""{ "kind": "cards" }""")));   // only the attachments view
+        var page = ScreenViews.Page(Info(), "desk.ticket.files", Files());
+        var content = page["regions"]!["content"]!.AsArray().OfType<JsonObject>().ToList();
+        Assert.Equal(["def:related-table", "button"], content.Select(c => (string?)c["component"]));   // the files, then the button
     }
 }

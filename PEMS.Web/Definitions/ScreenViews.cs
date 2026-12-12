@@ -81,7 +81,7 @@ public static class ScreenViews
                 {
                     ["kind"] = "handler",
                     ["handler"] = PreviewPinAction.HandlerKey,
-                    ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "write"),   // owner-edit: the write right of the record the file belongs to
+                    ["permission"] = model.EditPermission,   // owner-edit: the edit right of the record the file belongs to (m.x.edit when the model splits its rights, SCRUM-1302 G-CE)
                     ["parameters"] = new JsonObject { ["recordType"] = model.Key, ["file"] = file.DeepClone(), ["pins"] = pins.DeepClone() },
                 }
                 : null;
@@ -99,7 +99,7 @@ public static class ScreenViews
         {
             ["kind"] = "handler",
             ["handler"] = MoveHandler,
-            ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "write"),
+            ["permission"] = model.EditPermission,   // a move changes a record: m.x.edit when the model splits its rights (SCRUM-1302 G-CE), else m.x.write
             ["parameters"] = parameters,
         };
     }
@@ -350,6 +350,7 @@ public static class ScreenViews
         var parts = new JsonArray();
         if (FilterBar(model, screenKey, view, flow, targetTitles) is { } bar) parts.Add(bar);
         parts.Add(Instance(model, screenKey, view, flow));
+        if (UploadButton(model, view) is { } upload) parts.Add(upload);   // SCRUM-1294 IB5
         return parts;
     }
 
@@ -398,6 +399,7 @@ public static class ScreenViews
         if (result["regions"] is not JsonObject pageRegions) result["regions"] = pageRegions = new JsonObject();
         if (pageRegions["content"] is not JsonArray content) pageRegions["content"] = content = new JsonArray();
         content.Add(Instance(model, screenKey, view, flow));
+        if (UploadButton(model, view) is { } upload) content.Add(upload);   // SCRUM-1294 IB5
         return result;
     }
 
@@ -548,6 +550,28 @@ public static class ScreenViews
     /// The attachments instance: <c>def:related-table</c> (reused) over the rows of the screen's source (<c>f.id</c>: the record), newest first, the name linking to the file's
     /// <c>/a/</c> address (shown in the page for PDF, images and text, else downloaded), and the upload date.
     /// </summary>
+    /// <summary>
+    /// SCRUM-1294 (IB5): the upload button of an attachments view: the file model's create form (<c>/m/x/new</c>, which carries the file and the reference fields, SCRUM-1302) with the
+    /// <c>owner</c> preset to the record shown (<c>?owner=m.x%2F{id}</c>). Shown to who may change the record (owner-edit, the model's edit permission); the save checks the file model's
+    /// create right and the owner's edit right again (RecordFormInputs.CheckOwnersAsync). Null for any other view.
+    /// </summary>
+    public static JsonObject? UploadButton(ModelInfo model, JsonObject view)
+    {
+        if (Kind(view) != "attachments" || Str(view["model"]) is not { } files || files.Split('.') is not [var module, var slug] || Str(view["owner"]) is not { } owner) return null;
+        return new JsonObject
+        {
+            ["id"] = "upload",
+            ["component"] = "button",
+            ["settings"] = new JsonObject { ["tone"] = "primary" },
+            ["permission"] = model.EditPermission,
+            ["inputs"] = new JsonObject
+            {
+                ["label"] = new JsonObject { ["en"] = "Upload a file", ["fa"] = "بارگذاری فایل" },
+                ["href"] = "/" + module + "/" + slug + "/new?" + Uri.EscapeDataString(owner) + "=" + Uri.EscapeDataString(model.Key + "/") + "{{params.id|url}}",
+            },
+        };
+    }
+
     private static JsonObject AttachmentsInstance(string screenKey, JsonObject view) => new()
     {
         ["id"] = InstanceId,
