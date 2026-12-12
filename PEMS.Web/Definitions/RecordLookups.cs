@@ -155,6 +155,7 @@ public static class RecordLookups
             {
                 var target = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct);
                 if (target is null || RecordFields.Of(target, label) is null) throw new GridQueryException($"The lookup '{column}' is not set up.");
+                target = await RecordRowAccess.BindAsync(services, target, roles, ct);   // SCRUM-1310: the row grant of the reader
                 // SCRUM-1263: a label field of the target the reader may not read gives no label
                 labels = await RecordAccess.CanReadAsync(services, target, roles, ct) && target.Field(label)?.CanRead(roles) != false ? await LabelsAsync(db, target, label, ids, roles, userName, culture, ct) : null;
             }

@@ -1043,8 +1043,8 @@ public sealed class StagedImportRejectAction(IServiceScopeFactory scopes) : IAct
 /// </summary>
 public static class StagedImportGate
 {
-    public const string Stage = "stage", Commit = "commit", Discard = "discard", Reject = "reject";
-    public static readonly IReadOnlyCollection<string> Verbs = [Stage, Commit, Discard, Reject];
+    public const string Stage = "stage", Commit = "commit", Discard = "discard", Reject = "reject", Read = "read";
+    public static readonly IReadOnlyCollection<string> Verbs = [Stage, Commit, Discard, Reject, Read];
 
     public static Task<bool> MayWriteAsync(IServiceProvider services, RecordType target, IReadOnlyCollection<string> roles, CancellationToken ct)
         => RecordAccess.CanWriteAsync(services, target, target.CreatePermission, roles, ct);
@@ -1054,6 +1054,14 @@ public static class StagedImportGate
         => StagedImportProfile.Permission(profile, verb) is { } permission
             ? await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, roles, ct)
             : await MayWriteAsync(services, target, roles, ct);
+
+    /// <summary>
+    /// SCRUM-1310: who reads the batches of a profile and their rows: the holders of the profile's <c>permissions.read</c> when it names one, and always the holders of the right that
+    /// stages them (<see cref="Stage"/>). The row grant <see cref="StagedImportReadGrant"/> asks this for every profile, so every grid, page and API over the staged rows follows it.
+    /// </summary>
+    public static async Task<bool> MayReadAsync(IServiceProvider services, RecordType target, JsonObject? profile, IReadOnlyCollection<string> roles, CancellationToken ct)
+        => (StagedImportProfile.Permission(profile, Read) is { } permission && await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, roles, ct))
+            || await MayAsync(services, target, profile, Stage, roles, ct);
 
     /// <summary>True when the parameters name no record type or a profile that is not available (refused for the definition, not the user).</summary>
     public static async Task<bool> MayAsync(IServiceScopeFactory scopes, ActionInvocation invocation, string verb, CancellationToken ct)
@@ -1066,6 +1074,33 @@ public static class StagedImportGate
         TranslatableText? notAvailable = null;
         if (verb != Stage) (profile, notAvailable) = await StagedImportProfile.OfAsync(services.GetRequiredService<IDefinitionStore>(), invocation.Parameters, ct);
         return notAvailable is not null || await MayAsync(services, target, profile, verb, invocation.Roles, ct);
+    }
+}
+
+/// <summary>
+/// SCRUM-1310: the row grant <c>staged-import.read</c> of staged-import-batch (its <c>profileKey</c>) and staged-import-row (through its <c>batchId</c>): the <c>profileKey</c> of every
+/// published <c>record.import.stage</c> action (<see cref="StagedImportProfile.BatchKey"/>, the key the stage writes on its batch) whose batches the roles may read
+/// (<see cref="StagedImportGate.MayReadAsync"/>). A batch of a profile that is no longer published is read by the roles the row access names only.
+/// </summary>
+public sealed class StagedImportReadGrant : IRowGrantSource
+{
+    public const string SourceName = "staged-import.read";
+
+    public string Name => SourceName;
+
+    public async Task<IReadOnlyCollection<string>> GrantedAsync(IServiceProvider services, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var granted = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var action in await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync("action", "core", ct))
+        {
+            if (!action.PayloadJson.Contains(StagedImportStageAction.HandlerKey, StringComparison.Ordinal) || JsonNode.Parse(action.PayloadJson) is not JsonObject root
+                || EntityJson.Str(root["handler"]) != StagedImportStageAction.HandlerKey || root["parameters"] is not JsonObject stage) continue;
+            if (await registry.GetAsync(EntityJson.Str(stage["recordType"]), ct) is not { } target) continue;
+            var key = StagedImportProfile.BatchKey(stage, target.Key);
+            if (!granted.Contains(key) && await StagedImportGate.MayReadAsync(services, target, stage, roles, ct)) granted.Add(key);
+        }
+        return granted;
     }
 }
 
@@ -1310,10 +1345,10 @@ public static class StagedImportProfile
         }
         if (p["permissions"] is { } permissions)
         {
-            if (permissions is not JsonObject po) Bad("/permissions", "permissions is { stage, commit, discard, reject }, each a permission name.");
+            if (permissions is not JsonObject po) Bad("/permissions", "permissions is { stage, commit, discard, reject, read }, each a permission name.");
             else
                 foreach (var (verb, permission) in po)
-                    if (!StagedImportGate.Verbs.Contains(verb)) errors.Add(new("/permissions/" + verb, "unknown-property", "Def_Err_UnknownProperty", $"'{verb}' is not a verb: stage, commit, discard or reject."));
+                    if (!StagedImportGate.Verbs.Contains(verb)) errors.Add(new("/permissions/" + verb, "unknown-property", "Def_Err_UnknownProperty", $"'{verb}' is not a verb: stage, commit, discard, reject or read."));
                     else if (EntityJson.Str(permission) is not { Length: > 0 } name || name.Any(char.IsWhiteSpace)) Bad("/permissions/" + verb, "A permission is a permission name.");
         }
         if (p["template"] is { } template && (template is not JsonObject t || (t["example"] is { } example && example is not JsonObject))) Bad("/template", "template is { example: { field: value } }.");

@@ -63,7 +63,10 @@
       },
       "previewTitle": "{companyName} — {equipmentGroupName}",
       "previewSubtitle": "{discipline} | {equipmentGroupCode} | {origin}",
-      "redirect": "/p/avl-import-review?batchId={id}"
+      "redirect": "/p/avl-import-review?batchId={id}",
+      "permissions": {
+        "read": "Avl.View"
+      }
     }
   }
 }

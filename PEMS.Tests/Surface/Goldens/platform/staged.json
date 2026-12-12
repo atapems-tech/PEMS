@@ -512,6 +512,17 @@
           "validRows": {}
         },
         "read": {},
+        "rowAccess": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          }
+        ],
+        "rowGrant": {
+          "field": "profileKey",
+          "source": "staged-import.read"
+        },
         "write": {}
       },
       "staged-import-row": {
@@ -542,6 +553,18 @@
           "validationErrors": {}
         },
         "read": {},
+        "rowAccess": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          }
+        ],
+        "rowGrant": {
+          "field": "batchId",
+          "source": "staged-import.read",
+          "through": "profileKey"
+        },
         "rules": [
           {
             "counts": [],
@@ -563,8 +586,6 @@
   "roles": {
     "(nothing)": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -593,8 +614,6 @@
     },
     "Admin": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -713,8 +732,6 @@
     },
     "ContractManager": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -743,8 +760,6 @@
     },
     "CorpStrategy.Committee": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -773,8 +788,6 @@
     },
     "CorpStrategy.Council": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -803,8 +816,6 @@
     },
     "CorpStrategy.Office": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -833,8 +844,6 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -863,8 +872,6 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -893,8 +900,6 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -923,8 +928,6 @@
     },
     "Definitions.Editor": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -953,8 +956,6 @@
     },
     "DisciplineEngineer": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -983,8 +984,6 @@
     },
     "DocumentController": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1013,8 +1012,6 @@
     },
     "EngineeringManager": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1043,8 +1040,6 @@
     },
     "EngineeringSupervisor": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1073,8 +1068,6 @@
     },
     "Erm.Auditor": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1103,8 +1096,6 @@
     },
     "Erm.Committee": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1133,8 +1124,6 @@
     },
     "Erm.RiskExpert": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1163,8 +1152,6 @@
     },
     "Erm.RiskManager": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1193,8 +1180,6 @@
     },
     "Erm.RiskOwner": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1223,8 +1208,6 @@
     },
     "Finance": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1253,8 +1236,6 @@
     },
     "HSE": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1283,8 +1264,6 @@
     },
     "Indicators.BankKeeper": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1313,8 +1292,6 @@
     },
     "Indicators.Owner": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1343,8 +1320,6 @@
     },
     "Knowledge.Committee": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1373,8 +1348,6 @@
     },
     "Knowledge.Contributor": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1403,8 +1376,6 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1433,8 +1404,6 @@
     },
     "Knowledge.Hr": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1463,8 +1432,6 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1493,8 +1460,6 @@
     },
     "Knowledge.Specialist": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1523,8 +1488,6 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1553,8 +1516,6 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1583,8 +1544,6 @@
     },
     "Knowledge.UnitManager": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1613,8 +1572,6 @@
     },
     "Legal": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1643,8 +1600,6 @@
     },
     "MNT.DisciplineHead": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1673,8 +1628,6 @@
     },
     "MNT.Expert": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1703,8 +1656,6 @@
     },
     "MNT.Manager": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1733,8 +1684,6 @@
     },
     "MNT.PlanningExpert": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1763,8 +1712,6 @@
     },
     "MNT.PlanningHead": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1793,8 +1740,6 @@
     },
     "MNT.SeniorExpert": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1823,8 +1768,6 @@
     },
     "MaintenanceEngineer": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1853,8 +1796,6 @@
     },
     "Maturity.Assessor": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1883,8 +1824,6 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1913,8 +1852,6 @@
     },
     "OPS.IssueAuthority": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1943,8 +1880,6 @@
     },
     "PRC.Buyer": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -1973,8 +1908,6 @@
     },
     "PRC.Manager": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2003,8 +1936,6 @@
     },
     "Productivity.Assessor": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2033,8 +1964,6 @@
     },
     "Productivity.Committee": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2063,8 +1992,6 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2093,8 +2020,6 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2123,8 +2048,6 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2153,8 +2076,6 @@
     },
     "Productivity.Specialist": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2183,8 +2104,6 @@
     },
     "Productivity.UnitManager": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2213,8 +2132,6 @@
     },
     "QAManager": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2243,8 +2160,6 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2273,8 +2188,6 @@
     },
     "Services.Analyst": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2303,8 +2216,6 @@
     },
     "Services.CateringSupervisor": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2333,8 +2244,6 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2363,8 +2272,6 @@
     },
     "Services.GroundsOfficer": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2393,8 +2300,6 @@
     },
     "Services.Manager": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2423,8 +2328,6 @@
     },
     "Services.NutritionOfficer": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2453,8 +2356,6 @@
     },
     "Services.Requester": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2483,8 +2384,6 @@
     },
     "Services.Security": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2513,8 +2412,6 @@
     },
     "Services.SportOfficer": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2543,8 +2440,6 @@
     },
     "Services.TravelOfficer": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2573,8 +2468,6 @@
     },
     "Services.VehicleOfficer": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2603,8 +2496,6 @@
     },
     "Supply.Buyer": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2633,8 +2524,6 @@
     },
     "Supply.Committee": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2663,8 +2552,6 @@
     },
     "Supply.Evaluator": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2693,8 +2580,6 @@
     },
     "Supply.Expeditor": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2723,8 +2608,6 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2753,8 +2636,6 @@
     },
     "Supply.Manager": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2783,8 +2664,6 @@
     },
     "Supply.Planner": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2813,8 +2692,6 @@
     },
     "Supply.ProcessOwner": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2843,8 +2720,6 @@
     },
     "Survey.Analyst": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2873,8 +2748,6 @@
     },
     "Survey.Manager": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2903,8 +2776,6 @@
     },
     "Survey.Respondent": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2963,8 +2834,6 @@
     },
     "Viewer": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -2993,8 +2862,6 @@
     },
     "WH.Manager": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -3023,8 +2890,6 @@
     },
     "WH.Storekeeper": {
       "may": {
-        "/d/staged-import-review-batch": true,
-        "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
       },
       "menu": {},

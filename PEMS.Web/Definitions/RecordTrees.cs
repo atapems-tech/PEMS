@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using PEMS.Application.Common;
 using PEMS.Application.Definitions;
@@ -8,7 +9,7 @@ namespace PEMS.Web.Definitions;
 
 // SCRUM-1302 (E1-A7, A11): the tree rule of a model. A lookup of a model to itself marked tree is its parent field:
 //   { "slug": "parent", "type": "lookup", "target": "assets.location", "tree": true, "maxDepth": 10 }
-// A save whose parent would put the record under itself, or make the chain deeper than maxDepth, is refused on that field (RecordRules.CheckAsync, the rules step of both writes).
+// A save whose parent would put the record under itself, or make the chain (with the moved record's own subtree) deeper than maxDepth, is refused on that field (RecordRules.CheckAsync, the rules step of both writes).
 // The chain is walked up from the new parent (TreeRules, shared with the tag tree), one row read per level.
 public static class RecordTrees
 {
@@ -29,10 +30,29 @@ public static class RecordTrees
     /// <summary>The broken tree rule of <paramref name="row"/> (record <paramref name="id"/>, null while new) on <paramref name="parent"/>, as a record rule on that field; null when it fits.</summary>
     internal static async Task<RecordRule?> CheckAsync(PEMSDbContext db, RecordType type, RecordField parent, IReadOnlyDictionary<string, object?> row, int? id, CancellationToken ct)
     {
-        var problem = await TreeRules.WouldCycleAsync(id, RecordLookups.Id(row.GetValueOrDefault(parent.Name)),
-            async node => RecordLookups.Id((await RecordFields.RowAsync(db, type, node, ct))?.GetValueOrDefault(parent.Name)), parent.TreeDepth!.Value);
+        var newParent = RecordLookups.Id(row.GetValueOrDefault(parent.Name));
+        // SCRUM-1302 (A11): a record that moves takes its children along, so the height of its subtree counts, not only its own level
+        var below = id is int self && newParent is not null ? await TreeRules.HeightAsync(self, level => ChildrenAsync(db, type, parent, level, ct), parent.TreeDepth!.Value) : 1;
+        var problem = await TreeRules.WouldCycleAsync(id, newParent,
+            async node => RecordLookups.Id((await RecordFields.RowAsync(db, type, node, ct))?.GetValueOrDefault(parent.Name)), parent.TreeDepth!.Value, below);
         return problem is { } p ? Rule(parent, p) : null;
     }
+
+    /// <summary>SCRUM-1302 (A11): the ids of the rows whose <paramref name="parent"/> is one of <paramref name="level"/>, read in parts of <see cref="ChunkSize"/> ids.</summary>
+    private static async ValueTask<IReadOnlyList<int>> ChildrenAsync(PEMSDbContext db, RecordType type, RecordField parent, IReadOnlyList<int> level, CancellationToken ct)
+    {
+        var found = new List<int>();
+        foreach (var chunk in level.Chunk(ChunkSize))
+        {
+            var marks = string.Join(", ", chunk.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)));
+            var sql = $"SELECT {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, parent.Name)} IN ({marks});";
+            foreach (var child in await RecordDb.RowsAsync(db, sql, chunk.Select(n => (object?)n).ToList(), ["id"], ct))
+                if (RecordLookups.Id(child.GetValueOrDefault("id")) is int childId) found.Add(childId);
+        }
+        return found;
+    }
+
+    private const int ChunkSize = 1000;
 
     /// <summary>The refusal of a tree problem as a record rule on the parent field.</summary>
     public static RecordRule Rule(RecordField parent, TreeProblem problem)

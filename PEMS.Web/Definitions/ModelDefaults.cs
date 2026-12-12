@@ -100,6 +100,9 @@ public sealed record ModelFieldInfo(string Slug, string Type, JsonObject Label, 
 
     /// <inheritdoc cref="Format"/>
     public bool Images { get; init; }
+
+    /// <summary>SCRUM-1302 (A11, A13): a lookup marked <c>tree</c> (<see cref="RecordField.TreeDepth"/>): the parent field of the model's tree.</summary>
+    public bool Tree { get; init; }
 }
 
 /// <summary>
@@ -167,7 +170,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
                 ? (EntityJson.Str(dv) ?? dv.ToJsonString()) : null;
             fields.Add(new ModelFieldInfo(field.Name, field.Type, ModelTexts.Text(fieldKey, node["title"], field.Name, lookup), help, field.Required, field.MaxLength, field.Multiline, field.Scale,
                 field.Target, choices, field.Min, field.Max, defaultText) { Formula = field.Compute, Rollup = field.Rollup is not null, Numbering = field.Numbering, ReadRoles = field.ReadRoles?.ToList(), WriteRoles = field.WriteRoles?.ToList(), ShortLabel = shortLabel,
-                    Filter = field.Filter, TargetLabel = field.TargetLabel, Format = field.Format, Images = field.Images });
+                    Filter = field.Filter, TargetLabel = field.TargetLabel, Format = field.Format, Images = field.Images, Tree = field.TreeDepth is not null });
         }
         var title = ModelTexts.Text(key, ModelTexts.Parse(model.TitleJson), slug, lookup);
         var titleField = EntityJson.Str(root["titleField"]);
@@ -221,10 +224,10 @@ public sealed record ScreenArrangement(IReadOnlyList<string>? Fields, string? So
     public IReadOnlyList<string>? Buttons { get; init; }
 
     /// <summary>SCRUM-1270: the values <c>buttons</c> takes.</summary>
-    public static readonly IReadOnlyList<string> ButtonNames = ["new", "export", "open", "edit", "delete"];
+    public static readonly IReadOnlyList<string> ButtonNames = ["new", "export", "open", "edit", "delete", ModelDefaults.ToggleSuffix];   // SCRUM-1302: toggle, the active switch, only when named
 
-    /// <summary>SCRUM-1270: true when the derived list offers <paramref name="button"/>.</summary>
-    public bool Offers(string button) => Buttons is null || Buttons.Contains(button, StringComparer.Ordinal);
+    /// <summary>SCRUM-1270: true when the derived list offers <paramref name="button"/>. SCRUM-1302: the active switch (<c>toggle</c>) only when the screen names it.</summary>
+    public bool Offers(string button) => Buttons is null ? button != ModelDefaults.ToggleSuffix : Buttons.Contains(button, StringComparer.Ordinal);
 
     /// <summary>SCRUM-1270: the modes the derived form offers (<c>modes</c> of the model's form screen): <c>create</c>, <c>edit</c>; null for both, empty for none (no derived form, no derived save).</summary>
     public IReadOnlyList<string>? Modes { get; init; }
@@ -276,6 +279,11 @@ public static class ModelDefaults
     public const string OptionsGridSuffix = "options-grid";
     /// <summary>SCRUM-1302 (A13, E2 IB7): the action <c>m.x.image</c> the editor of a rich-text field with <c>images</c> posts its pictures to (handler <c>editor.image</c>, IB7b).</summary>
     public const string ImageSuffix = "image";
+    /// <summary>SCRUM-1302 (A13): the grid source <c>m.x.tree-nodes</c> the tree picker of the model's own tree lookup reads one level at a time (<see cref="TreeNodes"/>).</summary>
+    public const string TreeNodesSuffix = "tree-nodes";
+
+    /// <summary>SCRUM-1302: the last slug of a model's active switch <c>m.x.toggle</c> (<see cref="ToggleAction"/>).</summary>
+    public const string ToggleSuffix = "toggle";
     /// <summary>SCRUM-1264: the data source <c>m.x.workflow</c> (the record's statuses, transitions and history) and the action <c>m.x.transition</c> of a model with a workflow.</summary>
     public const string WorkflowSuffix = "workflow", TransitionSuffix = "transition";
     public static readonly IReadOnlyList<string> Actions = ["save", "delete", "export"];
@@ -377,6 +385,36 @@ public static class ModelDefaults
         };
     }
 
+    /// <summary>SCRUM-1302 (A13): the parent field of the model's tree, the first lookup of the model to itself marked <c>tree</c>; null when the model has none.</summary>
+    public static ModelFieldInfo? TreeParent(ModelInfo model) => model.Fields.FirstOrDefault(f => f.Type == "lookup" && f.Tree && f.Target == model.Key);
+
+    /// <summary>
+    /// SCRUM-1302 (A13): the grid source <c>m.x.tree-nodes</c> of a model with a tree (<paramref name="parent"/>, its tree lookup): its active rows one level at a time, as the tree picker
+    /// (pems-tree-select) asks them: <c>GET /d/m.x.tree-nodes?parentId=&amp;q=&amp;page=</c> answers <c>items[].value</c> (the id), <c>text</c> (the title field), <c>hasChildren</c> and
+    /// <c>hasMore</c> (provider <c>record</c>, parameter <c>nodes</c>). It reads with <c>m.x.read</c> and the model's row access, as the model's grid.
+    /// </summary>
+    public static JsonObject TreeNodes(ModelInfo model, ModelFieldInfo parent)
+    {
+        var label = model.TitleField is { } t && (model.Field(t) is not null || RecordSql.ModelSystemColumns.Contains(t, StringComparer.Ordinal)) ? t : "id";
+        var fields = new[] { label, parent.Slug }.Where(n => n != "id").Distinct(StringComparer.Ordinal).Select(n => (JsonNode?)n).ToArray();
+        var parameters = new JsonObject
+        {
+            ["recordType"] = model.Key,
+            ["fields"] = new JsonArray(fields),
+            ["where"] = new JsonObject { ["is-active"] = true },
+            ["nodes"] = new JsonObject { ["parent"] = parent.Slug, ["label"] = label },
+        };
+        if (label != "id") parameters["sort"] = new JsonArray((JsonNode?)label);
+        if (model.Field(label) is { Type: "text" }) parameters["search"] = new JsonArray((JsonNode?)label);
+        return new JsonObject
+        {
+            ["kind"] = "grid",
+            ["provider"] = "record",
+            ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "read"),
+            ["parameters"] = parameters,
+        };
+    }
+
     /// <summary>
     /// The list screen <c>/m/x</c>: the grid of the fields (or the arranged ones) with open, edit and delete in every row, the new button and the export. SCRUM-1270: each button carries the
     /// permission of the action it calls (open <c>m.x.read</c>, new and edit <c>m.x.write</c>, delete <c>m.x.delete</c>), so the page engine shows it only to who may use it; new and edit only
@@ -404,6 +442,12 @@ public static class ModelDefaults
                 : new JsonObject { ["key"] = "open", ["url"] = model.Address + "/{id}", ["method"] = "get", ["permission"] = open });
         if (arrangement.Offers("edit") && form.Edit)
             rowActions.Add(new JsonObject { ["key"] = "edit", ["url"] = model.Address + "/{id}/edit", ["method"] = "get", ["permission"] = model.EditPermission });   // SCRUM-1302 (G-CE)
+        if (arrangement.Offers(ToggleSuffix) && !model.System)   // SCRUM-1302: the active switch of a row, when the list screen names it
+            rowActions.Add(new JsonObject
+            {
+                ["key"] = ToggleSuffix, ["url"] = "/a/" + model.Key + "." + ToggleSuffix, ["method"] = "post",
+                ["confirm"] = T("Change the status?", "وضعیت تغییر کند؟"), ["permission"] = model.EditPermission,
+            });
         if (arrangement.Offers("delete") && !model.System)   // SCRUM-1302 (SCRUM-1292): a system model is read-only
             rowActions.Add(new JsonObject
             {
@@ -556,6 +600,9 @@ public static class ModelDefaults
                     field["dependsSource"] = f.Target + "." + OptionsGridSuffix;
                     field["dependsArg"] = targetField;
                 }
+                // SCRUM-1302 (A13): the model's own tree lookup picks its parent in the tree picker, one level at a time from m.x.tree-nodes (the options still label the chosen value)
+                else if (f.Tree && model is not null && f.Target == model)
+                    field["tree"] = new JsonObject { ["source"] = "/d/" + model + "." + TreeNodesSuffix };
                 break;
             default:   // user
                 field["kind"] = "text";
@@ -694,6 +741,20 @@ public static class ModelDefaults
     }
 
     /// <summary>The delete action <c>m.x.delete</c> of one row (refused while another row points to it).</summary>
+    /// <summary>
+    /// SCRUM-1302: the active switch <c>m.x.toggle</c> of one row: <c>record.toggle</c> flips the system column is-active, under the model's edit right (m.x.edit with split rights, else
+    /// m.x.write) and the row access, with the same stamps and rollups as any change of the row (RecordWrites writes no history for a change; the flow history is the status moves').
+    /// </summary>
+    public static JsonObject ToggleAction(ModelInfo model) => new()
+    {
+        ["kind"] = "handler",
+        ["handler"] = "record.toggle",
+        ["permission"] = model.EditPermission,
+        ["parameters"] = new JsonObject { ["recordType"] = model.Key },
+        ["success"] = T("Status changed.", "وضعیت تغییر کرد."),
+        ["redirect"] = model.Address,
+    };
+
     public static JsonObject DeleteAction(ModelInfo model) => new()
     {
         ["kind"] = "handler",
@@ -806,7 +867,9 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
             ("page", modelKey), ("page", modelKey + "." + ModelDefaults.DetailSuffix), ("form", modelKey),
             ("data-source", modelKey), ("data-source", modelKey + "." + ModelDefaults.OptionsSuffix), ("data-source", modelKey + "." + ModelDefaults.WorkflowSuffix),
             ("data-source", modelKey + "." + ModelDefaults.OptionsGridSuffix),   // SCRUM-1302: only while a cascading lookup points to the model
+            ("data-source", modelKey + "." + ModelDefaults.TreeNodesSuffix),   // SCRUM-1302 (A13): only while the model has a tree lookup
             ("action", modelKey + "." + ModelDefaults.ImageSuffix),   // SCRUM-1302 (A13): only while a rich-text field takes pictures
+            ("action", modelKey + "." + ModelDefaults.ToggleSuffix),   // SCRUM-1302: only while a screen names the active switch
             .. ModelDefaults.Actions.Append(ModelDefaults.TransitionSuffix).Select(verb => ("action", modelKey + "." + verb)),
         ];
 
@@ -848,6 +911,8 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
                 var filterFields = await FilteredByAsync(model, appKey, ct);
                 return filterFields.Count == 0 ? null : Make(kind, key, ModelDefaults.OptionsGrid(model, filterFields), model, model.Title);
             }
+            case "data-source" when last == ModelDefaults.TreeNodesSuffix:   // SCRUM-1302 (A13)
+                return ModelDefaults.TreeParent(model) is { } treeParent ? Make(kind, key, ModelDefaults.TreeNodes(model, treeParent), model, model.Title) : null;
             case "data-source" when last == ModelDefaults.WorkflowSuffix:   // SCRUM-1264
                 return await HasWorkflowAsync(model, appKey, ct) ? Make(kind, key, ModelDefaults.WorkflowSource(model), model, model.Title) : null;
             case "action" when last == ModelDefaults.ImageSuffix:   // SCRUM-1302 (A13, E2 IB7): the pictures of the rich-text editor, under the model's write permission
@@ -863,6 +928,8 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
                 var (exposure, formsHash) = await ExposureAsync(model, appKey, ct);
                 return ModelDefaults.SaveAction(model, exposure) is { } save ? Make(kind, key, save, model, model.Title, formsHash) : null;
             }
+            case "action" when last == ModelDefaults.ToggleSuffix:   // SCRUM-1302: the active switch, of a model users write, while a list screen names it or a screen calls it
+                return !model.System && await ToggleOfferedAsync(model, appKey, ct) ? Make(kind, key, ModelDefaults.ToggleAction(model), model, model.Title) : null;
             case "action" when last is "delete" or "export":   // SCRUM-1270: only while a screen offers it
                 return await OfferedAsync(model, last!, appKey, ct)
                     ? Make(kind, key, last == "delete" ? ModelDefaults.DeleteAction(model) : ModelDefaults.ExportAction(model), model, model.Title)
@@ -991,6 +1058,15 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
     /// </list>
     /// The API routes (<c>DELETE /api/m/x/{id}</c>, <c>GET /api/m/x/export</c>) run these actions, so they follow.
     /// </summary>
+    /// <summary>SCRUM-1302: whether a screen offers the active switch: a list screen whose <c>buttons</c> name <c>toggle</c>, or a screen, page or form that calls <c>/a/m.x.toggle</c>.</summary>
+    private async Task<bool> ToggleOfferedAsync(ModelInfo model, string appKey, CancellationToken ct)
+    {
+        var index = await OfferIndexAsync(appKey, ct);
+        if (index.Faults.TryGetValue(model.Key, out var fault)) fault.Throw();
+        return index.Named.Contains(model.Key + "." + ModelDefaults.ToggleSuffix)
+            || index.Lists.TryGetValue(model.Key, out var lists) && lists.Any(l => l.Arrangement.Page is null && l.Arrangement.Offers(ModelDefaults.ToggleSuffix));
+    }
+
     private async Task<bool> OfferedAsync(ModelInfo model, string verb, string appKey, CancellationToken ct)
     {
         var index = await OfferIndexAsync(appKey, ct);

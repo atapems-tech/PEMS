@@ -1,4 +1,7 @@
 using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
+using PEMS.Application.Grids;
+using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
@@ -23,5 +26,53 @@ public sealed class TreeRulesSqlTests
         var moved = await h.UpdateAsync("location", new JsonObject { ["parent"] = "parent" }, Values(("id", site), ("parent", hall)));
         Assert.False(moved.Ok);
         Assert.Equal("parent", Assert.Single(moved.FieldErrors!).Key);
+    }
+
+    [Fact]
+    public async Task Moving_a_location_counts_the_levels_below_it()
+    {
+        // maxDepth 3: site > hall > room is full; moving hall (with room) under a second site's wing would make four levels
+        await using var h = await ModelSqlHarness.StartAsync(("location", Location.Replace("\"tree\": true,", "\"tree\": true, \"maxDepth\": 3,", StringComparison.Ordinal)));
+        var map = new JsonObject { ["name"] = "name", ["parent"] = "parent" };
+        var site = (await h.CreateAsync("location", map, Values(("name", "site"), ("parent", null)))).Returned!["id"];
+        var hall = (await h.CreateAsync("location", map, Values(("name", "hall"), ("parent", site)))).Returned!["id"];
+        Assert.True((await h.CreateAsync("location", map, Values(("name", "room"), ("parent", hall)))).Ok);
+        var other = (await h.CreateAsync("location", map, Values(("name", "other"), ("parent", null)))).Returned!["id"];
+        var wing = (await h.CreateAsync("location", map, Values(("name", "wing"), ("parent", other)))).Returned!["id"];
+        var deep = await h.UpdateAsync("location", new JsonObject { ["parent"] = "parent" }, Values(("id", hall), ("parent", wing)));
+        Assert.False(deep.Ok);
+        Assert.Equal("parent", Assert.Single(deep.FieldErrors!).Key);
+        Assert.True((await h.UpdateAsync("location", new JsonObject { ["parent"] = "parent" }, Values(("id", hall), ("parent", other)))).Ok);
+    }
+
+    [Fact]
+    public async Task The_tree_nodes_source_answers_one_level_at_a_time()
+    {
+        var titled = Location.Replace("{ \"fields\"", "{ \"titleField\": \"name\", \"fields\"", StringComparison.Ordinal);
+        await using var h = await ModelSqlHarness.StartAsync(("location", titled));
+        var map = new JsonObject { ["name"] = "name", ["parent"] = "parent" };
+        var site = (await h.CreateAsync("location", map, Values(("name", "site"), ("parent", null)))).Returned!["id"];
+        var hall = (await h.CreateAsync("location", map, Values(("name", "hall"), ("parent", site)))).Returned!["id"];
+        Assert.True((await h.CreateAsync("location", map, Values(("name", "yard"), ("parent", site)))).Ok);
+        Assert.True((await h.CreateAsync("location", map, Values(("name", "room"), ("parent", hall)))).Ok);
+        var info = ModelInfo.From(new PublishedDefinition(SlugKinds.Model, h.Key("location"), "core", 1, h.Own(titled), "h-location", """{ "fa": "مکان", "en": "Location" }"""))!;
+        var parameters = ModelDefaults.TreeNodes(info, ModelDefaults.TreeParent(info)!)["parameters"]!.AsObject()
+            .ToDictionary(p => p.Key, p => (string?)(p.Value is JsonValue v && v.TryGetValue<string>(out var text) ? text : p.Value!.ToJsonString()), StringComparer.Ordinal);
+        async Task<List<Dictionary<string, object?>>> Level(string? parentId, string? q = null)
+        {
+            var query = new List<KeyValuePair<string, string?>>();
+            if (q is not null) query.Add(new("q", q));
+            var asked = parentId is null ? null : new Dictionary<string, string?> { ["parentId"] = parentId };
+            var (items, _) = await new RecordGridProvider(h.Scopes).QueryAsync(new GridDataRequest(GridRequest.FromQuery(query), "en", ["Tester"], "tester", parameters, asked), CancellationToken.None);
+            return items.Cast<Dictionary<string, object?>>().ToList();
+        }
+        var roots = await Level(null);
+        Assert.Equal(("site", true), ((string?)Assert.Single(roots)["text"], (bool)roots[0]["hasChildren"]!));
+        var under = await Level(site);
+        Assert.Equal(["hall", "yard"], under.Select(n => (string?)n["text"]).ToArray());
+        Assert.Equal([true, false], under.Select(n => (bool)n["hasChildren"]!).ToArray());
+        Assert.Equal(hall, (string?)under[0]["value"]);
+        // a search is a flat list over the whole tree
+        Assert.Equal("room", (string?)Assert.Single(await Level(null, "roo"))["text"]);
     }
 }

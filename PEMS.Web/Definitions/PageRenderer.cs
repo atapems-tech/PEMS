@@ -30,7 +30,8 @@ public interface IPagePartObserver
 /// definition. Nothing about the page lives in code: a changed definition is a changed page.
 /// </summary>
 public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManifestCatalog catalog, IDefinitionStore store, DataSourceExecutor? data = null,
-    Microsoft.AspNetCore.Antiforgery.IAntiforgery? antiforgery = null, Microsoft.AspNetCore.Http.IHttpContextAccessor? http = null, IDefinitionAccess? access = null)
+    Microsoft.AspNetCore.Antiforgery.IAntiforgery? antiforgery = null, Microsoft.AspNetCore.Http.IHttpContextAccessor? http = null, IDefinitionAccess? access = null,
+    ActionExecutor? actionExecutor = null)
 {
     /// <summary>
     /// SCRUM-1270: a part or a row action that names a <c>permission</c> is shown only to a user who has it (the instance's <c>permission</c>; a row action's <c>permission</c> in the
@@ -105,6 +106,41 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                 if (actions[i] is JsonObject action && action["permission"] is JsonValue pv && pv.GetValueKind() == JsonValueKind.String
                     && !string.IsNullOrWhiteSpace((string?)pv) && !await GrantedAsync((string)pv!, AddressOf(action), request, ct))
                     actions.RemoveAt(i);
+        }
+    }
+
+    /// <summary>SCRUM-1294: what <see cref="ActionExecutor.AccessAsync"/> answered for an action key and a set of roles during this render.</summary>
+    private readonly Dictionary<string, bool> _mayRun = new(StringComparer.Ordinal);
+
+    /// <summary>SCRUM-1294: the action key of a stored-action address (<c>/a/{key}</c>, a query or fragment cut off); null for any other value or an address with a placeholder.</summary>
+    private static string? ActionKeyOf(JsonNode? value)
+    {
+        if (value is not JsonValue v || v.GetValueKind() != JsonValueKind.String || (string?)v is not { } address || !address.StartsWith("/a/", StringComparison.Ordinal)) return null;
+        var key = address[3..];
+        var cut = key.IndexOfAny(['?', '#']);
+        if (cut >= 0) key = key[..cut];
+        return key.Length == 0 || key.IndexOfAny(['/', '{', '}']) >= 0 ? null : key;
+    }
+
+    /// <summary>
+    /// SCRUM-1294 (IB6b and every component that posts to an action address): an option named <c>...Url</c> (saveUrl, deleteUrl, moveUrl, uploadUrl, actionUrl) that holds a stored-action address
+    /// <c>/a/{key}</c> is left out when the user may not run that action, so the component shows its read-only form (a preview without a pin save, a board without moves) instead of offering a
+    /// post the server refuses. The answer is <see cref="ActionExecutor.AccessAsync"/>, the check <see cref="ActionExecutor.RunAsync"/> makes before the handler and the handler's own gate
+    /// (one code path): forbidden or denied drops the option; an action that is not found or that only refuses the posted values keeps it. Without the executor (tests, the preview) nothing changes.
+    /// </summary>
+    private async Task KeepRunnableActionAddressesAsync(JsonObject options, PipelineRequest request, CancellationToken ct)
+    {
+        if (actionExecutor is null) return;
+        foreach (var name in options.Select(o => o.Key).ToList())
+        {
+            if (name.Length <= 3 || !name.EndsWith("Url", StringComparison.Ordinal) || ActionKeyOf(options[name]) is not { } actionKey) continue;
+            var cacheKey = string.Join(",", request.Roles.Order(StringComparer.Ordinal)) + "|" + request.UserName + "|" + actionKey;
+            if (!_mayRun.TryGetValue(cacheKey, out var may))
+            {
+                var decided = await actionExecutor.AccessAsync(actionKey, new ActionInvocation(new Dictionary<string, string?>(), request.Culture, request.Roles, request.UserName), request.AppKey, ct);
+                _mayRun[cacheKey] = may = decided is not (ActionAccess.Forbidden or ActionAccess.Denied);
+            }
+            if (!may) options.Remove(name);
         }
     }
 
@@ -423,6 +459,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             }
             var options = RuntimeValues.Substitute(PEMS.UI.Abstractions.ComponentSettings.Options(instance), request) as JsonObject ?? new JsonObject();   // SCRUM-1217: settings, then inputs
             await KeepPermittedActionsAsync(options, request, ct);   // SCRUM-1270
+            await KeepRunnableActionAddressesAsync(options, request, ct);   // SCRUM-1294: no post the run would refuse
             Observe(id, instance, options, null);   // SCRUM-1283
             if (options.ContainsKey(ComponentLook.LegacyVariant))
                 ComponentLook.ReadLegacy(options, ComponentManifestCatalog.Declares(catalog.Get(component), ComponentLook.LegacyVariant));   // SCRUM-1024: a legacy type is the variant

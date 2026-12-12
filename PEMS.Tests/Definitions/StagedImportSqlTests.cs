@@ -267,10 +267,14 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
             => Task.FromResult<IReadOnlyList<PublishedDefinition>>(definitions.Where(d => d.Kind == kind).ToList());
     }
 
-    private sealed class Access : IDefinitionAccess
+    /// <summary>Every definition open to the test user; SCRUM-1310: or the answer of <see cref="May"/> when a test sets it (the roles that hold a permission).</summary>
+    private sealed class Access(StagedImportSqlHarness h) : IDefinitionAccess
     {
-        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(true);
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(h.May(permission, roles));
     }
+
+    /// <summary>SCRUM-1310: whether roles hold a permission (null: no permission needed); every permission by default.</summary>
+    public Func<string?, IReadOnlyCollection<string>, bool> May { get; set; } = (_, _) => true;
 
     private sealed class Guard : IUploadGuard
     {
@@ -291,9 +295,10 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
         var services = new ServiceCollection()
             .AddScoped(_ => PemsDbContextFactory.CreateSqlServerOrThrow())
             .AddSingleton<IDefinitionStore>(new Store(_definitions))
-            .AddSingleton<IDefinitionAccess>(new Access())
+            .AddSingleton<IDefinitionAccess>(new Access(this))
             .AddSingleton<IFileStorageService>(new Files())
             .AddScoped<RecordTypeRegistry>();
+        foreach (var rowGrant in ShippedKinds.RowGrantSources()) services.AddSingleton(rowGrant);   // SCRUM-1310: who reads the staged batches and rows
         foreach (var step in steps) services.AddSingleton(step);
         _provider = services.BuildServiceProvider();
     }
@@ -311,6 +316,10 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
         await RecordSchemaApplier.ApplyAsync(scope.ServiceProvider);   // makes the target table and adds the v2 columns to the staged-import tables
         return h;
     }
+
+    /// <summary>SCRUM-1310: publishes <paramref name="stage"/> as the <c>record.import.stage</c> action <paramref name="key"/> (the import profile the read grant lists).</summary>
+    public void PublishStage(string key, JsonObject stage)
+        => _definitions.Add(new PublishedDefinition("action", key, "core", 1, new JsonObject { ["kind"] = "handler", ["handler"] = StagedImportStageAction.HandlerKey, ["parameters"] = stage.DeepClone() }.ToJsonString(), "h-" + key));
 
     /// <summary>The stage parameters of the throwaway target with <paramref name="properties"/> (JSON properties).</summary>
     public JsonObject Profile(string properties)

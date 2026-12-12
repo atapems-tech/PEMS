@@ -17,9 +17,33 @@ namespace PEMS.Web.Definitions;
 //   { "roles": ["Docs.Reader"], "where": { "exists": { "model": "docs.recipient", "match": { "letter": "id" }, "user": "user", "where": { "role": "Lead" } } } }
 // a row is seen when a row of docs.recipient points to it (each match entry: member field = this row's field), names the user in its user field (a user field: the user name) and, with the
 // optional where (E2 IB3's rank gate), holds those values. No user, or a member model that is missing at start (Problems), sees no row.
+// SCRUM-1310: the object form may also name a grant, a row gate keyed by a right that a named source resolves for the user's roles:
+//   "rowAccess": { "default": "none", "rules": [ { "roles": ["SystemAdmin"] } ], "grant": { "field": "profileKey", "source": "staged-import.read" } }
+//   "rowAccess": { "default": "none", "rules": [ { "roles": ["SystemAdmin"] } ], "grant": { "field": "batchId", "through": "profileKey", "source": "staged-import.read" } }
+// A user also sees a row whose field (or, with through, the field of the row its lookup points to) holds one of the values the source (IRowGrantSource) grants the user. The values
+// are asked once per read (BindAsync, in the read gate and the write gate, so the gate and the run decide alike); a type that is not bound sees no granted row (fail closed).
 
 /// <summary>One row access rule: the roles it is for, and the condition (field to value, "$user", or { "in": [...] }); no condition = every row.</summary>
 public sealed record RowAccessRule(IReadOnlyList<string> Roles, JsonObject? Where);
+
+/// <summary>SCRUM-1310: the grant of a row access: the row's <paramref name="Field"/> (a lookup when <paramref name="Through"/> names a field of its target) and the source of the granted values.</summary>
+public sealed record RowAccessGrant(string Field, string Source, string? Through);
+
+/// <summary>SCRUM-1310: a grant bound to one user: the values the source granted, and the target type of a grant through a lookup (null when missing: no row).</summary>
+public sealed record RowAccessGranted(IReadOnlyList<string> Values, RecordType? Through);
+
+/// <summary>
+/// SCRUM-1310: a source of granted values for a row access grant, registered by name. It answers the values of the grant's field whose rows the roles may see, with the same check the
+/// runs over those rows use. It never widens a type that does not name it.
+/// </summary>
+public interface IRowGrantSource
+{
+    /// <summary>The name a grant's <c>source</c> uses.</summary>
+    string Name { get; }
+
+    /// <summary>The granted values for <paramref name="roles"/>; empty for none. <paramref name="services"/> is the scope of the read.</summary>
+    Task<IReadOnlyCollection<string>> GrantedAsync(IServiceProvider services, IReadOnlyCollection<string> roles, CancellationToken ct);
+}
 
 public static class RecordRowAccess
 {
@@ -30,6 +54,7 @@ public static class RecordRowAccess
     public const string UserDisciplines = "$userDisciplines";
     public const string Exists = "exists";
     public const int MaxMatch = 3;
+    public const int MaxGrantValues = 500;
 
     /// <summary>SCRUM-1032: the rules of the array form, or the "rules" of the object form.</summary>
     private static JsonNode? RulesNode(JsonNode? node) => node is JsonObject o ? o["rules"] : node;
@@ -43,6 +68,12 @@ public static class RecordRowAccess
             ? rules.OfType<JsonObject>().Select(r => new RowAccessRule(EntityJson.Names(r["roles"]).ToList(), r["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null)).ToList()
             : null;
 
+    /// <summary>SCRUM-1310: the grant of the object form (<c>{ field, source, through }</c>), or null.</summary>
+    public static RowAccessGrant? ParseGrant(JsonNode? node)
+        => node is JsonObject o && o["grant"] is JsonObject g && EntityJson.Str(g["field"]) is { } field && EntityJson.Str(g["source"]) is { } source
+            ? new RowAccessGrant(field, source, EntityJson.Str(g["through"]))
+            : null;
+
     /// <summary>The definition check of <c>rowAccess</c>; <paramref name="type"/> is the record type parsed from the same payload (its fields and system columns).</summary>
     public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
     {
@@ -50,8 +81,9 @@ public static class RecordRowAccess
         var root = "/rowAccess";
         if (node is JsonObject form)   // SCRUM-1032: { "default": "none" | "all", "rules": [ ... ] }
         {
-            foreach (var p in form) if (p.Key is not ("default" or "rules")) errors.Add(new($"{root}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of rowAccess."));
+            foreach (var p in form) if (p.Key is not ("default" or "rules" or "grant")) errors.Add(new($"{root}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of rowAccess."));
             if (form["default"] is { } d && EntityJson.Str(d) is not ("none" or "all")) errors.Add(new($"{root}/default", "wrong-type", "Def_Err_Type", "default is \"none\" or \"all\"."));
+            if (form["grant"] is { } grantNode) ValidateGrant(grantNode, type, $"{root}/grant", errors);   // SCRUM-1310
             root += "/rules";
         }
         if (RulesNode(node) is not JsonArray rules || rules.Count == 0) { errors.Add(new(root, "wrong-type", "Def_Err_Type", "rowAccess is a list of rules { roles, where }, or { default, rules }.")); return; }
@@ -81,6 +113,22 @@ public static class RecordRowAccess
                     errors.Add(new($"{at}/where/{name}", "wrong-type", "Def_Err_Type", $"An in list is {{ \"in\": [ 1 to {MaxInValues} values ] }}."));
             }
         }
+    }
+
+    /// <summary>
+    /// SCRUM-1310: the check of a grant: <c>field</c> a field of the type, <c>source</c> the name of a grant source (lowercase slugs joined by dots), and the optional <c>through</c> a field
+    /// name of the target of <c>field</c>, which is then a lookup. Whether the target has that field is checked when the grant is bound (missing = no row).
+    /// </summary>
+    private static void ValidateGrant(JsonNode node, RecordType type, string at, List<DefinitionFieldError> errors)
+    {
+        if (node is not JsonObject grant) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "grant is { field, source, through }.")); return; }
+        foreach (var p in grant) if (p.Key is not ("field" or "source" or "through")) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of grant."));
+        var granted = RecordFields.Of(type, EntityJson.Str(grant["field"]));
+        if (granted is null) errors.Add(new($"{at}/field", "unknown-field", "Def_Err_UnknownField", "field is a field of the record type."));
+        if (EntityJson.Str(grant["source"]) is not { Length: > 0 } source || !source.Split('.').All(Slug.IsValid))
+            errors.Add(new($"{at}/source", "required", "Def_Err_Required", "source names a grant source (lowercase slugs joined by dots)."));
+        if (grant["through"] is { } through && (!RecordSql.IsName(EntityJson.Str(through)) || granted is not { Type: "lookup" }))
+            errors.Add(new($"{at}/through", "wrong-type", "Def_Err_Type", "through names a field of the target of field, which is then a lookup."));
     }
 
     /// <summary>
@@ -153,7 +201,7 @@ public static class RecordRowAccess
     {
         if (type.RowAccess is not { } rules) return null;
         var mine = rules.Where(r => r.Roles.Any(role => roles.Contains(role, StringComparer.OrdinalIgnoreCase))).ToList();
-        if (mine.Count == 0) return type.RowAccessDefaultAll ? null : "1 = 0";   // SCRUM-1032: default all opens every row
+        if (mine.Count == 0) return type.RowAccessDefaultAll ? null : GrantCondition(type, param) ?? "1 = 0";   // SCRUM-1032: default all opens every row; SCRUM-1310: else the granted rows
         if (mine.Any(r => r.Where is null || r.Where.Count == 0)) return null;
         var any = new List<string>();
         foreach (var rule in mine)
@@ -190,8 +238,57 @@ public static class RecordRowAccess
             }
             any.Add("(" + string.Join(" AND ", all) + ")");
         }
+        if (GrantCondition(type, param) is { } granted) any.Add(granted);   // SCRUM-1310: or a granted row
         return "(" + string.Join(" OR ", any) + ")";
     }
+
+    /// <summary>
+    /// SCRUM-1310: the condition of the rows the grant of <paramref name="type"/> lets the bound user see, or null when the type names no grant. "1 = 0" when the type is not bound to the user
+    /// (<see cref="BindAsync"/>), nothing is granted, or a field or the lookup's target is missing (fail closed).
+    /// </summary>
+    private static string? GrantCondition(RecordType type, Func<object?, string> param)
+    {
+        if (type.RowGrant is not { } grant) return null;
+        if (type.RowGranted is not { Values.Count: > 0 } granted || RecordFields.Of(type, grant.Field) is not { } field) return "1 = 0";
+        var on = type;
+        var compared = field;
+        if (grant.Through is not null)
+        {
+            if (field.Type != "lookup" || granted.Through is not { } target || RecordFields.Of(target, grant.Through) is not { } throughField) return "1 = 0";
+            on = target;
+            compared = throughField;
+        }
+        var values = granted.Values.Select(v => RecordValues.Convert(compared, v, null)).Where(v => v is not null and not EntityJson.NotConvertible).ToList();
+        if (values.Count == 0) return "1 = 0";
+        var inList = string.Join(", ", values.Select(param));
+        var column = RecordSql.Column(type, grant.Field);
+        return ReferenceEquals(on, type)
+            ? $"({column} IN ({inList}))"
+            : $"({column} IN (SELECT g_t.{RecordSql.Sys(on, "id")} FROM {RecordSql.Quoted(on.Key)} g_t WHERE g_t.{RecordSql.Column(on, grant.Through!)} IN ({inList})))";
+    }
+
+    /// <summary>
+    /// SCRUM-1310: <paramref name="type"/> bound to the user: when its row access names a grant, the values its source grants <paramref name="roles"/> (at most <see cref="MaxGrantValues"/>)
+    /// and the target of a grant through a lookup. A type without a grant, or one already bound, comes back as it is. An unknown source grants nothing (no row).
+    /// </summary>
+    public static async Task<RecordType> BindAsync(IServiceProvider services, RecordType type, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        if (type.RowGrant is not { } grant || type.RowGranted is not null) return type;
+        var source = services.GetServices<IRowGrantSource>().FirstOrDefault(s => string.Equals(s.Name, grant.Source, StringComparison.Ordinal));
+        var values = source is null ? new List<string>() : (await source.GrantedAsync(services, roles, ct)).Distinct(StringComparer.Ordinal).Take(MaxGrantValues).ToList();
+        RecordType? through = null;
+        if (grant.Through is not null && RecordFields.Of(type, grant.Field) is { Type: "lookup", Target: { } target })
+            through = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(target, ct);
+        return type with { RowGranted = new RowAccessGranted(values, through) };
+    }
+
+    /// <summary>
+    /// SCRUM-1310: whether the row access can show the user any row: false only for a bound type with a grant when no rule is for the user's roles, the type does not open every row, and
+    /// nothing is granted. The read gate refuses then, so a data source over the type is closed, not empty.
+    /// </summary>
+    public static bool Reaches(RecordType type, IReadOnlyCollection<string> roles)
+        => type.RowGrant is null || type.RowAccessDefaultAll || type.RowGranted is { Values.Count: > 0 }
+            || (type.RowAccess ?? []).Any(r => r.Roles.Any(role => roles.Contains(role, StringComparer.OrdinalIgnoreCase)));
 
     /// <summary>Adds the condition to a record filter (nothing when the user may see every row).</summary>
     internal static void Apply(RecordFilter filter, RecordType type, IReadOnlyCollection<string> roles, string? userName)

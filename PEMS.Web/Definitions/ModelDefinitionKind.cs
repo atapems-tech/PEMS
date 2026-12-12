@@ -151,7 +151,9 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         // SCRUM-1302 (A7): a model may adopt a catalog entity's dbo table
         if (root["adopt"] is not null)
             ModelAdoptions.Validate(root, fields.OfType<JsonObject>().Where(f => Slug.IsValid(KindChecks.Str(f["slug"]))).GroupBy(f => KindChecks.Str(f["slug"])!, StringComparer.Ordinal)
-                .ToDictionary(g => g.Key, g => KindChecks.Str(g.First()["type"]), StringComparer.Ordinal), catalog ?? PlatformCatalog.Value, errors);
+                .ToDictionary(g => g.Key, g => KindChecks.Str(g.First()["type"]), StringComparer.Ordinal), catalog ?? PlatformCatalog.Value, errors,
+                fields.OfType<JsonObject>().Where(f => Slug.IsValid(KindChecks.Str(f["slug"])) && ModelReferences.TargetsOf(f) is not null).GroupBy(f => KindChecks.Str(f["slug"])!, StringComparer.Ordinal)
+                    .ToDictionary(g => g.Key, g => ModelReferences.TargetsOf(g.First())!, StringComparer.Ordinal));   // SCRUM-1302 (A8): the targets of a reference on two columns
         ModelSingletons.Validate(root, errors);   // SCRUM-1302 (A12)
         ModelRights.Validate(root, errors);   // SCRUM-1302 (G-CE)
         ModelSystemTables.Validate(root, errors);   // SCRUM-1302 (SCRUM-1292)

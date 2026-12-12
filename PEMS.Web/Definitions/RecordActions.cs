@@ -95,6 +95,7 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
         if (targets.Any(t => (type.Field(t) is null && t != RecordSql.SystemName(type, "isActive")) || type.Field(t)?.Rollup is not null)) return (null, GateResult.Stop(NotSetUp()));   // SCRUM-35: the engine writes a rollup; SCRUM-1258: is-active in a model
         if (ModelSystemTables.Refuse(type) is { } kept) return (null, GateResult.Deny(kept));   // SCRUM-1302 (SCRUM-1292): users only read a system model
         if (!await RecordAccess.CanWriteAsync(services, type, PermissionOf(type), invocation.Roles, ct)) return (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
+        type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);   // SCRUM-1310: the row grant of the user, for the row checks of the run
         return (type, await GateMoreAsync(services, type, p, invocation, ct));
     }
 
@@ -464,6 +465,7 @@ public sealed class RecordFormLoader(IServiceScopeFactory scopes, IHttpContextAc
         using var scope = ActionScope.Open(scopes);
         var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(source["recordType"]), ct);
         if (type is null || !await RecordAccess.CanReadAsync(scope.ServiceProvider, type, roles, ct)) return null;
+        type = await RecordRowAccess.BindAsync(scope.ServiceProvider, type, roles, ct);   // SCRUM-1310: the row grant of the user
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var row = await RecordFields.RowAsync(db, type, rowId, ct);
         if (row is null || !await RecordRowAccess.CanSeeAsync(db, type, rowId, roles, http?.HttpContext?.User.Identity?.Name, ct)) return null;   // SCRUM-1005

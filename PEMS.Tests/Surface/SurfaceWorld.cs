@@ -93,6 +93,7 @@ internal sealed class SurfaceWorld : IDisposable
             .AddSingleton<PEMS.Application.Interfaces.IRoleModuleActionService>(new RoleModuleActionService(Db, accessControl))
             .AddSingleton<PEMS.Application.Interfaces.INavigationMenuService>(new NavigationMenuService(Db, new MemoryCache(new MemoryCacheOptions())))
             .AddSingleton(_ => new DataSourceExecutor(Store, Access, GridProviders!));
+        foreach (var rowGrant in ShippedKinds.RowGrantSources()) services.AddSingleton(rowGrant);   // SCRUM-1310: the row grants of the app (staged import batches and rows)
         _scope = services.BuildServiceProvider();
         var scopes = _scope.GetRequiredService<IServiceScopeFactory>();
 

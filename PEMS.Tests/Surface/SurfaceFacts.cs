@@ -136,6 +136,7 @@ internal static class SurfaceFacts
             ["rules"] = Node(type.Rules),
             ["rowAccess"] = Node(type.RowAccess),
             ["rowAccessDefaultAll"] = type.RowAccessDefaultAll ? true : null,
+            ["rowGrant"] = Node(type.RowGrant),   // SCRUM-1310: the row gate keyed by a granted right
             ["reminders"] = Node(type.Reminders),
             ["search"] = Node(type.Search),
             // who may read and write: the permissions and table-wide roles the record engine checks (RecordAccess); which roles hold a permission is the roles section's
