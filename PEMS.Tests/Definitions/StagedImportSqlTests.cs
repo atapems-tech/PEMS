@@ -212,6 +212,25 @@ public sealed class StagedImportSqlTests
         Assert.Equal("3", ws.Cell(2, 1).GetString());
     }
 
+    [Fact]
+    public async Task The_avl_commit_writes_the_same_rows_through_RecordWrites()
+    {
+        // SCRUM-1305 (IA6): the commit writes through the record write pipeline of a form: the field default and the unique field apply, and a refused row is skipped and counted
+        var tool = Tool.Replace("""{ "name": "name", "type": "text", "maxLength": 100, "required": true,""", """{ "name": "name", "type": "text", "maxLength": 100, "required": true, "unique": true,""", StringComparison.Ordinal)
+            .Replace("""{ "name": "type", "type": "text", "maxLength": 40,""", """{ "name": "type", "type": "text", "maxLength": 40, "default": "General",""", StringComparison.Ordinal);
+        await using var h = await StagedImportSqlHarness.StartAsync(tool);
+        var p = h.Profile(Columns + """, "identityKey": ["tag"] """);
+        var batch = await h.StageAsync(p, "Tag,Name\nT1,Same\nT2,Same\nT3,Other\n");
+
+        var commit = await h.CommitAsync(p, batch);
+
+        Assert.True(commit.Ok);
+        Assert.Equal(("2", "1"), (commit.Returned!["committed"], commit.Returned["skipped"]));
+        Assert.Equal(["Same", "Other"], await h.ColumnAsync("name"));
+        Assert.Equal(["General", "General"], await h.ColumnAsync("type"));
+        Assert.Equal("Committed", await h.BatchAsync(batch, "status"));
+    }
+
     /// <summary>A commit step that counts the target rows it can see and refuses the tag <c>BAD</c>.</summary>
     private sealed class CheckStep : IImportStep
     {

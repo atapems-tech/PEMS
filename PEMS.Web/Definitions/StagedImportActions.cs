@@ -711,8 +711,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
         var keys = StagedImportStageAction.IdentityField(target) is { } identityName
             ? await StagedImportStageAction.LoadExistingKeysAsync(db, target, [identityName], new Dictionary<string, object?>(), ct)
             : (await StagedImportStageAction.ExistingAsync(db, target, p, new Dictionary<string, object?>(), ct)).Keys.ToHashSet(StringComparer.Ordinal);
-        var settingsKeys = target.Fields.Select(f => f.Compute is null ? null : f.ComputeSettings).OfType<string>().ToList();
-        var settings = settingsKeys.Count == 0 ? null : await RecordRules.SettingsAsync(services, db, settingsKeys, ct);
+        var flow = await ModelFlows.ForAsync(services, target, ct);   // SCRUM-1305 (IA6): a model with a workflow starts its rows in the initial status, as a form does
         var splitField = EntityJson.Str((p["split"] as JsonObject)?["field"]);
 
         await using var own = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;
@@ -802,6 +801,12 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
             return converted;
         }
 
+        // SCRUM-1305 (IA6): the reason of a refused write: its form error, else its first field error with the field
+        static TranslatableText ReasonOf(ActionOutcome refused)
+            => refused.FormError ?? (refused.FieldErrors is { Count: > 0 } fieldErrors && fieldErrors.First() is var fe
+                ? TranslatableText.Of(("en", fe.Key + ": " + fe.Value.Resolve(CultureInfo.GetCultureInfo("en"))), ("fa", fe.Key + ": " + fe.Value.Resolve(CultureInfo.GetCultureInfo("fa"))))
+                : TranslatableText.Of(("en", "The row was not written."), ("fa", "ردیف ثبت نشد.")));
+
         Task MarkAsync(int stagedId, int targetId)
             => RecordDb.ExecuteAsync(db,
                 $"UPDATE {RecordSql.Quoted(StagedImportStageAction.RowRecordType)} SET [CommittedRecordId] = @p0, [UpdatedAtUtc] = SYSUTCDATETIME(), [UpdatedBy] = @p1 WHERE [Id] = @p2;",
@@ -821,11 +826,8 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
                     ? (object?)pid
                     : splitField is null ? null : await RecordDb.ScalarAsync(db,
                         $"SELECT TOP 1 {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {RecordSql.Column(target, splitField)} = @p0 ORDER BY {RecordSql.Sys(target, "id")};", [parentCode], ct);
-            if (RecordComputed.Apply(target, targetRow, user, DateTime.Today, settings) is { } bad)
-                return Msg($"{bad}: the value could not be worked out.", $"{bad}: مقدار محاسبه نشد.");
-            if (await RecordRules.CheckAsync(services, db, target, targetRow, null, user, ct) is { } broken) return RecordRules.MessageOf(broken);
-
-            await RecordCreateAction.InsertAsync(db, target, targetRow, user, ct);
+            // SCRUM-1305 (IA6): the record write pipeline of a form (defaults, compute, required, rules, unique, numbering, history), in this commit's transaction; the rollups once at the end
+            if (await RecordWrites.CreateRowAsync(services, db, target, targetRow, user, invocation.Roles, null, flow, null, rollups: false, ct) is { } refused) return ReasonOf(refused);
             var newId = Convert.ToInt32(targetRow["id"], CultureInfo.InvariantCulture);
             await MarkAsync(stagedId, newId);
             if (idKey.Length > 0) { keys.Add(idKey); unit.Keys.Add(idKey); }
@@ -846,25 +848,14 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
             }
             var id = Convert.ToInt32(tid, CultureInfo.InvariantCulture);
             var changes = Converted(StagedImportCommit.StagedRow.ChangesOf(sr["resolvedJson"] as string));
+            changes.Remove("id");
+            // SCRUM-1305 (IA6): the update pipeline of a form (required of the changed fields, compute, rules, unique, rollups), in this commit's transaction
+            if (await RecordWrites.UpdateAsync(services, db, target, id, current, changes, user, ct) is { } refused) return ReasonOf(refused);
             var merged = new Dictionary<string, object?>(current, StringComparer.Ordinal);
             foreach (var (k, v) in changes) merged[k] = v;
-            if (RecordComputed.Apply(target, merged, user, DateTime.Today, settings) is { } bad)
-                return Msg($"{bad}: the value could not be worked out.", $"{bad}: مقدار محاسبه نشد.");
-            foreach (var f in target.Fields.Where(f => f.Compute is not null)) changes[f.Name] = merged[f.Name];
-            if (await RecordRules.CheckAsync(services, db, target, merged, id, user, ct) is { } broken) return RecordRules.MessageOf(broken);
-            var parameters = new List<object?> { user, id };
-            var sets = new List<string> { RecordSql.Sys(target, "updatedAtUtc") + " = SYSUTCDATETIME()", RecordSql.Sys(target, "updatedBy") + " = @p0" };
-            foreach (var (name, value) in changes.Where(c => c.Key != "id"))
-            {
-                parameters.Add(value);
-                sets.Add($"{RecordSql.Column(target, name)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}");
-            }
-            await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(target.Key)} SET {string.Join(", ", sets)} WHERE {RecordSql.Sys(target, "id")} = @p1;", parameters, ct);
             await MarkAsync(stagedId, id);
             unit.Ids[stagedId] = id;
             unit.Updated++;
-            unit.Written.Add(current);
-            unit.Written.Add(merged);
             unit.Committed.Add(new ImportStepRow(stagedId, null, Convert.ToInt32(sr["sourceRowNumber"] ?? sr["rowNumber"], CultureInfo.InvariantCulture), merged, id));
             return null;
         }
