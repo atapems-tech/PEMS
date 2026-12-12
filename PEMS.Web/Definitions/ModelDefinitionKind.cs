@@ -21,9 +21,9 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
 
     public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { "text", "number", "decimal", "date", "datetime", "bool", "user", "file", "choice", "status", "lookup", "reference" };
 
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy", "unique", "adopt" };
+    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system" };
     private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal)
-        { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering", "filter", "targetLabel", "requireActive", "profile", "maxFileMb", "format", "images", "rank", "targets" };
+        { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering", "filter", "targetLabel", "requireActive", "profile", "maxFileMb", "format", "images", "rank", "targets", "tree", "maxDepth" };
     private static readonly HashSet<string> ChoiceProperties = new(StringComparer.Ordinal) { "slug", "title" };
     private static readonly HashSet<string> IndexProperties = new(StringComparer.Ordinal) { "fields", "unique" };
 
@@ -76,6 +76,12 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
                 errors.Add(new(at + "/images", "wrong-type", "Def_Err_Type", Both("images is true or false, on a field of format html.", "images مقدار true یا false است، روی فیلد با format html.")));
             if (f["rank"] is not null && type != "decimal")
                 errors.Add(new(at + "/rank", "wrong-type", "Def_Err_Type", Both("rank belongs to a decimal field.", "rank متعلق به فیلد اعشاری است.")));
+            // SCRUM-1302 (E1-A7, A11): tree (a bool on a lookup; the start check holds it to the model itself) and its maxDepth (2 to 50, with tree only)
+            if (f["tree"] is { } tree && (type != "lookup" || entityTarget || tree is not JsonValue tv || !tv.TryGetValue<bool>(out _)))
+                errors.Add(new(at + "/tree", "wrong-type", "Def_Err_Type", Both("tree is true or false, on a lookup of the model to itself.", "tree مقدار true یا false است، روی فیلد ارجاعیِ مدل به خودش.")));
+            if (f["maxDepth"] is { } maxDepth && (f["tree"] is not JsonValue treeOn || !treeOn.TryGetValue<bool>(out var isTree) || !isTree
+                                                  || maxDepth is not JsonValue mv || !mv.TryGetValue<int>(out var depth) || depth is < RecordTrees.MinDepth or > RecordTrees.MaxDepth))
+                errors.Add(new(at + "/maxDepth", "out-of-range", "Def_Err_Range", Both($"maxDepth is a whole number from {RecordTrees.MinDepth} to {RecordTrees.MaxDepth}, with tree.", $"maxDepth عددی صحیح از {RecordTrees.MinDepth} تا {RecordTrees.MaxDepth} است، همراه tree.")));
             // SCRUM-1302 (E1-A1): requireActive, a bool on a lookup to a model (the target row must exist and be active when the value is set or changed)
             if (f["requireActive"] is { } requireActive && (type != "lookup" || entityTarget || requireActive is not JsonValue rav || !rav.TryGetValue<bool>(out _)))
                 errors.Add(new(at + "/requireActive", "wrong-type", "Def_Err_Type", Both("requireActive is true or false, on a lookup to a model.", "requireActive مقدار true یا false است، روی فیلد ارجاعی به یک مدل.")));
@@ -146,6 +152,9 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         if (root["adopt"] is not null)
             ModelAdoptions.Validate(root, fields.OfType<JsonObject>().Where(f => Slug.IsValid(KindChecks.Str(f["slug"]))).GroupBy(f => KindChecks.Str(f["slug"])!, StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => KindChecks.Str(g.First()["type"]), StringComparer.Ordinal), catalog ?? PlatformCatalog.Value, errors);
+        ModelSingletons.Validate(root, errors);   // SCRUM-1302 (A12)
+        ModelRights.Validate(root, errors);   // SCRUM-1302 (G-CE)
+        ModelSystemTables.Validate(root, errors);   // SCRUM-1302 (SCRUM-1292)
         RecordTypeKind.ValidateUnique(root["unique"], parsed, errors);   // SCRUM-1284: the unique rules over several fields (system columns included), as a record type's
         ModelLegacy.Validate(root["legacy"], fields.OfType<JsonObject>().Select(f => (Slug: KindChecks.Str(f["slug"]), Type: KindChecks.Str(f["type"]))).Where(f => f.Slug is not null)
             .GroupBy(f => f.Slug!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Type, StringComparer.Ordinal), errors);

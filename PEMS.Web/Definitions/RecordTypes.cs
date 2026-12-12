@@ -82,6 +82,9 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// <summary>SCRUM-1302 (A8): the targets of a polymorphic reference (models m.x and platform entities entity:Name; <see cref="ModelReferences"/>); null for every other field.</summary>
     public IReadOnlyList<string>? Targets { get; init; }
 
+    /// <summary>SCRUM-1302 (A11): the most levels of a <c>tree</c> lookup (its parent field; <see cref="RecordTrees"/>); null for every other field.</summary>
+    public int? TreeDepth { get; init; }
+
     /// <summary>SCRUM-1302 (A13, E2 IB7): the format of a text field; <c>html</c> (<see cref="RecordHtml.Format"/>) is rich text, cleaned on every write (<see cref="RecordHtml.Clean(PEMS.Application.Interfaces.IRichTextSanitizerService, string?)"/>).</summary>
     public string? Format { get; init; }
 
@@ -148,6 +151,12 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1302 (A7): the dbo table of a platform entity a model adopts (<see cref="ModelAdoption"/>); null for a model with a table of its own and for a record type.</summary>
     public ModelAdoption? Adopt { get; init; }
 
+    /// <summary>SCRUM-1302 (A12): a singleton settings model (<see cref="ModelSingletons"/>): one active row.</summary>
+    public bool Singleton { get; init; }
+
+    /// <summary>SCRUM-1302 (SCRUM-1292): a model the engine keeps (<see cref="ModelSystemTables"/>): users only read it.</summary>
+    public bool System { get; init; }
+
     /// <summary>SCRUM-1258: a model of the redesign (see <see cref="Module"/>).</summary>
     public bool IsModel => Module is not null;
 
@@ -208,7 +217,8 @@ public sealed class RecordTypeKind : IDefinitionKind
             if (f["required"] is { } req && !Bool(req).HasValue) errors.Add(new($"{at}/required", "wrong-type", "Def_Err_Type", "required is true or false."));
             ValidateUniqueField(f, at, errors);   // SCRUM-1284: shared with the model kind
             // SCRUM-1006: or a platform entity of the catalog, "entity:Department"
-            if (type == "lookup" && (EntityJson.Str(f["target"]) is not { } target || !(RecordSql.TypeKey.IsMatch(target) || RecordEntityLookups.EntityTarget.IsMatch(target)))) errors.Add(new($"{at}/target", "required", "Def_Err_Required", "A lookup field names the record type it points to, or entity:{Name} for a platform entity (target)."));
+            // SCRUM-1302 (G-LK): or a model (m.x), read by the same engine through the registry
+            if (type == "lookup" && (EntityJson.Str(f["target"]) is not { } target || !(RecordSql.IsTypeKey(target) || RecordEntityLookups.EntityTarget.IsMatch(target)))) errors.Add(new($"{at}/target", "required", "Def_Err_Required", "A lookup field names the record type or model (module.model) it points to, or entity:{Name} for a platform entity (target)."));
             if (type != "lookup" && f["target"] is not null) errors.Add(new($"{at}/target", "wrong-type", "Def_Err_Type", "target is for a lookup field."));
             if (type == "choice" && (EntityJson.Str(f["list"]) is not { } list || list.Length is 0 or > 80)) errors.Add(new($"{at}/list", "required", "Def_Err_Required", "A choice field names its value list (list)."));
             if (type != "choice" && f["list"] is not null) errors.Add(new($"{at}/list", "wrong-type", "Def_Err_Type", "list is for a choice field."));
@@ -268,7 +278,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         var refs = new List<DefinitionRef>();
         foreach (var f in fields.OfType<JsonObject>())
         {
-            if (EntityJson.Str(f["target"]) is { } target && RecordEntityLookups.EntityName(target) is null) refs.Add(new("record-type", target, "lookup"));
+            if (EntityJson.Str(f["target"]) is { } target && RecordEntityLookups.EntityName(target) is null) refs.Add(new(RecordSql.IsModelKey(target, out _, out _) ? SlugKinds.Model : "record-type", target, "lookup"));   // SCRUM-1302 (G-LK): a model target
             if (EntityJson.Str(f["workflow"]) is { } workflow) refs.Add(new("workflow", workflow, "status"));
             if (EntityJson.Str(f["list"]) is { } list) refs.Add(new("reference-data", list, "choice"));
         }
@@ -660,6 +670,10 @@ public static class ModelRecords
         return (rules ?? []).Concat(filtered.Select(f => FilterRule(f, titles))).ToList();
     }
 
+    /// <summary>SCRUM-1302 (A12): a singleton's counts rule after the others.</summary>
+    private static IReadOnlyList<RecordRule>? WithSingletonRule(IReadOnlyList<RecordRule>? rules, JsonObject root, string key)
+        => ModelSingletons.IsSingleton(root) ? (rules ?? []).Append(ModelSingletons.Rule(key)).ToList() : rules;
+
     public static RecordType Parse(string module, string model, JsonObject root)
     {
         static bool? Bool(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) ? b : null;
@@ -672,7 +686,7 @@ public static class ModelRecords
         {
             var slug = EntityJson.Str(f["slug"]);
             var type = EntityJson.Str(f["type"]) ?? "text";
-            if (!Slug.IsValid(slug) || Slug.IsReserved(SlugKinds.Field, slug!) || Bool(f["retired"]) == true || !RecordTypeKind.FieldTypes.Contains(type)) continue;
+            if (!Slug.IsValid(slug) || Slug.IsReserved(SlugKinds.Field, slug!) || Bool(f["retired"]) == true || !(RecordTypeKind.FieldTypes.Contains(type) || type == ModelReferences.Type)) continue;   // SCRUM-1302 (A8): a model's reference too
             if (fields.Any(x => x.Name == slug)) continue;
             var choices = (f["choices"] as JsonArray)?.OfType<JsonObject>()
                 .Select(c => (Slug: EntityJson.Str(c["slug"]), Title: c["title"] as JsonObject))
@@ -698,6 +712,8 @@ public static class ModelRecords
                     RequireActive = type == "lookup" && f["requireActive"] is JsonValue ra && ra.TryGetValue<bool>(out var requireActive) && requireActive,   // SCRUM-1302 (E1-A1)
                     TargetLabel = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null || type == ModelReferences.Type ? EntityJson.Str(f["targetLabel"]) : null,   // SCRUM-1302 (E1-A9 part a, A8)
                     Targets = ModelReferences.TargetsOf(f),   // SCRUM-1302 (A8)
+                    TreeDepth = type == "lookup" && f["tree"] is JsonValue tv && tv.TryGetValue<bool>(out var tree) && tree
+                        ? (f["maxDepth"] is JsonValue dv && dv.TryGetValue<int>(out var depth) ? depth : RecordTrees.DefaultDepth) : null,   // SCRUM-1302 (A11)
                     // SCRUM-1302 (E1-A8): a cascading lookup (target field to own field); the own fields are checked below
                     Filter = type == "lookup" && f["filter"] is JsonObject filter
                         ? filter.Where(e => Slug.IsValid(e.Key) && Slug.IsValid(EntityJson.Str(e.Value)) && EntityJson.Str(e.Value) != slug).Take(ModelDefinitionKind.MaxFilters)
@@ -720,13 +736,17 @@ public static class ModelRecords
         // SCRUM-1260: the save rules, the global search and the daily reminders of a model, as a record type's; a hit and a reminder open the model's detail /m/x/{id} unless they say otherwise
         var detail = Address(module, model) + "/{id}";
         // SCRUM-1270: a model deletes with its own permission m.x.delete, and limits the rows a role sees with rowAccess, as a record type does
-        return new RecordType(Slug.Address(module, model), fields, titleField, read, write, write, Permission(module, model, "delete"), null, null)
+        var rights = ModelRights.Of(root);   // SCRUM-1302 (G-CE): create and edit may have their own permissions
+        return new RecordType(Slug.Address(module, model), fields, titleField, read, ModelRights.Permission(module, model, ModelRights.Create, rights), ModelRights.Permission(module, model, ModelRights.Edit, rights),
+            Permission(module, model, "delete"), null, null)
         {
             Module = module,
             Adopt = ModelAdoption.Parse(root["adopt"]),   // SCRUM-1302 (A7)
+            Singleton = ModelSingletons.IsSingleton(root),   // SCRUM-1302 (A12)
+            System = ModelSystemTables.IsSystem(root),   // SCRUM-1302 (SCRUM-1292)
             RowAccess = RecordRowAccess.Parse(root["rowAccess"]),
             RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]),
-            Rules = WithFilterRules(RecordRules.Parse(root["rules"]), fields, titles),   // SCRUM-1302: the rules of the cascading lookups after the model's own
+            Rules = WithSingletonRule(WithFilterRules(RecordRules.Parse(root["rules"]), fields, titles), root, Slug.Address(module, model)),   // SCRUM-1302: the rules of the cascading lookups after the model's own; A12: the singleton's
             Search = RecordSearch.Parse(root["search"], titleField, detail),
             Reminders = RecordReminders.Parse(root["reminders"], detail),
             UniqueRules = RecordTypeKind.ParseUnique(root["unique"]),   // SCRUM-1284: the model's unique rules over several fields, read by the engine's unique check as a record type's

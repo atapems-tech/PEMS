@@ -12,6 +12,7 @@
     "en": "Each workflow step of a model record: model, record, transition, from status, to status, comment, role, who, their employee and when; and for a row carried over from the old engine, the legacy mark and the old action name."
   },
   "payload": {
+    "system": true,
     "fields": [
       {
         "slug": "module",

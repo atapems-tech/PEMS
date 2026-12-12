@@ -31,12 +31,17 @@ public static class ModelAddresses
     /// The host address of <paramref name="segments"/> (from <see cref="Segments"/>), or null. <paramref name="modelExists"/> tells whether <c>m.x</c> is a published model; <paramref name="screenOf"/>
     /// gives whether the screen key is published, and whether it is a form (purpose form, or its own form and no page).
     /// </summary>
-    public static async Task<string?> RewriteAsync(string[] segments, Func<string, Task<bool>> modelExists, Func<string, Task<(bool Exists, bool IsForm)>> screenOf, string? query = null)
+    /// <param name="singleton">SCRUM-1302 (A12): whether a model is a singleton and its newest active row (<see cref="ModelSingletons.NewestAsync"/>): its address <c>/m/x</c> opens that row's edit
+    /// form, or the create form when there is none.</param>
+    public static async Task<string?> RewriteAsync(string[] segments, Func<string, Task<bool>> modelExists, Func<string, Task<(bool Exists, bool IsForm)>> screenOf, string? query = null,
+        Func<string, Task<(bool Singleton, int? Row)>>? singleton = null)
     {
         var (m, x) = (segments[0], segments[1]);
         var key = Slug.Address(m, x);
         if (await modelExists(key))
         {
+            if (segments.Length == 2 && singleton is not null && await singleton(key) is (true, var row))
+                return "/f/" + key + (row is int r ? "/" + r.ToString(CultureInfo.InvariantCulture) : "") + query;
             // the fixed addresses of the model (OfModel): the shape of the segments picks the row, the id fills it
             var id = segments.Length >= 3 ? Id(segments[2]) : null;
             var shape = segments.Length switch
@@ -116,7 +121,7 @@ public static class ModelAddresses
             var target = await RewriteAsync(segments,
                 async key => await store.GetPublishedAsync(SlugKinds.Model, key, "core", ct) is not null,
                 async key => await store.GetPublishedAsync(SlugKinds.Screen, key, "core", ct) is { } s ? (true, IsForm(s.PayloadJson)) : (false, false),
-                request.QueryString.Value);
+                request.QueryString.Value, key => ModelSingletons.NewestAsync(context.RequestServices, key, ct));   // SCRUM-1302 (A12)
             if (target is not null)
             {
                 var at = target.IndexOf('?');

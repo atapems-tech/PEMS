@@ -132,6 +132,21 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
     public string Key => PEMS.Application.Definitions.Slug.Address(Module, Slug);
     public string Address => "/" + Module + "/" + Slug;
 
+    /// <summary>SCRUM-1302 (G-CE): the verbs (create, edit) the model gives their own permission (<see cref="ModelRights"/>); empty = both are <c>m.x.write</c>.</summary>
+    public IReadOnlyList<string> Rights { get; init; } = [];
+
+    /// <summary>SCRUM-1302 (SCRUM-1292): the engine keeps the model (<see cref="ModelSystemTables"/>): no save, delete or form is derived, the screens are read-only.</summary>
+    public bool System { get; init; }
+
+    /// <summary>SCRUM-1302 (G-CE): the permission of adding a row.</summary>
+    public string CreatePermission => ModelRights.Permission(Module, Slug, ModelRights.Create, Rights);
+
+    /// <summary>SCRUM-1302 (G-CE): the permission of changing a row.</summary>
+    public string EditPermission => ModelRights.Permission(Module, Slug, ModelRights.Edit, Rights);
+
+    /// <summary>SCRUM-1302 (G-CE): the permission of the form and save action that serve both verbs (<see cref="ModelRights.Shared"/>).</summary>
+    public string SavePermission => ModelRights.Shared(Module, Slug, Rights);
+
     /// <summary>The model of a published <c>model</c> definition (key <c>m.x</c>); null for a key that is not a slug address. <paramref name="lookup"/> gives the text resources (<see cref="ModelTexts"/>).</summary>
     public static ModelInfo? From(PublishedDefinition model, Func<string, string, string?>? lookup = null)
     {
@@ -158,7 +173,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
         var titleField = EntityJson.Str(root["titleField"]);
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(model.ContentHash + "|" + title.ToJsonString() + "|" + string.Join("|", fields.Select(f => f.Label.ToJsonString() + f.ShortLabel?.ToJsonString() + string.Concat(f.Choices.Select(c => c.Label.ToJsonString())))))))
             .ToLowerInvariant();
-        return new ModelInfo(module, slug, title, titleField, fields, model.VersionNumber, hash);
+        return new ModelInfo(module, slug, title, titleField, fields, model.VersionNumber, hash) { Rights = ModelRights.Of(root), System = ModelSystemTables.IsSystem(root) };   // SCRUM-1302 (G-CE, SCRUM-1292)
     }
 
     public ModelFieldInfo? Field(string? slug) => Fields.FirstOrDefault(f => f.Slug == slug);
@@ -374,7 +389,6 @@ public static class ModelDefaults
         form ??= FormOffer.All;
         var read = ModelRecords.Permission(model.Module, model.Slug, "read");
         var open = EntityJson.Str(detail?.Page?["permission"]) is { Length: > 0 } detailPermission ? detailPermission : read;
-        var write = ModelRecords.Permission(model.Module, model.Slug, "write");
         var columns = new JsonArray();
         foreach (var f in arrangement.Pick(model, f => !f.Multiline))
         {
@@ -389,8 +403,8 @@ public static class ModelDefaults
                 ? new JsonObject { ["key"] = "open", ["url"] = model.Address + "/{id}", ["method"] = "get", ["label"] = openLabel.DeepClone(), ["permission"] = open }
                 : new JsonObject { ["key"] = "open", ["url"] = model.Address + "/{id}", ["method"] = "get", ["permission"] = open });
         if (arrangement.Offers("edit") && form.Edit)
-            rowActions.Add(new JsonObject { ["key"] = "edit", ["url"] = model.Address + "/{id}/edit", ["method"] = "get", ["permission"] = write });
-        if (arrangement.Offers("delete"))
+            rowActions.Add(new JsonObject { ["key"] = "edit", ["url"] = model.Address + "/{id}/edit", ["method"] = "get", ["permission"] = model.EditPermission });   // SCRUM-1302 (G-CE)
+        if (arrangement.Offers("delete") && !model.System)   // SCRUM-1302 (SCRUM-1292): a system model is read-only
             rowActions.Add(new JsonObject
             {
                 ["key"] = "delete", ["url"] = "/a/" + model.Key + ".delete", ["method"] = "post", ["tone"] = "danger",
@@ -410,7 +424,7 @@ public static class ModelDefaults
         {
             args["newUrl"] = model.Address + "/new";
             args["newLabel"] = arrangement.NewLabel?.DeepClone() ?? PEMS.UI.Abstractions.DefaultTexts.Json(PEMS.UI.Abstractions.DefaultTexts.Text("new"));   // SCRUM-1270: the screen's label of the new button
-            args["newPermission"] = write;   // SCRUM-1270: shown only to who may save
+            args["newPermission"] = model.CreatePermission;   // SCRUM-1270: shown only to who may save; SCRUM-1302 (G-CE): who may add
         }
         if (arrangement.Offers("export")) args["exportUrl"] = "/api" + model.Address + "/export";   // the export needs m.x.read, as the page itself
         return new JsonObject
@@ -452,7 +466,7 @@ public static class ModelDefaults
                 ["backLabel"] = T("Back to the list", "بازگشت به فهرست"),
                 ["editHref"] = model.Address + "/{{params.id|url}}/edit",   // SCRUM-1260: the slug address of the edit screen, /m/x/{id}/edit
                 ["editLabel"] = PEMS.UI.Abstractions.DefaultTexts.Json(PEMS.UI.Abstractions.DefaultTexts.RowActionLabel("edit")!),   // SCRUM-1279: the standard texts are in default-texts.json
-                ["editPermission"] = ModelRecords.Permission(model.Module, model.Slug, "write"),   // SCRUM-1270: shown only to who may save
+                ["editPermission"] = model.EditPermission,   // SCRUM-1270: shown only to who may save; SCRUM-1302 (G-CE): who may change
             },
         };
         if (!editable && result["args"] is JsonObject noEdit) { noEdit.Remove("editHref"); noEdit.Remove("editLabel"); noEdit.Remove("editPermission"); }
@@ -492,10 +506,20 @@ public static class ModelDefaults
     /// <summary>The input of a field in the derived form of the model <paramref name="model"/> (<c>m.x</c>; it names the derived options of a lookup to a platform entity).</summary>
     public static JsonObject? FormField(ModelFieldInfo f, string? model)
     {
-        if (f.Type is "status" or "file" or ModelReferences.Type) return null;   // SCRUM-1302 (A8): a reference is set by the screen or engine that knows its target
+        if (f.Type is "status") return null;
         var field = new JsonObject { ["name"] = f.Slug, ["label"] = f.Label.DeepClone() };
         switch (f.Type)
         {
+            case RecordFiles.FileType:
+                // SCRUM-1302 (A13 rest, E2 IB5): the file is stored by the save (file.upload with the field's profile and limit) and the field takes its key; an edit without a file keeps it
+                field["kind"] = "file";
+                break;
+            case ModelReferences.Type:
+                // SCRUM-1302 (A8, IB5): the owner comes with the address (?owner=m.x/5 fills the field of the same name) or the loaded row; the save checks that the user may edit it
+                field["kind"] = "text";
+                field["hidden"] = true;
+                field["maxLength"] = ModelReferences.MaxLength;
+                break;
             case "text" when RecordHtml.IsHtml(f.Format):
                 // SCRUM-1302 (A13, E2 IB7): rich text in the shared editor; pictures go to the model's editor.image action m.x.image (an address /a/{key}) only when images is true
                 field["kind"] = "richText";
@@ -538,7 +562,7 @@ public static class ModelDefaults
                 field["maxLength"] = 256;
                 break;
         }
-        if (f.Required && !f.ByEngine && f.Numbering is null) field["required"] = true;   // SCRUM-1284: a numbered field is given on save
+        if (f.Required && !f.ByEngine && f.Numbering is null && f.Type != RecordFiles.FileType) field["required"] = true;   // SCRUM-1284: a numbered field is given on save; SCRUM-1302: a file is required by its upload on create only
         if (f.Min is { } min) field["min"] = min;
         if (f.Max is { } max) field["max"] = max;
         if (f.Help is { } help) field["helpText"] = help.DeepClone();
@@ -588,7 +612,7 @@ public static class ModelDefaults
         {
             ["id"] = id ?? model.Key,
             ["title"] = T($"New {Lang(model.Title, "en")}", $"ثبت {Lang(model.Title, "fa")}"),
-            ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "write"),
+            ["permission"] = model.SavePermission,   // SCRUM-1302 (G-CE)
             ["actionKey"] = model.Key + ".save",
             ["columns"] = arrangement.Columns ?? 2,
             ["warnOnLeave"] = true,
@@ -662,7 +686,7 @@ public static class ModelDefaults
         {
             ["kind"] = "handler",
             ["handler"] = "record.save",
-            ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "write"),
+            ["permission"] = model.SavePermission,   // SCRUM-1302 (G-CE): the handler checks create or edit per row
             ["parameters"] = parameters,
             ["success"] = T($"{Lang(model.Title, "en")} saved.", $"{Lang(model.Title, "fa")} ذخیره شد."),
             ["redirect"] = exposure?.AfterSave == "list" ? model.Address : model.Address + "/{id}",
@@ -830,6 +854,10 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
                 return model.Fields.Any(f => RecordHtml.IsHtml(f.Format) && f.Images) ? Make(kind, key, EditorImageAction.Definition(model.Module, model.Slug), model, model.Title) : null;
             case "action" when last == ModelDefaults.TransitionSuffix:   // SCRUM-1264
                 return await HasWorkflowAsync(model, appKey, ct) ? Make(kind, key, ModelDefaults.TransitionAction(model), model, model.Title) : null;
+            case "action" when last is "save" && model.System:   // SCRUM-1302 (SCRUM-1292): users only read a system model
+            case "action" when last is "delete" && model.System:
+            case "form" when last is null && model.System:
+                return null;
             case "action" when last is "save":   // SCRUM-1270: only the fields and modes the forms of the model offer
             {
                 var (exposure, formsHash) = await ExposureAsync(model, appKey, ct);
@@ -1180,7 +1208,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
         if (kind == "form") payload["id"] ??= key;
         if (kind == "form" && model is not null) ModelDefaults.FillChoices(model, payload);   // SCRUM-1270: a form lists the model's choices
         if (model is not null && payload["permission"] is null)
-            payload["permission"] = ModelRecords.Permission(model.Module, model.Slug, kind == "page" ? "read" : "write");
+            payload["permission"] = kind == "page" ? ModelRecords.Permission(model.Module, model.Slug, "read") : model.SavePermission;   // SCRUM-1302 (G-CE)
         var json = payload.ToJsonString();
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("screen:" + kind + ":" + key + ":" + screen.ContentHash + ":" + json))).ToLowerInvariant();
         return new PublishedDefinition(kind, key, screen.AppKey, screen.VersionNumber, json, hash, screen.TitleJson);

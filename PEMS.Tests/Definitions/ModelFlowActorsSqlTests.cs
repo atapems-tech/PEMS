@@ -85,6 +85,7 @@ public sealed class ModelFlowActorsSqlTests
             .AddSingleton(db)
             .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("workflow", "desk.request", "core", 1, Workflow, "w1")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
+            .AddSingleton(sp => new RecordTypeRegistry(sp.GetRequiredService<IDefinitionStore>()))   // SCRUM-1304 (B4): a move refreshes the rollups
             .AddSingleton<IWorkflowActorResolutionHook>(new ActorResolutionWorkflowHook(resolver))
             .BuildServiceProvider();
         return new World(ModelRecords.Parse("desk", "request", ModelPayload), ModelFlow.Parse("desk.request", Workflow)!, requester.EmployeeId, manager.EmployeeId, other.EmployeeId, resolver, services);
@@ -95,12 +96,9 @@ public sealed class ModelFlowActorsSqlTests
     /// <summary>A record created as the requester: the row, then its start (as record.create does, in one transaction).</summary>
     private static async Task<(int? Id, ActionOutcome? Refused)> CreateAsync(DisposableSqlDatabase sql, PEMSDbContext db, World w)
     {
-        await using var tx = await db.Database.BeginTransactionAsync();
         var row = new Dictionary<string, object?>(StringComparer.Ordinal) { ["title"] = "Taxi to site" };
-        ModelFlows.SetInitial(w.Flow, w.Type, row);
-        await RecordCreateAction.InsertAsync(db, w.Type, row, "rsp.requester", default);
-        if (await ModelFlows.StartedAsync(w.Services, db, w.Flow, w.Type, row, As("rsp.requester", "Desk.Requester"), default) is { } refused) return (null, refused);   // disposed uncommitted: undone
-        await tx.CommitAsync();
+        // the public write path (RecordWrites): the row and its start in one transaction, undone when the start is refused
+        if (await RecordWrites.CreateAsync(w.Services, db, w.Type, row, "rsp.requester", ["Desk.Requester"], null, default) is { } refused) return (null, refused);
         return (Convert.ToInt32(row["id"], CultureInfo.InvariantCulture), null);
     }
 
