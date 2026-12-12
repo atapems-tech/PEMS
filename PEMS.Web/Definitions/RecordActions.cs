@@ -93,6 +93,7 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
         // a definition writes fields and isActive only: the id, the record key and the stamps are the engine's
         var targets = ((p["map"] as JsonObject)?.Select(m => EntityJson.Str(m.Value) ?? "") ?? []).Concat((p["defaults"] as JsonObject)?.Select(d => d.Key) ?? []);
         if (targets.Any(t => (type.Field(t) is null && t != RecordSql.SystemName(type, "isActive")) || type.Field(t)?.Rollup is not null)) return (null, GateResult.Stop(NotSetUp()));   // SCRUM-35: the engine writes a rollup; SCRUM-1258: is-active in a model
+        if (ModelSystemTables.Refuse(type) is { } kept) return (null, GateResult.Deny(kept));   // SCRUM-1302 (SCRUM-1292): users only read a system model
         if (!await RecordAccess.CanWriteAsync(services, type, PermissionOf(type), invocation.Roles, ct)) return (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
         return (type, await GateMoreAsync(services, type, p, invocation, ct));
     }

@@ -12,6 +12,7 @@
     "en": "One row per participant of a status's parallel vote, written on entry; the participant's vote (approve, reject or comment) is written on it once: task, record, status, participant, decision, comment, voter and time."
   },
   "payload": {
+    "system": true,
     "fields": [
       {
         "slug": "task",

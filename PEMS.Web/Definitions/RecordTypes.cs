@@ -154,6 +154,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1302 (A12): a singleton settings model (<see cref="ModelSingletons"/>): one active row.</summary>
     public bool Singleton { get; init; }
 
+    /// <summary>SCRUM-1302 (SCRUM-1292): a model the engine keeps (<see cref="ModelSystemTables"/>): users only read it.</summary>
+    public bool System { get; init; }
+
     /// <summary>SCRUM-1258: a model of the redesign (see <see cref="Module"/>).</summary>
     public bool IsModel => Module is not null;
 
@@ -740,6 +743,7 @@ public static class ModelRecords
             Module = module,
             Adopt = ModelAdoption.Parse(root["adopt"]),   // SCRUM-1302 (A7)
             Singleton = ModelSingletons.IsSingleton(root),   // SCRUM-1302 (A12)
+            System = ModelSystemTables.IsSystem(root),   // SCRUM-1302 (SCRUM-1292)
             RowAccess = RecordRowAccess.Parse(root["rowAccess"]),
             RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]),
             Rules = WithSingletonRule(WithFilterRules(RecordRules.Parse(root["rules"]), fields, titles), root, Slug.Address(module, model)),   // SCRUM-1302: the rules of the cascading lookups after the model's own; A12: the singleton's

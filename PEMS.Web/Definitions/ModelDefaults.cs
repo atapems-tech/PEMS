@@ -135,6 +135,9 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
     /// <summary>SCRUM-1302 (G-CE): the verbs (create, edit) the model gives their own permission (<see cref="ModelRights"/>); empty = both are <c>m.x.write</c>.</summary>
     public IReadOnlyList<string> Rights { get; init; } = [];
 
+    /// <summary>SCRUM-1302 (SCRUM-1292): the engine keeps the model (<see cref="ModelSystemTables"/>): no save, delete or form is derived, the screens are read-only.</summary>
+    public bool System { get; init; }
+
     /// <summary>SCRUM-1302 (G-CE): the permission of adding a row.</summary>
     public string CreatePermission => ModelRights.Permission(Module, Slug, ModelRights.Create, Rights);
 
@@ -170,7 +173,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
         var titleField = EntityJson.Str(root["titleField"]);
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(model.ContentHash + "|" + title.ToJsonString() + "|" + string.Join("|", fields.Select(f => f.Label.ToJsonString() + f.ShortLabel?.ToJsonString() + string.Concat(f.Choices.Select(c => c.Label.ToJsonString())))))))
             .ToLowerInvariant();
-        return new ModelInfo(module, slug, title, titleField, fields, model.VersionNumber, hash) { Rights = ModelRights.Of(root) };   // SCRUM-1302 (G-CE)
+        return new ModelInfo(module, slug, title, titleField, fields, model.VersionNumber, hash) { Rights = ModelRights.Of(root), System = ModelSystemTables.IsSystem(root) };   // SCRUM-1302 (G-CE, SCRUM-1292)
     }
 
     public ModelFieldInfo? Field(string? slug) => Fields.FirstOrDefault(f => f.Slug == slug);
@@ -401,7 +404,7 @@ public static class ModelDefaults
                 : new JsonObject { ["key"] = "open", ["url"] = model.Address + "/{id}", ["method"] = "get", ["permission"] = open });
         if (arrangement.Offers("edit") && form.Edit)
             rowActions.Add(new JsonObject { ["key"] = "edit", ["url"] = model.Address + "/{id}/edit", ["method"] = "get", ["permission"] = model.EditPermission });   // SCRUM-1302 (G-CE)
-        if (arrangement.Offers("delete"))
+        if (arrangement.Offers("delete") && !model.System)   // SCRUM-1302 (SCRUM-1292): a system model is read-only
             rowActions.Add(new JsonObject
             {
                 ["key"] = "delete", ["url"] = "/a/" + model.Key + ".delete", ["method"] = "post", ["tone"] = "danger",
@@ -851,6 +854,10 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
                 return model.Fields.Any(f => RecordHtml.IsHtml(f.Format) && f.Images) ? Make(kind, key, EditorImageAction.Definition(model.Module, model.Slug), model, model.Title) : null;
             case "action" when last == ModelDefaults.TransitionSuffix:   // SCRUM-1264
                 return await HasWorkflowAsync(model, appKey, ct) ? Make(kind, key, ModelDefaults.TransitionAction(model), model, model.Title) : null;
+            case "action" when last is "save" && model.System:   // SCRUM-1302 (SCRUM-1292): users only read a system model
+            case "action" when last is "delete" && model.System:
+            case "form" when last is null && model.System:
+                return null;
             case "action" when last is "save":   // SCRUM-1270: only the fields and modes the forms of the model offer
             {
                 var (exposure, formsHash) = await ExposureAsync(model, appKey, ct);
