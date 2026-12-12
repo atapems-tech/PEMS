@@ -1,0 +1,1622 @@
+{
+  "addresses": {
+    "/p/assets": {
+      "key": "assets",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "assetNumber",
+            "equipmentTag",
+            "equipmentName",
+            "maintenanceClass",
+            "status",
+            "commissioningDate",
+            "criticalityClass",
+            "openWorkOrderCount",
+            "functionalLocation",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "details",
+                  "label": {
+                    "en": "Details",
+                    "fa": "جزئیات"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/asset-details?id={id}",
+                  "values": {}
+                },
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/asset/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/asset-toggle-active",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 300
+            },
+            "assetNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Asset",
+                "fa": "دارایی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "assetNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "commissioningDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Commissioned",
+                "fa": "راه‌اندازی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "commissioningDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "criticalityClass": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Criticality",
+                "fa": "بحرانی‌بودن"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "criticalityClass",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "equipmentName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "equipmentTag": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentTag",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "functionalLocation": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Functional location",
+                "fa": "محل عملکردی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "functionalLocation",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "maintenanceClass": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Maintenance class",
+                "fa": "کلاس نگهداری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "maintenanceClass",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "openWorkOrderCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Open work orders",
+                "fa": "دستور کار باز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "openWorkOrderCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/asset-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New asset",
+            "fa": "دارایی جدید"
+          },
+          "links": {
+            "href": "/f/asset"
+          }
+        }
+      },
+      "route": "assets",
+      "template": "entity-list",
+      "title": {
+        "en": "Assets",
+        "fa": "دارایی‌ها"
+      }
+    },
+    "redirect /assets": {
+      "declared": "/p/assets",
+      "definition": "assets",
+      "goesTo": "/p/assets",
+      "kind": "redirect",
+      "sample": "/assets"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "page": [
+      "assets"
+    ]
+  },
+  "group": "platform/assets",
+  "menus": {
+    "cmms.asset": {
+      "kind": "Link",
+      "order": 30,
+      "parent": "sec.cmms",
+      "rule": "CmmsItem:Asset",
+      "titleKey": "Assets",
+      "url": "/p/assets"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {
+        "cmms.asset": true
+      },
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {
+        "cmms.asset": true
+      },
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {
+        "cmms.asset": true
+      },
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {
+        "cmms.asset": true
+      },
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/p/assets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

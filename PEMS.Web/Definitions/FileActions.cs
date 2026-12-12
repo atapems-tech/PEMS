@@ -228,8 +228,16 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
 /// <c>columns</c> (<c>{ "field": "name", "header": {fa, en} }</c>), <c>maxRows</c> (default 5000, at most 50000). The data source is read with the rights of the user (its permission, the provider's roles, row-level rules); the posted values
 /// (search, sort, filters, as in a list) narrow the rows. A cell that would be read as a formula is written as text.
 /// </summary>
-public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandler
+public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
 {
+    /// <summary>SCRUM-1283: the run reads its data source through the data source executor, so its gate is the executor's decision on that source (forbidden: refused).</summary>
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        if (EntityJson.Str(invocation.Parameters?["dataSource"]) is not { } key) return true;
+        using var scope = ActionScope.Open(scopes);
+        return await scope.ServiceProvider.GetRequiredService<DataSourceExecutor>().AccessAsync(key, invocation.Culture, invocation.Roles, invocation.UserName, ct: ct) != DataStatus.Forbidden;
+    }
+
     public const string HandlerKey = "file.export";
     public const int DefaultMaxRows = 5000;
     public const int AbsoluteMaxRows = 50000;

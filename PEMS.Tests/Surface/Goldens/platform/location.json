@@ -1,0 +1,1069 @@
+{
+  "addresses": {
+    "/p/location-equipments": {
+      "key": "location-equipments",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "location-equipments-grid"
+      ],
+      "parts": {
+        "location-equipments-grid": {
+          "columnOrder": [
+            "tagNumber",
+            "name",
+            "equipmentType",
+            "disciplineName",
+            "pIDNumber",
+            "status"
+          ],
+          "columns": {
+            "disciplineName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "disciplineName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "equipmentType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "pIDNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "P&ID",
+                "fa": "P&ID"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "pIDNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "tagNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Tag",
+                "fa": "شماره تگ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/p/equipment-passport?id={id}",
+              "inlineActions": 1,
+              "key": "tagNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 170
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/equipment-by-location?f.functionalLocationId={{params.functionalLocationId|url}}"
+          }
+        }
+      },
+      "route": "location-equipments",
+      "title": {
+        "en": "Equipments in functional location",
+        "fa": "تجهیزات محل عملکردی"
+      }
+    },
+    "redirect /location-equipments": {
+      "declared": "/p/location-equipments",
+      "definition": "location-equipments",
+      "goesTo": "/p/location-equipments",
+      "kind": "redirect",
+      "sample": "/location-equipments"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "page": [
+      "location-equipments"
+    ]
+  },
+  "group": "platform/location",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/p/location-equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/location-equipments": {
+          "location-equipments-grid": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

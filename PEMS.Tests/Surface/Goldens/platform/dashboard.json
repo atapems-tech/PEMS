@@ -1,0 +1,2103 @@
+{
+  "addresses": {
+    "/a/dashboard-reset": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "dashboard-reset",
+      "kind": "action",
+      "parameters": {
+        "action": "Reset",
+        "args": {
+          "userName": "context:userName"
+        },
+        "model": "DashboardSettings"
+      },
+      "redirect": "/p/dashboard-settings",
+      "success": {
+        "en": "The dashboard layout was reset.",
+        "fa": "چیدمان داشبورد بازنشانی شد."
+      }
+    },
+    "/a/dashboard-widget-save": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "dashboard-widget-save",
+      "kind": "action",
+      "parameters": {
+        "action": "SaveWidget",
+        "args": {
+          "displayOrder": "field:displayOrder",
+          "key": "field:key",
+          "size": "field:size",
+          "userName": "context:userName",
+          "visible": "field:visible"
+        },
+        "model": "DashboardSettings"
+      },
+      "redirect": "/p/dashboard-settings",
+      "success": {
+        "en": "Dashboard preferences saved.",
+        "fa": "تنظیمات داشبورد ذخیره شد."
+      }
+    },
+    "/d/dashboard-layout-grid": {
+      "key": "dashboard-layout-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Layout",
+        "args": {
+          "userName": "context:userName"
+        },
+        "model": "DashboardSettings"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/dashboard-widget-options": {
+      "key": "dashboard-widget-options",
+      "kind": "data-source",
+      "parameters": {
+        "action": "WidgetChoices",
+        "label": "label",
+        "model": "DashboardSettings",
+        "value": "value"
+      },
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/f/dashboard-widget": {
+      "fieldOrder": [
+        "key",
+        "visible",
+        "displayOrder",
+        "size"
+      ],
+      "fields": {
+        "displayOrder": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "displayOrder",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "key": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Widget",
+            "fa": "ابزارک"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Widget is required.",
+              "fa": "ابزارک الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "key",
+          "optionsFrom": "dashboard-widget-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "size": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Size",
+            "fa": "اندازه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "size",
+          "options": [
+            {
+              "label": {
+                "en": "Small",
+                "fa": "کوچک"
+              },
+              "value": "Small"
+            },
+            {
+              "label": {
+                "en": "Medium",
+                "fa": "متوسط"
+              },
+              "value": "Medium"
+            },
+            {
+              "label": {
+                "en": "Large",
+                "fa": "بزرگ"
+              },
+              "value": "Large"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "visible": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Show",
+            "fa": "نمایش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "visible",
+          "options": [
+            {
+              "label": {
+                "en": "Show",
+                "fa": "نمایش"
+              },
+              "value": "true"
+            },
+            {
+              "label": {
+                "en": "Hide",
+                "fa": "پنهان"
+              },
+              "value": "false"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "dashboard-widget",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/dashboard-widget-save",
+      "title": {
+        "en": "Dashboard widget",
+        "fa": "ابزارک داشبورد"
+      }
+    },
+    "/f/dashboard-widget/{id}": {
+      "fieldOrder": [
+        "key",
+        "visible",
+        "displayOrder",
+        "size"
+      ],
+      "fields": {
+        "displayOrder": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "displayOrder",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "key": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Widget",
+            "fa": "ابزارک"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Widget is required.",
+              "fa": "ابزارک الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "key",
+          "optionsFrom": "dashboard-widget-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "size": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Size",
+            "fa": "اندازه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "size",
+          "options": [
+            {
+              "label": {
+                "en": "Small",
+                "fa": "کوچک"
+              },
+              "value": "Small"
+            },
+            {
+              "label": {
+                "en": "Medium",
+                "fa": "متوسط"
+              },
+              "value": "Medium"
+            },
+            {
+              "label": {
+                "en": "Large",
+                "fa": "بزرگ"
+              },
+              "value": "Large"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "visible": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Show",
+            "fa": "نمایش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "visible",
+          "options": [
+            {
+              "label": {
+                "en": "Show",
+                "fa": "نمایش"
+              },
+              "value": "true"
+            },
+            {
+              "label": {
+                "en": "Hide",
+                "fa": "پنهان"
+              },
+              "value": "false"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "dashboard-widget",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/dashboard-widget-save",
+      "title": {
+        "en": "Dashboard widget",
+        "fa": "ابزارک داشبورد"
+      }
+    },
+    "/p/dashboard-settings": {
+      "key": "dashboard-settings",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "links",
+        "reset",
+        "layout"
+      ],
+      "parts": {
+        "layout": {
+          "columnOrder": [
+            "name",
+            "visible",
+            "displayOrder",
+            "size"
+          ],
+          "columns": {
+            "displayOrder": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "displayOrder",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Widget",
+                "fa": "ابزارک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "size": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Size",
+                "fa": "اندازه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "size",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "visible": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Shown",
+                "fa": "نمایش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "visible",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/dashboard-layout-grid"
+          }
+        },
+        "links": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/dashboard-widget"
+          }
+        },
+        "reset": {
+          "component": "action-button",
+          "label": {
+            "en": "Reset to default",
+            "fa": "بازگشت به پیش‌فرض"
+          }
+        }
+      },
+      "route": "dashboard-settings",
+      "title": {
+        "en": "Customize dashboard",
+        "fa": "سفارشی‌سازی داشبورد"
+      }
+    },
+    "redirect /dashboard-settings": {
+      "declared": "/p/dashboard-settings",
+      "definition": "dashboard-settings",
+      "goesTo": "/p/dashboard-settings",
+      "kind": "redirect",
+      "sample": "/dashboard-settings"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "dashboard-reset",
+      "dashboard-widget-save"
+    ],
+    "data-source": [
+      "dashboard-layout-grid",
+      "dashboard-widget-options"
+    ],
+    "form": [
+      "dashboard-widget"
+    ],
+    "page": [
+      "dashboard-settings"
+    ]
+  },
+  "group": "platform/dashboard",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/dashboard-reset": true,
+        "/a/dashboard-widget-save": true,
+        "/d/dashboard-layout-grid": true,
+        "/d/dashboard-widget-options": true,
+        "/f/dashboard-widget": true,
+        "/f/dashboard-widget/{id}": true,
+        "/p/dashboard-settings": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/dashboard-settings": {
+          "layout": true,
+          "links": true,
+          "reset": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

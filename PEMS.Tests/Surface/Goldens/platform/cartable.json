@@ -1,0 +1,5405 @@
+{
+  "addresses": {
+    "/a/cartable-delegation-create": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "cartable-delegation-create",
+      "kind": "action",
+      "parameters": {
+        "action": "CreateDelegation",
+        "args": {
+          "delegateUserId": "field:delegateUserId",
+          "fromDate": "field:fromDate",
+          "note": "field:note",
+          "toDate": "field:toDate"
+        },
+        "model": "Cartable"
+      },
+      "redirect": "/p/letter-delegations",
+      "success": {
+        "en": "Saved.",
+        "fa": "ذخیره شد."
+      }
+    },
+    "/a/cartable-delegation-revoke": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "cartable-delegation-revoke",
+      "kind": "action",
+      "parameters": {
+        "deny": [
+          {
+            "message": {
+              "en": "The delegation was not found.",
+              "fa": "تفویض پیدا نشد."
+            },
+            "when": "row.IsActive == false"
+          }
+        ],
+        "entity": "LetterDelegation",
+        "map": {
+          "isActive": "IsActive"
+        },
+        "transform": {
+          "IsActive": [
+            {
+              "expression": "false",
+              "kind": "compute"
+            }
+          ],
+          "RevokedDate": [
+            {
+              "kind": "default",
+              "value": "$now"
+            }
+          ]
+        }
+      },
+      "success": {
+        "en": "Saved.",
+        "fa": "ذخیره شد."
+      }
+    },
+    "/a/cartable-group-delete": {
+      "handler": "entity.delete",
+      "handlerGate": true,
+      "key": "cartable-group-delete",
+      "kind": "action",
+      "parameters": {
+        "deactivate": "IsActive",
+        "deny": [
+          {
+            "message": {
+              "en": "The group was not found.",
+              "fa": "گروه پیدا نشد."
+            },
+            "when": "row.IsActive == false"
+          }
+        ],
+        "entity": "LetterContactGroup"
+      },
+      "success": {
+        "en": "Saved.",
+        "fa": "ذخیره شد."
+      }
+    },
+    "/a/cartable-group-save": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "cartable-group-save",
+      "kind": "action",
+      "parameters": {
+        "action": "SaveGroup",
+        "args": {
+          "employeeIds": "field:employeeIds",
+          "groupId": "field:groupId",
+          "name": "field:name",
+          "partyIds": "field:partyIds",
+          "personal": "field:personal"
+        },
+        "model": "Cartable"
+      },
+      "redirect": "/p/letter-contact-groups",
+      "success": {
+        "en": "Saved.",
+        "fa": "ذخیره شد."
+      }
+    },
+    "/a/cartable-reminder-add": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "cartable-reminder-add",
+      "kind": "action",
+      "parameters": {
+        "action": "AddReminder",
+        "args": {
+          "letterId": "field:letterId",
+          "note": "field:note",
+          "remindAt": "field:remindAt"
+        },
+        "model": "Cartable"
+      },
+      "redirect": "/p/letter-reminders",
+      "success": {
+        "en": "Saved.",
+        "fa": "ذخیره شد."
+      }
+    },
+    "/a/cartable-reminder-complete": {
+      "handler": "entity.toggle",
+      "handlerGate": true,
+      "key": "cartable-reminder-complete",
+      "kind": "action",
+      "parameters": {
+        "deny": [
+          {
+            "message": {
+              "en": "The reminder is already done.",
+              "fa": "یادآور از قبل انجام شده است."
+            },
+            "when": "row.IsDone == true"
+          }
+        ],
+        "entity": "LetterReminder",
+        "property": "IsDone"
+      },
+      "success": {
+        "en": "Saved.",
+        "fa": "ذخیره شد."
+      }
+    },
+    "/a/cartable-reminder-delete": {
+      "handler": "entity.delete",
+      "handlerGate": true,
+      "key": "cartable-reminder-delete",
+      "kind": "action",
+      "parameters": {
+        "entity": "LetterReminder"
+      },
+      "success": {
+        "en": "Saved.",
+        "fa": "ذخیره شد."
+      }
+    },
+    "/a/cartable-rule-delete": {
+      "handler": "entity.delete",
+      "handlerGate": true,
+      "key": "cartable-rule-delete",
+      "kind": "action",
+      "parameters": {
+        "entity": "LetterRoutingRule"
+      },
+      "success": {
+        "en": "Saved.",
+        "fa": "ذخیره شد."
+      }
+    },
+    "/a/cartable-rule-disable": {
+      "handler": "entity.toggle",
+      "handlerGate": true,
+      "key": "cartable-rule-disable",
+      "kind": "action",
+      "parameters": {
+        "deny": [
+          {
+            "message": {
+              "en": "The rule is already off.",
+              "fa": "قانون از قبل غیرفعال است."
+            },
+            "when": "row.IsActive == false"
+          }
+        ],
+        "entity": "LetterRoutingRule",
+        "property": "IsActive"
+      },
+      "success": {
+        "en": "Saved.",
+        "fa": "ذخیره شد."
+      }
+    },
+    "/a/cartable-rule-enable": {
+      "handler": "entity.toggle",
+      "handlerGate": true,
+      "key": "cartable-rule-enable",
+      "kind": "action",
+      "parameters": {
+        "deny": [
+          {
+            "message": {
+              "en": "The rule is already on.",
+              "fa": "قانون از قبل فعال است."
+            },
+            "when": "row.IsActive == true"
+          }
+        ],
+        "entity": "LetterRoutingRule",
+        "property": "IsActive"
+      },
+      "success": {
+        "en": "Saved.",
+        "fa": "ذخیره شد."
+      }
+    },
+    "/a/cartable-rule-save": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "cartable-rule-save",
+      "kind": "action",
+      "parameters": {
+        "action": "SaveRule",
+        "args": {
+          "rule": {}
+        },
+        "model": "Cartable"
+      },
+      "redirect": "/p/letter-rules",
+      "success": {
+        "en": "Saved.",
+        "fa": "ذخیره شد."
+      }
+    },
+    "/a/cartable-rule-toggle": {
+      "handler": "entity.toggle",
+      "handlerGate": true,
+      "key": "cartable-rule-toggle",
+      "kind": "action",
+      "parameters": {
+        "deny": [
+          {
+            "message": {
+              "en": "The rule is already on.",
+              "fa": "قانون از قبل فعال است."
+            },
+            "when": "values.active in ['true', 'True'] and row.IsActive == true"
+          },
+          {
+            "message": {
+              "en": "The rule is already off.",
+              "fa": "قانون از قبل غیرفعال است."
+            },
+            "when": "values.active in ['false', 'False'] and row.IsActive == false"
+          },
+          {
+            "message": {
+              "en": "Say whether the rule is to be on or off.",
+              "fa": "روشن یا خاموش بودن قانون را مشخص کنید."
+            },
+            "when": "not (values.active in ['true', 'True', 'false', 'False'])"
+          }
+        ],
+        "entity": "LetterRoutingRule",
+        "property": "IsActive"
+      },
+      "success": {
+        "en": "Saved.",
+        "fa": "ذخیره شد."
+      }
+    },
+    "/a/cartable-settings-save": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "cartable-settings-save",
+      "kind": "action",
+      "parameters": {
+        "action": "SaveSettings",
+        "args": {
+          "confirmTrash": "field:confirmTrash",
+          "density": "field:density",
+          "frozenColumns": "field:frozenColumns",
+          "hiddenColumns": "field:hiddenColumns",
+          "markReadOnOpen": "field:markReadOnOpen",
+          "openPreviewPane": "field:openPreviewPane",
+          "pageSize": "field:pageSize",
+          "view": "field:view"
+        },
+        "model": "Cartable"
+      },
+      "success": {
+        "en": "Saved.",
+        "fa": "ذخیره شد."
+      }
+    },
+    "/a/cartable-tag-delete": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "cartable-tag-delete",
+      "kind": "action",
+      "parameters": {
+        "action": "DeleteTag",
+        "args": {
+          "id": "field:id"
+        },
+        "model": "Cartable"
+      },
+      "success": {
+        "en": "Saved.",
+        "fa": "ذخیره شد."
+      }
+    },
+    "/a/cartable-tag-save": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "cartable-tag-save",
+      "kind": "action",
+      "parameters": {
+        "action": "SaveTag",
+        "args": {
+          "color": "field:color",
+          "name": "field:name",
+          "parentTagId": "field:parentTagId",
+          "personal": "field:personal",
+          "sortOrder": "field:sortOrder",
+          "tagId": "field:id"
+        },
+        "model": "Cartable"
+      },
+      "redirect": "/p/letter-tags",
+      "success": {
+        "en": "Saved.",
+        "fa": "ذخیره شد."
+      }
+    },
+    "/d/cartable-delegate-options": {
+      "key": "cartable-delegate-options",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Delegations",
+        "label": "name",
+        "model": "Cartable",
+        "path": "Candidates",
+        "value": "userId"
+      },
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/cartable-delegations-given": {
+      "key": "cartable-delegations-given",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Delegations",
+        "model": "Cartable",
+        "path": "Given"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cartable-delegations-received": {
+      "key": "cartable-delegations-received",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Delegations",
+        "model": "Cartable",
+        "path": "Received"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cartable-group-list": {
+      "key": "cartable-group-list",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Groups",
+        "model": "Cartable"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cartable-reminder-list": {
+      "key": "cartable-reminder-list",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Reminders",
+        "model": "Cartable"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cartable-rule-list": {
+      "key": "cartable-rule-list",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Rules",
+        "model": "Cartable",
+        "path": "Rules"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cartable-tag-list": {
+      "key": "cartable-tag-list",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Tags",
+        "model": "Cartable"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cartable-tag-options": {
+      "key": "cartable-tag-options",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Tags",
+        "label": "name",
+        "model": "Cartable",
+        "value": "tagId"
+      },
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/f/cartable-delegation-create": {
+      "fieldOrder": [
+        "delegateUserId",
+        "fromDate",
+        "toDate",
+        "note"
+      ],
+      "fields": {
+        "delegateUserId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Delegate to",
+            "fa": "تفویض به"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "delegateUserId",
+          "optionsFrom": "cartable-delegate-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "fromDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "From",
+            "fa": "از تاریخ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "fromDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "note": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Note",
+            "fa": "یادداشت"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "note",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "toDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "To",
+            "fa": "تا تاریخ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "toDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "cartable-delegation-create",
+      "kind": "form",
+      "mode": "create",
+      "permission": "Correspondence.View",
+      "submits": "/a/cartable-delegation-create",
+      "title": {
+        "en": "Delegate my cartable",
+        "fa": "تفویض کارتابل"
+      }
+    },
+    "/f/cartable-delegation-create/{id}": {
+      "fieldOrder": [
+        "delegateUserId",
+        "fromDate",
+        "toDate",
+        "note"
+      ],
+      "fields": {
+        "delegateUserId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Delegate to",
+            "fa": "تفویض به"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "delegateUserId",
+          "optionsFrom": "cartable-delegate-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "fromDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "From",
+            "fa": "از تاریخ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "fromDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "note": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Note",
+            "fa": "یادداشت"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "note",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "toDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "To",
+            "fa": "تا تاریخ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "toDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "cartable-delegation-create",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "Correspondence.View",
+      "submits": "/a/cartable-delegation-create",
+      "title": {
+        "en": "Delegate my cartable",
+        "fa": "تفویض کارتابل"
+      }
+    },
+    "/f/cartable-group-create": {
+      "fieldOrder": [
+        "groupId",
+        "name",
+        "personal",
+        "employeeIds",
+        "partyIds"
+      ],
+      "fields": {
+        "employeeIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Employees",
+            "fa": "کارکنان"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "employeeIds",
+          "optionsFrom": "letter-compose-employees-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "groupId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Group",
+            "fa": "گروه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "groupId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Group name",
+            "fa": "نام گروه"
+          },
+          "labelHidden": false,
+          "maxLength": 120,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "partyIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "External parties",
+            "fa": "طرف‌های خارجی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "partyIds",
+          "optionsFrom": "letter-compose-parties-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "personal": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "true",
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Personal group (only for me); off: organizational, needs the approve permission",
+            "fa": "گروه شخصی (فقط برای من)؛ خاموش: سازمانی، نیازمند مجوز تأیید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "personal",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "cartable-group-create",
+      "kind": "form",
+      "mode": "create",
+      "permission": "Correspondence.View",
+      "submits": "/a/cartable-group-save",
+      "title": {
+        "en": "Contact group",
+        "fa": "گروه مخاطبین"
+      }
+    },
+    "/f/cartable-group-create/{id}": {
+      "fieldOrder": [
+        "groupId",
+        "name",
+        "personal",
+        "employeeIds",
+        "partyIds"
+      ],
+      "fields": {
+        "employeeIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Employees",
+            "fa": "کارکنان"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "employeeIds",
+          "optionsFrom": "letter-compose-employees-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "groupId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Group",
+            "fa": "گروه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "groupId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Group name",
+            "fa": "نام گروه"
+          },
+          "labelHidden": false,
+          "maxLength": 120,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "partyIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "External parties",
+            "fa": "طرف‌های خارجی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "partyIds",
+          "optionsFrom": "letter-compose-parties-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "personal": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "true",
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Personal group (only for me); off: organizational, needs the approve permission",
+            "fa": "گروه شخصی (فقط برای من)؛ خاموش: سازمانی، نیازمند مجوز تأیید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "personal",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "cartable-group-create",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "Correspondence.View",
+      "submits": "/a/cartable-group-save",
+      "title": {
+        "en": "Contact group",
+        "fa": "گروه مخاطبین"
+      }
+    },
+    "/f/cartable-reminder-add": {
+      "fieldOrder": [
+        "letterId",
+        "remindAt",
+        "note"
+      ],
+      "fields": {
+        "letterId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Letter",
+            "fa": "نامه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "letterId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "note": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Note",
+            "fa": "یادداشت"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "note",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "remindAt": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "dateTime",
+          "label": {
+            "en": "Remind me at",
+            "fa": "زمان یادآوری"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "remindAt",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "cartable-reminder-add",
+      "kind": "form",
+      "mode": "create",
+      "permission": "Correspondence.View",
+      "submits": "/a/cartable-reminder-add",
+      "title": {
+        "en": "Add a reminder",
+        "fa": "افزودن یادآور"
+      }
+    },
+    "/f/cartable-reminder-add/{id}": {
+      "fieldOrder": [
+        "letterId",
+        "remindAt",
+        "note"
+      ],
+      "fields": {
+        "letterId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Letter",
+            "fa": "نامه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "letterId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "note": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Note",
+            "fa": "یادداشت"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "note",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "remindAt": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "dateTime",
+          "label": {
+            "en": "Remind me at",
+            "fa": "زمان یادآوری"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "remindAt",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "cartable-reminder-add",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "Correspondence.View",
+      "submits": "/a/cartable-reminder-add",
+      "title": {
+        "en": "Add a reminder",
+        "fa": "افزودن یادآور"
+      }
+    },
+    "/f/cartable-rule-edit": {
+      "fieldOrder": [
+        "letterRoutingRuleId",
+        "name",
+        "sortOrder",
+        "isActive",
+        "matchLetterType",
+        "matchPriority",
+        "matchProjectId",
+        "matchDisciplineId",
+        "matchSenderContains",
+        "matchSubjectContains",
+        "applyTagId",
+        "starLetter",
+        "referToEmployeeId",
+        "referInstruction"
+      ],
+      "fields": {
+        "applyTagId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Then add the tag",
+            "fa": "آنگاه برچسب بزن"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "applyTagId",
+          "optionsFrom": "cartable-tag-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "isActive": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "true",
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "isActive",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "letterRoutingRuleId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Rule",
+            "fa": "قانون"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "letterRoutingRuleId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "matchDisciplineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "When the discipline is",
+            "fa": "اگر دیسیپلین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "matchDisciplineId",
+          "optionsFrom": "letter-compose-disciplines-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "matchLetterType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "When the letter type is",
+            "fa": "اگر نوع نامه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "matchLetterType",
+          "options": [
+            {
+              "label": {
+                "en": "Incoming",
+                "fa": "وارده"
+              },
+              "value": "Incoming"
+            },
+            {
+              "label": {
+                "en": "Outgoing",
+                "fa": "صادره"
+              },
+              "value": "Outgoing"
+            },
+            {
+              "label": {
+                "en": "Internal",
+                "fa": "داخلی"
+              },
+              "value": "Internal"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "matchPriority": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "When the priority is",
+            "fa": "اگر اولویت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "matchPriority",
+          "options": [
+            {
+              "label": {
+                "en": "Urgent",
+                "fa": "فوری"
+              },
+              "value": "Urgent"
+            },
+            {
+              "label": {
+                "en": "High",
+                "fa": "بالا"
+              },
+              "value": "High"
+            },
+            {
+              "label": {
+                "en": "Normal",
+                "fa": "عادی"
+              },
+              "value": "Normal"
+            },
+            {
+              "label": {
+                "en": "Low",
+                "fa": "پایین"
+              },
+              "value": "Low"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "matchProjectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "When the project is",
+            "fa": "اگر پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "matchProjectId",
+          "optionsFrom": "letter-compose-projects-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "matchSenderContains": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "When the sender contains",
+            "fa": "اگر فرستنده شامل"
+          },
+          "labelHidden": false,
+          "maxLength": 120,
+          "multiple": false,
+          "name": "matchSenderContains",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "matchSubjectContains": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "When the subject contains",
+            "fa": "اگر موضوع شامل"
+          },
+          "labelHidden": false,
+          "maxLength": 120,
+          "multiple": false,
+          "name": "matchSubjectContains",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Rule name",
+            "fa": "نام قانون"
+          },
+          "labelHidden": false,
+          "maxLength": 120,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "referInstruction": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Referral instruction",
+            "fa": "دستور ارجاع"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "referInstruction",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "referToEmployeeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Then refer to (my subordinates only)",
+            "fa": "آنگاه ارجاع به (فقط زیردستان)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "referToEmployeeId",
+          "optionsFrom": "letter-compose-employees-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "sortOrder": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "sortOrder",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "starLetter": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Then star the letter",
+            "fa": "آنگاه ستاره بزن"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "starLetter",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "cartable-rule-edit",
+      "kind": "form",
+      "mode": "create",
+      "permission": "Correspondence.View",
+      "submits": "/a/cartable-rule-save",
+      "title": {
+        "en": "Routing rule",
+        "fa": "قانون مسیریابی"
+      }
+    },
+    "/f/cartable-rule-edit/{id}": {
+      "fieldOrder": [
+        "letterRoutingRuleId",
+        "name",
+        "sortOrder",
+        "isActive",
+        "matchLetterType",
+        "matchPriority",
+        "matchProjectId",
+        "matchDisciplineId",
+        "matchSenderContains",
+        "matchSubjectContains",
+        "applyTagId",
+        "starLetter",
+        "referToEmployeeId",
+        "referInstruction"
+      ],
+      "fields": {
+        "applyTagId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Then add the tag",
+            "fa": "آنگاه برچسب بزن"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "applyTagId",
+          "optionsFrom": "cartable-tag-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "isActive": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "true",
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "isActive",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "letterRoutingRuleId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Rule",
+            "fa": "قانون"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "letterRoutingRuleId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "matchDisciplineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "When the discipline is",
+            "fa": "اگر دیسیپلین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "matchDisciplineId",
+          "optionsFrom": "letter-compose-disciplines-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "matchLetterType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "When the letter type is",
+            "fa": "اگر نوع نامه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "matchLetterType",
+          "options": [
+            {
+              "label": {
+                "en": "Incoming",
+                "fa": "وارده"
+              },
+              "value": "Incoming"
+            },
+            {
+              "label": {
+                "en": "Outgoing",
+                "fa": "صادره"
+              },
+              "value": "Outgoing"
+            },
+            {
+              "label": {
+                "en": "Internal",
+                "fa": "داخلی"
+              },
+              "value": "Internal"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "matchPriority": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "When the priority is",
+            "fa": "اگر اولویت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "matchPriority",
+          "options": [
+            {
+              "label": {
+                "en": "Urgent",
+                "fa": "فوری"
+              },
+              "value": "Urgent"
+            },
+            {
+              "label": {
+                "en": "High",
+                "fa": "بالا"
+              },
+              "value": "High"
+            },
+            {
+              "label": {
+                "en": "Normal",
+                "fa": "عادی"
+              },
+              "value": "Normal"
+            },
+            {
+              "label": {
+                "en": "Low",
+                "fa": "پایین"
+              },
+              "value": "Low"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "matchProjectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "When the project is",
+            "fa": "اگر پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "matchProjectId",
+          "optionsFrom": "letter-compose-projects-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "matchSenderContains": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "When the sender contains",
+            "fa": "اگر فرستنده شامل"
+          },
+          "labelHidden": false,
+          "maxLength": 120,
+          "multiple": false,
+          "name": "matchSenderContains",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "matchSubjectContains": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "When the subject contains",
+            "fa": "اگر موضوع شامل"
+          },
+          "labelHidden": false,
+          "maxLength": 120,
+          "multiple": false,
+          "name": "matchSubjectContains",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Rule name",
+            "fa": "نام قانون"
+          },
+          "labelHidden": false,
+          "maxLength": 120,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "referInstruction": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Referral instruction",
+            "fa": "دستور ارجاع"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "referInstruction",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "referToEmployeeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Then refer to (my subordinates only)",
+            "fa": "آنگاه ارجاع به (فقط زیردستان)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "referToEmployeeId",
+          "optionsFrom": "letter-compose-employees-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "sortOrder": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "sortOrder",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "starLetter": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Then star the letter",
+            "fa": "آنگاه ستاره بزن"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "starLetter",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "cartable-rule-edit",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "Correspondence.View",
+      "submits": "/a/cartable-rule-save",
+      "title": {
+        "en": "Routing rule",
+        "fa": "قانون مسیریابی"
+      }
+    },
+    "/f/cartable-settings": {
+      "fieldOrder": [
+        "view",
+        "density",
+        "pageSize",
+        "frozenColumns",
+        "hiddenColumns",
+        "openPreviewPane",
+        "markReadOnOpen",
+        "confirmTrash"
+      ],
+      "fields": {
+        "confirmTrash": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "true",
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Ask before moving to trash",
+            "fa": "پرسش پیش از انتقال به سطل زباله"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "confirmTrash",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "density": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "normal",
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Row density",
+            "fa": "تراکم ردیف‌ها"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "density",
+          "options": [
+            {
+              "label": {
+                "en": "Comfortable",
+                "fa": "راحت"
+              },
+              "value": "normal"
+            },
+            {
+              "label": {
+                "en": "Compact",
+                "fa": "فشرده"
+              },
+              "value": "compact"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "frozenColumns": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Frozen columns",
+            "fa": "تعداد ستون‌های ثابت"
+          },
+          "labelHidden": false,
+          "max": 5,
+          "min": 0,
+          "multiple": false,
+          "name": "frozenColumns",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "hiddenColumns": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Hidden columns (comma-separated)",
+            "fa": "ستون‌های پنهان (با کاما)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "hiddenColumns",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "markReadOnOpen": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "true",
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Mark as read when opened",
+            "fa": "علامت‌گذاری خوانده‌شده هنگام باز کردن"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "markReadOnOpen",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "openPreviewPane": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "false",
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Open reading pane beside the list",
+            "fa": "باز کردن پنل خواندن کنار فهرست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "openPreviewPane",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "pageSize": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "20",
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Rows per page",
+            "fa": "تعداد ردیف در صفحه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "pageSize",
+          "options": [
+            {
+              "label": {
+                "en": "20",
+                "fa": "۲۰"
+              },
+              "value": "20"
+            },
+            {
+              "label": {
+                "en": "50",
+                "fa": "۵۰"
+              },
+              "value": "50"
+            },
+            {
+              "label": {
+                "en": "100",
+                "fa": "۱۰۰"
+              },
+              "value": "100"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "view": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "flat",
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Default view",
+            "fa": "نمای پیش‌فرض"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "view",
+          "options": [
+            {
+              "label": {
+                "en": "Flat list",
+                "fa": "نمای تخت"
+              },
+              "value": "flat"
+            },
+            {
+              "label": {
+                "en": "Threaded conversations",
+                "fa": "نمای گفتگو"
+              },
+              "value": "thread"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "cartable-settings",
+      "kind": "form",
+      "mode": "create",
+      "permission": "Correspondence.View",
+      "submits": "/a/cartable-settings-save",
+      "title": {
+        "en": "Cartable display settings",
+        "fa": "تنظیمات نمایش کارتابل"
+      }
+    },
+    "/f/cartable-settings/{id}": {
+      "fieldOrder": [
+        "view",
+        "density",
+        "pageSize",
+        "frozenColumns",
+        "hiddenColumns",
+        "openPreviewPane",
+        "markReadOnOpen",
+        "confirmTrash"
+      ],
+      "fields": {
+        "confirmTrash": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "true",
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Ask before moving to trash",
+            "fa": "پرسش پیش از انتقال به سطل زباله"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "confirmTrash",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "density": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "normal",
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Row density",
+            "fa": "تراکم ردیف‌ها"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "density",
+          "options": [
+            {
+              "label": {
+                "en": "Comfortable",
+                "fa": "راحت"
+              },
+              "value": "normal"
+            },
+            {
+              "label": {
+                "en": "Compact",
+                "fa": "فشرده"
+              },
+              "value": "compact"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "frozenColumns": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Frozen columns",
+            "fa": "تعداد ستون‌های ثابت"
+          },
+          "labelHidden": false,
+          "max": 5,
+          "min": 0,
+          "multiple": false,
+          "name": "frozenColumns",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "hiddenColumns": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Hidden columns (comma-separated)",
+            "fa": "ستون‌های پنهان (با کاما)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "hiddenColumns",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "markReadOnOpen": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "true",
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Mark as read when opened",
+            "fa": "علامت‌گذاری خوانده‌شده هنگام باز کردن"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "markReadOnOpen",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "openPreviewPane": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "false",
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Open reading pane beside the list",
+            "fa": "باز کردن پنل خواندن کنار فهرست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "openPreviewPane",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "pageSize": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "20",
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Rows per page",
+            "fa": "تعداد ردیف در صفحه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "pageSize",
+          "options": [
+            {
+              "label": {
+                "en": "20",
+                "fa": "۲۰"
+              },
+              "value": "20"
+            },
+            {
+              "label": {
+                "en": "50",
+                "fa": "۵۰"
+              },
+              "value": "50"
+            },
+            {
+              "label": {
+                "en": "100",
+                "fa": "۱۰۰"
+              },
+              "value": "100"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "view": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "flat",
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Default view",
+            "fa": "نمای پیش‌فرض"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "view",
+          "options": [
+            {
+              "label": {
+                "en": "Flat list",
+                "fa": "نمای تخت"
+              },
+              "value": "flat"
+            },
+            {
+              "label": {
+                "en": "Threaded conversations",
+                "fa": "نمای گفتگو"
+              },
+              "value": "thread"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "cartable-settings",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "Correspondence.View",
+      "submits": "/a/cartable-settings-save",
+      "title": {
+        "en": "Cartable display settings",
+        "fa": "تنظیمات نمایش کارتابل"
+      }
+    },
+    "/f/cartable-tag-edit": {
+      "fieldOrder": [
+        "name",
+        "parentTagId",
+        "color",
+        "sortOrder",
+        "personal"
+      ],
+      "fields": {
+        "color": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "secondary",
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Colour",
+            "fa": "رنگ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "color",
+          "options": [
+            {
+              "label": {
+                "en": "Blue",
+                "fa": "آبی"
+              },
+              "value": "primary"
+            },
+            {
+              "label": {
+                "en": "Grey",
+                "fa": "خاکستری"
+              },
+              "value": "secondary"
+            },
+            {
+              "label": {
+                "en": "Green",
+                "fa": "سبز"
+              },
+              "value": "success"
+            },
+            {
+              "label": {
+                "en": "Red",
+                "fa": "قرمز"
+              },
+              "value": "danger"
+            },
+            {
+              "label": {
+                "en": "Yellow",
+                "fa": "زرد"
+              },
+              "value": "warning"
+            },
+            {
+              "label": {
+                "en": "Cyan",
+                "fa": "فیروزه‌ای"
+              },
+              "value": "info"
+            },
+            {
+              "label": {
+                "en": "Black",
+                "fa": "مشکی"
+              },
+              "value": "dark"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Tag name",
+            "fa": "نام برچسب"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "parentTagId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Parent tag",
+            "fa": "برچسب والد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "parentTagId",
+          "optionsFrom": "cartable-tag-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "personal": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "true",
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Personal tag (only for me); off: organizational, needs the approve permission",
+            "fa": "برچسب شخصی (فقط برای من)؛ خاموش: سازمانی، نیازمند مجوز تأیید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "personal",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "sortOrder": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "sortOrder",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "cartable-tag-edit",
+      "kind": "form",
+      "mode": "create",
+      "permission": "Correspondence.View",
+      "submits": "/a/cartable-tag-save",
+      "title": {
+        "en": "Tag",
+        "fa": "برچسب"
+      }
+    },
+    "/f/cartable-tag-edit/{id}": {
+      "fieldOrder": [
+        "name",
+        "parentTagId",
+        "color",
+        "sortOrder",
+        "personal"
+      ],
+      "fields": {
+        "color": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "secondary",
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Colour",
+            "fa": "رنگ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "color",
+          "options": [
+            {
+              "label": {
+                "en": "Blue",
+                "fa": "آبی"
+              },
+              "value": "primary"
+            },
+            {
+              "label": {
+                "en": "Grey",
+                "fa": "خاکستری"
+              },
+              "value": "secondary"
+            },
+            {
+              "label": {
+                "en": "Green",
+                "fa": "سبز"
+              },
+              "value": "success"
+            },
+            {
+              "label": {
+                "en": "Red",
+                "fa": "قرمز"
+              },
+              "value": "danger"
+            },
+            {
+              "label": {
+                "en": "Yellow",
+                "fa": "زرد"
+              },
+              "value": "warning"
+            },
+            {
+              "label": {
+                "en": "Cyan",
+                "fa": "فیروزه‌ای"
+              },
+              "value": "info"
+            },
+            {
+              "label": {
+                "en": "Black",
+                "fa": "مشکی"
+              },
+              "value": "dark"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Tag name",
+            "fa": "نام برچسب"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "parentTagId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Parent tag",
+            "fa": "برچسب والد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "parentTagId",
+          "optionsFrom": "cartable-tag-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "personal": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "true",
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Personal tag (only for me); off: organizational, needs the approve permission",
+            "fa": "برچسب شخصی (فقط برای من)؛ خاموش: سازمانی، نیازمند مجوز تأیید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "personal",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "sortOrder": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "sortOrder",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "cartable-tag-edit",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "Correspondence.View",
+      "submits": "/a/cartable-tag-save",
+      "title": {
+        "en": "Tag",
+        "fa": "برچسب"
+      }
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "cartable-delegation-create",
+      "cartable-delegation-revoke",
+      "cartable-group-delete",
+      "cartable-group-save",
+      "cartable-reminder-add",
+      "cartable-reminder-complete",
+      "cartable-reminder-delete",
+      "cartable-rule-delete",
+      "cartable-rule-disable",
+      "cartable-rule-enable",
+      "cartable-rule-save",
+      "cartable-rule-toggle",
+      "cartable-settings-save",
+      "cartable-tag-delete",
+      "cartable-tag-save"
+    ],
+    "data-source": [
+      "cartable-delegate-options",
+      "cartable-delegations-given",
+      "cartable-delegations-received",
+      "cartable-group-list",
+      "cartable-reminder-list",
+      "cartable-rule-list",
+      "cartable-tag-list",
+      "cartable-tag-options"
+    ],
+    "form": [
+      "cartable-delegation-create",
+      "cartable-group-create",
+      "cartable-reminder-add",
+      "cartable-rule-edit",
+      "cartable-settings",
+      "cartable-tag-edit"
+    ]
+  },
+  "group": "platform/cartable",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true,
+        "/f/cartable-delegation-create": true,
+        "/f/cartable-delegation-create/{id}": true,
+        "/f/cartable-group-create": true,
+        "/f/cartable-group-create/{id}": true,
+        "/f/cartable-reminder-add": true,
+        "/f/cartable-reminder-add/{id}": true,
+        "/f/cartable-rule-edit": true,
+        "/f/cartable-rule-edit/{id}": true,
+        "/f/cartable-settings": true,
+        "/f/cartable-settings/{id}": true,
+        "/f/cartable-tag-edit": true,
+        "/f/cartable-tag-edit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true,
+        "/f/cartable-delegation-create": true,
+        "/f/cartable-delegation-create/{id}": true,
+        "/f/cartable-group-create": true,
+        "/f/cartable-group-create/{id}": true,
+        "/f/cartable-reminder-add": true,
+        "/f/cartable-reminder-add/{id}": true,
+        "/f/cartable-rule-edit": true,
+        "/f/cartable-rule-edit/{id}": true,
+        "/f/cartable-settings": true,
+        "/f/cartable-settings/{id}": true,
+        "/f/cartable-tag-edit": true,
+        "/f/cartable-tag-edit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true,
+        "/f/cartable-delegation-create": true,
+        "/f/cartable-delegation-create/{id}": true,
+        "/f/cartable-group-create": true,
+        "/f/cartable-group-create/{id}": true,
+        "/f/cartable-reminder-add": true,
+        "/f/cartable-reminder-add/{id}": true,
+        "/f/cartable-rule-edit": true,
+        "/f/cartable-rule-edit/{id}": true,
+        "/f/cartable-settings": true,
+        "/f/cartable-settings/{id}": true,
+        "/f/cartable-tag-edit": true,
+        "/f/cartable-tag-edit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true,
+        "/f/cartable-delegation-create": true,
+        "/f/cartable-delegation-create/{id}": true,
+        "/f/cartable-group-create": true,
+        "/f/cartable-group-create/{id}": true,
+        "/f/cartable-reminder-add": true,
+        "/f/cartable-reminder-add/{id}": true,
+        "/f/cartable-rule-edit": true,
+        "/f/cartable-rule-edit/{id}": true,
+        "/f/cartable-settings": true,
+        "/f/cartable-settings/{id}": true,
+        "/f/cartable-tag-edit": true,
+        "/f/cartable-tag-edit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true,
+        "/f/cartable-delegation-create": true,
+        "/f/cartable-delegation-create/{id}": true,
+        "/f/cartable-group-create": true,
+        "/f/cartable-group-create/{id}": true,
+        "/f/cartable-reminder-add": true,
+        "/f/cartable-reminder-add/{id}": true,
+        "/f/cartable-rule-edit": true,
+        "/f/cartable-rule-edit/{id}": true,
+        "/f/cartable-settings": true,
+        "/f/cartable-settings/{id}": true,
+        "/f/cartable-tag-edit": true,
+        "/f/cartable-tag-edit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true,
+        "/f/cartable-delegation-create": true,
+        "/f/cartable-delegation-create/{id}": true,
+        "/f/cartable-group-create": true,
+        "/f/cartable-group-create/{id}": true,
+        "/f/cartable-reminder-add": true,
+        "/f/cartable-reminder-add/{id}": true,
+        "/f/cartable-rule-edit": true,
+        "/f/cartable-rule-edit/{id}": true,
+        "/f/cartable-settings": true,
+        "/f/cartable-settings/{id}": true,
+        "/f/cartable-tag-edit": true,
+        "/f/cartable-tag-edit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/cartable-delegation-create": true,
+        "/a/cartable-delegation-revoke": true,
+        "/a/cartable-group-delete": true,
+        "/a/cartable-group-save": true,
+        "/a/cartable-reminder-add": true,
+        "/a/cartable-reminder-complete": true,
+        "/a/cartable-reminder-delete": true,
+        "/a/cartable-rule-delete": true,
+        "/a/cartable-rule-disable": true,
+        "/a/cartable-rule-enable": true,
+        "/a/cartable-rule-save": true,
+        "/a/cartable-rule-toggle": true,
+        "/a/cartable-settings-save": true,
+        "/a/cartable-tag-delete": true,
+        "/a/cartable-tag-save": true,
+        "/d/cartable-delegate-options": true,
+        "/d/cartable-delegations-given": true,
+        "/d/cartable-delegations-received": true,
+        "/d/cartable-group-list": true,
+        "/d/cartable-reminder-list": true,
+        "/d/cartable-rule-list": true,
+        "/d/cartable-tag-list": true,
+        "/d/cartable-tag-options": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

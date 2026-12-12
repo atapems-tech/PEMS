@@ -1,0 +1,729 @@
+{
+  "addresses": {
+    "/a/profile-photo-save": {
+      "handler": "image.save",
+      "key": "profile-photo-save",
+      "kind": "action",
+      "parameters": {
+        "field": "file",
+        "folder": "profile-photos",
+        "maxFileMb": 10,
+        "noRow": {
+          "en": "No employee is linked to your account; to save a photo or a signature your account must be linked to an Employee record.",
+          "fa": "کارمند مرتبط با این حساب کاربری یافت نشد - برای ثبت عکس/امضا باید حساب شما به یک رکورد Employee وصل باشد."
+        },
+        "row": {
+          "entity": "Employee",
+          "owner": "EmployeeId",
+          "property": "PhotoPath",
+          "user": "employee"
+        }
+      },
+      "redirect": "/p/my-profile",
+      "success": {
+        "en": "Profile photo saved.",
+        "fa": "عکس پروفایل ذخیره شد."
+      }
+    },
+    "/a/profile-signature-save": {
+      "handler": "image.save",
+      "key": "profile-signature-save",
+      "kind": "action",
+      "parameters": {
+        "field": "signatureDataUrl",
+        "folder": "signatures",
+        "noRow": {
+          "en": "No employee is linked to your account; to save a photo or a signature your account must be linked to an Employee record.",
+          "fa": "کارمند مرتبط با این حساب کاربری یافت نشد - برای ثبت عکس/امضا باید حساب شما به یک رکورد Employee وصل باشد."
+        },
+        "row": {
+          "entity": "Employee",
+          "owner": "EmployeeId",
+          "property": "SignaturePath",
+          "user": "employee"
+        },
+        "source": "drawn"
+      },
+      "success": {
+        "en": "Signature saved.",
+        "fa": "امضای دیجیتال ذخیره شد."
+      }
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "profile-photo-save",
+      "profile-signature-save"
+    ]
+  },
+  "group": "platform/profile",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/profile-photo-save": true,
+        "/a/profile-signature-save": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

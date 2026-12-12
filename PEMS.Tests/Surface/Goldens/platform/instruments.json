@@ -1,0 +1,2635 @@
+{
+  "addresses": {
+    "/p/instruments": {
+      "key": "instruments",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "k-total",
+        "k-overdue",
+        "k-due-soon",
+        "export",
+        "list",
+        "list.new",
+        "list.grid"
+      ],
+      "parts": {
+        "export": {
+          "component": "action-button",
+          "label": {
+            "en": "Export",
+            "fa": "خروجی"
+          }
+        },
+        "k-due-soon": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Due within 30 days",
+            "fa": "سررسید تا ۳۰ روز"
+          }
+        },
+        "k-overdue": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Calibration overdue",
+            "fa": "کالیبراسیون عقب‌افتاده"
+          }
+        },
+        "k-total": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Total",
+            "fa": "کل"
+          }
+        },
+        "list": {
+          "columnOrder": [
+            "equipmentTag",
+            "manufacturer",
+            "model",
+            "instrumentType",
+            "loopNumber",
+            "system",
+            "lastCalibrationDate",
+            "nextCalibrationDue",
+            "calibrationStatus",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "passport",
+                  "label": {
+                    "en": "Passport",
+                    "fa": "شناسنامه"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/instrument-passport?id={id}",
+                  "values": {}
+                },
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/instrument-edit/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/instrument-toggle-active",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 300
+            },
+            "calibrationStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Calibration",
+                "fa": "کالیبراسیون"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "calibrationStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "equipmentTag": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentTag",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "instrumentType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "instrumentType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "lastCalibrationDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Last calibration",
+                "fa": "آخرین کالیبراسیون"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "lastCalibrationDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 150
+            },
+            "loopNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Loop",
+                "fa": "حلقه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "loopNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "manufacturer": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Manufacturer",
+                "fa": "سازنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "manufacturer",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "model": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "model",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "nextCalibrationDue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Next due",
+                "fa": "سررسید بعدی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "nextCalibrationDue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 130
+            },
+            "system": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "System",
+                "fa": "سیستم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "system",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "newUrl": "/f/instrument-create",
+            "url": "/d/instrument-grid"
+          }
+        },
+        "list.grid": {
+          "columnOrder": [
+            "equipmentTag",
+            "manufacturer",
+            "model",
+            "instrumentType",
+            "loopNumber",
+            "system",
+            "lastCalibrationDate",
+            "nextCalibrationDue",
+            "calibrationStatus",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "passport",
+                  "label": {
+                    "en": "Passport",
+                    "fa": "شناسنامه"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/instrument-passport?id={id}",
+                  "values": {}
+                },
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/instrument-edit/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/instrument-toggle-active",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 300
+            },
+            "calibrationStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Calibration",
+                "fa": "کالیبراسیون"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "calibrationStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "equipmentTag": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentTag",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "instrumentType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "instrumentType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "lastCalibrationDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Last calibration",
+                "fa": "آخرین کالیبراسیون"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "lastCalibrationDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 150
+            },
+            "loopNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Loop",
+                "fa": "حلقه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "loopNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "manufacturer": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Manufacturer",
+                "fa": "سازنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "manufacturer",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "model": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "model",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "nextCalibrationDue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Next due",
+                "fa": "سررسید بعدی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "nextCalibrationDue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 130
+            },
+            "system": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "System",
+                "fa": "سیستم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "system",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/instrument-grid"
+          }
+        },
+        "list.new": {
+          "component": "button",
+          "label": {
+            "en": "New instrument",
+            "fa": "ابزار جدید"
+          },
+          "links": {
+            "href": "/f/instrument-create"
+          }
+        }
+      },
+      "problems": {
+        "Instance \"k-due-soon\": the record cannot be read here.": true,
+        "Instance \"k-overdue\": the record cannot be read here.": true,
+        "Instance \"k-total\": the record cannot be read here.": true
+      },
+      "route": "instruments",
+      "title": {
+        "en": "Master instrument list",
+        "fa": "فهرست اصلی ابزار دقیق"
+      }
+    },
+    "redirect /instruments": {
+      "declared": "/p/instruments",
+      "definition": "instruments",
+      "goesTo": "/p/instruments",
+      "kind": "redirect",
+      "sample": "/instruments"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "page": [
+      "instruments"
+    ]
+  },
+  "group": "platform/instruments",
+  "menus": {
+    "cmms.instrument": {
+      "kind": "Link",
+      "order": 20,
+      "parent": "sec.cmms",
+      "rule": "CmmsItem:Instrument",
+      "titleKey": "Instrument Passport",
+      "url": "/p/instruments"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {
+        "cmms.instrument": true
+      },
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {
+        "cmms.instrument": true
+      },
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {
+        "cmms.instrument": true
+      },
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {
+        "cmms.instrument": true
+      },
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/p/instruments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/instruments": {
+          "export": true,
+          "k-due-soon": true,
+          "k-overdue": true,
+          "k-total": true,
+          "list": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.grid": {
+            "edit": true,
+            "passport": true,
+            "toggle": true
+          },
+          "list.new": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

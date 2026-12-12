@@ -1,0 +1,4052 @@
+{
+  "addresses": {
+    "/a/routing-confidence-edit": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "routing-confidence-edit",
+      "kind": "action",
+      "parameters": {
+        "action": "SetConfidence",
+        "args": {
+          "highThreshold": "field:highThreshold",
+          "mediumThreshold": "field:mediumThreshold"
+        },
+        "load": {
+          "defaults": {
+            "highThreshold": 0.85,
+            "mediumThreshold": 0.5
+          },
+          "entity": "AIConfidenceSettings",
+          "map": {
+            "highThreshold": "HighThreshold",
+            "mediumThreshold": "MediumThreshold"
+          }
+        },
+        "model": "RoutingRule"
+      },
+      "redirect": "/p/routing-confidence",
+      "success": {
+        "en": "Confidence thresholds saved.",
+        "fa": "آستانه‌های اطمینان ذخیره شد."
+      }
+    },
+    "/a/routing-rules-edit": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "routing-rules-edit",
+      "kind": "action",
+      "parameters": {
+        "action": "Set",
+        "args": {
+          "allowAutoRouting": "field:allowAutoRouting",
+          "category": "field:documentCategory",
+          "description": "field:description",
+          "targetModule": "field:targetModule"
+        },
+        "load": {
+          "entity": "RoutingRule",
+          "map": {
+            "allowAutoRouting": "AllowAutoRouting",
+            "description": "Description",
+            "documentCategory": "DocumentCategory",
+            "targetModule": "TargetModule"
+          }
+        },
+        "model": "RoutingRule"
+      },
+      "redirect": "/p/routing-rules",
+      "success": {
+        "en": "Routing rule saved.",
+        "fa": "قاعده‌ی مسیریابی ذخیره شد."
+      }
+    },
+    "/d/routing-confidence-grid": {
+      "key": "routing-confidence-grid",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "AIConfidenceSettings",
+        "fields": [
+          "HighThreshold",
+          "MediumThreshold",
+          "ModifiedDate"
+        ],
+        "search": []
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/routing-rules-grid": {
+      "key": "routing-rules-grid",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "RoutingRule",
+        "fields": [
+          "DocumentCategory",
+          "TargetModule",
+          "AllowAutoRouting",
+          "Description"
+        ],
+        "search": [
+          "DocumentCategory",
+          "TargetModule",
+          "Description"
+        ],
+        "sort": [
+          "DocumentCategory"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/routing-confidence-edit": {
+      "fieldOrder": [
+        "highThreshold",
+        "mediumThreshold"
+      ],
+      "fields": {
+        "highThreshold": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "High threshold",
+            "fa": "آستانه‌ی بالا"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "messages": {
+            "required": {
+              "en": "High threshold is required.",
+              "fa": "آستانه‌ی بالا الزامی است."
+            }
+          },
+          "min": 0,
+          "multiple": false,
+          "name": "highThreshold",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mediumThreshold": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Medium threshold",
+            "fa": "آستانه‌ی متوسط"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "messages": {
+            "required": {
+              "en": "Medium threshold is required.",
+              "fa": "آستانه‌ی متوسط الزامی است."
+            }
+          },
+          "min": 0,
+          "multiple": false,
+          "name": "mediumThreshold",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "routing-confidence-edit",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/routing-confidence-edit",
+      "title": {
+        "en": "Edit confidence thresholds",
+        "fa": "ویرایش آستانه‌های اطمینان"
+      }
+    },
+    "/f/routing-confidence-edit/{id}": {
+      "fieldOrder": [
+        "highThreshold",
+        "mediumThreshold"
+      ],
+      "fields": {
+        "highThreshold": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "High threshold",
+            "fa": "آستانه‌ی بالا"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "messages": {
+            "required": {
+              "en": "High threshold is required.",
+              "fa": "آستانه‌ی بالا الزامی است."
+            }
+          },
+          "min": 0,
+          "multiple": false,
+          "name": "highThreshold",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mediumThreshold": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Medium threshold",
+            "fa": "آستانه‌ی متوسط"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "messages": {
+            "required": {
+              "en": "Medium threshold is required.",
+              "fa": "آستانه‌ی متوسط الزامی است."
+            }
+          },
+          "min": 0,
+          "multiple": false,
+          "name": "mediumThreshold",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "routing-confidence-edit",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/routing-confidence-edit",
+      "title": {
+        "en": "Edit confidence thresholds",
+        "fa": "ویرایش آستانه‌های اطمینان"
+      }
+    },
+    "/f/routing-rules-edit": {
+      "fieldOrder": [
+        "documentCategory",
+        "targetModule",
+        "allowAutoRouting",
+        "description"
+      ],
+      "fields": {
+        "allowAutoRouting": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Allow automatic routing",
+            "fa": "مسیریابی خودکار مجاز باشد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "allowAutoRouting",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "documentCategory": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Category",
+            "fa": "دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "documentCategory",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": true,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "targetModule": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Target module",
+            "fa": "ماژول مقصد"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Target module is required.",
+              "fa": "ماژول مقصد الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "targetModule",
+          "options": [
+            {
+              "label": {
+                "en": "MDR",
+                "fa": "MDR"
+              },
+              "value": "MDR"
+            },
+            {
+              "label": {
+                "en": "VDR",
+                "fa": "VDR"
+              },
+              "value": "VDR"
+            },
+            {
+              "label": {
+                "en": "MR",
+                "fa": "MR"
+              },
+              "value": "MR"
+            },
+            {
+              "label": {
+                "en": "MRQ",
+                "fa": "MRQ"
+              },
+              "value": "MRQ"
+            },
+            {
+              "label": {
+                "en": "Contract",
+                "fa": "Contract"
+              },
+              "value": "Contract"
+            },
+            {
+              "label": {
+                "en": "CMMS",
+                "fa": "CMMS"
+              },
+              "value": "CMMS"
+            },
+            {
+              "label": {
+                "en": "Unrouted",
+                "fa": "Unrouted"
+              },
+              "value": "Unrouted"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "routing-rules-edit",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/routing-rules-edit",
+      "title": {
+        "en": "Edit routing rule",
+        "fa": "ویرایش قاعده‌ی مسیریابی"
+      }
+    },
+    "/f/routing-rules-edit/{id}": {
+      "fieldOrder": [
+        "documentCategory",
+        "targetModule",
+        "allowAutoRouting",
+        "description"
+      ],
+      "fields": {
+        "allowAutoRouting": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Allow automatic routing",
+            "fa": "مسیریابی خودکار مجاز باشد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "allowAutoRouting",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "documentCategory": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Category",
+            "fa": "دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "documentCategory",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": true,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "targetModule": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Target module",
+            "fa": "ماژول مقصد"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Target module is required.",
+              "fa": "ماژول مقصد الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "targetModule",
+          "options": [
+            {
+              "label": {
+                "en": "MDR",
+                "fa": "MDR"
+              },
+              "value": "MDR"
+            },
+            {
+              "label": {
+                "en": "VDR",
+                "fa": "VDR"
+              },
+              "value": "VDR"
+            },
+            {
+              "label": {
+                "en": "MR",
+                "fa": "MR"
+              },
+              "value": "MR"
+            },
+            {
+              "label": {
+                "en": "MRQ",
+                "fa": "MRQ"
+              },
+              "value": "MRQ"
+            },
+            {
+              "label": {
+                "en": "Contract",
+                "fa": "Contract"
+              },
+              "value": "Contract"
+            },
+            {
+              "label": {
+                "en": "CMMS",
+                "fa": "CMMS"
+              },
+              "value": "CMMS"
+            },
+            {
+              "label": {
+                "en": "Unrouted",
+                "fa": "Unrouted"
+              },
+              "value": "Unrouted"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "routing-rules-edit",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/routing-rules-edit",
+      "title": {
+        "en": "Edit routing rule",
+        "fa": "ویرایش قاعده‌ی مسیریابی"
+      }
+    },
+    "/p/routing-confidence": {
+      "key": "routing-confidence",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "highThreshold",
+            "mediumThreshold",
+            "modifiedDate",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/routing-confidence-edit/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "highThreshold": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "High threshold",
+                "fa": "آستانه‌ی بالا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "highThreshold",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 160
+            },
+            "mediumThreshold": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Medium threshold",
+                "fa": "آستانه‌ی متوسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "mediumThreshold",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 160
+            },
+            "modifiedDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Modified",
+                "fa": "آخرین تغییر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "modifiedDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 170
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/routing-confidence-grid"
+          }
+        }
+      },
+      "route": "routing-confidence",
+      "template": "entity-list",
+      "title": {
+        "en": "AI confidence thresholds",
+        "fa": "آستانه‌های اطمینان هوش مصنوعی"
+      }
+    },
+    "/p/routing-confidence-details": {
+      "key": "routing-confidence-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/p/routing-confidence"
+          }
+        },
+        "edit": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/f/routing-confidence-edit/{{params.id|url}}"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "highThreshold",
+            "mediumThreshold",
+            "modifiedDate"
+          ],
+          "fields": {
+            "highThreshold": {
+              "key": "highThreshold",
+              "label": {
+                "en": "High threshold",
+                "fa": "آستانه‌ی بالا"
+              },
+              "type": "number"
+            },
+            "mediumThreshold": {
+              "key": "mediumThreshold",
+              "label": {
+                "en": "Medium threshold",
+                "fa": "آستانه‌ی متوسط"
+              },
+              "type": "number"
+            },
+            "modifiedDate": {
+              "key": "modifiedDate",
+              "label": {
+                "en": "Modified",
+                "fa": "آخرین تغییر"
+              },
+              "type": "datetime"
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "AI confidence thresholds details",
+        "fa": "جزئیات آستانه‌های اطمینان هوش مصنوعی"
+      }
+    },
+    "/p/routing-rules": {
+      "key": "routing-rules",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "routing-rules-intro",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "documentCategory",
+            "targetModule",
+            "allowAutoRouting",
+            "description",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/routing-rules-edit/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "allowAutoRouting": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Auto route",
+                "fa": "مسیریابی خودکار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "allowAutoRouting",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 130
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "documentCategory": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Category",
+                "fa": "دسته"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentCategory",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "targetModule": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Target module",
+                "fa": "ماژول مقصد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "targetModule",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/routing-rules-grid"
+          }
+        },
+        "routing-rules-intro": {
+          "component": "content-blocks"
+        }
+      },
+      "route": "routing-rules",
+      "template": "entity-list",
+      "title": {
+        "en": "AI routing rules",
+        "fa": "قواعد مسیریابی هوش مصنوعی"
+      }
+    },
+    "/p/routing-rules-details": {
+      "key": "routing-rules-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/p/routing-rules"
+          }
+        },
+        "edit": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/f/routing-rules-edit/{{params.id|url}}"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "documentCategory",
+            "targetModule",
+            "allowAutoRouting",
+            "description"
+          ],
+          "fields": {
+            "allowAutoRouting": {
+              "key": "allowAutoRouting",
+              "label": {
+                "en": "Auto route",
+                "fa": "مسیریابی خودکار"
+              },
+              "type": "bool"
+            },
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "wide": true
+            },
+            "documentCategory": {
+              "key": "documentCategory",
+              "label": {
+                "en": "Category",
+                "fa": "دسته"
+              }
+            },
+            "targetModule": {
+              "key": "targetModule",
+              "label": {
+                "en": "Target module",
+                "fa": "ماژول مقصد"
+              }
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "AI routing rules details",
+        "fa": "جزئیات قواعد مسیریابی هوش مصنوعی"
+      }
+    },
+    "redirect /Admin/RoutingRules/{*rest}": {
+      "declared": "/p/routing-rules",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/routing-rules",
+      "kind": "redirect",
+      "sample": "/Admin/RoutingRules"
+    },
+    "redirect /routing-confidence": {
+      "declared": "/p/routing-confidence",
+      "definition": "routing-confidence",
+      "goesTo": "/p/routing-confidence",
+      "kind": "redirect",
+      "sample": "/routing-confidence"
+    },
+    "redirect /routing-rules": {
+      "declared": "/p/routing-rules",
+      "definition": "routing-rules",
+      "goesTo": "/p/routing-rules",
+      "kind": "redirect",
+      "sample": "/routing-rules"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "routing-confidence-edit",
+      "routing-rules-edit"
+    ],
+    "data-source": [
+      "routing-confidence-grid",
+      "routing-rules-grid"
+    ],
+    "form": [
+      "routing-confidence-edit",
+      "routing-rules-edit"
+    ],
+    "page": [
+      "routing-confidence",
+      "routing-rules"
+    ]
+  },
+  "group": "platform/routing",
+  "menus": {
+    "admin.routing": {
+      "kind": "Link",
+      "order": 60,
+      "parent": "admin.sub.ai",
+      "rule": "Module:Administration",
+      "titleKey": "AI Routing Rules",
+      "url": "/p/routing-rules"
+    },
+    "admin.routingconfidence": {
+      "kind": "Link",
+      "order": 61,
+      "parent": "admin.sub.ai",
+      "rule": "Module:Administration",
+      "titleKey": "Confidence Gates",
+      "url": "/p/routing-confidence"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/routing-confidence-edit": true,
+        "/a/routing-rules-edit": true,
+        "/d/routing-confidence-grid": true,
+        "/d/routing-rules-grid": true,
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {
+        "admin.routing": true,
+        "admin.routingconfidence": true
+      },
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/routing-confidence-edit": true,
+        "/f/routing-confidence-edit/{id}": true,
+        "/f/routing-rules-edit": true,
+        "/f/routing-rules-edit/{id}": true,
+        "/p/routing-confidence": true,
+        "/p/routing-confidence-details": true,
+        "/p/routing-rules": true,
+        "/p/routing-rules-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/routing-confidence": {
+          "grid": {
+            "edit": true
+          }
+        },
+        "/p/routing-confidence-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/routing-rules": {
+          "grid": {
+            "edit": true
+          },
+          "routing-rules-intro": true
+        },
+        "/p/routing-rules-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

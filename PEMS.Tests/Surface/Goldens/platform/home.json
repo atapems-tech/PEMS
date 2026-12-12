@@ -1,0 +1,3889 @@
+{
+  "addresses": {
+    "/d/home-attention": {
+      "key": "home-attention",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Attention",
+        "args": {
+          "userName": "context:userName",
+          "userRoles": "context:roles"
+        },
+        "model": "Home"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/home-disciplines": {
+      "key": "home-disciplines",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Disciplines",
+        "args": {},
+        "model": "Home"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/home-documents-by-status": {
+      "key": "home-documents-by-status",
+      "kind": "data-source",
+      "parameters": {
+        "action": "DocumentsByStatus",
+        "args": {},
+        "model": "Home"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/home-kpis": {
+      "key": "home-kpis",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Kpis",
+        "args": {},
+        "model": "Home"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/home-widgets": {
+      "key": "home-widgets",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Widgets",
+        "args": {
+          "userName": "context:userName"
+        },
+        "model": "Home"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/p/home": {
+      "key": "home",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "h-attention",
+        "attention",
+        "t-projects",
+        "t-documents",
+        "t-pending",
+        "t-rejected",
+        "t-returned",
+        "t-revisions",
+        "t-mr",
+        "t-contracts",
+        "t-work-orders",
+        "t-ai",
+        "t-equipment",
+        "t-transmittals",
+        "h-status",
+        "chart-status",
+        "chart-status.chart",
+        "h-disciplines",
+        "disciplines",
+        "h-widgets",
+        "customize",
+        "widgets"
+      ],
+      "parts": {
+        "attention": {
+          "columnOrder": [
+            "name",
+            "count",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "{raw.url}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 110
+            },
+            "count": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Count",
+                "fa": "تعداد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "count",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Item",
+                "fa": "مورد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 420
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/home-attention"
+          }
+        },
+        "chart-status": {
+          "component": "def:entity-chart",
+          "links": {
+            "url": "/d/home-documents-by-status"
+          }
+        },
+        "chart-status.chart": {
+          "component": "chart"
+        },
+        "customize": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/dashboard-settings"
+          }
+        },
+        "disciplines": {
+          "columnOrder": [
+            "discipline",
+            "total",
+            "approved",
+            "pending",
+            "approvedPercent"
+          ],
+          "columns": {
+            "approved": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Approved",
+                "fa": "تأییدشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approved",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "approvedPercent": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Approved %",
+                "fa": "درصد تأیید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approvedPercent",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "discipline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "discipline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "pending": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Pending Approval",
+                "fa": "در انتظار تأیید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "pending",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "total": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Documents",
+                "fa": "مدارک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "total",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/home-disciplines"
+          }
+        },
+        "h-attention": {
+          "component": "content-blocks"
+        },
+        "h-disciplines": {
+          "component": "content-blocks"
+        },
+        "h-status": {
+          "component": "content-blocks"
+        },
+        "h-widgets": {
+          "component": "content-blocks"
+        },
+        "t-ai": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "AI Alerts (Failed Analysis)",
+            "fa": "هشدارهای هوش مصنوعی (تحلیل ناموفق)"
+          }
+        },
+        "t-contracts": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Active Contracts",
+            "fa": "قراردادهای فعال"
+          }
+        },
+        "t-documents": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Engineering Documents",
+            "fa": "مدارک مهندسی"
+          }
+        },
+        "t-equipment": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Registered Equipment",
+            "fa": "تجهیزات ثبت‌شده"
+          }
+        },
+        "t-mr": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Open MR / MRQ",
+            "fa": "MR / MRQ باز"
+          }
+        },
+        "t-pending": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Pending Approval",
+            "fa": "در انتظار تأیید"
+          }
+        },
+        "t-projects": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Active Projects",
+            "fa": "پروژه‌های فعال"
+          }
+        },
+        "t-rejected": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Rejected Documents",
+            "fa": "مدارک ردشده"
+          }
+        },
+        "t-returned": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Returned With Comments (CO/AC)",
+            "fa": "بازگشتی با نظر (CO/AC)"
+          }
+        },
+        "t-revisions": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Open Revisions",
+            "fa": "بازنگری‌های باز"
+          }
+        },
+        "t-transmittals": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Transmittals",
+            "fa": "ترنسمیتال‌ها"
+          }
+        },
+        "t-work-orders": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Open Work Orders (CMMS)",
+            "fa": "دستورکارهای باز (CMMS)"
+          }
+        },
+        "widgets": {
+          "columnOrder": [
+            "title",
+            "value"
+          ],
+          "columns": {
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Widget",
+                "fa": "ویجت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "value": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Value",
+                "fa": "مقدار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "value",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 520
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/home-widgets"
+          }
+        }
+      },
+      "problems": {
+        "Instance \"chart-status.chart\": the chart cannot be read here.": true,
+        "Instance \"t-ai\": the record cannot be read here.": true,
+        "Instance \"t-contracts\": the record cannot be read here.": true,
+        "Instance \"t-documents\": the record cannot be read here.": true,
+        "Instance \"t-equipment\": the record cannot be read here.": true,
+        "Instance \"t-mr\": the record cannot be read here.": true,
+        "Instance \"t-pending\": the record cannot be read here.": true,
+        "Instance \"t-projects\": the record cannot be read here.": true,
+        "Instance \"t-rejected\": the record cannot be read here.": true,
+        "Instance \"t-returned\": the record cannot be read here.": true,
+        "Instance \"t-revisions\": the record cannot be read here.": true,
+        "Instance \"t-transmittals\": the record cannot be read here.": true,
+        "Instance \"t-work-orders\": the record cannot be read here.": true
+      },
+      "route": "home",
+      "title": {
+        "en": "Dashboard",
+        "fa": "داشبورد"
+      }
+    },
+    "redirect /home": {
+      "declared": "/p/home",
+      "definition": "home",
+      "goesTo": "/p/home",
+      "kind": "redirect",
+      "sample": "/home"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "home-attention",
+      "home-disciplines",
+      "home-documents-by-status",
+      "home-kpis",
+      "home-widgets"
+    ],
+    "page": [
+      "home"
+    ]
+  },
+  "group": "platform/home",
+  "menus": {
+    "home": {
+      "kind": "Link",
+      "order": 10,
+      "rule": "Always",
+      "titleKey": "Dashboard",
+      "url": "/p/home"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/home-attention": true,
+        "/d/home-disciplines": true,
+        "/d/home-documents-by-status": true,
+        "/d/home-kpis": true,
+        "/d/home-widgets": true,
+        "/p/home": true
+      },
+      "menu": {
+        "home": true
+      },
+      "shows": {
+        "/p/home": {
+          "attention": {
+            "open": true
+          },
+          "chart-status": true,
+          "chart-status.chart": true,
+          "customize": true,
+          "disciplines": true,
+          "h-attention": true,
+          "h-disciplines": true,
+          "h-status": true,
+          "h-widgets": true,
+          "t-ai": true,
+          "t-contracts": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-mr": true,
+          "t-pending": true,
+          "t-projects": true,
+          "t-rejected": true,
+          "t-returned": true,
+          "t-revisions": true,
+          "t-transmittals": true,
+          "t-work-orders": true,
+          "widgets": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

@@ -1,0 +1,381 @@
+{
+  "addresses": {
+    "/p/crews": {
+      "key": "crews",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "actions",
+        "crews",
+        "h-members",
+        "members"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/crew-create"
+          }
+        },
+        "crews": {
+          "columnOrder": [
+            "code",
+            "name",
+            "workOrder",
+            "memberCount",
+            "members",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "add",
+                  "label": {
+                    "en": "Add a member",
+                    "fa": "افزودن عضو"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/crew-add-member?crewId={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 160
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "memberCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Members",
+                "fa": "اعضا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "memberCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "members": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active members",
+                "fa": "اعضای فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "members",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 420
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "workOrder": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Work order",
+                "fa": "دستورکار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "workOrder",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/crew-list"
+          }
+        },
+        "h-members": {
+          "component": "content-blocks"
+        },
+        "members": {
+          "columnOrder": [
+            "crew",
+            "employee",
+            "role",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "remove",
+                  "label": {
+                    "en": "Remove",
+                    "fa": "خروج"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/crew-remove-member?crewMemberId={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "crew": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Crew",
+                "fa": "گروه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "crew",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "employee": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Person",
+                "fa": "فرد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "employee",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "role": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "role",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/crew-members"
+          }
+        }
+      },
+      "permission": "Crew.View",
+      "route": "crews",
+      "title": {
+        "en": "Crews",
+        "fa": "گروه‌های کاری"
+      }
+    },
+    "redirect /crews": {
+      "declared": "/p/crews",
+      "definition": "crews",
+      "goesTo": "/p/crews",
+      "kind": "redirect",
+      "sample": "/crews"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "page": [
+      "crews"
+    ]
+  },
+  "group": "platform/crews",
+  "menus": {
+    "cmms.crew": {
+      "kind": "Link",
+      "order": 100,
+      "parent": "sec.cmms",
+      "rule": "CmmsItem:Crew",
+      "titleKey": "Crews",
+      "url": "/p/crews"
+    }
+  },
+  "roles": {
+    "EngineeringManager": {
+      "may": {
+        "/p/crews": true
+      },
+      "menu": {
+        "cmms.crew": true
+      },
+      "shows": {
+        "/p/crews": {
+          "actions": true,
+          "crews": {
+            "add": true
+          },
+          "h-members": true,
+          "members": {
+            "remove": true
+          }
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/p/crews": true
+      },
+      "menu": {
+        "cmms.crew": true
+      },
+      "shows": {
+        "/p/crews": {
+          "actions": true,
+          "crews": {
+            "add": true
+          },
+          "h-members": true,
+          "members": {
+            "remove": true
+          }
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/p/crews": true
+      },
+      "menu": {
+        "cmms.crew": true
+      },
+      "shows": {
+        "/p/crews": {
+          "actions": true,
+          "crews": {
+            "add": true
+          },
+          "h-members": true,
+          "members": {
+            "remove": true
+          }
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/p/crews": true
+      },
+      "menu": {
+        "cmms.crew": true
+      },
+      "shows": {
+        "/p/crews": {
+          "actions": true,
+          "crews": {
+            "add": true
+          },
+          "h-members": true,
+          "members": {
+            "remove": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/crews": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/crews": {
+          "actions": true,
+          "crews": {
+            "add": true
+          },
+          "h-members": true,
+          "members": {
+            "remove": true
+          }
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

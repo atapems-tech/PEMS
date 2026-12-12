@@ -1,0 +1,1400 @@
+{
+  "addresses": {
+    "/a/inspection-create": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "inspection-create",
+      "kind": "action",
+      "parameters": {
+        "action": "Create",
+        "args": {
+          "description": "field:description",
+          "equipmentId": "field:equipmentId",
+          "inspectionDate": "field:inspectionDate",
+          "inspectionType": "field:inspectionType",
+          "inspector": "field:inspector",
+          "lowerLimit": "field:lowerLimit",
+          "measurementUnit": "field:measurementUnit",
+          "measurementValue": "field:measurementValue",
+          "nextInspectionDate": "field:nextInspectionDate",
+          "recommendation": "field:recommendation",
+          "upperLimit": "field:upperLimit"
+        },
+        "model": "Inspection",
+        "permission": "Inspection.Create"
+      },
+      "redirect": "/p/equipment-passport?id={equipmentId}",
+      "success": {
+        "en": "The inspection was recorded.",
+        "fa": "بازرسی ثبت شد."
+      }
+    },
+    "/a/inspection-raise-work-request": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "inspection-raise-work-request",
+      "kind": "action",
+      "parameters": {
+        "action": "RaiseWorkRequest",
+        "args": {
+          "employeeId": "context:employeeId",
+          "inspectionRecordId": "field:inspectionRecordId"
+        },
+        "model": "Inspection"
+      },
+      "redirect": "/p/equipments",
+      "success": {
+        "en": "The work request was created.",
+        "fa": "Work Request ساخته شد."
+      }
+    },
+    "/d/inspection-fleet": {
+      "key": "inspection-fleet",
+      "kind": "data-source",
+      "parameters": {
+        "computed": [
+          {
+            "expression": "MeasurementValue < LowerLimit or MeasurementValue > UpperLimit",
+            "name": "isAlert",
+            "sortable": true
+          },
+          {
+            "expression": "NextInspectionDate < today()",
+            "name": "isOverdue",
+            "sortable": true
+          },
+          {
+            "expression": "NextInspectionDate <= addDays(today(), 30)",
+            "name": "isDueSoon",
+            "sortable": true
+          },
+          {
+            "expression": "if(isEmpty(MeasurementValue), \"Unknown\", if(isEmpty(LowerLimit) and isEmpty(UpperLimit), \"Unknown\", if(MeasurementValue < LowerLimit or MeasurementValue > UpperLimit, \"Alert\", \"Normal\")))",
+            "name": "conditionStatus"
+          },
+          {
+            "expression": "if(isEmpty(NextInspectionDate), \"Unknown\", if(diffDays(today(), NextInspectionDate) > 0, \"Overdue\", if(diffDays(addDays(today(), 31), NextInspectionDate) > 0, \"DueSoon\", \"OK\")))",
+            "name": "dueStatus"
+          }
+        ],
+        "entity": "InspectionRecord",
+        "fields": [
+          "EquipmentId",
+          "InspectionType",
+          "InspectionDate",
+          "Inspector",
+          "MeasurementValue",
+          "MeasurementUnit",
+          "LowerLimit",
+          "UpperLimit",
+          "NextInspectionDate",
+          "Recommendation",
+          "Description"
+        ],
+        "limit": 50,
+        "lookups": [
+          {
+            "entity": "Equipment",
+            "foreignKey": "EquipmentId",
+            "label": "TagNumber",
+            "name": "tagNumber"
+          }
+        ],
+        "sort": [
+          "-isAlert",
+          "-isOverdue",
+          "-isDueSoon",
+          "-InspectionDate"
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/inspection-create": {
+      "fieldOrder": [
+        "equipmentId",
+        "inspectionType",
+        "inspectionDate",
+        "inspector",
+        "measurementValue",
+        "measurementUnit",
+        "lowerLimit",
+        "upperLimit",
+        "nextInspectionDate",
+        "recommendation",
+        "description"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "equipmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Equipment",
+            "fa": "تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "inspectionDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Inspection date",
+            "fa": "تاریخ بازرسی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "inspectionDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "inspectionType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Inspection type",
+            "fa": "نوع بازرسی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "inspectionType",
+          "ordered": false,
+          "owner": "application",
+          "placeholder": {
+            "en": "Vibration, Thickness, Visual...",
+            "fa": "ارتعاش، ضخامت، چشمی..."
+          },
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "inspector": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Inspector",
+            "fa": "بازرس"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "inspector",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "lowerLimit": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Lower limit",
+            "fa": "حد پایین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lowerLimit",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "measurementUnit": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Unit",
+            "fa": "واحد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "measurementUnit",
+          "ordered": false,
+          "owner": "application",
+          "placeholder": {
+            "en": "mm/s, mm, °C...",
+            "fa": "mm/s، mm، °C..."
+          },
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "measurementValue": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Measurement value",
+            "fa": "مقدار اندازه‌گیری"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "measurementValue",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "nextInspectionDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Next inspection date",
+            "fa": "تاریخ بازرسی بعدی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "nextInspectionDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "recommendation": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Recommendation",
+            "fa": "توصیه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "recommendation",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "upperLimit": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Upper limit",
+            "fa": "حد بالا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "upperLimit",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        }
+      },
+      "key": "inspection-create",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/inspection-create",
+      "title": {
+        "en": "New inspection",
+        "fa": "بازرسی جدید"
+      }
+    },
+    "/f/inspection-create/{id}": {
+      "fieldOrder": [
+        "equipmentId",
+        "inspectionType",
+        "inspectionDate",
+        "inspector",
+        "measurementValue",
+        "measurementUnit",
+        "lowerLimit",
+        "upperLimit",
+        "nextInspectionDate",
+        "recommendation",
+        "description"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "equipmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Equipment",
+            "fa": "تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "inspectionDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Inspection date",
+            "fa": "تاریخ بازرسی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "inspectionDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "inspectionType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Inspection type",
+            "fa": "نوع بازرسی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "inspectionType",
+          "ordered": false,
+          "owner": "application",
+          "placeholder": {
+            "en": "Vibration, Thickness, Visual...",
+            "fa": "ارتعاش، ضخامت، چشمی..."
+          },
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "inspector": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Inspector",
+            "fa": "بازرس"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "inspector",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "lowerLimit": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Lower limit",
+            "fa": "حد پایین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lowerLimit",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "measurementUnit": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Unit",
+            "fa": "واحد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "measurementUnit",
+          "ordered": false,
+          "owner": "application",
+          "placeholder": {
+            "en": "mm/s, mm, °C...",
+            "fa": "mm/s، mm، °C..."
+          },
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "measurementValue": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Measurement value",
+            "fa": "مقدار اندازه‌گیری"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "measurementValue",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "nextInspectionDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Next inspection date",
+            "fa": "تاریخ بازرسی بعدی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "nextInspectionDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "recommendation": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Recommendation",
+            "fa": "توصیه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "recommendation",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "upperLimit": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Upper limit",
+            "fa": "حد بالا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "upperLimit",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        }
+      },
+      "key": "inspection-create",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/inspection-create",
+      "title": {
+        "en": "New inspection",
+        "fa": "بازرسی جدید"
+      }
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "inspection-create",
+      "inspection-raise-work-request"
+    ],
+    "data-source": [
+      "inspection-fleet"
+    ],
+    "form": [
+      "inspection-create"
+    ]
+  },
+  "group": "platform/inspection",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/inspection-raise-work-request": true,
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/inspection-create": true,
+        "/a/inspection-raise-work-request": true,
+        "/d/inspection-fleet": true,
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/inspection-create": true,
+        "/a/inspection-raise-work-request": true,
+        "/d/inspection-fleet": true,
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/inspection-create": true,
+        "/a/inspection-raise-work-request": true,
+        "/d/inspection-fleet": true,
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/a/inspection-create": true,
+        "/d/inspection-fleet": true,
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/inspection-create": true,
+        "/a/inspection-raise-work-request": true,
+        "/d/inspection-fleet": true,
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/d/inspection-fleet": true,
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/inspection-create": true,
+        "/f/inspection-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

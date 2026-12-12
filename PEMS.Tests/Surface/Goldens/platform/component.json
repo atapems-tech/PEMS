@@ -1,0 +1,2040 @@
+{
+  "addresses": {
+    "/d/component-catalog-grid": {
+      "key": "component-catalog-grid",
+      "kind": "data-source",
+      "parameters": {},
+      "provider": "components",
+      "serves": "grid"
+    },
+    "/p/component-catalog": {
+      "key": "component-catalog",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "key",
+            "category",
+            "icon",
+            "parameters",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "details",
+                  "label": {
+                    "en": "Details",
+                    "fa": "جزئیات"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/component-catalog-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 160
+            },
+            "category": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Category",
+                "fa": "دسته"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "category",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "icon": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Icon",
+                "fa": "نماد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "icon",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "key": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Key",
+                "fa": "کلید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "key",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "parameters": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Parameters (* required)",
+                "fa": "پارامترها (* الزامی)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "parameters",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/component-catalog-grid"
+          }
+        }
+      },
+      "route": "component-catalog",
+      "template": "entity-list",
+      "title": {
+        "en": "Component catalog",
+        "fa": "فهرست مؤلفه‌ها"
+      }
+    },
+    "/p/component-catalog-details": {
+      "key": "component-catalog-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "preview-fa",
+        "preview-en",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the catalog",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/p/component-catalog"
+          }
+        },
+        "preview-en": {
+          "component": "button",
+          "label": {
+            "en": "Live preview (en, LTR)",
+            "fa": "پیش‌نمایش زنده (انگلیسی، چپ‌به‌راست)"
+          },
+          "links": {
+            "href": "/preview/component/{{params.id|url}}?culture=en&dir=ltr&theme=light"
+          }
+        },
+        "preview-fa": {
+          "component": "button",
+          "label": {
+            "en": "Live preview (fa, RTL)",
+            "fa": "پیش‌نمایش زنده (فارسی، راست‌به‌چپ)"
+          },
+          "links": {
+            "href": "/preview/component/{{params.id|url}}?culture=fa&dir=rtl&theme=light"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "key",
+            "component",
+            "category",
+            "icon",
+            "parameters",
+            "sample",
+            "options"
+          ],
+          "fields": {
+            "category": {
+              "key": "category",
+              "label": {
+                "en": "Category",
+                "fa": "دسته"
+              }
+            },
+            "component": {
+              "key": "component",
+              "label": {
+                "en": "Component",
+                "fa": "مؤلفه"
+              },
+              "mono": true
+            },
+            "icon": {
+              "key": "icon",
+              "label": {
+                "en": "Icon",
+                "fa": "نماد"
+              },
+              "mono": true
+            },
+            "key": {
+              "key": "key",
+              "label": {
+                "en": "Key",
+                "fa": "کلید"
+              },
+              "mono": true
+            },
+            "options": {
+              "key": "options",
+              "label": {
+                "en": "Options schema (JSON)",
+                "fa": "طرح گزینه‌ها"
+              },
+              "mono": true,
+              "wide": true
+            },
+            "parameters": {
+              "key": "parameters",
+              "label": {
+                "en": "Parameters (* required)",
+                "fa": "پارامترها"
+              },
+              "wide": true
+            },
+            "sample": {
+              "key": "sample",
+              "label": {
+                "en": "Sample options (JSON)",
+                "fa": "نمونه گزینه‌ها"
+              },
+              "mono": true,
+              "wide": true
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Component details",
+        "fa": "جزئیات مؤلفه"
+      }
+    },
+    "redirect /component-catalog": {
+      "declared": "/p/component-catalog",
+      "definition": "component-catalog",
+      "goesTo": "/p/component-catalog",
+      "kind": "redirect",
+      "sample": "/component-catalog"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "component-catalog-grid"
+    ],
+    "page": [
+      "component-catalog"
+    ]
+  },
+  "group": "platform/component",
+  "menus": {
+    "definition-studio.components": {
+      "kind": "Link",
+      "order": 50,
+      "parent": "definition-studio",
+      "rule": "Module:Administration&Perm:Definitions.View",
+      "title": {
+        "en": "Component catalog",
+        "fa": "فهرست مؤلفه‌ها"
+      },
+      "titleKey": "Component catalog",
+      "url": "/p/component-catalog"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {
+        "definition-studio.components": true
+      },
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/component-catalog-grid": true,
+        "/p/component-catalog": true,
+        "/p/component-catalog-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/component-catalog": {
+          "grid": {
+            "details": true
+          }
+        },
+        "/p/component-catalog-details": {
+          "back": true,
+          "preview-en": true,
+          "preview-fa": true,
+          "record": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

@@ -1,0 +1,595 @@
+{
+  "addresses": {
+    "/p/transmittals": {
+      "key": "transmittals",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "nav",
+        "list",
+        "list.new",
+        "list.grid"
+      ],
+      "parts": {
+        "list": {
+          "columnOrder": [
+            "no",
+            "project",
+            "from",
+            "to",
+            "purpose",
+            "items",
+            "status",
+            "responseOverdue",
+            "date",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "View",
+                    "fa": "مشاهده"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/Transmittal/Details/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 100
+            },
+            "date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "from": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "From",
+                "fa": "از"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "from",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "items": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Items",
+                "fa": "اقلام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "items",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "no": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Transmittal No.",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/Transmittal/Details/{id}",
+              "inlineActions": 1,
+              "key": "no",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "project": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "project",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "purpose": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Purpose",
+                "fa": "هدف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "purpose",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "responseOverdue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Response Overdue",
+                "fa": "پاسخ عقب‌افتاده"
+              },
+              "hidden": true,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "responseOverdue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 130
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 170
+            },
+            "to": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "To",
+                "fa": "به"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "to",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "newUrl": "/f/transmittal-create",
+            "url": "/d/transmittal-list"
+          }
+        },
+        "list.grid": {
+          "columnOrder": [
+            "no",
+            "project",
+            "from",
+            "to",
+            "purpose",
+            "items",
+            "status",
+            "responseOverdue",
+            "date",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "View",
+                    "fa": "مشاهده"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/Transmittal/Details/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 100
+            },
+            "date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "from": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "From",
+                "fa": "از"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "from",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "items": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Items",
+                "fa": "اقلام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "items",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "no": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Transmittal No.",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/Transmittal/Details/{id}",
+              "inlineActions": 1,
+              "key": "no",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "project": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "project",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "purpose": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Purpose",
+                "fa": "هدف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "purpose",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "responseOverdue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Response Overdue",
+                "fa": "پاسخ عقب‌افتاده"
+              },
+              "hidden": true,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "responseOverdue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 130
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 170
+            },
+            "to": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "To",
+                "fa": "به"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "to",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/transmittal-list"
+          }
+        },
+        "list.new": {
+          "component": "button",
+          "label": {
+            "en": "New transmittal",
+            "fa": "ترنسمیتال جدید"
+          },
+          "links": {
+            "href": "/f/transmittal-create"
+          }
+        },
+        "nav": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/document-register",
+            "blocks[1].href": "/p/vdr",
+            "blocks[2].href": "/p/eng-docs"
+          }
+        }
+      },
+      "permission": "Transmittal.View",
+      "route": "transmittals",
+      "title": {
+        "en": "Transmittal registry",
+        "fa": "ثبت ترنسمیتال‌ها"
+      }
+    },
+    "redirect /transmittals": {
+      "declared": "/p/transmittals",
+      "definition": "transmittals",
+      "goesTo": "/p/transmittals",
+      "kind": "redirect",
+      "sample": "/transmittals"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "page": [
+      "transmittals"
+    ]
+  },
+  "group": "platform/transmittals",
+  "menus": {
+    "eng.transmittal": {
+      "kind": "Link",
+      "order": 80,
+      "parent": "sec.eng",
+      "rule": "Always",
+      "titleKey": "Transmittal",
+      "url": "/p/transmittals"
+    }
+  },
+  "roles": {
+    "DisciplineEngineer": {
+      "may": {
+        "/p/transmittals": true
+      },
+      "menu": {
+        "eng.transmittal": true
+      },
+      "shows": {
+        "/p/transmittals": {
+          "list": {
+            "open": true
+          },
+          "list.grid": {
+            "open": true
+          },
+          "list.new": true,
+          "nav": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/p/transmittals": true
+      },
+      "menu": {
+        "eng.transmittal": true
+      },
+      "shows": {
+        "/p/transmittals": {
+          "list": {
+            "open": true
+          },
+          "list.grid": {
+            "open": true
+          },
+          "list.new": true,
+          "nav": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/p/transmittals": true
+      },
+      "menu": {
+        "eng.transmittal": true
+      },
+      "shows": {
+        "/p/transmittals": {
+          "list": {
+            "open": true
+          },
+          "list.grid": {
+            "open": true
+          },
+          "list.new": true,
+          "nav": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/p/transmittals": true
+      },
+      "menu": {
+        "eng.transmittal": true
+      },
+      "shows": {
+        "/p/transmittals": {
+          "list": {
+            "open": true
+          },
+          "list.grid": {
+            "open": true
+          },
+          "list.new": true,
+          "nav": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/p/transmittals": true
+      },
+      "menu": {
+        "eng.transmittal": true
+      },
+      "shows": {
+        "/p/transmittals": {
+          "list": {
+            "open": true
+          },
+          "list.grid": {
+            "open": true
+          },
+          "list.new": true,
+          "nav": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/transmittals": true
+      },
+      "menu": {
+        "eng.transmittal": true
+      },
+      "shows": {
+        "/p/transmittals": {
+          "list": {
+            "open": true
+          },
+          "list.grid": {
+            "open": true
+          },
+          "list.new": true,
+          "nav": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

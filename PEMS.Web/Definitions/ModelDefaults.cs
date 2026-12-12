@@ -674,6 +674,18 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
 
     public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default) => inner.ListPublishedAsync(kind, appKey, ct);
 
+    /// <summary>
+    /// SCRUM-1283: the definitions this store derives for the model <c>m.x</c> besides its screens (a screen <c>m.x.s</c> gives the page or form of the same key): the list the derivation itself
+    /// is held to (<c>DeriveAsync</c> derives no other fixed key), so whoever lists a model's addresses reads them here. Whether each one exists depends on the model (a workflow) and its screens.
+    /// </summary>
+    public static IReadOnlyList<(string Kind, string Key)> DerivedKeys(string modelKey)
+        =>
+        [
+            ("page", modelKey), ("page", modelKey + "." + ModelDefaults.DetailSuffix), ("form", modelKey),
+            ("data-source", modelKey), ("data-source", modelKey + "." + ModelDefaults.OptionsSuffix), ("data-source", modelKey + "." + ModelDefaults.WorkflowSuffix),
+            .. ModelDefaults.Actions.Append(ModelDefaults.TransitionSuffix).Select(verb => ("action", modelKey + "." + verb)),
+        ];
+
     private async Task<PublishedDefinition?> DeriveAsync(string kind, string key, string appKey, CancellationToken ct)
     {
         var parts = key.Split('.');
@@ -685,6 +697,9 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
         var model = await ModelAsync(parts[0], parts[1], appKey, ct);
         if (model is null)
             return parts.Length == 2 && kind is "page" or "form" && await ScreenAsync(key, appKey, ct) is { } moduleScreen ? Whole(kind, key, moduleScreen, null) : null;
+        // SCRUM-1283: a fixed key of the model is derived only when DerivedKeys lists it (a screen key m.x.s is a page or form of its own)
+        var screenKey = kind is "page" or "form" && last is not null && last != ModelDefaults.DetailSuffix;
+        if (!screenKey && !DerivedKeys(Slug.Address(parts[0], parts[1])).Contains((kind, key))) return null;
 
         switch (kind)
         {

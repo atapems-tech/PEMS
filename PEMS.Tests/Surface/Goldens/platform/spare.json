@@ -1,0 +1,4464 @@
+{
+  "addresses": {
+    "/a/spare-parts-create": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "spare-parts-create",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "CreatedDate": "$now",
+          "IsActive": true
+        },
+        "entity": "SparePart",
+        "map": {
+          "description": "Description",
+          "manufacturer": "Manufacturer",
+          "minStockLevel": "MinStockLevel",
+          "model": "Model",
+          "partName": "PartName",
+          "partNumber": "PartNumber",
+          "quantityOnHand": "QuantityOnHand",
+          "reorderPoint": "ReorderPoint",
+          "storageLocation": "StorageLocation",
+          "unit": "Unit"
+        },
+        "required": [
+          "PartNumber",
+          "PartName"
+        ],
+        "unique": []
+      },
+      "redirect": "/p/spare-parts",
+      "success": {
+        "en": "Spare part created.",
+        "fa": "قطعه‌ی یدکی ایجاد شد."
+      }
+    },
+    "/a/spare-parts-delete": {
+      "handler": "entity.delete",
+      "handlerGate": true,
+      "key": "spare-parts-delete",
+      "kind": "action",
+      "parameters": {
+        "deactivate": "IsActive",
+        "deny": [],
+        "entity": "SparePart"
+      },
+      "redirect": "/p/spare-parts",
+      "success": {
+        "en": "Spare part deactivated.",
+        "fa": "قطعه‌ی یدکی غیرفعال شد."
+      }
+    },
+    "/a/spare-parts-edit": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "spare-parts-edit",
+      "kind": "action",
+      "parameters": {
+        "entity": "SparePart",
+        "map": {
+          "description": "Description",
+          "manufacturer": "Manufacturer",
+          "minStockLevel": "MinStockLevel",
+          "model": "Model",
+          "partName": "PartName",
+          "partNumber": "PartNumber",
+          "quantityOnHand": "QuantityOnHand",
+          "reorderPoint": "ReorderPoint",
+          "storageLocation": "StorageLocation",
+          "unit": "Unit"
+        },
+        "required": [
+          "PartNumber",
+          "PartName"
+        ],
+        "unique": []
+      },
+      "redirect": "/p/spare-parts",
+      "success": {
+        "en": "Spare part saved.",
+        "fa": "قطعه‌ی یدکی ذخیره شد."
+      }
+    },
+    "/d/spare-parts-grid": {
+      "key": "spare-parts-grid",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "SparePart",
+        "fields": [
+          "PartNumber",
+          "PartName",
+          "Manufacturer",
+          "Model",
+          "Unit",
+          "QuantityOnHand",
+          "MinStockLevel",
+          "ReorderPoint",
+          "StorageLocation"
+        ],
+        "presets": {
+          "lowStock": {
+            "left": "QuantityOnHand",
+            "op": "lte",
+            "right": "ReorderPoint"
+          }
+        },
+        "search": [
+          "PartNumber",
+          "PartName",
+          "Manufacturer",
+          "StorageLocation"
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/spare-parts-low-stock-grid": {
+      "key": "spare-parts-low-stock-grid",
+      "kind": "data-source",
+      "parameters": {
+        "apply": [
+          "lowStock"
+        ],
+        "entity": "SparePart",
+        "fields": [
+          "PartNumber",
+          "PartName",
+          "Manufacturer",
+          "Model",
+          "Unit",
+          "QuantityOnHand",
+          "MinStockLevel",
+          "ReorderPoint",
+          "StorageLocation"
+        ],
+        "presets": {
+          "lowStock": {
+            "left": "QuantityOnHand",
+            "op": "lte",
+            "right": "ReorderPoint"
+          }
+        },
+        "search": [
+          "PartNumber",
+          "PartName",
+          "Manufacturer",
+          "StorageLocation"
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/spare-parts": {
+      "fieldOrder": [
+        "partNumber",
+        "partName",
+        "manufacturer",
+        "model",
+        "unit",
+        "storageLocation",
+        "quantityOnHand",
+        "minStockLevel",
+        "reorderPoint",
+        "description"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "manufacturer": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Manufacturer",
+            "fa": "سازنده"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "manufacturer",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "minStockLevel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Minimum stock level",
+            "fa": "حداقل موجودی"
+          },
+          "labelHidden": false,
+          "min": 0,
+          "multiple": false,
+          "name": "minStockLevel",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "model": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Model",
+            "fa": "مدل"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "model",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "partName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "partName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "partNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Part number",
+            "fa": "شماره‌ی قطعه"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Part number is required.",
+              "fa": "شماره‌ی قطعه الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "partNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "quantityOnHand": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Quantity on hand",
+            "fa": "موجودی"
+          },
+          "labelHidden": false,
+          "min": 0,
+          "multiple": false,
+          "name": "quantityOnHand",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reorderPoint": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Reorder point",
+            "fa": "نقطه‌ی سفارش مجدد"
+          },
+          "labelHidden": false,
+          "min": 0,
+          "multiple": false,
+          "name": "reorderPoint",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "storageLocation": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Storage location",
+            "fa": "محل نگهداری"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "storageLocation",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "unit": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Unit",
+            "fa": "واحد"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "multiple": false,
+          "name": "unit",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "spare-parts",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/spare-parts-create",
+      "title": {
+        "en": "New spare part",
+        "fa": "قطعه‌ی یدکی جدید"
+      }
+    },
+    "/f/spare-parts/{id}": {
+      "fieldOrder": [
+        "partNumber",
+        "partName",
+        "manufacturer",
+        "model",
+        "unit",
+        "storageLocation",
+        "quantityOnHand",
+        "minStockLevel",
+        "reorderPoint",
+        "description"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "manufacturer": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Manufacturer",
+            "fa": "سازنده"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "manufacturer",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "minStockLevel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Minimum stock level",
+            "fa": "حداقل موجودی"
+          },
+          "labelHidden": false,
+          "min": 0,
+          "multiple": false,
+          "name": "minStockLevel",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "model": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Model",
+            "fa": "مدل"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "model",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "partName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "partName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "partNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Part number",
+            "fa": "شماره‌ی قطعه"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Part number is required.",
+              "fa": "شماره‌ی قطعه الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "partNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "quantityOnHand": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Quantity on hand",
+            "fa": "موجودی"
+          },
+          "labelHidden": false,
+          "min": 0,
+          "multiple": false,
+          "name": "quantityOnHand",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reorderPoint": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Reorder point",
+            "fa": "نقطه‌ی سفارش مجدد"
+          },
+          "labelHidden": false,
+          "min": 0,
+          "multiple": false,
+          "name": "reorderPoint",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "storageLocation": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Storage location",
+            "fa": "محل نگهداری"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "storageLocation",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "unit": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Unit",
+            "fa": "واحد"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "multiple": false,
+          "name": "unit",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "spare-parts",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/spare-parts-edit",
+      "title": {
+        "en": "Edit spare part",
+        "fa": "ویرایش قطعه‌ی یدکی"
+      }
+    },
+    "/p/spare-parts": {
+      "key": "spare-parts",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "low-stock",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "partNumber",
+            "partName",
+            "manufacturer",
+            "model",
+            "unit",
+            "quantityOnHand",
+            "minStockLevel",
+            "reorderPoint",
+            "storageLocation",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/spare-parts/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Deactivate this record?",
+                    "fa": "این رکورد غیرفعال کردن شود؟"
+                  },
+                  "key": "delete",
+                  "label": {
+                    "en": "Deactivate",
+                    "fa": "غیرفعال کردن"
+                  },
+                  "method": "post",
+                  "tone": "danger",
+                  "url": "/a/spare-parts-delete",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "manufacturer": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Manufacturer",
+                "fa": "سازنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "manufacturer",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "minStockLevel": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Minimum",
+                "fa": "حداقل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "minStockLevel",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "model": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "model",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "partName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "partName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "partNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Part number",
+                "fa": "شماره‌ی قطعه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "partNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "quantityOnHand": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "On hand",
+                "fa": "موجودی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "quantityOnHand",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "reorderPoint": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reorder point",
+                "fa": "نقطه‌ی سفارش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reorderPoint",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "storageLocation": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Location",
+                "fa": "محل نگهداری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "storageLocation",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "unit": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unit",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/spare-parts-grid"
+          }
+        },
+        "low-stock": {
+          "component": "button",
+          "label": {
+            "en": "Low stock parts",
+            "fa": "قطعات کم‌موجودی"
+          },
+          "links": {
+            "href": "/p/spare-parts-low-stock"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New spare part",
+            "fa": "قطعه‌ی یدکی جدید"
+          },
+          "links": {
+            "href": "/f/spare-parts"
+          }
+        }
+      },
+      "route": "spare-parts",
+      "template": "entity-list",
+      "title": {
+        "en": "Spare parts",
+        "fa": "قطعات یدکی"
+      }
+    },
+    "/p/spare-parts-details": {
+      "key": "spare-parts-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/p/spare-parts"
+          }
+        },
+        "edit": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/f/spare-parts/{{params.id|url}}"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "partNumber",
+            "partName",
+            "manufacturer",
+            "model",
+            "unit",
+            "quantityOnHand",
+            "minStockLevel",
+            "reorderPoint",
+            "storageLocation"
+          ],
+          "fields": {
+            "manufacturer": {
+              "key": "manufacturer",
+              "label": {
+                "en": "Manufacturer",
+                "fa": "سازنده"
+              }
+            },
+            "minStockLevel": {
+              "key": "minStockLevel",
+              "label": {
+                "en": "Minimum",
+                "fa": "حداقل"
+              },
+              "type": "number"
+            },
+            "model": {
+              "key": "model",
+              "label": {
+                "en": "Model",
+                "fa": "مدل"
+              }
+            },
+            "partName": {
+              "key": "partName",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              }
+            },
+            "partNumber": {
+              "key": "partNumber",
+              "label": {
+                "en": "Part number",
+                "fa": "شماره‌ی قطعه"
+              }
+            },
+            "quantityOnHand": {
+              "key": "quantityOnHand",
+              "label": {
+                "en": "On hand",
+                "fa": "موجودی"
+              },
+              "type": "number"
+            },
+            "reorderPoint": {
+              "key": "reorderPoint",
+              "label": {
+                "en": "Reorder point",
+                "fa": "نقطه‌ی سفارش"
+              },
+              "type": "number"
+            },
+            "storageLocation": {
+              "key": "storageLocation",
+              "label": {
+                "en": "Location",
+                "fa": "محل نگهداری"
+              }
+            },
+            "unit": {
+              "key": "unit",
+              "label": {
+                "en": "Unit",
+                "fa": "واحد"
+              }
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Spare parts details",
+        "fa": "جزئیات قطعات یدکی"
+      }
+    },
+    "/p/spare-parts-low-stock": {
+      "key": "spare-parts-low-stock",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "partNumber",
+            "partName",
+            "manufacturer",
+            "model",
+            "unit",
+            "quantityOnHand",
+            "minStockLevel",
+            "reorderPoint",
+            "storageLocation",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/spare-parts/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Deactivate this record?",
+                    "fa": "این رکورد غیرفعال کردن شود؟"
+                  },
+                  "key": "delete",
+                  "label": {
+                    "en": "Deactivate",
+                    "fa": "غیرفعال کردن"
+                  },
+                  "method": "post",
+                  "tone": "danger",
+                  "url": "/a/spare-parts-delete",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "manufacturer": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Manufacturer",
+                "fa": "سازنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "manufacturer",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "minStockLevel": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Minimum",
+                "fa": "حداقل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "minStockLevel",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "model": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "model",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "partName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "partName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "partNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Part number",
+                "fa": "شماره‌ی قطعه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "partNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "quantityOnHand": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "On hand",
+                "fa": "موجودی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "quantityOnHand",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "reorderPoint": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reorder point",
+                "fa": "نقطه‌ی سفارش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reorderPoint",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "storageLocation": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Location",
+                "fa": "محل نگهداری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "storageLocation",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "unit": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unit",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/spare-parts-low-stock-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New spare part",
+            "fa": "قطعه‌ی یدکی جدید"
+          },
+          "links": {
+            "href": "/f/spare-parts"
+          }
+        }
+      },
+      "route": "spare-parts-low-stock",
+      "template": "entity-list",
+      "title": {
+        "en": "Spare parts at or below the reorder point",
+        "fa": "قطعات در نقطه‌ی سفارش یا کمتر"
+      }
+    },
+    "redirect /spare-parts": {
+      "declared": "/p/spare-parts",
+      "definition": "spare-parts",
+      "goesTo": "/p/spare-parts",
+      "kind": "redirect",
+      "sample": "/spare-parts"
+    },
+    "redirect /spare-parts-low-stock": {
+      "declared": "/p/spare-parts-low-stock",
+      "definition": "spare-parts-low-stock",
+      "goesTo": "/p/spare-parts-low-stock",
+      "kind": "redirect",
+      "sample": "/spare-parts-low-stock"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "spare-parts-create",
+      "spare-parts-delete",
+      "spare-parts-edit"
+    ],
+    "data-source": [
+      "spare-parts-grid",
+      "spare-parts-low-stock-grid"
+    ],
+    "form": [
+      "spare-parts"
+    ],
+    "page": [
+      "spare-parts",
+      "spare-parts-low-stock"
+    ]
+  },
+  "group": "platform/spare",
+  "menus": {
+    "cmms.sparepart": {
+      "kind": "Link",
+      "order": 80,
+      "parent": "sec.cmms",
+      "rule": "CmmsItem:SparePart",
+      "titleKey": "Spare Parts",
+      "url": "/p/spare-parts"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {
+        "cmms.sparepart": true
+      },
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {
+        "cmms.sparepart": true
+      },
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {
+        "cmms.sparepart": true
+      },
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {
+        "cmms.sparepart": true
+      },
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/spare-parts-create": true,
+        "/a/spare-parts-delete": true,
+        "/a/spare-parts-edit": true,
+        "/d/spare-parts-grid": true,
+        "/d/spare-parts-low-stock-grid": true,
+        "/f/spare-parts": true,
+        "/f/spare-parts/{id}": true,
+        "/p/spare-parts": true,
+        "/p/spare-parts-details": true,
+        "/p/spare-parts-low-stock": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/spare-parts": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "low-stock": true,
+          "new": true
+        },
+        "/p/spare-parts-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        },
+        "/p/spare-parts-low-stock": {
+          "grid": {
+            "delete": true,
+            "edit": true
+          },
+          "new": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

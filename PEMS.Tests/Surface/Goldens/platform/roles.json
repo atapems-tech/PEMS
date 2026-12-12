@@ -1,0 +1,2448 @@
+{
+  "addresses": {
+    "/a/roles-create": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "roles-create",
+      "kind": "action",
+      "parameters": {
+        "defaults": {},
+        "entity": "ApplicationRole",
+        "map": {
+          "description": "Description",
+          "displayName": "DisplayName",
+          "name": "Name"
+        },
+        "redirect": "/Admin/PermissionMatrix#role-{Name}",
+        "required": [
+          "Name"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "Name"
+            ],
+            "message": {
+              "en": "A role with this name already exists.",
+              "fa": "نقشی با این نام از قبل وجود دارد."
+            }
+          }
+        ]
+      },
+      "redirect": "/p/roles",
+      "success": {
+        "en": "Role created.",
+        "fa": "نقش ایجاد شد."
+      }
+    },
+    "/a/roles-delete": {
+      "handler": "entity.delete",
+      "handlerGate": true,
+      "key": "roles-delete",
+      "kind": "action",
+      "parameters": {
+        "deny": [
+          {
+            "message": {
+              "en": "System roles cannot be deleted.",
+              "fa": "نقش‌های سیستمی حذف نمی‌شوند."
+            },
+            "when": "row.IsSystemRole or row.Name in ['ContractManager', 'DisciplineEngineer', 'DocumentController', 'EngineeringManager', 'EngineeringSupervisor', 'Finance', 'HSE', 'Legal', 'MaintenanceEngineer', 'QAManager', 'SystemAdmin', 'Viewer']"
+          }
+        ],
+        "entity": "ApplicationRole"
+      },
+      "redirect": "/p/roles",
+      "success": {
+        "en": "Role deleted.",
+        "fa": "نقش حذف شد."
+      }
+    },
+    "/d/roles-grid": {
+      "key": "roles-grid",
+      "kind": "data-source",
+      "parameters": {
+        "counts": [
+          {
+            "entity": "IdentityUserRole",
+            "foreignKey": "RoleId",
+            "name": "users"
+          },
+          {
+            "entity": "RolePermissionGrant",
+            "foreignKey": "RoleId",
+            "name": "permissions",
+            "where": {
+              "IsActive": true
+            }
+          }
+        ],
+        "entity": "ApplicationRole",
+        "fields": [
+          "Name",
+          "DisplayName",
+          "Description",
+          "Category",
+          "Domain",
+          "IsSystemRole",
+          "SortOrder"
+        ],
+        "search": [
+          "Name",
+          "DisplayName",
+          "Description"
+        ],
+        "sort": [
+          "SortOrder",
+          "Name"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/roles-create": {
+      "fieldOrder": [
+        "name",
+        "displayName",
+        "description"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "displayName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Display name",
+            "fa": "نام نمایشی"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "displayName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Role name (English, no spaces)",
+            "fa": "نام نقش (انگلیسی، بدون فاصله)"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "pattern": {
+              "en": "Use English letters, digits and underscore, starting with a letter.",
+              "fa": "فقط حروف انگلیسی، عدد و زیرخط؛ با حرف شروع شود."
+            },
+            "required": {
+              "en": "Role name (English, no spaces) is required.",
+              "fa": "نام نقش (انگلیسی، بدون فاصله) الزامی است."
+            }
+          },
+          "minLength": 2,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "pattern": "[A-Za-z][A-Za-z0-9_]*",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "roles-create",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/roles-create",
+      "title": {
+        "en": "New role",
+        "fa": "نقش جدید"
+      }
+    },
+    "/f/roles-create/{id}": {
+      "fieldOrder": [
+        "name",
+        "displayName",
+        "description"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "displayName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Display name",
+            "fa": "نام نمایشی"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "displayName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Role name (English, no spaces)",
+            "fa": "نام نقش (انگلیسی، بدون فاصله)"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "pattern": {
+              "en": "Use English letters, digits and underscore, starting with a letter.",
+              "fa": "فقط حروف انگلیسی، عدد و زیرخط؛ با حرف شروع شود."
+            },
+            "required": {
+              "en": "Role name (English, no spaces) is required.",
+              "fa": "نام نقش (انگلیسی، بدون فاصله) الزامی است."
+            }
+          },
+          "minLength": 2,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "pattern": "[A-Za-z][A-Za-z0-9_]*",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "roles-create",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/roles-create",
+      "title": {
+        "en": "New role",
+        "fa": "نقش جدید"
+      }
+    },
+    "/p/roles": {
+      "key": "roles",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "name",
+            "displayName",
+            "description",
+            "category",
+            "domain",
+            "isSystemRole",
+            "users",
+            "permissions",
+            "sortOrder",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "confirm": {
+                    "en": "Delete this record?",
+                    "fa": "این رکورد حذف شود؟"
+                  },
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "showWhen": "row.isSystemRole == false",
+                  "tone": "danger",
+                  "url": "/a/roles-delete",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "category": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Category",
+                "fa": "دسته"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "category",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            },
+            "displayName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Display name",
+                "fa": "نام نمایشی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "displayName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "domain": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Domain",
+                "fa": "حوزه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "domain",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "isSystemRole": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "System role",
+                "fa": "نقش سیستمی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isSystemRole",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 110
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "permissions": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Permissions",
+                "fa": "مجوزها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "permissions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "sortOrder": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sortOrder",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "users": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Users",
+                "fa": "کاربران"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "users",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/roles-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New role",
+            "fa": "نقش جدید"
+          },
+          "links": {
+            "href": "/f/roles-create"
+          }
+        }
+      },
+      "route": "roles",
+      "template": "entity-list",
+      "title": {
+        "en": "Roles",
+        "fa": "نقش‌ها"
+      }
+    },
+    "/p/roles-details": {
+      "key": "roles-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/p/roles"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "name",
+            "displayName",
+            "description",
+            "category",
+            "domain",
+            "isSystemRole",
+            "users",
+            "permissions",
+            "sortOrder"
+          ],
+          "fields": {
+            "category": {
+              "key": "category",
+              "label": {
+                "en": "Category",
+                "fa": "دسته"
+              }
+            },
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "wide": true
+            },
+            "displayName": {
+              "key": "displayName",
+              "label": {
+                "en": "Display name",
+                "fa": "نام نمایشی"
+              }
+            },
+            "domain": {
+              "key": "domain",
+              "label": {
+                "en": "Domain",
+                "fa": "حوزه"
+              }
+            },
+            "isSystemRole": {
+              "key": "isSystemRole",
+              "label": {
+                "en": "System role",
+                "fa": "نقش سیستمی"
+              },
+              "type": "bool"
+            },
+            "name": {
+              "key": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              }
+            },
+            "permissions": {
+              "key": "permissions",
+              "label": {
+                "en": "Permissions",
+                "fa": "مجوزها"
+              },
+              "type": "number"
+            },
+            "sortOrder": {
+              "key": "sortOrder",
+              "label": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "type": "number"
+            },
+            "users": {
+              "key": "users",
+              "label": {
+                "en": "Users",
+                "fa": "کاربران"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Roles details",
+        "fa": "جزئیات نقش‌ها"
+      }
+    },
+    "redirect /Admin/Roles/{*rest}": {
+      "declared": "/p/roles",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/roles",
+      "kind": "redirect",
+      "sample": "/Admin/Roles"
+    },
+    "redirect /roles": {
+      "declared": "/p/roles",
+      "definition": "roles",
+      "goesTo": "/p/roles",
+      "kind": "redirect",
+      "sample": "/roles"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "roles-create",
+      "roles-delete"
+    ],
+    "data-source": [
+      "roles-grid"
+    ],
+    "form": [
+      "roles-create"
+    ],
+    "page": [
+      "roles"
+    ]
+  },
+  "group": "platform/roles",
+  "menus": {
+    "admin.roles": {
+      "kind": "Link",
+      "order": 20,
+      "parent": "admin.sub.access",
+      "rule": "Module:Administration",
+      "titleKey": "Roles",
+      "url": "/p/roles"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/roles-create": true,
+        "/a/roles-delete": true,
+        "/d/roles-grid": true,
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {
+        "admin.roles": true
+      },
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/roles-create": true,
+        "/f/roles-create/{id}": true,
+        "/p/roles": true,
+        "/p/roles-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/roles": {
+          "grid": {
+            "delete": true
+          },
+          "new": true
+        },
+        "/p/roles-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

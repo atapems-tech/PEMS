@@ -1,0 +1,37 @@
+{
+  "addresses": {
+    "/d/definitions-grid": {
+      "key": "definitions-grid",
+      "kind": "data-source",
+      "parameters": {},
+      "permission": "Definitions.View",
+      "provider": "definitions",
+      "serves": "grid"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "definitions-grid"
+    ]
+  },
+  "group": "platform/definitions",
+  "menus": {},
+  "roles": {
+    "Definitions.Editor": {
+      "may": {
+        "/d/definitions-grid": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/definitions-grid": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

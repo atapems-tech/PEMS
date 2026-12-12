@@ -1,0 +1,2258 @@
+{
+  "addresses": {
+    "/a/kpi-save-target": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "kpi-save-target",
+      "kind": "action",
+      "parameters": {
+        "action": "SaveTarget",
+        "args": {
+          "key": "field:key",
+          "target": "field:target",
+          "warn": "field:warn"
+        },
+        "model": "Kpi"
+      },
+      "redirect": "/p/kpi-executive",
+      "success": {
+        "en": "Target saved.",
+        "fa": "هدف ذخیره شد."
+      }
+    },
+    "/d/kpi-breakdown-grid": {
+      "key": "kpi-breakdown-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Breakdown",
+        "args": {
+          "fromDate": "param:fromDate",
+          "toDate": "param:toDate"
+        },
+        "model": "Kpi"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-chart-equipment-by-status": {
+      "key": "kpi-chart-equipment-by-status",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Breakdown",
+        "args": {
+          "fromDate": "param:fromDate",
+          "toDate": "param:toDate"
+        },
+        "model": "Kpi",
+        "where": {
+          "key": "EquipmentByStatus"
+        }
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-chart-top-equipment-by-cost": {
+      "key": "kpi-chart-top-equipment-by-cost",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Breakdown",
+        "args": {
+          "fromDate": "param:fromDate",
+          "toDate": "param:toDate"
+        },
+        "model": "Kpi",
+        "where": {
+          "key": "TopEquipmentByCost"
+        }
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-cost-by-location": {
+      "key": "kpi-cost-by-location",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Dashboard",
+        "args": {
+          "fromDate": "param:fromDate",
+          "toDate": "param:toDate"
+        },
+        "model": "Kpi",
+        "where": {
+          "key": "CostByFunctionalLocation"
+        }
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-cost-by-type": {
+      "key": "kpi-cost-by-type",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Dashboard",
+        "args": {
+          "fromDate": "param:fromDate",
+          "toDate": "param:toDate"
+        },
+        "model": "Kpi",
+        "where": {
+          "key": "CostByMaintenanceType"
+        }
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-cost-split": {
+      "key": "kpi-cost-split",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Dashboard",
+        "args": {
+          "fromDate": "param:fromDate",
+          "toDate": "param:toDate"
+        },
+        "model": "Kpi",
+        "where": {
+          "key": "CostSplit"
+        }
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-dashboard-grid": {
+      "key": "kpi-dashboard-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Dashboard",
+        "args": {
+          "fromDate": "param:fromDate",
+          "toDate": "param:toDate"
+        },
+        "model": "Kpi"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-dashboard-top-equipment": {
+      "key": "kpi-dashboard-top-equipment",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Dashboard",
+        "args": {
+          "fromDate": "param:fromDate",
+          "toDate": "param:toDate"
+        },
+        "model": "Kpi",
+        "where": {
+          "key": "TopEquipmentByCost"
+        }
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-overview-grid": {
+      "key": "kpi-overview-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Overview",
+        "args": {
+          "fromDate": "param:fromDate",
+          "toDate": "param:toDate"
+        },
+        "model": "Kpi"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-target-options": {
+      "key": "kpi-target-options",
+      "kind": "data-source",
+      "parameters": {
+        "action": "TargetChoices",
+        "label": "label",
+        "model": "Kpi",
+        "value": "value"
+      },
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/kpi-targets-grid": {
+      "key": "kpi-targets-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Targets",
+        "model": "Kpi"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-tiles-grid": {
+      "key": "kpi-tiles-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Tiles",
+        "args": {
+          "fromDate": "param:fromDate",
+          "toDate": "param:toDate"
+        },
+        "model": "Kpi"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-work-mix": {
+      "key": "kpi-work-mix",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Dashboard",
+        "args": {
+          "fromDate": "param:fromDate",
+          "toDate": "param:toDate"
+        },
+        "model": "Kpi",
+        "where": {
+          "key": "WorkMix"
+        }
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/kpi-target": {
+      "fieldOrder": [
+        "key",
+        "target",
+        "warn"
+      ],
+      "fields": {
+        "key": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "KPI",
+            "fa": "شاخص"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "KPI key is required.",
+              "fa": "کلید شاخص الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "key",
+          "optionsFrom": "kpi-target-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "target": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Target",
+            "fa": "هدف"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "target",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "warn": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Near-target threshold",
+            "fa": "آستانه نزدیک به هدف"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "warn",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "kpi-target",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/kpi-save-target",
+      "title": {
+        "en": "KPI target",
+        "fa": "هدف شاخص"
+      }
+    },
+    "/f/kpi-target/{id}": {
+      "fieldOrder": [
+        "key",
+        "target",
+        "warn"
+      ],
+      "fields": {
+        "key": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "KPI",
+            "fa": "شاخص"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "KPI key is required.",
+              "fa": "کلید شاخص الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "key",
+          "optionsFrom": "kpi-target-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "target": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Target",
+            "fa": "هدف"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "target",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "warn": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Near-target threshold",
+            "fa": "آستانه نزدیک به هدف"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "warn",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "kpi-target",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/kpi-save-target",
+      "title": {
+        "en": "KPI target",
+        "fa": "هدف شاخص"
+      }
+    },
+    "/p/kpi": {
+      "key": "kpi",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "title",
+        "links",
+        "filters",
+        "h-cost",
+        "chart-cost-split",
+        "chart-cost-split.chart",
+        "kpi-TotalCost",
+        "kpi-LaborCost",
+        "kpi-MaterialCost",
+        "kpi-ContractorCost",
+        "chart-top-equipment",
+        "chart-top-equipment.chart",
+        "chart-cost-by-location",
+        "chart-cost-by-location.chart",
+        "chart-cost-by-type",
+        "chart-cost-by-type.chart",
+        "h-maintenance",
+        "gauge-pm-compliance",
+        "gauge-pm-compliance.chart",
+        "gauge-completion-rate",
+        "gauge-completion-rate.chart",
+        "chart-work-mix",
+        "chart-work-mix.chart",
+        "kpi-BacklogCount",
+        "kpi-BacklogHours",
+        "kpi-PmOverdueCount",
+        "kpi-PmActivePlanCount",
+        "kpi-WorkOrderAgingDays",
+        "kpi-TotalWorkOrdersInPeriod",
+        "h-reliability",
+        "kpi-EquipmentWithFailuresCount",
+        "kpi-TotalFailureCount",
+        "gauge-availability",
+        "gauge-availability.chart",
+        "reliability-link"
+      ],
+      "parts": {
+        "chart-cost-by-location": {
+          "component": "def:entity-chart",
+          "links": {
+            "url": "/d/kpi-cost-by-location?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}"
+          }
+        },
+        "chart-cost-by-location.chart": {
+          "component": "chart"
+        },
+        "chart-cost-by-type": {
+          "component": "def:entity-chart",
+          "links": {
+            "url": "/d/kpi-cost-by-type?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}"
+          }
+        },
+        "chart-cost-by-type.chart": {
+          "component": "chart"
+        },
+        "chart-cost-split": {
+          "component": "def:entity-chart",
+          "links": {
+            "url": "/d/kpi-cost-split?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}"
+          }
+        },
+        "chart-cost-split.chart": {
+          "component": "chart"
+        },
+        "chart-top-equipment": {
+          "component": "def:entity-chart",
+          "links": {
+            "url": "/d/kpi-dashboard-top-equipment?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}"
+          }
+        },
+        "chart-top-equipment.chart": {
+          "component": "chart"
+        },
+        "chart-work-mix": {
+          "component": "def:entity-chart",
+          "links": {
+            "url": "/d/kpi-work-mix?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}"
+          }
+        },
+        "chart-work-mix.chart": {
+          "component": "chart"
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "fromDate",
+            "toDate"
+          ],
+          "fields": {
+            "fromDate": {
+              "kind": "date",
+              "label": {
+                "en": "From",
+                "fa": "از تاریخ"
+              },
+              "name": "fromDate",
+              "value": "{{params.fromDate}}"
+            },
+            "toDate": {
+              "kind": "date",
+              "label": {
+                "en": "To",
+                "fa": "تا تاریخ"
+              },
+              "name": "toDate",
+              "value": "{{params.toDate}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/kpi"
+          }
+        },
+        "gauge-availability": {
+          "component": "def:entity-chart",
+          "links": {
+            "url": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.field=AverageAvailabilityPercent"
+          }
+        },
+        "gauge-availability.chart": {
+          "component": "chart"
+        },
+        "gauge-completion-rate": {
+          "component": "def:entity-chart",
+          "links": {
+            "url": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.field=WorkOrderCompletionRatePercent"
+          }
+        },
+        "gauge-completion-rate.chart": {
+          "component": "chart"
+        },
+        "gauge-pm-compliance": {
+          "component": "def:entity-chart",
+          "links": {
+            "url": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.field=PmCompliancePercent"
+          }
+        },
+        "gauge-pm-compliance.chart": {
+          "component": "chart"
+        },
+        "h-cost": {
+          "component": "content-blocks"
+        },
+        "h-maintenance": {
+          "component": "content-blocks"
+        },
+        "h-reliability": {
+          "component": "content-blocks"
+        },
+        "kpi-BacklogCount": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Backlog",
+            "fa": "کار عقب‌افتاده"
+          }
+        },
+        "kpi-BacklogHours": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Backlog Hours",
+            "fa": "ساعات کار عقب‌افتاده"
+          }
+        },
+        "kpi-ContractorCost": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Contractor Cost",
+            "fa": "هزینه پیمانکار"
+          }
+        },
+        "kpi-EquipmentWithFailuresCount": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Equipment with Failures",
+            "fa": "تجهیزات دارای خرابی"
+          }
+        },
+        "kpi-LaborCost": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Labor Cost",
+            "fa": "هزینه نیروی کار"
+          }
+        },
+        "kpi-MaterialCost": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Material Cost",
+            "fa": "هزینه مواد"
+          }
+        },
+        "kpi-PmActivePlanCount": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Active PM plans",
+            "fa": "برنامه‌های PM فعال"
+          }
+        },
+        "kpi-PmOverdueCount": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "PM Overdue",
+            "fa": "PM معوق"
+          }
+        },
+        "kpi-TotalCost": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Total Maintenance Cost",
+            "fa": "کل هزینه نگهداری"
+          }
+        },
+        "kpi-TotalFailureCount": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Total Failures",
+            "fa": "کل خرابی‌ها"
+          }
+        },
+        "kpi-TotalWorkOrdersInPeriod": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Work orders in the period",
+            "fa": "دستورکارهای این بازه"
+          }
+        },
+        "kpi-WorkOrderAgingDays": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "WO Aging (avg days)",
+            "fa": "عمر دستورکار (میانگین روز)"
+          }
+        },
+        "links": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/kpi-executive"
+          }
+        },
+        "reliability-link": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/reliability"
+          }
+        },
+        "title": {
+          "component": "content-blocks"
+        }
+      },
+      "permission": "Reliability.View",
+      "problems": {
+        "Instance \"chart-cost-by-location.chart\": the chart cannot be read here.": true,
+        "Instance \"chart-cost-by-type.chart\": the chart cannot be read here.": true,
+        "Instance \"chart-cost-split.chart\": the chart cannot be read here.": true,
+        "Instance \"chart-top-equipment.chart\": the chart cannot be read here.": true,
+        "Instance \"chart-work-mix.chart\": the chart cannot be read here.": true,
+        "Instance \"gauge-availability.chart\": the chart cannot be read here.": true,
+        "Instance \"gauge-completion-rate.chart\": the chart cannot be read here.": true,
+        "Instance \"gauge-pm-compliance.chart\": the chart cannot be read here.": true,
+        "Instance \"kpi-BacklogCount\": the record cannot be read here.": true,
+        "Instance \"kpi-BacklogHours\": the record cannot be read here.": true,
+        "Instance \"kpi-ContractorCost\": the record cannot be read here.": true,
+        "Instance \"kpi-EquipmentWithFailuresCount\": the record cannot be read here.": true,
+        "Instance \"kpi-LaborCost\": the record cannot be read here.": true,
+        "Instance \"kpi-MaterialCost\": the record cannot be read here.": true,
+        "Instance \"kpi-PmActivePlanCount\": the record cannot be read here.": true,
+        "Instance \"kpi-PmOverdueCount\": the record cannot be read here.": true,
+        "Instance \"kpi-TotalCost\": the record cannot be read here.": true,
+        "Instance \"kpi-TotalFailureCount\": the record cannot be read here.": true,
+        "Instance \"kpi-TotalWorkOrdersInPeriod\": the record cannot be read here.": true,
+        "Instance \"kpi-WorkOrderAgingDays\": the record cannot be read here.": true
+      },
+      "route": "kpi",
+      "title": {
+        "en": "KPI dashboard",
+        "fa": "داشبورد KPI"
+      }
+    },
+    "/p/kpi-executive": {
+      "key": "kpi-executive",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "title",
+        "links",
+        "filters",
+        "h-tiles",
+        "overview",
+        "h-section-cost",
+        "tiles-cost",
+        "h-section-maintenance",
+        "tiles-maintenance",
+        "h-section-reliability",
+        "tiles-reliability",
+        "h-section-equipment",
+        "tiles-equipment",
+        "h-section-inventory",
+        "tiles-inventory",
+        "h-section-production",
+        "tiles-production",
+        "h-section-documents",
+        "tiles-documents",
+        "h-equipment-by-status",
+        "chart-equipment-by-status",
+        "chart-equipment-by-status.chart",
+        "h-top-cost",
+        "chart-top-equipment-by-cost",
+        "chart-top-equipment-by-cost.chart",
+        "kpi-breakdown",
+        "not-tracked",
+        "targets-title",
+        "kpi-targets"
+      ],
+      "parts": {
+        "chart-equipment-by-status": {
+          "component": "def:entity-chart",
+          "links": {
+            "url": "/d/kpi-chart-equipment-by-status?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}"
+          }
+        },
+        "chart-equipment-by-status.chart": {
+          "component": "chart"
+        },
+        "chart-top-equipment-by-cost": {
+          "component": "def:entity-chart",
+          "links": {
+            "url": "/d/kpi-chart-top-equipment-by-cost?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}"
+          }
+        },
+        "chart-top-equipment-by-cost.chart": {
+          "component": "chart"
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "fromDate",
+            "toDate"
+          ],
+          "fields": {
+            "fromDate": {
+              "kind": "date",
+              "label": {
+                "en": "From",
+                "fa": "از تاریخ"
+              },
+              "name": "fromDate",
+              "value": "{{params.fromDate}}"
+            },
+            "toDate": {
+              "kind": "date",
+              "label": {
+                "en": "To",
+                "fa": "تا تاریخ"
+              },
+              "name": "toDate",
+              "value": "{{params.toDate}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/kpi-executive"
+          }
+        },
+        "h-equipment-by-status": {
+          "component": "content-blocks"
+        },
+        "h-section-cost": {
+          "component": "content-blocks"
+        },
+        "h-section-documents": {
+          "component": "content-blocks"
+        },
+        "h-section-equipment": {
+          "component": "content-blocks"
+        },
+        "h-section-inventory": {
+          "component": "content-blocks"
+        },
+        "h-section-maintenance": {
+          "component": "content-blocks"
+        },
+        "h-section-production": {
+          "component": "content-blocks"
+        },
+        "h-section-reliability": {
+          "component": "content-blocks"
+        },
+        "h-tiles": {
+          "component": "content-blocks"
+        },
+        "h-top-cost": {
+          "component": "content-blocks"
+        },
+        "kpi-breakdown": {
+          "columnOrder": [
+            "section",
+            "name",
+            "value"
+          ],
+          "columns": {
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "section": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Section",
+                "fa": "بخش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "section",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "value": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Value",
+                "fa": "مقدار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "value",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/kpi-breakdown-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}"
+          }
+        },
+        "kpi-targets": {
+          "columnOrder": [
+            "key",
+            "section",
+            "direction",
+            "unit",
+            "target",
+            "warn",
+            "source"
+          ],
+          "columns": {
+            "direction": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Better when",
+                "fa": "بهتر وقتی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "direction",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "key": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "KPI",
+                "fa": "شاخص"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "key",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "section": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Section",
+                "fa": "بخش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "section",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "source": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source",
+                "fa": "منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "source",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "target": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Target",
+                "fa": "هدف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "target",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "unit": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unit",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            },
+            "warn": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Near target",
+                "fa": "نزدیک به هدف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "warn",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/kpi-targets-grid"
+          }
+        },
+        "links": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/kpi"
+          }
+        },
+        "not-tracked": {
+          "component": "content-blocks"
+        },
+        "overview": {
+          "component": "kpi-tile",
+          "label": "-"
+        },
+        "targets-title": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[2].href": "/f/kpi-target"
+          }
+        },
+        "tiles-cost": {
+          "component": "kpi-tile",
+          "label": "-"
+        },
+        "tiles-documents": {
+          "component": "kpi-tile",
+          "label": "-"
+        },
+        "tiles-equipment": {
+          "component": "kpi-tile",
+          "label": "-"
+        },
+        "tiles-inventory": {
+          "component": "kpi-tile",
+          "label": "-"
+        },
+        "tiles-maintenance": {
+          "component": "kpi-tile",
+          "label": "-"
+        },
+        "tiles-production": {
+          "component": "kpi-tile",
+          "label": "-"
+        },
+        "tiles-reliability": {
+          "component": "kpi-tile",
+          "label": "-"
+        },
+        "title": {
+          "component": "content-blocks"
+        }
+      },
+      "permission": "Reliability.View",
+      "problems": {
+        "Instance \"chart-equipment-by-status.chart\": the chart cannot be read here.": true,
+        "Instance \"chart-top-equipment-by-cost.chart\": the chart cannot be read here.": true,
+        "Instance \"h-section-cost\": the rows cannot be read here.": true,
+        "Instance \"h-section-documents\": the rows cannot be read here.": true,
+        "Instance \"h-section-equipment\": the rows cannot be read here.": true,
+        "Instance \"h-section-inventory\": the rows cannot be read here.": true,
+        "Instance \"h-section-maintenance\": the rows cannot be read here.": true,
+        "Instance \"h-section-production\": the rows cannot be read here.": true,
+        "Instance \"h-section-reliability\": the rows cannot be read here.": true,
+        "Instance \"overview\": the rows cannot be read here.": true,
+        "Instance \"tiles-cost\": the rows cannot be read here.": true,
+        "Instance \"tiles-documents\": the rows cannot be read here.": true,
+        "Instance \"tiles-equipment\": the rows cannot be read here.": true,
+        "Instance \"tiles-inventory\": the rows cannot be read here.": true,
+        "Instance \"tiles-maintenance\": the rows cannot be read here.": true,
+        "Instance \"tiles-production\": the rows cannot be read here.": true,
+        "Instance \"tiles-reliability\": the rows cannot be read here.": true
+      },
+      "route": "kpi-executive",
+      "title": {
+        "en": "Executive KPI dashboard",
+        "fa": "داشبورد مدیریتی KPI"
+      }
+    },
+    "redirect /Kpi/Executive": {
+      "declared": "/p/kpi-executive",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/kpi-executive",
+      "kind": "redirect",
+      "sample": "/Kpi/Executive"
+    },
+    "redirect /kpi": {
+      "declared": "/p/kpi",
+      "definition": "kpi",
+      "goesTo": "/p/kpi",
+      "kind": "redirect",
+      "sample": "/kpi"
+    },
+    "redirect /kpi-executive": {
+      "declared": "/p/kpi-executive",
+      "definition": "kpi-executive",
+      "goesTo": "/p/kpi-executive",
+      "kind": "redirect",
+      "sample": "/kpi-executive"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "kpi-save-target"
+    ],
+    "data-source": [
+      "kpi-breakdown-grid",
+      "kpi-chart-equipment-by-status",
+      "kpi-chart-top-equipment-by-cost",
+      "kpi-cost-by-location",
+      "kpi-cost-by-type",
+      "kpi-cost-split",
+      "kpi-dashboard-grid",
+      "kpi-dashboard-top-equipment",
+      "kpi-overview-grid",
+      "kpi-target-options",
+      "kpi-targets-grid",
+      "kpi-tiles-grid",
+      "kpi-work-mix"
+    ],
+    "form": [
+      "kpi-target"
+    ],
+    "page": [
+      "kpi",
+      "kpi-executive"
+    ]
+  },
+  "group": "platform/kpi",
+  "menus": {
+    "cmms.kpi": {
+      "kind": "Link",
+      "order": 210,
+      "parent": "sec.cmms",
+      "rule": "CmmsItem:Kpi",
+      "titleKey": "KPI Dashboard",
+      "url": "/p/kpi"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/kpi-save-target": true,
+        "/d/kpi-breakdown-grid": true,
+        "/d/kpi-chart-equipment-by-status": true,
+        "/d/kpi-chart-top-equipment-by-cost": true,
+        "/d/kpi-cost-by-location": true,
+        "/d/kpi-cost-by-type": true,
+        "/d/kpi-cost-split": true,
+        "/d/kpi-dashboard-grid": true,
+        "/d/kpi-dashboard-top-equipment": true,
+        "/d/kpi-overview-grid": true,
+        "/d/kpi-target-options": true,
+        "/d/kpi-targets-grid": true,
+        "/d/kpi-tiles-grid": true,
+        "/d/kpi-work-mix": true,
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true,
+        "/p/kpi": true,
+        "/p/kpi-executive": true
+      },
+      "menu": {
+        "cmms.kpi": true
+      },
+      "shows": {
+        "/p/kpi": {
+          "chart-cost-by-location": true,
+          "chart-cost-by-location.chart": true,
+          "chart-cost-by-type": true,
+          "chart-cost-by-type.chart": true,
+          "chart-cost-split": true,
+          "chart-cost-split.chart": true,
+          "chart-top-equipment": true,
+          "chart-top-equipment.chart": true,
+          "chart-work-mix": true,
+          "chart-work-mix.chart": true,
+          "filters": true,
+          "gauge-availability": true,
+          "gauge-availability.chart": true,
+          "gauge-completion-rate": true,
+          "gauge-completion-rate.chart": true,
+          "gauge-pm-compliance": true,
+          "gauge-pm-compliance.chart": true,
+          "h-cost": true,
+          "h-maintenance": true,
+          "h-reliability": true,
+          "kpi-BacklogCount": true,
+          "kpi-BacklogHours": true,
+          "kpi-ContractorCost": true,
+          "kpi-EquipmentWithFailuresCount": true,
+          "kpi-LaborCost": true,
+          "kpi-MaterialCost": true,
+          "kpi-PmActivePlanCount": true,
+          "kpi-PmOverdueCount": true,
+          "kpi-TotalCost": true,
+          "kpi-TotalFailureCount": true,
+          "kpi-TotalWorkOrdersInPeriod": true,
+          "kpi-WorkOrderAgingDays": true,
+          "links": true,
+          "reliability-link": true,
+          "title": true
+        },
+        "/p/kpi-executive": {
+          "chart-equipment-by-status": true,
+          "chart-equipment-by-status.chart": true,
+          "chart-top-equipment-by-cost": true,
+          "chart-top-equipment-by-cost.chart": true,
+          "filters": true,
+          "h-equipment-by-status": true,
+          "h-section-cost": true,
+          "h-section-documents": true,
+          "h-section-equipment": true,
+          "h-section-inventory": true,
+          "h-section-maintenance": true,
+          "h-section-production": true,
+          "h-section-reliability": true,
+          "h-tiles": true,
+          "h-top-cost": true,
+          "kpi-breakdown": true,
+          "kpi-targets": true,
+          "links": true,
+          "not-tracked": true,
+          "overview": true,
+          "targets-title": true,
+          "tiles-cost": true,
+          "tiles-documents": true,
+          "tiles-equipment": true,
+          "tiles-inventory": true,
+          "tiles-maintenance": true,
+          "tiles-production": true,
+          "tiles-reliability": true,
+          "title": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/kpi-save-target": true,
+        "/d/kpi-breakdown-grid": true,
+        "/d/kpi-chart-equipment-by-status": true,
+        "/d/kpi-chart-top-equipment-by-cost": true,
+        "/d/kpi-cost-by-location": true,
+        "/d/kpi-cost-by-type": true,
+        "/d/kpi-cost-split": true,
+        "/d/kpi-dashboard-grid": true,
+        "/d/kpi-dashboard-top-equipment": true,
+        "/d/kpi-overview-grid": true,
+        "/d/kpi-target-options": true,
+        "/d/kpi-targets-grid": true,
+        "/d/kpi-tiles-grid": true,
+        "/d/kpi-work-mix": true,
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true,
+        "/p/kpi": true,
+        "/p/kpi-executive": true
+      },
+      "menu": {
+        "cmms.kpi": true
+      },
+      "shows": {
+        "/p/kpi": {
+          "chart-cost-by-location": true,
+          "chart-cost-by-location.chart": true,
+          "chart-cost-by-type": true,
+          "chart-cost-by-type.chart": true,
+          "chart-cost-split": true,
+          "chart-cost-split.chart": true,
+          "chart-top-equipment": true,
+          "chart-top-equipment.chart": true,
+          "chart-work-mix": true,
+          "chart-work-mix.chart": true,
+          "filters": true,
+          "gauge-availability": true,
+          "gauge-availability.chart": true,
+          "gauge-completion-rate": true,
+          "gauge-completion-rate.chart": true,
+          "gauge-pm-compliance": true,
+          "gauge-pm-compliance.chart": true,
+          "h-cost": true,
+          "h-maintenance": true,
+          "h-reliability": true,
+          "kpi-BacklogCount": true,
+          "kpi-BacklogHours": true,
+          "kpi-ContractorCost": true,
+          "kpi-EquipmentWithFailuresCount": true,
+          "kpi-LaborCost": true,
+          "kpi-MaterialCost": true,
+          "kpi-PmActivePlanCount": true,
+          "kpi-PmOverdueCount": true,
+          "kpi-TotalCost": true,
+          "kpi-TotalFailureCount": true,
+          "kpi-TotalWorkOrdersInPeriod": true,
+          "kpi-WorkOrderAgingDays": true,
+          "links": true,
+          "reliability-link": true,
+          "title": true
+        },
+        "/p/kpi-executive": {
+          "chart-equipment-by-status": true,
+          "chart-equipment-by-status.chart": true,
+          "chart-top-equipment-by-cost": true,
+          "chart-top-equipment-by-cost.chart": true,
+          "filters": true,
+          "h-equipment-by-status": true,
+          "h-section-cost": true,
+          "h-section-documents": true,
+          "h-section-equipment": true,
+          "h-section-inventory": true,
+          "h-section-maintenance": true,
+          "h-section-production": true,
+          "h-section-reliability": true,
+          "h-tiles": true,
+          "h-top-cost": true,
+          "kpi-breakdown": true,
+          "kpi-targets": true,
+          "links": true,
+          "not-tracked": true,
+          "overview": true,
+          "targets-title": true,
+          "tiles-cost": true,
+          "tiles-documents": true,
+          "tiles-equipment": true,
+          "tiles-inventory": true,
+          "tiles-maintenance": true,
+          "tiles-production": true,
+          "tiles-reliability": true,
+          "title": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/kpi-save-target": true,
+        "/d/kpi-breakdown-grid": true,
+        "/d/kpi-chart-equipment-by-status": true,
+        "/d/kpi-chart-top-equipment-by-cost": true,
+        "/d/kpi-cost-by-location": true,
+        "/d/kpi-cost-by-type": true,
+        "/d/kpi-cost-split": true,
+        "/d/kpi-dashboard-grid": true,
+        "/d/kpi-dashboard-top-equipment": true,
+        "/d/kpi-overview-grid": true,
+        "/d/kpi-target-options": true,
+        "/d/kpi-targets-grid": true,
+        "/d/kpi-tiles-grid": true,
+        "/d/kpi-work-mix": true,
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true,
+        "/p/kpi": true,
+        "/p/kpi-executive": true
+      },
+      "menu": {
+        "cmms.kpi": true
+      },
+      "shows": {
+        "/p/kpi": {
+          "chart-cost-by-location": true,
+          "chart-cost-by-location.chart": true,
+          "chart-cost-by-type": true,
+          "chart-cost-by-type.chart": true,
+          "chart-cost-split": true,
+          "chart-cost-split.chart": true,
+          "chart-top-equipment": true,
+          "chart-top-equipment.chart": true,
+          "chart-work-mix": true,
+          "chart-work-mix.chart": true,
+          "filters": true,
+          "gauge-availability": true,
+          "gauge-availability.chart": true,
+          "gauge-completion-rate": true,
+          "gauge-completion-rate.chart": true,
+          "gauge-pm-compliance": true,
+          "gauge-pm-compliance.chart": true,
+          "h-cost": true,
+          "h-maintenance": true,
+          "h-reliability": true,
+          "kpi-BacklogCount": true,
+          "kpi-BacklogHours": true,
+          "kpi-ContractorCost": true,
+          "kpi-EquipmentWithFailuresCount": true,
+          "kpi-LaborCost": true,
+          "kpi-MaterialCost": true,
+          "kpi-PmActivePlanCount": true,
+          "kpi-PmOverdueCount": true,
+          "kpi-TotalCost": true,
+          "kpi-TotalFailureCount": true,
+          "kpi-TotalWorkOrdersInPeriod": true,
+          "kpi-WorkOrderAgingDays": true,
+          "links": true,
+          "reliability-link": true,
+          "title": true
+        },
+        "/p/kpi-executive": {
+          "chart-equipment-by-status": true,
+          "chart-equipment-by-status.chart": true,
+          "chart-top-equipment-by-cost": true,
+          "chart-top-equipment-by-cost.chart": true,
+          "filters": true,
+          "h-equipment-by-status": true,
+          "h-section-cost": true,
+          "h-section-documents": true,
+          "h-section-equipment": true,
+          "h-section-inventory": true,
+          "h-section-maintenance": true,
+          "h-section-production": true,
+          "h-section-reliability": true,
+          "h-tiles": true,
+          "h-top-cost": true,
+          "kpi-breakdown": true,
+          "kpi-targets": true,
+          "links": true,
+          "not-tracked": true,
+          "overview": true,
+          "targets-title": true,
+          "tiles-cost": true,
+          "tiles-documents": true,
+          "tiles-equipment": true,
+          "tiles-inventory": true,
+          "tiles-maintenance": true,
+          "tiles-production": true,
+          "tiles-reliability": true,
+          "title": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/kpi-save-target": true,
+        "/d/kpi-breakdown-grid": true,
+        "/d/kpi-chart-equipment-by-status": true,
+        "/d/kpi-chart-top-equipment-by-cost": true,
+        "/d/kpi-cost-by-location": true,
+        "/d/kpi-cost-by-type": true,
+        "/d/kpi-cost-split": true,
+        "/d/kpi-dashboard-grid": true,
+        "/d/kpi-dashboard-top-equipment": true,
+        "/d/kpi-overview-grid": true,
+        "/d/kpi-target-options": true,
+        "/d/kpi-targets-grid": true,
+        "/d/kpi-tiles-grid": true,
+        "/d/kpi-work-mix": true,
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true,
+        "/p/kpi": true,
+        "/p/kpi-executive": true
+      },
+      "menu": {
+        "cmms.kpi": true
+      },
+      "shows": {
+        "/p/kpi": {
+          "chart-cost-by-location": true,
+          "chart-cost-by-location.chart": true,
+          "chart-cost-by-type": true,
+          "chart-cost-by-type.chart": true,
+          "chart-cost-split": true,
+          "chart-cost-split.chart": true,
+          "chart-top-equipment": true,
+          "chart-top-equipment.chart": true,
+          "chart-work-mix": true,
+          "chart-work-mix.chart": true,
+          "filters": true,
+          "gauge-availability": true,
+          "gauge-availability.chart": true,
+          "gauge-completion-rate": true,
+          "gauge-completion-rate.chart": true,
+          "gauge-pm-compliance": true,
+          "gauge-pm-compliance.chart": true,
+          "h-cost": true,
+          "h-maintenance": true,
+          "h-reliability": true,
+          "kpi-BacklogCount": true,
+          "kpi-BacklogHours": true,
+          "kpi-ContractorCost": true,
+          "kpi-EquipmentWithFailuresCount": true,
+          "kpi-LaborCost": true,
+          "kpi-MaterialCost": true,
+          "kpi-PmActivePlanCount": true,
+          "kpi-PmOverdueCount": true,
+          "kpi-TotalCost": true,
+          "kpi-TotalFailureCount": true,
+          "kpi-TotalWorkOrdersInPeriod": true,
+          "kpi-WorkOrderAgingDays": true,
+          "links": true,
+          "reliability-link": true,
+          "title": true
+        },
+        "/p/kpi-executive": {
+          "chart-equipment-by-status": true,
+          "chart-equipment-by-status.chart": true,
+          "chart-top-equipment-by-cost": true,
+          "chart-top-equipment-by-cost.chart": true,
+          "filters": true,
+          "h-equipment-by-status": true,
+          "h-section-cost": true,
+          "h-section-documents": true,
+          "h-section-equipment": true,
+          "h-section-inventory": true,
+          "h-section-maintenance": true,
+          "h-section-production": true,
+          "h-section-reliability": true,
+          "h-tiles": true,
+          "h-top-cost": true,
+          "kpi-breakdown": true,
+          "kpi-targets": true,
+          "links": true,
+          "not-tracked": true,
+          "overview": true,
+          "targets-title": true,
+          "tiles-cost": true,
+          "tiles-documents": true,
+          "tiles-equipment": true,
+          "tiles-inventory": true,
+          "tiles-maintenance": true,
+          "tiles-production": true,
+          "tiles-reliability": true,
+          "title": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/kpi-breakdown-grid": true,
+        "/d/kpi-chart-equipment-by-status": true,
+        "/d/kpi-chart-top-equipment-by-cost": true,
+        "/d/kpi-cost-by-location": true,
+        "/d/kpi-cost-by-type": true,
+        "/d/kpi-cost-split": true,
+        "/d/kpi-dashboard-grid": true,
+        "/d/kpi-dashboard-top-equipment": true,
+        "/d/kpi-overview-grid": true,
+        "/d/kpi-target-options": true,
+        "/d/kpi-targets-grid": true,
+        "/d/kpi-tiles-grid": true,
+        "/d/kpi-work-mix": true,
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true,
+        "/p/kpi": true,
+        "/p/kpi-executive": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/kpi": {
+          "chart-cost-by-location": true,
+          "chart-cost-by-location.chart": true,
+          "chart-cost-by-type": true,
+          "chart-cost-by-type.chart": true,
+          "chart-cost-split": true,
+          "chart-cost-split.chart": true,
+          "chart-top-equipment": true,
+          "chart-top-equipment.chart": true,
+          "chart-work-mix": true,
+          "chart-work-mix.chart": true,
+          "filters": true,
+          "gauge-availability": true,
+          "gauge-availability.chart": true,
+          "gauge-completion-rate": true,
+          "gauge-completion-rate.chart": true,
+          "gauge-pm-compliance": true,
+          "gauge-pm-compliance.chart": true,
+          "h-cost": true,
+          "h-maintenance": true,
+          "h-reliability": true,
+          "kpi-BacklogCount": true,
+          "kpi-BacklogHours": true,
+          "kpi-ContractorCost": true,
+          "kpi-EquipmentWithFailuresCount": true,
+          "kpi-LaborCost": true,
+          "kpi-MaterialCost": true,
+          "kpi-PmActivePlanCount": true,
+          "kpi-PmOverdueCount": true,
+          "kpi-TotalCost": true,
+          "kpi-TotalFailureCount": true,
+          "kpi-TotalWorkOrdersInPeriod": true,
+          "kpi-WorkOrderAgingDays": true,
+          "links": true,
+          "reliability-link": true,
+          "title": true
+        },
+        "/p/kpi-executive": {
+          "chart-equipment-by-status": true,
+          "chart-equipment-by-status.chart": true,
+          "chart-top-equipment-by-cost": true,
+          "chart-top-equipment-by-cost.chart": true,
+          "filters": true,
+          "h-equipment-by-status": true,
+          "h-section-cost": true,
+          "h-section-documents": true,
+          "h-section-equipment": true,
+          "h-section-inventory": true,
+          "h-section-maintenance": true,
+          "h-section-production": true,
+          "h-section-reliability": true,
+          "h-tiles": true,
+          "h-top-cost": true,
+          "kpi-breakdown": true,
+          "kpi-targets": true,
+          "links": true,
+          "not-tracked": true,
+          "overview": true,
+          "targets-title": true,
+          "tiles-cost": true,
+          "tiles-documents": true,
+          "tiles-equipment": true,
+          "tiles-inventory": true,
+          "tiles-maintenance": true,
+          "tiles-production": true,
+          "tiles-reliability": true,
+          "title": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/kpi-target": true,
+        "/f/kpi-target/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

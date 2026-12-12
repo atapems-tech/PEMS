@@ -1,0 +1,4042 @@
+{
+  "addresses": {
+    "/a/asset-create": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "asset-create",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "IsActive": true
+        },
+        "entity": "Asset",
+        "map": {
+          "assetNumber": "AssetNumber",
+          "commissioningDate": "CommissioningDate",
+          "description": "Description",
+          "equipmentId": "EquipmentId",
+          "functionalLocation": "FunctionalLocation",
+          "functionalLocationId": "FunctionalLocationId",
+          "maintenanceClass": "MaintenanceClass",
+          "status": "Status"
+        },
+        "required": [
+          "EquipmentId",
+          "AssetNumber"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "EquipmentId"
+            ],
+            "message": {
+              "en": "This equipment already has an asset.",
+              "fa": "این تجهیز از قبل یک Asset دارد."
+            },
+            "where": {
+              "IsActive": true
+            }
+          },
+          {
+            "fields": [
+              "AssetNumber"
+            ],
+            "message": {
+              "en": "This asset number is already used.",
+              "fa": "این شماره Asset قبلاً استفاده شده است."
+            },
+            "where": {
+              "IsActive": true
+            }
+          }
+        ]
+      },
+      "redirect": "/p/assets",
+      "success": {
+        "en": "Asset created.",
+        "fa": "دارایی ایجاد شد."
+      }
+    },
+    "/a/asset-edit": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "asset-edit",
+      "kind": "action",
+      "parameters": {
+        "entity": "Asset",
+        "map": {
+          "assetNumber": "AssetNumber",
+          "commissioningDate": "CommissioningDate",
+          "description": "Description",
+          "functionalLocation": "FunctionalLocation",
+          "functionalLocationId": "FunctionalLocationId",
+          "maintenanceClass": "MaintenanceClass",
+          "status": "Status"
+        },
+        "required": [
+          "AssetNumber"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "AssetNumber"
+            ],
+            "message": {
+              "en": "This asset number is already used.",
+              "fa": "این شماره Asset قبلاً استفاده شده است."
+            },
+            "where": {
+              "IsActive": true
+            }
+          }
+        ]
+      },
+      "redirect": "/p/assets",
+      "success": {
+        "en": "Asset updated.",
+        "fa": "دارایی به‌روز شد."
+      }
+    },
+    "/a/asset-toggle-active": {
+      "handler": "entity.toggle",
+      "handlerGate": true,
+      "key": "asset-toggle-active",
+      "kind": "action",
+      "parameters": {
+        "entity": "Asset",
+        "property": "IsActive"
+      },
+      "redirect": "/p/assets",
+      "success": {
+        "en": "Asset status updated",
+        "fa": "وضعیت دارایی به‌روز شد"
+      }
+    },
+    "/d/asset-failures": {
+      "key": "asset-failures",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Failures",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "Asset"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/asset-grid": {
+      "key": "asset-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "List",
+        "model": "Asset"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/asset-head": {
+      "key": "asset-head",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Head",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "Asset"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/asset-inspections": {
+      "key": "asset-inspections",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Inspections",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "Asset"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/asset-location-options": {
+      "key": "asset-location-options",
+      "kind": "data-source",
+      "parameters": {
+        "action": "LocationOptions",
+        "label": "label",
+        "model": "Asset",
+        "value": "value"
+      },
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/asset-work-orders": {
+      "key": "asset-work-orders",
+      "kind": "data-source",
+      "parameters": {
+        "action": "WorkOrders",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "Asset"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/asset": {
+      "fieldOrder": [
+        "equipmentId",
+        "assetNumber",
+        "status",
+        "functionalLocationId",
+        "maintenanceClass",
+        "functionalLocation",
+        "commissioningDate",
+        "description"
+      ],
+      "fields": {
+        "assetNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Asset number",
+            "fa": "شماره دارایی"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "assetNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "commissioningDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Commissioning date",
+            "fa": "تاریخ راه‌اندازی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "commissioningDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "equipmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Equipment",
+            "fa": "تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentId",
+          "optionsFrom": "equipment-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "functionalLocation": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Functional location (raw text, legacy)",
+            "fa": "محل عملکردی (متن خام)"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "functionalLocation",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "functionalLocationId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Functional location",
+            "fa": "محل عملکردی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "functionalLocationId",
+          "optionsFrom": "asset-location-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "maintenanceClass": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Maintenance class",
+            "fa": "کلاس نگهداری"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "maintenanceClass",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "status",
+          "options": [
+            {
+              "label": {
+                "en": "Active",
+                "fa": "Active"
+              },
+              "value": "Active"
+            },
+            {
+              "label": {
+                "en": "Standby",
+                "fa": "Standby"
+              },
+              "value": "Standby"
+            },
+            {
+              "label": {
+                "en": "Retired",
+                "fa": "Retired"
+              },
+              "value": "Retired"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "asset",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/asset-create",
+      "title": {
+        "en": "New asset",
+        "fa": "دارایی جدید"
+      }
+    },
+    "/f/asset/{id}": {
+      "fieldOrder": [
+        "assetNumber",
+        "status",
+        "functionalLocationId",
+        "maintenanceClass",
+        "functionalLocation",
+        "commissioningDate",
+        "description"
+      ],
+      "fields": {
+        "assetNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Asset number",
+            "fa": "شماره دارایی"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "assetNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "commissioningDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Commissioning date",
+            "fa": "تاریخ راه‌اندازی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "commissioningDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "functionalLocation": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Functional location (raw text, legacy)",
+            "fa": "محل عملکردی (متن خام)"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "functionalLocation",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "functionalLocationId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Functional location",
+            "fa": "محل عملکردی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "functionalLocationId",
+          "optionsFrom": "asset-location-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "maintenanceClass": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Maintenance class",
+            "fa": "کلاس نگهداری"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "maintenanceClass",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "status",
+          "options": [
+            {
+              "label": {
+                "en": "Active",
+                "fa": "Active"
+              },
+              "value": "Active"
+            },
+            {
+              "label": {
+                "en": "Standby",
+                "fa": "Standby"
+              },
+              "value": "Standby"
+            },
+            {
+              "label": {
+                "en": "Retired",
+                "fa": "Retired"
+              },
+              "value": "Retired"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "asset",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/asset-edit",
+      "title": {
+        "en": "Edit asset",
+        "fa": "ویرایش دارایی"
+      }
+    },
+    "/p/asset-details": {
+      "key": "asset-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "record",
+        "actions",
+        "work-orders",
+        "work-orders.title",
+        "work-orders.grid",
+        "inspections",
+        "inspections.title",
+        "inspections.grid",
+        "failures",
+        "failures.title",
+        "failures.grid"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/asset/{{params.id}}",
+            "blocks[1].href": "/p/assets"
+          }
+        },
+        "failures": {
+          "columnOrder": [
+            "failureDate",
+            "failureMode",
+            "failureCause",
+            "downtimeHours"
+          ],
+          "columns": {
+            "downtimeHours": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Downtime (h)",
+                "fa": "توقف (ساعت)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "downtimeHours",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "failureCause": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Cause",
+                "fa": "علت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "failureCause",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "failureDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "failureDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 110
+            },
+            "failureMode": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Failure mode",
+                "fa": "حالت خرابی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "failureMode",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Failures",
+            "fa": "خرابی‌ها"
+          },
+          "links": {
+            "url": "/d/asset-failures?f.id={{params.id|url}}"
+          }
+        },
+        "failures.grid": {
+          "columnOrder": [
+            "failureDate",
+            "failureMode",
+            "failureCause",
+            "downtimeHours"
+          ],
+          "columns": {
+            "downtimeHours": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Downtime (h)",
+                "fa": "توقف (ساعت)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "downtimeHours",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "failureCause": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Cause",
+                "fa": "علت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "failureCause",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "failureDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "failureDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 110
+            },
+            "failureMode": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Failure mode",
+                "fa": "حالت خرابی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "failureMode",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/asset-failures?f.id={{params.id|url}}"
+          }
+        },
+        "failures.title": {
+          "component": "content-blocks"
+        },
+        "inspections": {
+          "columnOrder": [
+            "inspectionType",
+            "inspectionDate",
+            "inspector",
+            "result"
+          ],
+          "columns": {
+            "inspectionDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inspectionDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 110
+            },
+            "inspectionType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inspectionType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "inspector": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Inspector",
+                "fa": "بازرس"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inspector",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "result": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Result",
+                "fa": "نتیجه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "result",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Inspections",
+            "fa": "بازرسی‌ها"
+          },
+          "links": {
+            "url": "/d/asset-inspections?f.id={{params.id|url}}"
+          }
+        },
+        "inspections.grid": {
+          "columnOrder": [
+            "inspectionType",
+            "inspectionDate",
+            "inspector",
+            "result"
+          ],
+          "columns": {
+            "inspectionDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inspectionDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 110
+            },
+            "inspectionType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inspectionType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "inspector": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Inspector",
+                "fa": "بازرس"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inspector",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "result": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Result",
+                "fa": "نتیجه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "result",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/asset-inspections?f.id={{params.id|url}}"
+          }
+        },
+        "inspections.title": {
+          "component": "content-blocks"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "assetNumber",
+            "equipmentTag",
+            "equipmentName",
+            "status",
+            "isActive",
+            "criticalityClass",
+            "riskLevel",
+            "openWorkOrders",
+            "totalCost",
+            "manufacturerModel",
+            "functionalLocation",
+            "functionalLocationText",
+            "maintenanceClass",
+            "commissioningDate",
+            "latestMaintenanceDate",
+            "latestAction",
+            "latestTechnician",
+            "latestDuration",
+            "description"
+          ],
+          "fields": {
+            "assetNumber": {
+              "key": "assetNumber",
+              "label": {
+                "en": "Asset",
+                "fa": "دارایی"
+              }
+            },
+            "commissioningDate": {
+              "key": "commissioningDate",
+              "label": {
+                "en": "Commissioning date",
+                "fa": "تاریخ راه‌اندازی"
+              },
+              "type": "date"
+            },
+            "criticalityClass": {
+              "key": "criticalityClass",
+              "label": {
+                "en": "Criticality",
+                "fa": "بحرانی‌بودن"
+              }
+            },
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "wide": true
+            },
+            "equipmentName": {
+              "key": "equipmentName",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              }
+            },
+            "equipmentTag": {
+              "key": "equipmentTag",
+              "label": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              }
+            },
+            "functionalLocation": {
+              "key": "functionalLocation",
+              "label": {
+                "en": "Functional location",
+                "fa": "محل عملکردی"
+              }
+            },
+            "functionalLocationText": {
+              "key": "functionalLocationText",
+              "label": {
+                "en": "Functional location (raw text, legacy)",
+                "fa": "محل عملکردی (متن خام)"
+              }
+            },
+            "isActive": {
+              "key": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "type": "bool"
+            },
+            "latestAction": {
+              "key": "latestAction",
+              "label": {
+                "en": "Action taken",
+                "fa": "اقدام انجام‌شده"
+              }
+            },
+            "latestDuration": {
+              "key": "latestDuration",
+              "label": {
+                "en": "Duration (h)",
+                "fa": "مدت (ساعت)"
+              }
+            },
+            "latestMaintenanceDate": {
+              "key": "latestMaintenanceDate",
+              "label": {
+                "en": "Latest maintenance",
+                "fa": "آخرین نگهداری"
+              },
+              "type": "date"
+            },
+            "latestTechnician": {
+              "key": "latestTechnician",
+              "label": {
+                "en": "Technician",
+                "fa": "تکنسین"
+              }
+            },
+            "maintenanceClass": {
+              "key": "maintenanceClass",
+              "label": {
+                "en": "Maintenance class",
+                "fa": "کلاس نگهداری"
+              }
+            },
+            "manufacturerModel": {
+              "key": "manufacturerModel",
+              "label": {
+                "en": "Manufacturer / model",
+                "fa": "سازنده / مدل"
+              }
+            },
+            "openWorkOrders": {
+              "key": "openWorkOrders",
+              "label": {
+                "en": "Open work orders",
+                "fa": "دستور کار باز"
+              }
+            },
+            "riskLevel": {
+              "key": "riskLevel",
+              "label": {
+                "en": "Risk level",
+                "fa": "سطح ریسک"
+              }
+            },
+            "status": {
+              "key": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              }
+            },
+            "totalCost": {
+              "key": "totalCost",
+              "label": {
+                "en": "Total cost",
+                "fa": "هزینه کل"
+              }
+            }
+          }
+        },
+        "work-orders": {
+          "columnOrder": [
+            "workOrderNo",
+            "description",
+            "status",
+            "createdDate"
+          ],
+          "columns": {
+            "createdDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Created",
+                "fa": "ایجاد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "createdDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 110
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "workOrderNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Work order",
+                "fa": "دستور کار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "workOrderNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Work orders",
+            "fa": "دستورهای کار"
+          },
+          "links": {
+            "url": "/d/asset-work-orders?f.id={{params.id|url}}"
+          }
+        },
+        "work-orders.grid": {
+          "columnOrder": [
+            "workOrderNo",
+            "description",
+            "status",
+            "createdDate"
+          ],
+          "columns": {
+            "createdDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Created",
+                "fa": "ایجاد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "createdDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 110
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "workOrderNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Work order",
+                "fa": "دستور کار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "workOrderNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/asset-work-orders?f.id={{params.id|url}}"
+          }
+        },
+        "work-orders.title": {
+          "component": "content-blocks"
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "route": "asset-details",
+      "title": {
+        "en": "Asset details",
+        "fa": "جزئیات دارایی"
+      }
+    },
+    "redirect /asset-details": {
+      "declared": "/p/asset-details",
+      "definition": "asset-details",
+      "goesTo": "/p/asset-details",
+      "kind": "redirect",
+      "sample": "/asset-details"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "asset-create",
+      "asset-edit",
+      "asset-toggle-active"
+    ],
+    "data-source": [
+      "asset-failures",
+      "asset-grid",
+      "asset-head",
+      "asset-inspections",
+      "asset-location-options",
+      "asset-work-orders"
+    ],
+    "form": [
+      "asset"
+    ],
+    "page": [
+      "asset-details"
+    ]
+  },
+  "group": "platform/asset",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/asset-create": true,
+        "/a/asset-edit": true,
+        "/a/asset-toggle-active": true,
+        "/d/asset-failures": true,
+        "/d/asset-grid": true,
+        "/d/asset-head": true,
+        "/d/asset-inspections": true,
+        "/d/asset-location-options": true,
+        "/d/asset-work-orders": true,
+        "/f/asset": true,
+        "/f/asset/{id}": true,
+        "/p/asset-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/asset-details": {
+          "actions": true,
+          "failures": true,
+          "failures.grid": true,
+          "failures.title": true,
+          "inspections": true,
+          "inspections.grid": true,
+          "inspections.title": true,
+          "record": true,
+          "work-orders": true,
+          "work-orders.grid": true,
+          "work-orders.title": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

@@ -1,0 +1,2610 @@
+{
+  "addresses": {
+    "/a/fl-import-commit": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "fl-import-commit",
+      "kind": "action",
+      "parameters": {
+        "action": "Commit",
+        "args": {
+          "batchId": "field:batchId"
+        },
+        "model": "FunctionalLocationImport"
+      },
+      "redirect": "/FunctionalLocation/Index",
+      "success": {
+        "en": "Functional location import committed.",
+        "fa": "ورود مکان‌های عملیاتی تأیید شد."
+      }
+    },
+    "/a/fl-import-discard": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "fl-import-discard",
+      "kind": "action",
+      "parameters": {
+        "action": "Discard",
+        "args": {
+          "batchId": "field:batchId"
+        },
+        "model": "FunctionalLocationImport"
+      },
+      "redirect": "/p/fl-import",
+      "success": {
+        "en": "The import batch was discarded.",
+        "fa": "دسته‌ی ورود داده حذف شد."
+      }
+    },
+    "/a/fl-import-toggle-row": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "fl-import-toggle-row",
+      "kind": "action",
+      "parameters": {
+        "action": "ToggleRow",
+        "args": {
+          "include": "field:include",
+          "rowId": "field:rowId"
+        },
+        "model": "FunctionalLocationImport"
+      },
+      "redirect": "/p/fl-import-review?batchId={batchId}",
+      "success": {
+        "en": "The row was updated.",
+        "fa": "ردیف به‌روز شد."
+      }
+    },
+    "/a/fl-import-upload": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "fl-import-upload",
+      "kind": "action",
+      "parameters": {
+        "action": "Upload",
+        "args": {
+          "employeeId": "context:employeeId",
+          "file": "file:file",
+          "fileName": "field:fileName"
+        },
+        "model": "FunctionalLocationImport",
+        "upload": {
+          "maxFileMb": 20,
+          "profile": "spreadsheet"
+        }
+      },
+      "redirect": "/p/fl-import",
+      "success": {
+        "en": "The file was staged; open the new batch to review it.",
+        "fa": "فایل مرحله‌بندی شد؛ دسته‌ی جدید را برای بررسی باز کنید."
+      }
+    },
+    "/d/fl-import-batch": {
+      "key": "fl-import-batch",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Batch",
+        "args": {
+          "batchId": "param:batchId"
+        },
+        "model": "FunctionalLocationImport"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/fl-import-batches": {
+      "key": "fl-import-batches",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Batches",
+        "model": "FunctionalLocationImport"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/fl-import-rows": {
+      "key": "fl-import-rows",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Rows",
+        "args": {
+          "batchId": "param:batchId",
+          "status": "param:status"
+        },
+        "model": "FunctionalLocationImport"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/fl-import-commit": {
+      "fieldOrder": [
+        "batchId"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "fl-import-commit",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/fl-import-commit",
+      "title": {
+        "en": "Commit the batch (changes real records)",
+        "fa": "تأیید دسته (رکورد واقعی تغییر می‌کند)"
+      }
+    },
+    "/f/fl-import-commit/{id}": {
+      "fieldOrder": [
+        "batchId"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "fl-import-commit",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/fl-import-commit",
+      "title": {
+        "en": "Commit the batch (changes real records)",
+        "fa": "تأیید دسته (رکورد واقعی تغییر می‌کند)"
+      }
+    },
+    "/f/fl-import-discard": {
+      "fieldOrder": [
+        "batchId"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "fl-import-discard",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/fl-import-discard",
+      "title": {
+        "en": "Discard the batch",
+        "fa": "دور ریختن دسته"
+      }
+    },
+    "/f/fl-import-discard/{id}": {
+      "fieldOrder": [
+        "batchId"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "fl-import-discard",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/fl-import-discard",
+      "title": {
+        "en": "Discard the batch",
+        "fa": "دور ریختن دسته"
+      }
+    },
+    "/f/fl-import-toggle-row": {
+      "fieldOrder": [
+        "rowId",
+        "batchId",
+        "include"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "include": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "Include in the commit",
+            "fa": "شامل در تأیید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "include",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rowId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Row id",
+            "fa": "شناسه‌ی ردیف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "rowId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "fl-import-toggle-row",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/fl-import-toggle-row",
+      "title": {
+        "en": "Include or exclude a row",
+        "fa": "شمول یا حذف ردیف"
+      }
+    },
+    "/f/fl-import-toggle-row/{id}": {
+      "fieldOrder": [
+        "rowId",
+        "batchId",
+        "include"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "include": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "Include in the commit",
+            "fa": "شامل در تأیید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "include",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rowId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Row id",
+            "fa": "شناسه‌ی ردیف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "rowId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "fl-import-toggle-row",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/fl-import-toggle-row",
+      "title": {
+        "en": "Include or exclude a row",
+        "fa": "شمول یا حذف ردیف"
+      }
+    },
+    "/f/fl-import-upload": {
+      "fieldOrder": [
+        "file",
+        "fileName"
+      ],
+      "fields": {
+        "file": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Excel file (.xlsx)",
+            "fa": "فایل Excel (.xlsx)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "file",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "fileName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "File name (with extension)",
+            "fa": "نام فایل (با پسوند)"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "fileName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "fl-import-upload",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/fl-import-upload",
+      "title": {
+        "en": "Upload a workbook",
+        "fa": "بارگذاری فایل"
+      }
+    },
+    "/f/fl-import-upload/{id}": {
+      "fieldOrder": [
+        "file",
+        "fileName"
+      ],
+      "fields": {
+        "file": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Excel file (.xlsx)",
+            "fa": "فایل Excel (.xlsx)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "file",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "fileName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "File name (with extension)",
+            "fa": "نام فایل (با پسوند)"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "fileName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "fl-import-upload",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/fl-import-upload",
+      "title": {
+        "en": "Upload a workbook",
+        "fa": "بارگذاری فایل"
+      }
+    },
+    "/p/fl-import": {
+      "key": "fl-import",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "new",
+        "batches"
+      ],
+      "parts": {
+        "batches": {
+          "columnOrder": [
+            "fileName",
+            "importDate",
+            "status",
+            "importedBy",
+            "sourceRows",
+            "expandedLocations",
+            "newCount",
+            "existingCount",
+            "conflictCount",
+            "invalidCount",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Review",
+                    "fa": "بررسی"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/fl-import-review?batchId={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "conflictCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Conflicts",
+                "fa": "متعارض"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "conflictCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "existingCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Existing",
+                "fa": "موجود"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "existingCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "expandedLocations": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Expanded",
+                "fa": "گسترش‌یافته"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "expandedLocations",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "fileName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "File",
+                "fa": "فایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "importDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Imported",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "importDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 140
+            },
+            "importedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "importedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "invalidCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Invalid",
+                "fa": "نامعتبر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "invalidCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "newCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "New",
+                "fa": "جدید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "newCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "sourceRows": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source rows",
+                "fa": "ردیف منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourceRows",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/fl-import-batches"
+          }
+        },
+        "new": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/fl-import-upload"
+          }
+        }
+      },
+      "permission": "FunctionalLocationImport.View",
+      "route": "fl-import",
+      "title": {
+        "en": "Functional location import",
+        "fa": "ورود مکان‌های عملیاتی"
+      }
+    },
+    "/p/fl-import-review": {
+      "key": "fl-import-review",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "actions",
+        "batch",
+        "rows"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/fl-import-commit?batchId={{params.batchId}}",
+            "blocks[1].href": "/f/fl-import-discard?batchId={{params.batchId}}",
+            "blocks[2].href": "/p/fl-import"
+          }
+        },
+        "batch": {
+          "columnOrder": [
+            "fileName",
+            "importDate",
+            "status",
+            "importedBy",
+            "sourceRows",
+            "expandedLocations",
+            "newCount",
+            "existingCount",
+            "conflictCount",
+            "invalidCount"
+          ],
+          "columns": {
+            "conflictCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Conflicts",
+                "fa": "متعارض"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "conflictCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "existingCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Existing",
+                "fa": "موجود"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "existingCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "expandedLocations": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Expanded",
+                "fa": "گسترش‌یافته"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "expandedLocations",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "fileName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "File",
+                "fa": "فایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "importDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Imported",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "importDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 140
+            },
+            "importedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "importedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "invalidCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Invalid",
+                "fa": "نامعتبر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "invalidCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "newCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "New",
+                "fa": "جدید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "newCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "sourceRows": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source rows",
+                "fa": "ردیف منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourceRows",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/fl-import-batch?f.batchId={{params.batchId}}"
+          }
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "status"
+          ],
+          "fields": {
+            "status": {
+              "kind": "select",
+              "label": {
+                "en": "Row status",
+                "fa": "وضعیت ردیف"
+              },
+              "name": "status",
+              "options": [
+                {
+                  "label": {
+                    "en": "New",
+                    "fa": "جدید"
+                  },
+                  "value": "New"
+                },
+                {
+                  "label": {
+                    "en": "Existing",
+                    "fa": "موجود"
+                  },
+                  "value": "Existing"
+                },
+                {
+                  "label": {
+                    "en": "Conflict",
+                    "fa": "متعارض"
+                  },
+                  "value": "Conflict"
+                },
+                {
+                  "label": {
+                    "en": "Invalid",
+                    "fa": "نامعتبر"
+                  },
+                  "value": "Invalid"
+                }
+              ],
+              "value": "{{params.status}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/fl-import-review?batchId={{params.batchId}}"
+          }
+        },
+        "rows": {
+          "columnOrder": [
+            "rowNumber",
+            "sourceRowNumber",
+            "code",
+            "name",
+            "parentArea",
+            "status",
+            "action",
+            "includeInCommit",
+            "validationMessage",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "toggle",
+                  "label": {
+                    "en": "Include / exclude",
+                    "fa": "شمول / حذف"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/fl-import-toggle-row?rowId={id}&batchId={{params.batchId}}&include={raw.includeInCommit}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 160
+            },
+            "action": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Action",
+                "fa": "اقدام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "action",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "includeInCommit": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Included",
+                "fa": "شامل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "includeInCommit",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "parentArea": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Parent / area",
+                "fa": "والد / ناحیه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "parentArea",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "rowNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Row",
+                "fa": "ردیف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rowNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 70
+            },
+            "sourceRowNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source row",
+                "fa": "ردیف منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourceRowNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "validationMessage": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Note",
+                "fa": "یادداشت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "validationMessage",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/fl-import-rows?f.batchId={{params.batchId}}&f.status={{params.status|url}}"
+          }
+        }
+      },
+      "permission": "FunctionalLocationImport.View",
+      "route": "fl-import-review",
+      "title": {
+        "en": "Functional location import review",
+        "fa": "ورود مکان‌های عملیاتی بررسی"
+      }
+    },
+    "redirect /FunctionalLocationImport": {
+      "declared": "/p/fl-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/fl-import",
+      "kind": "redirect",
+      "sample": "/FunctionalLocationImport"
+    },
+    "redirect /FunctionalLocationImport/Index": {
+      "declared": "/p/fl-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/fl-import",
+      "kind": "redirect",
+      "sample": "/FunctionalLocationImport/Index"
+    },
+    "redirect /FunctionalLocationImport/Review": {
+      "declared": "/p/fl-import-review",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/fl-import-review",
+      "kind": "redirect",
+      "sample": "/FunctionalLocationImport/Review"
+    },
+    "redirect /FunctionalLocationImport/Upload": {
+      "declared": "/p/fl-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/fl-import",
+      "kind": "redirect",
+      "sample": "/FunctionalLocationImport/Upload"
+    },
+    "redirect /fl-import": {
+      "declared": "/p/fl-import",
+      "definition": "fl-import",
+      "goesTo": "/p/fl-import",
+      "kind": "redirect",
+      "sample": "/fl-import"
+    },
+    "redirect /fl-import-review": {
+      "declared": "/p/fl-import-review",
+      "definition": "fl-import-review",
+      "goesTo": "/p/fl-import-review",
+      "kind": "redirect",
+      "sample": "/fl-import-review"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "fl-import-commit",
+      "fl-import-discard",
+      "fl-import-toggle-row",
+      "fl-import-upload"
+    ],
+    "data-source": [
+      "fl-import-batch",
+      "fl-import-batches",
+      "fl-import-rows"
+    ],
+    "form": [
+      "fl-import-commit",
+      "fl-import-discard",
+      "fl-import-toggle-row",
+      "fl-import-upload"
+    ],
+    "page": [
+      "fl-import",
+      "fl-import-review"
+    ]
+  },
+  "group": "platform/fl",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/fl-import-commit": true,
+        "/a/fl-import-discard": true,
+        "/a/fl-import-toggle-row": true,
+        "/a/fl-import-upload": true,
+        "/d/fl-import-batch": true,
+        "/d/fl-import-batches": true,
+        "/d/fl-import-rows": true,
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true,
+        "/p/fl-import": true,
+        "/p/fl-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/fl-import": {
+          "batches": {
+            "open": true
+          },
+          "new": true
+        },
+        "/p/fl-import-review": {
+          "actions": true,
+          "batch": true,
+          "filters": true,
+          "rows": {
+            "toggle": true
+          }
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/fl-import-commit": true,
+        "/a/fl-import-discard": true,
+        "/a/fl-import-toggle-row": true,
+        "/a/fl-import-upload": true,
+        "/d/fl-import-batch": true,
+        "/d/fl-import-batches": true,
+        "/d/fl-import-rows": true,
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true,
+        "/p/fl-import": true,
+        "/p/fl-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/fl-import": {
+          "batches": {
+            "open": true
+          },
+          "new": true
+        },
+        "/p/fl-import-review": {
+          "actions": true,
+          "batch": true,
+          "filters": true,
+          "rows": {
+            "toggle": true
+          }
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/fl-import-commit": true,
+        "/a/fl-import-discard": true,
+        "/a/fl-import-toggle-row": true,
+        "/a/fl-import-upload": true,
+        "/d/fl-import-batch": true,
+        "/d/fl-import-batches": true,
+        "/d/fl-import-rows": true,
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true,
+        "/p/fl-import": true,
+        "/p/fl-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/fl-import": {
+          "batches": {
+            "open": true
+          },
+          "new": true
+        },
+        "/p/fl-import-review": {
+          "actions": true,
+          "batch": true,
+          "filters": true,
+          "rows": {
+            "toggle": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/fl-import-batch": true,
+        "/d/fl-import-batches": true,
+        "/d/fl-import-rows": true,
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true,
+        "/p/fl-import": true,
+        "/p/fl-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/fl-import": {
+          "batches": {
+            "open": true
+          },
+          "new": true
+        },
+        "/p/fl-import-review": {
+          "actions": true,
+          "batch": true,
+          "filters": true,
+          "rows": {
+            "toggle": true
+          }
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/fl-import-commit": true,
+        "/f/fl-import-commit/{id}": true,
+        "/f/fl-import-discard": true,
+        "/f/fl-import-discard/{id}": true,
+        "/f/fl-import-toggle-row": true,
+        "/f/fl-import-toggle-row/{id}": true,
+        "/f/fl-import-upload": true,
+        "/f/fl-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

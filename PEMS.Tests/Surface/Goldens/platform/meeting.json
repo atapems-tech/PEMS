@@ -1,0 +1,4954 @@
+{
+  "addresses": {
+    "/a/meeting-add-action-item": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "meeting-add-action-item",
+      "kind": "action",
+      "parameters": {
+        "action": "AddActionItem",
+        "args": {
+          "assignedToEmployeeId": "field:assignedToEmployeeId",
+          "dueDate": "field:dueDate",
+          "meetingId": "field:meetingId",
+          "title": "field:title"
+        },
+        "model": "Meeting"
+      },
+      "redirect": "/Meeting/Details/{meetingId}",
+      "success": {
+        "en": "Action item added.",
+        "fa": "اقدام افزوده شد."
+      }
+    },
+    "/a/meeting-add-attendee": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "meeting-add-attendee",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "IsRequired": true
+        },
+        "entity": "MeetingAttendee",
+        "map": {
+          "employeeId": "EmployeeId",
+          "externalName": "ExternalName",
+          "meetingId": "MeetingId"
+        },
+        "required": [
+          "MeetingId"
+        ]
+      },
+      "redirect": "/Meeting/Details/{meetingId}",
+      "success": {
+        "en": "The attendee was added.",
+        "fa": "شرکت‌کننده افزوده شد."
+      }
+    },
+    "/a/meeting-create": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "meeting-create",
+      "kind": "action",
+      "parameters": {
+        "entity": "Meeting",
+        "map": {
+          "agenda": "Agenda",
+          "location": "Location",
+          "meetingDate": "MeetingDate",
+          "organizerName": "OrganizerName",
+          "projectId": "ProjectId",
+          "title": "Title"
+        },
+        "required": [
+          "Title",
+          "MeetingDate"
+        ]
+      },
+      "redirect": "/p/meetings",
+      "success": {
+        "en": "Meeting scheduled.",
+        "fa": "جلسه برنامه‌ریزی شد."
+      }
+    },
+    "/a/meeting-mark-attended": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "meeting-mark-attended",
+      "kind": "action",
+      "parameters": {
+        "entity": "MeetingAttendee",
+        "map": {
+          "attended": "Attended"
+        }
+      },
+      "redirect": "/Meeting/Details/{meetingId}",
+      "success": {
+        "en": "Attendance was recorded.",
+        "fa": "حضور ثبت شد."
+      }
+    },
+    "/a/meeting-update-minutes": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "meeting-update-minutes",
+      "kind": "action",
+      "parameters": {
+        "entity": "Meeting",
+        "map": {
+          "minutesNotes": "MinutesNotes",
+          "status": "Status"
+        },
+        "required": [
+          "MinutesNotes",
+          "Status"
+        ]
+      },
+      "redirect": "/Meeting/Details/{meetingId}",
+      "success": {
+        "en": "The minutes were updated.",
+        "fa": "صورت‌جلسه به‌روزرسانی شد."
+      }
+    },
+    "/d/meeting-action-items": {
+      "key": "meeting-action-items",
+      "kind": "data-source",
+      "parameters": {
+        "action": "ActionItems",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "Meeting"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/meeting-attendees": {
+      "key": "meeting-attendees",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Attendees",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "Meeting"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/meeting-head": {
+      "key": "meeting-head",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Meeting",
+        "fields": [
+          "Title",
+          "MeetingDate",
+          "Location",
+          "OrganizerName",
+          "ProjectId",
+          "Status",
+          "Agenda",
+          "MinutesNotes"
+        ],
+        "lookups": [
+          {
+            "entity": "Project",
+            "foreignKey": "ProjectId",
+            "label": "ProjectName",
+            "name": "projectName"
+          }
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/meeting-list": {
+      "key": "meeting-list",
+      "kind": "data-source",
+      "parameters": {
+        "counts": [
+          {
+            "entity": "MeetingAttendee",
+            "foreignKey": "MeetingId",
+            "name": "attendeeCount"
+          },
+          {
+            "entity": "TaskItem",
+            "foreignKey": "RelatedId",
+            "name": "actionItemCount",
+            "where": {
+              "RelatedType": "Meeting"
+            }
+          }
+        ],
+        "entity": "Meeting",
+        "fields": [
+          "Title",
+          "MeetingDate",
+          "Location",
+          "OrganizerName",
+          "ProjectId",
+          "Status"
+        ],
+        "lookups": [
+          {
+            "entity": "Project",
+            "foreignKey": "ProjectId",
+            "label": "ProjectName",
+            "name": "projectName"
+          }
+        ],
+        "search": [
+          "Title",
+          "Location",
+          "OrganizerName"
+        ],
+        "sort": [
+          "-MeetingDate"
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/meeting-add-action-item": {
+      "fieldOrder": [
+        "meetingId",
+        "title",
+        "assignedToEmployeeId",
+        "dueDate"
+      ],
+      "fields": {
+        "assignedToEmployeeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Employee id",
+            "fa": "شناسه‌ی کارمند"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "assignedToEmployeeId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "dueDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Due date",
+            "fa": "سررسید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "dueDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "meetingId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Meeting id",
+            "fa": "شناسه‌ی جلسه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "meetingId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "title": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "title",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "meeting-add-action-item",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/meeting-add-action-item",
+      "title": {
+        "en": "Add an action item",
+        "fa": "افزودن اقدام"
+      }
+    },
+    "/f/meeting-add-action-item/{id}": {
+      "fieldOrder": [
+        "meetingId",
+        "title",
+        "assignedToEmployeeId",
+        "dueDate"
+      ],
+      "fields": {
+        "assignedToEmployeeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Employee id",
+            "fa": "شناسه‌ی کارمند"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "assignedToEmployeeId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "dueDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Due date",
+            "fa": "سررسید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "dueDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "meetingId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Meeting id",
+            "fa": "شناسه‌ی جلسه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "meetingId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "title": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "title",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "meeting-add-action-item",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/meeting-add-action-item",
+      "title": {
+        "en": "Add an action item",
+        "fa": "افزودن اقدام"
+      }
+    },
+    "/f/meeting-create": {
+      "fieldOrder": [
+        "title",
+        "meetingDate",
+        "location",
+        "organizerName",
+        "projectId",
+        "agenda"
+      ],
+      "fields": {
+        "agenda": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Agenda",
+            "fa": "دستور جلسه"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "agenda",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "location": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Location",
+            "fa": "محل"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "location",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "meetingDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Date and time",
+            "fa": "تاریخ و ساعت"
+          },
+          "labelHidden": false,
+          "messages": {
+            "pattern": {
+              "en": "Type the date and the time as YYYY-MM-DD HH:mm.",
+              "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید."
+            }
+          },
+          "multiple": false,
+          "name": "meetingDate",
+          "ordered": false,
+          "owner": "application",
+          "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
+          "placeholder": {
+            "en": "YYYY-MM-DD HH:mm",
+            "fa": "YYYY-MM-DD HH:mm"
+          },
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "organizerName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Organizer",
+            "fa": "برگزارکننده"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "organizerName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Project id",
+            "fa": "شناسه‌ی پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "projectId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "title": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "title",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "meeting-create",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/meeting-create",
+      "title": {
+        "en": "Schedule a meeting",
+        "fa": "برگزاری جلسه"
+      }
+    },
+    "/f/meeting-create/{id}": {
+      "fieldOrder": [
+        "title",
+        "meetingDate",
+        "location",
+        "organizerName",
+        "projectId",
+        "agenda"
+      ],
+      "fields": {
+        "agenda": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Agenda",
+            "fa": "دستور جلسه"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "agenda",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "location": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Location",
+            "fa": "محل"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "location",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "meetingDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Date and time",
+            "fa": "تاریخ و ساعت"
+          },
+          "labelHidden": false,
+          "messages": {
+            "pattern": {
+              "en": "Type the date and the time as YYYY-MM-DD HH:mm.",
+              "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید."
+            }
+          },
+          "multiple": false,
+          "name": "meetingDate",
+          "ordered": false,
+          "owner": "application",
+          "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
+          "placeholder": {
+            "en": "YYYY-MM-DD HH:mm",
+            "fa": "YYYY-MM-DD HH:mm"
+          },
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "organizerName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Organizer",
+            "fa": "برگزارکننده"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "organizerName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Project id",
+            "fa": "شناسه‌ی پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "projectId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "title": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "title",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "meeting-create",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/meeting-create",
+      "title": {
+        "en": "Schedule a meeting",
+        "fa": "برگزاری جلسه"
+      }
+    },
+    "/f/meeting-mark-attended": {
+      "fieldOrder": [
+        "meetingId",
+        "attended"
+      ],
+      "fields": {
+        "attended": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "Attended",
+            "fa": "حاضر"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "attended",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "meetingId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Meeting id",
+            "fa": "شناسه‌ی جلسه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "meetingId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "meeting-mark-attended",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/meeting-mark-attended",
+      "title": {
+        "en": "Mark attendance",
+        "fa": "ثبت حضور"
+      }
+    },
+    "/f/meeting-mark-attended/{id}": {
+      "fieldOrder": [
+        "meetingId",
+        "attended"
+      ],
+      "fields": {
+        "attended": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "Attended",
+            "fa": "حاضر"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "attended",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "meetingId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Meeting id",
+            "fa": "شناسه‌ی جلسه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "meetingId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "meeting-mark-attended",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/meeting-mark-attended",
+      "title": {
+        "en": "Mark attendance",
+        "fa": "ثبت حضور"
+      }
+    },
+    "/f/meeting-update-minutes": {
+      "fieldOrder": [
+        "meetingId",
+        "status",
+        "minutesNotes"
+      ],
+      "fields": {
+        "meetingId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Meeting id",
+            "fa": "شناسه‌ی جلسه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "meetingId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "minutesNotes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Minutes",
+            "fa": "صورت‌جلسه"
+          },
+          "labelHidden": false,
+          "maxLength": 8000,
+          "multiple": false,
+          "name": "minutesNotes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "status",
+          "options": [
+            {
+              "label": {
+                "en": "Scheduled",
+                "fa": "برنامه‌ریزی‌شده"
+              },
+              "value": "Scheduled"
+            },
+            {
+              "label": {
+                "en": "Completed",
+                "fa": "انجام‌شده"
+              },
+              "value": "Completed"
+            },
+            {
+              "label": {
+                "en": "Cancelled",
+                "fa": "لغوشده"
+              },
+              "value": "Cancelled"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "meeting-update-minutes",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/meeting-update-minutes",
+      "title": {
+        "en": "Meeting minutes and status",
+        "fa": "صورتجلسه و وضعیت"
+      }
+    },
+    "/f/meeting-update-minutes/{id}": {
+      "fieldOrder": [
+        "meetingId",
+        "status",
+        "minutesNotes"
+      ],
+      "fields": {
+        "meetingId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Meeting id",
+            "fa": "شناسه‌ی جلسه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "meetingId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "minutesNotes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Minutes",
+            "fa": "صورت‌جلسه"
+          },
+          "labelHidden": false,
+          "maxLength": 8000,
+          "multiple": false,
+          "name": "minutesNotes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "status",
+          "options": [
+            {
+              "label": {
+                "en": "Scheduled",
+                "fa": "برنامه‌ریزی‌شده"
+              },
+              "value": "Scheduled"
+            },
+            {
+              "label": {
+                "en": "Completed",
+                "fa": "انجام‌شده"
+              },
+              "value": "Completed"
+            },
+            {
+              "label": {
+                "en": "Cancelled",
+                "fa": "لغوشده"
+              },
+              "value": "Cancelled"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "meeting-update-minutes",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/meeting-update-minutes",
+      "title": {
+        "en": "Meeting minutes and status",
+        "fa": "صورتجلسه و وضعیت"
+      }
+    },
+    "/p/meeting-details": {
+      "key": "meeting-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "record",
+        "actions",
+        "attendees",
+        "attendees.title",
+        "attendees.grid",
+        "items",
+        "items.title",
+        "items.grid"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/meeting-update-minutes/{{params.id}}?meetingId={{params.id}}",
+            "blocks[1].href": "/f/meeting-add-action-item?meetingId={{params.id}}",
+            "blocks[2].href": "/p/meetings"
+          }
+        },
+        "attendees": {
+          "columnOrder": [
+            "name",
+            "isRequired",
+            "attended",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "mark",
+                  "label": {
+                    "en": "Mark attendance",
+                    "fa": "ثبت حضور"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/meeting-mark-attended/{id}?meetingId={{params.id}}&attended=true",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 160
+            },
+            "attended": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Attended",
+                "fa": "حاضر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "attended",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "isRequired": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Required",
+                "fa": "الزامی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isRequired",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Attendees",
+            "fa": "حاضران"
+          },
+          "links": {
+            "url": "/d/meeting-attendees?f.id={{params.id|url}}"
+          }
+        },
+        "attendees.grid": {
+          "columnOrder": [
+            "name",
+            "isRequired",
+            "attended",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "mark",
+                  "label": {
+                    "en": "Mark attendance",
+                    "fa": "ثبت حضور"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/meeting-mark-attended/{id}?meetingId={{params.id}}&attended=true",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 160
+            },
+            "attended": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Attended",
+                "fa": "حاضر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "attended",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "isRequired": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Required",
+                "fa": "الزامی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isRequired",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/meeting-attendees?f.id={{params.id|url}}"
+          }
+        },
+        "attendees.title": {
+          "component": "content-blocks"
+        },
+        "items": {
+          "columnOrder": [
+            "title",
+            "assignedTo",
+            "dueDate",
+            "priority",
+            "status",
+            "isOverdue"
+          ],
+          "columns": {
+            "assignedTo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Assigned to",
+                "fa": "مسئول"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "assignedTo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "dueDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Due",
+                "fa": "سررسید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "dueDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "isOverdue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Overdue",
+                "fa": "دیرکرد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isOverdue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "priority": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "priority",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Action items",
+            "fa": "اقدام‌ها"
+          },
+          "links": {
+            "url": "/d/meeting-action-items?f.id={{params.id|url}}"
+          }
+        },
+        "items.grid": {
+          "columnOrder": [
+            "title",
+            "assignedTo",
+            "dueDate",
+            "priority",
+            "status",
+            "isOverdue"
+          ],
+          "columns": {
+            "assignedTo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Assigned to",
+                "fa": "مسئول"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "assignedTo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "dueDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Due",
+                "fa": "سررسید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "dueDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "isOverdue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Overdue",
+                "fa": "دیرکرد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isOverdue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "priority": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "priority",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/meeting-action-items?f.id={{params.id|url}}"
+          }
+        },
+        "items.title": {
+          "component": "content-blocks"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "title",
+            "status",
+            "meetingDate",
+            "location",
+            "organizerName",
+            "projectName",
+            "agenda",
+            "minutesNotes"
+          ],
+          "fields": {
+            "agenda": {
+              "key": "agenda",
+              "label": {
+                "en": "Agenda",
+                "fa": "دستور جلسه"
+              },
+              "wide": true
+            },
+            "location": {
+              "key": "location",
+              "label": {
+                "en": "Location",
+                "fa": "محل"
+              }
+            },
+            "meetingDate": {
+              "key": "meetingDate",
+              "label": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "type": "date"
+            },
+            "minutesNotes": {
+              "key": "minutesNotes",
+              "label": {
+                "en": "Minutes",
+                "fa": "صورتجلسه"
+              },
+              "wide": true
+            },
+            "organizerName": {
+              "key": "organizerName",
+              "label": {
+                "en": "Organizer",
+                "fa": "برگزارکننده"
+              }
+            },
+            "projectName": {
+              "key": "projectName",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              }
+            },
+            "status": {
+              "key": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              }
+            },
+            "title": {
+              "key": "title",
+              "label": {
+                "en": "Title",
+                "fa": "عنوان"
+              }
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "route": "meeting-details",
+      "title": {
+        "en": "Meeting",
+        "fa": "جلسه"
+      }
+    },
+    "redirect /meeting-details": {
+      "declared": "/p/meeting-details",
+      "definition": "meeting-details",
+      "goesTo": "/p/meeting-details",
+      "kind": "redirect",
+      "sample": "/meeting-details"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "meeting-add-action-item",
+      "meeting-add-attendee",
+      "meeting-create",
+      "meeting-mark-attended",
+      "meeting-update-minutes"
+    ],
+    "data-source": [
+      "meeting-action-items",
+      "meeting-attendees",
+      "meeting-head",
+      "meeting-list"
+    ],
+    "form": [
+      "meeting-add-action-item",
+      "meeting-create",
+      "meeting-mark-attended",
+      "meeting-update-minutes"
+    ],
+    "page": [
+      "meeting-details"
+    ]
+  },
+  "group": "platform/meeting",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/meeting-add-action-item": true,
+        "/a/meeting-add-attendee": true,
+        "/a/meeting-create": true,
+        "/a/meeting-mark-attended": true,
+        "/a/meeting-update-minutes": true,
+        "/d/meeting-action-items": true,
+        "/d/meeting-attendees": true,
+        "/d/meeting-head": true,
+        "/d/meeting-list": true,
+        "/f/meeting-add-action-item": true,
+        "/f/meeting-add-action-item/{id}": true,
+        "/f/meeting-create": true,
+        "/f/meeting-create/{id}": true,
+        "/f/meeting-mark-attended": true,
+        "/f/meeting-mark-attended/{id}": true,
+        "/f/meeting-update-minutes": true,
+        "/f/meeting-update-minutes/{id}": true,
+        "/p/meeting-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/meeting-details": {
+          "actions": true,
+          "attendees": {
+            "mark": true
+          },
+          "attendees.grid": {
+            "mark": true
+          },
+          "attendees.title": true,
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "record": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

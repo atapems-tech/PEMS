@@ -1,0 +1,2395 @@
+{
+  "addresses": {
+    "/a/sod-policies-create": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "sod-policies-create",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "CreatedDate": "$now",
+          "IsActive": true
+        },
+        "deny": [
+          {
+            "message": {
+              "en": "A permission cannot conflict with itself.",
+              "fa": "یک مجوز نمی‌تواند با خودش تعارض داشته باشد."
+            },
+            "when": "values.permissionAId == values.permissionBId"
+          }
+        ],
+        "entity": "SoDPolicy",
+        "map": {
+          "description": "Description",
+          "permissionAId": "PermissionAId",
+          "permissionBId": "PermissionBId"
+        },
+        "required": [
+          "PermissionAId",
+          "PermissionBId"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "PermissionAId",
+              "PermissionBId"
+            ],
+            "message": {
+              "en": "An active policy for this permission pair already exists.",
+              "fa": "برای این جفت مجوز از قبل سیاست فعالی وجود دارد."
+            },
+            "symmetric": true,
+            "where": {
+              "IsActive": true
+            }
+          }
+        ]
+      },
+      "redirect": "/p/sod-policies",
+      "success": {
+        "en": "Separation policy created.",
+        "fa": "سیاست تفکیک وظایف ایجاد شد."
+      }
+    },
+    "/a/sod-policies-toggle": {
+      "handler": "entity.toggle",
+      "handlerGate": true,
+      "key": "sod-policies-toggle",
+      "kind": "action",
+      "parameters": {
+        "entity": "SoDPolicy",
+        "property": "IsActive"
+      },
+      "redirect": "/p/sod-policies",
+      "success": {
+        "en": "Status updated.",
+        "fa": "وضعیت به‌روز شد."
+      }
+    },
+    "/d/sod-policies-grid": {
+      "key": "sod-policies-grid",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "SoDPolicy",
+        "fields": [
+          "Description",
+          "IsActive",
+          "PermissionAId",
+          "PermissionBId"
+        ],
+        "lookups": [
+          {
+            "entity": "Permission",
+            "foreignKey": "PermissionAId",
+            "label": "Name",
+            "name": "permissionA"
+          },
+          {
+            "entity": "Permission",
+            "foreignKey": "PermissionBId",
+            "label": "Name",
+            "name": "permissionB"
+          }
+        ],
+        "search": []
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/sod-policies-permission-aid-options": {
+      "key": "sod-policies-permission-aid-options",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "Permission",
+        "label": "Name",
+        "value": "PermissionId"
+      },
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/f/sod-policies-create": {
+      "fieldOrder": [
+        "permissionAId",
+        "permissionBId",
+        "description"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "permissionAId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Permission A",
+            "fa": "مجوز اول"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Permission A is required.",
+              "fa": "مجوز اول الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "permissionAId",
+          "optionsFrom": "sod-policies-permission-aid-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permissionBId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Permission B",
+            "fa": "مجوز دوم"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Permission B is required.",
+              "fa": "مجوز دوم الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "permissionBId",
+          "optionsFrom": "sod-policies-permission-aid-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "sod-policies-create",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/sod-policies-create",
+      "title": {
+        "en": "New separation policy",
+        "fa": "سیاست تفکیک وظایف جدید"
+      }
+    },
+    "/f/sod-policies-create/{id}": {
+      "fieldOrder": [
+        "permissionAId",
+        "permissionBId",
+        "description"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "permissionAId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Permission A",
+            "fa": "مجوز اول"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Permission A is required.",
+              "fa": "مجوز اول الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "permissionAId",
+          "optionsFrom": "sod-policies-permission-aid-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permissionBId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Permission B",
+            "fa": "مجوز دوم"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Permission B is required.",
+              "fa": "مجوز دوم الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "permissionBId",
+          "optionsFrom": "sod-policies-permission-aid-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "sod-policies-create",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/sod-policies-create",
+      "title": {
+        "en": "New separation policy",
+        "fa": "سیاست تفکیک وظایف جدید"
+      }
+    },
+    "/p/sod-policies": {
+      "key": "sod-policies",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "sod-policies-intro",
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "permissionA",
+            "permissionB",
+            "description",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/sod-policies-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "permissionA": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Permission A",
+                "fa": "مجوز اول"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "permissionA",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "permissionB": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Permission B",
+                "fa": "مجوز دوم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "permissionB",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/sod-policies-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New separation policy",
+            "fa": "سیاست تفکیک وظایف جدید"
+          },
+          "links": {
+            "href": "/f/sod-policies-create"
+          }
+        },
+        "sod-policies-intro": {
+          "component": "content-blocks"
+        }
+      },
+      "route": "sod-policies",
+      "template": "entity-list",
+      "title": {
+        "en": "Separation of duties",
+        "fa": "تفکیک وظایف"
+      }
+    },
+    "/p/sod-policies-details": {
+      "key": "sod-policies-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/p/sod-policies"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "permissionA",
+            "permissionB",
+            "description",
+            "isActive"
+          ],
+          "fields": {
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "wide": true
+            },
+            "isActive": {
+              "key": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "type": "bool"
+            },
+            "permissionA": {
+              "key": "permissionA",
+              "label": {
+                "en": "Permission A",
+                "fa": "مجوز اول"
+              }
+            },
+            "permissionB": {
+              "key": "permissionB",
+              "label": {
+                "en": "Permission B",
+                "fa": "مجوز دوم"
+              }
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Separation of duties details",
+        "fa": "جزئیات تفکیک وظایف"
+      }
+    },
+    "redirect /sod-policies": {
+      "declared": "/p/sod-policies",
+      "definition": "sod-policies",
+      "goesTo": "/p/sod-policies",
+      "kind": "redirect",
+      "sample": "/sod-policies"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "sod-policies-create",
+      "sod-policies-toggle"
+    ],
+    "data-source": [
+      "sod-policies-grid",
+      "sod-policies-permission-aid-options"
+    ],
+    "form": [
+      "sod-policies-create"
+    ],
+    "page": [
+      "sod-policies"
+    ]
+  },
+  "group": "platform/sod",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/sod-policies-create": true,
+        "/a/sod-policies-toggle": true,
+        "/d/sod-policies-grid": true,
+        "/d/sod-policies-permission-aid-options": true,
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/sod-policies-create": true,
+        "/f/sod-policies-create/{id}": true,
+        "/p/sod-policies": true,
+        "/p/sod-policies-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/sod-policies": {
+          "grid": {
+            "toggle": true
+          },
+          "new": true,
+          "sod-policies-intro": true
+        },
+        "/p/sod-policies-details": {
+          "back": true,
+          "record": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}
