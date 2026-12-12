@@ -72,7 +72,7 @@ public static class RecordHtml
 /// which <c>/a/{key}</c> passes on and the editor embeds: what <c>LetterCompose.EditorImage</c> does. No record is read or written; the definition's
 /// permission gates the run, and with <c>recordType</c> the user must also hold the model's create or edit permission (SCRUM-1302 G-CE: a creator adds pictures while creating).
 /// </summary>
-public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore images, IServiceScopeFactory scopes) : IActionHandler
+public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore images, IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "editor.image";
 
@@ -143,9 +143,13 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
             && (await RecordAccess.CanWriteAsync(services, type, type.CreatePermission, roles, ct) || await RecordAccess.CanWriteAsync(services, type, type.EditPermission, roles, ct));
     }
 
+    /// <summary>The one access decision of the run (the surface asks it too): with a recordType, the create or the edit permission of that model.</summary>
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+        => EntityJson.Str(invocation.Parameters?["recordType"]) is not { } recordType || await MayCreateOrEditAsync(recordType, invocation.Roles, ct);
+
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (EntityJson.Str(invocation.Parameters?["recordType"]) is { } recordType && !await MayCreateOrEditAsync(recordType, invocation.Roles, ct)) return ActionOutcome.Refused(NotAllowed);
+        if (!await MayAsync(invocation, ct)) return ActionOutcome.Refused(NotAllowed);
         var file = invocation.Files?.FirstOrDefault(f => f.Field == Field);
         if (file is null || file.Length == 0) return ActionOutcome.Refused(Field, NoPicture);
         var limitMb = invocation.Parameters?["upload"]?["maxFileMb"] is JsonValue mv && mv.TryGetValue<int>(out var mb) ? mb : MaxFileMb;

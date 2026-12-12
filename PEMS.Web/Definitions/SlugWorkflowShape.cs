@@ -89,7 +89,12 @@ public static class SlugWorkflowShape
                 {
                     var slug = KindChecks.Str(s["slug"]) ?? "";
                     responsible.Add(slug);
-                    Owner(owner, at + "/responsible", slug, skips, errors);
+                    if (owner is JsonArray chain)   // SCRUM-1304 (E1-B10): an approver chain, the first entry whose when holds owns the status
+                    {
+                        if (chain.Count is 0 or > MaxChain) errors.Add(new(at + "/responsible", "wrong-type", "Def_Err_Type", $"responsible is an owner or a list of 1 to {MaxChain} owners."));
+                        else for (var c = 0; c < chain.Count; c++) Owner(chain[c] ?? JsonValue.Create(0), $"{at}/responsible/{c}", slug, skips, errors);
+                    }
+                    else Owner(owner, at + "/responsible", slug, skips, errors);
                 }
                 if (s["vote"] is { } vote)   // SCRUM-1304 (E1-B11)
                 {
@@ -176,6 +181,9 @@ public static class SlugWorkflowShape
             errors.Add(new(at + "/skip", "required", "Def_Err_Required", "skip names the transition taken when no one is responsible here (the old stage's Approve); it leaves this status."));
         else skips.Add((status, skip, at + "/skip"));
     }
+
+    /// <summary>SCRUM-1304 (E1-B10): the most owners of an approver chain.</summary>
+    public const int MaxChain = 10;
 
     private static readonly HashSet<string> TimerProperties = new(StringComparer.Ordinal) { "status", "afterHours", "repeatHours", "notify", "transition" };
     private static readonly HashSet<string> NotifyProperties = new(StringComparer.Ordinal) { "roles", "text" };
