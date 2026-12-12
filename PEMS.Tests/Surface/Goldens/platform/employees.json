@@ -344,6 +344,10 @@
       "employees"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/employees",
   "menus": {
     "admin.employees": {

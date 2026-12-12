@@ -15,6 +15,10 @@
       "slug-available"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/slug",
   "menus": {},
   "roles": {

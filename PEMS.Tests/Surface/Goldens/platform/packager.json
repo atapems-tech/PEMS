@@ -1219,6 +1219,10 @@
       "packager-update"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/packager",
   "menus": {},
   "roles": {

@@ -245,6 +245,10 @@
       "notifications"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/notifications",
   "menus": {},
   "roles": {

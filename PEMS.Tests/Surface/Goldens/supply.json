@@ -15578,6 +15578,1304 @@
       "supply-route-approval"
     ]
   },
+  "facts": {
+    "flows": {
+      "supply-award-approval": {
+        "statuses": {
+          "approval": {
+            "actors": {
+              "roles": [
+                "Supply.Manager"
+              ]
+            }
+          },
+          "notification": {
+            "actors": {
+              "roles": [
+                "Supply.Buyer"
+              ]
+            }
+          },
+          "proposed": {
+            "actors": {
+              "roles": [
+                "Supply.Committee"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > proposed": {
+            "from": "(start)",
+            "roles": [],
+            "to": "proposed"
+          },
+          "approval > (rejected)": {
+            "from": "approval",
+            "roles": [
+              "Supply.Manager"
+            ],
+            "to": "(rejected)"
+          },
+          "approval > notification": {
+            "from": "approval",
+            "roles": [
+              "Supply.Manager"
+            ],
+            "to": "notification"
+          },
+          "notification > (completed)": {
+            "from": "notification",
+            "roles": [
+              "Supply.Buyer"
+            ],
+            "to": "(completed)"
+          },
+          "notification > (rejected)": {
+            "from": "notification",
+            "roles": [
+              "Supply.Buyer"
+            ],
+            "to": "(rejected)"
+          },
+          "proposed > (rejected)": {
+            "from": "proposed",
+            "roles": [
+              "Supply.Committee"
+            ],
+            "to": "(rejected)"
+          },
+          "proposed > approval": {
+            "from": "proposed",
+            "roles": [
+              "Supply.Committee"
+            ],
+            "to": "approval"
+          }
+        }
+      },
+      "supply-blocking": {
+        "statuses": {
+          "active": {
+            "actors": {
+              "roles": [
+                "Supply.ProcessOwner"
+              ]
+            }
+          },
+          "proposed": {
+            "actors": {
+              "roles": [
+                "Supply.ProcessOwner"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > proposed": {
+            "from": "(start)",
+            "roles": [],
+            "to": "proposed"
+          },
+          "active > (completed)": {
+            "from": "active",
+            "roles": [
+              "Supply.ProcessOwner"
+            ],
+            "to": "(completed)"
+          },
+          "active > (rejected)": {
+            "from": "active",
+            "roles": [
+              "Supply.ProcessOwner"
+            ],
+            "to": "(rejected)"
+          },
+          "proposed > (rejected)": {
+            "from": "proposed",
+            "roles": [
+              "Supply.ProcessOwner"
+            ],
+            "to": "(rejected)"
+          },
+          "proposed > active": {
+            "from": "proposed",
+            "roles": [
+              "Supply.ProcessOwner"
+            ],
+            "to": "active"
+          }
+        }
+      },
+      "supply-evaluation-approval": {
+        "statuses": {
+          "submitted": {
+            "actors": {
+              "roles": [
+                "Supply.Manager"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > submitted": {
+            "from": "(start)",
+            "roles": [],
+            "to": "submitted"
+          },
+          "submitted > (completed)": {
+            "from": "submitted",
+            "roles": [
+              "Supply.Manager"
+            ],
+            "to": "(completed)"
+          },
+          "submitted > (rejected)": {
+            "from": "submitted",
+            "roles": [
+              "Supply.Manager"
+            ],
+            "to": "(rejected)"
+          }
+        }
+      },
+      "supply-opening-signoff": {
+        "statuses": {
+          "opened": {
+            "actors": {
+              "roles": [
+                "Supply.Committee"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > opened": {
+            "from": "(start)",
+            "roles": [],
+            "to": "opened"
+          },
+          "opened > (completed)": {
+            "from": "opened",
+            "roles": [
+              "Supply.Committee"
+            ],
+            "to": "(completed)"
+          },
+          "opened > (rejected)": {
+            "from": "opened",
+            "roles": [
+              "Supply.Committee"
+            ],
+            "to": "(rejected)"
+          }
+        }
+      },
+      "supply-plan-approval": {
+        "statuses": {
+          "approval": {
+            "actors": {
+              "roles": [
+                "Supply.ProcessOwner"
+              ]
+            }
+          },
+          "draft": {
+            "actors": {
+              "roles": [
+                "Supply.Manager"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > draft": {
+            "from": "(start)",
+            "roles": [],
+            "to": "draft"
+          },
+          "approval > (completed)": {
+            "from": "approval",
+            "roles": [
+              "Supply.ProcessOwner"
+            ],
+            "to": "(completed)"
+          },
+          "approval > (rejected)": {
+            "from": "approval",
+            "roles": [
+              "Supply.ProcessOwner"
+            ],
+            "to": "(rejected)"
+          },
+          "draft > (rejected)": {
+            "from": "draft",
+            "roles": [
+              "Supply.Manager"
+            ],
+            "to": "(rejected)"
+          },
+          "draft > approval": {
+            "from": "draft",
+            "roles": [
+              "Supply.Manager"
+            ],
+            "to": "approval"
+          }
+        }
+      },
+      "supply-route-approval": {
+        "statuses": {
+          "review": {
+            "actors": {
+              "roles": [
+                "Supply.Manager"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > review": {
+            "from": "(start)",
+            "roles": [],
+            "to": "review"
+          },
+          "review > (completed)": {
+            "from": "review",
+            "roles": [
+              "Supply.Manager"
+            ],
+            "to": "(completed)"
+          },
+          "review > (rejected)": {
+            "from": "review",
+            "roles": [
+              "Supply.Manager"
+            ],
+            "to": "(rejected)"
+          }
+        }
+      }
+    },
+    "records": {
+      "supply-annual-plan": {
+        "afterSave": "list",
+        "fields": {
+          "basis": {},
+          "code": {
+            "numbering": "AP-{jyyyy}-{seq:4}",
+            "unique": true
+          },
+          "planYear": {},
+          "status": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Supply.View"
+        },
+        "write": {
+          "create": "Supply.Plan",
+          "delete": "Supply.Approve",
+          "edit": "Supply.Plan"
+        }
+      },
+      "supply-audit-finding": {
+        "afterSave": "list",
+        "fields": {
+          "action": {},
+          "actionOwner": {},
+          "auditId": {},
+          "closed": {
+            "default": false
+          },
+          "dueDate": {},
+          "finding": {},
+          "severityId": {
+            "choices": [
+              "a",
+              "advance",
+              "approval",
+              "audit",
+              "award",
+              "b",
+              "bid",
+              "budget",
+              "c",
+              "cancel",
+              "cancelled",
+              "claimed",
+              "closed",
+              "d",
+              "decision",
+              "delivered",
+              "end",
+              "evaluation",
+              "expired",
+              "extended",
+              "few-offers",
+              "inspection",
+              "interim",
+              "major",
+              "manufacture",
+              "manufacturing",
+              "minor",
+              "negotiate",
+              "nonconformity",
+              "observation",
+              "ordered",
+              "other",
+              "payment",
+              "performance",
+              "qualification",
+              "released",
+              "renew",
+              "rfq",
+              "shipping",
+              "sourcing",
+              "spec",
+              "tech-review",
+              "transport",
+              "valid",
+              "vendor-docs",
+              "warranty"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Supply.View"
+        },
+        "write": {
+          "create": "Supply.Suppliers",
+          "delete": "Supply.Suppliers",
+          "edit": "Supply.Suppliers"
+        }
+      },
+      "supply-award": {
+        "afterSave": "list",
+        "fields": {
+          "awardAmount": {},
+          "code": {
+            "numbering": "AW-{jyyyy}-{seq:4}",
+            "unique": true
+          },
+          "committeeDate": {},
+          "decisionId": {
+            "choices": [
+              "a",
+              "advance",
+              "approval",
+              "audit",
+              "award",
+              "b",
+              "bid",
+              "budget",
+              "c",
+              "cancel",
+              "cancelled",
+              "claimed",
+              "closed",
+              "d",
+              "decision",
+              "delivered",
+              "end",
+              "evaluation",
+              "expired",
+              "extended",
+              "few-offers",
+              "inspection",
+              "interim",
+              "major",
+              "manufacture",
+              "manufacturing",
+              "minor",
+              "negotiate",
+              "nonconformity",
+              "observation",
+              "ordered",
+              "other",
+              "payment",
+              "performance",
+              "qualification",
+              "released",
+              "renew",
+              "rfq",
+              "shipping",
+              "sourcing",
+              "spec",
+              "tech-review",
+              "transport",
+              "valid",
+              "vendor-docs",
+              "warranty"
+            ]
+          },
+          "letterDate": {},
+          "minutesId": {},
+          "reasons": {},
+          "routeId": {
+            "choices": [
+              "demo-rt-1",
+              "demo-rt-2",
+              "demo-rt-3"
+            ]
+          },
+          "signedLetter": {},
+          "status": {},
+          "winnerVendorId": {}
+        },
+        "read": {
+          "permission": "Supply.View"
+        },
+        "write": {
+          "create": "Supply.Tender",
+          "delete": "Supply.Approve",
+          "edit": "Supply.Tender"
+        }
+      },
+      "supply-blocked-supplier": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "numbering": "BL-{jyyyy}-{seq:4}",
+            "unique": true
+          },
+          "evidence": {},
+          "fromDate": {},
+          "reason": {},
+          "status": {},
+          "untilDate": {},
+          "vendorId": {}
+        },
+        "read": {
+          "permission": "Supply.View"
+        },
+        "write": {
+          "create": "Supply.Suppliers",
+          "delete": "Supply.Suppliers",
+          "edit": "Supply.Suppliers"
+        }
+      },
+      "supply-code": {
+        "afterSave": "list",
+        "fields": {
+          "code": {},
+          "listKey": {},
+          "sortOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Supply.View"
+        },
+        "write": {
+          "create": "Supply.Admin",
+          "delete": "Supply.Admin",
+          "edit": "Supply.Admin"
+        }
+      },
+      "supply-deal-level": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "leadTimeDays": {},
+          "minQuotations": {},
+          "route": {},
+          "routeFa": {},
+          "sealedOpening": {},
+          "sortOrder": {},
+          "title": {},
+          "titleFa": {},
+          "upperLimit": {}
+        },
+        "read": {
+          "permission": "Supply.View"
+        },
+        "write": {
+          "create": "Supply.Admin",
+          "delete": "Supply.Admin",
+          "edit": "Supply.Admin"
+        }
+      },
+      "supply-demand-line": {
+        "afterSave": "list",
+        "fields": {
+          "estimatedValue": {},
+          "item": {},
+          "needDate": {},
+          "packageId": {
+            "choices": [
+              "demo-pk-1",
+              "demo-pk-2"
+            ]
+          },
+          "planId": {
+            "choices": [
+              "demo-ap-1"
+            ]
+          },
+          "priority": {
+            "default": 2
+          },
+          "quantity": {},
+          "unitName": {},
+          "unitOfMeasure": {}
+        },
+        "read": {
+          "permission": "Supply.View"
+        },
+        "write": {
+          "create": "Supply.Plan",
+          "delete": "Supply.Plan",
+          "edit": "Supply.Plan"
+        }
+      },
+      "supply-expediting-report": {
+        "afterSave": "list",
+        "fields": {
+          "afterOrderPct": {},
+          "beforeOrderPct": {},
+          "bottleneckId": {
+            "choices": [
+              "a",
+              "advance",
+              "approval",
+              "audit",
+              "award",
+              "b",
+              "bid",
+              "budget",
+              "c",
+              "cancel",
+              "cancelled",
+              "claimed",
+              "closed",
+              "d",
+              "decision",
+              "delivered",
+              "end",
+              "evaluation",
+              "expired",
+              "extended",
+              "few-offers",
+              "inspection",
+              "interim",
+              "major",
+              "manufacture",
+              "manufacturing",
+              "minor",
+              "negotiate",
+              "nonconformity",
+              "observation",
+              "ordered",
+              "other",
+              "payment",
+              "performance",
+              "qualification",
+              "released",
+              "renew",
+              "rfq",
+              "shipping",
+              "sourcing",
+              "spec",
+              "tech-review",
+              "transport",
+              "valid",
+              "vendor-docs",
+              "warranty"
+            ]
+          },
+          "code": {
+            "numbering": "EX-{jyyyy}-{seq:4}",
+            "unique": true
+          },
+          "completionPct": {},
+          "contractualDelivery": {},
+          "delayDays": {
+            "formula": "diffDays(values.forecastDelivery, values.contractualDelivery)"
+          },
+          "expeditor": {
+            "default": "$user"
+          },
+          "forecastDelivery": {},
+          "inspectionNoticeDate": {},
+          "note": {},
+          "overallStatusId": {
+            "choices": [
+              "a",
+              "advance",
+              "approval",
+              "audit",
+              "award",
+              "b",
+              "bid",
+              "budget",
+              "c",
+              "cancel",
+              "cancelled",
+              "claimed",
+              "closed",
+              "d",
+              "decision",
+              "delivered",
+              "end",
+              "evaluation",
+              "expired",
+              "extended",
+              "few-offers",
+              "inspection",
+              "interim",
+              "major",
+              "manufacture",
+              "manufacturing",
+              "minor",
+              "negotiate",
+              "nonconformity",
+              "observation",
+              "ordered",
+              "other",
+              "payment",
+              "performance",
+              "qualification",
+              "released",
+              "renew",
+              "rfq",
+              "shipping",
+              "sourcing",
+              "spec",
+              "tech-review",
+              "transport",
+              "valid",
+              "vendor-docs",
+              "warranty"
+            ]
+          },
+          "purchaseOrderId": {},
+          "reportDate": {},
+          "weightedProgress": {
+            "formula": "values.beforeOrderPct * 0.2 + values.afterOrderPct * 0.7 + values.completionPct * 0.1"
+          }
+        },
+        "read": {
+          "permission": "Supply.View"
+        },
+        "write": {
+          "create": "Supply.Expedite",
+          "delete": "Supply.Expedite",
+          "edit": "Supply.Expedite"
+        }
+      },
+      "supply-guarantee": {
+        "afterSave": "list",
+        "fields": {
+          "amount": {},
+          "code": {
+            "numbering": "GR-{jyyyy}-{seq:4}",
+            "unique": true
+          },
+          "document": {},
+          "expiryDate": {},
+          "guaranteeNumber": {},
+          "issueDate": {},
+          "issuer": {},
+          "note": {},
+          "purchaseOrderId": {},
+          "routeId": {
+            "choices": [
+              "demo-rt-1",
+              "demo-rt-2",
+              "demo-rt-3"
+            ]
+          },
+          "stateId": {
+            "choices": [
+              "a",
+              "advance",
+              "approval",
+              "audit",
+              "award",
+              "b",
+              "bid",
+              "budget",
+              "c",
+              "cancel",
+              "cancelled",
+              "claimed",
+              "closed",
+              "d",
+              "decision",
+              "delivered",
+              "end",
+              "evaluation",
+              "expired",
+              "extended",
+              "few-offers",
+              "inspection",
+              "interim",
+              "major",
+              "manufacture",
+              "manufacturing",
+              "minor",
+              "negotiate",
+              "nonconformity",
+              "observation",
+              "ordered",
+              "other",
+              "payment",
+              "performance",
+              "qualification",
+              "released",
+              "renew",
+              "rfq",
+              "shipping",
+              "sourcing",
+              "spec",
+              "tech-review",
+              "transport",
+              "valid",
+              "vendor-docs",
+              "warranty"
+            ]
+          },
+          "typeId": {
+            "choices": [
+              "a",
+              "advance",
+              "approval",
+              "audit",
+              "award",
+              "b",
+              "bid",
+              "budget",
+              "c",
+              "cancel",
+              "cancelled",
+              "claimed",
+              "closed",
+              "d",
+              "decision",
+              "delivered",
+              "end",
+              "evaluation",
+              "expired",
+              "extended",
+              "few-offers",
+              "inspection",
+              "interim",
+              "major",
+              "manufacture",
+              "manufacturing",
+              "minor",
+              "negotiate",
+              "nonconformity",
+              "observation",
+              "ordered",
+              "other",
+              "payment",
+              "performance",
+              "qualification",
+              "released",
+              "renew",
+              "rfq",
+              "shipping",
+              "sourcing",
+              "spec",
+              "tech-review",
+              "transport",
+              "valid",
+              "vendor-docs",
+              "warranty"
+            ]
+          },
+          "vendorId": {}
+        },
+        "read": {
+          "permission": "Supply.View"
+        },
+        "write": {
+          "create": "Supply.Guarantee",
+          "delete": "Supply.Guarantee",
+          "edit": "Supply.Guarantee"
+        }
+      },
+      "supply-opening-envelope": {
+        "afterSave": "list",
+        "fields": {
+          "guaranteeId": {},
+          "minutesId": {},
+          "note": {},
+          "offerAmount": {},
+          "receivedDate": {},
+          "sealIntact": {
+            "default": true
+          },
+          "vendorId": {}
+        },
+        "read": {
+          "permission": "Supply.View"
+        },
+        "write": {
+          "create": "Supply.Tender",
+          "delete": "Supply.Approve",
+          "edit": "Supply.Tender"
+        }
+      },
+      "supply-opening-minutes": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "numbering": "OM-{jyyyy}-{seq:4}",
+            "unique": true
+          },
+          "members": {},
+          "notes": {},
+          "openingDate": {},
+          "routeId": {
+            "choices": [
+              "demo-rt-1",
+              "demo-rt-2",
+              "demo-rt-3"
+            ]
+          },
+          "secretary": {
+            "default": "$user"
+          },
+          "status": {},
+          "tenderReference": {}
+        },
+        "read": {
+          "permission": "Supply.View"
+        },
+        "write": {
+          "create": "Supply.Tender",
+          "delete": "Supply.Approve",
+          "edit": "Supply.Tender"
+        }
+      },
+      "supply-plan-package": {
+        "afterSave": "list",
+        "fields": {
+          "dealLevelId": {
+            "choices": [
+              "major",
+              "medium",
+              "minor"
+            ]
+          },
+          "estimatedValue": {},
+          "leadTimeDays": {},
+          "needDate": {},
+          "owner": {
+            "default": "$user"
+          },
+          "planId": {
+            "choices": [
+              "demo-ap-1"
+            ]
+          },
+          "plannedStart": {
+            "formula": "addDays(values.needDate, 0 - values.leadTimeDays - coalesce(values.safetyMarginDays, 0))"
+          },
+          "purchaseModelId": {
+            "choices": [
+              "petty-cash",
+              "project-mr",
+              "service",
+              "special",
+              "stock-indent"
+            ]
+          },
+          "safetyMarginDays": {
+            "default": 14
+          },
+          "stateId": {
+            "choices": [
+              "a",
+              "advance",
+              "approval",
+              "audit",
+              "award",
+              "b",
+              "bid",
+              "budget",
+              "c",
+              "cancel",
+              "cancelled",
+              "claimed",
+              "closed",
+              "d",
+              "decision",
+              "delivered",
+              "end",
+              "evaluation",
+              "expired",
+              "extended",
+              "few-offers",
+              "inspection",
+              "interim",
+              "major",
+              "manufacture",
+              "manufacturing",
+              "minor",
+              "negotiate",
+              "nonconformity",
+              "observation",
+              "ordered",
+              "other",
+              "payment",
+              "performance",
+              "qualification",
+              "released",
+              "renew",
+              "rfq",
+              "shipping",
+              "sourcing",
+              "spec",
+              "tech-review",
+              "transport",
+              "valid",
+              "vendor-docs",
+              "warranty"
+            ]
+          },
+          "title": {},
+          "titleFa": {},
+          "unitName": {}
+        },
+        "read": {
+          "permission": "Supply.View"
+        },
+        "write": {
+          "create": "Supply.Plan",
+          "delete": "Supply.Plan",
+          "edit": "Supply.Plan"
+        }
+      },
+      "supply-progress-step": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "phase": {},
+          "phaseFa": {},
+          "phaseWeight": {},
+          "sortOrder": {},
+          "stepWeight": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Supply.View"
+        },
+        "write": {
+          "create": "Supply.Admin",
+          "delete": "Supply.Admin",
+          "edit": "Supply.Admin"
+        }
+      },
+      "supply-purchase-model": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "documents": {},
+          "documentsFa": {},
+          "sortOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Supply.View"
+        },
+        "write": {
+          "create": "Supply.Admin",
+          "delete": "Supply.Admin",
+          "edit": "Supply.Admin"
+        }
+      },
+      "supply-purchase-route": {
+        "afterSave": "list",
+        "fields": {
+          "buyer": {
+            "default": "$user"
+          },
+          "code": {
+            "numbering": "RT-{jyyyy}-{seq:4}",
+            "unique": true
+          },
+          "dealLevel": {
+            "formula": "values.estimatedValue <= 50000 ? 'MINOR' : values.estimatedValue <= 500000 ? 'MEDIUM' : 'MAJOR'"
+          },
+          "estimatedValue": {},
+          "purchaseModelId": {
+            "choices": [
+              "petty-cash",
+              "project-mr",
+              "service",
+              "special",
+              "stock-indent"
+            ]
+          },
+          "requestReference": {},
+          "sealedOpening": {
+            "formula": "values.estimatedValue > 50000"
+          },
+          "splitNote": {},
+          "splitSuspected": {
+            "default": false
+          },
+          "status": {},
+          "subject": {}
+        },
+        "read": {
+          "permission": "Supply.View"
+        },
+        "write": {
+          "create": "Supply.Route",
+          "delete": "Supply.Approve",
+          "edit": "Supply.Route"
+        }
+      },
+      "supply-supplier-audit": {
+        "afterSave": "list",
+        "fields": {
+          "auditDate": {},
+          "code": {
+            "numbering": "SA-{jyyyy}-{seq:4}",
+            "unique": true
+          },
+          "conclusion": {},
+          "leadAuditor": {
+            "default": "$user"
+          },
+          "resultScore": {},
+          "scope": {},
+          "vendorId": {}
+        },
+        "read": {
+          "permission": "Supply.View"
+        },
+        "write": {
+          "create": "Supply.Suppliers",
+          "delete": "Supply.Suppliers",
+          "edit": "Supply.Suppliers"
+        }
+      },
+      "supply-supplier-evaluation": {
+        "afterSave": "list",
+        "fields": {
+          "band": {
+            "formula": "values.totalScore >= 85 ? 'A' : values.totalScore >= 70 ? 'B' : values.totalScore >= 45 ? 'C' : 'D'"
+          },
+          "code": {
+            "numbering": "SE-{jyyyy}-{seq:4}",
+            "unique": true
+          },
+          "commercialScore": {},
+          "deliveryScore": {},
+          "documentationScore": {},
+          "evaluationDate": {},
+          "evaluator": {
+            "default": "$user"
+          },
+          "hseScore": {},
+          "improvements": {},
+          "kindId": {
+            "choices": [
+              "a",
+              "advance",
+              "approval",
+              "audit",
+              "award",
+              "b",
+              "bid",
+              "budget",
+              "c",
+              "cancel",
+              "cancelled",
+              "claimed",
+              "closed",
+              "d",
+              "decision",
+              "delivered",
+              "end",
+              "evaluation",
+              "expired",
+              "extended",
+              "few-offers",
+              "inspection",
+              "interim",
+              "major",
+              "manufacture",
+              "manufacturing",
+              "minor",
+              "negotiate",
+              "nonconformity",
+              "observation",
+              "ordered",
+              "other",
+              "payment",
+              "performance",
+              "qualification",
+              "released",
+              "renew",
+              "rfq",
+              "shipping",
+              "sourcing",
+              "spec",
+              "tech-review",
+              "transport",
+              "valid",
+              "vendor-docs",
+              "warranty"
+            ]
+          },
+          "purchaseOrderId": {},
+          "qualityScore": {},
+          "serviceScore": {},
+          "status": {},
+          "strengths": {},
+          "surveyScore": {},
+          "totalScore": {
+            "formula": "values.qualityScore * 0.30 + values.deliveryScore * 0.25 + values.commercialScore * 0.15 + values.serviceScore * 0.15 + values.documentationScore * 0.10 + values.hseScore * 0.05"
+          },
+          "vendorId": {}
+        },
+        "read": {
+          "permission": "Supply.View"
+        },
+        "write": {
+          "create": "Supply.Evaluate",
+          "delete": "Supply.Approve",
+          "edit": "Supply.Evaluate"
+        }
+      },
+      "supply-supplier-level": {
+        "afterSave": "list",
+        "fields": {
+          "decidedBy": {
+            "default": "$user"
+          },
+          "effectiveFrom": {},
+          "evaluationId": {},
+          "levelId": {
+            "choices": [
+              "a",
+              "advance",
+              "approval",
+              "audit",
+              "award",
+              "b",
+              "bid",
+              "budget",
+              "c",
+              "cancel",
+              "cancelled",
+              "claimed",
+              "closed",
+              "d",
+              "decision",
+              "delivered",
+              "end",
+              "evaluation",
+              "expired",
+              "extended",
+              "few-offers",
+              "inspection",
+              "interim",
+              "major",
+              "manufacture",
+              "manufacturing",
+              "minor",
+              "negotiate",
+              "nonconformity",
+              "observation",
+              "ordered",
+              "other",
+              "payment",
+              "performance",
+              "qualification",
+              "released",
+              "renew",
+              "rfq",
+              "shipping",
+              "sourcing",
+              "spec",
+              "tech-review",
+              "transport",
+              "valid",
+              "vendor-docs",
+              "warranty"
+            ]
+          },
+          "note": {},
+          "reasonId": {
+            "choices": [
+              "a",
+              "advance",
+              "approval",
+              "audit",
+              "award",
+              "b",
+              "bid",
+              "budget",
+              "c",
+              "cancel",
+              "cancelled",
+              "claimed",
+              "closed",
+              "d",
+              "decision",
+              "delivered",
+              "end",
+              "evaluation",
+              "expired",
+              "extended",
+              "few-offers",
+              "inspection",
+              "interim",
+              "major",
+              "manufacture",
+              "manufacturing",
+              "minor",
+              "negotiate",
+              "nonconformity",
+              "observation",
+              "ordered",
+              "other",
+              "payment",
+              "performance",
+              "qualification",
+              "released",
+              "renew",
+              "rfq",
+              "shipping",
+              "sourcing",
+              "spec",
+              "tech-review",
+              "transport",
+              "valid",
+              "vendor-docs",
+              "warranty"
+            ]
+          },
+          "vendorId": {}
+        },
+        "read": {
+          "permission": "Supply.View"
+        },
+        "write": {
+          "create": "Supply.Suppliers",
+          "delete": "Supply.Suppliers",
+          "edit": "Supply.Suppliers"
+        }
+      }
+    }
+  },
   "group": "supply",
   "menus": {
     "supply": {

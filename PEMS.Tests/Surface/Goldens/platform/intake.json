@@ -1371,6 +1371,10 @@
       "intake-review"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/intake",
   "menus": {
     "admin.intake": {

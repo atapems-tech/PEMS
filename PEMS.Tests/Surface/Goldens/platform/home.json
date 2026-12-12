@@ -470,6 +470,10 @@
       "home"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/home",
   "menus": {
     "home": {

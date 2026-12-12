@@ -269,6 +269,10 @@
       "assets"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/assets",
   "menus": {
     "cmms.asset": {

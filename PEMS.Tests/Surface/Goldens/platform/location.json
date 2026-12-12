@@ -148,6 +148,10 @@
       "location-equipments"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/location",
   "menus": {},
   "roles": {

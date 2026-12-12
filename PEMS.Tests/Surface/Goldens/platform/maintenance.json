@@ -5048,6 +5048,10 @@
       "maintenance-plans"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/maintenance",
   "menus": {
     "cmms.backlog": {

@@ -1715,6 +1715,10 @@
       "mrs-import-review"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/mrs",
   "menus": {},
   "roles": {

@@ -1176,6 +1176,10 @@
       "finding-raise-work-request"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/finding",
   "menus": {},
   "roles": {

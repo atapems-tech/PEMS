@@ -2517,6 +2517,10 @@
       "job-plans"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/job",
   "menus": {
     "cmms.jobplan": {

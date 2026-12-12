@@ -14,6 +14,10 @@
       "legacy-redirects"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/legacy",
   "menus": {},
   "roles": {},

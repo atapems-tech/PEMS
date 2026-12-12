@@ -288,6 +288,10 @@
       "tag-create"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/tag",
   "menus": {},
   "roles": {

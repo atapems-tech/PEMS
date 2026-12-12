@@ -1426,6 +1426,10 @@
       "letters"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/letters",
   "menus": {
     "corr.letters": {

@@ -3801,6 +3801,10 @@
       "employee-details"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/employee",
   "menus": {},
   "roles": {

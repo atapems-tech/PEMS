@@ -285,6 +285,10 @@
       "calendar-my-work"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/calendar",
   "menus": {},
   "roles": {

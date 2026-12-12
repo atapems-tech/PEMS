@@ -2177,11 +2177,7 @@
       "sample": "/maturity-rows"
     }
   },
-  "appliers": {
-    "permission-set maturity-access: the role 'Admin' does not exist; 'Maturity.Approve' is not granted to it.": true,
-    "permission-set maturity-access: the role 'Admin' does not exist; 'Maturity.Edit' is not granted to it.": true,
-    "permission-set maturity-access: the role 'Admin' does not exist; 'Maturity.View' is not granted to it.": true
-  },
+  "appliers": {},
   "definitions": {
     "action": [
       "maturity-assessment-create",
@@ -2222,6 +2218,122 @@
     "workflow": [
       "maturity-assessment"
     ]
+  },
+  "facts": {
+    "flows": {
+      "maturity-assessment": {
+        "statuses": {
+          "approval": {
+            "actors": {
+              "roles": [
+                "Maturity.ProcessOwner"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > approval": {
+            "from": "(start)",
+            "roles": [],
+            "to": "approval"
+          },
+          "approval > (completed)": {
+            "forbidInitiator": true,
+            "from": "approval",
+            "permission": true,
+            "roles": [
+              "Maturity.ProcessOwner"
+            ],
+            "to": "(completed)"
+          },
+          "approval > (rejected)": {
+            "from": "approval",
+            "roles": [
+              "Maturity.ProcessOwner"
+            ],
+            "to": "(rejected)"
+          }
+        }
+      }
+    },
+    "records": {
+      "maturity-assessment": {
+        "afterSave": "list",
+        "fields": {
+          "approver": {},
+          "assessDate": {},
+          "assessor": {
+            "default": "$user"
+          },
+          "code": {
+            "numbering": "MA-{jyyyy}-{seq:2}"
+          },
+          "overallLevel": {
+            "rollup": {
+              "field": "currentLevel",
+              "measure": "min",
+              "parent": "assessmentId",
+              "recordType": "maturity-row",
+              "where": {
+                "isActive": true
+              }
+            }
+          },
+          "period": {},
+          "process": {},
+          "status": {}
+        },
+        "read": {
+          "permission": "Maturity.View"
+        },
+        "write": {
+          "create": "Maturity.Edit",
+          "delete": "Maturity.Approve",
+          "edit": "Maturity.Edit"
+        }
+      },
+      "maturity-criterion": {
+        "afterSave": "list",
+        "fields": {
+          "criterion": {},
+          "criterionFa": {},
+          "level": {},
+          "process": {},
+          "subProcess": {}
+        },
+        "read": {
+          "permission": "Maturity.View"
+        },
+        "write": {
+          "create": "Maturity.Edit",
+          "delete": "Maturity.Approve",
+          "edit": "Maturity.Edit"
+        }
+      },
+      "maturity-row": {
+        "afterSave": "list",
+        "fields": {
+          "action": {},
+          "assessmentId": {
+            "choices": [
+              "km-demo-ma-01"
+            ]
+          },
+          "currentLevel": {},
+          "evidence": {},
+          "subProcess": {},
+          "targetLevel": {}
+        },
+        "read": {
+          "permission": "Maturity.View"
+        },
+        "write": {
+          "create": "Maturity.Edit",
+          "delete": "Maturity.Approve",
+          "edit": "Maturity.Edit"
+        }
+      }
+    }
   },
   "group": "maturity",
   "menus": {

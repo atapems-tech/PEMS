@@ -15,6 +15,10 @@
       "menu-tree-grid"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/menu",
   "menus": {},
   "roles": {

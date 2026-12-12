@@ -2588,6 +2588,10 @@
       "navigation-visibility-user"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/navigation",
   "menus": {
     "admin.navmenu": {

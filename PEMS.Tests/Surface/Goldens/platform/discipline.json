@@ -1482,6 +1482,10 @@
       "discipline-workspaces"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/discipline",
   "menus": {
     "eng.disciplines": {

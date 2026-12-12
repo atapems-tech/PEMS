@@ -545,6 +545,10 @@
       "my-work"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/my",
   "menus": {
     "mywork": {

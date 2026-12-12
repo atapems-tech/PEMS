@@ -24,6 +24,10 @@
       "operation-catalog-grid"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/operation",
   "menus": {},
   "roles": {

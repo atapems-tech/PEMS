@@ -1414,6 +1414,10 @@
       "isolation-verify"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/isolation",
   "menus": {},
   "roles": {

@@ -1368,6 +1368,10 @@
       "spare-parts-low-stock"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/spare",
   "menus": {
     "cmms.sparepart": {

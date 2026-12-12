@@ -35,6 +35,10 @@
       "coming-soon"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/coming",
   "menus": {},
   "roles": {

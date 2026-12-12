@@ -35186,11 +35186,7 @@
       "sample": "/corp-strategy-weights"
     }
   },
-  "appliers": {
-    "permission-set corp-strategy-access: the role 'Admin' does not exist; 'CorpStrategy.Edit' is not granted to it.": true,
-    "permission-set corp-strategy-access: the role 'Admin' does not exist; 'CorpStrategy.UnitEdit' is not granted to it.": true,
-    "permission-set corp-strategy-access: the role 'Admin' does not exist; 'CorpStrategy.View' is not granted to it.": true
-  },
+  "appliers": {},
   "definitions": {
     "action": [
       "corp-strategy-corrective-action-create",
@@ -35409,6 +35405,1934 @@
       "corp-strategy-scorecard-approval",
       "corp-strategy-unit-programme-approval"
     ]
+  },
+  "facts": {
+    "flows": {
+      "corp-strategy-corrective-action": {
+        "statuses": {
+          "effectiveness-check": {
+            "actors": {
+              "roles": [
+                "CorpStrategy.Committee"
+              ]
+            }
+          },
+          "in-progress": {
+            "actors": {
+              "roles": [
+                "CorpStrategy.UnitRep"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > in-progress": {
+            "from": "(start)",
+            "roles": [],
+            "to": "in-progress"
+          },
+          "effectiveness-check > (completed)": {
+            "from": "effectiveness-check",
+            "roles": [
+              "CorpStrategy.Committee"
+            ],
+            "to": "(completed)"
+          },
+          "effectiveness-check > (rejected)": {
+            "from": "effectiveness-check",
+            "roles": [
+              "CorpStrategy.Committee"
+            ],
+            "to": "(rejected)"
+          },
+          "in-progress > (rejected)": {
+            "from": "in-progress",
+            "roles": [
+              "CorpStrategy.UnitRep"
+            ],
+            "to": "(rejected)"
+          },
+          "in-progress > effectiveness-check": {
+            "from": "in-progress",
+            "roles": [
+              "CorpStrategy.UnitRep"
+            ],
+            "to": "effectiveness-check"
+          }
+        }
+      },
+      "corp-strategy-macro-approval": {
+        "statuses": {
+          "committee-review": {
+            "actors": {
+              "roles": [
+                "CorpStrategy.Committee"
+              ]
+            }
+          },
+          "council-approval": {
+            "actors": {
+              "roles": [
+                "CorpStrategy.Council"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > committee-review": {
+            "from": "(start)",
+            "roles": [],
+            "to": "committee-review"
+          },
+          "committee-review > (rejected)": {
+            "from": "committee-review",
+            "roles": [
+              "CorpStrategy.Committee"
+            ],
+            "to": "(rejected)"
+          },
+          "committee-review > council-approval": {
+            "from": "committee-review",
+            "roles": [
+              "CorpStrategy.Committee"
+            ],
+            "to": "council-approval"
+          },
+          "council-approval > (completed)": {
+            "from": "council-approval",
+            "roles": [
+              "CorpStrategy.Council"
+            ],
+            "to": "(completed)"
+          },
+          "council-approval > (rejected)": {
+            "from": "council-approval",
+            "roles": [
+              "CorpStrategy.Council"
+            ],
+            "to": "(rejected)"
+          }
+        }
+      },
+      "corp-strategy-scorecard-approval": {
+        "statuses": {
+          "committee-review": {
+            "actors": {
+              "roles": [
+                "CorpStrategy.Committee"
+              ]
+            }
+          },
+          "council-approval": {
+            "actors": {
+              "roles": [
+                "CorpStrategy.Council"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > committee-review": {
+            "from": "(start)",
+            "roles": [],
+            "to": "committee-review"
+          },
+          "committee-review > (rejected)": {
+            "from": "committee-review",
+            "roles": [
+              "CorpStrategy.Committee"
+            ],
+            "to": "(rejected)"
+          },
+          "committee-review > council-approval": {
+            "from": "committee-review",
+            "roles": [
+              "CorpStrategy.Committee"
+            ],
+            "to": "council-approval"
+          },
+          "council-approval > (completed)": {
+            "from": "council-approval",
+            "roles": [
+              "CorpStrategy.Council"
+            ],
+            "to": "(completed)"
+          },
+          "council-approval > (rejected)": {
+            "from": "council-approval",
+            "roles": [
+              "CorpStrategy.Council"
+            ],
+            "to": "(rejected)"
+          }
+        }
+      },
+      "corp-strategy-unit-programme-approval": {
+        "statuses": {
+          "alignment-check": {
+            "actors": {
+              "roles": [
+                "CorpStrategy.Office"
+              ]
+            }
+          },
+          "council-approval": {
+            "actors": {
+              "roles": [
+                "CorpStrategy.Council"
+              ]
+            }
+          },
+          "unit-manager-approval": {
+            "actors": {
+              "roles": [
+                "CorpStrategy.UnitManager"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > unit-manager-approval": {
+            "from": "(start)",
+            "roles": [],
+            "to": "unit-manager-approval"
+          },
+          "alignment-check > (rejected)": {
+            "from": "alignment-check",
+            "roles": [
+              "CorpStrategy.Office"
+            ],
+            "to": "(rejected)"
+          },
+          "alignment-check > council-approval": {
+            "from": "alignment-check",
+            "roles": [
+              "CorpStrategy.Office"
+            ],
+            "to": "council-approval"
+          },
+          "council-approval > (completed)": {
+            "from": "council-approval",
+            "roles": [
+              "CorpStrategy.Council"
+            ],
+            "to": "(completed)"
+          },
+          "council-approval > (rejected)": {
+            "from": "council-approval",
+            "roles": [
+              "CorpStrategy.Council"
+            ],
+            "to": "(rejected)"
+          },
+          "unit-manager-approval > (rejected)": {
+            "from": "unit-manager-approval",
+            "roles": [
+              "CorpStrategy.UnitManager"
+            ],
+            "to": "(rejected)"
+          },
+          "unit-manager-approval > alignment-check": {
+            "from": "unit-manager-approval",
+            "roles": [
+              "CorpStrategy.UnitManager"
+            ],
+            "to": "alignment-check"
+          }
+        }
+      }
+    },
+    "records": {
+      "corp-strategy-action": {
+        "afterSave": "list",
+        "fields": {
+          "actionOwner": {},
+          "aim": {},
+          "aimFa": {},
+          "budget": {},
+          "coWorker": {},
+          "code": {
+            "unique": true
+          },
+          "costTotal": {
+            "rollup": {
+              "field": "amount",
+              "measure": "sum",
+              "parent": "actionId",
+              "recordType": "corp-strategy-action-cost",
+              "where": {
+                "isActive": true
+              }
+            }
+          },
+          "endDate": {},
+          "microObjectiveId": {
+            "choices": [
+              "mkt-01-g01",
+              "ops-01-g01"
+            ]
+          },
+          "progress": {},
+          "reporter": {},
+          "startDate": {},
+          "stepWeight": {
+            "rollup": {
+              "field": "weight",
+              "measure": "sum",
+              "parent": "actionId",
+              "recordType": "corp-strategy-action-step",
+              "where": {
+                "isActive": true
+              }
+            }
+          },
+          "title": {},
+          "titleFa": {},
+          "weight": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "CorpStrategy.UnitEdit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.UnitEdit"
+        }
+      },
+      "corp-strategy-action-component": {
+        "afterSave": "list",
+        "fields": {
+          "actionId": {
+            "choices": [
+              "mkt-01-a01",
+              "ops-01-a01"
+            ]
+          },
+          "componentType": {
+            "choices": [
+              "risk",
+              "team",
+              "training"
+            ]
+          },
+          "description": {},
+          "descriptionFa": {},
+          "detail": {},
+          "detailFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.UnitEdit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.UnitEdit"
+        }
+      },
+      "corp-strategy-action-cost": {
+        "afterSave": "list",
+        "fields": {
+          "actionId": {
+            "choices": [
+              "mkt-01-a01",
+              "ops-01-a01"
+            ]
+          },
+          "amount": {},
+          "costType": {
+            "choices": [
+              "contingency",
+              "execution",
+              "training"
+            ]
+          },
+          "note": {},
+          "noteFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.UnitEdit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.UnitEdit"
+        }
+      },
+      "corp-strategy-action-step": {
+        "afterSave": "list",
+        "fields": {
+          "actionId": {
+            "choices": [
+              "mkt-01-a01",
+              "ops-01-a01"
+            ]
+          },
+          "doer": {},
+          "endDate": {},
+          "progress": {},
+          "reportTo": {},
+          "rowNo": {},
+          "startDate": {},
+          "title": {},
+          "titleFa": {},
+          "weight": {},
+          "weightedProgress": {
+            "formula": "coalesce(values.weight, 0) * coalesce(values.progress, 0)"
+          }
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.UnitEdit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.UnitEdit"
+        }
+      },
+      "corp-strategy-body-meeting": {
+        "afterSave": "list",
+        "fields": {
+          "body": {
+            "choices": [
+              "committee",
+              "council"
+            ]
+          },
+          "decision": {},
+          "decisionFa": {},
+          "meetingId": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-body-member": {
+        "afterSave": "list",
+        "fields": {
+          "basis": {},
+          "basisFa": {},
+          "body": {
+            "choices": [
+              "committee",
+              "council"
+            ]
+          },
+          "bodyRole": {},
+          "bodyRoleFa": {},
+          "post": {},
+          "postFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-ca-level": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-change-status": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-component-type": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-corrective-action": {
+        "afterSave": "list",
+        "fields": {
+          "caOwner": {},
+          "code": {
+            "numbering": "CA-{jyyyy}-{seq:3}",
+            "unique": true
+          },
+          "deviation": {},
+          "deviationFa": {},
+          "dueDate": {},
+          "level": {
+            "choices": [
+              "organisation",
+              "unit"
+            ]
+          },
+          "measurementId": {
+            "choices": [
+              "ind-fin-01-y1-q1",
+              "ind-hrd-01-y1-q1",
+              "ind-mkt-01-y1-q1",
+              "ind-ops-01-y1-q1"
+            ]
+          },
+          "microObjectiveId": {
+            "choices": [
+              "mkt-01-g01",
+              "ops-01-g01"
+            ]
+          },
+          "objectiveId": {
+            "choices": [
+              "c1",
+              "f1",
+              "l1",
+              "p1"
+            ]
+          },
+          "periodYear": {},
+          "quarter": {},
+          "remedy": {},
+          "remedyFa": {},
+          "rootCause": {},
+          "rootCauseFa": {},
+          "status": {},
+          "unitCode": {},
+          "unitId": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "rowAccess": [
+          {
+            "roles": [
+              "CorpStrategy.Office",
+              "CorpStrategy.Council",
+              "CorpStrategy.Committee",
+              "CorpStrategy.Viewer",
+              "Admin"
+            ]
+          },
+          {
+            "roles": [
+              "CorpStrategy.UnitManager",
+              "CorpStrategy.UnitRep"
+            ],
+            "where": {
+              "unitId": "$userDepartment"
+            }
+          }
+        ],
+        "rowAccessDefaultAll": true,
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "CorpStrategy.UnitEdit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.UnitEdit"
+        }
+      },
+      "corp-strategy-cost-type": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-cycle": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "efe": {
+            "formula": "coalesce(values.externalConfirmations, 0) > 0 ? round(values.externalScore / values.externalConfirmations, 2) : null"
+          },
+          "endYear": {},
+          "externalConfirmations": {
+            "rollup": {
+              "field": "confirmations",
+              "measure": "sum",
+              "parent": "cycleId",
+              "recordType": "corp-strategy-factor",
+              "where": {
+                "isActive": true,
+                "side": "EXTERNAL"
+              }
+            }
+          },
+          "externalScore": {
+            "rollup": {
+              "field": "weightedBase",
+              "measure": "sum",
+              "parent": "cycleId",
+              "recordType": "corp-strategy-factor",
+              "where": {
+                "isActive": true,
+                "side": "EXTERNAL"
+              }
+            }
+          },
+          "ieCell": {
+            "formula": "values.ieRow == null or values.ieColumn == null ? null : (values.ieRow - 1) * 3 + values.ieColumn"
+          },
+          "ieColumn": {
+            "formula": "values.ife == null ? null : (values.ife >= 3 ? 1 : (values.ife >= 2 ? 2 : 3))"
+          },
+          "ieRow": {
+            "formula": "values.efe == null ? null : (values.efe >= 3 ? 1 : (values.efe >= 2 ? 2 : 3))"
+          },
+          "ife": {
+            "formula": "coalesce(values.internalConfirmations, 0) > 0 ? round(values.internalScore / values.internalConfirmations, 2) : null"
+          },
+          "internalConfirmations": {
+            "rollup": {
+              "field": "confirmations",
+              "measure": "sum",
+              "parent": "cycleId",
+              "recordType": "corp-strategy-factor",
+              "where": {
+                "isActive": true,
+                "side": "INTERNAL"
+              }
+            }
+          },
+          "internalScore": {
+            "rollup": {
+              "field": "weightedBase",
+              "measure": "sum",
+              "parent": "cycleId",
+              "recordType": "corp-strategy-factor",
+              "where": {
+                "isActive": true,
+                "side": "INTERNAL"
+              }
+            }
+          },
+          "startYear": {},
+          "title": {},
+          "titleFa": {},
+          "zone": {
+            "formula": "values.ieCell == null ? null : ((values.ieCell == 1 or values.ieCell == 2 or values.ieCell == 4) ? 'Grow and build' : ((values.ieCell == 3 or values.ieCell == 5 or values.ieCell == 7) ? 'Hold and maintain' : 'Harvest or divest'))"
+          },
+          "zoneFa": {
+            "formula": "values.ieCell == null ? null : ((values.ieCell == 1 or values.ieCell == 2 or values.ieCell == 4) ? 'رشد و توسعه' : ((values.ieCell == 3 or values.ieCell == 5 or values.ieCell == 7) ? 'حفظ و نگهداری' : 'برداشت یا واگذاری'))"
+          }
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-direction": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-factor": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "confirmations": {},
+          "cycleId": {},
+          "evidence": {},
+          "evidenceFa": {},
+          "factorGroup": {},
+          "factorGroupFa": {},
+          "perspective": {
+            "choices": [
+              "financial",
+              "internal",
+              "learning",
+              "stakeholder"
+            ]
+          },
+          "rating": {},
+          "side": {
+            "choices": [
+              "external",
+              "internal"
+            ]
+          },
+          "source": {},
+          "surveyAgree": {
+            "rollup": {
+              "measure": "count",
+              "parent": "factorId",
+              "recordType": "corp-strategy-survey-response",
+              "where": {
+                "agree": true,
+                "isActive": true
+              }
+            }
+          },
+          "surveyMean": {
+            "rollup": {
+              "field": "rating",
+              "measure": "avg",
+              "parent": "factorId",
+              "recordType": "corp-strategy-survey-response",
+              "where": {
+                "isActive": true
+              }
+            }
+          },
+          "surveyResponses": {
+            "rollup": {
+              "measure": "count",
+              "parent": "factorId",
+              "recordType": "corp-strategy-survey-response",
+              "where": {
+                "isActive": true
+              }
+            }
+          },
+          "swotType": {
+            "choices": [
+              "o",
+              "s",
+              "t",
+              "w"
+            ]
+          },
+          "title": {},
+          "titleFa": {},
+          "weightedBase": {
+            "formula": "values.confirmations == null or values.rating == null ? null : values.confirmations * values.rating"
+          }
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "rules": [
+          {
+            "counts": [],
+            "field": "side",
+            "lookups": {
+              "side": "side",
+              "type": "swotType"
+            },
+            "message": {
+              "en": "The side does not fit the type: strengths and weaknesses are internal, opportunities and threats external.",
+              "fa": "سمت عامل با نوع آن نمی‌خواند: قوت و ضعف داخلی‌اند، فرصت و تهدید خارجی."
+            },
+            "when": "((lookups.type.recordKey == 'S' || lookups.type.recordKey == 'W') && lookups.side.recordKey != 'INTERNAL') || ((lookups.type.recordKey == 'O' || lookups.type.recordKey == 'T') && lookups.side.recordKey != 'EXTERNAL')"
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-factor-side": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-governance-body": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-horizon": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-macro-goal": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "endYear": {},
+          "perspective": {
+            "choices": [
+              "financial",
+              "internal",
+              "learning",
+              "stakeholder"
+            ]
+          },
+          "startYear": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-macro-strategy": {
+        "afterSave": "list",
+        "fields": {
+          "changeStatus": {
+            "choices": [
+              "kept",
+              "new",
+              "retired",
+              "revised"
+            ]
+          },
+          "code": {
+            "unique": true
+          },
+          "externalFactorId": {
+            "choices": [
+              "o1",
+              "o2",
+              "s1",
+              "s2",
+              "t1",
+              "t2",
+              "w1",
+              "w2"
+            ]
+          },
+          "internalFactorId": {
+            "choices": [
+              "o1",
+              "o2",
+              "s1",
+              "s2",
+              "t1",
+              "t2",
+              "w1",
+              "w2"
+            ]
+          },
+          "macroGoalId": {
+            "choices": [
+              "mo1",
+              "mo2",
+              "mo3",
+              "mo4"
+            ]
+          },
+          "perspective": {
+            "choices": [
+              "financial",
+              "internal",
+              "learning",
+              "stakeholder"
+            ]
+          },
+          "status": {},
+          "strategyType": {
+            "choices": [
+              "so",
+              "st",
+              "wo",
+              "wt"
+            ]
+          },
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-macro-strategy-goal": {
+        "afterSave": "list",
+        "fields": {
+          "macroGoalId": {
+            "choices": [
+              "mo1",
+              "mo2",
+              "mo3",
+              "mo4"
+            ]
+          },
+          "macroStrategyId": {
+            "choices": [
+              "so1",
+              "st1",
+              "wo1",
+              "wt1"
+            ]
+          }
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-map-link": {
+        "afterSave": "list",
+        "fields": {
+          "fromObjectiveId": {
+            "choices": [
+              "c1",
+              "f1",
+              "l1",
+              "p1"
+            ]
+          },
+          "logic": {},
+          "logicFa": {},
+          "toObjectiveId": {
+            "choices": [
+              "c1",
+              "f1",
+              "l1",
+              "p1"
+            ]
+          }
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-measurement": {
+        "afterSave": "list",
+        "fields": {
+          "achievement": {
+            "formula": "values.actual == null or values.target == null or values.actual == 0 or values.target == 0 ? null : min(120, (values.decreasing == true ? values.target / values.actual : values.actual / values.target) * 100)"
+          },
+          "actual": {},
+          "decreasing": {
+            "default": false
+          },
+          "indicatorCode": {},
+          "indicatorId": {
+            "choices": [
+              "erm-01",
+              "erm-02",
+              "erm-03",
+              "erm-04",
+              "erm-05",
+              "erm-06",
+              "erm-07"
+            ]
+          },
+          "microObjectiveId": {
+            "choices": [
+              "mkt-01-g01",
+              "ops-01-g01"
+            ]
+          },
+          "needsAction": {
+            "formula": "values.achievement != null and values.achievement < settings.nearThreshold",
+            "formulaSettings": "corp-strategy-settings"
+          },
+          "objectiveId": {
+            "choices": [
+              "c1",
+              "f1",
+              "l1",
+              "p1"
+            ]
+          },
+          "periodYear": {},
+          "quarter": {},
+          "recordedBy": {},
+          "result": {
+            "formula": "values.achievement == null ? null : (values.achievement >= settings.achievedThreshold ? 'Achieved' : (values.achievement >= settings.nearThreshold ? 'Near target' : 'Needs corrective action'))",
+            "formulaSettings": "corp-strategy-settings"
+          },
+          "resultFa": {
+            "formula": "values.achievement == null ? null : (values.achievement >= settings.achievedThreshold ? 'محقق' : (values.achievement >= settings.nearThreshold ? 'نزدیک به هدف' : 'نیازمند اقدام اصلاحی'))",
+            "formulaSettings": "corp-strategy-settings"
+          },
+          "target": {},
+          "unitId": {},
+          "weight": {},
+          "weightedScore": {
+            "formula": "values.achievement == null or values.weight == null ? null : round(values.achievement * values.weight / 100, 2)"
+          }
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "rowAccess": [
+          {
+            "roles": [
+              "CorpStrategy.Office",
+              "CorpStrategy.Council",
+              "CorpStrategy.Committee",
+              "CorpStrategy.Viewer",
+              "Admin"
+            ]
+          },
+          {
+            "roles": [
+              "CorpStrategy.UnitManager",
+              "CorpStrategy.UnitRep"
+            ],
+            "where": {
+              "unitId": "$userDepartment"
+            }
+          }
+        ],
+        "rowAccessDefaultAll": true,
+        "write": {
+          "create": "CorpStrategy.UnitEdit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.UnitEdit"
+        }
+      },
+      "corp-strategy-micro-objective": {
+        "afterSave": "list",
+        "fields": {
+          "baseline": {},
+          "code": {
+            "unique": true
+          },
+          "direction": {
+            "choices": [
+              "down",
+              "up"
+            ]
+          },
+          "indicatorCode": {},
+          "indicatorId": {
+            "choices": [
+              "erm-01",
+              "erm-02",
+              "erm-03",
+              "erm-04",
+              "erm-05",
+              "erm-06",
+              "erm-07"
+            ]
+          },
+          "period": {
+            "choices": [
+              "half-yearly",
+              "monthly",
+              "quarterly",
+              "yearly"
+            ]
+          },
+          "target": {},
+          "title": {},
+          "titleFa": {},
+          "unitOfMeasure": {},
+          "unitStrategyId": {
+            "choices": [
+              "mkt-01",
+              "ops-01"
+            ]
+          },
+          "weight": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "CorpStrategy.UnitEdit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.UnitEdit"
+        }
+      },
+      "corp-strategy-objective": {
+        "afterSave": "list",
+        "fields": {
+          "approvedWeight": {},
+          "baseline": {},
+          "code": {
+            "unique": true
+          },
+          "direction": {
+            "choices": [
+              "down",
+              "up"
+            ]
+          },
+          "indicatorCode": {},
+          "indicatorId": {
+            "choices": [
+              "erm-01",
+              "erm-02",
+              "erm-03",
+              "erm-04",
+              "erm-05",
+              "erm-06",
+              "erm-07"
+            ]
+          },
+          "macroStrategyId": {
+            "choices": [
+              "so1",
+              "st1",
+              "wo1",
+              "wt1"
+            ]
+          },
+          "perspective": {
+            "choices": [
+              "financial",
+              "internal",
+              "learning",
+              "stakeholder"
+            ]
+          },
+          "status": {},
+          "swotImportance": {},
+          "title": {},
+          "titleFa": {},
+          "unitImportance": {
+            "rollup": {
+              "field": "score",
+              "measure": "avg",
+              "parent": "objectiveId",
+              "recordType": "corp-strategy-unit-importance",
+              "where": {
+                "isActive": true
+              }
+            }
+          },
+          "unitOfMeasure": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-objective-goal": {
+        "afterSave": "list",
+        "fields": {
+          "macroGoalId": {
+            "choices": [
+              "mo1",
+              "mo2",
+              "mo3",
+              "mo4"
+            ]
+          },
+          "objectiveId": {
+            "choices": [
+              "c1",
+              "f1",
+              "l1",
+              "p1"
+            ]
+          }
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-objective-strategy": {
+        "afterSave": "list",
+        "fields": {
+          "macroStrategyId": {
+            "choices": [
+              "so1",
+              "st1",
+              "wo1",
+              "wt1"
+            ]
+          },
+          "objectiveId": {
+            "choices": [
+              "c1",
+              "f1",
+              "l1",
+              "p1"
+            ]
+          }
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-objective-target": {
+        "afterSave": "list",
+        "fields": {
+          "objectiveId": {
+            "choices": [
+              "c1",
+              "f1",
+              "l1",
+              "p1"
+            ]
+          },
+          "planYear": {},
+          "target": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-period": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-perspective": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-respondent-group": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-risk-notice": {
+        "afterSave": "list",
+        "fields": {
+          "factor1": {},
+          "factor2": {},
+          "factor3": {},
+          "factor4": {},
+          "factor5": {},
+          "factor6": {},
+          "factor7": {},
+          "mandatory": {
+            "formula": "values.total >= settings.mandatoryTotal or (values.factor6 == 3 and values.factor7 == 3) or coalesce(values.scorecardShare, 0) >= settings.mandatoryShare",
+            "formulaSettings": "corp-strategy-settings"
+          },
+          "scorecardShare": {},
+          "sentOn": {},
+          "total": {
+            "formula": "coalesce(values.factor1, 0) + coalesce(values.factor2, 0) + coalesce(values.factor3, 0) + coalesce(values.factor4, 0) + coalesce(values.factor5, 0) + coalesce(values.factor6, 0) + coalesce(values.factor7, 0)"
+          },
+          "unitStrategyId": {
+            "choices": [
+              "mkt-01",
+              "ops-01"
+            ]
+          },
+          "watch": {
+            "formula": "not values.mandatory and values.total >= settings.watchTotal",
+            "formulaSettings": "corp-strategy-settings"
+          }
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-settings": {
+        "afterSave": "list",
+        "fields": {
+          "achievedThreshold": {},
+          "mandatoryShare": {},
+          "mandatoryTotal": {},
+          "nearThreshold": {},
+          "swotAlpha": {
+            "default": 50
+          },
+          "title": {},
+          "titleFa": {},
+          "watchTotal": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-stakeholder": {
+        "afterSave": "list",
+        "fields": {
+          "isKey": {
+            "default": false
+          },
+          "priority": {},
+          "stakeholderGroup": {
+            "choices": [
+              "customers",
+              "employees",
+              "shareholders",
+              "society",
+              "suppliers"
+            ]
+          },
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-stakeholder-group": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-stakeholder-item": {
+        "afterSave": "list",
+        "fields": {
+          "itemOwner": {},
+          "itemType": {
+            "choices": [
+              "comm",
+              "expectation",
+              "info",
+              "requirement"
+            ]
+          },
+          "mechanism": {},
+          "priority": {},
+          "reviewPeriod": {
+            "choices": [
+              "half-yearly",
+              "monthly",
+              "quarterly",
+              "yearly"
+            ]
+          },
+          "stakeholderId": {
+            "choices": [
+              "sh01",
+              "sh02"
+            ]
+          },
+          "text": {},
+          "textFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-stakeholder-item-type": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-stakeholder-review": {
+        "afterSave": "list",
+        "fields": {
+          "finding": {},
+          "findingFa": {},
+          "followUp": {},
+          "followUpFa": {},
+          "half": {},
+          "reviewYear": {},
+          "satisfaction": {},
+          "stakeholderId": {
+            "choices": [
+              "sh01",
+              "sh02"
+            ]
+          },
+          "trend": {
+            "choices": [
+              "declining",
+              "improving",
+              "stable"
+            ]
+          }
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-statement": {
+        "afterSave": "list",
+        "fields": {
+          "kpiPrefix": {},
+          "mission": {},
+          "missionFa": {},
+          "policy": {},
+          "policyFa": {},
+          "unitCode": {},
+          "unitId": {},
+          "values": {},
+          "valuesFa": {},
+          "vision": {},
+          "visionFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-strategy-type": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-survey-response": {
+        "afterSave": "list",
+        "fields": {
+          "agree": {
+            "default": false
+          },
+          "factorId": {
+            "choices": [
+              "o1",
+              "o2",
+              "s1",
+              "s2",
+              "t1",
+              "t2",
+              "w1",
+              "w2"
+            ]
+          },
+          "rating": {},
+          "respondent": {},
+          "respondentGroup": {
+            "choices": [
+              "external",
+              "internal"
+            ]
+          }
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-swot-type": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-trend": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "write": {
+          "create": "CorpStrategy.Edit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.Edit"
+        }
+      },
+      "corp-strategy-unit-importance": {
+        "afterSave": "list",
+        "fields": {
+          "objectiveId": {
+            "choices": [
+              "c1",
+              "f1",
+              "l1",
+              "p1"
+            ]
+          },
+          "score": {},
+          "unitCode": {},
+          "unitId": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "rowAccess": [
+          {
+            "roles": [
+              "CorpStrategy.Office",
+              "CorpStrategy.Council",
+              "CorpStrategy.Committee",
+              "CorpStrategy.Viewer",
+              "Admin"
+            ]
+          },
+          {
+            "roles": [
+              "CorpStrategy.UnitManager",
+              "CorpStrategy.UnitRep"
+            ],
+            "where": {
+              "unitId": "$userDepartment"
+            }
+          }
+        ],
+        "rowAccessDefaultAll": true,
+        "write": {
+          "create": "CorpStrategy.UnitEdit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.UnitEdit"
+        }
+      },
+      "corp-strategy-unit-strategy": {
+        "afterSave": "list",
+        "fields": {
+          "changeStatus": {
+            "choices": [
+              "kept",
+              "new",
+              "retired",
+              "revised"
+            ]
+          },
+          "code": {
+            "unique": true
+          },
+          "externalFactorId": {
+            "choices": [
+              "o1",
+              "o2",
+              "s1",
+              "s2",
+              "t1",
+              "t2",
+              "w1",
+              "w2"
+            ]
+          },
+          "horizon": {
+            "choices": [
+              "long",
+              "mid",
+              "short"
+            ]
+          },
+          "internalFactorId": {
+            "choices": [
+              "o1",
+              "o2",
+              "s1",
+              "s2",
+              "t1",
+              "t2",
+              "w1",
+              "w2"
+            ]
+          },
+          "macroStrategyId": {
+            "choices": [
+              "so1",
+              "st1",
+              "wo1",
+              "wt1"
+            ]
+          },
+          "perspective": {
+            "choices": [
+              "financial",
+              "internal",
+              "learning",
+              "stakeholder"
+            ]
+          },
+          "status": {},
+          "strategyType": {
+            "choices": [
+              "so",
+              "st",
+              "wo",
+              "wt"
+            ]
+          },
+          "title": {},
+          "titleFa": {},
+          "unitCode": {},
+          "unitId": {}
+        },
+        "read": {
+          "permission": "CorpStrategy.View"
+        },
+        "rowAccess": [
+          {
+            "roles": [
+              "CorpStrategy.Office",
+              "CorpStrategy.Council",
+              "CorpStrategy.Committee",
+              "CorpStrategy.Viewer",
+              "Admin"
+            ]
+          },
+          {
+            "roles": [
+              "CorpStrategy.UnitManager",
+              "CorpStrategy.UnitRep"
+            ],
+            "where": {
+              "unitId": "$userDepartment"
+            }
+          }
+        ],
+        "rowAccessDefaultAll": true,
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "CorpStrategy.UnitEdit",
+          "delete": "CorpStrategy.Edit",
+          "edit": "CorpStrategy.UnitEdit"
+        }
+      }
+    }
   },
   "group": "corp-strategy",
   "menus": {

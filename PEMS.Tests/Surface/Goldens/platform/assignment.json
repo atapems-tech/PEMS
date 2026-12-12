@@ -18,6 +18,10 @@
       "assignment-template"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/assignment",
   "menus": {},
   "roles": {

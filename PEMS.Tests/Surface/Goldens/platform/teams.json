@@ -225,6 +225,10 @@
       "teams"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/teams",
   "menus": {
     "cmms.team": {

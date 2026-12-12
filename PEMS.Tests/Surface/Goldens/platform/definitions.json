@@ -15,6 +15,10 @@
       "definitions-grid"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/definitions",
   "menus": {},
   "roles": {

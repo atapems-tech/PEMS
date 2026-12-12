@@ -2936,6 +2936,10 @@
       "mechanical-equipments"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/mechanical",
   "menus": {},
   "roles": {

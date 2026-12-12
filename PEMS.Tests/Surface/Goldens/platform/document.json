@@ -1704,6 +1704,10 @@
       "document-client-response-access"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/document",
   "menus": {
     "eng.docworkflow": {

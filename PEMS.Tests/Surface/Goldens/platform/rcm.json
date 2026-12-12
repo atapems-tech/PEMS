@@ -6433,6 +6433,10 @@
       "rcm-fmea-class"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/rcm",
   "menus": {
     "cmms.rcm": {

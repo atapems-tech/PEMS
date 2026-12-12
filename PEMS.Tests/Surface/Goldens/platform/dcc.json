@@ -2454,6 +2454,10 @@
       "dcc"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/dcc",
   "menus": {
     "corr.dcc": {

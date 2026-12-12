@@ -1877,6 +1877,10 @@
       "barcode-verify"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/barcode",
   "menus": {},
   "roles": {

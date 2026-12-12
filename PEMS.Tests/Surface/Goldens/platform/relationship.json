@@ -7876,6 +7876,10 @@
       "relationship-gap-report"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/relationship",
   "menus": {
     "admin.relationship": {

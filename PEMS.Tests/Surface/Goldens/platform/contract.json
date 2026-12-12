@@ -5343,6 +5343,10 @@
       "contract-details"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/contract",
   "menus": {
     "admin.contractauthority": {

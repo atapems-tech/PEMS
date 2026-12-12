@@ -4676,6 +4676,10 @@
       "tender-details"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/tender",
   "menus": {},
   "roles": {

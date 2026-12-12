@@ -469,6 +469,10 @@
       "migrator-history"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/migrator",
   "menus": {
     "definition-studio.migrator": {
