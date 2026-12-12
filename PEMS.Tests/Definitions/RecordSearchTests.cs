@@ -68,6 +68,6 @@ public sealed class RecordSearchTests
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "PEMS.Web", "Program.cs"))) dir = dir.Parent;
         Assert.NotNull(dir);
-        Assert.Contains("AddScoped<ISearchableEntityProvider, PEMS.Web.Definitions.RecordSearchProvider>", File.ReadAllText(Path.Combine(dir!.FullName, "PEMS.Web", "Program.cs")));
+        Assert.Contains("AddScoped<ISearchableEntityProvider, PEMS.Web.Definitions.RecordSearchProvider>", File.ReadAllText(Path.Combine(dir!.FullName, "PEMS.Web", "Definitions", "EngineRegistrations.Model.cs")));   // SCRUM-1286: moved from Program.cs into the seam, which Program.cs calls in the same place (EngineRegistrationsTests)
     }
 }
