@@ -95,7 +95,7 @@ A new PEMS module is **only definitions**: JSON files under `PEMS.Persistence/De
 | You need | Write this definition | Notes |
 |---|---|---|
 | A table of records | `record-type` | real table `mod.{Module}_{Key}`, additive schema, field types in ADR-0017 point 4 |
-| A value list (status, category, type) | `reference-data` with `recordType` or a platform list | rows with stable `key`; customer rows are never touched |
+| A value list (status, category, type) | `reference-data` with `recordType` (a record type, or a model `m.x` keyed by its unique field or `keyField`, SCRUM-1303) or a platform list | rows with stable `key`; customer rows are never touched |
 | Demo rows | `reference-data` with `sample: true` | synthetic only, applied when `Definitions:Samples:Apply` is on |
 | A list, detail, dashboard or text page | `page` (+ `layout`) | page templates are components (ListPage, DetailPage, DashboardPage, content blocks) |
 | A form | `form` | fields, validation, messages, conditions, steps |
