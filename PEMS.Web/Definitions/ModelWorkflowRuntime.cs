@@ -54,6 +54,21 @@ public sealed record FlowEffect(string Kind, string? Field, JsonNode? Value, str
 {
     /// <summary>SCRUM-1304 (E1-B4): create-record's values, a field of the new record to an expression over record and user; null for none.</summary>
     public JsonObject? Values { get; init; }
+
+    /// <summary>SCRUM-1304 (E1-B8): update-records, the matched model's field to a field of this record.</summary>
+    public JsonObject? Match { get; init; }
+
+    /// <summary>SCRUM-1304 (E1-B8): update-records, fixed values of the matched rows (as a count's where).</summary>
+    public JsonObject? Where { get; init; }
+
+    /// <summary>SCRUM-1304 (E1-B8): update-records leaves this record out when the model is its own.</summary>
+    public bool ExceptSelf { get; init; }
+
+    /// <summary>SCRUM-1304 (E1-B8): update-records, the matched model's field to an expression over record and user.</summary>
+    public JsonObject? Set { get; init; }
+
+    /// <summary>SCRUM-1304 (E1-B8): update-records, the step of the matched model's own workflow taken on each row.</summary>
+    public string? Transition { get; init; }
 }
 
 /// <summary>One transition of a model workflow.</summary>
@@ -119,7 +134,11 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
             var (en, fa) = Text(t["title"]);
             var effects = (t["effects"] as JsonArray ?? []).OfType<JsonObject>()
                 .Select(e => new FlowEffect(KindChecks.Str(e["kind"]) ?? "", KindChecks.Str(e["field"]), e["value"]?.DeepClone(), KindChecks.Str(e["model"]), Names(e["roles"]), e["text"] as JsonObject,
-                    KindChecks.Str(e["function"])) { Values = e["values"] as JsonObject })
+                    KindChecks.Str(e["function"]))
+                {
+                    Values = e["values"] as JsonObject, Match = e["match"] as JsonObject, Where = e["where"] as JsonObject, ExceptSelf = Flag(e["exceptSelf"]), Set = e["set"] as JsonObject,
+                    Transition = KindChecks.Str(e["transition"]),
+                })
                 .ToList();
             var from = Names(t["from"]);
             transitions.Add(new FlowTransition(slug, en, fa, from, to, Names(t["roles"]), KindChecks.Str(t["condition"]), effects, Flag(t["retired"]))
@@ -454,6 +473,8 @@ public static class ModelFlows
             }
             case "create-record":
                 return await CreateRecordAsync(services, db, type, id, row, effect, invocation, ct);
+            case "update-records":
+                return await UpdateRecordsAsync(services, db, type, id, row, effect, invocation, ct);
             case "notify":
                 await NotifyAsync(services, db, type, id, transition, effect, invocation, ct);
                 return null;
@@ -484,6 +505,90 @@ public static class ModelFlows
         return await RecordWrites.CreateAsync(services, db, target, row, invocation.UserName, invocation.Roles, null, ct);
     }
 
+    /// <summary>SCRUM-1304 (E1-B8): the most rows one update-records effect changes; more refuses the step.</summary>
+    public const int MaxUpdatedRecords = 500;
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B8): the filter of the rows an update-records effect changes: its <c>where</c>, each <c>match</c> (their field equal to this record's, or empty when this record's is), and
+    /// this record left out (<c>exceptSelf</c>, when the model is this record's own). Pure SQL text over <paramref name="parameters"/>.
+    /// </summary>
+    public static string UpdateRecordsFilter(RecordType type, int id, IReadOnlyDictionary<string, object?> record, RecordType target, FlowEffect effect, string? userName, List<object?> parameters)
+    {
+        var filter = new RecordFilter(target, parameters);
+        filter.Fixed(effect.Where, userName);
+        foreach (var (theirs, mine) in effect.Match ?? [])
+        {
+            var value = record.GetValueOrDefault(KindChecks.Str(mine) ?? "");
+            filter.Add(value is null or DBNull ? RecordSql.Column(target, theirs) + " IS NULL" : RecordSql.Column(target, theirs) + " = " + filter.Param(value));
+        }
+        if (effect.ExceptSelf && target.Key == type.Key) filter.Add(RecordSql.Sys(target, "id") + " <> " + filter.Param(id));
+        return filter.Sql;
+    }
+
+    /// <summary>SCRUM-1304 (E1-B8): the refusal when <paramref name="count"/> rows would change, more than <see cref="MaxUpdatedRecords"/>; null otherwise.</summary>
+    public static ActionOutcome? TooManyRecords(int count)
+        => count > MaxUpdatedRecords
+            ? ActionOutcome.Refused(Msg($"This step would change {count} records, more than {MaxUpdatedRecords}; it is refused.", $"این گام {count} رکورد را تغییر می‌داد، بیش از {MaxUpdatedRecords}؛ پذیرفته نشد."))
+            : null;
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B8): update-records. Each matched row (at most <see cref="MaxUpdatedRecords"/>) is changed through the update pipeline (<see cref="RecordWrites.UpdateAsync"/>) with
+    /// <c>set</c> worked out over this record and the user, or moved by its own flow's <c>transition</c> (<see cref="MoveAsync"/>, with the user's rights), in this step's transaction: a refusal
+    /// of any row undoes the whole step.
+    /// </summary>
+    private static async Task<ActionOutcome?> UpdateRecordsAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> row, FlowEffect effect,
+        ActionInvocation invocation, CancellationToken ct)
+    {
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(effect.Model, ct) is not { IsModel: true } target) return NotSetUp();
+        var parameters = new List<object?>();
+        var where = UpdateRecordsFilter(type, id, row, target, effect, invocation.UserName, parameters);
+        var count = Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(target.Key)}{where};", parameters, ct), CultureInfo.InvariantCulture);
+        if (TooManyRecords(count) is { } tooMany) return tooMany;
+        var ids = (await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)}{where} ORDER BY {RecordSql.Sys(target, "id")};", parameters, ["id"], ct))
+            .Select(r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture)).ToList();
+        foreach (var matched in ids)
+        {
+            if (effect.Transition is { } step)
+            {
+                var moved = await MoveAsync(services, target, matched, step, null, invocation, ct);
+                if (!moved.Ok) return moved;
+                continue;
+            }
+            if (await RecordFields.RowAsync(db, target, matched, ct) is not { } current) continue;
+            var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
+            if (Worked(effect.Set, row, target, changes, invocation.UserName, invocation.Roles) is { } problem) return ActionOutcome.Refused(problem);
+            if (await RecordWrites.UpdateAsync(services, db, target, matched, current, changes, invocation.UserName, ct) is { } refused) return refused;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B4, B8): works out <paramref name="values"/> (a field of <paramref name="target"/> to an expression over <paramref name="record"/> and the user) into <paramref name="into"/>;
+    /// the reason when one cannot be worked out or does not fit its field, null when all fit.
+    /// </summary>
+    internal static TranslatableText? Worked(JsonObject? values, IReadOnlyDictionary<string, object?> record, RecordType target, Dictionary<string, object?> into, string? userName,
+        IReadOnlyCollection<string> roles)
+    {
+        if (values is null) return null;
+        var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["record"] = record.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
+            ["user"] = new Dictionary<string, object?> { ["name"] = userName, ["roles"] = roles.ToList() },
+        }, DateTime.Now);
+        foreach (var (slug, node) in values)
+        {
+            if (target.Field(slug) is not { } field || KindChecks.Str(node) is not { } expression) return Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است.");
+            object? result;
+            try { result = ExpressionCompiler.Compile(expression, SlugWorkflowShape.ConditionRoots).Evaluate(context); }
+            catch (ExpressionException) { return Msg($"The value of '{slug}' could not be worked out.", $"مقدار «{slug}» قابل محاسبه نبود."); }
+            var text = result switch { null => null, DateTime d => d.ToString("s", CultureInfo.InvariantCulture), IFormattable f => f.ToString(null, CultureInfo.InvariantCulture), _ => result.ToString() };
+            var value = RecordValues.Convert(field, text, userName);
+            if (value is EntityJson.NotConvertible) return Msg($"The value of '{slug}' does not fit its field.", $"مقدار «{slug}» با فیلد خود جور نیست.");
+            into[slug] = value;
+        }
+        return null;
+    }
+
     /// <summary>
     /// SCRUM-1304 (E1-B4): the new row of a create-record effect: the target's defaults, its lookup back to this record (the effect's <c>field</c>, else its first lookup to this model) with this
     /// record's id, then the effect's <c>values</c> worked out over <paramref name="record"/> and the user. Null with the reason when the back link is no lookup (not set up) or a value cannot be
@@ -501,24 +606,7 @@ public static class ModelFlows
         var back = effect.Field is not null ? target.Field(effect.Field) : target.Fields.FirstOrDefault(f => f.Type == "lookup" && f.Target == type.Key);
         if (effect.Field is not null && back is not { Type: "lookup" }) return (null, null);
         if (back is not null) row[back.Name] = id;
-        if (effect.Values is null) return (row, null);
-        var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
-        {
-            ["record"] = record.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
-            ["user"] = new Dictionary<string, object?> { ["name"] = userName, ["roles"] = roles.ToList() },
-        }, DateTime.Now);
-        foreach (var (slug, node) in effect.Values)
-        {
-            if (target.Field(slug) is not { } field || KindChecks.Str(node) is not { } expression) return (null, null);
-            object? result;
-            try { result = ExpressionCompiler.Compile(expression, SlugWorkflowShape.ConditionRoots).Evaluate(context); }
-            catch (ExpressionException) { return (null, Msg($"The value of '{slug}' of the new record could not be worked out.", $"مقدار «{slug}» رکورد تازه قابل محاسبه نبود.")); }
-            var text = result switch { null => null, DateTime d => d.ToString("s", CultureInfo.InvariantCulture), IFormattable f => f.ToString(null, CultureInfo.InvariantCulture), _ => result.ToString() };
-            var value = RecordValues.Convert(field, text, userName);
-            if (value is EntityJson.NotConvertible) return (null, Msg($"The value of '{slug}' does not fit the new record.", $"مقدار «{slug}» با رکورد تازه جور نیست."));
-            row[slug] = value;
-        }
-        return (row, null);
+        return Worked(effect.Values, record, target, row, userName, roles) is { } problem ? (null, problem) : (row, null);
     }
 
     /// <summary>notify: an in-app notification to every active user in one of the effect's roles (at most <see cref="MaxNotified"/>), with a link to the record, in the language of the request.</summary>

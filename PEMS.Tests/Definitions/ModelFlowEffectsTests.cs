@@ -77,7 +77,7 @@ public sealed class ModelFlowEffectsTests
         var record = new Dictionary<string, object?> { ["id"] = 31, ["tag"] = "PT-104-ABCDEF", ["next-due"] = null };
         var (row, problem) = ModelFlows.NewRow(Instrument(), 31, record, WorkOrder(), Effect(long_), "lab.tech", []);
         Assert.Null(row);
-        Assert.Equal("The value of 'priority' does not fit the new record.", problem!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
+        Assert.Equal("The value of 'priority' does not fit its field.", problem!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
     }
 
     [Fact]

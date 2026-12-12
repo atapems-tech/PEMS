@@ -21,7 +21,7 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public static class SlugWorkflowShape
 {
-    public static readonly IReadOnlyList<string> EffectKinds = ["set-field", "create-record", "notify", "call"];
+    public static readonly IReadOnlyList<string> EffectKinds = ["set-field", "create-record", "notify", "call", "update-records"];   // SCRUM-1304 B8: update-records
 
     /// <summary>The roots a transition condition may read: the record (its fields by slug, <c>record["due-date"]</c>) and the user.</summary>
     public static readonly string[] ConditionRoots = ["record", "user"];
@@ -33,7 +33,7 @@ public static class SlugWorkflowShape
     // SCRUM-1287: forbidInitiator (separation of duties, the old ForbidInitiator) and start (the step starts the flow again; its actor becomes the initiator)
     // SCRUM-1304: requirePermission (the old RequiredPermission: m.x.<transition> is checked on a responsible status too)
     private static readonly HashSet<string> Transition = new(StringComparer.Ordinal) { "slug", "title", "from", "to", "roles", "condition", "effects", "retired", "forbidInitiator", "start", "requirePermission", "guards", "check" };   // SCRUM-1304 B5: guards (record rules over the record); B6: check (a named function that allows the step)
-    private static readonly HashSet<string> Effect = new(StringComparer.Ordinal) { "kind", "field", "value", "model", "roles", "text", "function", "values" };   // SCRUM-1304 B4: values of create-record
+    private static readonly HashSet<string> Effect = new(StringComparer.Ordinal) { "kind", "field", "value", "model", "roles", "text", "function", "values", "match", "where", "exceptSelf", "set", "transition" };   // SCRUM-1304 B4: values of create-record; B8: update-records
     /// <summary>SCRUM-1304 (E1-B3): the longest SLA of a status, one year in hours.</summary>
     public const int MaxSlaHours = 8760;
 
@@ -180,7 +180,7 @@ public static class SlugWorkflowShape
     /// <summary>SCRUM-1304 (E1-B4): the <c>values</c> of create-record, the target's field slug to an expression over record and user (the fields are checked against the target by the keyed check).</summary>
     private static void Values(JsonNode node, string at, List<DefinitionFieldError> errors)
     {
-        if (node is not JsonObject values || values.Count == 0) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "values is an object: a field of the new record to an expression over record and user.")); return; }
+        if (node is not JsonObject values || values.Count == 0) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "An object: a field of the written record to an expression over record and user.")); return; }
         foreach (var (slug, value) in values)
         {
             if (!Slug.IsValid(slug)) { errors.Add(new($"{at}/{slug}", "invalid-name", "Def_Err_Key", "A value names a field of the new record by its slug.")); continue; }
@@ -188,6 +188,52 @@ public static class SlugWorkflowShape
             try { ExpressionCompiler.Compile(text, ConditionRoots); }
             catch (ExpressionException ex) { errors.Add(new($"{at}/{slug}", "expression", "Def_Err_Expression", "The value is not a valid expression over record and user: " + ex.Message)); }
         }
+    }
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B8): update-records, the rows of a model matched to this record (<c>match</c>: their field to a field of this record, <c>where</c>: fixed values, <c>exceptSelf</c>), each
+    /// either changed by <c>set</c> (their field to an expression over record and user) or moved by its own flow's <c>transition</c>, never both.
+    /// </summary>
+    private static void UpdateRecords(JsonObject effect, string e, List<DefinitionFieldError> errors)
+    {
+        if (!Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(effect["model"]), out _, out _, out _)) errors.Add(new(e + "/model", "required", "Def_Err_Required", "An update-records effect names the model as module.model (slugs)."));
+        if (effect["match"] is { } match && (match is not JsonObject m || m.Any(p => !Slug.IsValid(p.Key) || !Slug.IsValid(KindChecks.Str(p.Value)))))
+            errors.Add(new(e + "/match", "wrong-type", "Def_Err_Type", "match is an object: a field of the matched model to a field of this record, both slugs."));
+        if (effect["where"] is { } where && where is not JsonObject) errors.Add(new(e + "/where", "wrong-type", "Def_Err_Type", "where is an object: a field of the matched model to a value."));
+        if (effect["exceptSelf"] is { } self && !(self is JsonValue b && b.TryGetValue<bool>(out _))) errors.Add(new(e + "/exceptSelf", "wrong-type", "Def_Err_Type", "exceptSelf is true or false."));
+        var hasSet = effect["set"] is not null;
+        var hasTransition = effect["transition"] is not null;
+        if (hasSet == hasTransition) errors.Add(new(e + (hasSet ? "/transition" : "/set"), "required", "Def_Err_Required", "An update-records effect has either set or transition, not both."));
+        if (hasSet) Values(effect["set"]!, e + "/set", errors);
+        if (hasTransition && !Slug.IsValid(KindChecks.Str(effect["transition"]))) errors.Add(new(e + "/transition", "invalid-name", "Def_Err_Key", "transition is the slug of a step of the matched model's workflow."));
+    }
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B8): update-records against the models (<paramref name="models"/>, as they will be published): the model exists, <c>set</c> and <c>match</c> name its fields and never its
+    /// status (a status changes through its own flow's transition), and <c>match</c> names fields of <paramref name="source"/>.
+    /// </summary>
+    public static IReadOnlyList<DefinitionFieldError> UpdateRecordsAgainstModels(JsonObject root, RecordType source, IReadOnlyDictionary<string, RecordType> models)
+    {
+        var errors = new List<DefinitionFieldError>();
+        var transitions = root["transitions"] as JsonArray ?? [];
+        for (var t = 0; t < transitions.Count; t++)
+        {
+            var effects = (transitions[t] as JsonObject)?["effects"] as JsonArray ?? [];
+            for (var i = 0; i < effects.Count; i++)
+            {
+                if (effects[i] is not JsonObject effect || KindChecks.Str(effect["kind"]) != "update-records" || KindChecks.Str(effect["model"]) is not { } key) continue;
+                var at = $"/transitions/{t}/effects/{i}";
+                if (!models.TryGetValue(key, out var target)) { errors.Add(new(at + "/model", "unknown-model", "Def_Err_UnknownField", $"The model {key} does not exist.")); continue; }
+                var status = ModelFlow.StatusField(target)?.Name;
+                foreach (var (slug, _) in effect["set"] as JsonObject ?? [])
+                    if (slug == status) errors.Add(new($"{at}/set/{slug}", "status-field", "Def_Err_Type", "set never names the status; a status changes through the step of its own workflow (transition)."));
+                    else if (target.Field(slug) is null) errors.Add(new($"{at}/set/{slug}", "unknown-field", "Def_Err_UnknownField", $"'{slug}' is not a field of {key}."));
+                foreach (var (theirs, mine) in effect["match"] as JsonObject ?? [])
+                    if (RecordFields.Of(target, theirs) is null || RecordFields.Of(source, KindChecks.Str(mine)) is null)
+                        errors.Add(new($"{at}/match/{theirs}", "unknown-field", "Def_Err_UnknownField", $"match names a field of {key} and a field of this model."));
+            }
+        }
+        return errors;
     }
 
     /// <summary>
@@ -227,6 +273,9 @@ public static class SlugWorkflowShape
                 case "create-record":
                     if (!Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(effect["model"]), out _, out _, out _)) errors.Add(new(e + "/model", "required", "Def_Err_Required", "A create-record effect names the model as module.model (slugs)."));
                     if (effect["values"] is { } values) Values(values, e + "/values", errors);
+                    break;
+                case "update-records":
+                    UpdateRecords(effect, e, errors);
                     break;
                 case "notify":
                     Roles(effect["roles"], e + "/roles", errors);
@@ -311,9 +360,10 @@ public sealed class ModelFlowKeyedCheck(PEMSDbContext db, IServiceProvider servi
         // SCRUM-1304 (E1-B4): the values of create-record name fields of the target
         var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);
         foreach (var target in (root["transitions"] as JsonArray ?? []).OfType<JsonObject>().SelectMany(t => (t["effects"] as JsonArray ?? []).OfType<JsonObject>())
-                     .Where(e => KindChecks.Str(e["kind"]) == "create-record" && e["values"] is JsonObject).Select(e => KindChecks.Str(e["model"])).OfType<string>().Distinct(StringComparer.Ordinal))
-            if (await ModelAsync(app, target, ct) is { } found) targets[target] = found;
+                     .Where(e => KindChecks.Str(e["kind"]) is "create-record" or "update-records").Select(e => KindChecks.Str(e["model"])).OfType<string>().Distinct(StringComparer.Ordinal))
+            if ((target == model.Key ? model : await ModelAsync(app, target, ct)) is { } found) targets[target] = found;
         errors.AddRange(SlugWorkflowShape.ValuesAgainstTargets(root, targets));
+        errors.AddRange(SlugWorkflowShape.UpdateRecordsAgainstModels(root, model, targets));   // SCRUM-1304 (E1-B8)
         // SCRUM-1304 (E1-B5): the guards' start check, over the models and record types they name (a model as it will be published, a record type as published)
         if (ModelFlow.Parse(key, payloadJson) is { } flow && flow.Transitions.Any(t => t.Guards.Count > 0))
         {
