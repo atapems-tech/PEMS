@@ -19,16 +19,30 @@ public static class RecordWrites
 {
     public const string Defaults = "defaults", InitialStatus = "initial-status", Compute = "compute", Required = "required", Gate = "gate", Rules = "rules", Unique = "unique",
         Insert = "insert", History = "history", Rollups = "rollups", StatusGuard = "status-guard", RequiredChangedOnly = "required-changed-only", Update = "update",
-        LookupsExist = "lookups-exist";
+        LookupsExist = "lookups-exist", Html = "html", Rank = "rank";
 
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
 
     /// <summary>The steps of a create, in the engine's order; <see cref="History"/> (the start in the workflow history) only for a model with a workflow.</summary>
     public static IReadOnlyList<string> CreateSteps(RecordType type, bool hasFlow)
-        => [Defaults, InitialStatus, Compute, Required, Gate, .. Integrity(type), Rules, Unique, Insert, .. (hasFlow ? new[] { History } : Array.Empty<string>()), Rollups];
+        => [Defaults, InitialStatus, .. Formats(type, Html), Compute, Required, Gate, .. Integrity(type), Rules, Unique, .. Formats(type, Rank), Insert, .. (hasFlow ? new[] { History } : Array.Empty<string>()), Rollups];
 
     /// <summary>The steps of an update, in the engine's order: required is checked for the changed fields only, and so are the lookups that require an active row.</summary>
-    public static IReadOnlyList<string> UpdateSteps(RecordType type) => [StatusGuard, RequiredChangedOnly, .. Integrity(type), Compute, Rules, Unique, Update, Rollups];
+    public static IReadOnlyList<string> UpdateSteps(RecordType type) => [StatusGuard, .. Formats(type, Html), RequiredChangedOnly, .. Integrity(type), Compute, Rules, Unique, .. Formats(type, Rank), Update, Rollups];
+
+    /// <summary>
+    /// SCRUM-1302 (A13): the steps of the field formats, only for a type that has such a field (the others keep their steps): <see cref="Html"/> cleans the rich text before required sees it
+    /// (<see cref="RecordHtml"/>), <see cref="Rank"/> puts a new row, or one moved to another scope, last in its scope (<see cref="RecordRanks.Place"/>) just before the write.
+    /// </summary>
+    private static string[] Formats(RecordType type, string step) => step switch
+    {
+        Html when type.Fields.Any(f => RecordHtml.IsHtml(f.Format)) => [Html],
+        Rank when type.Fields.Any(f => f.Rank is not null) => [Rank],
+        _ => [],
+    };
+
+    /// <summary>SCRUM-1302 (A13, E2 IB1): the refusal of an update whose expected row version is not the row's any more (the text of the workflow move).</summary>
+    public static readonly TranslatableText Stale = Msg("The record was changed meanwhile; reload and try again.", "رکورد هم‌زمان تغییر کرد؛ دوباره بارگذاری کنید و دوباره تلاش کنید.");
 
     /// <summary>SCRUM-1302 (E1-A1): the <see cref="LookupsExist"/> step, only for a type with a lookup that requires an active row (the others keep their steps).</summary>
     private static string[] Integrity(RecordType type) => type.Fields.Any(f => f.RequireActive) ? [LookupsExist] : [];
@@ -66,6 +80,8 @@ public static class RecordWrites
                 InitialStatus => SetInitial(flow, type, row),
                 Compute => await ComputeAsync(services, db, type, row, userName, ct),
                 Required => CheckRequired(type, parameters, row, onlyMapped: false),
+                Html => CleanHtml(services, type, row),
+                Rank => await PlaceAsync(db, type, row, null, ct),
                 Gate => gate?.Invoke(),
                 LookupsExist => await LookupsExistAsync(services, db, type, parameters, row, null, ct),
                 Rules => await RulesAsync(services, db, type, parameters, row, null, userName, ct),
@@ -85,7 +101,7 @@ public static class RecordWrites
     /// <see cref="UpdateSteps"/>. Null when the row was written, else the refusal (the row no longer exists when no row was changed).
     /// </summary>
     public static async Task<ActionOutcome?> UpdateAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> current, Dictionary<string, object?> changes,
-        string? userName, CancellationToken ct, JsonObject? parameters = null)
+        string? userName, CancellationToken ct, JsonObject? parameters = null, string? expectedVersion = null)
     {
         var merged = new Dictionary<string, object?>(current, StringComparer.Ordinal);
         foreach (var step in UpdateSteps(type))
@@ -103,6 +119,13 @@ public static class RecordWrites
                 case LookupsExist:
                     refused = await LookupsExistAsync(services, db, type, parameters, changes, current, ct);
                     break;
+                case Html:
+                    refused = CleanHtml(services, type, changes);
+                    break;
+                case Rank:
+                    refused = await PlaceAsync(db, type, merged, current, ct);
+                    if (refused is null) foreach (var f in type.Fields.Where(f => f.Rank is not null && !RecordWriteAction.Same(merged.GetValueOrDefault(f.Name), current.GetValueOrDefault(f.Name)))) changes[f.Name] = merged[f.Name];
+                    break;
                 case Compute:
                     refused = await ComputeAsync(services, db, type, merged, userName, ct);   // SCRUM-35: the computed fields follow the changed values
                     if (refused is null) foreach (var f in type.Fields.Where(f => f.Compute is not null)) changes[f.Name] = merged[f.Name];
@@ -114,7 +137,12 @@ public static class RecordWrites
                     refused = await CheckUniqueAsync(db, type, parameters, merged, id, userName, ct);
                     break;
                 case Update:
-                    refused = await UpdateRowAsync(db, type, id, changes, userName, ct) == 0 ? ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد.")) : null;
+                    // SCRUM-1302 (A13): with an expected row version (hex text, as the board sends it) the row is written only while it still has that version
+                    var version = expectedVersion is null ? null : Version(expectedVersion);
+                    refused = expectedVersion is not null && version is null ? ActionOutcome.Refused(Stale)
+                        : await UpdateRowAsync(db, type, id, changes, userName, ct, version) == 0
+                        ? ActionOutcome.Refused(expectedVersion is null ? Msg("The record no longer exists.", "رکورد دیگر وجود ندارد.") : Stale)
+                        : null;
                     break;
                 case Rollups:
                     refused = await RollupsAsync(services, db, type, [current, merged], userName, ct);   // SCRUM-35: the parent before and after
@@ -333,7 +361,54 @@ public static class RecordWrites
     }
 
     /// <summary>The UPDATE of the changed fields with the stamps; the number of rows changed (0 when the row is gone).</summary>
-    private static Task<int> UpdateRowAsync(PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> changes, string? userName, CancellationToken ct)
+    /// <summary>SCRUM-1302 (A13): the bytes of a row version sent as hex text; null when it is not one.</summary>
+    public static byte[]? Version(string? hex)
+    {
+        if (string.IsNullOrEmpty(hex) || hex.Length % 2 != 0) return null;
+        try { return Convert.FromHexString(hex); }
+        catch (FormatException) { return null; }
+    }
+
+    /// <summary>
+    /// SCRUM-1302 (A13, E2 IB7): cleans the rich-text fields <paramref name="row"/> carries (<see cref="RecordHtml.Clean(PEMS.Application.Interfaces.IRichTextSanitizerService, IEnumerable{string}, IDictionary{string, object?})"/>),
+    /// so the stored HTML is safe and an empty editor is empty for required. Never refuses (null).
+    /// </summary>
+    private static ActionOutcome? CleanHtml(IServiceProvider services, RecordType type, Dictionary<string, object?> row)
+    {
+        RecordHtml.Clean(services.GetRequiredService<PEMS.Application.Interfaces.IRichTextSanitizerService>(), type.Fields.Where(f => RecordHtml.IsHtml(f.Format)).Select(f => f.Name), row);
+        return null;
+    }
+
+    /// <summary>
+    /// SCRUM-1302 (A13, E2 IB3): each rank field of <paramref name="row"/> left empty on create, or (<paramref name="current"/>: the stored row on update) left as it was while a scope field
+    /// changed, gets the rank after the last row of its scope (<see cref="RecordRanks.Place"/> over the scope's rows, inactive ones included). Never refuses (null).
+    /// </summary>
+    private static async Task<ActionOutcome?> PlaceAsync(PEMSDbContext db, RecordType type, Dictionary<string, object?> row, IReadOnlyDictionary<string, object?>? current, CancellationToken ct)
+    {
+        foreach (var field in type.Fields.Where(f => f.Rank is not null))
+        {
+            var spec = field.Rank!;
+            var posted = row.GetValueOrDefault(field.Name) is not (null or "");
+            if (current is null ? posted : !RecordWriteAction.Same(row.GetValueOrDefault(field.Name), current.GetValueOrDefault(field.Name))
+                || !spec.Scope.Any(s => !RecordWriteAction.Same(row.GetValueOrDefault(s), current.GetValueOrDefault(s)))) continue;
+            var scope = RecordRanks.ScopeOf(spec, row);
+            var parameters = new List<object?>();
+            var where = spec.Scope.Select(s =>
+            {
+                if (row.GetValueOrDefault(s) is null or "") return RecordSql.Column(type, s) + " IS NULL";
+                parameters.Add(row[s]);
+                return $"{RecordSql.Column(type, s)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}";
+            }).ToList();
+            var id = RecordSql.Sys(type, "id");
+            var rows = await RecordDb.RowsAsync(db, $"SELECT {id}, {RecordSql.Column(type, field.Name)} FROM {RecordSql.Quoted(type.Key)}{(where.Count == 0 ? "" : " WHERE " + string.Join(" AND ", where))};",
+                parameters, ["id", "rank"], ct);
+            var ranked = rows.Select(r => new RankedRow(Convert.ToInt32(r["id"], CultureInfo.InvariantCulture), r["rank"] is null ? 0m : Convert.ToDecimal(r["rank"], CultureInfo.InvariantCulture), true, scope)).ToList();
+            row[field.Name] = RecordRanks.Place(ranked, scope);
+        }
+        return null;
+    }
+
+    private static Task<int> UpdateRowAsync(PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> changes, string? userName, CancellationToken ct, byte[]? version = null)
     {
         var parameters = new List<object?> { userName, id };
         var sets = new List<string> { RecordSql.Sys(type, "updatedAtUtc") + " = SYSUTCDATETIME()", RecordSql.Sys(type, "updatedBy") + " = @p0" };
@@ -342,7 +417,13 @@ public static class RecordWrites
             parameters.Add(value);
             sets.Add($"{RecordSql.Column(type, name)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}");
         }
-        return RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {string.Join(", ", sets)} WHERE {RecordSql.Sys(type, "id")} = @p1;", parameters, ct);
+        var still = "";
+        if (version is not null)   // SCRUM-1302 (A13): the model's [row-version], a record type's [RowVersion]
+        {
+            parameters.Add(version);
+            still = $" AND {(type.IsModel ? "[row-version]" : "[RowVersion]")} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}";
+        }
+        return RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {string.Join(", ", sets)} WHERE {RecordSql.Sys(type, "id")} = @p1{still};", parameters, ct);
     }
 
     /// <summary>SCRUM-35: the rollups of the parents of <paramref name="rows"/>. Never refuses (null).</summary>

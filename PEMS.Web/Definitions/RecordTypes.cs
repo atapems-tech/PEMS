@@ -79,6 +79,21 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// </summary>
     public bool RequireActive { get; init; }
 
+    /// <summary>SCRUM-1302 (A13, E2 IB7): the format of a text field; <c>html</c> (<see cref="RecordHtml.Format"/>) is rich text, cleaned on every write (<see cref="RecordHtml.Clean(PEMS.Application.Interfaces.IRichTextSanitizerService, string?)"/>).</summary>
+    public string? Format { get; init; }
+
+    /// <summary>SCRUM-1302 (A13, E2 IB7): a rich-text field whose editor may embed pictures (the derived form's <c>uploadUrl</c>).</summary>
+    public bool Images { get; init; }
+
+    /// <summary>SCRUM-1302 (A13, E2 IB4): the upload profile of a file field (<see cref="RecordFiles.DefaultProfile"/> when it names none) and its own size limit in MB (null: the setting's).</summary>
+    public string? Profile { get; init; }
+
+    /// <inheritdoc cref="Profile"/>
+    public int? MaxFileMb { get; init; }
+
+    /// <summary>SCRUM-1302 (A13, E2 IB3): the rank of a decimal field (<see cref="RecordRanks"/>): a new row, or one moved to another scope, goes last in its scope.</summary>
+    public RankSpec? Rank { get; init; }
+
     public bool CanRead(IReadOnlyCollection<string> roles) => ReadRoles is null || ReadRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
 
     public bool CanWrite(IReadOnlyCollection<string> roles) => CanRead(roles) && (WriteRoles is null || WriteRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)));
@@ -648,6 +663,12 @@ public static class ModelRecords
                     Rollup = RecordRollups.Parse(f["rollup"]),   // SCRUM-1260: a total of the child rows of a model or record type, written by the engine
                     // SCRUM-1284: a numbered text field, filled inside the insert as a record type's (RecordNumbering); a pattern that does not validate is never read, so the insert never works out a wrong prefix
                     Numbering = type == "text" && EntityJson.Str(f["numbering"]) is { } numbering && RecordNumbering.Pattern.IsMatch(numbering) ? numbering : null,
+                    // SCRUM-1302 (A13): the field formats of stream E's components (rich text, file, rank)
+                    Format = type == "text" && RecordHtml.IsHtml(EntityJson.Str(f["format"])) ? RecordHtml.Format : null,
+                    Images = type == "text" && RecordHtml.IsHtml(EntityJson.Str(f["format"])) && f["images"] is JsonValue iv && iv.TryGetValue<bool>(out var images) && images,
+                    Profile = type == RecordFiles.FileType ? EntityJson.Str(f["profile"]) ?? RecordFiles.DefaultProfile : null,
+                    MaxFileMb = type == RecordFiles.FileType ? RecordFiles.LimitOf(f) : null,
+                    Rank = type == "decimal" ? RecordRanks.Parse(f["rank"]) : null,
                     RequireActive = type == "lookup" && f["requireActive"] is JsonValue ra && ra.TryGetValue<bool>(out var requireActive) && requireActive,   // SCRUM-1302 (E1-A1)
                     TargetLabel = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null ? EntityJson.Str(f["targetLabel"]) : null,   // SCRUM-1302 (E1-A9 part a)
                     // SCRUM-1302 (E1-A8): a cascading lookup (target field to own field); the own fields are checked below

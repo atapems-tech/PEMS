@@ -20,7 +20,7 @@ public sealed class ModelDefinitionKind : IDefinitionKind
 
     private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy", "unique" };
     private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal)
-        { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering", "filter", "targetLabel", "requireActive" };
+        { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering", "filter", "targetLabel", "requireActive", "profile", "maxFileMb", "format", "images", "rank" };
     private static readonly HashSet<string> ChoiceProperties = new(StringComparer.Ordinal) { "slug", "title" };
     private static readonly HashSet<string> IndexProperties = new(StringComparer.Ordinal) { "fields", "unique" };
 
@@ -64,6 +64,14 @@ public sealed class ModelDefinitionKind : IDefinitionKind
             var entityTarget = type == "lookup" && RecordEntityLookups.EntityTarget.IsMatch(KindChecks.Str(f["target"]) ?? "");
             if (type == "lookup" && !entityTarget && !Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(f["target"]), out _, out _, out _))
                 errors.Add(new(at + "/target", "required", "Def_Err_Required", Both("A lookup names the model it points to as module.model (slugs), or a platform entity as entity:{Name}.", "فیلد ارجاعی مدل مقصد را به شکل module.model، یا موجودیت سامانه را به شکل entity:{Name} نام می‌برد.")));
+            // SCRUM-1302 (A13): the formats of stream E's components: profile and maxFileMb on a file (RecordFiles), format html and images on a text (RecordHtml), rank on a decimal (after the loop)
+            errors.AddRange(RecordFiles.Check(f, at));
+            if (f["format"] is { } format && (type != "text" || !RecordHtml.IsHtml(KindChecks.Str(format))))
+                errors.Add(new(at + "/format", "wrong-type", "Def_Err_Type", Both("format is html, on a text field.", "format مقدار html است، روی فیلد متنی.")));
+            if (f["images"] is { } imagesNode && (!RecordHtml.IsHtml(KindChecks.Str(f["format"])) || imagesNode is not JsonValue imv || !imv.TryGetValue<bool>(out _)))
+                errors.Add(new(at + "/images", "wrong-type", "Def_Err_Type", Both("images is true or false, on a field of format html.", "images مقدار true یا false است، روی فیلد با format html.")));
+            if (f["rank"] is not null && type != "decimal")
+                errors.Add(new(at + "/rank", "wrong-type", "Def_Err_Type", Both("rank belongs to a decimal field.", "rank متعلق به فیلد اعشاری است.")));
             // SCRUM-1302 (E1-A1): requireActive, a bool on a lookup to a model (the target row must exist and be active when the value is set or changed)
             if (f["requireActive"] is { } requireActive && (type != "lookup" || entityTarget || requireActive is not JsonValue rav || !rav.TryGetValue<bool>(out _)))
                 errors.Add(new(at + "/requireActive", "wrong-type", "Def_Err_Type", Both("requireActive is true or false, on a lookup to a model.", "requireActive مقدار true یا false است، روی فیلد ارجاعی به یک مدل.")));
@@ -111,7 +119,10 @@ public sealed class ModelDefinitionKind : IDefinitionKind
 
         // SCRUM-1302 (E1-A8): a lookup's filter names own fields of the model, any of them (a later field too)
         for (var i = 0; i < fields.Count; i++)
+        {
             if (fields[i] is JsonObject lf && lf["filter"] is { } filterNode) ValidateFilter(lf, filterNode, $"/fields/{i}/filter", slugs, errors);
+            if (fields[i] is JsonObject rf && KindChecks.Str(rf["type"]) == "decimal") RecordRanks.Validate(rf["rank"], slugs.Append("is-active").ToList(), $"/fields/{i}/rank", errors);   // SCRUM-1302 (A13)
+        }
 
         // SCRUM-1260: the save rules, the global search and the daily reminders of the model, checked as a record type's against the model's own slugs
         var parsed = ModelRecords.Parse("model", "draft", root);
