@@ -436,6 +436,15 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : IGridDataPr
         var errors = new List<DefinitionFieldError>();
         if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]), out _, out _))
             errors.Add(new("/recordType", "required", "Def_Err_Required", "parameters.recordType is the address of a model (module.model) whose rows the view shows."));
+        if (EntityJson.Str(parameters?["view"]) == "attachments")   // SCRUM-1294 IB5
+        {
+            if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["model"]), out _, out _))
+                errors.Add(new("/model", "required", "Def_Err_Required", "parameters.model is the address of the file model (module.model)."));
+            foreach (var name in new[] { "owner", "file" })
+                if (parameters?[name] is { } fileNode && !Slug.IsValid(EntityJson.Str(fileNode)))
+                    errors.Add(new("/" + name, "invalid-name", "Def_Err_Key", $"parameters.{name} is a field slug of the file model."));
+            if (!Slug.IsValid(EntityJson.Str(parameters?["owner"]))) errors.Add(new("/owner", "required", "Def_Err_Required", "parameters.owner is the reference field of the file model that names the record."));
+        }
         if (EntityJson.Str(parameters?["view"]) is not { } view || !ScreenFields.ViewKinds.ContainsKey(view))
             errors.Add(new("/view", "required", "Def_Err_Required", "parameters.view is one of " + string.Join(", ", ScreenFields.ViewKinds.Keys) + "."));
         foreach (var name in FieldNames)
@@ -467,6 +476,7 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : IGridDataPr
         var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
         var type = gated is { IsModel: true } ? gated : throw new GridQueryException("unknown model");
         if (!may) throw new UnauthorizedAccessException();
+        if (request.Parameters.GetValueOrDefault("view") == "attachments") return await AttachmentsAsync(services, type, request, ct);   // SCRUM-1294 IB5
         // the rows of the model's own grid source, read by the record grid (its row access, hidden fields and lookups), with the paths the view shows
         var grid = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("data-source", type.Key, "core", ct);
         if (grid is null || JsonNode.Parse(grid.PayloadJson) is not JsonObject root || EntityJson.Str(root["provider"]) != "record" || root["parameters"] is not JsonObject gridParameters)
@@ -493,6 +503,30 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : IGridDataPr
         if (flags is not null)
             for (var i = 0; i < rows.Count; i++) rows[i]["flags"] = flags[i];
         return (rows.Cast<object>().ToList(), total);
+    }
+
+    /// <summary>
+    /// SCRUM-1294 (IB5): the files of the record <c>f.id</c> of the screen's model: the record must be one the user sees, the file model is read through its own read gate and grid (row
+    /// access, hidden fields), filtered on its reference <c>owner</c> (<c>m.x/id</c>), newest first with the <c>/rf/</c> address of each file (<see cref="ScreenViews.Attachments"/>).
+    /// </summary>
+    private async Task<(IReadOnlyList<object> Items, int Total)> AttachmentsAsync(IServiceProvider services, RecordType type, GridDataRequest request, CancellationToken ct)
+    {
+        var db = services.GetRequiredService<PEMSDbContext>();
+        if (!int.TryParse(request.Grid.Filters.FirstOrDefault(f => f.Field == "id" && f.Op == "eq")?.Value, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
+            || await RecordFields.RowAsync(db, type, id, ct) is null || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct)) return ([], 0);
+        var files = new Dictionary<string, string?> { ["recordType"] = request.Parameters.GetValueOrDefault("model") };
+        var (fileType, mayRead) = await RecordAccess.ReadGateAsync(services, files, request.Roles, ct);
+        if (fileType is not { IsModel: true }) throw new GridQueryException("unknown model");
+        if (!mayRead) throw new UnauthorizedAccessException();
+        var grid = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("data-source", fileType.Key, "core", ct);
+        if (grid is null || JsonNode.Parse(grid.PayloadJson) is not JsonObject root || EntityJson.Str(root["provider"]) != "record" || root["parameters"] is not JsonObject gridParameters)
+            throw new GridQueryException($"The grid of {fileType.Key} is not set up.");
+        var owner = request.Parameters.GetValueOrDefault("owner")!;
+        var query = new GridRequest(1, 500, [], [new GridFilter(owner, "eq", ScreenViews.OwnerOf(type.Key, id))], null);
+        var (items, _) = await new RecordGridProvider(scopes).QueryAsync(new GridDataRequest(query, request.Culture, request.Roles, request.UserName,
+            ModelViews.GridParameters(gridParameters, null)), ct);
+        var rows = ScreenViews.Attachments(items.OfType<Dictionary<string, object?>>(), fileType.Key, request.Parameters.GetValueOrDefault("name"), request.Parameters.GetValueOrDefault("file"));
+        return (rows.Cast<object>().ToList(), rows.Count);
     }
 }
 

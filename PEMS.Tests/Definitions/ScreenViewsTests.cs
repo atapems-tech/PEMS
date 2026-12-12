@@ -483,4 +483,42 @@ public sealed class ScreenViewsTests
         Assert.Equal(["/view/file/owner", "/view/file/order", "/view/file/where/extension", "/view/pins/owner", "/view/pins/page", "/view/pins/x", "/view/pins/y", "/view/pins/note"],
             ScreenFields.PreviewReferences(new JsonObject { ["view"] = DocPreview() }).Select(r => r.Pointer));
     }
+
+    // ---- SCRUM-1294 (IB5): the files of a record (synthetic desk models)
+
+    private static JsonObject Files() => View("""{ "kind": "attachments", "model": "desk.file", "owner": "owner", "name": "title", "file": "content" }""");
+
+    [Fact]
+    public void Files_of_a_record_list_newest_first_with_preview_links()
+    {
+        var rows = new[]
+        {
+            Row(("id", 1), ("title", "Survey.pdf"), ("content", "m/desk/file/a1.pdf"), ("created-at", new DateTime(2026, 1, 5, 9, 0, 0))),
+            Row(("id", 2), ("title", null), ("content", "m/desk/file/b2.dwg"), ("created-at", new DateTime(2026, 2, 5, 9, 0, 0))),
+            Row(("id", 3), ("title", "Note"), ("content", null), ("created-at", new DateTime(2026, 2, 5, 9, 0, 0))),
+        };
+        var files = ScreenViews.Attachments(rows, "desk.file", "title", "content");
+        Assert.Equal([3, 2, 1], files.Select(f => (int)f["id"]!));   // newest first, the higher id first on the same time
+        Assert.Equal("/rf/desk.file.file?key=m%2Fdesk%2Ffile%2Fa1.pdf&id=1", (string?)files[2]["preview"]);
+        Assert.Equal("b2.dwg", (string?)files[1]["name"]);   // no title: the stored file's name
+        Assert.Null(files[0]["preview"]);   // no stored file, no link
+        Assert.Equal("desk.ticket/7", ScreenViews.OwnerOf("desk.ticket", 7));   // the owner value of a reference field (A8)
+    }
+
+    [Fact]
+    public void The_attachments_view_expands_to_a_related_table_of_its_source()
+    {
+        var instance = ScreenViews.Instance(Info(), "desk.ticket.files", Files());
+        Assert.Equal("def:related-table", (string?)instance["component"]);
+        Assert.Equal("/d/desk.ticket.files?f.id={{params.id|url}}", (string?)instance["inputs"]!["url"]);
+        Assert.Equal("{raw.preview}", (string?)instance["inputs"]!["columns"]![0]!["href"]);
+        var source = ScreenViews.Source(Info(), Files());
+        Assert.Equal(("model-view", "attachments", "desk.file", "owner", "content"), ((string?)source["provider"], (string?)source["parameters"]!["view"], (string?)source["parameters"]!["model"],
+            (string?)source["parameters"]!["owner"], (string?)source["parameters"]!["file"]));
+        Assert.Empty(Validate(new JsonObject { ["purpose"] = "custom", ["view"] = Files() }.ToJsonString()));
+        var errors = Validate("""{ "view": { "kind": "attachments", "model": "desk", "owner": "Owner" } }""").Select(e => e.Pointer).ToList();
+        Assert.Contains("/view/model", errors);
+        Assert.Contains("/view/owner", errors);
+        Assert.Equal(["/view/owner", "/view/name", "/view/file"], ScreenFields.PreviewReferences(new JsonObject { ["view"] = Files() }).Select(r => r.Pointer));
+    }
 }

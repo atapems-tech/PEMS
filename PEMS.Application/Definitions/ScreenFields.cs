@@ -249,6 +249,7 @@ public static class ScreenFields
         ["tree"] = new(["parent", "title"], [.. Shown, "parent", "filters", "height"]),
         ["org-chart"] = new(["parent", "title"], ["title", "subtitle", "badge", "parent", "filters", "filter", "summary"]),   // SCRUM-1294 IB8b: filter and summary (rows mode)
         ["preview"] = new(["file"], ["file", "pins", "save"]),   // SCRUM-1294 IB6b: the file of a record, its comment pins and their save
+        ["attachments"] = new(["model", "owner"], ["model", "owner", "name", "file"]),   // SCRUM-1294 IB5: the files of a record (a file model with a reference owner), newest first
     };
 
     /// <summary>SCRUM-1294: the view properties that name a field of the model itself (a move writes them, a board groups by them), never a path through a lookup.</summary>
@@ -328,6 +329,13 @@ public static class ScreenFields
             }
         }
         if (kindName == "preview") PreviewShape(v, errors);   // SCRUM-1294 IB6b
+        if (kindName == "attachments")   // SCRUM-1294 IB5
+        {
+            if (v["model"] is { } fileModel && !(Str(fileModel) is { } address && address.Split('.') is [var fileModule, var fileSlug] && Slug.IsValid(fileModule) && Slug.IsValid(fileSlug)))
+                errors.Add(new("/view/model", "wrong-type", "Def_Err_Type", "model is the address of the file model (module.model)."));
+            foreach (var name in new[] { "owner", "name", "file" })
+                if (v[name] is { } node && !Slug.IsValid(Str(node))) errors.Add(new("/view/" + name, "wrong-type", "Def_Err_Type", name + " is a field slug of the file model."));
+        }
         if (v["flags"] is { } flags && kind.Allowed.Contains("flags"))
         {
             if (flags is not JsonObject flagList) { errors.Add(new("/view/flags", "wrong-type", "Def_Err_Type", "flags is { overdue, conflict }.")); return; }
@@ -403,7 +411,14 @@ public static class ScreenFields
     /// <summary>SCRUM-1294 IB6b: the fields a preview names on its file and pin models: the model's address, the pointer and the field (a leading - of the order dropped).</summary>
     public static IEnumerable<(string ModelKey, string Pointer, string Path)> PreviewReferences(JsonObject screen)
     {
-        if (screen["view"] is not JsonObject view || Str(view["kind"]) != "preview") yield break;
+        if (screen["view"] is not JsonObject view) yield break;
+        if (Str(view["kind"]) == "attachments" && Str(view["model"]) is { } filesModel)   // SCRUM-1294 IB5: the owner, name and file fields of the file model
+        {
+            foreach (var name in new[] { "owner", "name", "file" })
+                if (Str(view[name]) is { } path) yield return (filesModel, "/view/" + name, path);
+            yield break;
+        }
+        if (Str(view["kind"]) != "preview") yield break;
         foreach (var (part, names) in PreviewFields)
         {
             if (view[part] is not JsonObject o || Str(o["model"]) is not { } model) continue;
