@@ -58,8 +58,10 @@ public sealed record ActionOutcome(bool Ok, TranslatableText? Message = null, IR
     public static ActionOutcome Refused(string field, TranslatableText error) => new(false, null, new Dictionary<string, TranslatableText> { [field] = error });
 }
 
-/// <summary>The rows a grid or a view asks of a data source (SCRUM-437): the standard grid query (paging, sorting, filters, quick search) already parsed, and who asks.</summary>
-public sealed record GridDataRequest(PEMS.Application.Grids.GridRequest Grid, string Culture, IReadOnlyCollection<string> Roles, string? UserName, IReadOnlyDictionary<string, string?> Parameters);
+/// <summary>The rows a grid or a view asks of a data source (SCRUM-437): the standard grid query (paging, sorting, filters, quick search) already parsed, and who asks.
+/// SCRUM-1302 (A13): <paramref name="Query"/> holds the request's own query values, for a provider that reads a value the grid query does not name (the parent of a tree level); null when none.</summary>
+public sealed record GridDataRequest(PEMS.Application.Grids.GridRequest Grid, string Culture, IReadOnlyCollection<string> Roles, string? UserName, IReadOnlyDictionary<string, string?> Parameters,
+    IReadOnlyDictionary<string, string?>? Query = null);
 
 /// <summary>A registered source of grid rows: reads through the product's services with the rights of the user (row-level rules included) and answers with items and the total.</summary>
 public interface IGridDataProvider
@@ -440,7 +442,8 @@ public enum DataStatus { Ok, NotFound, Forbidden, Invalid }
 /// </summary>
 public enum OptionsAccess { Allowed, Missing, Forbidden, NotOptions, NoProvider, ProviderForbidden, Denied }
 
-public sealed record DataResult(DataStatus Status, IReadOnlyList<object>? Items = null, int Total = 0, string? Error = null);
+/// <summary>SCRUM-1302 (A13): <paramref name="HasMore"/> is true when rows follow the page (a tree picker asks the next page then).</summary>
+public sealed record DataResult(DataStatus Status, IReadOnlyList<object>? Items = null, int Total = 0, string? Error = null, bool HasMore = false);
 
 /// <summary>Reads a grid data source definition: resolve, authorize (the definition's permission and the provider's roles), query with the standard grid request. Nothing is read for a user who may not.</summary>
 public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IGridDataProvider> providers)
@@ -480,14 +483,16 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
         if (providerKey is null || !_providers.TryGetValue(providerKey, out var provider)) return new DataResult(DataStatus.NotFound);
         if (!await AllowedAsync(key, root, provider, roles, ct)) return new DataResult(DataStatus.Forbidden);
 
+        var asked = query.ToList();
         PEMS.Application.Grids.GridRequest grid;
-        try { grid = PEMS.Application.Grids.GridRequest.FromQuery(query); }
+        try { grid = PEMS.Application.Grids.GridRequest.FromQuery(asked); }
         catch (PEMS.Application.Grids.GridQueryException ex) { return new DataResult(DataStatus.Invalid, Error: ex.Message); }
         var parameters = (root["parameters"] as JsonObject)?.ToDictionary(p => p.Key, p => (string?)DataSourceDefinitionKind.Str(p.Value) ?? p.Value?.ToJsonString(), StringComparer.Ordinal) ?? new Dictionary<string, string?>();
         try
         {
-            var (items, total) = await provider.QueryAsync(new GridDataRequest(grid, culture, roles, userName, parameters), ct);
-            return new DataResult(DataStatus.Ok, items, total);
+            var values = asked.GroupBy(q => q.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Last().Value, StringComparer.OrdinalIgnoreCase);   // SCRUM-1302 (A13)
+            var (items, total) = await provider.QueryAsync(new GridDataRequest(grid, culture, roles, userName, parameters, values), ct);
+            return new DataResult(DataStatus.Ok, items, total, HasMore: (long)grid.Page * grid.PageSize < total);
         }
         catch (PEMS.Application.Grids.GridQueryException ex) { return new DataResult(DataStatus.Invalid, Error: ex.Message); }
         catch (UnauthorizedAccessException) { return new DataResult(DataStatus.Forbidden); }

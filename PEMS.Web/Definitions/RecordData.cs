@@ -311,6 +311,14 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             else if (t["label"] is { } tl && (EntityJson.Str(tl) is not { } tln || !fields.Contains(tln)))
                 errors.Add(new("/tree/label", "not-exposed", "Def_Err_NotReadable", "The label of a tree is one of the fields."));
         }
+        if (parameters?["nodes"] is { } nodesNode)   // SCRUM-1302 (A13)
+        {
+            if (nodesNode is not JsonObject nodesObject || EntityJson.Str(nodesObject["parent"]) is not { } nodesParent || !fields.Contains(nodesParent))
+                errors.Add(new("/nodes/parent", "not-exposed", "Def_Err_NotReadable", "nodes names its parent lookup (parent), one of the fields."));
+            else if (nodesObject["label"] is { } nodesLabel && (EntityJson.Str(nodesLabel) is not { } nodesLabelName || !(fields.Contains(nodesLabelName) || nodesLabelName == "id")))
+                errors.Add(new("/nodes/label", "not-exposed", "Def_Err_NotReadable", "The label of the nodes is one of the fields or id."));
+            if (parameters?["tree"] is not null) errors.Add(new("/nodes", "overlap", "Def_Err_Overlap", "A source reads the whole tree in order (tree) or one level at a time (nodes), not both."));
+        }
         return errors;
     }
 
@@ -335,6 +343,14 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         filter.Fixed(JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, request.UserName);
         foreach (var f in request.Grid.Filters) filter.Column(f, open);
         filter.Search(request.Grid.Search, Names("search").Where(s => !hidden.Contains(s) && RecordFields.Of(type, s)!.IsText).ToList());
+        // SCRUM-1302 (A13): one level of a tree for the tree picker: the children of ?parentId= (none: the roots); a search of two characters or more is a flat list over the whole tree
+        var nodes = JsonNode.Parse(request.Parameters.GetValueOrDefault("nodes") ?? "null") as JsonObject;
+        var nodeParent = EntityJson.Str(nodes?["parent"]) is { } np && fields.Contains(np) ? np : null;
+        if (nodeParent is not null && request.Grid.Search is not { Length: >= 2 })
+        {
+            var parentId = request.Query?.GetValueOrDefault("parentId");
+            filter.Column(string.IsNullOrWhiteSpace(parentId) ? new GridFilter(nodeParent, "empty", "") : new GridFilter(nodeParent, "eq", parentId.Trim()), open);
+        }
 
         var sorts = request.Grid.Sort.Count > 0 ? request.Grid.Sort : Names("sort").Select(s => new GridSort(s.TrimStart('-'), s.StartsWith('-'))).ToList();
         var order = new List<string>();
@@ -349,7 +365,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         var from = $" FROM {RecordSql.Quoted(type.Key)}{filter.Sql}";
         var total = Convert.ToInt32(await RecordDb.ScalarAsync(db, "SELECT COUNT(*)" + from + ";", parameters, ct), CultureInfo.InvariantCulture);
         List<Dictionary<string, object?>> rows;
-        if (JsonNode.Parse(request.Parameters.GetValueOrDefault("tree") ?? "null") is JsonObject tree && EntityJson.Str(tree["parent"]) is { } parent && fields.Contains(parent))
+        if (nodeParent is null && JsonNode.Parse(request.Parameters.GetValueOrDefault("tree") ?? "null") is JsonObject tree && EntityJson.Str(tree["parent"]) is { } parent && fields.Contains(parent))
         {
             // SCRUM-1034: the whole hierarchy in tree order (at most MaxTreeRows), then the page of it
             var label = EntityJson.Str(tree["label"]) is { } l && fields.Contains(l) ? l : type.TitleField is { } tf && fields.Contains(tf) ? tf : "id";
@@ -384,7 +400,39 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
                 row["value"] = row.GetValueOrDefault(valueField ?? "id");
                 row["label"] = row.GetValueOrDefault(labelField ?? type.TitleField ?? "id");
             }
+        if (nodeParent is not null)
+        {
+            var nodeLabel = EntityJson.Str(nodes!["label"]) is { } nl && fields.Contains(nl) ? nl : type.TitleField is { } ntf && fields.Contains(ntf) ? ntf : "id";
+            await NodesAsync(db, type, request, rows, nodeParent, nodeLabel, ct);
+        }
         return (rows.Cast<object>().ToList(), total);
+    }
+
+    /// <summary>
+    /// SCRUM-1302 (A13): the node shape of the tree picker (pems-tree-select) on each row: <c>value</c> the id, <c>text</c> the label, <c>hasChildren</c> whether a row the reader may see (row access
+    /// and the fixed <c>where</c>) has it as its parent. One read for the page.
+    /// </summary>
+    private static async Task NodesAsync(PEMSDbContext db, RecordType type, GridDataRequest request, List<Dictionary<string, object?>> rows, string parent, string label, CancellationToken ct)
+    {
+        var ids = rows.Select(r => RecordLookups.Id(r.GetValueOrDefault("id"))).OfType<int>().ToList();
+        var withChildren = new HashSet<int>();
+        if (ids.Count > 0)
+        {
+            var parameters = new List<object?>();
+            var filter = new RecordFilter(type, parameters);
+            RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
+            filter.Fixed(JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, request.UserName);
+            var column = RecordSql.Column(type, parent);
+            filter.Add($"{column} IN ({string.Join(", ", ids.Select(i => filter.Param(i)))})");
+            foreach (var found in await RecordDb.RowsAsync(db, $"SELECT DISTINCT {column} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};", parameters, ["parent"], ct))
+                if (RecordLookups.Id(found.GetValueOrDefault("parent")) is int p) withChildren.Add(p);
+        }
+        foreach (var row in rows)
+        {
+            row["value"] = Convert.ToString(row.GetValueOrDefault("id"), CultureInfo.InvariantCulture);
+            row["text"] = Convert.ToString(row.GetValueOrDefault(label), CultureInfo.InvariantCulture) ?? "";
+            row["hasChildren"] = RecordLookups.Id(row.GetValueOrDefault("id")) is int id && withChildren.Contains(id);
+        }
     }
 }
 
