@@ -64,6 +64,9 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
     /// <summary>SCRUM-1287: the step leaves a responsible status, so the implicit separation of duties applies.</summary>
     public bool FromResponsible { get; init; }
 
+    /// <summary>SCRUM-1304 (E1-B5): record rules over the record (values, counts, lookups, settings) that refuse the step while one holds, with its message (<see cref="RecordRules"/>).</summary>
+    public IReadOnlyList<RecordRule> Guards { get; init; } = [];
+
     /// <summary>SCRUM-1304: the permission <c>m.x.&lt;transition&gt;</c> is checked on a responsible status too (the old RequiredPermission); without it only the candidates are checked there.</summary>
     public bool RequirePermission { get; init; }
 
@@ -116,6 +119,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
             {
                 ForbidInitiator = Flag(t["forbidInitiator"]), Start = Flag(t["start"]), FromResponsible = from.Any(f => statuses.Any(x => x.Slug == f && x.Responsible)),
                 RequirePermission = Flag(t["requirePermission"]),
+                Guards = RecordRules.Parse(t["guards"]) ?? [],
             });
         }
         return statuses.Count == 0 ? null : new ModelFlow(modelKey, KindChecks.Str(root["slug"]) ?? model, statuses, transitions);
@@ -313,7 +317,17 @@ public static class ModelFlows
             if (transition.FromResponsible && ModelFlowActors.MayAct(transition, parties.Task, parties.Actor, parties.Initiator) is { } candidate) return candidate;
             if (ModelFlowActors.Refusal(transition, parties) is { } sod) return sod;
         }
-        if (transition.Condition is not { Length: > 0 } condition) return FlowCheck.Yes;
+        if (transition.Condition is { Length: > 0 } condition && Unmet(condition, row, roles, userName) is { } unmet) return unmet;
+        // SCRUM-1304 (E1-B5): the guards, record rules over the record with the guards as its rules (RecordRules.CheckAsync); one that holds refuses the step with its message
+        if (transition.Guards.Count > 0
+            && await RecordRules.CheckAsync(services, services.GetRequiredService<PEMSDbContext>(), type with { Rules = transition.Guards }, row, ModelFlowActors.Employee(row.GetValueOrDefault("id")), userName, ct) is { } guard)
+            return new(false, true, RecordRules.MessageOf(guard));
+        return FlowCheck.Yes;
+    }
+
+    /// <summary>The refusal of a transition's condition over record and user, or null when it holds.</summary>
+    private static FlowCheck? Unmet(string condition, IReadOnlyDictionary<string, object?> row, IReadOnlyCollection<string> roles, string? userName)
+    {
         try
         {
             var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
@@ -322,7 +336,7 @@ public static class ModelFlows
                 ["user"] = new Dictionary<string, object?> { ["name"] = userName, ["roles"] = roles.ToList() },
             }, DateTime.Now);
             return ExpressionCompiler.Compile(condition, SlugWorkflowShape.ConditionRoots).EvaluateCondition(context)
-                ? FlowCheck.Yes
+                ? null
                 : new(false, true, Msg("The condition of this step does not hold yet.", "شرط این گام هنوز برقرار نیست."));
         }
         catch (ExpressionException) { return new(false, true, Msg("The condition of this step could not be worked out.", "شرط این گام قابل محاسبه نبود.")); }
