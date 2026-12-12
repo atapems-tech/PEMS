@@ -8,34 +8,11 @@
     "fa": "بانک شاخص: دسترسی"
   },
   "description": {
-    "en": "Permissions and roles of the indicator bank.",
-    "fa": "مجوزها و نقش‌های بانک شاخص."
+    "en": "Indicator bank: the roles and what each may do, through the permissions the indicators models derive (indicators.x.read, write, delete; indicators.dashboard.read). Grants of the old Indicators.View, Indicators.Edit and Indicators.Approve, to any role, are carried to them.",
+    "fa": "بانک شاخص: نقش‌ها و آنچه هر کدام می‌تواند، با مجوزهایی که مدل‌های بانک شاخص می‌سازند (indicators.x.read، write، delete و indicators.dashboard.read). دسترسی‌هایی که پیش‌تر با Indicators.View، Indicators.Edit و Indicators.Approve داده شده بود، به هر نقشی، به این مجوزها منتقل می‌شود."
   },
   "payload": {
     "module": "Indicators",
-    "permissions": [
-      {
-        "name": "Indicators.View",
-        "title": {
-          "en": "View indicators",
-          "fa": "مشاهده‌ی شاخص‌ها"
-        }
-      },
-      {
-        "name": "Indicators.Edit",
-        "title": {
-          "en": "Record indicator values",
-          "fa": "ثبت مقادیر شاخص"
-        }
-      },
-      {
-        "name": "Indicators.Approve",
-        "title": {
-          "en": "Approve indicators",
-          "fa": "تصویب شاخص‌ها"
-        }
-      }
-    ],
     "roles": [
       {
         "name": "Indicators.Owner",
@@ -54,26 +31,81 @@
     ],
     "grants": [
       {
-        "permission": "Indicators.View",
+        "permission": "indicators.indicator.read",
         "roles": [
           "Indicators.Owner",
           "Indicators.BankKeeper",
           "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "indicators.value.read",
+        "roles": [
+          "Indicators.Owner",
+          "Indicators.BankKeeper",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "indicators.dashboard.read",
+        "roles": [
+          "Indicators.Owner",
+          "Indicators.BankKeeper",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "indicators.indicator.write",
+        "roles": [
+          "Indicators.Owner",
+          "Indicators.BankKeeper",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "indicators.value.write",
+        "roles": [
+          "Indicators.Owner",
+          "Indicators.BankKeeper",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "indicators.indicator.delete",
+        "roles": [
+          "Indicators.BankKeeper",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "indicators.value.delete",
+        "roles": [
+          "Indicators.BankKeeper",
+          "SystemAdmin"
+        ]
+      }
+    ],
+    "replaces": [
+      {
+        "permission": "Indicators.View",
+        "by": [
+          "indicators.indicator.read",
+          "indicators.value.read",
+          "indicators.dashboard.read"
         ]
       },
       {
         "permission": "Indicators.Edit",
-        "roles": [
-          "Indicators.Owner",
-          "Indicators.BankKeeper",
-          "SystemAdmin"
+        "by": [
+          "indicators.indicator.write",
+          "indicators.value.write"
         ]
       },
       {
         "permission": "Indicators.Approve",
-        "roles": [
-          "Indicators.BankKeeper",
-          "SystemAdmin"
+        "by": [
+          "indicators.indicator.delete",
+          "indicators.value.delete"
         ]
       }
     ]
