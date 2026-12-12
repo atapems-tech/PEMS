@@ -1,0 +1,172 @@
+{
+  "kind": "model",
+  "key": "services.taxi-request",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست آژانس",
+    "en": "Taxi request"
+  },
+  "description": {
+    "en": "Taxi request. Converted from the record type services-taxi-request (SCRUM-1308): its table [mod].[services_taxi_request] moves to [services].[taxi-request] once, with every row.",
+    "fa": "درخواست آژانس. برگردانده از نوع رکورد services-taxi-request (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[taxi-request] می‌رود."
+  },
+  "payload": {
+    "titleField": "number",
+    "fields": [
+      {
+        "slug": "number",
+        "type": "text",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "TX-{jyyyy}-{seq:4}"
+      },
+      {
+        "slug": "request-date",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ درخواست",
+          "en": "Request date"
+        },
+        "default": "$now"
+      },
+      {
+        "slug": "for-person",
+        "type": "text",
+        "title": {
+          "fa": "برای شخص",
+          "en": "For person"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "requester",
+        "type": "user",
+        "title": {
+          "fa": "درخواست‌کننده",
+          "en": "Requester"
+        },
+        "default": "$user"
+      },
+      {
+        "slug": "out-origin",
+        "type": "text",
+        "title": {
+          "fa": "مبدأ رفت",
+          "en": "Outbound origin"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "out-destination",
+        "type": "text",
+        "title": {
+          "fa": "مقصد رفت",
+          "en": "Outbound destination"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "out-at",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان رفت",
+          "en": "Outbound time"
+        },
+        "required": true
+      },
+      {
+        "slug": "return-origin",
+        "type": "text",
+        "title": {
+          "fa": "مبدأ برگشت",
+          "en": "Return origin"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "return-destination",
+        "type": "text",
+        "title": {
+          "fa": "مقصد برگشت",
+          "en": "Return destination"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "return-at",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان برگشت",
+          "en": "Return time"
+        }
+      },
+      {
+        "slug": "notes",
+        "type": "text",
+        "title": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        }
+      }
+    ],
+    "workflow": "approval",
+    "rowAccess": {
+      "default": "all",
+      "rules": [
+        {
+          "roles": [
+            "Services.Requester"
+          ],
+          "where": {
+            "requester": "$user"
+          }
+        }
+      ]
+    },
+    "legacy": {
+      "recordType": "services-taxi-request",
+      "columns": {
+        "requestDate": "request-date",
+        "forPerson": "for-person",
+        "outOrigin": "out-origin",
+        "outDestination": "out-destination",
+        "outAt": "out-at",
+        "returnOrigin": "return-origin",
+        "returnDestination": "return-destination",
+        "returnAt": "return-at"
+      },
+      "views": [
+        {
+          "key": "services-taxi-request"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "kind": "model",
+  "key": "services.sport-registration",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت‌نام مسابقات و کلاس‌ها",
+    "en": "Contest and class registration"
+  },
+  "description": {
+    "en": "Contest and class registration. Converted from the record type services-sport-registration (SCRUM-1308): its table [mod].[services_sport_registration] moves to [services].[sport-registration] once, with every row.",
+    "fa": "ثبت‌نام مسابقات و کلاس‌ها. برگردانده از نوع رکورد services-sport-registration (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[sport-registration] می‌رود."
+  },
+  "payload": {
+    "titleField": "person-name",
+    "fields": [
+      {
+        "slug": "activity",
+        "type": "lookup",
+        "title": {
+          "fa": "فعالیت",
+          "en": "Activity"
+        },
+        "required": true,
+        "target": "services.sport-activity-plan"
+      },
+      {
+        "slug": "person-name",
+        "type": "text",
+        "title": {
+          "fa": "شرکت‌کننده",
+          "en": "Participant"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "discipline",
+        "type": "choice",
+        "title": {
+          "fa": "رشته",
+          "en": "Discipline"
+        },
+        "choices": [
+          {
+            "slug": "football",
+            "title": {
+              "fa": "فوتبال",
+              "en": "Football"
+            }
+          },
+          {
+            "slug": "futsal",
+            "title": {
+              "fa": "فوتسال",
+              "en": "Futsal"
+            }
+          },
+          {
+            "slug": "volleyball",
+            "title": {
+              "fa": "والیبال",
+              "en": "Volleyball"
+            }
+          },
+          {
+            "slug": "swimming",
+            "title": {
+              "fa": "شنا",
+              "en": "Swimming"
+            }
+          },
+          {
+            "slug": "table-tennis",
+            "title": {
+              "fa": "تنیس روی میز",
+              "en": "Table tennis"
+            }
+          },
+          {
+            "slug": "chess",
+            "title": {
+              "fa": "شطرنج",
+              "en": "Chess"
+            }
+          },
+          {
+            "slug": "fitness",
+            "title": {
+              "fa": "آمادگی جسمانی",
+              "en": "Fitness"
+            }
+          },
+          {
+            "slug": "mountaineering",
+            "title": {
+              "fa": "کوهنوردی",
+              "en": "Mountaineering"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "contact",
+        "type": "text",
+        "title": {
+          "fa": "شماره‌ی تماس",
+          "en": "Contact number"
+        },
+        "maxLength": 30
+      },
+      {
+        "slug": "companions",
+        "type": "number",
+        "title": {
+          "fa": "همراهان خانواده",
+          "en": "Family companions"
+        },
+        "default": 0,
+        "min": 0
+      },
+      {
+        "slug": "registered-by",
+        "type": "user",
+        "title": {
+          "fa": "ثبت‌کننده",
+          "en": "Registered by"
+        },
+        "default": "$user"
+      },
+      {
+        "slug": "accepted",
+        "type": "bool",
+        "title": {
+          "fa": "پذیرفته",
+          "en": "Accepted"
+        },
+        "default": false
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "maxLength": 400
+      }
+    ],
+    "rowAccess": {
+      "default": "all",
+      "rules": [
+        {
+          "roles": [
+            "Services.Requester"
+          ],
+          "where": {
+            "registered-by": "$user"
+          }
+        }
+      ]
+    },
+    "legacy": {
+      "recordType": "services-sport-registration",
+      "columns": {
+        "activityId": "activity",
+        "personName": "person-name",
+        "registeredBy": "registered-by"
+      },
+      "choices": [
+        {
+          "column": "disciplineId",
+          "field": "discipline",
+          "recordType": "services-sport-discipline",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "services-sport-registration",
+          "columns": {
+            "disciplineName": "discipline"
+          }
+        }
+      ]
+    }
+  }
+}

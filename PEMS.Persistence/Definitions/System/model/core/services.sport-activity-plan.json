@@ -1,0 +1,309 @@
+{
+  "kind": "model",
+  "key": "services.sport-activity-plan",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه و گزارش فعالیت ورزشی",
+    "en": "Sport activity plan and log"
+  },
+  "description": {
+    "en": "Sport activity plan and log. Converted from the record type services-sport-activity-plan (SCRUM-1308): its table [mod].[services_sport_activity_plan] moves to [services].[sport-activity-plan] once, with every row.",
+    "fa": "برنامه و گزارش فعالیت ورزشی. برگردانده از نوع رکورد services-sport-activity-plan (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[sport-activity-plan] می‌رود."
+  },
+  "payload": {
+    "titleField": "number",
+    "fields": [
+      {
+        "slug": "number",
+        "type": "text",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "maxLength": 30,
+        "numbering": "SP-{jyyyy}-{seq:4}"
+      },
+      {
+        "slug": "activity-date",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "required": true
+      },
+      {
+        "slug": "activity",
+        "type": "choice",
+        "title": {
+          "fa": "فعالیت",
+          "en": "Activity"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "morning",
+            "title": {
+              "fa": "ورزش صبحگاهی",
+              "en": "Morning exercise"
+            }
+          },
+          {
+            "slug": "contest",
+            "title": {
+              "fa": "مسابقه",
+              "en": "Contest"
+            }
+          },
+          {
+            "slug": "class",
+            "title": {
+              "fa": "کلاس",
+              "en": "Class"
+            }
+          },
+          {
+            "slug": "venue",
+            "title": {
+              "fa": "سانس اماکن",
+              "en": "Venue session"
+            }
+          },
+          {
+            "slug": "excursion",
+            "title": {
+              "fa": "اردو و گردش خانوادگی",
+              "en": "Family excursion"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "discipline",
+        "type": "choice",
+        "title": {
+          "fa": "رشته",
+          "en": "Discipline"
+        },
+        "choices": [
+          {
+            "slug": "football",
+            "title": {
+              "fa": "فوتبال",
+              "en": "Football"
+            }
+          },
+          {
+            "slug": "futsal",
+            "title": {
+              "fa": "فوتسال",
+              "en": "Futsal"
+            }
+          },
+          {
+            "slug": "volleyball",
+            "title": {
+              "fa": "والیبال",
+              "en": "Volleyball"
+            }
+          },
+          {
+            "slug": "swimming",
+            "title": {
+              "fa": "شنا",
+              "en": "Swimming"
+            }
+          },
+          {
+            "slug": "table-tennis",
+            "title": {
+              "fa": "تنیس روی میز",
+              "en": "Table tennis"
+            }
+          },
+          {
+            "slug": "chess",
+            "title": {
+              "fa": "شطرنج",
+              "en": "Chess"
+            }
+          },
+          {
+            "slug": "fitness",
+            "title": {
+              "fa": "آمادگی جسمانی",
+              "en": "Fitness"
+            }
+          },
+          {
+            "slug": "mountaineering",
+            "title": {
+              "fa": "کوهنوردی",
+              "en": "Mountaineering"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "venue",
+        "type": "choice",
+        "title": {
+          "fa": "مکان",
+          "en": "Venue"
+        },
+        "choices": [
+          {
+            "slug": "hall",
+            "title": {
+              "fa": "سالن ورزشی",
+              "en": "Sports hall"
+            }
+          },
+          {
+            "slug": "pool",
+            "title": {
+              "fa": "استخر",
+              "en": "Swimming pool"
+            }
+          },
+          {
+            "slug": "field",
+            "title": {
+              "fa": "زمین روباز",
+              "en": "Outdoor field"
+            }
+          },
+          {
+            "slug": "gym",
+            "title": {
+              "fa": "باشگاه بدنسازی",
+              "en": "Fitness gym"
+            }
+          },
+          {
+            "slug": "other",
+            "title": {
+              "fa": "سایر اماکن",
+              "en": "Other venue"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "occasion",
+        "type": "text",
+        "title": {
+          "fa": "مناسبت",
+          "en": "Occasion"
+        },
+        "maxLength": 150
+      },
+      {
+        "slug": "planned-participants",
+        "type": "number",
+        "title": {
+          "fa": "شرکت‌کننده‌ی پیش‌بینی‌شده",
+          "en": "Planned participants"
+        },
+        "min": 0
+      },
+      {
+        "slug": "planned-cost",
+        "type": "decimal",
+        "title": {
+          "fa": "هزینه‌ی پیش‌بینی‌شده",
+          "en": "Planned cost"
+        },
+        "precision": 18,
+        "scale": 0,
+        "min": 0
+      },
+      {
+        "slug": "participants",
+        "type": "number",
+        "title": {
+          "fa": "شرکت‌کننده (واقعی)",
+          "en": "Participants (actual)"
+        },
+        "min": 0
+      },
+      {
+        "slug": "cost",
+        "type": "decimal",
+        "title": {
+          "fa": "هزینه (واقعی)",
+          "en": "Cost (actual)"
+        },
+        "precision": 18,
+        "scale": 0,
+        "min": 0
+      },
+      {
+        "slug": "officer",
+        "type": "user",
+        "title": {
+          "fa": "مسئول ورزش",
+          "en": "Sport officer"
+        },
+        "default": "$user"
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "maxLength": 400
+      },
+      {
+        "slug": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        }
+      }
+    ],
+    "workflow": "approval",
+    "legacy": {
+      "recordType": "services-sport-activity-plan",
+      "columns": {
+        "activityDate": "activity-date",
+        "plannedParticipants": "planned-participants",
+        "plannedCost": "planned-cost"
+      },
+      "choices": [
+        {
+          "column": "activityId",
+          "field": "activity",
+          "recordType": "services-sport-activity",
+          "value": "code"
+        },
+        {
+          "column": "disciplineId",
+          "field": "discipline",
+          "recordType": "services-sport-discipline",
+          "value": "code"
+        },
+        {
+          "column": "venueId",
+          "field": "venue",
+          "recordType": "services-sport-venue",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "services-sport-activity-plan",
+          "columns": {
+            "activityName": "activity",
+            "disciplineName": "discipline",
+            "venueName": "venue"
+          }
+        }
+      ]
+    }
+  }
+}
