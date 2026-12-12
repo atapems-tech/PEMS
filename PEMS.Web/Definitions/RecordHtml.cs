@@ -82,6 +82,19 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
     /// <summary>The size limit when the definition names none, and the largest it may name (the letter editor's 10 MB).</summary>
     public const int MaxFileMb = 10;
 
+    /// <summary>
+    /// The derived action <c>m.x.image</c> of a model with a rich-text field with <c>images: true</c> (the field's <c>uploadUrl</c> is <c>/a/m.x.image</c>): this handler with the image
+    /// profile and the letter editor's 10 MB, gated by the model's write permission (only who may save the record adds a picture to it).
+    /// </summary>
+    public static JsonObject Definition(string module, string model) => new()
+    {
+        ["kind"] = "handler",
+        ["handler"] = HandlerKey,
+        ["permission"] = ModelRecords.Permission(module, model, "write"),
+        ["parameters"] = new JsonObject { ["upload"] = new JsonObject { ["profile"] = "image", ["maxFileMb"] = MaxFileMb } },
+        ["success"] = new JsonObject { ["en"] = "The picture was stored.", ["fa"] = "تصویر ذخیره شد." },
+    };
+
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
