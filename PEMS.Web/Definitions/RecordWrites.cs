@@ -72,6 +72,7 @@ public static class RecordWrites
     internal static async Task<ActionOutcome?> CreateRowAsync(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string? userName, IReadOnlyCollection<string> roles,
         Func<ActionOutcome?>? gate, ModelFlow? flow, JsonObject? parameters, bool rollups, CancellationToken ct)
     {
+        if (ReadOnly(type) is { } readOnly) return readOnly;   // SCRUM-1302 (A7)
         foreach (var step in CreateSteps(type, flow is not null))
         {
             var refused = step switch
@@ -103,6 +104,7 @@ public static class RecordWrites
     public static async Task<ActionOutcome?> UpdateAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> current, Dictionary<string, object?> changes,
         string? userName, CancellationToken ct, JsonObject? parameters = null, string? expectedVersion = null)
     {
+        if (ReadOnly(type) is { } readOnly) return readOnly;   // SCRUM-1302 (A7)
         var merged = new Dictionary<string, object?>(current, StringComparer.Ordinal);
         foreach (var step in UpdateSteps(type))
         {
@@ -361,6 +363,10 @@ public static class RecordWrites
     }
 
     /// <summary>The UPDATE of the changed fields with the stamps; the number of rows changed (0 when the row is gone).</summary>
+    /// <summary>SCRUM-1302 (A7): the refusal of any write to a model that adopts a dbo table read only (<c>adopt.write</c> false); null for every other type.</summary>
+    public static ActionOutcome? ReadOnly(RecordType type)
+        => type.Adopt is { Write: false } ? ActionOutcome.Refused(Msg("These records are read only here.", "این رکوردها در اینجا فقط‌خواندنی هستند.")) : null;
+
     /// <summary>SCRUM-1302 (A13): the bytes of a row version sent as hex text; null when it is not one.</summary>
     public static byte[]? Version(string? hex)
     {

@@ -142,6 +142,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// </summary>
     public string? Module { get; init; }
 
+    /// <summary>SCRUM-1302 (A7): the dbo table of a platform entity a model adopts (<see cref="ModelAdoption"/>); null for a model with a table of its own and for a record type.</summary>
+    public ModelAdoption? Adopt { get; init; }
+
     /// <summary>SCRUM-1258: a model of the redesign (see <see cref="Module"/>).</summary>
     public bool IsModel => Module is not null;
 
@@ -459,7 +462,9 @@ public static class RecordSql
     }
 
     /// <summary>The table of a record type key: <c>[mod].[key_with_underscores]</c>; SCRUM-1258: of a model address <c>m.x</c>, its table <c>[m].[x]</c> (<see cref="ModelSql.Table"/>).</summary>
-    public static string Quoted(string key) => IsModelKey(key, out var module, out var model) ? ModelSql.Table(module, model) : $"[{Schema}].[{TableName(key)}]";
+    public static string Quoted(string key) => IsModelKey(key, out var module, out var model)
+        ? ModelAdoptions.TableOf(key)?.Table ?? ModelSql.Table(module, model)   // SCRUM-1302 (A7): an adopted model reads the entity's dbo table
+        : $"[{Schema}].[{TableName(key)}]";
 
     /// <summary>SCRUM-1258: true when <paramref name="key"/> is the slug address of a model, <c>m.x</c> (two valid slugs); a record type key never has a dot.</summary>
     public static bool IsModelKey(string? key, out string module, out string model)
@@ -479,6 +484,8 @@ public static class RecordSql
     /// <summary>The column of a name a definition uses: a field keeps its name, a system column its Pascal-case name; anything else is refused. SCRUM-1258: in a model every name is a slug and so is its column.</summary>
     public static string Column(RecordType type, string name)
     {
+        if (type.Adopt is not null)   // SCRUM-1302 (A7): the column of the entity's property, as resolved from the EF metadata at start; unresolved or unmapped is refused (fail closed)
+            return ModelAdoptions.TableOf(type.Key)?.Columns.GetValueOrDefault(name) ?? throw new ArgumentException($"'{name}' is not a mapped column of the adopted model {type.Key}.", nameof(name));
         if (type.IsModel)
         {
             if (ModelSystemColumns.Contains(name, StringComparer.Ordinal) || (type.Field(name) is not null && Slug.IsValid(name))) return $"[{name}]";
@@ -696,6 +703,7 @@ public static class ModelRecords
         return new RecordType(Slug.Address(module, model), fields, titleField, read, write, write, Permission(module, model, "delete"), null, null)
         {
             Module = module,
+            Adopt = ModelAdoption.Parse(root["adopt"]),   // SCRUM-1302 (A7)
             RowAccess = RecordRowAccess.Parse(root["rowAccess"]),
             RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]),
             Rules = WithFilterRules(RecordRules.Parse(root["rules"]), fields, titles),   // SCRUM-1302: the rules of the cascading lookups after the model's own

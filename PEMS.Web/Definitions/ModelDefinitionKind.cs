@@ -12,13 +12,16 @@ namespace PEMS.Web.Definitions;
 /// SCRUM-1302 (E1-A9 part a): a lookup may point to a platform entity, <c>"target": "entity:Name"</c>, with <c>targetLabel</c>, the entity property that labels it.
 /// SCRUM-1302 (E1-A8): a lookup's <c>filter</c>, <c>{ "&lt;target-field&gt;": "&lt;own-field&gt;" }</c> (1 to 3): the looked-up row must match the record's own fields (a cascading lookup).
 /// </summary>
-public sealed class ModelDefinitionKind : IDefinitionKind
+public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefinitionKind
 {
+    /// <summary>SCRUM-1302 (A7): the catalog an <c>adopt</c> names its entity from (the platform's own when none is given).</summary>
+    private static readonly Lazy<EntityCatalog> PlatformCatalog = new(EntityCatalog.Default);
+
     public const string Kind = SlugKinds.Model;
 
     public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { "text", "number", "decimal", "date", "datetime", "bool", "user", "file", "choice", "status", "lookup" };
 
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy", "unique" };
+    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy", "unique", "adopt" };
     private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal)
         { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering", "filter", "targetLabel", "requireActive", "profile", "maxFileMb", "format", "images", "rank" };
     private static readonly HashSet<string> ChoiceProperties = new(StringComparer.Ordinal) { "slug", "title" };
@@ -131,6 +134,10 @@ public sealed class ModelDefinitionKind : IDefinitionKind
         RecordReminders.Validate(root["reminders"], parsed, errors);
         // SCRUM-1270: the rows each role sees (as a record type's rowAccess), and the record type the model was converted from (its table moves once, ModelSchemaApplier)
         RecordRowAccess.Validate(root["rowAccess"], parsed, errors);
+        // SCRUM-1302 (A7): a model may adopt a catalog entity's dbo table
+        if (root["adopt"] is not null)
+            ModelAdoptions.Validate(root, fields.OfType<JsonObject>().Where(f => Slug.IsValid(KindChecks.Str(f["slug"]))).GroupBy(f => KindChecks.Str(f["slug"])!, StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => KindChecks.Str(g.First()["type"]), StringComparer.Ordinal), catalog ?? PlatformCatalog.Value, errors);
         RecordTypeKind.ValidateUnique(root["unique"], parsed, errors);   // SCRUM-1284: the unique rules over several fields (system columns included), as a record type's
         ModelLegacy.Validate(root["legacy"], fields.OfType<JsonObject>().Select(f => (Slug: KindChecks.Str(f["slug"]), Type: KindChecks.Str(f["type"]))).Where(f => f.Slug is not null)
             .GroupBy(f => f.Slug!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Type, StringComparer.Ordinal), errors);
