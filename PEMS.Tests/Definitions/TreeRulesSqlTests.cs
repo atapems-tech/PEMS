@@ -24,4 +24,21 @@ public sealed class TreeRulesSqlTests
         Assert.False(moved.Ok);
         Assert.Equal("parent", Assert.Single(moved.FieldErrors!).Key);
     }
+
+    [Fact]
+    public async Task Moving_a_location_counts_the_levels_below_it()
+    {
+        // maxDepth 3: site > hall > room is full; moving hall (with room) under a second site's wing would make four levels
+        await using var h = await ModelSqlHarness.StartAsync(("location", Location.Replace("\"tree\": true,", "\"tree\": true, \"maxDepth\": 3,", StringComparison.Ordinal)));
+        var map = new JsonObject { ["name"] = "name", ["parent"] = "parent" };
+        var site = (await h.CreateAsync("location", map, Values(("name", "site"), ("parent", null)))).Returned!["id"];
+        var hall = (await h.CreateAsync("location", map, Values(("name", "hall"), ("parent", site)))).Returned!["id"];
+        Assert.True((await h.CreateAsync("location", map, Values(("name", "room"), ("parent", hall)))).Ok);
+        var other = (await h.CreateAsync("location", map, Values(("name", "other"), ("parent", null)))).Returned!["id"];
+        var wing = (await h.CreateAsync("location", map, Values(("name", "wing"), ("parent", other)))).Returned!["id"];
+        var deep = await h.UpdateAsync("location", new JsonObject { ["parent"] = "parent" }, Values(("id", hall), ("parent", wing)));
+        Assert.False(deep.Ok);
+        Assert.Equal("parent", Assert.Single(deep.FieldErrors!).Key);
+        Assert.True((await h.UpdateAsync("location", new JsonObject { ["parent"] = "parent" }, Values(("id", hall), ("parent", other)))).Ok);
+    }
 }

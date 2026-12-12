@@ -40,6 +40,24 @@ public sealed class TreeRulesTests
     }
 
     [Fact]
+    public void A_moved_subtree_counts_its_height()
+    {
+        // 1 > 2 > 3 > 4, and 5 alone: moving 2 (with 3 and 4 below it, height 3) under 5 makes 5 > 2 > 3 > 4, four levels
+        var children = new Dictionary<int, int[]> { [1] = [2], [2] = [3], [3] = [4] };
+        IEnumerable<int> ChildrenOf(int id) => children.GetValueOrDefault(id) ?? [];
+        Assert.Equal(3, TreeRules.Height(2, ChildrenOf, 10));
+        Assert.Equal(1, TreeRules.Height(4, ChildrenOf, 10));
+        Assert.Equal(4, TreeRules.Height(1, ChildrenOf, 10));
+        var below = TreeRules.Height(2, ChildrenOf, 4);
+        Assert.Null(TreeRules.WouldCycle(2, 5, id => id == 5 ? null : Parents.GetValueOrDefault(id), 4, below));
+        Assert.Equal(TreeProblem.TooDeep, TreeRules.WouldCycle(2, 5, id => id == 5 ? null : Parents.GetValueOrDefault(id), 3, below));
+        // the walk stops past the limit and does not count a loop in old data twice
+        Assert.Equal(3, TreeRules.Height(1, ChildrenOf, 2));
+        var loop = new Dictionary<int, int[]> { [1] = [2], [2] = [1] };
+        Assert.Equal(2, TreeRules.Height(1, id => loop.GetValueOrDefault(id) ?? [], 10));
+    }
+
+    [Fact]
     public void Tag_rules_answer_as_before()
     {
         var nodes = new Dictionary<int, TagTreeRules.Node>

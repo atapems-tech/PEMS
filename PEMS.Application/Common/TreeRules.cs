@@ -26,6 +26,29 @@ public static class TreeRules
         return (long)seen.Count + below > maxDepth ? TreeProblem.TooDeep : null;
     }
 
+    /// <summary>
+    /// SCRUM-1302 (A11): the height of the subtree under <paramref name="id"/> (the node alone = 1), read one level at a time: <paramref name="childrenOf"/> gives the children of every node of a
+    /// level. A node seen before (a loop in old data) is not counted again; the walk stops once the height passes <paramref name="limit"/> (it answers limit + 1 then).
+    /// </summary>
+    public static async ValueTask<int> HeightAsync(int id, Func<IReadOnlyList<int>, ValueTask<IReadOnlyList<int>>> childrenOf, int limit)
+    {
+        var seen = new HashSet<int> { id };
+        IReadOnlyList<int> level = [id];
+        var height = 1;
+        while (height <= limit)
+        {
+            var next = (await childrenOf(level)).Where(seen.Add).ToList();
+            if (next.Count == 0) return height;
+            height++;
+            level = next;
+        }
+        return height;
+    }
+
+    /// <summary>The same height over children already in memory.</summary>
+    public static int Height(int id, Func<int, IEnumerable<int>> childrenOf, int limit)
+        => HeightAsync(id, level => ValueTask.FromResult<IReadOnlyList<int>>(level.SelectMany(childrenOf).ToList()), limit).GetAwaiter().GetResult();
+
     /// <summary>The same check over parents already in memory.</summary>
     public static TreeProblem? WouldCycle(int? id, int? newParent, Func<int, int?> parentOf, int maxDepth, int below = 1)
         => WouldCycleAsync(id, newParent, node => ValueTask.FromResult(parentOf(node)), maxDepth, below).GetAwaiter().GetResult();
