@@ -237,7 +237,7 @@ public static class ScreenFields
     /// <summary>
     /// SCRUM-1294: the kinds of a screen's <c>view</c> (<c>"view": { "kind": "calendar", "date": "planned-start", ... }</c>), each expanded to an existing component (ScreenViews):
     /// board (kanban; <c>group</c>, a status field means the board of its workflow), calendar and timeline (<c>date</c>, with <c>end</c> and a calendar's <c>lane</c>), gantt (<c>date</c>),
-    /// cards, tree and org-chart (<c>parent</c>, a lookup to the same model, and <c>title</c>). The preview kind comes with IB6.
+    /// cards, tree and org-chart (<c>parent</c>, a lookup to the same model, and <c>title</c>), and preview (<c>file</c>, with <c>pins</c> and <c>save</c>: IB6b).
     /// </summary>
     public static readonly IReadOnlyDictionary<string, ViewKind> ViewKinds = new Dictionary<string, ViewKind>(StringComparer.Ordinal)
     {
@@ -248,6 +248,7 @@ public static class ScreenFields
         ["cards"] = new([], [.. Shown, "flags", "filters", "height", "pageSize"]),
         ["tree"] = new(["parent", "title"], [.. Shown, "parent", "filters", "height"]),
         ["org-chart"] = new(["parent", "title"], ["title", "subtitle", "badge", "parent", "filters", "filter", "summary"]),   // SCRUM-1294 IB8b: filter and summary (rows mode)
+        ["preview"] = new(["file"], ["file", "pins", "save"]),   // SCRUM-1294 IB6b: the file of a record, its comment pins and their save
     };
 
     /// <summary>SCRUM-1294: the view properties that name a field of the model itself (a move writes them, a board groups by them), never a path through a lookup.</summary>
@@ -326,6 +327,7 @@ public static class ScreenFields
                 }
             }
         }
+        if (kindName == "preview") PreviewShape(v, errors);   // SCRUM-1294 IB6b
         if (v["flags"] is { } flags && kind.Allowed.Contains("flags"))
         {
             if (flags is not JsonObject flagList) { errors.Add(new("/view/flags", "wrong-type", "Def_Err_Type", "flags is { overdue, conflict }.")); return; }
@@ -347,6 +349,68 @@ public static class ScreenFields
                     else errors.Add(new($"{at}/{part}", "unknown-property", "Def_Err_UnknownProperty", "conflict has overlap, start, end and except."));
                 }
             }
+        }
+    }
+
+    /// <summary>SCRUM-1294 IB6b: the properties of a preview's <c>file</c> and <c>pins</c> that name a field of their own model (checked against that model by ScreenFieldsCheck).</summary>
+    public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> PreviewFields = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
+    {
+        ["file"] = ["owner", "src", "order"],
+        ["pins"] = ["owner", "file", "page", "x", "y", "note"],
+    };
+
+    /// <summary>SCRUM-1294 IB6b: the permissions a preview's save takes: <c>owner-edit</c>, the write right of the record the file belongs to.</summary>
+    public static readonly IReadOnlyList<string> PreviewSavePermissions = ["owner-edit"];
+
+    private static void PreviewShape(JsonObject v, List<DefinitionFieldError> errors)
+    {
+        foreach (var (part, names) in PreviewFields)
+        {
+            var at = "/view/" + part;
+            if (v[part] is null) continue;   // file is required (Required), pins optional
+            if (v[part] is not JsonObject o) { errors.Add(new(at, "wrong-type", "Def_Err_Type", part + " is { model, owner, ... }.")); continue; }
+            if (Str(o["model"]) is not { } model || !(model.Split('.') is [var module, var slug] && Slug.IsValid(module) && Slug.IsValid(slug)))
+                errors.Add(new(at + "/model", "required", "Def_Err_Required", part + ".model is the address of a model (module.model)."));
+            foreach (var required in part == "file" ? new[] { "owner" } : new[] { "owner", "page", "x", "y" })
+                if (o[required] is null) errors.Add(new($"{at}/{required}", "required", "Def_Err_Required", $"{part} needs {required}."));
+            foreach (var (name, node) in o)
+            {
+                if (name == "model") continue;
+                if (names.Contains(name))
+                {
+                    var fieldSlug = Str(node) is { } text && name == "order" ? text.TrimStart('-') : Str(node);
+                    if (!Slug.IsValid(fieldSlug)) errors.Add(new($"{at}/{name}", "wrong-type", "Def_Err_Type", name + " is a field slug" + (name == "order" ? " (a leading - sorts down)." : ".")));
+                }
+                else if (part == "file" && name == "where")
+                {
+                    if (node is not JsonObject where || where.Any(w => !Slug.IsValid(w.Key) || w.Value is not JsonObject cond || cond.Count != 1 || cond.Single().Key is not ("eq" or "eq-ci" or "not")))
+                        errors.Add(new(at + "/where", "wrong-type", "Def_Err_Type", "where is { field: { \"eq\" | \"eq-ci\" | \"not\": value } }."));
+                }
+                else if (part == "pins" && name == "label") { if (Str(node) is null) errors.Add(new(at + "/label", "wrong-type", "Def_Err_Type", "label is a text with {field} places ({comment-no}: {comment-text}).")); }
+                else errors.Add(new($"{at}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"{part} has model, " + string.Join(", ", names) + (part == "file" ? " and where." : " and label.")));
+            }
+        }
+        if (v["save"] is { } save)
+        {
+            if (save is not JsonObject so) { errors.Add(new("/view/save", "wrong-type", "Def_Err_Type", "save is { permission, action }.")); return; }
+            foreach (var (name, node) in so)
+                if (name == "permission") { if (Str(node) is not { } p || !PreviewSavePermissions.Contains(p)) errors.Add(new("/view/save/permission", "wrong-type", "Def_Err_Type", "permission is owner-edit: the write right of the record the file belongs to.")); }
+                else if (name == "action") { if (Str(node) is not { Length: > 0 }) errors.Add(new("/view/save/action", "wrong-type", "Def_Err_Type", "action is the key of the action a pin is saved by.")); }
+                else errors.Add(new("/view/save/" + name, "unknown-property", "Def_Err_UnknownProperty", "save has permission and action."));
+        }
+    }
+
+    /// <summary>SCRUM-1294 IB6b: the fields a preview names on its file and pin models: the model's address, the pointer and the field (a leading - of the order dropped).</summary>
+    public static IEnumerable<(string ModelKey, string Pointer, string Path)> PreviewReferences(JsonObject screen)
+    {
+        if (screen["view"] is not JsonObject view || Str(view["kind"]) != "preview") yield break;
+        foreach (var (part, names) in PreviewFields)
+        {
+            if (view[part] is not JsonObject o || Str(o["model"]) is not { } model) continue;
+            foreach (var name in names)
+                if (Str(o[name]) is { } path) yield return (model, $"/view/{part}/{name}", name == "order" ? path.TrimStart('-') : path);
+            if (part == "file" && o["where"] is JsonObject where)
+                foreach (var (field, _) in where) yield return (model, "/view/file/where/" + field, field);
         }
     }
 

@@ -7,5 +7,6 @@ public static partial class EngineRegistrations
     {
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.ModelViewProvider>();   // SCRUM-1294 IB1b: the rows of a screen's view (version, allowed, flags)
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.WorkflowMoveAction>();   // SCRUM-1294 IB1b: a card dropped on a status takes the single transition there
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.EditorImageAction>();   // SCRUM-1294 IB7b: a picture of a rich-text field, stored as a letter picture
     }
 }
