@@ -20,7 +20,7 @@ public sealed class ModelDefinitionKind : IDefinitionKind
 
     private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy", "unique" };
     private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal)
-        { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering", "filter", "targetLabel" };
+        { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering", "filter", "targetLabel", "requireActive" };
     private static readonly HashSet<string> ChoiceProperties = new(StringComparer.Ordinal) { "slug", "title" };
     private static readonly HashSet<string> IndexProperties = new(StringComparer.Ordinal) { "fields", "unique" };
 
@@ -64,6 +64,9 @@ public sealed class ModelDefinitionKind : IDefinitionKind
             var entityTarget = type == "lookup" && RecordEntityLookups.EntityTarget.IsMatch(KindChecks.Str(f["target"]) ?? "");
             if (type == "lookup" && !entityTarget && !Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(f["target"]), out _, out _, out _))
                 errors.Add(new(at + "/target", "required", "Def_Err_Required", Both("A lookup names the model it points to as module.model (slugs), or a platform entity as entity:{Name}.", "فیلد ارجاعی مدل مقصد را به شکل module.model، یا موجودیت سامانه را به شکل entity:{Name} نام می‌برد.")));
+            // SCRUM-1302 (E1-A1): requireActive, a bool on a lookup to a model (the target row must exist and be active when the value is set or changed)
+            if (f["requireActive"] is { } requireActive && (type != "lookup" || entityTarget || requireActive is not JsonValue rav || !rav.TryGetValue<bool>(out _)))
+                errors.Add(new(at + "/requireActive", "wrong-type", "Def_Err_Type", Both("requireActive is true or false, on a lookup to a model.", "requireActive مقدار true یا false است، روی فیلد ارجاعی به یک مدل.")));
             if (entityTarget && f["targetLabel"] is null)
                 errors.Add(new(at + "/targetLabel", "required", "Def_Err_Required", Both("A lookup to a platform entity names the property that labels it (targetLabel).", "ارجاع به موجودیت سامانه ویژگی برچسب آن را نام می‌برد (targetLabel).")));
             else if (f["targetLabel"] is { } targetLabel && (!entityTarget || !RecordLookups.Label.IsMatch(KindChecks.Str(targetLabel) ?? "")))

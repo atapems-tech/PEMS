@@ -18,16 +18,20 @@ namespace PEMS.Web.Definitions;
 public static class RecordWrites
 {
     public const string Defaults = "defaults", InitialStatus = "initial-status", Compute = "compute", Required = "required", Gate = "gate", Rules = "rules", Unique = "unique",
-        Insert = "insert", History = "history", Rollups = "rollups", StatusGuard = "status-guard", RequiredChangedOnly = "required-changed-only", Update = "update";
+        Insert = "insert", History = "history", Rollups = "rollups", StatusGuard = "status-guard", RequiredChangedOnly = "required-changed-only", Update = "update",
+        LookupsExist = "lookups-exist";
 
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
 
     /// <summary>The steps of a create, in the engine's order; <see cref="History"/> (the start in the workflow history) only for a model with a workflow.</summary>
     public static IReadOnlyList<string> CreateSteps(RecordType type, bool hasFlow)
-        => [Defaults, InitialStatus, Compute, Required, Gate, Rules, Unique, Insert, .. (hasFlow ? new[] { History } : Array.Empty<string>()), Rollups];
+        => [Defaults, InitialStatus, Compute, Required, Gate, .. Integrity(type), Rules, Unique, Insert, .. (hasFlow ? new[] { History } : Array.Empty<string>()), Rollups];
 
-    /// <summary>The steps of an update, in the engine's order: required is checked for the changed fields only.</summary>
-    public static IReadOnlyList<string> UpdateSteps(RecordType type) => [StatusGuard, RequiredChangedOnly, Compute, Rules, Unique, Update, Rollups];
+    /// <summary>The steps of an update, in the engine's order: required is checked for the changed fields only, and so are the lookups that require an active row.</summary>
+    public static IReadOnlyList<string> UpdateSteps(RecordType type) => [StatusGuard, RequiredChangedOnly, .. Integrity(type), Compute, Rules, Unique, Update, Rollups];
+
+    /// <summary>SCRUM-1302 (E1-A1): the <see cref="LookupsExist"/> step, only for a type with a lookup that requires an active row (the others keep their steps).</summary>
+    private static string[] Integrity(RecordType type) => type.Fields.Any(f => f.RequireActive) ? [LookupsExist] : [];
 
     /// <summary>The steps after a workflow moved a record's status: the computed fields and the rollups follow; no save rule is checked (a move never ran them).</summary>
     public static IReadOnlyList<string> AfterStatusMoveSteps(RecordType type) => [Compute, Rollups];
@@ -63,6 +67,7 @@ public static class RecordWrites
                 Compute => await ComputeAsync(services, db, type, row, userName, ct),
                 Required => CheckRequired(type, parameters, row, onlyMapped: false),
                 Gate => gate?.Invoke(),
+                LookupsExist => await LookupsExistAsync(services, db, type, parameters, row, null, ct),
                 Rules => await RulesAsync(services, db, type, parameters, row, null, userName, ct),
                 Unique => await CheckUniqueAsync(db, type, parameters, row, null, userName, ct),
                 Insert => await InsertAsync(db, type, row, userName, ct),
@@ -94,6 +99,9 @@ public static class RecordWrites
                 case RequiredChangedOnly:
                     refused = CheckRequired(type, parameters, changes, onlyMapped: true);
                     if (refused is null) foreach (var (k, v) in changes) merged[k] = v;
+                    break;
+                case LookupsExist:
+                    refused = await LookupsExistAsync(services, db, type, parameters, changes, current, ct);
                     break;
                 case Compute:
                     refused = await ComputeAsync(services, db, type, merged, userName, ct);   // SCRUM-35: the computed fields follow the changed values
@@ -178,6 +186,40 @@ public static class RecordWrites
            && await ModelFlows.ForAsync(services, type, ct) is not null
             ? ActionOutcome.Refused(Msg("The status changes only through the steps of the workflow.", "وضعیت فقط با گام‌های گردش‌کار تغییر می‌کند."))
             : null;
+
+    /// <summary>
+    /// SCRUM-1302 (E1-A1, "parent exists and is active"): what is wrong with the value <paramref name="newValue"/> of the lookup <paramref name="field"/>, whose stored value is
+    /// <paramref name="oldValue"/> (null on create), when <paramref name="targetRow"/> is the row it points to (null when there is none): a field without <c>requireActive</c>, an empty value
+    /// (required's) and an unchanged one (a parent deactivated later is kept) have nothing wrong; a new value needs a row that exists and is active. Pure, so it is tested without a database.
+    /// </summary>
+    public static TranslatableText? LookupProblem(RecordField field, object? newValue, object? oldValue, IReadOnlyDictionary<string, object?>? targetRow)
+    {
+        if (!field.RequireActive || newValue is null or "" || RecordWriteAction.Same(newValue, oldValue)) return null;
+        if (targetRow is null) return Msg($"The row chosen for '{field.Name}' does not exist.", $"ردیف انتخاب‌شده برای «{field.Name}» وجود ندارد.");
+        return targetRow.GetValueOrDefault("is-active") is false ? Msg($"The row chosen for '{field.Name}' is not active.", $"ردیف انتخاب‌شده برای «{field.Name}» فعال نیست.") : null;
+    }
+
+    /// <summary>
+    /// The <see cref="LookupsExist"/> step: each lookup of <paramref name="row"/> that requires an active row and changed from <paramref name="current"/> (null on create) is read from its target
+    /// (<see cref="RecordFields.RowAsync"/>, as the rules' lookups); refused on the form field that carries it, else for the form.
+    /// </summary>
+    private static async Task<ActionOutcome?> LookupsExistAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters, IReadOnlyDictionary<string, object?> row,
+        IReadOnlyDictionary<string, object?>? current, CancellationToken ct)
+    {
+        var map = parameters?["map"] as JsonObject ?? [];
+        foreach (var field in type.Fields.Where(f => f.RequireActive && row.ContainsKey(f.Name)))
+        {
+            var value = row[field.Name];
+            var old = current?.GetValueOrDefault(field.Name);
+            if (LookupProblem(field, value, old, null) is null) continue;   // nothing to read: not set, or unchanged
+            var target = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(field.Target, ct);
+            var targetRow = target is not null && RecordLookups.Id(value) is { } targetId ? await RecordFields.RowAsync(db, target, targetId, ct) : null;
+            if (LookupProblem(field, value, old, targetRow) is not { } problem) continue;
+            var formField = map.FirstOrDefault(m => EntityJson.Str(m.Value) == field.Name).Key;
+            return formField is null ? ActionOutcome.Refused(problem) : ActionOutcome.Refused(formField, problem);
+        }
+        return null;
+    }
 
     /// <summary>
     /// The required fields (of the record type and of the action) that have no value; refused on the form field that carries it, else for the form. A numbered field (filled at insert, SCRUM-35)
