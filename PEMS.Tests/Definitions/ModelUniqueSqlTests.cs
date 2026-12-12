@@ -129,6 +129,7 @@ internal sealed class ModelSqlHarness : IAsyncDisposable
             .AddSingleton<IDefinitionStore>(new Store(_definitions))
             .AddSingleton<IDefinitionAccess>(new Access())
             .AddScoped<RecordTypeRegistry>()
+            .AddScoped<PEMS.Application.Interfaces.IRichTextSanitizerService, PEMS.Persistence.Services.RichTextSanitizerService>()   // SCRUM-1302 (A13): rich-text fields
             .BuildServiceProvider();
 
     public string Key(string model) => Slug.Address(Module, model);

@@ -694,12 +694,9 @@ public static class RecordSchemaApplier
             catch (DbException ex) { problems.Add($"record-type {type.Key}: {ex.Message}"); }
         }
         problems.AddRange(await CheckUsagesAsync(services.GetRequiredService<IDefinitionStore>(), types.Concat(models).ToList(), ct));   // SCRUM-1258: a data source or action may name a model m.x
-        // SCRUM-1006: a lookup to a platform entity names an entity of the catalog with a whole-number key
+        // SCRUM-1006: a lookup to a platform entity names an entity of the catalog with a whole-number key; SCRUM-1302 (E1-A9 part a): a model's too, and its targetLabel is readable
         if (services.GetService<EntityCatalog>() is { } catalog)
-            foreach (var t in types)
-                foreach (var f in t.Fields)
-                    if (f.Type == "lookup" && RecordEntityLookups.EntityName(f.Target) is { } entityName && RecordEntityLookups.Problem(catalog, entityName) is { } problem)
-                        problems.Add($"record-type {t.Key}: the field '{f.Name}': {problem}");
+            foreach (var t in types.Concat(models)) problems.AddRange(RecordEntityLookups.Problems(t, catalog));
         // SCRUM-1007: the settings and counted record types of the save rules exist and have the names the rules use
         var typesByKey = types.Concat(models).ToDictionary(t => t.Key, StringComparer.Ordinal);   // SCRUM-1260: a rule or rollup may name a model, a model's a record type
         foreach (var t in types.Concat(models)) problems.AddRange(RecordRules.Problems(t, typesByKey));
