@@ -339,4 +339,93 @@ public sealed class ModelViewsTests
         Assert.Equal(0, access.Calls);
         Assert.Null(ModelFlow.Parse("ticket", Workflow));
     }
+
+    // ---- SCRUM-1294 (IB1b): test 8, the model-view rows and the registration
+
+    [Fact]
+    public void A_workflow_move_with_an_old_version_is_refused_as_stale()
+    {
+        var loaded = ModelViews.Version(new byte[] { 0, 0, 0, 0, 0, 0, 0x07, 0xD1 });
+        var now = ModelViews.Version(new byte[] { 0, 0, 0, 0, 0, 0, 0x07, 0xD5 });
+        Assert.Equal("00000000000007D1", loaded);
+        Assert.True(ModelViews.IsStale(loaded, now));                         // the card was loaded before another change
+        Assert.False(ModelViews.IsStale(now, now));
+        Assert.False(ModelViews.IsStale(now!.ToLowerInvariant(), now));       // the same version in either case
+        Assert.False(ModelViews.IsStale(null, now));                          // a post without a version is left to the status compare-and-swap
+        Assert.True(ModelViews.IsStale(loaded, null));                        // the row has no version any more
+        Assert.Equal("The record was changed meanwhile; reload and try again.", En(ModelViews.Stale));
+        Assert.Equal("رکورد هم‌زمان تغییر کرد؛ دوباره بارگذاری کنید و دوباره تلاش کنید.", Fa(ModelViews.Stale));
+        Assert.Null(ModelViews.Version(null));
+    }
+
+    [Fact]
+    public void The_view_rows_are_the_model_grid_with_the_paths_the_view_shows()
+    {
+        var grid = (JsonObject)JsonNode.Parse("""
+            { "recordType": "desk.ticket", "fields": [ "title", "assigned-team", "status" ], "sort": [ "-created-at" ],
+              "lookups": [ { "name": "assigned-team_label", "field": "assigned-team", "label": "name" } ] }
+            """)!;
+        var parameters = ModelViews.GridParameters(grid, """[ "assigned-team.code", "assigned-team.code", "assigned-team.lead.name", "Bad Path" ]""");
+
+        Assert.Equal("desk.ticket", parameters["recordType"]);
+        Assert.Equal("""["-created-at"]""", parameters["sort"]);
+        var lookups = (JsonArray)JsonNode.Parse(parameters["lookups"]!)!;
+        Assert.Equal(["assigned-team_label", "assigned-team.code"], lookups.Select(l => (string?)l!["name"]));   // one more label column, once; a longer path is not read
+        Assert.Equal(("assigned-team", "code"), ((string?)lookups[1]!["field"], (string?)lookups[1]!["label"]));
+        Assert.Single((JsonArray)grid["lookups"]!);                            // the grid source itself is not changed
+        Assert.Equal(grid["lookups"]!.ToJsonString(), ModelViews.GridParameters(grid, null)["lookups"]);   // no path: the grid's own label columns
+    }
+
+    [Fact]
+    public void The_view_rows_carry_the_overdue_and_conflict_flags()
+    {
+        var d = Today.AddDays(3);
+        var rows = new[]
+        {
+            Order(1, 7, d.AddHours(8), d.AddHours(12)),
+            Order(2, 7, d.AddHours(11), d.AddHours(15)),
+            Order(3, 8, d.AddHours(8), d.AddHours(9)),
+        };
+        rows[2]["is-overdue"] = true;
+        var flags = JsonNode.Parse("""
+            { "overdue": "is-overdue", "conflict": { "overlap": "assigned-employee", "start": "planned-start", "end": "planned-finish", "except": { "status": [ "cancelled" ] } } }
+            """) as JsonObject;
+
+        var marks = ModelViews.Flags(rows, flags, null, Today)!;
+        Assert.Equal(["conflict"], marks[0]);
+        Assert.Equal(["conflict"], marks[1]);
+        Assert.Equal(["overdue"], marks[2]);
+        Assert.All(ModelViews.Flags(rows, flags, JsonNode.Parse("""{ "from": "+10d", "to": "+20d" }""") as JsonObject, Today)!.Take(2), m => Assert.Empty(m));   // outside the window: no conflict
+        Assert.Null(ModelViews.Flags(rows, null, null, Today));               // a view without flags gets none
+    }
+
+    [Fact]
+    public void The_provider_and_the_board_move_check_their_parameters()
+    {
+        var provider = new ModelViewProvider(null!);
+        Assert.Equal("model-view", provider.Key);
+        Assert.Empty(provider.ValidateParameters(JsonNode.Parse("""
+            { "recordType": "desk.ticket", "view": "calendar", "date": "planned-start", "end": "planned-finish", "subtitle": "assigned-team.name", "paths": [ "assigned-team.name" ],
+              "flags": { "overdue": "is-overdue", "conflict": { "overlap": "assigned-employee", "start": "planned-start", "end": "planned-finish" } }, "window": { "from": "-90d", "to": "+365d" } }
+            """) as JsonObject));
+        var errors = provider.ValidateParameters(JsonNode.Parse("""
+            { "recordType": "desk-ticket", "view": "map", "date": "Planned Start", "paths": "x", "flags": { "conflict": { "overlap": "e" } }, "window": { "from": "+5d", "to": "-5d" } }
+            """) as JsonObject);
+        Assert.Equal(["/recordType", "/view", "/date", "/paths", "/flags/conflict", "/window"], errors.Select(e => e.Pointer));
+
+        var move = new WorkflowMoveAction(null!);
+        Assert.Equal("workflow.move", move.Key);
+        Assert.Null(move.AllowedRoles);
+        Assert.Empty(move.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket" }""") as JsonObject));
+        Assert.Equal("/recordType", Assert.Single(move.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk-ticket" }""") as JsonObject)).Pointer);   // a record type keeps RecordWorkflow
+    }
+
+    [Fact]
+    public void The_components_register_the_view_rows_and_the_board_move()
+    {
+        var services = new ServiceCollection();
+        EngineRegistrations.AddModelEngines(services);
+        Assert.Single(services, d => d.ServiceType == typeof(IGridDataProvider) && d.ImplementationType == typeof(ModelViewProvider) && d.Lifetime == ServiceLifetime.Singleton);
+        Assert.Single(services, d => d.ServiceType == typeof(IActionHandler) && d.ImplementationType == typeof(WorkflowMoveAction) && d.Lifetime == ServiceLifetime.Singleton);
+    }
 }

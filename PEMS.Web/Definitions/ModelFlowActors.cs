@@ -1,8 +1,10 @@
 using System.Globalization;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using PEMS.Application.Expressions;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
+using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Web.Definitions;
 
@@ -13,8 +15,57 @@ namespace PEMS.Web.Definitions;
 // - Separation of duties, both rules of the old engine, comparing employee ids: the explicit one, a transition's forbidInitiator (WorkflowRuntimeService.cs:383), and the implicit one, every step
 //   that leaves a responsible status (:364). An actor without an employee or a record without an initiator employee is not checked by either (B2 adds the candidates and the no-employee rule).
 
+// SCRUM-1304 (E1-B2): responsible statuses, ported from the old engine (WorkflowRuntimeService.cs:359-366, 505-551; PartCatalogueWorkflow.cs:91-120):
+// - on every entry into a status (create, create-record, a move, a skip) a task row is written to [admin].[workflow-task] (role statuses too, as the old engine wrote a WorkflowInstanceStage for
+//   every stage); leaving a status closes its open task, in the same transaction;
+// - a responsible status resolves its actors once, on entry (the old hook's mapping over IEnterpriseActorResolver), and stores them as a snapshot in [admin].[workflow-candidate]; it is never
+//   resolved again while the status is open. Resolved: the task and its candidates. Skipped (NOT_APPLICABLE): the skip transition is taken, with a history row "auto-skip: <reason>", its effects
+//   run, and skips chain (at most 100). Failed (any other unusable result, or no resolver): the move that entered the status is refused and nothing is written;
+// - only a selected candidate of the open task may act (no role and no admin bypass); an actor with no employee is refused, and so is the initiator (the implicit separation of duties);
+// - a selected candidate passes row access for that record (ruling 3: the old workflow.execute applied none to the stage's candidates).
+
 /// <summary>The employees on both sides of a step: the actor's and the flow initiator's (null when the user or the start has none).</summary>
-public sealed record FlowParties(int? Actor, int? Initiator);
+public sealed record FlowParties(int? Actor, int? Initiator)
+{
+    /// <summary>SCRUM-1304: the record's open task with its candidates, read for a step that leaves a responsible status (null: none, or not read).</summary>
+    public FlowTask? Task { get; init; }
+}
+
+/// <summary>SCRUM-1304: one stored candidate of a task: the employee, whether the resolver selected them (only those act; the rest are kept for audit) and why.</summary>
+public sealed record FlowCandidate(int Employee, bool Selected, string? Reason);
+
+/// <summary>SCRUM-1304: one entry of a record into a status (a row of [admin].[workflow-task]), with its candidate snapshot (empty for a role status).</summary>
+public sealed record FlowTask(int Id, string Status, DateTime EnteredAt, IReadOnlyList<FlowCandidate> Candidates);
+
+public enum FlowResolutionKind { Resolved, Skipped, Failed }
+
+/// <summary>SCRUM-1304: the actors of a responsible status as the old hook maps the resolver's answer; <paramref name="Skip"/> is the transition a Skipped resolution takes.</summary>
+public sealed record FlowResolution(FlowResolutionKind Kind, string State, IReadOnlyList<FlowCandidate> Candidates, string? SkipReason = null, string? Details = null, string? Skip = null);
+
+/// <summary>SCRUM-1304: what an entry into a status does to the database, so that <see cref="ModelFlowActors.EnterAsync"/> is tested over a fake.</summary>
+/// <summary>SCRUM-1304 (E1-B11): one participant's vote on a vote status's open task.</summary>
+public sealed record VoteSlot(int Id, string Participant, string Decision, string? Who, DateTime? When);
+
+public interface IFlowEntry
+{
+    /// <summary>Resolves the actors of a responsible status (called once per entry).</summary>
+    Task<FlowResolution> ResolveAsync(FlowStatus status, CancellationToken ct);
+
+    /// <summary>Closes the open task of the status being left.</summary>
+    Task CloseAsync(string left, CancellationToken ct);
+
+    /// <summary>Writes the task of the status entered, with the candidates of a resolved responsible status (none for a role status).</summary>
+    Task OpenAsync(FlowStatus status, FlowResolution? resolution, CancellationToken ct);
+
+    /// <summary>SCRUM-1304 (E1-B11): the participants of a vote status (<c>role:</c>, <c>user:</c> or <c>employee:</c> and the name); none refuses the entry.</summary>
+    Task<IReadOnlyList<string>> VotersAsync(FlowStatus status, CancellationToken ct) => Task.FromResult<IReadOnlyList<string>>([]);
+
+    /// <summary>SCRUM-1304 (E1-B11): writes one pending vote per participant on the task just opened.</summary>
+    Task OpenVoteAsync(FlowStatus status, IReadOnlyList<string> voters, CancellationToken ct) => Task.CompletedTask;
+
+    /// <summary>Takes the skip transition of a Skipped status: the history row, the status move and the transition's effects; a refusal of an effect undoes the whole step.</summary>
+    Task<ActionOutcome?> SkipAsync(FlowStatus status, FlowTransition skip, string reason, CancellationToken ct);
+}
 
 /// <summary>SCRUM-1287: the actors of a model flow (see the file comment). The decisions are pure, so they are tested without a database.</summary>
 public static class ModelFlowActors
@@ -30,6 +81,88 @@ public static class ModelFlowActors
     /// <summary>The reason of the explicit rule, the old engine's text (WorkflowRuntimeService.cs:384).</summary>
     public static TranslatableText InitiatorMayNotTakeThisStep { get; } =
         Msg("Separation of duties: the workflow initiator cannot take this action.", "تفکیک وظایف: آغازکننده‌ی گردش‌کار نمی‌تواند این اقدام را انجام دهد.");
+
+    /// <summary>SCRUM-1304: an actor with no employee may not act on a responsible status, the old engine's text (WorkflowRuntimeService.cs:363).</summary>
+    public static TranslatableText KnownEmployeeOnly { get; } = Msg("You must be a known employee to act on this stage.", "برای اقدام روی این مرحله باید کارمند شناخته‌شده باشید.");
+
+    /// <summary>SCRUM-1304: the actor is no selected candidate of the open task, the old engine's text (WorkflowRuntimeService.cs:373).</summary>
+    public static TranslatableText NotACandidate { get; } = Msg("You do not have the role needed to act on the current stage of this workflow, or you have already acted.", "شما نقش لازم برای اقدام روی مرحله‌ی جاری این گردش‌کار را ندارید، یا قبلاً اقدام کرده‌اید.");
+
+    /// <summary>SCRUM-1304: the most skips one entry takes in a row (the old engine's guard, WorkflowRuntimeService.cs:507).</summary>
+    public const int MaxSkips = 100;
+
+    /// <summary>SCRUM-1304 (E1-B11): the state of a vote status with no participant.</summary>
+    public const string NoParticipants = "NO_PARTICIPANTS";
+
+    public static readonly TranslatableText NoVote = TranslatableText.Of(("en", "You have no vote on this step, or you have already voted."), ("fa", "در این گام رأی ندارید، یا قبلاً رأی داده‌اید."));
+
+    public const string VoteInsert = """
+        INSERT INTO [admin].[workflow-vote] ([task], [module], [model], [record], [status], [participant], [decision], [created-by]) VALUES (@p0, @p1, @p2, @p3, @p4, @p5, N'Pending', @p6);
+        """;
+
+    public const string VoteSelect = """
+        SELECT v.[id], v.[participant], v.[decision], v.[who], v.[when] FROM [admin].[workflow-vote] v JOIN [admin].[workflow-task] t ON t.[id] = v.[task]
+        WHERE t.[module] = @p0 AND t.[model] = @p1 AND t.[record] = @p2 AND t.[status] = @p3 AND t.[closed-at] IS NULL ORDER BY v.[id];
+        """;
+
+    public const string VoteCast = """
+        UPDATE [admin].[workflow-vote] SET [decision] = @p1, [comment] = @p2, [who] = @p3, [when] = SYSUTCDATETIME(), [updated-at] = SYSUTCDATETIME(), [updated-by] = @p3
+        WHERE [id] = @p0 AND [decision] = N'Pending';
+        """;
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B11): the pending vote <paramref name="userName"/> casts: the first pending participant it is (its role, its user name or its employee); null when it has none or has
+    /// already voted on this entry (a participant votes once).
+    /// </summary>
+    public static VoteSlot? Slot(IReadOnlyList<VoteSlot> slots, string? userName, IReadOnlyCollection<string> roles, int? employee)
+    {
+        if (userName is null || slots.Any(s => s.Decision != "Pending" && string.Equals(s.Who, userName, StringComparison.OrdinalIgnoreCase))) return null;
+        return slots.FirstOrDefault(s => s.Decision == "Pending" && (
+            s.Participant.StartsWith("role:", StringComparison.Ordinal) && roles.Contains(s.Participant[5..], StringComparer.OrdinalIgnoreCase)
+            || s.Participant.StartsWith("user:", StringComparison.Ordinal) && string.Equals(s.Participant[5..], userName, StringComparison.OrdinalIgnoreCase)
+            || employee is { } e && s.Participant == "employee:" + e.ToString(CultureInfo.InvariantCulture)));
+    }
+
+    /// <summary>SCRUM-1304 (E1-B11): the step the votes take (the vote's approve or reject), by the old rule (ApprovalOutcome.Decide on a parallel stage); null while they wait.</summary>
+    public static string? Next(FlowVote vote, IReadOnlyList<VoteSlot> slots)
+        => PEMS.WorkflowPlatform.Services.ApprovalOutcome.Decide(true, vote.OldStrategy, vote.Minimum, slots.Select(s => new PEMS.WorkflowPlatform.Services.ApprovalVote(s.Decision, s.When)).ToList()) switch
+        {
+            "Approve" => vote.Approve,
+            "Reject" => vote.Reject,
+            _ => null,
+        };
+
+    /// <summary>SCRUM-1304 (E1-B11): the votes of the open task of <paramref name="status"/>.</summary>
+    public static async Task<IReadOnlyList<VoteSlot>> SlotsAsync(PEMSDbContext db, RecordType type, int id, string status, CancellationToken ct)
+    {
+        RecordSql.IsModelKey(type.Key, out var module, out var model);
+        return (await RecordDb.RowsAsync(db, VoteSelect, [module, model, id, status], ["id", "participant", "decision", "who", "when"], ct))
+            .Select(r => new VoteSlot(Convert.ToInt32(r["id"], CultureInfo.InvariantCulture), r["participant"] as string ?? "", r["decision"] as string ?? "Pending", r["who"] as string, r["when"] as DateTime?))
+            .ToList();
+    }
+
+    /// <summary>SCRUM-1304 (E1-B10): the state of a function owner that refused (its reason is the details).</summary>
+    public const string FunctionRefused = "FUNCTION_REFUSED";
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B10): the owner of a status from its list: the first entry whose <c>when</c> holds over the record and the user (no <c>when</c> always holds; one that cannot be worked
+    /// out does not hold); null when none holds.
+    /// </summary>
+    public static FlowResponsible? Pick(IReadOnlyList<FlowResponsible> actors, IReadOnlyDictionary<string, object?> row, string? userName, IReadOnlyCollection<string> roles)
+    {
+        var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["record"] = row.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
+            ["user"] = new Dictionary<string, object?> { ["name"] = userName, ["roles"] = roles.ToList() },
+        }, DateTime.Now);
+        foreach (var actor in actors)
+        {
+            if (actor.When is not { Length: > 0 } when) return actor;
+            try { if (ExpressionCompiler.Compile(when, SlugWorkflowShape.ConditionRoots).EvaluateCondition(context)) return actor; }
+            catch (ExpressionException) { }
+        }
+        return null;
+    }
 
     /// <summary>The reason of the implicit rule on a responsible status, the old engine's text (WorkflowRuntimeService.cs:365).</summary>
     public static TranslatableText InitiatorMayNotActOnApproval { get; } =
@@ -111,6 +244,153 @@ public static class ModelFlowActors
     }
 
     /// <summary>The parties of a step on record <paramref name="id"/> by <paramref name="userName"/>.</summary>
-    public static async Task<FlowParties> PartiesAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, string? userName, CancellationToken ct)
-        => new(await EmployeeOfAsync(db, userName, ct), await InitiatorAsync(db, flow, type, id, ct));
+    /// <param name="withTask">SCRUM-1304: read the record's open task too (a step leaves a responsible status).</param>
+    public static async Task<FlowParties> PartiesAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, string? userName, CancellationToken ct, bool withTask = false)
+        => new(await EmployeeOfAsync(db, userName, ct), await InitiatorAsync(db, flow, type, id, ct)) { Task = withTask ? await OpenTaskAsync(db, type, id, ct) : null };
+
+    // ---- SCRUM-1304 (E1-B2): responsible statuses
+
+    /// <summary>
+    /// Whether the actor may take a step that leaves a responsible status, in the old engine's order (WorkflowRuntimeService.cs:359-366): an actor with no employee is refused; the initiator is
+    /// refused (offered, with the reason); then only a selected candidate of the open task of a status the step leaves may act: neither a role nor an admin passes. Null when the actor may.
+    /// </summary>
+    public static FlowCheck? MayAct(FlowTransition transition, FlowTask? openTask, int? actorEmployee, int? initiatorEmployee)
+    {
+        if (actorEmployee is not { } actor) return new(false, false, KnownEmployeeOnly);
+        if (Same(actor, initiatorEmployee)) return new(false, true, InitiatorMayNotActOnApproval);
+        return IsSelected(transition, openTask, actor) ? null : new(false, false, NotACandidate);
+    }
+
+    private static bool IsSelected(FlowTransition transition, FlowTask? openTask, int actor)
+        => openTask is not null && transition.From.Contains(openTask.Status, StringComparer.Ordinal) && openTask.Candidates.Any(c => c.Selected && c.Employee == actor);
+
+    /// <summary>The refusal of a Failed resolution, with the resolver's state.</summary>
+    public static TranslatableText NoOneCanTakeThisStep(string state) => Msg($"No one can take this step: {state}.", $"کسی نمی‌تواند این گام را بردارد: {state}.");
+
+    /// <summary>
+    /// The entry of a record into <paramref name="status"/>, leaving <paramref name="left"/> (null on create): the open task of the status left is closed, then a role status gets its task and a
+    /// responsible status is resolved once. Resolved: its task and candidates. Skipped: its skip transition is taken and the entry goes on in the status it reaches (at most <see cref="MaxSkips"/>).
+    /// Failed: the refusal, and the caller undoes the whole move. Null when the entry is done.
+    /// </summary>
+    public static async Task<ActionOutcome?> EnterAsync(ModelFlow flow, string? left, string status, IFlowEntry entry, CancellationToken ct)
+    {
+        if (left is not null) await entry.CloseAsync(left, ct);
+        for (var hop = 0; hop < MaxSkips; hop++)
+        {
+            if (flow.Status(status) is not { } s) return ActionOutcome.Refused(Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
+            if (s.Vote is not null)   // SCRUM-1304 (E1-B11): a vote status, its task and one pending vote per participant
+            {
+                var voters = await entry.VotersAsync(s, ct);
+                if (voters.Count == 0) return ActionOutcome.Refused(NoOneCanTakeThisStep(NoParticipants));
+                await entry.OpenAsync(s, null, ct);
+                await entry.OpenVoteAsync(s, voters, ct);
+                return null;
+            }
+            if (!s.Responsible) { await entry.OpenAsync(s, null, ct); return null; }
+            var resolution = await entry.ResolveAsync(s, ct);
+            switch (resolution.Kind)
+            {
+                case FlowResolutionKind.Failed:
+                    return ActionOutcome.Refused(NoOneCanTakeThisStep(resolution.State));
+                case FlowResolutionKind.Resolved:
+                    await entry.OpenAsync(s, resolution, ct);
+                    return null;
+            }
+            if (flow.Leaving(s.Slug, resolution.Skip ?? s.Actors.FirstOrDefault()?.Skip) is not { } skip)
+                return ActionOutcome.Refused(Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
+            if (await entry.SkipAsync(s, skip, resolution.SkipReason ?? "NotApplicable", ct) is { } refused) return refused;
+            status = skip.To;
+        }
+        return ActionOutcome.Refused(Msg("The automatic stage-skip loop exceeded its limit.", "حلقه‌ی Skip خودکار مراحل گردش‌کار از حد مجاز گذشت."));
+    }
+
+    /// <summary>The old hook's outcome as a model flow keeps it (the same Resolved, Skipped and Failed in both engines).</summary>
+    public static FlowResolution From(WorkflowActorResolutionOutcome outcome, string? skip) => new(
+        outcome.Kind switch { WorkflowActorResolutionKind.Resolved => FlowResolutionKind.Resolved, WorkflowActorResolutionKind.Skipped => FlowResolutionKind.Skipped, _ => FlowResolutionKind.Failed },
+        outcome.State, outcome.Candidates.Select(c => new FlowCandidate(c.EmployeeId, c.IsSelected, c.Reason)).ToList(), outcome.SkipReason, outcome.DetailsJson, skip);
+
+    /// <summary>The facts the resolver reads: <c>record.&lt;slug&gt;</c> of each field of the row, as the record facts provider gives them (RecordWorkflowFacts).</summary>
+    public static Dictionary<string, string?> Facts(RecordType type, IReadOnlyDictionary<string, object?> row)
+    {
+        var facts = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var f in type.Fields) facts["record." + f.Name] = row.GetValueOrDefault(f.Name) is { } v ? EntityJson.Show(RecordValues.Shown(v)) : null;
+        return facts;
+    }
+
+    public const string TaskInsert = """
+        IF OBJECT_ID(N'[admin].[workflow-task]', N'U') IS NOT NULL
+        INSERT INTO [admin].[workflow-task] ([module], [model], [record], [status], [entered-at], [state], [details], [created-by]) OUTPUT INSERTED.[id] VALUES (@p0, @p1, @p2, @p3, SYSUTCDATETIME(), @p4, @p5, @p6);
+        """;
+
+    public const string CandidateInsert = """
+        INSERT INTO [admin].[workflow-candidate] ([task], [employee], [selected], [reason], [created-by]) VALUES (@p0, @p1, @p2, @p3, @p4);
+        """;
+
+    public const string TaskClose = """
+        IF OBJECT_ID(N'[admin].[workflow-task]', N'U') IS NOT NULL
+        UPDATE [admin].[workflow-task] SET [closed-at] = SYSUTCDATETIME(), [updated-at] = SYSUTCDATETIME(), [updated-by] = @p4
+        WHERE [module] = @p0 AND [model] = @p1 AND [record] = @p2 AND [status] = @p3 AND [closed-at] IS NULL;
+        """;
+
+    public const string OpenTaskSelect = """
+        SELECT TOP (1) [id], [status], [entered-at] FROM [admin].[workflow-task] WHERE [module] = @p0 AND [model] = @p1 AND [record] = @p2 AND [closed-at] IS NULL ORDER BY [id] DESC;
+        """;
+
+    public const string CandidateSelect = """
+        SELECT [employee], [selected], [reason] FROM [admin].[workflow-candidate] WHERE [task] = @p0 ORDER BY [id];
+        """;
+
+    /// <summary>
+    /// The open task of one record with its candidates; null when there is none or the task tables are not made yet (<see cref="NotMadeYet"/>; every other database error propagates, so a step
+    /// on a responsible status fails closed).
+    /// </summary>
+    public static async Task<FlowTask?> OpenTaskAsync(PEMSDbContext db, RecordType type, int id, CancellationToken ct)
+    {
+        RecordSql.IsModelKey(type.Key, out var module, out var model);
+        try
+        {
+            if ((await RecordDb.RowsAsync(db, OpenTaskSelect, [module, model, id], ["id", "status", "entered-at"], ct)).FirstOrDefault() is not { } task
+                || Employee(task.GetValueOrDefault("id")) is not { } taskId)
+                return null;
+            var candidates = await RecordDb.RowsAsync(db, CandidateSelect, [taskId], ["employee", "selected", "reason"], ct);
+            return new FlowTask(taskId, task.GetValueOrDefault("status") as string ?? "", task.GetValueOrDefault("entered-at") is DateTime at ? at : default,
+                candidates.Where(c => Employee(c.GetValueOrDefault("employee")) is not null)
+                    .Select(c => new FlowCandidate(Employee(c.GetValueOrDefault("employee"))!.Value, Flag(c.GetValueOrDefault("selected")), c.GetValueOrDefault("reason") as string)).ToList());
+        }
+        catch (SqlException e) when (NotMadeYet(e.Number)) { return null; }
+    }
+
+    public const string OpenEntriesSelect = """
+        SELECT [entered-at] FROM [admin].[workflow-task] WHERE [module] = @p0 AND [model] = @p1 AND [record] = @p2 AND [status] = @p3 AND [closed-at] IS NULL;
+        """;
+
+    /// <summary>SCRUM-1304 (E1-B3): when the record entered <paramref name="status"/>, from its open tasks (UTC); empty when none or the task table is not made yet.</summary>
+    public static async Task<IReadOnlyList<DateTime>> OpenEntriesAsync(PEMSDbContext db, RecordType type, int id, string status, CancellationToken ct)
+    {
+        RecordSql.IsModelKey(type.Key, out var module, out var model);
+        try { return (await RecordDb.RowsAsync(db, OpenEntriesSelect, [module, model, id, status], ["entered-at"], ct)).Select(r => r.GetValueOrDefault("entered-at")).OfType<DateTime>().ToList(); }
+        catch (SqlException e) when (NotMadeYet(e.Number)) { return []; }
+    }
+
+    /// <summary>Ruling 3: whether <paramref name="userName"/> is a selected candidate of the record's open task, so that row access does not hide that record from them.</summary>
+    public static async Task<bool> IsSelectedCandidateAsync(PEMSDbContext db, RecordType type, int id, string? userName, CancellationToken ct)
+        => await EmployeeOfAsync(db, userName, ct) is { } actor && await OpenTaskAsync(db, type, id, ct) is { } task && task.Candidates.Any(c => c.Selected && c.Employee == actor);
+}
+
+/// <summary>
+/// SCRUM-1304 (E1-B2): publishing a model flow creates the platform responsibility rows of the owners its statuses declare (<see cref="PEMS.Persistence.Workflow.ResponsibilityRows"/>, the same
+/// rows the old applier ships); an existing row is the customer's and is kept. Problems are logged, the publish stands (as <see cref="ModelPermissionsOnPublish"/>).
+/// </summary>
+public sealed class ModelFlowResponsiblesOnPublish(IServiceProvider services) : PEMS.Application.Definitions.IDefinitionPublished
+{
+    public async Task PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default)
+    {
+        if (appKey != "core" || kind != PEMS.Application.Definitions.SlugKinds.Workflow || !RecordSql.IsModelKey(key, out _, out _)) return;
+        if (await services.GetRequiredService<PEMS.Application.Definitions.IDefinitionStore>().GetPublishedAsync(kind, key, appKey, ct) is not { } published) return;
+        try { await PEMS.Persistence.Workflow.ResponsibilityRows.EnsureAsync(services.GetRequiredService<PEMSDbContext>(), PEMS.Persistence.Workflow.ResponsibilityRows.OfModelFlow(published.PayloadJson), ct); }
+        catch (Exception ex) when (ex is DbUpdateException or InvalidOperationException or System.Data.Common.DbException)
+        {
+            services.GetService<ILoggerFactory>()?.CreateLogger("ModelFlowResponsibles").LogWarning(ex, "The responsibility rows of {Key} were not created.", key);
+        }
+    }
 }

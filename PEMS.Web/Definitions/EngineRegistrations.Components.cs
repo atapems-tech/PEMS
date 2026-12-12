@@ -1,0 +1,12 @@
+namespace PEMS.Web.Definitions;
+
+/// <summary>SCRUM-1294 (E2 stream E, components; G7 seam of SCRUM-1303): the registrations of the component engines, in the order IB1b, IB3b, IB7b.</summary>
+public static partial class EngineRegistrations
+{
+    static partial void AddComponents(IServiceCollection services)
+    {
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.ModelViewProvider>();   // SCRUM-1294 IB1b: the rows of a screen's view (version, allowed, flags)
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.WorkflowMoveAction>();   // SCRUM-1294 IB1b: a card dropped on a status takes the single transition there
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.EditorImageAction>();   // SCRUM-1294 IB7b: a picture of a rich-text field, stored as a letter picture
+    }
+}
