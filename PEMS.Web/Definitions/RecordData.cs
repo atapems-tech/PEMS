@@ -706,7 +706,8 @@ public static class RecordSchemaApplier
         // SCRUM-1007: the settings and counted record types of the save rules exist and have the names the rules use
         var typesByKey = types.Concat(models).ToDictionary(t => t.Key, StringComparer.Ordinal);   // SCRUM-1260: a rule or rollup may name a model, a model's a record type
         foreach (var t in types.Concat(models)) problems.AddRange(RecordRules.Problems(t, typesByKey));
-        foreach (var t in types.Concat(models)) problems.AddRange(RecordRowAccess.Problems(t, typesByKey));   // SCRUM-1302 (E1-A2): the member models of exists
+        foreach (var t in types.Concat(models)) problems.AddRange(RecordRowAccess.Problems(t, typesByKey));
+        foreach (var t in types.Concat(models)) problems.AddRange(RecordTrees.Problems(t));   // SCRUM-1302 (A11): a tree lookup points to its own model   // SCRUM-1302 (E1-A2): the member models of exists
         // SCRUM-35: the child record types of the rollup fields exist and point back; a rollup column just added is worked out for the rows the table has
         foreach (var t in types.Concat(models)) problems.AddRange(RecordRollups.Problems(t, typesByKey));
         foreach (var (t, names) in addedRollups)

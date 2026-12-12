@@ -82,6 +82,9 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// <summary>SCRUM-1302 (A8): the targets of a polymorphic reference (models m.x and platform entities entity:Name; <see cref="ModelReferences"/>); null for every other field.</summary>
     public IReadOnlyList<string>? Targets { get; init; }
 
+    /// <summary>SCRUM-1302 (A11): the most levels of a <c>tree</c> lookup (its parent field; <see cref="RecordTrees"/>); null for every other field.</summary>
+    public int? TreeDepth { get; init; }
+
     /// <summary>SCRUM-1302 (A13, E2 IB7): the format of a text field; <c>html</c> (<see cref="RecordHtml.Format"/>) is rich text, cleaned on every write (<see cref="RecordHtml.Clean(PEMS.Application.Interfaces.IRichTextSanitizerService, string?)"/>).</summary>
     public string? Format { get; init; }
 
@@ -698,6 +701,8 @@ public static class ModelRecords
                     RequireActive = type == "lookup" && f["requireActive"] is JsonValue ra && ra.TryGetValue<bool>(out var requireActive) && requireActive,   // SCRUM-1302 (E1-A1)
                     TargetLabel = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null || type == ModelReferences.Type ? EntityJson.Str(f["targetLabel"]) : null,   // SCRUM-1302 (E1-A9 part a, A8)
                     Targets = ModelReferences.TargetsOf(f),   // SCRUM-1302 (A8)
+                    TreeDepth = type == "lookup" && f["tree"] is JsonValue tv && tv.TryGetValue<bool>(out var tree) && tree
+                        ? (f["maxDepth"] is JsonValue dv && dv.TryGetValue<int>(out var depth) ? depth : RecordTrees.DefaultDepth) : null,   // SCRUM-1302 (A11)
                     // SCRUM-1302 (E1-A8): a cascading lookup (target field to own field); the own fields are checked below
                     Filter = type == "lookup" && f["filter"] is JsonObject filter
                         ? filter.Where(e => Slug.IsValid(e.Key) && Slug.IsValid(EntityJson.Str(e.Value)) && EntityJson.Str(e.Value) != slug).Take(ModelDefinitionKind.MaxFilters)
