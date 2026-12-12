@@ -49,7 +49,7 @@ public sealed class ModelFieldFormatsSqlTests
         var services = scope.ServiceProvider;
         var db = services.GetRequiredService<PEMSDbContext>();
         var type = (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(h.Key("ticket"), CancellationToken.None))!;
-        var current = (await RecordFields.RowAsync(db, type, id, CancellationToken.None))!;
+        var current = new Dictionary<string, object?>(StringComparer.Ordinal) { ["id"] = id, ["subject"] = "before", ["body"] = null, ["space"] = 1, ["rank"] = 1m, ["is-active"] = true };
 
         var stale = await RecordWrites.UpdateAsync(services, db, type, id, current, new() { ["subject"] = "after" }, "tester", CancellationToken.None, null, "0000000000000001");
         Assert.False(stale!.Ok);
