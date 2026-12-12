@@ -54,7 +54,7 @@ public sealed class ModelReferenceFieldTests
     [InlineData("desk.ticket/0")]
     [InlineData("desk.ticket/x")]
     public void A_value_whose_target_is_not_listed_is_refused(string value)
-        => Assert.IsType<EntityJson.NotConvertible>(RecordValues.Convert(Owner(), value, null));
+        => Assert.Equal("NotConvertible", RecordValues.Convert(Owner(), value, null)?.GetType().Name); // EntityJson is internal (pitfall 25)
 
     [Fact]
     public void Labels_are_read_once_per_target()
