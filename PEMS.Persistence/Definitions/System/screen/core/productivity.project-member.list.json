@@ -16,7 +16,8 @@
     "buttons": [
       "new",
       "export",
-      "edit"
+      "edit",
+      "toggle"
     ],
     "fields": [
       "project",

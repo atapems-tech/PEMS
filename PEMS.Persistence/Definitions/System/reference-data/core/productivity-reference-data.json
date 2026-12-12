@@ -8,8 +8,8 @@
     "en": "Productivity reference data"
   },
   "description": {
-    "fa": "مراحل پروژه و ردیف‌های نمونه‌ی این ماژول، در مدل‌های آن (SCRUM-1307، G-RD)؛ فهرست‌های مقادیر اکنون گزینه‌های خود مدل‌ها هستند (F8)",
-    "en": "The project stages and sample rows of this module, in its models (SCRUM-1307, G-RD); the value lists are now the models' own choices (F8)"
+    "fa": "مراحل پروژه، ردیف پیش‌فرض تنظیمات و ردیف‌های نمونه‌ی این ماژول، در مدل‌های آن (SCRUM-1307، G-RD)؛ ردیف‌های مدل‌های بدون فیلد یکتا با کلید ردیف (record-key)؛ فهرست‌های مقادیر اکنون گزینه‌های خود مدل‌ها هستند (F8)",
+    "en": "The project stages, the default settings row and the sample rows of this module, in its models (SCRUM-1307, G-RD); the rows of models with no unique field are keyed by record-key; the value lists are now the models' own choices (F8)"
   },
   "payload": {
     "lists": [
@@ -226,6 +226,36 @@
         ]
       },
       {
+        "key": "productivity-sample-g-members",
+        "list": "productivity-sample-g-members",
+        "recordType": "productivity.project-member",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-BP-1-M1",
+            "values": {
+              "project": "DEMO-BP-001",
+              "member": "demo.member2",
+              "role": "Analyst",
+              "unit": "Unit A",
+              "tool-choice": "x5why"
+            }
+          },
+          {
+            "key": "DEMO-BP-1-M2",
+            "values": {
+              "project": "DEMO-BP-001",
+              "member": "demo.member3",
+              "role": "Process mapper",
+              "unit": "Unit C",
+              "tool-choice": "vsm"
+            }
+          }
+        ]
+      },
+      {
         "key": "productivity-sample-h-savings",
         "list": "productivity-sample-h-savings",
         "recordType": "productivity.saving",
@@ -304,6 +334,34 @@
         ]
       },
       {
+        "key": "productivity-sample-k-program-steps",
+        "list": "productivity-sample-k-program-steps",
+        "recordType": "productivity.program-step",
+        "keyField": "record-key",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-TP-1-S1",
+            "values": {
+              "program": "DEMO-TP-01",
+              "kotter-step": "k4",
+              "activity": "Briefing sessions for all units",
+              "step-status": "done"
+            }
+          },
+          {
+            "key": "DEMO-TP-1-S2",
+            "values": {
+              "program": "DEMO-TP-01",
+              "kotter-step": "k6",
+              "activity": "Two pilot improvement projects",
+              "step-status": "running"
+            }
+          }
+        ]
+      },
+      {
         "key": "productivity-sample-l-readiness",
         "list": "productivity-sample-l-readiness",
         "recordType": "productivity.readiness",
@@ -344,6 +402,35 @@
               "subject": "Suggestion system and improvement projects",
               "criterion": "c5",
               "status": "completed"
+            }
+          }
+        ]
+      },
+      {
+        "key": "productivity-settings",
+        "list": "productivity-settings",
+        "recordType": "productivity.settings",
+        "keyField": "record-key",
+        "owner": "application",
+        "rows": [
+          {
+            "key": "DEFAULT",
+            "values": {
+              "title": "Default settings",
+              "title-fa": "تنظیمات پیش‌فرض",
+              "points-c1": 100,
+              "points-c2": 100,
+              "points-c3": 100,
+              "points-c4": 200,
+              "points-c5": 100,
+              "points-c6": 200,
+              "points-c7": 200,
+              "success-pct": 80,
+              "factor-confirmed": 1,
+              "factor-expert": 0.8,
+              "factor-assumed": 0.5,
+              "horizon-years": 3,
+              "gap-level": 2
             }
           }
         ]

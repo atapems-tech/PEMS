@@ -17,7 +17,8 @@
       "new",
       "export",
       "open",
-      "edit"
+      "edit",
+      "toggle"
     ],
     "fields": [
       "code",
