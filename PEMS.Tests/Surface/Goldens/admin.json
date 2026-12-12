@@ -970,6 +970,27 @@
               "en": "Role",
               "fa": "نقش"
             }
+          },
+          {
+            "field": "employee",
+            "header": {
+              "en": "Employee",
+              "fa": "کارمند"
+            }
+          },
+          {
+            "field": "legacy",
+            "header": {
+              "en": "Carried over from the old engine",
+              "fa": "منتقل‌شده از موتور قدیم"
+            }
+          },
+          {
+            "field": "action",
+            "header": {
+              "en": "Old action",
+              "fa": "اقدام قدیم"
+            }
           }
         ],
         "dataSource": "admin.workflow-history",
@@ -988,8 +1009,11 @@
       "kind": "action",
       "parameters": {
         "map": {
+          "action": "action",
           "comment": "comment",
+          "employee": "employee",
           "from-status": "from-status",
+          "legacy": "legacy",
           "model": "model",
           "module": "module",
           "record": "record",
@@ -1589,6 +1613,9 @@
           "to-status",
           "comment",
           "role",
+          "employee",
+          "legacy",
+          "action",
           "is-active",
           "created-at"
         ],
@@ -1601,7 +1628,8 @@
           "from-status",
           "to-status",
           "comment",
-          "role"
+          "role",
+          "action"
         ],
         "sort": [
           "-created-at"
@@ -6091,9 +6119,36 @@
         "from-status",
         "to-status",
         "comment",
-        "role"
+        "role",
+        "employee",
+        "legacy",
+        "action"
       ],
       "fields": {
+        "action": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Old action",
+            "fa": "اقدام قدیم"
+          },
+          "labelHidden": false,
+          "maxLength": 60,
+          "multiple": false,
+          "name": "action",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
         "comment": {
           "autoFocus": false,
           "columnToggles": false,
@@ -6118,6 +6173,29 @@
           "searchable": false,
           "slugFrozen": false
         },
+        "employee": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Employee",
+            "fa": "کارمند"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "employee",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
         "from-status": {
           "autoFocus": false,
           "columnToggles": false,
@@ -6131,6 +6209,29 @@
           "maxLength": 60,
           "multiple": false,
           "name": "from-status",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "legacy": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Carried over from the old engine",
+            "fa": "منتقل‌شده از موتور قدیم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "legacy",
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -6305,9 +6406,36 @@
         "from-status",
         "to-status",
         "comment",
-        "role"
+        "role",
+        "employee",
+        "legacy",
+        "action"
       ],
       "fields": {
+        "action": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Old action",
+            "fa": "اقدام قدیم"
+          },
+          "labelHidden": false,
+          "maxLength": 60,
+          "multiple": false,
+          "name": "action",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
         "comment": {
           "autoFocus": false,
           "columnToggles": false,
@@ -6332,6 +6460,29 @@
           "searchable": false,
           "slugFrozen": false
         },
+        "employee": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Employee",
+            "fa": "کارمند"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "employee",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
         "from-status": {
           "autoFocus": false,
           "columnToggles": false,
@@ -6345,6 +6496,29 @@
           "maxLength": 60,
           "multiple": false,
           "name": "from-status",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "legacy": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Carried over from the old engine",
+            "fa": "منتقل‌شده از موتور قدیم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "legacy",
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -9917,6 +10091,9 @@
             "to-status",
             "comment",
             "role",
+            "employee",
+            "legacy",
+            "action",
             "_actions"
           ],
           "columns": {
@@ -9978,6 +10155,23 @@
               "type": "actions",
               "width": 140
             },
+            "action": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Old action",
+                "fa": "اقدام قدیم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "action",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
             "comment": {
               "actions": [],
               "filterable": true,
@@ -9995,6 +10189,23 @@
               "type": "text",
               "width": 140
             },
+            "employee": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Employee",
+                "fa": "کارمند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "employee",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
             "from-status": {
               "actions": [],
               "filterable": true,
@@ -10010,6 +10221,23 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
+              "width": 140
+            },
+            "legacy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Carried over from the old engine",
+                "fa": "منتقل‌شده از موتور قدیم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "legacy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
               "width": 140
             },
             "model": {
@@ -10181,9 +10409,20 @@
             "from-status",
             "to-status",
             "comment",
-            "role"
+            "role",
+            "employee",
+            "legacy",
+            "action"
           ],
           "fields": {
+            "action": {
+              "key": "action",
+              "label": {
+                "en": "Old action",
+                "fa": "اقدام قدیم"
+              },
+              "type": "text"
+            },
             "comment": {
               "key": "comment",
               "label": {
@@ -10192,6 +10431,14 @@
               },
               "type": "text"
             },
+            "employee": {
+              "key": "employee",
+              "label": {
+                "en": "Employee",
+                "fa": "کارمند"
+              },
+              "type": "number"
+            },
             "from-status": {
               "key": "from-status",
               "label": {
@@ -10199,6 +10446,14 @@
                 "fa": "از وضعیت"
               },
               "type": "text"
+            },
+            "legacy": {
+              "key": "legacy",
+              "label": {
+                "en": "Carried over from the old engine",
+                "fa": "منتقل‌شده از موتور قدیم"
+              },
+              "type": "bool"
             },
             "model": {
               "key": "model",

@@ -152,6 +152,9 @@ public static class RecordRules
     /// <summary>Reads the settings rows and counts the rules need and returns the first rule the row breaks, or null. <paramref name="id"/> is the record's id (null while it is new).</summary>
     internal static async Task<RecordRule?> CheckAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row, int? id, string? userName, CancellationToken ct)
     {
+        // SCRUM-1302 (E1-A7, A11): a tree lookup's parent never sits under the record itself, and the chain stays within its depth
+        foreach (var parent in type.Fields.Where(f => f.TreeDepth is not null))
+            if (await RecordTrees.CheckAsync(db, type, parent, row, id, ct) is { } broken) return broken;
         if (type.Rules is not { Count: > 0 } rules) return null;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         var settings = await SettingsAsync(services, db, rules.Select(r => r.Settings), ct);

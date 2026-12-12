@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using PEMS.Application.Expressions;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
 using PEMS.WorkflowPlatform.Interfaces;
@@ -42,6 +43,9 @@ public enum FlowResolutionKind { Resolved, Skipped, Failed }
 public sealed record FlowResolution(FlowResolutionKind Kind, string State, IReadOnlyList<FlowCandidate> Candidates, string? SkipReason = null, string? Details = null, string? Skip = null);
 
 /// <summary>SCRUM-1304: what an entry into a status does to the database, so that <see cref="ModelFlowActors.EnterAsync"/> is tested over a fake.</summary>
+/// <summary>SCRUM-1304 (E1-B11): one participant's vote on a vote status's open task.</summary>
+public sealed record VoteSlot(int Id, string Participant, string Decision, string? Who, DateTime? When);
+
 public interface IFlowEntry
 {
     /// <summary>Resolves the actors of a responsible status (called once per entry).</summary>
@@ -52,6 +56,12 @@ public interface IFlowEntry
 
     /// <summary>Writes the task of the status entered, with the candidates of a resolved responsible status (none for a role status).</summary>
     Task OpenAsync(FlowStatus status, FlowResolution? resolution, CancellationToken ct);
+
+    /// <summary>SCRUM-1304 (E1-B11): the participants of a vote status (<c>role:</c>, <c>user:</c> or <c>employee:</c> and the name); none refuses the entry.</summary>
+    Task<IReadOnlyList<string>> VotersAsync(FlowStatus status, CancellationToken ct) => Task.FromResult<IReadOnlyList<string>>([]);
+
+    /// <summary>SCRUM-1304 (E1-B11): writes one pending vote per participant on the task just opened.</summary>
+    Task OpenVoteAsync(FlowStatus status, IReadOnlyList<string> voters, CancellationToken ct) => Task.CompletedTask;
 
     /// <summary>Takes the skip transition of a Skipped status: the history row, the status move and the transition's effects; a refusal of an effect undoes the whole step.</summary>
     Task<ActionOutcome?> SkipAsync(FlowStatus status, FlowTransition skip, string reason, CancellationToken ct);
@@ -80,6 +90,79 @@ public static class ModelFlowActors
 
     /// <summary>SCRUM-1304: the most skips one entry takes in a row (the old engine's guard, WorkflowRuntimeService.cs:507).</summary>
     public const int MaxSkips = 100;
+
+    /// <summary>SCRUM-1304 (E1-B11): the state of a vote status with no participant.</summary>
+    public const string NoParticipants = "NO_PARTICIPANTS";
+
+    public static readonly TranslatableText NoVote = TranslatableText.Of(("en", "You have no vote on this step, or you have already voted."), ("fa", "در این گام رأی ندارید، یا قبلاً رأی داده‌اید."));
+
+    public const string VoteInsert = """
+        INSERT INTO [admin].[workflow-vote] ([task], [module], [model], [record], [status], [participant], [decision], [created-by]) VALUES (@p0, @p1, @p2, @p3, @p4, @p5, N'Pending', @p6);
+        """;
+
+    public const string VoteSelect = """
+        SELECT v.[id], v.[participant], v.[decision], v.[who], v.[when] FROM [admin].[workflow-vote] v JOIN [admin].[workflow-task] t ON t.[id] = v.[task]
+        WHERE t.[module] = @p0 AND t.[model] = @p1 AND t.[record] = @p2 AND t.[status] = @p3 AND t.[closed-at] IS NULL ORDER BY v.[id];
+        """;
+
+    public const string VoteCast = """
+        UPDATE [admin].[workflow-vote] SET [decision] = @p1, [comment] = @p2, [who] = @p3, [when] = SYSUTCDATETIME(), [updated-at] = SYSUTCDATETIME(), [updated-by] = @p3
+        WHERE [id] = @p0 AND [decision] = N'Pending';
+        """;
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B11): the pending vote <paramref name="userName"/> casts: the first pending participant it is (its role, its user name or its employee); null when it has none or has
+    /// already voted on this entry (a participant votes once).
+    /// </summary>
+    public static VoteSlot? Slot(IReadOnlyList<VoteSlot> slots, string? userName, IReadOnlyCollection<string> roles, int? employee)
+    {
+        if (userName is null || slots.Any(s => s.Decision != "Pending" && string.Equals(s.Who, userName, StringComparison.OrdinalIgnoreCase))) return null;
+        return slots.FirstOrDefault(s => s.Decision == "Pending" && (
+            s.Participant.StartsWith("role:", StringComparison.Ordinal) && roles.Contains(s.Participant[5..], StringComparer.OrdinalIgnoreCase)
+            || s.Participant.StartsWith("user:", StringComparison.Ordinal) && string.Equals(s.Participant[5..], userName, StringComparison.OrdinalIgnoreCase)
+            || employee is { } e && s.Participant == "employee:" + e.ToString(CultureInfo.InvariantCulture)));
+    }
+
+    /// <summary>SCRUM-1304 (E1-B11): the step the votes take (the vote's approve or reject), by the old rule (ApprovalOutcome.Decide on a parallel stage); null while they wait.</summary>
+    public static string? Next(FlowVote vote, IReadOnlyList<VoteSlot> slots)
+        => PEMS.WorkflowPlatform.Services.ApprovalOutcome.Decide(true, vote.OldStrategy, vote.Minimum, slots.Select(s => new PEMS.WorkflowPlatform.Services.ApprovalVote(s.Decision, s.When)).ToList()) switch
+        {
+            "Approve" => vote.Approve,
+            "Reject" => vote.Reject,
+            _ => null,
+        };
+
+    /// <summary>SCRUM-1304 (E1-B11): the votes of the open task of <paramref name="status"/>.</summary>
+    public static async Task<IReadOnlyList<VoteSlot>> SlotsAsync(PEMSDbContext db, RecordType type, int id, string status, CancellationToken ct)
+    {
+        RecordSql.IsModelKey(type.Key, out var module, out var model);
+        return (await RecordDb.RowsAsync(db, VoteSelect, [module, model, id, status], ["id", "participant", "decision", "who", "when"], ct))
+            .Select(r => new VoteSlot(Convert.ToInt32(r["id"], CultureInfo.InvariantCulture), r["participant"] as string ?? "", r["decision"] as string ?? "Pending", r["who"] as string, r["when"] as DateTime?))
+            .ToList();
+    }
+
+    /// <summary>SCRUM-1304 (E1-B10): the state of a function owner that refused (its reason is the details).</summary>
+    public const string FunctionRefused = "FUNCTION_REFUSED";
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B10): the owner of a status from its list: the first entry whose <c>when</c> holds over the record and the user (no <c>when</c> always holds; one that cannot be worked
+    /// out does not hold); null when none holds.
+    /// </summary>
+    public static FlowResponsible? Pick(IReadOnlyList<FlowResponsible> actors, IReadOnlyDictionary<string, object?> row, string? userName, IReadOnlyCollection<string> roles)
+    {
+        var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["record"] = row.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
+            ["user"] = new Dictionary<string, object?> { ["name"] = userName, ["roles"] = roles.ToList() },
+        }, DateTime.Now);
+        foreach (var actor in actors)
+        {
+            if (actor.When is not { Length: > 0 } when) return actor;
+            try { if (ExpressionCompiler.Compile(when, SlugWorkflowShape.ConditionRoots).EvaluateCondition(context)) return actor; }
+            catch (ExpressionException) { }
+        }
+        return null;
+    }
 
     /// <summary>The reason of the implicit rule on a responsible status, the old engine's text (WorkflowRuntimeService.cs:365).</summary>
     public static TranslatableText InitiatorMayNotActOnApproval { get; } =
@@ -195,6 +278,14 @@ public static class ModelFlowActors
         for (var hop = 0; hop < MaxSkips; hop++)
         {
             if (flow.Status(status) is not { } s) return ActionOutcome.Refused(Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
+            if (s.Vote is not null)   // SCRUM-1304 (E1-B11): a vote status, its task and one pending vote per participant
+            {
+                var voters = await entry.VotersAsync(s, ct);
+                if (voters.Count == 0) return ActionOutcome.Refused(NoOneCanTakeThisStep(NoParticipants));
+                await entry.OpenAsync(s, null, ct);
+                await entry.OpenVoteAsync(s, voters, ct);
+                return null;
+            }
             if (!s.Responsible) { await entry.OpenAsync(s, null, ct); return null; }
             var resolution = await entry.ResolveAsync(s, ct);
             switch (resolution.Kind)

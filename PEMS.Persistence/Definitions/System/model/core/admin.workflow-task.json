@@ -12,6 +12,7 @@
     "en": "Each entry of a model record into a workflow status: model, record, status, when it entered, the state and details of the owner's resolution, and when it closed on leaving the status."
   },
   "payload": {
+    "system": true,
     "fields": [
       {
         "slug": "module",
