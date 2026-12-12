@@ -272,8 +272,8 @@ public static class EntityFlowCutover
         var columns = type.GetProperties().Select(p => p.GetColumnName(store)).OfType<string>().ToHashSet(StringComparer.Ordinal);
         var missing = new[] { map.Key, map.From, map.To, map.By, map.At, map.Comment }.OfType<string>().Where(c => !columns.Contains(c)).ToList();
         if (missing.Count > 0) return (null, $"legacy.histories: {map.Table} has no column {string.Join(", ", missing.Select(c => "'" + c + "'"))}.");
-        static string Col(string? c) => c is null ? "NULL" : "[" + c + "]";
-        return ($"SELECT {Col(map.Key)}, {Col(map.From)}, {Col(map.To)}, {Col(map.By)}, {Col(map.At)}, {Col(map.Comment)} FROM [{type.GetSchema() ?? "dbo"}].[{map.Table}]", null);
+        static string Col(string? c) => c is null ? "NULL" : "[" + c.Replace("]", "]]") + "]";
+        return ($"SELECT {Col(map.Key)}, {Col(map.From)}, {Col(map.To)}, {Col(map.By)}, {Col(map.At)}, {Col(map.Comment)} FROM {Col(type.GetSchema() ?? "dbo")}.{Col(map.Table)}", null);
     }
 
     /// <summary>A stored time as UTC: a value read from SQL Server (no kind) is the server's local time, as the services wrote it (<c>DateTime.Now</c>); the model history shows UTC.</summary>
@@ -348,6 +348,11 @@ public static class EntityFlowCutoverRun
             if (ModelFlow.Parse(published.Key, published.PayloadJson) is not { } flow || await registry.GetAsync(published.Key, ct) is not { } type || ModelFlow.StatusField(type) is null)
             {
                 problems.Add($"{published.Key}: the flow, its model or the model's status field is not published; the entity cut-over waits.");
+                continue;
+            }
+            if (type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is null)
+            {
+                problems.Add($"{type.Key}: the adopted table is not resolved (see the adoption problems); the entity cut-over waits.");
                 continue;
             }
             RecordSql.IsModelKey(type.Key, out var module, out var model);
