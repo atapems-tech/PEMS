@@ -72,20 +72,6 @@
           "fa": "اقدام ارتقا"
         },
         "multiline": true
-      },
-      {
-        "slug": "record-key",
-        "type": "text",
-        "title": {
-          "en": "Key",
-          "fa": "کلید"
-        },
-        "maxLength": 100,
-        "unique": true,
-        "help": {
-          "en": "The key of a row the product ships (reference data); empty for the rows users add.",
-          "fa": "کلید ردیفی که محصول می‌فرستد (داده‌ی مرجع)؛ برای ردیف‌هایی که کاربران می‌افزایند خالی است."
-        }
       }
     ],
     "legacy": {
