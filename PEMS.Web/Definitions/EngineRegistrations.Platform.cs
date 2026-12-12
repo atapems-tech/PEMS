@@ -5,5 +5,7 @@ public static partial class EngineRegistrations
 {
     static partial void AddPlatform(IServiceCollection services)
     {
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.ComputedGridProvider>();   // SCRUM-1303 (C5): the computed data source over the named queries
+        services.AddHostedService<PEMS.Web.Definitions.ComputedQueryStartCheck>();   // SCRUM-1303 (C5): two named queries with one name stop the start
     }
 }
