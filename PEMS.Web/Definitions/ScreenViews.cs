@@ -67,7 +67,7 @@ public static class ScreenViews
     }
 
     /// <summary>
-    /// The derived <c>view.move</c> action at the screen's key: day mode for a calendar (start, end, lane), range mode for a timeline and a gantt (start, end), lane mode for a board on a field
+    /// The derived <c>view.move</c> action at the screen's key: day mode for a calendar (start, end, lane), span mode for a timeline and a gantt (start, end), lane mode for a board on a field
     /// that is not a status (the group). Null when the view names its own mover, is read only, is a board on a status (workflow.move) or cannot move.
     /// </summary>
     public static JsonObject? MoveAction(ModelInfo model, JsonObject view)
@@ -81,7 +81,7 @@ public static class ScreenViews
             parameters["start"] = Str(view["date"]);
             if (Str(view["end"]) is { } end) parameters["end"] = end;
             if (kind == "calendar" && Str(view["lane"]) is { } lane) parameters["lane"] = lane;
-            parameters["mode"] = kind == "calendar" ? "day" : "range";
+            parameters["mode"] = kind == "calendar" ? "day" : "span";   // the modes of ModelViews.MoveSteps
         }
         return new JsonObject
         {
