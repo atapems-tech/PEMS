@@ -66,10 +66,9 @@ public sealed class ModelFlowGuardsSqlTests
         var hold = ModelRecords.Parse("docs", "hold", HoldPayload);
 
         var row = new Dictionary<string, object?>(StringComparer.Ordinal) { ["title"] = "Pump manual" };
-        ModelFlows.SetInitial(ModelFlow.Parse("docs.document", Workflow)!, document, row);
-        await RecordCreateAction.InsertAsync(db, document, row, "docs.writer", default);
+        Assert.Null(await RecordWrites.CreateAsync(services, db, document, row, "docs.writer", [], null, default));
         var id = Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
-        await RecordCreateAction.InsertAsync(db, hold, new Dictionary<string, object?>(StringComparer.Ordinal) { ["document"] = id, ["reason"] = "Under audit" }, "docs.writer", default);
+        Assert.Null(await RecordWrites.CreateAsync(services, db, hold, new Dictionary<string, object?>(StringComparer.Ordinal) { ["document"] = id, ["reason"] = "Under audit" }, "docs.writer", [], null, default));
 
         var held = await ModelFlows.MoveAsync(services, document, id, "issue", null, As("docs.controller"), default);
         Assert.Equal("The document has an active hold.", held.FormError!.Resolve(CultureInfo.GetCultureInfo("en")));
