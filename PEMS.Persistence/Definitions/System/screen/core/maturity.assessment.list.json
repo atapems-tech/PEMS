@@ -1,0 +1,123 @@
+{
+  "kind": "screen",
+  "key": "maturity.assessment.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maturity assessments",
+    "fa": "ارزیابی‌های بلوغ"
+  },
+  "description": {
+    "en": "List of maturity assessments (page definition)",
+    "fa": "فهرست ارزیابی‌های بلوغ (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "page": {
+      "layout": "list-page",
+      "permission": "maturity.assessment.read",
+      "template": "entity-list",
+      "args": {
+        "id": "maturity.assessment",
+        "url": "/d/maturity.assessment",
+        "idField": "id",
+        "viewsKey": "maturity.assessment",
+        "columns": [
+          {
+            "key": "code",
+            "header": {
+              "en": "Number",
+              "fa": "شماره"
+            },
+            "width": 180
+          },
+          {
+            "key": "process",
+            "header": {
+              "en": "Process",
+              "fa": "فرآیند"
+            },
+            "width": 180
+          },
+          {
+            "key": "period",
+            "header": {
+              "en": "Period",
+              "fa": "دوره"
+            },
+            "width": 180
+          },
+          {
+            "key": "assessor",
+            "header": {
+              "en": "Assessor",
+              "fa": "ارزیاب"
+            },
+            "width": 180
+          },
+          {
+            "key": "overall-level",
+            "header": {
+              "en": "Overall level",
+              "fa": "سطح کلی"
+            },
+            "width": 120,
+            "type": "number"
+          },
+          {
+            "key": "status_label",
+            "header": {
+              "en": "Status",
+              "fa": "وضعیت"
+            },
+            "width": 180,
+            "sortable": false,
+            "filterable": false
+          },
+          {
+            "key": "is-active",
+            "width": 90,
+            "type": "bool"
+          },
+          {
+            "key": "_actions",
+            "type": "actions",
+            "width": 260,
+            "sortable": false,
+            "filterable": false,
+            "actions": [
+              {
+                "key": "open",
+                "url": "/maturity/assessment/{id}",
+                "method": "get",
+                "permission": "maturity.assessment.read"
+              },
+              {
+                "key": "edit",
+                "url": "/maturity/assessment/{id}/edit",
+                "method": "get",
+                "permission": "maturity.assessment.write"
+              },
+              {
+                "key": "toggle",
+                "url": "/a/maturity.assessment.toggle",
+                "method": "post",
+                "confirm": {
+                  "en": "Change the status?",
+                  "fa": "وضعیت تغییر کند؟"
+                },
+                "permission": "maturity.assessment.write"
+              }
+            ]
+          }
+        ],
+        "newUrl": "/maturity/assessment/new",
+        "newLabel": {
+          "en": "New maturity assessment",
+          "fa": "ارزیابی بلوغ جدید"
+        },
+        "newPermission": "maturity.assessment.write"
+      }
+    }
+  }
+}

@@ -1,0 +1,238 @@
+{
+  "kind": "screen",
+  "key": "maturity.assessment.detail",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maturity assessment",
+    "fa": "ارزیابی بلوغ"
+  },
+  "description": {
+    "en": "Details of a maturity assessment (page definition)",
+    "fa": "جزئیات ارزیابی بلوغ (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "detail",
+    "page": {
+      "layout": "detail-page",
+      "regions": {
+        "content": [
+          {
+            "id": "record",
+            "component": "record-view",
+            "inputs": {
+              "id": "maturity-assessment-record",
+              "fields": [
+                {
+                  "key": "code",
+                  "label": {
+                    "en": "Number",
+                    "fa": "شماره"
+                  }
+                },
+                {
+                  "key": "process",
+                  "label": {
+                    "en": "Process",
+                    "fa": "فرآیند"
+                  }
+                },
+                {
+                  "key": "period",
+                  "label": {
+                    "en": "Period",
+                    "fa": "دوره"
+                  }
+                },
+                {
+                  "key": "assess-date",
+                  "label": {
+                    "en": "Date",
+                    "fa": "تاریخ"
+                  }
+                },
+                {
+                  "key": "assessor",
+                  "label": {
+                    "en": "Assessor",
+                    "fa": "ارزیاب"
+                  }
+                },
+                {
+                  "key": "approver",
+                  "label": {
+                    "en": "Approver",
+                    "fa": "تأییدکننده"
+                  }
+                },
+                {
+                  "key": "overall-level",
+                  "label": {
+                    "en": "Overall level",
+                    "fa": "سطح کلی"
+                  }
+                },
+                {
+                  "key": "status_label",
+                  "label": {
+                    "en": "Status",
+                    "fa": "وضعیت"
+                  }
+                }
+              ]
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/maturity.assessment",
+                "idField": "id",
+                "id": "{{params.id}}"
+              }
+            }
+          },
+          {
+            "id": "actions",
+            "component": "content-blocks",
+            "inputs": {
+              "id": "actions",
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/maturity/assessment/{{params.id}}/edit",
+                  "text": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  }
+                },
+                {
+                  "type": "link",
+                  "href": "/maturity/assessment",
+                  "text": {
+                    "en": "Back to the list",
+                    "fa": "بازگشت به فهرست"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "workflow",
+            "component": "def:entity-workflow",
+            "inputs": {
+              "id": "maturity-assessment-workflow",
+              "url": "/d/maturity.assessment.workflow?f.id={{params.id|url}}",
+              "action": "/a/maturity.assessment.transition",
+              "history": true
+            }
+          },
+          {
+            "id": "levels",
+            "component": "def:entity-chart",
+            "inputs": {
+              "url": "/d/maturity.row?f.assessment={{params.id|url}}",
+              "labelField": "sub-process",
+              "series": [
+                {
+                  "field": "current-level",
+                  "name": {
+                    "en": "Current level",
+                    "fa": "سطح فعلی"
+                  }
+                },
+                {
+                  "field": "target-level",
+                  "name": {
+                    "en": "Target level",
+                    "fa": "سطح هدف"
+                  }
+                }
+              ],
+              "kind": "bar",
+              "ariaLabel": {
+                "en": "Current and target maturity level by sub-process",
+                "fa": "سطح بلوغ فعلی و هدف به تفکیک زیرفرآیند"
+              },
+              "emptyText": {
+                "en": "No data yet",
+                "fa": "هنوز داده‌ای نیست"
+              }
+            }
+          },
+          {
+            "id": "level-mix",
+            "component": "def:entity-chart",
+            "inputs": {
+              "url": "/d/maturity.row.level-mix?f.assessment={{params.id|url}}",
+              "labelField": "current-level",
+              "series": [
+                {
+                  "field": "rows",
+                  "name": {
+                    "en": "Sub-processes",
+                    "fa": "زیرفرآیندها"
+                  }
+                }
+              ],
+              "kind": "donut",
+              "ariaLabel": {
+                "en": "Sub-processes of this assessment by current maturity level",
+                "fa": "زیرفرآیندهای این ارزیابی به تفکیک سطح بلوغ فعلی"
+              },
+              "emptyText": {
+                "en": "No data yet",
+                "fa": "هنوز داده‌ای نیست"
+              },
+              "sort": "current-level"
+            }
+          },
+          {
+            "id": "maturity-row",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "maturity-row",
+              "title": {
+                "en": "Sub-processes",
+                "fa": "زیرفرآیندها"
+              },
+              "url": "/d/maturity.row?f.assessment={{params.id|url}}",
+              "idField": "id",
+              "columns": [
+                {
+                  "key": "sub-process",
+                  "header": {
+                    "en": "Sub-process",
+                    "fa": "زیرفرآیند"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "current-level",
+                  "header": {
+                    "en": "Current level",
+                    "fa": "سطح فعلی"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "target-level",
+                  "header": {
+                    "en": "Target level",
+                    "fa": "سطح هدف"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "action",
+                  "header": {
+                    "en": "Action to rise",
+                    "fa": "اقدام ارتقا"
+                  },
+                  "width": 160
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

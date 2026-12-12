@@ -1,0 +1,27 @@
+{
+  "kind": "action",
+  "key": "maturity.criterion.toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Switch on or off: maturity criterion",
+    "fa": "فعال یا غیرفعال کردن: معیار بلوغ"
+  },
+  "description": {
+    "en": "The active switch of a row of maturity.criterion that its list offers (the old maturity-criterion-toggle, SCRUM-1309).",
+    "fa": "کلید فعال بودن یک ردیف maturity.criterion که فهرست آن پیشنهاد می‌کند (جایگزین maturity-criterion-toggle، SCRUM-1309)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "permission": "maturity.criterion.write",
+    "parameters": {
+      "recordType": "maturity.criterion"
+    },
+    "success": {
+      "en": "Status changed.",
+      "fa": "وضعیت تغییر کرد."
+    },
+    "redirect": "/maturity/criterion"
+  }
+}

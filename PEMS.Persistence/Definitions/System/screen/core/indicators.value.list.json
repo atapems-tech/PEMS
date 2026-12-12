@@ -1,0 +1,101 @@
+{
+  "kind": "screen",
+  "key": "indicators.value.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Indicator values",
+    "fa": "مقادیر شاخص"
+  },
+  "description": {
+    "en": "List of indicator values (page definition)",
+    "fa": "فهرست مقادیر شاخص (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "page": {
+      "layout": "list-page",
+      "permission": "indicators.value.read",
+      "template": "entity-list",
+      "args": {
+        "id": "indicators.value",
+        "url": "/d/indicators.value",
+        "idField": "id",
+        "viewsKey": "indicators.value",
+        "columns": [
+          {
+            "key": "indicator_label",
+            "header": {
+              "en": "Indicator",
+              "fa": "شاخص"
+            },
+            "width": 180,
+            "sortable": false,
+            "filterable": false
+          },
+          {
+            "key": "period",
+            "header": {
+              "en": "Period",
+              "fa": "دوره"
+            },
+            "width": 180
+          },
+          {
+            "key": "value",
+            "header": {
+              "en": "Value",
+              "fa": "مقدار"
+            },
+            "width": 120,
+            "type": "number"
+          },
+          {
+            "key": "entered-by",
+            "header": {
+              "en": "Entered by",
+              "fa": "ثبت‌کننده"
+            },
+            "width": 180
+          },
+          {
+            "key": "is-active",
+            "width": 90,
+            "type": "bool"
+          },
+          {
+            "key": "_actions",
+            "type": "actions",
+            "width": 260,
+            "sortable": false,
+            "filterable": false,
+            "actions": [
+              {
+                "key": "edit",
+                "url": "/indicators/value/{id}/edit",
+                "method": "get",
+                "permission": "indicators.value.write"
+              },
+              {
+                "key": "toggle",
+                "url": "/a/indicators.value.toggle",
+                "method": "post",
+                "confirm": {
+                  "en": "Change the status?",
+                  "fa": "وضعیت تغییر کند؟"
+                },
+                "permission": "indicators.value.write"
+              }
+            ]
+          }
+        ],
+        "newUrl": "/indicators/value/new",
+        "newLabel": {
+          "en": "New indicator value",
+          "fa": "مقدار شاخص جدید"
+        },
+        "newPermission": "indicators.value.write"
+      }
+    }
+  }
+}

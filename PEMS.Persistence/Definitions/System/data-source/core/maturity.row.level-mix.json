@@ -1,0 +1,35 @@
+{
+  "kind": "data-source",
+  "key": "maturity.row.level-mix",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sub-processes of one assessment by current level",
+    "fa": "زیرفرآیندهای یک ارزیابی به تفکیک سطح فعلی"
+  },
+  "description": {
+    "en": "Aggregate read over maturity.row (SCRUM-1309).",
+    "fa": "خواندن تجمیعی روی maturity.row (SCRUM-1309)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "permission": "maturity.row.read",
+    "parameters": {
+      "recordType": "maturity.row",
+      "groupBy": "current-level",
+      "measures": [
+        {
+          "name": "rows",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "is-active": true
+      },
+      "filterable": [
+        "assessment"
+      ]
+    }
+  }
+}

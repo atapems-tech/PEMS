@@ -1,0 +1,125 @@
+{
+  "kind": "screen",
+  "key": "indicators.indicator.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Indicator bank",
+    "fa": "بانک شاخص"
+  },
+  "description": {
+    "en": "List of indicator bank (page definition)",
+    "fa": "فهرست بانک شاخص (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "page": {
+      "layout": "list-page",
+      "permission": "indicators.indicator.read",
+      "template": "entity-list",
+      "args": {
+        "id": "indicators.indicator",
+        "url": "/d/indicators.indicator",
+        "idField": "id",
+        "viewsKey": "indicators.indicator",
+        "columns": [
+          {
+            "key": "code",
+            "header": {
+              "en": "Code",
+              "fa": "کد"
+            },
+            "width": 180
+          },
+          {
+            "key": "process",
+            "header": {
+              "en": "Process",
+              "fa": "فرآیند"
+            },
+            "width": 180
+          },
+          {
+            "key": "name",
+            "header": {
+              "en": "Indicator",
+              "fa": "شاخص"
+            },
+            "width": 180
+          },
+          {
+            "key": "period-choice_label",
+            "header": {
+              "en": "Period",
+              "fa": "دوره"
+            },
+            "width": 180,
+            "sortable": false,
+            "filterable": false
+          },
+          {
+            "key": "target",
+            "header": {
+              "en": "Target",
+              "fa": "هدف"
+            },
+            "width": 120,
+            "type": "number"
+          },
+          {
+            "key": "approval-choice_label",
+            "header": {
+              "en": "Approval",
+              "fa": "تصویب"
+            },
+            "width": 180,
+            "sortable": false,
+            "filterable": false
+          },
+          {
+            "key": "is-active",
+            "width": 90,
+            "type": "bool"
+          },
+          {
+            "key": "_actions",
+            "type": "actions",
+            "width": 260,
+            "sortable": false,
+            "filterable": false,
+            "actions": [
+              {
+                "key": "open",
+                "url": "/indicators/indicator/{id}",
+                "method": "get",
+                "permission": "indicators.indicator.read"
+              },
+              {
+                "key": "edit",
+                "url": "/indicators/indicator/{id}/edit",
+                "method": "get",
+                "permission": "indicators.indicator.write"
+              },
+              {
+                "key": "toggle",
+                "url": "/a/indicators.indicator.toggle",
+                "method": "post",
+                "confirm": {
+                  "en": "Change the status?",
+                  "fa": "وضعیت تغییر کند؟"
+                },
+                "permission": "indicators.indicator.write"
+              }
+            ]
+          }
+        ],
+        "newUrl": "/indicators/indicator/new",
+        "newLabel": {
+          "en": "New indicator",
+          "fa": "شاخص جدید"
+        },
+        "newPermission": "indicators.indicator.write"
+      }
+    }
+  }
+}

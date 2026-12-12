@@ -1,0 +1,94 @@
+{
+  "kind": "screen",
+  "key": "indicators.value.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New indicator value",
+    "fa": "مقدار شاخص جدید"
+  },
+  "description": {
+    "en": "New indicator value / Edit indicator value (one form, create and edit modes)",
+    "fa": "مقدار شاخص جدید / ویرایش مقدار شاخص (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "afterSave": "list",
+    "form": {
+      "id": "indicators.value.form",
+      "openIn": "dialog",
+      "columns": 2,
+      "fields": [
+        {
+          "name": "indicator",
+          "label": {
+            "en": "Indicator",
+            "fa": "شاخص"
+          },
+          "kind": "select",
+          "required": true,
+          "optionsFrom": "indicators.indicator.options"
+        },
+        {
+          "name": "period",
+          "label": {
+            "en": "Period",
+            "fa": "دوره"
+          },
+          "kind": "text",
+          "required": true,
+          "maxLength": 20
+        },
+        {
+          "name": "value",
+          "label": {
+            "en": "Value",
+            "fa": "مقدار"
+          },
+          "kind": "number",
+          "required": true
+        },
+        {
+          "name": "entered-by",
+          "label": {
+            "en": "Entered by",
+            "fa": "ثبت‌کننده"
+          },
+          "kind": "text",
+          "maxLength": 256
+        },
+        {
+          "name": "note",
+          "label": {
+            "en": "Note",
+            "fa": "توضیح"
+          },
+          "kind": "text",
+          "maxLength": 500
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "en": "New indicator value",
+            "fa": "مقدار شاخص جدید"
+          },
+          "submitLabel": {
+            "en": "Save",
+            "fa": "ثبت"
+          },
+          "actionKey": "indicators.value.save"
+        },
+        "edit": {
+          "title": {
+            "en": "Edit indicator value",
+            "fa": "ویرایش مقدار شاخص"
+          },
+          "actionKey": "indicators.value.save",
+          "warnOnLeave": true
+        }
+      },
+      "cancelUrl": "/indicators/value"
+    }
+  }
+}

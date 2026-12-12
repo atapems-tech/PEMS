@@ -1,0 +1,102 @@
+{
+  "kind": "screen",
+  "key": "maturity.row.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maturity rows",
+    "fa": "سطرهای ارزیابی بلوغ"
+  },
+  "description": {
+    "en": "List of maturity rows (page definition)",
+    "fa": "فهرست سطرهای ارزیابی بلوغ (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "page": {
+      "layout": "list-page",
+      "permission": "maturity.row.read",
+      "template": "entity-list",
+      "args": {
+        "id": "maturity.row",
+        "url": "/d/maturity.row",
+        "idField": "id",
+        "viewsKey": "maturity.row",
+        "columns": [
+          {
+            "key": "assessment_label",
+            "header": {
+              "en": "Assessment",
+              "fa": "ارزیابی"
+            },
+            "width": 180,
+            "sortable": false,
+            "filterable": false
+          },
+          {
+            "key": "sub-process",
+            "header": {
+              "en": "Sub-process",
+              "fa": "زیرفرآیند"
+            },
+            "width": 180
+          },
+          {
+            "key": "current-level",
+            "header": {
+              "en": "Current level",
+              "fa": "سطح فعلی"
+            },
+            "width": 120,
+            "type": "number"
+          },
+          {
+            "key": "target-level",
+            "header": {
+              "en": "Target level",
+              "fa": "سطح هدف"
+            },
+            "width": 120,
+            "type": "number"
+          },
+          {
+            "key": "is-active",
+            "width": 90,
+            "type": "bool"
+          },
+          {
+            "key": "_actions",
+            "type": "actions",
+            "width": 260,
+            "sortable": false,
+            "filterable": false,
+            "actions": [
+              {
+                "key": "edit",
+                "url": "/maturity/row/{id}/edit",
+                "method": "get",
+                "permission": "maturity.row.write"
+              },
+              {
+                "key": "toggle",
+                "url": "/a/maturity.row.toggle",
+                "method": "post",
+                "confirm": {
+                  "en": "Change the status?",
+                  "fa": "وضعیت تغییر کند؟"
+                },
+                "permission": "maturity.row.write"
+              }
+            ]
+          }
+        ],
+        "newUrl": "/maturity/row/new",
+        "newLabel": {
+          "en": "New maturity row",
+          "fa": "سطر ارزیابی بلوغ جدید"
+        },
+        "newPermission": "maturity.row.write"
+      }
+    }
+  }
+}

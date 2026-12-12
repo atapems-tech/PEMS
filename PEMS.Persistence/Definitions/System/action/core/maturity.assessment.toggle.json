@@ -1,0 +1,27 @@
+{
+  "kind": "action",
+  "key": "maturity.assessment.toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Switch on or off: maturity assessment",
+    "fa": "فعال یا غیرفعال کردن: ارزیابی بلوغ"
+  },
+  "description": {
+    "en": "The active switch of a row of maturity.assessment that its list offers (the old maturity-assessment-toggle, SCRUM-1309).",
+    "fa": "کلید فعال بودن یک ردیف maturity.assessment که فهرست آن پیشنهاد می‌کند (جایگزین maturity-assessment-toggle، SCRUM-1309)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "permission": "maturity.assessment.write",
+    "parameters": {
+      "recordType": "maturity.assessment"
+    },
+    "success": {
+      "en": "Status changed.",
+      "fa": "وضعیت تغییر کرد."
+    },
+    "redirect": "/maturity/assessment"
+  }
+}
