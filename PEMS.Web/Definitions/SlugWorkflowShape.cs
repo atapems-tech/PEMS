@@ -27,7 +27,7 @@ public static class SlugWorkflowShape
     public static readonly string[] ConditionRoots = ["record", "user"];
 
     // SCRUM-1287: legacy is the map of a flow converted from an old workflow (its content is the cut-over's keyed check)
-    private static readonly HashSet<string> Root = new(StringComparer.Ordinal) { "slug", "model", "statuses", "transitions", "legacy" };
+    private static readonly HashSet<string> Root = new(StringComparer.Ordinal) { "slug", "model", "statuses", "transitions", "legacy", "timers" };   // SCRUM-1304 B12: timers
     // SCRUM-1304 (E1-B2): responsible (the owner of the status as the old responsibility stage has it; only its candidates act)
     private static readonly HashSet<string> Status = new(StringComparer.Ordinal) { "slug", "title", "initial", "final", "retired", "responsible", "slaHours", "escalationRole", "vote" };   // SCRUM-1304 B3: the SLA; B11: vote
     // SCRUM-1287: forbidInitiator (separation of duties, the old ForbidInitiator) and start (the step starts the flow again; its actor becomes the initiator)
@@ -138,6 +138,7 @@ public static class SlugWorkflowShape
         foreach (var (status, skip, at) in skips)
             if (!leaves.TryGetValue(skip, out var from) || !from.Contains(status, StringComparer.Ordinal))
                 errors.Add(new(at, "unknown-transition", "Def_Err_UnknownField", $"skip is the slug of a transition that leaves the status '{status}'."));
+        if (root["timers"] is { } timers) Timers(timers, statuses, leaves, errors);   // SCRUM-1304 (E1-B12)
         foreach (var (status, step, at) in voteSteps)   // SCRUM-1304 (E1-B11)
             if (!leaves.TryGetValue(step, out var from) || !from.Contains(status, StringComparer.Ordinal))
                 errors.Add(new(at, "unknown-transition", "Def_Err_UnknownField", $"approve and reject are slugs of transitions that leave the status '{status}'."));
@@ -174,6 +175,45 @@ public static class SlugWorkflowShape
         if (KindChecks.Str(r["skip"]) is not { Length: > 0 } skip)
             errors.Add(new(at + "/skip", "required", "Def_Err_Required", "skip names the transition taken when no one is responsible here (the old stage's Approve); it leaves this status."));
         else skips.Add((status, skip, at + "/skip"));
+    }
+
+    private static readonly HashSet<string> TimerProperties = new(StringComparer.Ordinal) { "status", "afterHours", "repeatHours", "notify", "transition" };
+    private static readonly HashSet<string> NotifyProperties = new(StringComparer.Ordinal) { "roles", "text" };
+
+    /// <summary>SCRUM-1304 (E1-B12): the most timers of a flow.</summary>
+    public const int MaxTimers = 20;
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B12): the timers of a flow: after <c>afterHours</c> in <c>status</c> (and again every <c>repeatHours</c>), either <c>notify</c> roles or take <c>transition</c> (a step
+    /// leaving the status) as the system, never both.
+    /// </summary>
+    private static void Timers(JsonNode node, HashSet<string> statuses, Dictionary<string, List<string>> leaves, List<DefinitionFieldError> errors)
+    {
+        if (node is not JsonArray timers || timers.Count is 0 or > MaxTimers) { errors.Add(new("/timers", "wrong-type", "Def_Err_Type", $"timers is a list of 1 to {MaxTimers} {{ status, afterHours, repeatHours, notify or transition }}.")); return; }
+        for (var i = 0; i < timers.Count; i++)
+        {
+            var at = $"/timers/{i}";
+            if (timers[i] is not JsonObject timer) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A timer is { status, afterHours, repeatHours, notify or transition }.")); continue; }
+            KindChecks.UnknownProperties(timer, at, TimerProperties, errors);
+            var status = KindChecks.Str(timer["status"]);
+            if (status is null || !statuses.Contains(status)) errors.Add(new(at + "/status", "unknown-status", "Def_Err_UnknownField", "status is the slug of a status of the workflow."));
+            foreach (var name in new[] { "afterHours", "repeatHours" })
+                if ((name == "afterHours" || timer[name] is not null) && !(timer[name] is JsonValue h && h.TryGetValue<int>(out var hours) && hours is >= 1 and <= MaxSlaHours))
+                    errors.Add(new($"{at}/{name}", "range", "Def_Err_Range", $"{name} is a whole number of hours from 1 to {MaxSlaHours}."));
+            var hasNotify = timer["notify"] is not null;
+            var hasTransition = timer["transition"] is not null;
+            if (hasNotify == hasTransition) errors.Add(new(at + (hasNotify ? "/transition" : "/notify"), "required", "Def_Err_Required", "A timer has either notify or transition, not both."));
+            if (timer["notify"] is { } notify)
+            {
+                if (notify is not JsonObject n) { errors.Add(new(at + "/notify", "wrong-type", "Def_Err_Type", "notify is { roles, text }.")); continue; }
+                KindChecks.UnknownProperties(n, at + "/notify", NotifyProperties, errors);
+                if (n["roles"] is null) errors.Add(new(at + "/notify/roles", "required", "Def_Err_Required", "notify names the roles it tells."));
+                else Roles(n["roles"]!, at + "/notify/roles", errors);
+                if (n["text"] is { } text && !KindChecks.IsText(text)) errors.Add(new(at + "/notify/text", "wrong-type", "Def_Err_Type", "text is a text in fa and en."));
+            }
+            if (hasTransition && status is not null && !(KindChecks.Str(timer["transition"]) is { } step && leaves.TryGetValue(step, out var from) && from.Contains(status, StringComparer.Ordinal)))
+                errors.Add(new(at + "/transition", "unknown-transition", "Def_Err_UnknownField", $"transition is the slug of a transition that leaves the status '{status}'."));
+        }
     }
 
     private static readonly HashSet<string> VoteProperties = new(StringComparer.Ordinal) { "participants", "strategy", "minimum", "approve", "reject" };
