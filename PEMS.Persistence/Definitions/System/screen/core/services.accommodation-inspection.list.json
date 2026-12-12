@@ -1,0 +1,84 @@
+{
+  "kind": "screen",
+  "key": "services.accommodation-inspection.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بازرسی اسکان",
+    "en": "Accommodation inspection"
+  },
+  "description": {
+    "fa": "بازرسی اسکان",
+    "en": "Accommodation inspection"
+  },
+  "payload": {
+    "purpose": "list",
+    "page": {
+      "layout": "list-page",
+      "template": "entity-list",
+      "args": {
+        "url": "/d/services.accommodation-inspection",
+        "viewsKey": "services-accommodation-inspection",
+        "columns": [
+          {
+            "key": "inspection-date",
+            "header": {
+              "fa": "تاریخ",
+              "en": "Date"
+            },
+            "width": 120,
+            "type": "date"
+          },
+          {
+            "key": "block",
+            "header": {
+              "fa": "بلوک",
+              "en": "Block"
+            },
+            "width": 160
+          },
+          {
+            "key": "inspector",
+            "header": {
+              "fa": "بازرس",
+              "en": "Inspector"
+            },
+            "width": 160
+          },
+          {
+            "key": "note",
+            "width": 260
+          },
+          {
+            "key": "_actions",
+            "type": "actions",
+            "width": 220,
+            "sortable": false,
+            "filterable": false,
+            "actions": [
+              {
+                "key": "details",
+                "label": {
+                  "fa": "ردیف‌ها و جمع",
+                  "en": "Rows and totals"
+                },
+                "url": "/services/accommodation-inspection/{id}",
+                "method": "get"
+              },
+              {
+                "key": "edit",
+                "url": "/services/accommodation-inspection/{id}/edit",
+                "method": "get"
+              }
+            ]
+          }
+        ],
+        "newUrl": "/services/accommodation-inspection/new",
+        "newLabel": {
+          "fa": "بازرسی اسکان جدید",
+          "en": "New accommodation inspection"
+        }
+      }
+    }
+  }
+}

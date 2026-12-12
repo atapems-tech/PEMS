@@ -1,0 +1,72 @@
+{
+  "kind": "data-source",
+  "key": "services.meal-count-line.meal-count-totals",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جمع آمار روزانه‌ی غذا",
+    "en": "Daily meal count totals"
+  },
+  "description": {
+    "fa": "جمع آمار روزانه‌ی غذا",
+    "en": "Daily meal count totals"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services.meal-count-line",
+      "groupBy": "count",
+      "measures": [
+        {
+          "name": "units",
+          "fn": "count"
+        },
+        {
+          "name": "headcount",
+          "fn": "sum",
+          "field": "headcount"
+        },
+        {
+          "name": "siteBreakfast",
+          "fn": "sum",
+          "field": "site-breakfast"
+        },
+        {
+          "name": "siteLunch",
+          "fn": "sum",
+          "field": "site-lunch"
+        },
+        {
+          "name": "siteDinner",
+          "fn": "sum",
+          "field": "site-dinner"
+        },
+        {
+          "name": "siteNight",
+          "fn": "sum",
+          "field": "site-night"
+        },
+        {
+          "name": "accBreakfast",
+          "fn": "sum",
+          "field": "acc-breakfast"
+        },
+        {
+          "name": "accLunch",
+          "fn": "sum",
+          "field": "acc-lunch"
+        },
+        {
+          "name": "mealsTotal",
+          "fn": "sum",
+          "field": "meals-total"
+        }
+      ],
+      "filterable": [
+        "count"
+      ]
+    },
+    "permission": "services.meal-count-line.read"
+  }
+}

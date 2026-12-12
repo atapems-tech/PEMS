@@ -1,0 +1,134 @@
+{
+  "kind": "screen",
+  "key": "services.cleaning-checklist-line.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف: مورد نظافت هفته",
+    "en": "Add a row: Cleaning item of the week"
+  },
+  "description": {
+    "en": "Add a row: Cleaning item of the week / Edit a row: Cleaning item of the week (one form, create and edit modes)",
+    "fa": "افزودن ردیف: مورد نظافت هفته / ویرایش ردیف: مورد نظافت هفته (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "form": {
+      "openIn": "dialog",
+      "columns": 2,
+      "warnOnLeave": true,
+      "fields": [
+        {
+          "name": "checklist",
+          "label": {
+            "fa": "چک‌لیست نظافت",
+            "en": "Cleaning checklist"
+          },
+          "kind": "number",
+          "required": true,
+          "hidden": true
+        },
+        {
+          "name": "item",
+          "label": {
+            "fa": "مورد خدمت",
+            "en": "Service item"
+          },
+          "kind": "select",
+          "optionsFrom": "services.cleaning-item.options",
+          "required": true,
+          "span": 2
+        },
+        {
+          "name": "sat",
+          "label": {
+            "fa": "شنبه",
+            "en": "Sat"
+          },
+          "kind": "checkbox"
+        },
+        {
+          "name": "sun",
+          "label": {
+            "fa": "یکشنبه",
+            "en": "Sun"
+          },
+          "kind": "checkbox"
+        },
+        {
+          "name": "mon",
+          "label": {
+            "fa": "دوشنبه",
+            "en": "Mon"
+          },
+          "kind": "checkbox"
+        },
+        {
+          "name": "tue",
+          "label": {
+            "fa": "سه‌شنبه",
+            "en": "Tue"
+          },
+          "kind": "checkbox"
+        },
+        {
+          "name": "wed",
+          "label": {
+            "fa": "چهارشنبه",
+            "en": "Wed"
+          },
+          "kind": "checkbox"
+        },
+        {
+          "name": "thu",
+          "label": {
+            "fa": "پنجشنبه",
+            "en": "Thu"
+          },
+          "kind": "checkbox"
+        },
+        {
+          "name": "fri",
+          "label": {
+            "fa": "جمعه",
+            "en": "Fri"
+          },
+          "kind": "checkbox"
+        },
+        {
+          "name": "remarks",
+          "label": {
+            "fa": "ملاحظات",
+            "en": "Remarks"
+          },
+          "kind": "text",
+          "maxLength": 400,
+          "span": 2
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "fa": "افزودن ردیف: مورد نظافت هفته",
+            "en": "Add a row: Cleaning item of the week"
+          },
+          "submitLabel": {
+            "fa": "افزودن",
+            "en": "Add"
+          },
+          "actionKey": "services.cleaning-checklist-line.create"
+        },
+        "edit": {
+          "title": {
+            "fa": "ویرایش ردیف: مورد نظافت هفته",
+            "en": "Edit a row: Cleaning item of the week"
+          },
+          "actionKey": "services.cleaning-checklist-line.edit",
+          "fields": {
+            "checklist": null
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "kind": "action",
+  "key": "services.accommodation-inspection.create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: بازرسی اسکان",
+    "en": "Create: Accommodation inspection"
+  },
+  "description": {
+    "fa": "ثبت: بازرسی اسکان",
+    "en": "Create: Accommodation inspection"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "head",
+          "parameters": {
+            "recordType": "services.accommodation-inspection",
+            "map": {
+              "inspection-date": "inspection-date",
+              "block": "block",
+              "note": "note"
+            },
+            "required": [
+              "inspection-date",
+              "block"
+            ],
+            "defaults": {
+              "inspector": "$user"
+            }
+          }
+        },
+        {
+          "handler": "record.createFrom",
+          "as": "items",
+          "parameters": {
+            "recordType": "services.accommodation-inspection-line",
+            "source": {
+              "recordType": "services.accommodation-item",
+              "order": "display-order"
+            },
+            "map": {
+              "id": "item",
+              "display-order": "item-order"
+            },
+            "parent": "inspection"
+          },
+          "values": {
+            "parentId": "step:head.id"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ثبت شد. ردیف‌ها از فهرست اقلام اضافه شد؛ از «ردیف‌ها و جمع» تکمیل کنید.",
+      "en": "Saved. The rows were added from the item list; fill them in from Rows and totals."
+    },
+    "redirect": "/services/accommodation-inspection"
+  }
+}

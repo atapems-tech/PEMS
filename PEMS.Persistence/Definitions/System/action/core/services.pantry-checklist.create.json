@@ -1,0 +1,68 @@
+{
+  "kind": "action",
+  "key": "services.pantry-checklist.create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: چک‌لیست آبدارخانه",
+    "en": "Create: Pantry checklist"
+  },
+  "description": {
+    "fa": "ثبت: چک‌لیست آبدارخانه",
+    "en": "Create: Pantry checklist"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "head",
+          "parameters": {
+            "recordType": "services.pantry-checklist",
+            "map": {
+              "period": "period",
+              "staff-name": "staff-name",
+              "pantry": "pantry",
+              "note": "note"
+            },
+            "required": [
+              "period",
+              "staff-name",
+              "pantry"
+            ],
+            "defaults": {
+              "officer": "$user"
+            }
+          }
+        },
+        {
+          "handler": "record.createFrom",
+          "as": "items",
+          "parameters": {
+            "recordType": "services.pantry-checklist-line",
+            "source": {
+              "recordType": "services.pantry-item",
+              "order": "display-order"
+            },
+            "map": {
+              "id": "item",
+              "frequency": "frequency",
+              "display-order": "item-order"
+            },
+            "parent": "checklist"
+          },
+          "values": {
+            "parentId": "step:head.id"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ثبت شد. ردیف‌ها از فهرست اقلام اضافه شد؛ از «ردیف‌ها و جمع» تکمیل کنید.",
+      "en": "Saved. The rows were added from the item list; fill them in from Rows and totals."
+    },
+    "redirect": "/services/pantry-checklist"
+  }
+}

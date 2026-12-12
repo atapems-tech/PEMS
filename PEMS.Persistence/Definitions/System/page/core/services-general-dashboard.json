@@ -29,10 +29,10 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-cleaning",
+              "source": "/d/services.cleaning-checklist-line.total-cleaning",
               "first": true,
               "map": {
-                "value": "donePct"
+                "value": "done-pct"
               }
             }
           }
@@ -49,7 +49,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-cleaning",
+              "source": "/d/services.cleaning-checklist-line.total-cleaning",
               "first": true,
               "map": {
                 "value": "value"
@@ -69,7 +69,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-cleaning",
+              "source": "/d/services.cleaning-checklist-line.total-cleaning",
               "first": true,
               "map": {
                 "value": "items"
@@ -89,7 +89,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-pantry",
+              "source": "/d/services.pantry-checklist-line.total-pantry",
               "first": true,
               "map": {
                 "value": "value"
@@ -169,7 +169,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-grounds-logs",
+              "source": "/d/services.grounds-log.total-grounds-logs",
               "first": true,
               "map": {
                 "value": "value"
@@ -188,8 +188,8 @@
               "fa": "انجام نظافت به تفکیک مورد",
               "en": "Cleaning done by item"
             },
-            "url": "/d/services-cleaning-by-item",
-            "idField": "itemId",
+            "url": "/d/services.cleaning-checklist-line.cleaning-by-item",
+            "idField": "item",
             "columns": [
               {
                 "key": "itemName",
@@ -209,7 +209,7 @@
                 "type": "number"
               },
               {
-                "key": "doneDays",
+                "key": "done-days",
                 "header": {
                   "fa": "روز انجام",
                   "en": "Days done"
@@ -218,7 +218,7 @@
                 "type": "number"
               },
               {
-                "key": "donePct",
+                "key": "done-pct",
                 "header": {
                   "fa": "درصد انجام",
                   "en": "Done %"
@@ -238,8 +238,8 @@
               "fa": "امتیاز آبدارخانه به تفکیک مورد",
               "en": "Pantry rating by item"
             },
-            "url": "/d/services-pantry-by-item",
-            "idField": "itemId",
+            "url": "/d/services.pantry-checklist-line.pantry-by-item",
+            "idField": "item",
             "columns": [
               {
                 "key": "itemName",
@@ -352,11 +352,11 @@
               "fa": "فضای سبز به تفکیک فعالیت",
               "en": "Grounds work by activity"
             },
-            "url": "/d/services-grounds-by-activity",
-            "idField": "activityId",
+            "url": "/d/services.grounds-log.grounds-by-activity",
+            "idField": "activity",
             "columns": [
               {
-                "key": "activityName",
+                "key": "activity",
                 "header": {
                   "fa": "فعالیت",
                   "en": "Activity"

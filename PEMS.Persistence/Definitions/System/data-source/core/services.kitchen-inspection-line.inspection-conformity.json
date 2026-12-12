@@ -1,0 +1,34 @@
+{
+  "kind": "data-source",
+  "key": "services.kitchen-inspection-line.inspection-conformity",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "انطباق بازرسی (همه‌ی بازرسی‌ها)",
+    "en": "Inspection conformity (all inspections)"
+  },
+  "description": {
+    "fa": "انطباق بازرسی (همه‌ی بازرسی‌ها)",
+    "en": "Inspection conformity (all inspections)"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services.kitchen-inspection-line",
+      "groupBy": "result",
+      "measures": [
+        {
+          "name": "items",
+          "fn": "count"
+        },
+        {
+          "name": "share",
+          "fn": "share",
+          "of": "items"
+        }
+      ]
+    },
+    "permission": "services.kitchen-inspection-line.read"
+  }
+}

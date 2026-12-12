@@ -1,0 +1,22 @@
+{
+  "kind": "action",
+  "key": "services.cleaning-checklist-line.delete",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "حذف ردیف: مورد نظافت هفته",
+    "en": "Delete a row: Cleaning item of the week"
+  },
+  "description": {
+    "fa": "حذف ردیف: مورد نظافت هفته",
+    "en": "Delete a row: Cleaning item of the week"
+  },
+  "payload": {
+    "kind": "convention",
+    "confirm": {
+      "fa": "این ردیف حذف شود؟",
+      "en": "Delete this row?"
+    },
+    "redirectBack": true
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "kind": "action",
+  "key": "services.kitchen-inspection-line.create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف: مورد بازرسی",
+    "en": "Add a row: Inspection item"
+  },
+  "description": {
+    "fa": "افزودن ردیف: مورد بازرسی",
+    "en": "Add a row: Inspection item"
+  },
+  "payload": {
+    "kind": "convention",
+    "redirectBack": true,
+    "parameters": {
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

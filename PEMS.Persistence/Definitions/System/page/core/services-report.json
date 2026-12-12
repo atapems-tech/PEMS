@@ -115,10 +115,10 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-cleaning",
+              "source": "/d/services.cleaning-checklist-line.total-cleaning",
               "first": true,
               "map": {
-                "value": "donePct"
+                "value": "done-pct"
               }
             }
           }
@@ -135,7 +135,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-pantry",
+              "source": "/d/services.pantry-checklist-line.total-pantry",
               "first": true,
               "map": {
                 "value": "value"
@@ -194,11 +194,11 @@
               "fa": "انطباق بازرسی آشپزخانه",
               "en": "Kitchen inspection conformity"
             },
-            "url": "/d/services-inspection-conformity",
-            "idField": "resultId",
+            "url": "/d/services.kitchen-inspection-line.inspection-conformity",
+            "idField": "result",
             "columns": [
               {
-                "key": "resultName",
+                "key": "result",
                 "header": {
                   "fa": "نتیجه",
                   "en": "Result"
@@ -235,11 +235,11 @@
               "fa": "انطباق بازرسی اسکان",
               "en": "Accommodation inspection conformity"
             },
-            "url": "/d/services-accommodation-conformity",
-            "idField": "resultId",
+            "url": "/d/services.accommodation-inspection-line.accommodation-conformity",
+            "idField": "result",
             "columns": [
               {
-                "key": "resultName",
+                "key": "result",
                 "header": {
                   "fa": "نتیجه",
                   "en": "Result"
@@ -276,7 +276,7 @@
               "fa": "وعده‌ها به تفکیک واحد",
               "en": "Meals by unit"
             },
-            "url": "/d/services-meals-by-unit",
+            "url": "/d/services.meal-count-line.meals-by-unit",
             "idField": "unit",
             "columns": [
               {
@@ -293,7 +293,7 @@
                 "type": "number"
               },
               {
-                "key": "mealsTotal",
+                "key": "meals-total",
                 "header": {
                   "fa": "وعده",
                   "en": "Meals"
@@ -477,11 +477,11 @@
               "fa": "پروازها به تفکیک نتیجه",
               "en": "Flights by result"
             },
-            "url": "/d/services-flights-by-result?f.flightDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
-            "idField": "resultId",
+            "url": "/d/services.flight-request.flights-by-result?f.flight-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+            "idField": "result",
             "columns": [
               {
-                "key": "resultName",
+                "key": "result",
                 "header": {
                   "fa": "نتیجه",
                   "en": "Result"

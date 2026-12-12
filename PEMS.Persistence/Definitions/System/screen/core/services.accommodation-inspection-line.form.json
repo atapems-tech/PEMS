@@ -1,0 +1,86 @@
+{
+  "kind": "screen",
+  "key": "services.accommodation-inspection-line.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف: مورد بازرسی اسکان",
+    "en": "Add a row: Accommodation inspection item"
+  },
+  "description": {
+    "en": "Add a row: Accommodation inspection item / Edit a row: Accommodation inspection item (one form, create and edit modes)",
+    "fa": "افزودن ردیف: مورد بازرسی اسکان / ویرایش ردیف: مورد بازرسی اسکان (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "form": {
+      "openIn": "dialog",
+      "columns": 2,
+      "warnOnLeave": true,
+      "fields": [
+        {
+          "name": "inspection",
+          "label": {
+            "fa": "بازرسی اسکان",
+            "en": "Accommodation inspection"
+          },
+          "kind": "number",
+          "required": true,
+          "hidden": true
+        },
+        {
+          "name": "item",
+          "label": {
+            "fa": "مورد",
+            "en": "Item"
+          },
+          "kind": "select",
+          "optionsFrom": "services.accommodation-item.options",
+          "required": true
+        },
+        {
+          "name": "result",
+          "label": {
+            "fa": "نتیجه",
+            "en": "Result"
+          },
+          "kind": "select",
+          "required": true
+        },
+        {
+          "name": "note",
+          "label": {
+            "fa": "توضیح",
+            "en": "Note"
+          },
+          "kind": "text",
+          "maxLength": 400,
+          "span": 2
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "fa": "افزودن ردیف: مورد بازرسی اسکان",
+            "en": "Add a row: Accommodation inspection item"
+          },
+          "submitLabel": {
+            "fa": "افزودن",
+            "en": "Add"
+          },
+          "actionKey": "services.accommodation-inspection-line.create"
+        },
+        "edit": {
+          "title": {
+            "fa": "ویرایش ردیف: مورد بازرسی اسکان",
+            "en": "Edit a row: Accommodation inspection item"
+          },
+          "actionKey": "services.accommodation-inspection-line.edit",
+          "fields": {
+            "inspection": null
+          }
+        }
+      }
+    }
+  }
+}

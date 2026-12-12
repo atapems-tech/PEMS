@@ -1,0 +1,133 @@
+{
+  "kind": "screen",
+  "key": "services.shuttle-log.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزارش سرویس جدید",
+    "en": "New shuttle log"
+  },
+  "description": {
+    "en": "New shuttle log / Edit: Shuttle log (one form, create and edit modes)",
+    "fa": "گزارش سرویس جدید / ویرایش: گزارش سرویس (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "form": {
+      "openIn": "dialog",
+      "columns": 2,
+      "warnOnLeave": true,
+      "fields": [
+        {
+          "name": "log-date",
+          "label": {
+            "fa": "تاریخ",
+            "en": "Date"
+          },
+          "kind": "date",
+          "required": true
+        },
+        {
+          "name": "route",
+          "label": {
+            "fa": "مسیر",
+            "en": "Route"
+          },
+          "kind": "text",
+          "maxLength": 200,
+          "required": true
+        },
+        {
+          "name": "shift",
+          "label": {
+            "fa": "نوبت",
+            "en": "Shift"
+          },
+          "kind": "select",
+          "required": true
+        },
+        {
+          "name": "vehicle",
+          "label": {
+            "fa": "خودرو",
+            "en": "Vehicle"
+          },
+          "kind": "text",
+          "maxLength": 100
+        },
+        {
+          "name": "driver",
+          "label": {
+            "fa": "راننده",
+            "en": "Driver"
+          },
+          "kind": "text",
+          "maxLength": 100
+        },
+        {
+          "name": "planned-time",
+          "label": {
+            "fa": "ساعت برنامه",
+            "en": "Planned time"
+          },
+          "kind": "time"
+        },
+        {
+          "name": "departure-time",
+          "label": {
+            "fa": "ساعت حرکت",
+            "en": "Departure time"
+          },
+          "kind": "time"
+        },
+        {
+          "name": "passengers",
+          "label": {
+            "fa": "تعداد مسافر",
+            "en": "Passengers"
+          },
+          "kind": "number",
+          "min": 0
+        },
+        {
+          "name": "delay-minutes",
+          "label": {
+            "fa": "تأخیر (دقیقه)",
+            "en": "Delay (minutes)"
+          },
+          "kind": "number",
+          "min": 0
+        },
+        {
+          "name": "problem",
+          "label": {
+            "fa": "مشکل یا علت تأخیر",
+            "en": "Problem or delay reason"
+          },
+          "kind": "textarea",
+          "span": 2
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "fa": "گزارش سرویس جدید",
+            "en": "New shuttle log"
+          },
+          "submitLabel": {
+            "fa": "ثبت",
+            "en": "Submit"
+          },
+          "actionKey": "services.shuttle-log.create"
+        },
+        "edit": {
+          "title": {
+            "fa": "ویرایش: گزارش سرویس",
+            "en": "Edit: Shuttle log"
+          },
+          "actionKey": "services.shuttle-log.edit"
+        }
+      }
+    }
+  }
+}

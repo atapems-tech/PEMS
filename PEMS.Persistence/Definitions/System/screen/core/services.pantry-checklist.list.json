@@ -1,0 +1,87 @@
+{
+  "kind": "screen",
+  "key": "services.pantry-checklist.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چک‌لیست آبدارخانه",
+    "en": "Pantry checklist"
+  },
+  "description": {
+    "fa": "چک‌لیست آبدارخانه",
+    "en": "Pantry checklist"
+  },
+  "payload": {
+    "purpose": "list",
+    "page": {
+      "layout": "list-page",
+      "template": "entity-list",
+      "args": {
+        "url": "/d/services.pantry-checklist",
+        "viewsKey": "services-pantry-checklist",
+        "columns": [
+          {
+            "key": "period",
+            "header": {
+              "fa": "ماه",
+              "en": "Month"
+            },
+            "width": 90
+          },
+          {
+            "key": "staff-name",
+            "header": {
+              "fa": "نیروی آبدارخانه",
+              "en": "Pantry staff"
+            },
+            "width": 160
+          },
+          {
+            "key": "pantry",
+            "header": {
+              "fa": "آبدارخانه",
+              "en": "Pantry"
+            },
+            "width": 180
+          },
+          {
+            "key": "officer",
+            "header": {
+              "fa": "مسئول",
+              "en": "Officer"
+            },
+            "width": 140
+          },
+          {
+            "key": "_actions",
+            "type": "actions",
+            "width": 220,
+            "sortable": false,
+            "filterable": false,
+            "actions": [
+              {
+                "key": "details",
+                "label": {
+                  "fa": "ردیف‌ها و جمع",
+                  "en": "Rows and totals"
+                },
+                "url": "/services/pantry-checklist/{id}",
+                "method": "get"
+              },
+              {
+                "key": "edit",
+                "url": "/services/pantry-checklist/{id}/edit",
+                "method": "get"
+              }
+            ]
+          }
+        ],
+        "newUrl": "/services/pantry-checklist/new",
+        "newLabel": {
+          "fa": "چک‌لیست آبدارخانه‌ی جدید",
+          "en": "New pantry checklist"
+        }
+      }
+    }
+  }
+}

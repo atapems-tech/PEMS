@@ -1,0 +1,41 @@
+{
+  "kind": "data-source",
+  "key": "services.pantry-checklist-line.pantry-by-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "امتیاز آبدارخانه به تفکیک مورد",
+    "en": "Pantry rating by item"
+  },
+  "description": {
+    "fa": "امتیاز آبدارخانه به تفکیک مورد",
+    "en": "Pantry rating by item"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services.pantry-checklist-line",
+      "groupBy": "item",
+      "measures": [
+        {
+          "name": "rows",
+          "fn": "count"
+        },
+        {
+          "name": "avgRating",
+          "fn": "avg",
+          "field": "rating"
+        }
+      ],
+      "lookups": [
+        {
+          "name": "itemName",
+          "field": "item",
+          "label": "title"
+        }
+      ]
+    },
+    "permission": "services.pantry-checklist-line.read"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "kind": "screen",
+  "key": "services.meal-count.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "آمار روزانه‌ی غذا",
+    "en": "Daily meal count"
+  },
+  "description": {
+    "fa": "آمار روزانه‌ی غذا",
+    "en": "Daily meal count"
+  },
+  "payload": {
+    "purpose": "list",
+    "page": {
+      "layout": "list-page",
+      "template": "entity-list",
+      "args": {
+        "url": "/d/services.meal-count",
+        "viewsKey": "services-meal-count",
+        "columns": [
+          {
+            "key": "count-date",
+            "header": {
+              "fa": "تاریخ",
+              "en": "Date"
+            },
+            "width": 130,
+            "type": "date"
+          },
+          {
+            "key": "supervisor",
+            "header": {
+              "fa": "ناظر",
+              "en": "Supervisor"
+            },
+            "width": 160
+          },
+          {
+            "key": "note",
+            "width": 260
+          },
+          {
+            "key": "_actions",
+            "type": "actions",
+            "width": 220,
+            "sortable": false,
+            "filterable": false,
+            "actions": [
+              {
+                "key": "details",
+                "label": {
+                  "fa": "ردیف‌ها و جمع",
+                  "en": "Rows and totals"
+                },
+                "url": "/services/meal-count/{id}",
+                "method": "get"
+              },
+              {
+                "key": "edit",
+                "url": "/services/meal-count/{id}/edit",
+                "method": "get"
+              }
+            ]
+          }
+        ],
+        "newUrl": "/services/meal-count/new",
+        "newLabel": {
+          "fa": "آمار روزانه‌ی جدید",
+          "en": "New daily meal count"
+        }
+      }
+    }
+  }
+}

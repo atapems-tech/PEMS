@@ -1,0 +1,121 @@
+{
+  "kind": "screen",
+  "key": "services.vehicle-handover.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تحویل جدید",
+    "en": "New handover"
+  },
+  "description": {
+    "en": "New handover / Edit: Vehicle handover (one form, create and edit modes)",
+    "fa": "تحویل جدید / ویرایش: تحویل خودرو (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "form": {
+      "openIn": "dialog",
+      "columns": 2,
+      "warnOnLeave": true,
+      "fields": [
+        {
+          "name": "direction",
+          "label": {
+            "fa": "تحویل یا عودت",
+            "en": "Handover or return"
+          },
+          "kind": "select",
+          "required": true
+        },
+        {
+          "name": "vehicle-request",
+          "label": {
+            "fa": "شماره‌ی درخواست خودرو",
+            "en": "Vehicle request number"
+          },
+          "kind": "text",
+          "maxLength": 30
+        },
+        {
+          "name": "vehicle",
+          "label": {
+            "fa": "خودرو",
+            "en": "Vehicle"
+          },
+          "kind": "text",
+          "maxLength": 100,
+          "required": true
+        },
+        {
+          "name": "model-year",
+          "label": {
+            "fa": "سال ساخت",
+            "en": "Model year"
+          },
+          "kind": "number",
+          "min": 1900,
+          "max": 2200
+        },
+        {
+          "name": "plate",
+          "label": {
+            "fa": "پلاک",
+            "en": "Plate"
+          },
+          "kind": "text",
+          "maxLength": 20,
+          "required": true
+        },
+        {
+          "name": "odometer-km",
+          "label": {
+            "fa": "کیلومتر",
+            "en": "Odometer (km)"
+          },
+          "kind": "number",
+          "min": 0,
+          "required": true
+        },
+        {
+          "name": "receiver",
+          "label": {
+            "fa": "تحویل‌گیرنده",
+            "en": "Receiver"
+          },
+          "kind": "text",
+          "maxLength": 100,
+          "required": true
+        },
+        {
+          "name": "handover-at",
+          "label": {
+            "fa": "تاریخ و ساعت",
+            "en": "Date and time"
+          },
+          "kind": "datetime",
+          "required": true
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "fa": "تحویل جدید",
+            "en": "New handover"
+          },
+          "submitLabel": {
+            "fa": "ثبت",
+            "en": "Submit"
+          },
+          "actionKey": "services.vehicle-handover.create"
+        },
+        "edit": {
+          "title": {
+            "fa": "ویرایش: تحویل خودرو",
+            "en": "Edit: Vehicle handover"
+          },
+          "actionKey": "services.vehicle-handover.edit"
+        }
+      }
+    }
+  }
+}

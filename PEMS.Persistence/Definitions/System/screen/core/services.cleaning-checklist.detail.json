@@ -1,0 +1,226 @@
+{
+  "kind": "screen",
+  "key": "services.cleaning-checklist.detail",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چک‌لیست نظافت: ردیف‌ها و جمع",
+    "en": "Cleaning checklist: rows and totals"
+  },
+  "description": {
+    "fa": "چک‌لیست نظافت: ردیف‌ها و جمع",
+    "en": "Cleaning checklist: rows and totals"
+  },
+  "payload": {
+    "purpose": "detail",
+    "page": {
+      "layout": "detail-page",
+      "regions": {
+        "content": [
+          {
+            "id": "actions",
+            "component": "content-blocks",
+            "inputs": {
+              "id": "actions",
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/services/cleaning-checklist-line/new?checklist={{params.id}}",
+                  "text": {
+                    "fa": "افزودن ردیف",
+                    "en": "Add a row"
+                  }
+                },
+                {
+                  "type": "link",
+                  "href": "/services/cleaning-checklist",
+                  "text": {
+                    "fa": "بازگشت به فهرست",
+                    "en": "Back to the list"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "totals",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "totals",
+              "title": {
+                "fa": "جمع",
+                "en": "Totals"
+              },
+              "url": "/d/services.cleaning-checklist-line.cleaning-checklist-totals?f.checklist={{params.id|url}}",
+              "idField": "checklist",
+              "columns": [
+                {
+                  "key": "items",
+                  "header": {
+                    "fa": "اقلام (هر کدام ۷ روز)",
+                    "en": "Items (x 7 days possible)"
+                  },
+                  "width": 180,
+                  "type": "number"
+                },
+                {
+                  "key": "done-days",
+                  "header": {
+                    "fa": "روزهای انجام‌شده",
+                    "en": "Days done"
+                  },
+                  "width": 140,
+                  "type": "number"
+                },
+                {
+                  "key": "done-pct",
+                  "header": {
+                    "fa": "درصد انجام",
+                    "en": "Done %"
+                  },
+                  "width": 100,
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          {
+            "id": "rows",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "rows",
+              "title": {
+                "fa": "ردیف‌ها",
+                "en": "Rows"
+              },
+              "url": "/d/services.cleaning-checklist-line?f.checklist={{params.id|url}}",
+              "idField": "id",
+              "columns": [
+                {
+                  "key": "item_label",
+                  "header": {
+                    "fa": "مورد خدمت",
+                    "en": "Service item"
+                  },
+                  "width": 220
+                },
+                {
+                  "key": "sat",
+                  "header": {
+                    "fa": "شنبه",
+                    "en": "Sat"
+                  },
+                  "width": 70,
+                  "type": "bool"
+                },
+                {
+                  "key": "sun",
+                  "header": {
+                    "fa": "یکشنبه",
+                    "en": "Sun"
+                  },
+                  "width": 70,
+                  "type": "bool"
+                },
+                {
+                  "key": "mon",
+                  "header": {
+                    "fa": "دوشنبه",
+                    "en": "Mon"
+                  },
+                  "width": 70,
+                  "type": "bool"
+                },
+                {
+                  "key": "tue",
+                  "header": {
+                    "fa": "سه‌شنبه",
+                    "en": "Tue"
+                  },
+                  "width": 70,
+                  "type": "bool"
+                },
+                {
+                  "key": "wed",
+                  "header": {
+                    "fa": "چهارشنبه",
+                    "en": "Wed"
+                  },
+                  "width": 70,
+                  "type": "bool"
+                },
+                {
+                  "key": "thu",
+                  "header": {
+                    "fa": "پنجشنبه",
+                    "en": "Thu"
+                  },
+                  "width": 70,
+                  "type": "bool"
+                },
+                {
+                  "key": "fri",
+                  "header": {
+                    "fa": "جمعه",
+                    "en": "Fri"
+                  },
+                  "width": 70,
+                  "type": "bool"
+                },
+                {
+                  "key": "done-days",
+                  "header": {
+                    "fa": "روزهای انجام",
+                    "en": "Days done"
+                  },
+                  "width": 100,
+                  "type": "number"
+                },
+                {
+                  "key": "done-pct",
+                  "header": {
+                    "fa": "درصد انجام",
+                    "en": "Done %"
+                  },
+                  "width": 100,
+                  "type": "number"
+                },
+                {
+                  "key": "remarks",
+                  "header": {
+                    "fa": "ملاحظات",
+                    "en": "Remarks"
+                  },
+                  "width": 200
+                },
+                {
+                  "key": "_actions",
+                  "type": "actions",
+                  "width": 180,
+                  "sortable": false,
+                  "filterable": false,
+                  "actions": [
+                    {
+                      "key": "edit",
+                      "url": "/services/cleaning-checklist-line/{id}/edit",
+                      "method": "get"
+                    },
+                    {
+                      "key": "delete",
+                      "url": "/a/services.cleaning-checklist-line.delete",
+                      "method": "post",
+                      "confirm": {
+                        "fa": "این ردیف حذف شود؟",
+                        "en": "Delete this row?"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

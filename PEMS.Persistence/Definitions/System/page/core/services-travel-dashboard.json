@@ -69,7 +69,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-flights",
+              "source": "/d/services.flight-request.total-flights",
               "first": true,
               "map": {
                 "value": "value"
@@ -89,7 +89,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-shuttle",
+              "source": "/d/services.shuttle-log.total-shuttle",
               "first": true,
               "map": {
                 "value": "value"
@@ -109,7 +109,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-shuttle",
+              "source": "/d/services.shuttle-log.total-shuttle",
               "first": true,
               "map": {
                 "value": "delay"
@@ -214,11 +214,11 @@
               "fa": "پروازها به تفکیک نتیجه",
               "en": "Flights by result"
             },
-            "url": "/d/services-flights-by-result",
-            "idField": "resultId",
+            "url": "/d/services.flight-request.flights-by-result",
+            "idField": "result",
             "columns": [
               {
-                "key": "resultName",
+                "key": "result",
                 "header": {
                   "fa": "نتیجه",
                   "en": "Result"
@@ -289,7 +289,7 @@
               "fa": "سرویس به تفکیک مسیر",
               "en": "Shuttle by route"
             },
-            "url": "/d/services-shuttle-by-route",
+            "url": "/d/services.shuttle-log.shuttle-by-route",
             "idField": "route",
             "columns": [
               {
@@ -319,7 +319,7 @@
                 "type": "number"
               },
               {
-                "key": "delayMinutes",
+                "key": "delay-minutes",
                 "header": {
                   "fa": "تأخیر (دقیقه)",
                   "en": "Delay (min)"

@@ -1,0 +1,63 @@
+{
+  "kind": "screen",
+  "key": "services.settings.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تنظیمات خدمات",
+    "en": "Services settings"
+  },
+  "description": {
+    "fa": "تنظیمات خدمات",
+    "en": "Services settings"
+  },
+  "payload": {
+    "purpose": "list",
+    "page": {
+      "layout": "list-page",
+      "template": "entity-list",
+      "args": {
+        "url": "/d/services.settings",
+        "viewsKey": "services-settings",
+        "columns": [
+          {
+            "key": "title",
+            "width": 200
+          },
+          {
+            "key": "flight-quota-per-year",
+            "header": {
+              "fa": "سهمیه‌ی پرواز در سال",
+              "en": "Flight quota per year"
+            },
+            "width": 160,
+            "type": "number"
+          },
+          {
+            "key": "note",
+            "width": 260
+          },
+          {
+            "key": "_actions",
+            "type": "actions",
+            "width": 220,
+            "sortable": false,
+            "filterable": false,
+            "actions": [
+              {
+                "key": "edit",
+                "url": "/services/settings/{id}/edit",
+                "method": "get"
+              }
+            ]
+          }
+        ],
+        "newUrl": "/services/settings/new",
+        "newLabel": {
+          "fa": "ردیف تنظیمات جدید",
+          "en": "New settings row"
+        }
+      }
+    }
+  }
+}
