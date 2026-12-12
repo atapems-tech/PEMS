@@ -33,7 +33,7 @@ public static class SlugWorkflowShape
     // SCRUM-1287: forbidInitiator (separation of duties, the old ForbidInitiator) and start (the step starts the flow again; its actor becomes the initiator)
     // SCRUM-1304: requirePermission (the old RequiredPermission: m.x.<transition> is checked on a responsible status too)
     private static readonly HashSet<string> Transition = new(StringComparer.Ordinal) { "slug", "title", "from", "to", "roles", "condition", "effects", "retired", "forbidInitiator", "start", "requirePermission", "guards", "check" };   // SCRUM-1304 B5: guards (record rules over the record); B6: check (a named function that allows the step)
-    private static readonly HashSet<string> Effect = new(StringComparer.Ordinal) { "kind", "field", "value", "model", "roles", "text", "function" };
+    private static readonly HashSet<string> Effect = new(StringComparer.Ordinal) { "kind", "field", "value", "model", "roles", "text", "function", "values" };   // SCRUM-1304 B4: values of create-record
     /// <summary>SCRUM-1304 (E1-B3): the longest SLA of a status, one year in hours.</summary>
     public const int MaxSlaHours = 8760;
 
@@ -177,6 +177,39 @@ public static class SlugWorkflowShape
         catch (ExpressionException e) { errors.Add(new(at, "expression", "Def_Err_Expression", "The condition is not a valid expression over record and user: " + e.Message)); }
     }
 
+    /// <summary>SCRUM-1304 (E1-B4): the <c>values</c> of create-record, the target's field slug to an expression over record and user (the fields are checked against the target by the keyed check).</summary>
+    private static void Values(JsonNode node, string at, List<DefinitionFieldError> errors)
+    {
+        if (node is not JsonObject values || values.Count == 0) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "values is an object: a field of the new record to an expression over record and user.")); return; }
+        foreach (var (slug, value) in values)
+        {
+            if (!Slug.IsValid(slug)) { errors.Add(new($"{at}/{slug}", "invalid-name", "Def_Err_Key", "A value names a field of the new record by its slug.")); continue; }
+            if (KindChecks.Str(value) is not { Length: > 0 and <= 2000 } text) { errors.Add(new($"{at}/{slug}", "wrong-type", "Def_Err_Type", "A value is an expression of at most 2000 characters.")); continue; }
+            try { ExpressionCompiler.Compile(text, ConditionRoots); }
+            catch (ExpressionException ex) { errors.Add(new($"{at}/{slug}", "expression", "Def_Err_Expression", "The value is not a valid expression over record and user: " + ex.Message)); }
+        }
+    }
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B4): the <c>values</c> of each create-record effect name fields of its target model (<paramref name="targets"/>: the models by key, as they will be published; a target
+    /// not in it is not checked here).
+    /// </summary>
+    public static IReadOnlyList<DefinitionFieldError> ValuesAgainstTargets(JsonObject root, IReadOnlyDictionary<string, RecordType> targets)
+    {
+        var errors = new List<DefinitionFieldError>();
+        var transitions = root["transitions"] as JsonArray ?? [];
+        for (var t = 0; t < transitions.Count; t++)
+        {
+            var effects = (transitions[t] as JsonObject)?["effects"] as JsonArray ?? [];
+            for (var i = 0; i < effects.Count; i++)
+                if (effects[i] is JsonObject { } effect && KindChecks.Str(effect["kind"]) == "create-record" && effect["values"] is JsonObject values
+                    && KindChecks.Str(effect["model"]) is { } key && targets.TryGetValue(key, out var target))
+                    foreach (var (slug, _) in values.Where(v => target.Field(v.Key) is null))
+                        errors.Add(new($"/transitions/{t}/effects/{i}/values/{slug}", "unknown-field", "Def_Err_UnknownField", $"'{slug}' is not a field of {key}."));
+        }
+        return errors;
+    }
+
     private static void Effects(JsonNode node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonArray effects) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "effects is a list.")); return; }
@@ -193,6 +226,7 @@ public static class SlugWorkflowShape
                     break;
                 case "create-record":
                     if (!Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(effect["model"]), out _, out _, out _)) errors.Add(new(e + "/model", "required", "Def_Err_Required", "A create-record effect names the model as module.model (slugs)."));
+                    if (effect["values"] is { } values) Values(values, e + "/values", errors);
                     break;
                 case "notify":
                     Roles(effect["roles"], e + "/roles", errors);
@@ -274,6 +308,12 @@ public sealed class ModelFlowKeyedCheck(PEMSDbContext db, IServiceProvider servi
         var app = string.IsNullOrWhiteSpace(appKey) ? "core" : appKey.Trim();
         if (await ModelAsync(app, key, ct) is not { } model) return [];
         var errors = SlugWorkflowShape.AgainstModel(root, model).ToList();
+        // SCRUM-1304 (E1-B4): the values of create-record name fields of the target
+        var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);
+        foreach (var target in (root["transitions"] as JsonArray ?? []).OfType<JsonObject>().SelectMany(t => (t["effects"] as JsonArray ?? []).OfType<JsonObject>())
+                     .Where(e => KindChecks.Str(e["kind"]) == "create-record" && e["values"] is JsonObject).Select(e => KindChecks.Str(e["model"])).OfType<string>().Distinct(StringComparer.Ordinal))
+            if (await ModelAsync(app, target, ct) is { } found) targets[target] = found;
+        errors.AddRange(SlugWorkflowShape.ValuesAgainstTargets(root, targets));
         // SCRUM-1304 (E1-B5): the guards' start check, over the models and record types they name (a model as it will be published, a record type as published)
         if (ModelFlow.Parse(key, payloadJson) is { } flow && flow.Transitions.Any(t => t.Guards.Count > 0))
         {

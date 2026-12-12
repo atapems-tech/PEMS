@@ -1,0 +1,106 @@
+using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
+using PEMS.Web.Definitions;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>
+/// SCRUM-1304 (E1-B4 of SCRUM-1250): the effects of a model flow write through the record pipeline (RecordWrites): create-record builds its row from the target's defaults, the back link and its
+/// <c>values</c> (expressions over record and user), then the create pipeline writes it; set-field goes through the update pipeline; a move asks for the computed fields and the rollups.
+/// Pure, synthetic slugs only.
+/// </summary>
+public sealed class ModelFlowEffectsTests
+{
+    private const string InstrumentPayload = """
+        { "fields": [
+            { "slug": "tag", "type": "text", "maxLength": 40, "title": { "fa": "برچسب", "en": "Tag" } },
+            { "slug": "next-due", "type": "date", "title": { "fa": "سررسید بعدی", "en": "Next due" } },
+            { "slug": "stage", "type": "status", "title": { "fa": "مرحله", "en": "Stage" } } ] }
+        """;
+
+    private const string WorkOrderPayload = """
+        { "fields": [
+            { "slug": "title", "type": "text", "maxLength": 120, "required": true, "title": { "fa": "عنوان", "en": "Title" } },
+            { "slug": "due-date", "type": "date", "title": { "fa": "سررسید", "en": "Due date" } },
+            { "slug": "priority", "type": "text", "maxLength": 20, "default": "normal", "title": { "fa": "اولویت", "en": "Priority" } },
+            { "slug": "instrument", "type": "lookup", "target": "lab.instrument", "title": { "fa": "دستگاه", "en": "Instrument" } } ] }
+        """;
+
+    private const string Workflow = """
+        { "slug": "instrument", "model": "instrument",
+          "statuses": [
+            { "slug": "in-service", "title": { "en": "In service", "fa": "در خدمت" }, "initial": true },
+            { "slug": "calibrating", "title": { "en": "Calibrating", "fa": "در کالیبراسیون" } } ],
+          "transitions": [
+            { "slug": "calibrate", "title": { "en": "Calibrate", "fa": "کالیبراسیون" }, "from": [ "in-service" ], "to": "calibrating",
+              "effects": [ { "kind": "create-record", "model": "work.work-order", "field": "instrument",
+                             "values": { "title": "'Calibration ' + record.tag", "due-date": "record['next-due']" } } ] } ] }
+        """;
+
+    private static RecordType Instrument() => ModelRecords.Parse("lab", "instrument", InstrumentPayload);
+    private static RecordType WorkOrder() => ModelRecords.Parse("work", "work-order", WorkOrderPayload);
+    private static FlowEffect Effect(string json = Workflow) => ModelFlow.Parse("lab.instrument", json)!.Transitions.Single().Effects.Single();
+
+    [Fact]
+    public void values_must_name_fields_of_the_target_and_compile()
+    {
+        Assert.Empty(SlugWorkflowShape.Validate(JsonNode.Parse(Workflow)!.AsObject()));
+        var targets = new Dictionary<string, RecordType> { ["work.work-order"] = WorkOrder() };
+        Assert.Empty(SlugWorkflowShape.ValuesAgainstTargets(JsonNode.Parse(Workflow)!.AsObject(), targets));
+
+        var unknown = Workflow.Replace("\"due-date\": \"record['next-due']\"", "\"deadline\": \"record['next-due']\"", StringComparison.Ordinal);
+        Assert.Equal("/transitions/0/effects/0/values/deadline", Assert.Single(SlugWorkflowShape.ValuesAgainstTargets(JsonNode.Parse(unknown)!.AsObject(), targets)).Pointer);
+
+        var broken = Workflow.Replace("'Calibration ' + record.tag", "'Calibration ' +", StringComparison.Ordinal);
+        Assert.Equal("/transitions/0/effects/0/values/title", Assert.Single(SlugWorkflowShape.Validate(JsonNode.Parse(broken)!.AsObject())).Pointer);
+        var foreignRoot = Workflow.Replace("record.tag", "settings.tag", StringComparison.Ordinal);
+        Assert.Equal("/transitions/0/effects/0/values/title", Assert.Single(SlugWorkflowShape.Validate(JsonNode.Parse(foreignRoot)!.AsObject())).Pointer);
+    }
+
+    [Fact]
+    public void The_new_row_is_built_from_defaults_back_link_and_values()
+    {
+        var record = new Dictionary<string, object?> { ["id"] = 31, ["tag"] = "PT-104", ["next-due"] = new DateTime(2027, 1, 15), ["stage"] = "calibrating" };
+        var (row, problem) = ModelFlows.NewRow(Instrument(), 31, record, WorkOrder(), Effect(), "lab.tech", ["Lab.Technician"]);
+        Assert.Null(problem);
+        Assert.Equal("Calibration PT-104", row!["title"]);
+        Assert.Equal(new DateTime(2027, 1, 15), row["due-date"]);
+        Assert.Equal("normal", row["priority"]);   // the target's default
+        Assert.Equal(31, row["instrument"]);       // the back link
+    }
+
+    [Fact]
+    public void A_value_that_does_not_fit_its_field_refuses_the_step()
+    {
+        var long_ = Workflow.Replace("'Calibration ' + record.tag", "record.tag + record.tag + record.tag + record.tag", StringComparison.Ordinal)
+            .Replace("\"title\": \"", "\"priority\": \"", StringComparison.Ordinal);
+        var record = new Dictionary<string, object?> { ["id"] = 31, ["tag"] = "PT-104-ABCDEF", ["next-due"] = null };
+        var (row, problem) = ModelFlows.NewRow(Instrument(), 31, record, WorkOrder(), Effect(long_), "lab.tech", []);
+        Assert.Null(row);
+        Assert.Equal("The value of 'priority' does not fit the new record.", problem!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
+    }
+
+    [Fact]
+    public void A_back_link_that_is_no_lookup_is_not_set_up()
+    {
+        var (row, problem) = ModelFlows.NewRow(Instrument(), 31, new Dictionary<string, object?>(), WorkOrder(),
+            Effect(Workflow.Replace("\"field\": \"instrument\"", "\"field\": \"title\"", StringComparison.Ordinal)), "lab.tech", []);
+        Assert.Null(row);
+        Assert.Null(problem);   // the caller refuses with "The workflow is not set up."
+    }
+
+    [Fact]
+    public void A_status_move_asks_the_pipeline_to_recompute_and_refresh()
+        => Assert.Equal(new[] { RecordWrites.Compute, RecordWrites.Rollups }, RecordWrites.AfterStatusMoveSteps(Instrument()));
+
+    [Fact]
+    public void A_create_record_without_values_is_unchanged()
+    {
+        var root = JsonNode.Parse(Workflow)!.AsObject();
+        root["transitions"]![0]!["effects"]![0]!.AsObject().Remove("values");
+        var plain = Effect(root.ToJsonString());
+        Assert.Null(plain.Values);
+        var (row, _) = ModelFlows.NewRow(Instrument(), 31, new Dictionary<string, object?>(), WorkOrder(), plain, "lab.tech", []);
+        Assert.Equal(new Dictionary<string, object?> { ["priority"] = "normal", ["instrument"] = 31 }, row);
+    }
+}
