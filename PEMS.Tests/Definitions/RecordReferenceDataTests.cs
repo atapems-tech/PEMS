@@ -51,4 +51,54 @@ public sealed class RecordReferenceDataTests
         Assert.Null(RecordReferenceDataApplier.Canon(DBNull.Value));
         Assert.Equal("7", RecordReferenceDataApplier.Canon(7));
     }
+
+    // SCRUM-1303 (G-RD): a list may write into a model m.x, keyed by the model's unique field. Synthetic slugs only.
+    private const string Ticket = """
+        { "fields": [
+            { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "title": { "fa": "کد", "en": "Code" } },
+            { "slug": "number", "type": "number", "unique": true, "title": { "fa": "شماره", "en": "Number" } },
+            { "slug": "name", "type": "text", "maxLength": 200, "title": { "fa": "نام", "en": "Name" } } ] }
+        """;
+
+    [Fact]
+    public void A_list_of_a_model_is_valid_and_names_its_key_field()
+    {
+        const string list = """{ "list": "desk-ticket-seed", "recordType": "desk.ticket", "keyField": "code", "owner": "application", "rows": [ { "key": "T-1", "values": { "name": "First" } } ] }""";
+        Assert.Empty(Check(list));
+        Assert.Equal(("desk.ticket", false), ReferenceDataKind.Target(list));
+        Assert.Equal("code", ReferenceDataKind.KeyField(list));
+        Assert.Null(ReferenceDataKind.KeyField("""{ "list": "a", "owner": "platform", "rows": [] }"""));
+    }
+
+    [Theory]
+    [InlineData("""{ "list": "a", "recordType": "desk.Ticket", "owner": "platform", "rows": [ { "key": "A", "values": { "x": "1" } } ] }""", "/recordType", "invalid-key")]
+    [InlineData("""{ "list": "a", "recordType": "desk.ticket.extra", "owner": "platform", "rows": [ { "key": "A", "values": { "x": "1" } } ] }""", "/recordType", "invalid-key")]
+    [InlineData("""{ "list": "a", "recordType": "tool-loans-loan", "keyField": "code", "owner": "platform", "rows": [ { "key": "A", "values": { "x": "1" } } ] }""", "/keyField", "invalid-key")]
+    [InlineData("""{ "list": "a", "recordType": "desk.ticket", "keyField": "Code", "owner": "platform", "rows": [ { "key": "A", "values": { "x": "1" } } ] }""", "/keyField", "invalid-key")]
+    public void A_wrong_model_list_is_refused(string payload, string pointer, string code)
+        => Assert.Contains(Check(payload), e => e.Pointer == pointer && e.Code == code);
+
+    [Theory]
+    [InlineData("desk-ticket-seed", "desk.ticket", false)]
+    [InlineData("erm-indicators", "indicators.indicator", true)]
+    public void A_list_into_another_modules_model_is_foreign(string listKey, string model, bool foreign)
+        => Assert.Equal(foreign, RecordReferenceDataApplier.IsForeign(listKey, model));
+
+    [Fact]
+    public void A_model_keys_its_rows_by_the_named_or_the_only_unique_field()
+    {
+        var ticket = ModelRecords.Parse("desk", "ticket", Ticket);
+        Assert.Equal("code", RecordReferenceDataApplier.KeyName(ticket, "code"));
+        Assert.Equal("number", RecordReferenceDataApplier.KeyName(ticket, "number"));
+        Assert.Null(RecordReferenceDataApplier.KeyName(ticket, "name"));   // not unique
+        Assert.Null(RecordReferenceDataApplier.KeyName(ticket, null));     // two unique fields: the list names one
+
+        var byRule = ModelRecords.Parse("desk", "kind", """
+            { "fields": [ { "slug": "code", "type": "text", "maxLength": 30, "title": { "fa": "کد", "en": "Code" } },
+                          { "slug": "name", "type": "text", "maxLength": 200, "title": { "fa": "نام", "en": "Name" } } ],
+              "unique": [ { "fields": [ "code" ], "message": { "fa": "این کد هست.", "en": "This code exists." } } ] }
+            """);
+        Assert.Equal("code", RecordReferenceDataApplier.KeyName(byRule, null));
+        Assert.Equal("recordKey", RecordReferenceDataApplier.KeyName(RecordTypeKind.Parse("tool-loans-tool-category", """{ "fields": [] }"""), null));
+    }
 }
