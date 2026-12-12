@@ -18,7 +18,14 @@ public interface INamedFunction
 /// transition, so a write through it takes part in the same transaction.
 /// </summary>
 public sealed record NamedFunctionCall(string Model, int RecordId, IReadOnlyDictionary<string, object?> Record, string Transition, string? FromStatus, string ToStatus, string? UserName,
-    IReadOnlyCollection<string> Roles, IServiceProvider Services);
+    IReadOnlyCollection<string> Roles, IServiceProvider Services)
+{
+    /// <summary>
+    /// SCRUM-1304 (E1-B6): true when the function is a transition's <c>check</c> (<c>"check": "permits.check-approver-authority"</c>): it decides whether the step is allowed, before the move and
+    /// with the record as it is (<see cref="ToStatus"/> is where the step would go). A check must not write; its refusal disables the step with the reason.
+    /// </summary>
+    public bool Check { get; init; }
+}
 
 /// <summary>The answer of a named function: done, or refused with the reason in both languages (the transition is then undone).</summary>
 public sealed record NamedFunctionResult(bool Ok, string? ReasonEn = null, string? ReasonFa = null)

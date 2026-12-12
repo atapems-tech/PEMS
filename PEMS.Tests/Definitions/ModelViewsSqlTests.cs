@@ -48,8 +48,9 @@ public sealed class ModelViewsSqlTests
             .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("workflow", "desk.ticket", "core", 1, Workflow, "w1")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
             .BuildServiceProvider();
+        // SCRUM-1304: the start takes the services (a responsible status resolves its candidates) and the row
         await ModelFlows.StartedAsync(services, db, flow, type, new Dictionary<string, object?> { ["id"] = id, ["title"] = "Printer", ["status"] = "open" },
-            new ActionInvocation(new Dictionary<string, string?>(), "en", [], "desk.agent"), default);   // SCRUM-1304: the start takes the row and the invocation
+            new ActionInvocation(new Dictionary<string, string?>(), "en", [], "desk.agent"), default);
         return (type, id, services);
     }
 

@@ -201,11 +201,13 @@ public static class RecordWrites
         return null;
     }
 
-    /// <summary>SCRUM-1264: the start of the new row in the workflow history (from nothing to the initial status); SCRUM-1304 (F22): a Failed entry is a refusal, and the caller undoes the create.</summary>
+    /// <summary>
+    /// SCRUM-1264: the start of the new row in the workflow history (from nothing to the initial status). SCRUM-1304 (E1-B2, F22): and the entry into the initial status (its task, a
+    /// responsible status's candidates); a Failed entry refuses, which undoes the create.
+    /// </summary>
     private static Task<ActionOutcome?> HistoryAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type, Dictionary<string, object?> row, string? userName,
         IReadOnlyCollection<string> roles, CancellationToken ct)
-        => ModelFlows.StartedAsync(services, db, flow, type, row,
-            new ActionInvocation(new Dictionary<string, string?>(StringComparer.Ordinal), CultureInfo.CurrentUICulture.Name, roles, userName), ct);
+        => ModelFlows.StartedAsync(services, db, flow, type, row, new ActionInvocation(new Dictionary<string, string?>(), CultureInfo.CurrentUICulture.Name, roles, userName), ct);
 
     /// <summary>SCRUM-1264: the status a workflow drives changes only through its transitions (posting the same value back is fine).</summary>
     private static async Task<ActionOutcome?> StatusGuardAsync(IServiceProvider services, RecordType type, IReadOnlyDictionary<string, object?> current, Dictionary<string, object?> changes, CancellationToken ct)
