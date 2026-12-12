@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using PEMS.Application.Expressions;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
 using PEMS.WorkflowPlatform.Interfaces;
@@ -80,6 +81,29 @@ public static class ModelFlowActors
 
     /// <summary>SCRUM-1304: the most skips one entry takes in a row (the old engine's guard, WorkflowRuntimeService.cs:507).</summary>
     public const int MaxSkips = 100;
+
+    /// <summary>SCRUM-1304 (E1-B10): the state of a function owner that refused (its reason is the details).</summary>
+    public const string FunctionRefused = "FUNCTION_REFUSED";
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B10): the owner of a status from its list: the first entry whose <c>when</c> holds over the record and the user (no <c>when</c> always holds; one that cannot be worked
+    /// out does not hold); null when none holds.
+    /// </summary>
+    public static FlowResponsible? Pick(IReadOnlyList<FlowResponsible> actors, IReadOnlyDictionary<string, object?> row, string? userName, IReadOnlyCollection<string> roles)
+    {
+        var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["record"] = row.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
+            ["user"] = new Dictionary<string, object?> { ["name"] = userName, ["roles"] = roles.ToList() },
+        }, DateTime.Now);
+        foreach (var actor in actors)
+        {
+            if (actor.When is not { Length: > 0 } when) return actor;
+            try { if (ExpressionCompiler.Compile(when, SlugWorkflowShape.ConditionRoots).EvaluateCondition(context)) return actor; }
+            catch (ExpressionException) { }
+        }
+        return null;
+    }
 
     /// <summary>The reason of the implicit rule on a responsible status, the old engine's text (WorkflowRuntimeService.cs:365).</summary>
     public static TranslatableText InitiatorMayNotActOnApproval { get; } =
