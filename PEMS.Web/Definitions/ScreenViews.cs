@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.UI.Abstractions;
 
@@ -108,6 +110,8 @@ public static class ScreenViews
     public static JsonObject Source(ModelInfo model, JsonObject view)
     {
         var parameters = new JsonObject { ["recordType"] = model.Key, ["view"] = Kind(view) };
+        foreach (var part in new[] { "file", "pins" })   // SCRUM-1294 IB6b: what a preview reads
+            if (view[part] is JsonObject previewPart) parameters[part] = previewPart.DeepClone();
         foreach (var name in ScreenFields.ViewOwnFields.Concat(ShownNames))
             if (Str(view[name]) is { } field) parameters[name] = field;
         var paths = ShownNames.Select(n => Str(view[n])).OfType<string>().Where(p => p.Contains('.')).Distinct().ToList();
@@ -196,6 +200,7 @@ public static class ScreenViews
     public static JsonObject Instance(ModelInfo model, string screenKey, JsonObject view, ModelFlow? flow = null)
     {
         var kind = Kind(view);
+        if (kind == "preview") return PreviewInstance(screenKey, view);   // SCRUM-1294 IB6b
         var id = screenKey.Replace('.', '-') + "-view";
         var itemUrl = model.Address + "/{id}";
         var title = Shown(model, Str(view["title"]) ?? model.TitleField ?? "id")!;
@@ -380,5 +385,145 @@ public static class ScreenViews
         if (pageRegions["content"] is not JsonArray content) pageRegions["content"] = content = new JsonArray();
         content.Add(Instance(model, screenKey, view, flow));
         return result;
+    }
+
+    // ---- SCRUM-1294 (IB6b): the preview of a record's file with its comment pins
+
+    private static TranslatableText T(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
+
+    /// <summary>A pin posted for a file that is not the previewed file of its record (VDR's AddPin refuses a file that is not a submission's main file).</summary>
+    public static readonly TranslatableText PinOffPreview = T("A pin is placed only on the previewed file of the record.", "نشانه فقط روی فایلِ در حال پیش‌نمایشِ رکورد گذاشته می‌شود.");
+
+    /// <summary>A pin save by a user without the write right of the record the file belongs to (<c>save.permission: owner-edit</c>).</summary>
+    public static readonly TranslatableText PinNotAllowed = T("You may not change this record.", "اجازه‌ی تغییر این رکورد را ندارید.");
+
+    /// <summary>The component template a preview expands to (reused as it is: no new template).</summary>
+    public const string PreviewTemplate = "def:entity-file-preview";
+
+    /// <summary>
+    /// The preview instance: <c>def:entity-file-preview</c> with the previewed file at the screen's source (<c>f.part=file</c>, a row <c>{ id, src, title }</c>), its pins (<c>f.part=pins</c>) when
+    /// the view has pins, and the save of a pin when <c>save.action</c> names it (until the pages convert, the existing pin actions keep numbering the comments). No save, read-only pins.
+    /// </summary>
+    private static JsonObject PreviewInstance(string screenKey, JsonObject view)
+    {
+        var source = "/d/" + screenKey + "?f.id={{params.id|url}}&f.part=";
+        var inputs = new JsonObject { ["id"] = screenKey.Replace('.', '-') + "-preview", ["url"] = source + "file", ["idField"] = "id", ["srcField"] = "src", ["titleField"] = "title" };
+        if (view["pins"] is JsonObject)
+        {
+            inputs["annotationsUrl"] = source + "pins";
+            if (Str((view["save"] as JsonObject)?["action"]) is { Length: > 0 } action) inputs["saveUrl"] = "/a/" + action;
+        }
+        return new JsonObject { ["id"] = InstanceId, ["component"] = PreviewTemplate, ["inputs"] = inputs };
+    }
+
+    private static string? Cell(object? value) => value switch
+    {
+        null or DBNull => null,
+        string s => s,
+        DateTime d => d.ToString("s", CultureInfo.InvariantCulture),
+        _ => Convert.ToString(value, CultureInfo.InvariantCulture),
+    };
+
+    /// <summary>Whether a row holds the <c>where</c> of a preview's file: each field <c>{ "eq": v }</c>, <c>{ "eq-ci": v }</c> (case ignored) or <c>{ "not": v }</c> (<c>{ "not": null }</c>: not empty).</summary>
+    public static bool Holds(JsonObject? where, IReadOnlyDictionary<string, object?> row)
+    {
+        if (where is null) return true;
+        foreach (var (field, node) in where)
+        {
+            if (node is not JsonObject condition || condition.Count != 1) return false;
+            var (op, operand) = condition.Single();
+            var value = Cell(row.GetValueOrDefault(field));
+            var wanted = operand is null ? null : Str(operand) ?? operand.ToJsonString();
+            var ok = op switch
+            {
+                "eq" => string.Equals(value, wanted, StringComparison.Ordinal),
+                "eq-ci" => string.Equals(value, wanted, StringComparison.OrdinalIgnoreCase),
+                "not" => wanted is null ? !string.IsNullOrEmpty(value) : !string.Equals(value, wanted, StringComparison.Ordinal),
+                _ => false,
+            };
+            if (!ok) return false;
+        }
+        return true;
+    }
+
+    private static int Compare(object? a, object? b)
+    {
+        if (a is null or DBNull) return b is null or DBNull ? 0 : -1;
+        if (b is null or DBNull) return 1;
+        if (a is IConvertible && b is IConvertible && a is not string && b is not string && a is not DateTime && b is not DateTime)
+            return Convert.ToDecimal(a, CultureInfo.InvariantCulture).CompareTo(Convert.ToDecimal(b, CultureInfo.InvariantCulture));
+        return string.CompareOrdinal(Cell(a), Cell(b));   // dates as ISO text, so they sort as dates
+    }
+
+    /// <summary>
+    /// The previewed file among the file rows of one record: those that hold <c>where</c> (and, with <c>src</c>, have that field set), the first by <c>order</c> (<c>-uploaded-at</c> newest first),
+    /// a tie (or no order) going to the newest row (the highest id). Null when none is left. Eng-doc: the newest <c>.pdf</c> (case ignored); VDR: the highest revision with a file, whatever its
+    /// extension or upload date.
+    /// </summary>
+    public static IReadOnlyDictionary<string, object?>? PreviewedFile(JsonObject file, IEnumerable<IReadOnlyDictionary<string, object?>> rows)
+    {
+        var kept = rows.Where(r => Holds(file["where"] as JsonObject, r));
+        if (Str(file["src"]) is { } src) kept = kept.Where(r => !string.IsNullOrEmpty(Cell(r.GetValueOrDefault(src))));
+        var order = Str(file["order"]);
+        var field = order?.TrimStart('-');
+        var down = order?.StartsWith('-') == true;
+        var sorted = kept.ToList();
+        sorted.Sort((a, b) =>
+        {
+            var c = field is null ? 0 : Compare(a.GetValueOrDefault(field), b.GetValueOrDefault(field)) * (down ? -1 : 1);
+            return c != 0 ? c : -Compare(a.GetValueOrDefault("id"), b.GetValueOrDefault("id"));
+        });
+        return sorted.FirstOrDefault();
+    }
+
+    private static readonly Regex Place = new(@"\{([a-z0-9][a-z0-9-]*)\}", RegexOptions.Compiled);
+
+    /// <summary>The label of a pin: the <c>label</c> text with each <c>{field}</c> filled from the row (<c>{comment-no}: {comment-text}</c>), else the row's <c>note</c>.</summary>
+    public static string Label(JsonObject pins, IReadOnlyDictionary<string, object?> row)
+        => Str(pins["label"]) is { } template
+            ? Place.Replace(template, m => Cell(row.GetValueOrDefault(m.Groups[1].Value)) ?? "")
+            : Str(pins["note"]) is { } note ? Cell(row.GetValueOrDefault(note)) ?? "" : "";
+
+    /// <summary>
+    /// The pins of the previewed file, as the annotator reads them (<c>{ id, page, x, y, note }</c>, the note being the label): the pin rows of the record that have a page; with <c>pins.file</c> only
+    /// those placed on the previewed file (VDR: that submission), without it those of every file of the record (eng-doc).
+    /// </summary>
+    public static List<Dictionary<string, object?>> Pins(JsonObject pins, IEnumerable<IReadOnlyDictionary<string, object?>> rows, object? previewedId)
+    {
+        var page = Str(pins["page"]) ?? "page";
+        var x = Str(pins["x"]) ?? "x";
+        var y = Str(pins["y"]) ?? "y";
+        var onFile = Str(pins["file"]);
+        var result = new List<Dictionary<string, object?>>();
+        foreach (var row in rows)
+        {
+            if (row.GetValueOrDefault(page) is null or DBNull) continue;
+            if (onFile is not null && Cell(row.GetValueOrDefault(onFile)) != Cell(previewedId)) continue;
+            result.Add(new Dictionary<string, object?>
+            {
+                ["id"] = row.GetValueOrDefault("id"), ["page"] = row.GetValueOrDefault(page), ["x"] = row.GetValueOrDefault(x), ["y"] = row.GetValueOrDefault(y), ["note"] = Label(pins, row),
+            });
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// The values a pin save writes on the pin model, or why not, in the order of the old pin actions: the write right of the record (<paramref name="ownerEdit"/>, <c>save.permission:
+    /// owner-edit</c>; the pin model's own create right does not stand in for it), then the posted file must be the previewed file of its record (<paramref name="previewedOfOwner"/>). The record
+    /// (<c>pins.owner</c>) comes from the posted file row, the file (<c>pins.file</c>) is that row, and page, x, y and the note are the posted ones.
+    /// </summary>
+    public static (Dictionary<string, object?>? Values, TranslatableText? Refusal) PinSave(JsonObject view, IReadOnlyDictionary<string, object?>? postedFile,
+        IReadOnlyDictionary<string, object?>? previewedOfOwner, bool ownerEdit, IReadOnlyDictionary<string, string?> posted)
+    {
+        if (!ownerEdit) return (null, PinNotAllowed);
+        if (view["file"] is not JsonObject file || view["pins"] is not JsonObject pins || postedFile is null || previewedOfOwner is null
+            || Cell(postedFile.GetValueOrDefault("id")) is not { } fileId || fileId != Cell(previewedOfOwner.GetValueOrDefault("id")))
+            return (null, PinOffPreview);
+        var values = new Dictionary<string, object?>(StringComparer.Ordinal);
+        if (Str(pins["owner"]) is { } owner && Str(file["owner"]) is { } fileOwner) values[owner] = postedFile.GetValueOrDefault(fileOwner);
+        if (Str(pins["file"]) is { } onFile) values[onFile] = postedFile.GetValueOrDefault("id");
+        foreach (var (name, field) in new[] { ("page", Str(pins["page"])), ("x", Str(pins["x"])), ("y", Str(pins["y"])), ("note", Str(pins["note"])) })
+            if (field is not null) values[field] = posted.GetValueOrDefault(name);
+        return (values, null);
     }
 }
