@@ -1,0 +1,352 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Microsoft.Extensions.DependencyInjection;
+using PEMS.Application.Definitions;
+using PEMS.UI.Abstractions;
+using PEMS.UI.Components;
+using PEMS.UI.Manifest;
+using PEMS.UI.Rendering;
+using PEMS.Web.Definitions;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>
+/// SCRUM-1294 (E2 IB2 of SCRUM-1250): the <c>view</c> of a screen, a short, checked block that expands to the existing <c>data-view</c> and <c>pems-org-chart</c> inputs (default fa/en texts, the
+/// model-view source of the screen, <c>workflow.move</c> for a board on a status, the screen's <c>view.move</c> otherwise, or a named action). The binding into the derived pages is A13.
+/// Synthetic data only.
+/// </summary>
+public sealed class ScreenViewsTests
+{
+    private const string Ticket = """
+        { "titleField": "title",
+          "fields": [
+            { "slug": "title", "type": "text", "maxLength": 120, "title": { "en": "Title", "fa": "عنوان" } },
+            { "slug": "number", "type": "text", "maxLength": 20, "title": { "en": "Number", "fa": "شماره" } },
+            { "slug": "planned-start", "type": "datetime", "title": { "en": "Planned start", "fa": "شروع برنامه" } },
+            { "slug": "planned-finish", "type": "datetime", "title": { "en": "Planned finish", "fa": "پایان برنامه" } },
+            { "slug": "assigned-team", "type": "lookup", "target": "desk.team", "title": { "en": "Team", "fa": "تیم" } },
+            { "slug": "stage", "type": "status", "title": { "en": "Stage", "fa": "مرحله" } },
+            { "slug": "priority", "type": "choice", "title": { "en": "Priority", "fa": "اولویت" },
+              "choices": [ { "slug": "low", "title": { "en": "Low", "fa": "کم" } }, { "slug": "high", "title": { "en": "High", "fa": "زیاد" } } ] },
+            { "slug": "parent", "type": "lookup", "target": "desk.ticket", "title": { "en": "Parent", "fa": "والد" } },
+            { "slug": "team-lead", "type": "lookup", "target": "desk.team", "title": { "en": "Lead team", "fa": "تیم راهبر" } },
+            { "slug": "is-overdue", "type": "bool", "title": { "en": "Overdue", "fa": "عقب‌افتاده" } } ] }
+        """;
+
+    private const string Team = """{ "titleField": "name", "fields": [ { "slug": "name", "type": "text", "maxLength": 80, "title": { "en": "Name", "fa": "نام" } } ] }""";
+
+    private const string Flow = """
+        { "slug": "review", "model": "ticket",
+          "statuses": [
+            { "slug": "open", "title": { "en": "Open", "fa": "باز" }, "initial": true },
+            { "slug": "old", "title": { "en": "Old", "fa": "قدیمی" }, "retired": true },
+            { "slug": "closed", "title": { "en": "Closed", "fa": "بسته" }, "final": true } ],
+          "transitions": [ { "slug": "close", "title": { "en": "Close", "fa": "بستن" }, "from": [ "open" ], "to": "closed" } ] }
+        """;
+
+    private static ModelInfo Info() => ModelInfo.From(new PublishedDefinition("model", "desk.ticket", "core", 1, Ticket, "h1", """{ "en": "Ticket", "fa": "تیکت" }"""))!;
+
+    private static JsonObject View(string json) => (JsonObject)JsonNode.Parse(json)!;
+
+    private static IReadOnlyList<DefinitionFieldError> Validate(string screen) => new ScreenDefinitionKind().Validate(screen, new DefinitionLimits());
+
+    /// <summary>The options the component gets (settings, then inputs), as the page renderer passes them.</summary>
+    private static T Options<T>(JsonObject instance) => JsonSerializer.Deserialize<T>(ComponentSettings.Options(instance).ToJsonString(), PemsJson.Options)!;
+
+    /// <summary>The page kind with the shipped components, so an expanded page is checked as a written one.</summary>
+    private static PageDefinitionKind PageKind()
+    {
+        var provider = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
+        return new PageDefinitionKind(provider.GetRequiredService<IPemsComponentRegistry>(), provider.GetRequiredService<ComponentManifestCatalog>());
+    }
+
+    private static JsonObject Part(JsonObject page, string component)
+        => ((JsonArray)page["regions"]!["content"]!).OfType<JsonObject>().Single(i => (string?)i["component"] == component);
+
+    [Fact]
+    public void A_calendar_view_expands_to_a_data_view_with_default_texts_and_a_view_move()
+    {
+        var view = View("""
+            { "kind": "calendar", "date": "planned-start", "end": "planned-finish", "lane": "assigned-team", "title": "number", "subtitle": "assigned-team.name", "badge": "priority",
+              "flags": { "overdue": "is-overdue", "conflict": { "overlap": "assigned-team" } }, "calendar": "jalali", "span": "{{params.span}}" }
+            """);
+        var instance = ScreenViews.Instance(Info(), "desk.ticket.plan", view);
+
+        Assert.Equal("data-view", (string?)instance["component"]);
+        var options = Options<DataViewOptions>(instance);
+        Assert.Equal("calendar", options.View);
+        Assert.Equal("/d/desk.ticket.plan", options.Url);                     // the model-view source of the screen
+        Assert.Equal("/a/desk.ticket.plan", options.MoveUrl);                 // its derived view.move action
+        Assert.Equal(["version"], options.MoveFields);                         // a stale card is refused
+        Assert.Equal("/desk/ticket/{id}", options.ItemUrl);
+        Assert.Equal("jalali", options.Calendar);
+        Assert.Equal("{{params.span}}", options.Span);
+        Assert.True(options.Lanes);
+        Assert.Equal(("number", "planned-start", "planned-finish", "assigned-team", "assigned-team.name", "priority_label", "flags"),
+            (options.Fields.Title, options.Fields.Date, options.Fields.End, options.Fields.Group, options.Fields.Subtitle, options.Fields.Badge, options.Fields.Flags));
+        Assert.Equal(["overdue", "conflict"], options.Flags.Select(f => f.Value));
+        Assert.All(options.Flags, f => Assert.NotNull(f.DayCount));
+
+        // the default texts of the shipped calendar and board pages, in both languages
+        foreach (var text in new[] { options.Texts.Loading, options.Texts.Empty, options.Texts.Error, options.Texts.More, options.Texts.Today, options.Texts.Previous, options.Texts.Next,
+                     options.Texts.Jalali, options.Texts.Gregorian, options.Texts.Uncategorized, options.Texts.MoreItems })
+            Assert.All(DefaultTexts.Languages, language => Assert.False(string.IsNullOrWhiteSpace(DefaultTexts.In(text, language))));
+        Assert.Equal("در حال بارگذاری", DefaultTexts.In(options.Texts.Loading, "fa"));
+        Assert.Equal("+{0} more", DefaultTexts.In(options.Texts.MoreItems, "en"));
+
+        // settings and inputs are where the shipped pages put them
+        Assert.Equal("calendar", (string?)instance["settings"]!["view"]);
+        Assert.Null(instance["inputs"]!["view"]);
+
+        // the derived view.move action of the screen: day mode, the start, end and lane it moves, the write right
+        var move = ScreenViews.MoveAction(Info(), view)!;
+        Assert.Equal(("handler", "view.move", "desk.ticket.write"), ((string?)move["kind"], (string?)move["handler"], (string?)move["permission"]));
+        Assert.Equal(("desk.ticket", "planned-start", "planned-finish", "assigned-team", "day"),
+            ((string?)move["parameters"]!["recordType"], (string?)move["parameters"]!["start"], (string?)move["parameters"]!["end"], (string?)move["parameters"]!["lane"], (string?)move["parameters"]!["mode"]));
+
+        // the model-view source of the screen
+        var source = ScreenViews.Source(Info(), view);
+        Assert.Equal(("grid", "model-view", "desk.ticket.read"), ((string?)source["kind"], (string?)source["provider"], (string?)source["permission"]));
+        Assert.Equal(("desk.ticket", "calendar"), ((string?)source["parameters"]!["recordType"], (string?)source["parameters"]!["view"]));
+        Assert.Equal("assigned-team", (string?)source["parameters"]!["flags"]!["conflict"]!["overlap"]);
+        Assert.Equal("planned-start", (string?)source["parameters"]!["flags"]!["conflict"]!["start"]);   // the window of the view, unless the flag names its own
+        Assert.Equal(["assigned-team.name"], ((JsonArray)source["parameters"]!["paths"]!).Select(p => (string?)p));
+    }
+
+    [Fact]
+    public void A_board_on_status_uses_workflow_move_and_the_model_view_source()
+    {
+        var flow = ModelFlow.Parse("desk.ticket", Flow);
+        var options = Options<DataViewOptions>(ScreenViews.Instance(Info(), "desk.ticket.board", View("""{ "kind": "board", "group": "stage" }"""), flow));
+
+        Assert.Equal("kanban", options.View);
+        Assert.Equal("/d/desk.ticket.board", options.Url);
+        Assert.Equal("/a/desk.ticket.move", options.MoveUrl);                 // workflow.move of the model
+        Assert.Equal("allowed", options.AllowedField);                        // only the allowed targets can be dropped on
+        Assert.Equal(["version"], options.MoveFields);
+        Assert.Equal("stage", options.Fields.Group);                          // the raw status, not its label
+        Assert.Equal("title", options.Fields.Title);                          // the model's title field by default
+        Assert.Equal(["open", "closed"], options.Groups.Select(g => g.Value)); // the live statuses of the flow, in order
+        Assert.Equal("بسته", DefaultTexts.In(options.Groups[1].Label, "fa"));
+        Assert.Equal("Only allowed transitions are accepted.", DefaultTexts.In(options.Texts.InvalidMove, "en"));
+        Assert.Null(ScreenViews.MoveAction(Info(), View("""{ "kind": "board", "group": "stage" }""")));   // no view.move of its own
+
+        var workflowMove = ScreenViews.WorkflowMoveAction(Info());
+        Assert.Equal(("handler", "workflow.move", "desk.ticket.read", "desk.ticket"),
+            ((string?)workflowMove["kind"], (string?)workflowMove["handler"], (string?)workflowMove["permission"], (string?)workflowMove["parameters"]!["recordType"]));
+
+        // a board on a choice field: its columns are the choices, moved by the screen's view.move in lane mode
+        var choice = Options<DataViewOptions>(ScreenViews.Instance(Info(), "desk.ticket.by-priority", View("""{ "kind": "board", "group": "priority" }""")));
+        Assert.Equal(["low", "high"], choice.Groups.Select(g => g.Value));
+        Assert.Equal("/a/desk.ticket.by-priority", choice.MoveUrl);
+        Assert.Null(choice.AllowedField);
+        Assert.Equal("lane", (string?)ScreenViews.MoveAction(Info(), View("""{ "kind": "board", "group": "priority" }"""))!["parameters"]!["mode"]);
+    }
+
+    [Fact]
+    public void A_view_with_a_move_action_uses_that_action_as_the_move_url()
+    {
+        // the work-order calendar before R12: its two operation.invoke actions stay the movers
+        var view = View("""{ "kind": "calendar", "date": "planned-start", "end": "planned-finish", "move": { "action": "desk-move-day" } }""");
+        var options = Options<DataViewOptions>(ScreenViews.Instance(Info(), "desk.ticket.plan", view));
+        Assert.Equal("/a/desk-move-day", options.MoveUrl);
+        Assert.Null(ScreenViews.MoveAction(Info(), view));                    // no derived view.move
+
+        // move false: read only
+        var readOnly = View("""{ "kind": "timeline", "date": "planned-start", "end": "planned-finish", "move": false }""");
+        Assert.Null(Options<DataViewOptions>(ScreenViews.Instance(Info(), "desk.ticket.plan", readOnly)).MoveUrl);
+        Assert.Null(ScreenViews.MoveAction(Info(), readOnly));
+
+        Assert.Empty(Validate("""{ "purpose": "custom", "view": { "kind": "calendar", "date": "planned-start", "move": { "action": "desk-move-day" } } }"""));
+        Assert.Contains(Validate("""{ "purpose": "custom", "view": { "kind": "calendar", "date": "planned-start", "move": { "action": "" } } }"""), e => e.Pointer == "/view/move/action");
+        Assert.Contains(Validate("""{ "purpose": "custom", "view": { "kind": "tree", "parent": "parent", "title": "title", "move": false } }"""), e => e.Pointer == "/view/move");
+    }
+
+    [Fact]
+    public async Task A_view_field_that_the_model_lacks_is_refused_at_its_pointer()
+    {
+        var (_, _, _, check) = await KindDesignerTests.CheckedWorldAsync(("model", "desk.ticket", Ticket), ("model", "desk.team", Team));
+
+        Assert.Empty(await check.CheckAsync("core", "desk.ticket.plan", """
+            { "purpose": "custom", "view": { "kind": "calendar", "date": "planned-start", "end": "planned-finish", "lane": "assigned-team", "subtitle": "assigned-team.name",
+              "flags": { "overdue": "is-overdue", "conflict": { "overlap": "assigned-team", "except": { "priority": [ "low" ] } } }, "filters": [ "priority", "assigned-team" ] } }
+            """));
+
+        var found = await check.CheckAsync("core", "desk.ticket.plan", """
+            { "purpose": "custom", "view": { "kind": "calendar", "date": "due-on", "subtitle": "assigned-team.code", "filters": [ "owner" ],
+              "flags": { "conflict": { "overlap": "assignee", "except": { "state": [ "x" ] } } } } }
+            """);
+        Assert.Equal(["/view/date", "/view/subtitle", "/view/filters/0", "/view/flags/conflict/overlap", "/view/flags/conflict/except/state"], found.Select(e => e.Pointer));
+        Assert.All(found, e => Assert.Equal("unknown-field", e.Code));
+
+        // a field of the wrong type for its place
+        var typed = await check.CheckAsync("core", "desk.ticket.plan", """{ "purpose": "custom", "view": { "kind": "calendar", "date": "title" } }""");
+        Assert.Equal(("/view/date", "wrong-field-type"), (Assert.Single(typed).Pointer, typed[0].Code));
+
+        // a name that is not a slug path is refused without the model
+        Assert.Contains(Validate("""{ "purpose": "custom", "view": { "kind": "calendar", "date": "Planned Start" } }"""), e => e.Pointer == "/view/date");
+        Assert.Contains(Validate("""{ "purpose": "custom", "view": { "kind": "calendar", "date": "assigned-team.name" } }"""), e => e.Pointer == "/view/date" && e.Code == "not-own-field");
+    }
+
+    [Fact]
+    public async Task A_tree_parent_must_be_a_lookup_to_the_same_model()
+    {
+        var (_, _, _, check) = await KindDesignerTests.CheckedWorldAsync(("model", "desk.ticket", Ticket), ("model", "desk.team", Team));
+
+        Assert.Empty(await check.CheckAsync("core", "desk.ticket.tree", """{ "purpose": "custom", "view": { "kind": "tree", "parent": "parent", "title": "title" } }"""));
+        Assert.Empty(await check.CheckAsync("core", "desk.ticket.chart", """{ "purpose": "custom", "view": { "kind": "org-chart", "parent": "parent", "title": "title" } }"""));
+
+        var toOther = await check.CheckAsync("core", "desk.ticket.tree", """{ "purpose": "custom", "view": { "kind": "tree", "parent": "team-lead", "title": "title" } }""");
+        Assert.Equal(("/view/parent", "not-a-self-lookup"), (Assert.Single(toOther).Pointer, toOther[0].Code));
+        var notLookup = await check.CheckAsync("core", "desk.ticket.chart", """{ "purpose": "custom", "view": { "kind": "org-chart", "parent": "number", "title": "title" } }""");
+        Assert.Equal(("/view/parent", "not-a-self-lookup"), (Assert.Single(notLookup).Pointer, notLookup[0].Code));
+
+        // a screen with a view cannot take a slug of the model's derived sources and actions (the view's source and mover are at its own key)
+        Assert.Equal("view-slug-taken", Assert.Single(await check.CheckAsync("core", "desk.ticket.options", """{ "purpose": "custom", "view": { "kind": "tree", "parent": "parent", "title": "title" } }""")).Code);
+        // a module screen has no model, so no view
+        Assert.Contains(await check.CheckAsync("core", "desk.home", """{ "purpose": "dashboard", "page": { "layout": "dashboard" }, "view": { "kind": "cards" } }"""), e => e.Code == "module-screen-arrangement" && e.Pointer == "/view");
+    }
+
+    [Fact]
+    public void An_org_chart_view_expands_to_rows_mode()
+    {
+        var instance = ScreenViews.Instance(Info(), "desk.ticket.chart", View("""{ "kind": "org-chart", "parent": "parent", "title": "title", "subtitle": "assigned-team", "badge": "priority" }"""));
+        Assert.Equal("pems-org-chart", (string?)instance["component"]);
+        var options = Options<OrgChartOptions>(instance);
+        var rows = options.Rows!;
+        Assert.Equal(("/d/desk.ticket.chart", "id", "parent", "title", "assigned-team_label", "priority_label", "/desk/ticket/{id}"),
+            (rows.Url, rows.Id, rows.Parent, rows.Title, rows.Subtitle, rows.Badge, rows.ItemUrl));
+        Assert.Equal("تیکت", DefaultTexts.In(rows.Kind!, "fa"));
+        Assert.Equal("/desk/ticket", options.BackUrl);
+        Assert.Equal("Ticket", DefaultTexts.In(options.Texts.ChartLabel, "en"));          // not the maintenance chart's texts
+        Assert.Equal("Back to the list", DefaultTexts.In(options.Texts.Back, "en"));
+        Assert.Null(options.TreeUrl);
+
+        // a tree is the data-view tree, with all rows of the source on one page
+        var tree = Options<DataViewOptions>(ScreenViews.Instance(Info(), "desk.ticket.tree", View("""{ "kind": "tree", "parent": "parent", "title": "title" }""")));
+        Assert.Equal(("tree", "parent", 500, (string?)null), (tree.View, tree.Fields.Parent, tree.PageSize, tree.MoveUrl));
+    }
+
+    [Fact]
+    public void An_org_chart_view_with_filter_and_summary_expands_to_those_rows_mode_inputs()
+    {
+        var view = View("""
+            { "kind": "org-chart", "parent": "parent", "title": "title", "subtitle": "team-lead", "filter": "priority",
+              "summary": { "vacant": "team-lead", "active": "is-overdue", "where": { "stage": "open" } } }
+            """);
+        var rows = Options<OrgChartOptions>(ScreenViews.Instance(Info(), "desk.ticket.chart", view)).Rows!;
+
+        Assert.Equal("priority_label", rows.Filter);                                   // the filter's choices are the shown values of the rows
+        Assert.Equal(("team-lead", "is-overdue"), (rows.Summary!.Vacant, rows.Summary.Active)); // empty raw value = vacant, false = inactive
+        Assert.Equal("open", rows.Summary.Where!["stage"]);
+
+        Assert.Empty(Validate(new JsonObject { ["purpose"] = "custom", ["view"] = view.DeepClone() }.ToJsonString()));
+        Assert.Contains(Validate("""{ "view": { "kind": "org-chart", "parent": "parent", "title": "title", "summary": { "active": "is-overdue" } } }"""), e => e.Pointer == "/view/summary/vacant");
+        Assert.Contains(Validate("""{ "view": { "kind": "org-chart", "parent": "parent", "title": "title", "summary": { "vacant": "team-lead", "count": "x" } } }"""), e => e.Pointer == "/view/summary/count");
+        Assert.Contains(Validate("""{ "view": { "kind": "org-chart", "parent": "parent", "title": "title", "summary": { "vacant": "team-lead", "where": { "stage": 1 } } } }"""), e => e.Pointer == "/view/summary/where");
+        Assert.Contains(Validate("""{ "view": { "kind": "tree", "parent": "parent", "title": "title", "filter": "priority" } }"""), e => e.Pointer == "/view/filter");   // a chart's key only
+        Assert.Equal(["/view/filter", "/view/summary/vacant", "/view/summary/active", "/view/summary/where/stage"],
+            ScreenFields.References((JsonObject)JsonNode.Parse("""{ "view": { "kind": "org-chart", "filter": "priority", "summary": { "vacant": "team-lead", "active": "is-overdue", "where": { "stage": "open" } } } }""")!, null).Select(r => r.Pointer));
+    }
+
+    [Fact]
+    public void An_org_chart_view_without_them_expands_as_in_IB2()
+    {
+        var rows = Options<OrgChartOptions>(ScreenViews.Instance(Info(), "desk.ticket.chart", View("""{ "kind": "org-chart", "parent": "parent", "title": "title" }"""))).Rows!;
+        Assert.Null(rows.Filter);
+        Assert.Null(rows.Summary);
+    }
+
+    [Theory]
+    [InlineData("board", "group")]
+    [InlineData("calendar", "date")]
+    [InlineData("timeline", "date")]
+    [InlineData("gantt", "date")]
+    [InlineData("tree", "parent")]
+    [InlineData("tree", "title")]
+    [InlineData("org-chart", "parent")]
+    [InlineData("org-chart", "title")]
+    public void Each_kind_names_its_required_fields(string kind, string field)
+    {
+        var full = new JsonObject { ["kind"] = kind, ["group"] = "priority", ["date"] = "planned-start", ["parent"] = "parent", ["title"] = "title" };
+        foreach (var name in new[] { "group", "date", "parent", "title" })
+            if (!ScreenFields.ViewKinds[kind].Allowed.Contains(name)) full.Remove(name);
+        Assert.Empty(Validate(new JsonObject { ["purpose"] = "custom", ["view"] = full.DeepClone() }.ToJsonString()));
+
+        full.Remove(field);
+        var errors = Validate(new JsonObject { ["purpose"] = "custom", ["view"] = full }.ToJsonString());
+        Assert.Equal(("/view/" + field, "required"), (Assert.Single(errors).Pointer, errors[0].Code));
+    }
+
+    [Theory]
+    [InlineData("""{ "view": { "kind": "map" } }""", "/view/kind")]
+    [InlineData("""{ "view": { } }""", "/view/kind")]
+    [InlineData("""{ "view": "calendar" }""", "/view")]
+    [InlineData("""{ "view": { "kind": "cards", "lane": "assigned-team" } }""", "/view/lane")]
+    [InlineData("""{ "view": { "kind": "calendar", "date": "planned-start", "calendar": "lunar" } }""", "/view/calendar")]
+    [InlineData("""{ "view": { "kind": "calendar", "date": "planned-start", "flags": { "late": "is-overdue" } } }""", "/view/flags/late")]
+    [InlineData("""{ "view": { "kind": "calendar", "date": "planned-start", "flags": { "conflict": { } } } }""", "/view/flags/conflict/overlap")]
+    [InlineData("""{ "view": { "kind": "cards", "filters": "priority" } }""", "/view/filters")]
+    [InlineData("""{ "view": { "kind": "cards", "height": 0 } }""", "/view/height")]
+    [InlineData("""{ "view": { "kind": "cards", "label": { "en": "x", "fa": "x" } } }""", "/view/label")]
+    public void A_view_of_the_wrong_shape_is_refused(string screen, string pointer) => Assert.Contains(Validate(screen), e => e.Pointer == pointer);
+
+    [Fact]
+    public void A_custom_screen_with_a_view_builds_a_page_of_the_view_alone()
+    {
+        var page = ScreenViews.Page(Info(), "desk.ticket.plan", View("""{ "kind": "calendar", "date": "planned-start", "filters": [ "priority", "assigned-team" ] }"""));
+
+        Assert.Equal(("detail-page", "desk.ticket.read"), ((string?)page["layout"], (string?)page["permission"]));
+        Assert.Null(page["template"]);
+        var content = (JsonArray)page["regions"]!["content"]!;
+        Assert.Equal(["page-filters", "data-view"], content.Select(i => (string?)i!["component"]));
+
+        // the filters: a choice is a select of its choices, a lookup a select fed by its model's rows; the view reads them from the page's query
+        var filters = Options<PageFiltersOptions>(Part(page, "page-filters"));
+        Assert.Equal(["priority", "assignedTeam"], filters.Fields.Select(f => f.Name));
+        Assert.Equal(["low", "high"], filters.Fields[0].Options.Select(o => o.Value));
+        Assert.Equal("/desk/ticket/plan", filters.ResetUrl);
+        Assert.Equal("/d/desk.team", (string?)Part(page, "page-filters")["bindings"]!["filterOptions"]![0]!["source"]);
+        Assert.Equal("/d/desk.ticket.plan?f.priority=opt:{{params.priority|url}}&f.assigned-team=opt:{{params.assignedTeam|url}}", Options<DataViewOptions>(Part(page, "data-view")).Url);
+
+        // the page passes the page kind's own check
+        Assert.Empty(PageKind().Validate(page.ToJsonString(), new DefinitionLimits()));
+    }
+
+    [Fact]
+    public void A_list_screen_with_a_view_replaces_the_grid_and_keeps_the_buttons()
+    {
+        var list = ModelDefaults.ListPage(Info());
+        var page = ScreenViews.Expand(Info(), "desk.ticket.cards", View("""{ "kind": "cards", "subtitle": "assigned-team" }"""), list);
+
+        Assert.Null(page["template"]);
+        Assert.Equal(("list-page", "desk.ticket.read"), ((string?)page["layout"], (string?)page["permission"]));
+        var content = (JsonArray)page["regions"]!["content"]!;
+        Assert.Equal("data-view", (string?)Assert.Single(content)!["component"]);   // no grid
+        Assert.Equal("cards", Options<DataViewOptions>(Part(page, "data-view")).View);
+
+        var toolbar = ((JsonArray)page["regions"]!["toolbar"]!).OfType<JsonObject>().ToList();
+        var add = toolbar.Single(b => (string?)b["id"] == "new");
+        Assert.Equal(("/desk/ticket/new", "desk.ticket.write"), ((string?)add["inputs"]!["href"], (string?)add["permission"]));
+        Assert.Equal("/api/desk/ticket/export", (string?)toolbar.Single(b => (string?)b["id"] == "export")["inputs"]!["href"]);
+
+        // the buttons the list screen leaves out stay out
+        var bare = ScreenViews.Expand(Info(), "desk.ticket.cards", View("""{ "kind": "cards" }"""), ModelDefaults.ListPage(Info(), ScreenArrangement.From(View("""{ "buttons": [ "open" ] }"""))));
+        Assert.Null(bare["regions"]!["toolbar"]);
+
+        // a detail screen keeps its fields and gets the view as a section after them
+        var detail = ScreenViews.Expand(Info(), "desk.ticket.details", View("""{ "kind": "tree", "parent": "parent", "title": "title" }"""), ModelDefaults.DetailPage(Info()));
+        Assert.Equal("entity-details", (string?)detail["template"]);
+        Assert.Equal("data-view", (string?)Assert.Single((JsonArray)detail["regions"]!["content"]!)!["component"]);
+
+        Assert.Empty(PageKind().Validate(page.ToJsonString(), new DefinitionLimits()));
+    }
+
+    [Fact]
+    public void A_screen_without_a_view_is_checked_as_before()
+    {
+        // parity: the view adds rules only to a screen that has one
+        Assert.Empty(Validate("""{ "purpose": "list", "fields": [ "title" ], "sort": "-created-at" }"""));
+        Assert.Empty(ScreenFields.References((JsonObject)JsonNode.Parse("""{ "purpose": "custom" }""")!, null));
+    }
+}

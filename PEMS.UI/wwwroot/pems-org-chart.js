@@ -8,7 +8,7 @@
     var loading = E("orgChartLoading"), error = E("orgChartError"), empty = E("orgChartEmpty");
     var errorText = E("orgChartErrorText"), emptyText = E("orgChartEmptyText"), detailPanel = E("orgChartDetailContent"), noSelection = E("orgChartNoSelection");
     var presentation = parse(root.getAttribute("data-presentation"), {}), rows = parse(root.getAttribute("data-rows"), null);
-    var chart, nodes = [], byId = {}, compact = presentation.compact !== false, rawTree = [], filterMode = "all", disciplineOptions = [];
+    var chart, nodes = [], byId = {}, compact = presentation.compact !== false, rawTree = [], rawRows = [], filterMode = "all", disciplineOptions = [];
     var Logic = window.PemsOrgChartLogic;
     var detailsUrl = root.getAttribute("data-details-url-template"), vacant = root.getAttribute("data-vacant-text"), viewDetails = root.getAttribute("data-view-details-text");
 
@@ -80,10 +80,10 @@
             .nodeContent(nodeHtml).buttonContent(buttonHtml).onNodeClick(function (d) { select((d.data || d).id); }).render();
         chart.fit();
     }
-    function updateSummary(tree) {
+    function updateSummary(tree) { if (Logic) showSummary(Logic.summarize(tree)); }
+    function showSummary(totals) {
         var summary = E("orgChartSummary");
-        if (!summary || !Logic) return;
-        var totals = Logic.summarize(tree);
+        if (!summary) return;
         E("orgChartStatTotal").textContent = totals.total;
         E("orgChartStatFilled").textContent = totals.filled;
         E("orgChartStatVacant").textContent = totals.vacant;
@@ -98,6 +98,23 @@
         nodes = []; byId = {};
         flattenTeam(Logic ? Logic.filterTree(rawTree, filterMode) : rawTree);
         draw();
+    }
+    // SCRUM-1299 (E2 IB8a): rows mode, when the inputs name them, narrows the loaded rows by the filter field (the discipline-style filter, its choices taken
+    // from the rows) and by the vacancy buttons, and shows the summary of the rows the filter keeps, as the team tree does with its disciplineId tree.
+    function fillRowChoices() {
+        var choice = E("orgChartDisciplineFilter"); if (!rows.filter || !choice) return;
+        var selected = choice.value; disciplineOptions = Logic.rowOptions(rawRows, rows.filter);
+        Array.prototype.slice.call(choice.options, 1).forEach(function (option) { option.remove(); });
+        disciplineOptions.forEach(function (option) { choice.appendChild(new Option(option.text, option.value)); });
+        choice.value = disciplineOptions.some(function (option) { return option.value === selected; }) ? selected : "";
+    }
+    function redrawRows() {
+        nodes = []; byId = {};
+        if (!Logic) { flattenRows(rawRows); draw(); return; }
+        var choice = E("orgChartDisciplineFilter"), list = rows.filter && choice && choice.value ? Logic.filterRowsByField(rawRows, rows, rows.filter, choice.value) : rawRows;
+        if (rows.summary) { showSummary(Logic.summarizeRows(list, rows, rows.summary)); list = Logic.filterRowsByVacancy(list, rows, rows.summary, filterMode); }
+        if (rawRows.length && !list.length) { emptyText.textContent = root.getAttribute("data-filter-empty-text"); state("empty"); return; }
+        flattenRows(list); draw();
     }
     function select(nodeId) {
         var n = byId[nodeId]; if (!n || n.virtual) return;
@@ -126,7 +143,7 @@
         var layout = E("orgChartLayout"); if (layout) layout.addEventListener("change", function () { if (chart) chart.layout(layout.value).render().fit(); });
         var input = E("orgChartSearch"); if (input) input.addEventListener("input", function () { search(input.value); });
         var discipline = E("orgChartDisciplineFilter");
-        if (discipline) discipline.addEventListener("change", load);
+        if (discipline) discipline.addEventListener("change", function () { if (rows) redrawRows(); else load(); });
         var disciplineSearch = E("orgChartDisciplineSearch");
         if (disciplineSearch && Logic) disciplineSearch.addEventListener("input", function () {
             var selected = E("orgChartDisciplineFilter").value, available = Logic.filterOptions(disciplineOptions, disciplineSearch.value, selected), select = E("orgChartDisciplineFilter");
@@ -137,7 +154,7 @@
             button.addEventListener("click", function () {
                 filterMode = button.getAttribute("data-filter");
                 Array.prototype.slice.call(document.querySelectorAll("#orgChartVacancyFilter [data-filter]")).forEach(function (item) { item.classList.toggle("active", item === button); item.setAttribute("aria-pressed", String(item === button)); });
-                if (!rows) redrawTeam();
+                if (rows) redrawRows(); else redrawTeam();
             });
         });
         var retry = E("orgChartRetry"); if (retry) retry.addEventListener("click", load);
@@ -151,8 +168,8 @@
         fetch(url, { credentials: "same-origin", headers: { Accept: "application/json" } })
             .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
             .then(function (data) {
-                if (rows) flattenRows(Array.isArray(data) ? data : (data.items || []));
-                else { rawTree = Array.isArray(data) ? data : (data.items || []); updateSummary(rawTree); flattenTeam(Logic ? Logic.filterTree(rawTree, filterMode) : rawTree); }
+                if (rows) { rawRows = Array.isArray(data) ? data : (data.items || []); if (Logic) fillRowChoices(); redrawRows(); return; }
+                rawTree = Array.isArray(data) ? data : (data.items || []); updateSummary(rawTree); flattenTeam(Logic ? Logic.filterTree(rawTree, filterMode) : rawTree);
                 draw();
             })
             .catch(function () { errorText.textContent = root.getAttribute("data-error-text"); state("error"); });
