@@ -55,8 +55,8 @@ public static class Slug
 
     private static readonly Regex Shape = new("^[a-z](-?[a-z0-9])*$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-    /// <summary>The system columns of every table, as slugs; reserved as field slugs.</summary>
-    public static readonly IReadOnlyList<string> SystemColumns = ["id", "is-active", "created-at", "created-by", "updated-at", "updated-by", "row-version"];
+    /// <summary>The system columns of every table, as slugs; reserved as field slugs. SCRUM-1303 (G-RD): <c>record-key</c>, the stable key of a shipped row (null for other rows).</summary>
+    public static readonly IReadOnlyList<string> SystemColumns = ["id", "record-key", "is-active", "created-at", "created-by", "updated-at", "updated-by", "row-version"];
 
     /// <summary>Module slugs: the system module, SQL schemas of the server, and today's address prefixes.</summary>
     public static readonly IReadOnlyList<string> ReservedModules = ["admin", "dbo", "sys", "guest", "information-schema", "api", "account", "preview", "p", "f", "d", "a"];

@@ -55,7 +55,7 @@ public sealed class ModelSchemaTests
     {
         var (changes, problems) = ModelSchemaPlanner.Plan(Table(), null);
         Assert.Empty(problems);
-        Assert.Equal(["create-table", "add-index", "add-index"], changes.Select(c => c.Change).ToList());
+        Assert.Equal(["create-table", "add-index", "add-index", "add-index"], changes.Select(c => c.Change).ToList());
         var create = changes[0].Sql;
         Assert.StartsWith("CREATE TABLE [work-orders].[work-order] ([id] int IDENTITY(1,1) NOT NULL CONSTRAINT [pk-work-order] PRIMARY KEY, [is-active] bit NOT NULL", create, StringComparison.Ordinal);
         foreach (var system in new[] { "[created-at] datetime2", "[created-by] nvarchar(256)", "[updated-at] datetime2", "[updated-by] nvarchar(256)", "[row-version] rowversion" })
@@ -67,6 +67,8 @@ public sealed class ModelSchemaTests
         Assert.Contains("[survey] int NULL", create, StringComparison.Ordinal);
         Assert.Equal("CREATE UNIQUE INDEX [ux-title-is-active] ON [work-orders].[work-order] ([title], [is-active]);", changes[1].Sql);
         Assert.Equal("CREATE INDEX [ix-due-date] ON [work-orders].[work-order] ([due-date]);", changes[2].Sql);
+        Assert.Contains("[record-key] nvarchar(100) NULL", create, StringComparison.Ordinal);   // SCRUM-1303 (G-RD): the stable key of a shipped row, unique where set
+        Assert.Equal("CREATE UNIQUE INDEX [ux-record-key] ON [work-orders].[work-order] ([record-key]) WHERE [record-key] IS NOT NULL;", changes[3].Sql);
         Assert.Equal("IF SCHEMA_ID(N'work-orders') IS NULL EXEC(N'CREATE SCHEMA [work-orders]');", ModelSql.EnsureSchema("work-orders"));
     }
 
@@ -81,6 +83,8 @@ public sealed class ModelSchemaTests
         Assert.Contains(changes, c => c.Change == "widen-column" && c.Sql == "ALTER TABLE [work-orders].[work-order] ALTER COLUMN [title] nvarchar(200) NULL;");
         Assert.Contains(changes, c => c.Change == "add-column" && c.Sql == "ALTER TABLE [work-orders].[work-order] ADD [notes] nvarchar(max) NULL;");
         Assert.Contains(changes, c => c.Change == "add-index" && c.Sql.Contains("[ix-due-date]", StringComparison.Ordinal));
+        Assert.Contains(changes, c => c.Change == "add-column" && c.Sql == "ALTER TABLE [work-orders].[work-order] ADD [record-key] nvarchar(100) NULL;");   // SCRUM-1303: a table made before it
+        Assert.Contains(changes, c => c.Change == "add-index" && c.Sql.Contains("[ux-record-key]", StringComparison.Ordinal));
         Assert.DoesNotContain(changes, c => c.Sql.Contains("ux-title-is-active", StringComparison.Ordinal));   // the index is there already
         Assert.DoesNotContain(changes, c => c.Target.EndsWith("[cost]", StringComparison.Ordinal));          // decimal(14,2) to (12,2) would narrow
         Assert.DoesNotContain(changes, c => c.Target.EndsWith("[survey]", StringComparison.Ordinal));        // a type change
@@ -100,6 +104,18 @@ public sealed class ModelSchemaTests
     [InlineData("int", "nvarchar(100)", false)]
     [InlineData("date", "datetime2", false)]
     public void Only_a_longer_text_or_more_digits_widen(string declared, string wanted, bool widens) => Assert.Equal(widens, ModelSchemaPlanner.Widens(declared, wanted));
+
+    [Fact]
+    public void A_table_with_record_key_and_its_index_gets_neither_again()   // SCRUM-1303 (G-RD); a moved record table keeps its UX_..._RecordKey
+    {
+        foreach (var index in new[] { "ux-record-key", "UX_test_question_RecordKey" })
+        {
+            var existing = new ExistingTable(new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["id"] = "int", ["record-key"] = "nvarchar(100)" },
+                new HashSet<string>(StringComparer.OrdinalIgnoreCase) { index });
+            Assert.DoesNotContain(ModelSchemaPlanner.Plan(Table(), existing).Changes, c => c.Target.Contains("record-key", StringComparison.Ordinal));
+        }
+        Assert.Single(ModelSchemaPlanner.Plan(Table("""{ "fields": [ { "slug": "record-key", "type": "text" } ] }"""), null).Problems);   // a reserved slug
+    }
 
     [Fact]
     public void A_field_with_a_system_column_slug_leaves_the_table_alone()

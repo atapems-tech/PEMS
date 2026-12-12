@@ -101,4 +101,17 @@ public sealed class RecordReferenceDataTests
         Assert.Equal("code", RecordReferenceDataApplier.KeyName(byRule, null));
         Assert.Equal("recordKey", RecordReferenceDataApplier.KeyName(RecordTypeKind.Parse("tool-loans-tool-category", """{ "fields": [] }"""), null));
     }
+
+    [Fact]
+    public void A_model_with_no_unique_field_keys_its_rows_by_the_system_record_key()   // SCRUM-1303 (G-RD follow-up)
+    {
+        const string list = """{ "list": "desk-note-samples", "recordType": "desk.note", "keyField": "record-key", "owner": "application", "sample": true, "rows": [ { "key": "N-1", "values": { "text": "First" } } ] }""";
+        Assert.Empty(Check(list));
+        var note = ModelRecords.Parse("desk", "note", """{ "fields": [ { "slug": "text", "type": "text", "maxLength": 200, "title": { "fa": "متن", "en": "Text" } } ] }""");
+        Assert.Null(RecordReferenceDataApplier.KeyName(note, null));
+        Assert.Equal("record-key", RecordReferenceDataApplier.KeyName(note, "record-key"));
+        Assert.Equal("record-key", RecordReferenceDataApplier.KeyName(ModelRecords.Parse("desk", "ticket", Ticket), "record-key"));
+        Assert.Equal("[record-key]", RecordSql.Sys(note, "recordKey"));
+        Assert.True(note.Readable("record-key"));
+    }
 }
