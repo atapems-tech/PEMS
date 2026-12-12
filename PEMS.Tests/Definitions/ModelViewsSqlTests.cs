@@ -130,4 +130,42 @@ public sealed class ModelViewsSqlTests
         Assert.StartsWith("2026-03-04 08:30", (await h.ColumnAsync("job", "planned-start"))[0]);
         Assert.StartsWith("2026-03-04 12:00", (await h.ColumnAsync("job", "planned-finish"))[0]);
     }
+
+    // ---- SCRUM-1294 (IB5): the upload button of an attachments view creates a file row of the record shown
+
+    private const string Desk = """{ "titleField": "subject", "fields": [ { "slug": "subject", "type": "text", "maxLength": 200, "title": { "fa": "موضوع", "en": "Subject" } } ] }""";
+
+    private const string DeskFile = """
+        { "titleField": "name", "fields": [
+            { "slug": "name", "type": "text", "maxLength": 200, "title": { "fa": "نام", "en": "Name" } },
+            { "slug": "owner", "type": "reference", "targets": ["@module.desk"], "title": { "fa": "مالک", "en": "Owner" } } ] }
+        """;
+
+    [Fact]
+    public async Task An_upload_sets_the_owner_to_the_record()
+    {
+        await using var h = await ModelSqlHarness.StartAsync(("desk", Desk), ("desk-file", DeskFile));
+        var created = await h.CreateAsync("desk", new JsonObject { ["subject"] = "subject" }, new Dictionary<string, string?> { ["subject"] = "synthetic" });
+        var id = Convert.ToString(created.Returned!["id"], CultureInfo.InvariantCulture)!;
+
+        // the button of the record's attachments view: the file model's create form, the owner preset in the address
+        var desk = ModelInfo.From(new PublishedDefinition("model", h.Key("desk"), "core", 1, Desk, "h", """{ "fa": "میز", "en": "Desk" }"""))!;
+        var view = new JsonObject { ["kind"] = "attachments", ["model"] = h.Key("desk-file"), ["owner"] = "owner", ["name"] = "name" };
+        var href = (string)ScreenViews.UploadButton(desk, view)!["inputs"]!["href"]!;
+        var (path, query) = href.Split('?') is [var p, var q] ? (p, q) : throw new InvalidOperationException(href);
+        Assert.Equal("/" + h.Module + "/desk-file/new", path);
+        var (field, preset) = query.Split('=') is [var f, var v] ? (Uri.UnescapeDataString(f), Uri.UnescapeDataString(v.Replace("{{params.id|url}}", id, StringComparison.Ordinal))) : throw new InvalidOperationException(query);
+        Assert.Equal(("owner", h.Key("desk") + "/" + id), (field, preset));
+
+        // the form posts the preset owner (a hidden field of the derived form, SCRUM-1302): the row belongs to the record
+        var map = new JsonObject { ["name"] = "name", ["owner"] = "owner" };
+        Assert.True((await h.CreateAsync("desk-file", map, new Dictionary<string, string?> { ["name"] = "a1.pdf", [field] = preset })).Ok);
+        Assert.Equal([preset], await h.ColumnAsync("desk-file", "owner"));
+
+        // an owner that is not a record the user may change is refused on its field and writes nothing
+        var refused = await h.CreateAsync("desk-file", map, new Dictionary<string, string?> { ["name"] = "b1.pdf", [field] = h.Key("desk") + "/999999" });
+        Assert.False(refused.Ok);
+        Assert.Equal("owner", Assert.Single(refused.FieldErrors!).Key);
+        Assert.Equal([preset], await h.ColumnAsync("desk-file", "owner"));
+    }
 }

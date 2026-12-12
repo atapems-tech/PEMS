@@ -70,9 +70,9 @@ public static class RecordHtml
 /// <see cref="IUploadGuard"/> with the image profile and the size limit, stored by <see cref="IProtectedImageStore"/> in the editor-picture folder of letters
 /// (<see cref="ProtectedImageStore.LetterImages"/>), and its signed-in GET address (<c>/Files/Image/letter-images/...</c>) is returned as <c>result</c>,
 /// which <c>/a/{key}</c> passes on and the editor embeds: what <c>LetterCompose.EditorImage</c> does. No record is read or written; the definition's
-/// permission gates the run.
+/// permission gates the run, and with <c>recordType</c> the user must also hold the model's create or edit permission (SCRUM-1302 G-CE: a creator adds pictures while creating).
 /// </summary>
-public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore images) : IActionHandler
+public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore images, IServiceScopeFactory scopes) : IActionHandler
 {
     public const string HandlerKey = "editor.image";
 
@@ -84,14 +84,18 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
 
     /// <summary>
     /// The derived action <c>m.x.image</c> of a model with a rich-text field with <c>images: true</c> (the field's <c>uploadUrl</c> is <c>/a/m.x.image</c>): this handler with the image
-    /// profile and the letter editor's 10 MB, gated by the model's write permission (only who may save the record adds a picture to it).
+    /// profile and the letter editor's 10 MB, for who may create or change a record (only they add a picture to one). A model with one write right: gated by <c>m.x.write</c>. With split
+    /// rights (SCRUM-1302 G-CE, the pattern of the shared save): gated by <c>m.x.read</c>, and the run refuses a user who holds neither <c>m.x.create</c> nor <c>m.x.edit</c>.
     /// </summary>
-    public static JsonObject Definition(string module, string model) => new()
+    public static JsonObject Definition(ModelInfo model) => Definition(model.Module, model.Slug, model.Rights);
+
+    /// <summary>The derived <c>m.x.image</c> of the model <c>module.model</c> with the verbs it gives their own permission (<see cref="ModelRights"/>; none: <c>m.x.write</c>).</summary>
+    public static JsonObject Definition(string module, string model, IReadOnlyList<string>? rights = null) => new()
     {
         ["kind"] = "handler",
         ["handler"] = HandlerKey,
-        ["permission"] = ModelRecords.Permission(module, model, "write"),
-        ["parameters"] = new JsonObject { ["upload"] = new JsonObject { ["profile"] = "image", ["maxFileMb"] = MaxFileMb } },
+        ["permission"] = ModelRights.Shared(module, model, rights ?? []),
+        ["parameters"] = new JsonObject { ["recordType"] = Slug.Address(module, model), ["upload"] = new JsonObject { ["profile"] = "image", ["maxFileMb"] = MaxFileMb } },
         ["success"] = new JsonObject { ["en"] = "The picture was stored.", ["fa"] = "تصویر ذخیره شد." },
     };
 
@@ -106,6 +110,9 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
     /// <summary>The posted file is not a picture the editor can show (or its content does not match its type, or the scan refused it).</summary>
     public static readonly TranslatableText NotAPicture = Text("This file is not a picture that can be shown in the text.", "این فایل تصویری نیست که در متن نشان داده شود.");
 
+    /// <summary>The user holds neither the create nor the edit permission of the model.</summary>
+    public static readonly TranslatableText NotAllowed = Text("You may not add pictures to this record.", "اجازه‌ی افزودن تصویر به این رکورد را ندارید.");
+
     /// <summary>The posted picture is larger than the limit.</summary>
     public static TranslatableText TooLarge(int mb) => Text($"The picture is larger than {mb} MB.", $"حجم تصویر بیش از {mb} مگابایت است.");
 
@@ -113,7 +120,9 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
     {
         var errors = new List<DefinitionFieldError>();
         foreach (var (name, _) in parameters ?? [])
-            if (name != "upload") errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a setting of editor.image; it takes upload."));
+            if (name is not ("upload" or "recordType")) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a setting of editor.image; it takes upload and recordType."));
+        if (parameters?["recordType"] is { } recordType && !RecordSql.IsModelKey(EntityJson.Str(recordType), out _, out _))
+            errors.Add(new("/recordType", "wrong-type", "Def_Err_Type", "recordType is the address of the model (m.x) whose create or edit permission adds a picture."));
         if (parameters?["upload"] is not { } upload) return errors;
         if (upload is not JsonObject u) { errors.Add(new("/upload", "wrong-type", "Def_Err_Type", "upload is { \"profile\": \"image\", \"maxFileMb\": 10 }.")); return errors; }
         foreach (var (name, node) in u)
@@ -125,8 +134,18 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
         return errors;
     }
 
+    /// <summary>SCRUM-1302 (G-CE): whether the user holds the create or the edit permission of the model <paramref name="recordType"/>.</summary>
+    private async Task<bool> MayCreateOrEditAsync(string recordType, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        var services = scope.ServiceProvider;
+        return await services.GetRequiredService<RecordTypeRegistry>().GetAsync(recordType, ct) is { IsModel: true } type
+            && (await RecordAccess.CanWriteAsync(services, type, type.CreatePermission, roles, ct) || await RecordAccess.CanWriteAsync(services, type, type.EditPermission, roles, ct));
+    }
+
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
+        if (EntityJson.Str(invocation.Parameters?["recordType"]) is { } recordType && !await MayCreateOrEditAsync(recordType, invocation.Roles, ct)) return ActionOutcome.Refused(NotAllowed);
         var file = invocation.Files?.FirstOrDefault(f => f.Field == Field);
         if (file is null || file.Length == 0) return ActionOutcome.Refused(Field, NoPicture);
         var limitMb = invocation.Parameters?["upload"]?["maxFileMb"] is JsonValue mv && mv.TryGetValue<int>(out var mb) ? mb : MaxFileMb;
