@@ -339,4 +339,62 @@ public sealed class PageRendererTests : IDisposable
         Assert.Contains(("action", "m.x.delete"), access.Asked);
         Assert.Contains(("action", "m.x.archive"), access.Asked);
     }
+
+    /// <summary>SCRUM-1294: a handler whose own gate lets only the Editor role run it.</summary>
+    private sealed class EditorOnlyGate : IActionHandler, IAccessGate<ActionInvocation>
+    {
+        public string Key => "test.pin-save";
+        public IReadOnlyCollection<string>? AllowedRoles => null;
+        public Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct) => Task.FromResult(invocation.Roles.Contains("Editor"));
+        public Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct) => Task.FromResult(ActionOutcome.Done());
+    }
+
+    /// <summary>SCRUM-1294: the stored actions the executor resolves (the page itself comes from the files).</summary>
+    private sealed class ActionsOnly(params PublishedDefinition[] items) : IDefinitionStore
+    {
+        public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult(items.FirstOrDefault(i => i.Kind == kind && i.Key == key));
+    }
+
+    /// <summary>SCRUM-1294: what the renderer gave each part it rendered.</summary>
+    private sealed class Rendered : IPagePartObserver
+    {
+        public List<(string Component, JsonObject Options)> Parts { get; } = [];
+        public void Part(string id, string component, JsonObject instance, JsonObject options, string? hiddenBy) { if (hiddenBy is null) Parts.Add((component, options)); }
+    }
+
+    [Fact]
+    public async Task A_preview_offers_its_pin_save_and_delete_only_to_a_user_who_may_run_those_actions()   // SCRUM-1294 IB6b
+    {
+        var provider = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
+        var access = new DefinitionGrants(new() { ["m.x.edit"] = ["Editor"] });
+        var actions = new ActionExecutor(new ActionsOnly(
+            new PublishedDefinition("action", "pin-save", "core", 1, "{\"kind\":\"handler\",\"handler\":\"test.pin-save\"}", "h1"),
+            new PublishedDefinition("action", "pin-delete", "core", 1, "{\"kind\":\"handler\",\"handler\":\"test.pin-save\",\"permission\":\"m.x.edit\"}", "h2")), access, [new EditorOnlyGate()]);
+        var renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), provider.GetRequiredService<ComponentManifestCatalog>(), _files, access: access, actionExecutor: actions);
+        var direct = "{\"id\":\"pv\",\"component\":\"file-preview\",\"inputs\":{\"id\":\"pv\",\"src\":\"/Files/Preview/1\",\"fileId\":\"1\",\"annotationsUrl\":\"/d/file-pins?f.fileId=1\","
+            + "\"saveUrl\":\"/a/pin-save\",\"deleteUrl\":\"/a/pin-delete\"}}";
+        var derived = "{\"id\":\"screen-view\",\"component\":\"def:entity-file-preview\",\"inputs\":{\"id\":\"m-x-files-preview\",\"url\":\"/d/m.x.files?f.id={{params.id|url}}&f.part=file\","
+            + "\"idField\":\"id\",\"srcField\":\"src\",\"titleField\":\"title\",\"annotationsUrl\":\"/d/m.x.files?f.id={{params.id|url}}&f.part=pins\",\"saveUrl\":\"/a/pin-save\"}}";
+        var page = Page("{\"content\":[" + direct + "," + derived + "]}");
+
+        var editorParts = new Rendered();
+        var editor = await renderer.RenderAsync(page, Request("Editor"), En, editorParts);
+        var readerParts = new Rendered();
+        var reader = await renderer.RenderAsync(page, Request("Reader"), En, readerParts);
+
+        var editorPreviews = editorParts.Parts.Where(p => p.Component == "file-preview").Select(p => p.Options).ToList();
+        var readerPreviews = readerParts.Parts.Where(p => p.Component == "file-preview").Select(p => p.Options).ToList();
+        Assert.Equal(2, editorPreviews.Count);
+        Assert.Equal(2, readerPreviews.Count);
+        Assert.All(editorPreviews, o => Assert.Equal("/a/pin-save", (string?)o["saveUrl"]));   // the editor may save a pin, so the preview offers it
+        Assert.Equal("/a/pin-delete", (string?)editorPreviews[0]["deleteUrl"]);
+        Assert.All(readerPreviews, o => Assert.Null(o["saveUrl"]));   // the handler's gate refuses the reader: read-only pins
+        Assert.Null(readerPreviews[0]["deleteUrl"]);   // the action's permission refuses the reader
+        Assert.All(readerPreviews, o => Assert.NotNull(o["annotationsUrl"]));   // a data address is not an action: the reader still sees the pins
+        Assert.Contains("pin-save", System.Net.WebUtility.HtmlDecode(editor.Html));
+        Assert.DoesNotContain("pin-save", System.Net.WebUtility.HtmlDecode(reader.Html));
+        Assert.DoesNotContain("pin-delete", System.Net.WebUtility.HtmlDecode(reader.Html));
+        Assert.Contains("file-pins", System.Net.WebUtility.HtmlDecode(reader.Html));
+    }
 }
