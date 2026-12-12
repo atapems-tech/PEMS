@@ -75,6 +75,16 @@ public static class ScreenViews
     public static JsonObject? MoveAction(ModelInfo model, JsonObject view)
     {
         var kind = Kind(view);
+        if (kind == "preview")   // SCRUM-1294 IB6b: the action at a preview's key is its pin save, unless the view names one
+            return view["pins"] is JsonObject pins && view["save"] is JsonObject save && Str(save["action"]) is null && view["file"] is JsonObject file
+                ? new JsonObject
+                {
+                    ["kind"] = "handler",
+                    ["handler"] = PreviewPinAction.HandlerKey,
+                    ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "write"),   // owner-edit: the write right of the record the file belongs to
+                    ["parameters"] = new JsonObject { ["recordType"] = model.Key, ["file"] = file.DeepClone(), ["pins"] = pins.DeepClone() },
+                }
+                : null;
         if (!Movable.Contains(kind) || view["move"] is not null || IsFlowBoard(model, view)) return null;
         var parameters = new JsonObject { ["recordType"] = model.Key };
         if (kind == "board") { parameters["lane"] = Str(view["group"]); parameters["mode"] = "lane"; }
@@ -110,6 +120,9 @@ public static class ScreenViews
     public static JsonObject Source(ModelInfo model, JsonObject view)
     {
         var parameters = new JsonObject { ["recordType"] = model.Key, ["view"] = Kind(view) };
+        if (Kind(view) == "attachments")   // SCRUM-1294 IB5: the file model, its owner, name and file fields
+            foreach (var name in new[] { "model", "owner", "name", "file" })
+                if (Str(view[name]) is { } value) parameters[name] = value;
         foreach (var part in new[] { "file", "pins" })   // SCRUM-1294 IB6b: what a preview reads
             if (view[part] is JsonObject previewPart) parameters[part] = previewPart.DeepClone();
         foreach (var name in ScreenFields.ViewOwnFields.Concat(ShownNames))
@@ -201,6 +214,7 @@ public static class ScreenViews
     {
         var kind = Kind(view);
         if (kind == "preview") return PreviewInstance(screenKey, view);   // SCRUM-1294 IB6b
+        if (kind == "attachments") return AttachmentsInstance(screenKey, view);   // SCRUM-1294 IB5
         var id = screenKey.Replace('.', '-') + "-view";
         var itemUrl = model.Address + "/{id}";
         var title = Shown(model, Str(view["title"]) ?? model.TitleField ?? "id")!;
@@ -402,7 +416,8 @@ public static class ScreenViews
 
     /// <summary>
     /// The preview instance: <c>def:entity-file-preview</c> with the previewed file at the screen's source (<c>f.part=file</c>, a row <c>{ id, src, title }</c>), its pins (<c>f.part=pins</c>) when
-    /// the view has pins, and the save of a pin when <c>save.action</c> names it (until the pages convert, the existing pin actions keep numbering the comments). No save, read-only pins.
+    /// the view has pins, and the save of a pin when the view has <c>save</c>: <c>save.action</c> when it names one (until the pages convert, the existing pin actions keep numbering the comments), else the derived
+    /// <c>preview.pin</c> at the screen's key (<see cref="MoveAction"/>). No save, read-only pins.
     /// </summary>
     private static JsonObject PreviewInstance(string screenKey, JsonObject view)
     {
@@ -411,7 +426,7 @@ public static class ScreenViews
         if (view["pins"] is JsonObject)
         {
             inputs["annotationsUrl"] = source + "pins";
-            if (Str((view["save"] as JsonObject)?["action"]) is { Length: > 0 } action) inputs["saveUrl"] = "/a/" + action;
+            if (view["save"] is JsonObject save) inputs["saveUrl"] = "/a/" + (Str(save["action"]) is { Length: > 0 } action ? action : screenKey);   // the named action, else the derived pin save at the screen's key
         }
         return new JsonObject { ["id"] = InstanceId, ["component"] = PreviewTemplate, ["inputs"] = inputs };
     }
@@ -525,5 +540,48 @@ public static class ScreenViews
         foreach (var (name, field) in new[] { ("page", Str(pins["page"])), ("x", Str(pins["x"])), ("y", Str(pins["y"])), ("note", Str(pins["note"])) })
             if (field is not null) values[field] = posted.GetValueOrDefault(name);
         return (values, null);
+    }
+
+    // ---- SCRUM-1294 (IB5): the files of a record
+
+    /// <summary>
+    /// The attachments instance: <c>def:related-table</c> (reused) over the rows of the screen's source (<c>f.id</c>: the record), newest first, the name linking to the file's
+    /// <c>/a/</c> address (shown in the page for PDF, images and text, else downloaded), and the upload date.
+    /// </summary>
+    private static JsonObject AttachmentsInstance(string screenKey, JsonObject view) => new()
+    {
+        ["id"] = InstanceId,
+        ["component"] = "def:related-table",
+        ["inputs"] = new JsonObject
+        {
+            ["id"] = screenKey.Replace('.', '-') + "-files",
+            ["title"] = new JsonObject { ["en"] = "Files", ["fa"] = "فایل‌ها" },
+            ["url"] = "/d/" + screenKey + "?f.id={{params.id|url}}",
+            ["idField"] = "id",
+            ["columns"] = new JsonArray(
+                new JsonObject { ["key"] = "name", ["header"] = new JsonObject { ["en"] = "File", ["fa"] = "فایل" }, ["width"] = 300, ["href"] = "{raw.preview}" },
+                new JsonObject { ["key"] = "created-at", ["header"] = new JsonObject { ["en"] = "Uploaded", ["fa"] = "بارگذاری" }, ["type"] = "datetime", ["width"] = 160 },
+                new JsonObject { ["key"] = "created-by", ["header"] = new JsonObject { ["en"] = "By", ["fa"] = "توسط" }, ["width"] = 160 }),
+        },
+    };
+
+    /// <summary>The owner value of a record in a reference field (A8): <c>m.x/id</c>.</summary>
+    public static string OwnerOf(string modelKey, int id) => new ReferenceValue(modelKey, id).ToString();
+
+    /// <summary>
+    /// The files of a record as the list shows them: newest first (upload time, then id), each with <c>name</c> (the <c>name</c> field, else the stored file's name) and <c>preview</c>, the
+    /// <c>/a/</c> address of its file field (<see cref="RecordFiles.PreviewSrc"/>); a row without a stored file has no preview.
+    /// </summary>
+    public static List<Dictionary<string, object?>> Attachments(IEnumerable<Dictionary<string, object?>> rows, string fileModelKey, string? nameField, string? fileField)
+    {
+        var (module, model) = fileModelKey.Split('.') is [var m, var x] ? (m, x) : (fileModelKey, "");
+        var list = rows.OrderByDescending(r => ModelViews.Time(r.GetValueOrDefault("created-at")) ?? DateTime.MinValue).ThenByDescending(r => RecordLookups.Id(r.GetValueOrDefault("id")) ?? 0).ToList();
+        foreach (var row in list)
+        {
+            var key = fileField is null ? null : Cell(row.GetValueOrDefault(fileField));
+            row["name"] = (nameField is null ? null : Cell(row.GetValueOrDefault(nameField))) ?? (key is null ? null : Path.GetFileName(key));
+            row["preview"] = string.IsNullOrEmpty(key) ? null : RecordFiles.PreviewSrc(module, model, key, Cell(row.GetValueOrDefault("id")));
+        }
+        return list;
     }
 }
