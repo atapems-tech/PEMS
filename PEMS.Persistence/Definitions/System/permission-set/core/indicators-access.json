@@ -58,7 +58,7 @@
         "roles": [
           "Indicators.Owner",
           "Indicators.BankKeeper",
-          "Admin"
+          "SystemAdmin"
         ]
       },
       {
@@ -66,14 +66,14 @@
         "roles": [
           "Indicators.Owner",
           "Indicators.BankKeeper",
-          "Admin"
+          "SystemAdmin"
         ]
       },
       {
         "permission": "Indicators.Approve",
         "roles": [
           "Indicators.BankKeeper",
-          "Admin"
+          "SystemAdmin"
         ]
       }
     ]
