@@ -75,6 +75,16 @@ public static class ScreenViews
     public static JsonObject? MoveAction(ModelInfo model, JsonObject view)
     {
         var kind = Kind(view);
+        if (kind == "preview")   // SCRUM-1294 IB6b: the action at a preview's key is its pin save, unless the view names one
+            return view["pins"] is JsonObject pins && view["save"] is JsonObject save && Str(save["action"]) is null && view["file"] is JsonObject file
+                ? new JsonObject
+                {
+                    ["kind"] = "handler",
+                    ["handler"] = PreviewPinAction.HandlerKey,
+                    ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "write"),   // owner-edit: the write right of the record the file belongs to
+                    ["parameters"] = new JsonObject { ["recordType"] = model.Key, ["file"] = file.DeepClone(), ["pins"] = pins.DeepClone() },
+                }
+                : null;
         if (!Movable.Contains(kind) || view["move"] is not null || IsFlowBoard(model, view)) return null;
         var parameters = new JsonObject { ["recordType"] = model.Key };
         if (kind == "board") { parameters["lane"] = Str(view["group"]); parameters["mode"] = "lane"; }
@@ -406,7 +416,8 @@ public static class ScreenViews
 
     /// <summary>
     /// The preview instance: <c>def:entity-file-preview</c> with the previewed file at the screen's source (<c>f.part=file</c>, a row <c>{ id, src, title }</c>), its pins (<c>f.part=pins</c>) when
-    /// the view has pins, and the save of a pin when <c>save.action</c> names it (until the pages convert, the existing pin actions keep numbering the comments). No save, read-only pins.
+    /// the view has pins, and the save of a pin when the view has <c>save</c>: <c>save.action</c> when it names one (until the pages convert, the existing pin actions keep numbering the comments), else the derived
+    /// <c>preview.pin</c> at the screen's key (<see cref="MoveAction"/>). No save, read-only pins.
     /// </summary>
     private static JsonObject PreviewInstance(string screenKey, JsonObject view)
     {
@@ -415,7 +426,7 @@ public static class ScreenViews
         if (view["pins"] is JsonObject)
         {
             inputs["annotationsUrl"] = source + "pins";
-            if (Str((view["save"] as JsonObject)?["action"]) is { Length: > 0 } action) inputs["saveUrl"] = "/a/" + action;
+            if (view["save"] is JsonObject save) inputs["saveUrl"] = "/a/" + (Str(save["action"]) is { Length: > 0 } action ? action : screenKey);   // the named action, else the derived pin save at the screen's key
         }
         return new JsonObject { ["id"] = InstanceId, ["component"] = PreviewTemplate, ["inputs"] = inputs };
     }

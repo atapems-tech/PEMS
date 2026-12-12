@@ -8,6 +8,7 @@ public static partial class EngineRegistrations
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.ModelViewProvider>();   // SCRUM-1294 IB1b: the rows of a screen's view (version, allowed, flags)
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.WorkflowMoveAction>();   // SCRUM-1294 IB1b: a card dropped on a status takes the single transition there
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.ViewMoveAction>();   // SCRUM-1294 IB1c: a calendar day, a timeline span or a lane, in the scheduler's order of checks
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.PreviewPinAction>();   // SCRUM-1294 IB6b: the derived pin save of a preview (owner-edit, the previewed file only)
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RankUpAction>();   // SCRUM-1294 IB3b: the rank of a model's rows, with the lead gate
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RankDownAction>();
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RankReorderAction>();

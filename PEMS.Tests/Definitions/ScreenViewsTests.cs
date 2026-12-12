@@ -460,7 +460,14 @@ public sealed class ScreenViewsTests
     {
         var inputs = ScreenViews.Instance(Info(), "desk.ticket.files", DocPreview())["inputs"]!;
         Assert.Equal("/a/desk-comment-pin", (string?)inputs["saveUrl"]);
-        Assert.Null(ScreenViews.Instance(Info(), "desk.ticket.files", SubmissionPreview())["inputs"]!["saveUrl"]);   // no save action: read-only pins until the derived pin save lands
+        Assert.Equal("/a/desk.ticket.files", (string?)ScreenViews.Instance(Info(), "desk.ticket.files", SubmissionPreview())["inputs"]!["saveUrl"]);   // no save action: the derived pin save
+        var derived = ScreenViews.MoveAction(Info(), SubmissionPreview())!;   // the action at the screen's key
+        Assert.Equal(("preview.pin", "desk.ticket.write", "desk.ticket"), ((string?)derived["handler"], (string?)derived["permission"], (string?)derived["parameters"]!["recordType"]));
+        Assert.Null(ScreenViews.MoveAction(Info(), DocPreview()));   // a named save action: nothing derived
+        var readOnly = DocPreview();
+        readOnly.Remove("save");
+        Assert.Null(ScreenViews.Instance(Info(), "desk.ticket.files", readOnly)["inputs"]!["saveUrl"]);   // no save: read-only pins
+        Assert.Empty(new PreviewPinAction(null!).ValidateParameters(derived["parameters"]!.AsObject()));
     }
 
     [Fact]

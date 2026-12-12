@@ -250,6 +250,38 @@ public static class ModelViews
         return e > s ? new ViewMove(s, e, null) : ViewMove.Refused(EndNotAfterStart);
     }
 
+    // ---- SCRUM-1294 (IB5, IB6b): the rows of another model that belong to a record
+
+    /// <summary>The record <c>f.id</c> of a view's request, when it exists and the user sees it; else null.</summary>
+    public static async Task<int?> OwnerIdAsync(IServiceProvider services, RecordType type, GridRequest grid, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
+    {
+        var db = services.GetRequiredService<PEMSDbContext>();
+        return int.TryParse(grid.Filters.FirstOrDefault(f => f.Field == "id" && f.Op == "eq")?.Value, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
+            && await RecordFields.RowAsync(db, type, id, ct) is not null && await RecordRowAccess.CanSeeAsync(db, type, id, roles, userName, ct) ? id : null;
+    }
+
+    /// <summary>
+    /// The rows of the model <paramref name="modelKey"/> whose <paramref name="ownerField"/> holds <paramref name="ownerValue"/>, read through the model's read gate and its own grid (row access,
+    /// hidden fields): an unknown model or grid is not set up, a model the user may not read is unauthorized.
+    /// </summary>
+    public static async Task<(RecordType Type, List<Dictionary<string, object?>> Rows)> OwnedRowsAsync(IServiceScopeFactory scopes, IServiceProvider services, string? modelKey, string ownerField,
+        string ownerValue, string culture, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
+    {
+        var (owned, may) = await RecordAccess.ReadGateAsync(services, new Dictionary<string, string?> { ["recordType"] = modelKey }, roles, ct);
+        if (owned is not { IsModel: true }) throw new GridQueryException("unknown model");
+        if (!may) throw new UnauthorizedAccessException();
+        var grid = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("data-source", owned.Key, "core", ct);
+        if (grid is null || JsonNode.Parse(grid.PayloadJson) is not JsonObject root || EntityJson.Str(root["provider"]) != "record" || root["parameters"] is not JsonObject gridParameters)
+            throw new GridQueryException($"The grid of {owned.Key} is not set up.");
+        var query = new GridRequest(1, 500, [], [new GridFilter(ownerField, "eq", ownerValue)], null);
+        var (items, _) = await new RecordGridProvider(scopes).QueryAsync(new GridDataRequest(query, culture, roles, userName, GridParameters(gridParameters, null)), ct);
+        return (owned, items.OfType<Dictionary<string, object?>>().ToList());
+    }
+
+    /// <summary>The stored key of a row's file: the value of the model's first file field; null when it has none or it is empty.</summary>
+    public static string? StoredFile(RecordType type, IReadOnlyDictionary<string, object?> row)
+        => type.Fields.FirstOrDefault(f => f.Type == "file") is { } field && row.GetValueOrDefault(field.Name) is string { Length: > 0 } key ? key : null;
+
     // ---- the order of the checks of view.move
 
     /// <summary>
@@ -477,6 +509,7 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : IGridDataPr
         var type = gated is { IsModel: true } ? gated : throw new GridQueryException("unknown model");
         if (!may) throw new UnauthorizedAccessException();
         if (request.Parameters.GetValueOrDefault("view") == "attachments") return await AttachmentsAsync(services, type, request, ct);   // SCRUM-1294 IB5
+        if (request.Parameters.GetValueOrDefault("view") == "preview") return await PreviewAsync(services, type, request, ct);   // SCRUM-1294 IB6b
         // the rows of the model's own grid source, read by the record grid (its row access, hidden fields and lookups), with the paths the view shows
         var grid = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("data-source", type.Key, "core", ct);
         if (grid is null || JsonNode.Parse(grid.PayloadJson) is not JsonObject root || EntityJson.Str(root["provider"]) != "record" || root["parameters"] is not JsonObject gridParameters)
@@ -511,22 +544,50 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : IGridDataPr
     /// </summary>
     private async Task<(IReadOnlyList<object> Items, int Total)> AttachmentsAsync(IServiceProvider services, RecordType type, GridDataRequest request, CancellationToken ct)
     {
-        var db = services.GetRequiredService<PEMSDbContext>();
-        if (!int.TryParse(request.Grid.Filters.FirstOrDefault(f => f.Field == "id" && f.Op == "eq")?.Value, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
-            || await RecordFields.RowAsync(db, type, id, ct) is null || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct)) return ([], 0);
-        var files = new Dictionary<string, string?> { ["recordType"] = request.Parameters.GetValueOrDefault("model") };
-        var (fileType, mayRead) = await RecordAccess.ReadGateAsync(services, files, request.Roles, ct);
-        if (fileType is not { IsModel: true }) throw new GridQueryException("unknown model");
-        if (!mayRead) throw new UnauthorizedAccessException();
-        var grid = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("data-source", fileType.Key, "core", ct);
-        if (grid is null || JsonNode.Parse(grid.PayloadJson) is not JsonObject root || EntityJson.Str(root["provider"]) != "record" || root["parameters"] is not JsonObject gridParameters)
-            throw new GridQueryException($"The grid of {fileType.Key} is not set up.");
-        var owner = request.Parameters.GetValueOrDefault("owner")!;
-        var query = new GridRequest(1, 500, [], [new GridFilter(owner, "eq", ScreenViews.OwnerOf(type.Key, id))], null);
-        var (items, _) = await new RecordGridProvider(scopes).QueryAsync(new GridDataRequest(query, request.Culture, request.Roles, request.UserName,
-            ModelViews.GridParameters(gridParameters, null)), ct);
-        var rows = ScreenViews.Attachments(items.OfType<Dictionary<string, object?>>(), fileType.Key, request.Parameters.GetValueOrDefault("name"), request.Parameters.GetValueOrDefault("file"));
+        if (await ModelViews.OwnerIdAsync(services, type, request.Grid, request.Roles, request.UserName, ct) is not { } id) return ([], 0);
+        var (fileType, files) = await ModelViews.OwnedRowsAsync(scopes, services, request.Parameters.GetValueOrDefault("model"), request.Parameters.GetValueOrDefault("owner")!,
+            ScreenViews.OwnerOf(type.Key, id), request.Culture, request.Roles, request.UserName, ct);
+        var rows = ScreenViews.Attachments(files, fileType.Key, request.Parameters.GetValueOrDefault("name"), request.Parameters.GetValueOrDefault("file"));
         return (rows.Cast<object>().ToList(), rows.Count);
+    }
+
+    /// <summary>
+    /// SCRUM-1294 (IB6b): the preview of the record <c>f.id</c>: <c>f.part=file</c> gives the previewed file as one row <c>{ id, src, title }</c> (its <c>/a/</c> address), <c>f.part=pins</c> the
+    /// pins of the record (or, with <c>pins.file</c>, of the previewed file). The record must be one the user sees; the file and pin models are read through their own gates and grids.
+    /// </summary>
+    private async Task<(IReadOnlyList<object> Items, int Total)> PreviewAsync(IServiceProvider services, RecordType type, GridDataRequest request, CancellationToken ct)
+    {
+        if (await ModelViews.OwnerIdAsync(services, type, request.Grid, request.Roles, request.UserName, ct) is not { } id
+            || JsonNode.Parse(request.Parameters.GetValueOrDefault("file") ?? "null") is not JsonObject file) return ([], 0);
+        var ownerValue = id.ToString(CultureInfo.InvariantCulture);
+        var (fileType, fileRows) = await ModelViews.OwnedRowsAsync(scopes, services, EntityJson.Str(file["model"]), EntityJson.Str(file["owner"]) ?? "", ownerValue, request.Culture, request.Roles, request.UserName, ct);
+        var previewed = ScreenViews.PreviewedFile(file, fileRows);
+        if (request.Grid.Filters.FirstOrDefault(f => f.Field == "part")?.Value == "pins")
+        {
+            if (JsonNode.Parse(request.Parameters.GetValueOrDefault("pins") ?? "null") is not JsonObject pins) return ([], 0);
+            var (_, pinRows) = await ModelViews.OwnedRowsAsync(scopes, services, EntityJson.Str(pins["model"]), EntityJson.Str(pins["owner"]) ?? "", ownerValue, request.Culture, request.Roles, request.UserName, ct);
+            var shown = ScreenViews.Pins(pins, pinRows, previewed?.GetValueOrDefault("id"));
+            return (shown.Cast<object>().ToList(), shown.Count);
+        }
+        if (previewed is null) return ([], 0);
+        var db = services.GetRequiredService<PEMSDbContext>();
+        var (srcType, srcRow) = (fileType, (IReadOnlyDictionary<string, object?>?)previewed);
+        if (EntityJson.Str(file["src"]) is { } src)   // the row is not the file itself (a submission and its attachment): the file is the row its lookup names
+        {
+            srcRow = null;
+            if (fileType.Field(src)?.Target is { } target && await services.GetRequiredService<RecordTypeRegistry>().GetAsync(target, ct) is { } targetType
+                && RecordLookups.Id(previewed.GetValueOrDefault(src)) is { } targetId && await RecordRowAccess.CanSeeAsync(db, targetType, targetId, request.Roles, request.UserName, ct))
+                (srcType, srcRow) = (targetType, await RecordFields.RowAsync(db, targetType, targetId, ct));
+        }
+        if (srcRow is null || ModelViews.StoredFile(srcType, srcRow) is not { } key) return ([], 0);
+        var (module, model) = srcType.Key.Split('.') is [var m, var x] ? (m, x) : (srcType.Key, "");
+        var row = new Dictionary<string, object?>
+        {
+            ["id"] = previewed.GetValueOrDefault("id"),
+            ["src"] = RecordFiles.PreviewSrc(module, model, key, Convert.ToString(srcRow.GetValueOrDefault("id"), CultureInfo.InvariantCulture)),
+            ["title"] = Path.GetFileName(key),
+        };
+        return ([row], 1);
     }
 }
 
@@ -675,5 +736,81 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
         if (plan is not null && caller is not null)
             await OperationSectionGuard.RecordAsync(services, plan, caller, values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal));
         return ActionOutcome.Done();
+    }
+}
+
+/// <summary>
+/// SCRUM-1294 (E2 IB6b): <c>preview.pin</c>, the derived save of a comment pin of a preview (the action at the screen's key; <c>{ "recordType": "m.x", "file": {...}, "pins": {...} }</c>, posts
+/// <c>{ id, fileId, page, x, y, note }</c>), in the order of the old pin saves: the write right of the record (owner-edit; the pin model's own right does not stand in for it), then the posted
+/// file must be the previewed file of a record the user sees (<see cref="ScreenViews.PinSave"/>, ruling 4), then the pin is written through the record write (a new pin, or a pin of that record).
+/// </summary>
+public sealed class PreviewPinAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
+{
+    public const string HandlerKey = "preview.pin";
+
+    public string Key => HandlerKey;
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    private static async Task<RecordType?> OwnerAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
+        => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct) is { IsModel: true } type ? type : null;
+
+    /// <summary>SCRUM-1283: owner-edit, the write right of the record the file belongs to, the run's first check.</summary>
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        return await OwnerAsync(scope.ServiceProvider, invocation, ct) is { } type && await RecordAccess.CanWriteAsync(scope.ServiceProvider, type, type.EditPermission, invocation.Roles, ct);
+    }
+
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        var errors = new List<DefinitionFieldError>();
+        if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]), out _, out _))
+            errors.Add(new("/recordType", "required", "Def_Err_Required", "parameters.recordType is the address of the model whose records own the files."));
+        var view = new JsonObject { ["kind"] = "preview", ["file"] = parameters?["file"]?.DeepClone(), ["pins"] = parameters?["pins"]?.DeepClone() };
+        if (parameters?["pins"] is null) errors.Add(new("/pins", "required", "Def_Err_Required", "pins is the pin model of the preview."));
+        errors.AddRange(ScreenFields.Validate(new JsonObject { ["view"] = view }).Where(e => e.Pointer.StartsWith("/view/", StringComparison.Ordinal))
+            .Select(e => e with { Pointer = e.Pointer["/view".Length..] }));
+        return errors;
+    }
+
+    public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        var services = scope.ServiceProvider;
+        var p = invocation.Parameters;
+        if (await OwnerAsync(services, invocation, ct) is not { } type || p?["file"] is not JsonObject file || p["pins"] is not JsonObject pins)
+            return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
+        var view = new JsonObject { ["file"] = file.DeepClone(), ["pins"] = pins.DeepClone() };
+        var values = invocation.Values;
+        var ownerEdit = await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct);
+        if (!ownerEdit) return ActionOutcome.Refused(ScreenViews.PinNotAllowed);
+
+        var db = services.GetRequiredService<PEMSDbContext>();
+        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        IReadOnlyDictionary<string, object?>? postedFile = null, previewed = null;
+        int? ownerId = null;
+        if (await registry.GetAsync(EntityJson.Str(file["model"]), ct) is { IsModel: true } fileType && RecordLookups.Id(values.GetValueOrDefault("fileId")) is { } fileId
+            && await RecordFields.RowAsync(db, fileType, fileId, ct) is { } fileRow && await RecordRowAccess.CanSeeAsync(db, fileType, fileId, invocation.Roles, invocation.UserName, ct)
+            && RecordLookups.Id(fileRow.GetValueOrDefault(EntityJson.Str(file["owner"]) ?? "")) is { } owner && await RecordRowAccess.CanSeeAsync(db, type, owner, invocation.Roles, invocation.UserName, ct))
+        {
+            postedFile = fileRow;
+            ownerId = owner;
+            var (_, files) = await ModelViews.OwnedRowsAsync(scopes, services, fileType.Key, EntityJson.Str(file["owner"])!, owner.ToString(CultureInfo.InvariantCulture),
+                invocation.Culture, invocation.Roles, invocation.UserName, ct);
+            previewed = ScreenViews.PreviewedFile(file, files);
+        }
+        var (row, refusal) = ScreenViews.PinSave(view, postedFile, previewed, ownerEdit, values);
+        if (refusal is not null) return ActionOutcome.Refused(refusal);
+        if (await registry.GetAsync(EntityJson.Str(pins["model"]), ct) is not { IsModel: true } pinType) return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
+        foreach (var (name, value) in row!.ToList())   // the posted text as the field's value (page, x, y as numbers)
+            if (value is string text && RecordFields.Of(pinType, name) is { } field) row[name] = RecordValues.Convert(field, text, invocation.UserName);
+        if (row.Values.Any(v => v is EntityJson.NotConvertible)) return ActionOutcome.Refused(TranslatableText.Of(("en", "The value is not valid."), ("fa", "مقدار معتبر نیست.")));
+        if (RecordLookups.Id(values.GetValueOrDefault("id")) is { } pinId)   // a pin moved or its note changed: only a pin of the same record
+        {
+            if (await RecordFields.RowAsync(db, pinType, pinId, ct) is not { } current || RecordLookups.Id(current.GetValueOrDefault(EntityJson.Str(pins["owner"]) ?? "")) != ownerId)
+                return ActionOutcome.Refused(TranslatableText.Of(("en", "The record no longer exists."), ("fa", "رکورد دیگر وجود ندارد.")));
+            return await RecordWrites.UpdateAsync(services, db, pinType, pinId, current, row, invocation.UserName, ct) ?? ActionOutcome.Done();
+        }
+        return await RecordWrites.CreateAsync(services, db, pinType, row, invocation.UserName, invocation.Roles, null, ct) ?? ActionOutcome.Done();
     }
 }

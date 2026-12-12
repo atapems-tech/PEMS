@@ -430,6 +430,7 @@ public sealed class ModelViewsTests
         EngineRegistrations.AddModelEngines(services);
         Assert.Single(services, d => d.ServiceType == typeof(IGridDataProvider) && d.ImplementationType == typeof(ModelViewProvider) && d.Lifetime == ServiceLifetime.Singleton);
         Assert.Single(services, d => d.ServiceType == typeof(IActionHandler) && d.ImplementationType == typeof(WorkflowMoveAction) && d.Lifetime == ServiceLifetime.Singleton);
+        Assert.Single(services, d => d.ServiceType == typeof(IActionHandler) && d.ImplementationType == typeof(PreviewPinAction) && d.Lifetime == ServiceLifetime.Singleton);   // IB6b
     }
 
     // ---- SCRUM-1294 (IB1c): view.move
