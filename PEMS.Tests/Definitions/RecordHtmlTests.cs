@@ -165,7 +165,7 @@ public class RecordHtmlTests
     public async Task Editor_image_stores_through_the_protected_image_store_and_returns_its_address_as_result()
     {
         var images = new Images();
-        var outcome = await new EditorImageAction(Guard(), images).ExecuteAsync(Post(Picture("site plan.png", Png)), default);
+        var outcome = await new EditorImageAction(Guard(), images, null!).ExecuteAsync(Post(Picture("site plan.png", Png)), default);
         Assert.True(outcome.Ok);
         Assert.Equal("/Files/Image/letter-images/0f8fad5b-d9cb-469f-a165-70867728950e.png", outcome.Returned!["result"]);   // what /a/{key} passes on and pems-rte.js embeds
         var (folder, _, length) = Assert.Single(images.Saved);
@@ -177,7 +177,7 @@ public class RecordHtmlTests
     public async Task Editor_image_refuses_a_file_that_is_not_an_image_or_is_too_large()
     {
         var images = new Images();
-        var action = new EditorImageAction(Guard(), images);
+        var action = new EditorImageAction(Guard(), images, null!);
         var pdf = await action.ExecuteAsync(Post(Picture("drawing.pdf", "%PDF-1.7"u8.ToArray())), default);
         Assert.False(pdf.Ok);
         Assert.Equal(EditorImageAction.NotAPicture, pdf.FieldErrors![EditorImageAction.Field]);
@@ -193,7 +193,7 @@ public class RecordHtmlTests
     public async Task Editor_image_with_no_file_is_refused()
     {
         var images = new Images();
-        var action = new EditorImageAction(Guard(), images);
+        var action = new EditorImageAction(Guard(), images, null!);
         foreach (var outcome in new[] { await action.ExecuteAsync(Post(), default), await action.ExecuteAsync(Post(Picture("empty.png", [])), default) })
         {
             Assert.False(outcome.Ok);
@@ -211,7 +211,7 @@ public class RecordHtmlTests
         try
         {
             var store = new ProtectedImageStore(new LocalFileStorageProvider(root), Path.Combine(root, "wwwroot"));
-            var outcome = await new EditorImageAction(Guard(), store).ExecuteAsync(Post(Picture("site plan.png", Png)), default);
+            var outcome = await new EditorImageAction(Guard(), store, null!).ExecuteAsync(Post(Picture("site plan.png", Png)), default);
             var address = outcome.Returned!["result"]!;
             Assert.Matches(@"^/Files/Image/letter-images/[0-9a-f\-]{36}\.png$", address);
             var opened = await store.OpenAsync(ProtectedImageStore.LetterImages, address.Split('/').Last());
@@ -228,18 +228,55 @@ public class RecordHtmlTests
     [Fact]
     public void Editor_image_checks_its_parameters_and_is_registered()
     {
-        var action = new EditorImageAction(Guard(), new Images());
+        var action = new EditorImageAction(Guard(), new Images(), null!);
         Assert.Empty(action.ValidateParameters(JsonNode.Parse("""{ "upload": { "profile": "image", "maxFileMb": 10 } }""")!.AsObject()));
         Assert.Empty(action.ValidateParameters(null));
         var derived = EditorImageAction.Definition("desk", "ticket");   // the derived m.x.image
         Assert.Equal(("editor.image", "desk.ticket.write"), ((string?)derived["handler"], (string?)derived["permission"]));
-        Assert.Equal("desk.ticket.edit", (string?)EditorImageAction.Definition("desk", "ticket", ["create", "edit"])["permission"]);   // G-CE: split rights, the edit right
-        Assert.Equal("desk.ticket.write", (string?)EditorImageAction.Definition("desk", "ticket", ["create"])["permission"]);           // edit not split: still write
+        Assert.Equal("desk.ticket", (string?)derived["parameters"]!["recordType"]);
+        Assert.Equal("desk.ticket.read", (string?)EditorImageAction.Definition("desk", "ticket", ["create", "edit"])["permission"]);   // G-CE: split rights, read gates, the run checks create or edit
+        Assert.Equal("desk.ticket.read", (string?)EditorImageAction.Definition("desk", "ticket", ["create"])["permission"]);
+        Assert.Single(action.ValidateParameters(JsonNode.Parse("""{ "recordType": "Desk" }""")!.AsObject()), e => e.Pointer == "/recordType");
         Assert.Empty(action.ValidateParameters(derived["parameters"]!.AsObject()));
         Assert.Equal(["/upload/profile", "/upload/maxFileMb", "/field"],
             action.ValidateParameters(JsonNode.Parse("""{ "upload": { "profile": "attachment", "maxFileMb": 50 }, "field": "x" }""")!.AsObject()).Select(e => e.Pointer).Order(StringComparer.Ordinal).Reverse());
         var services = new ServiceCollection();
         EngineRegistrations.AddModelEngines(services);
         Assert.Single(services, d => d.ServiceType == typeof(IActionHandler) && d.ImplementationType == typeof(EditorImageAction) && d.Lifetime == ServiceLifetime.Singleton);
+    }
+
+    // ---- SCRUM-1302 (G-CE): with split rights a creator adds pictures while creating, and an editor while editing
+
+    private const string SplitTicket = """
+        { "rights": ["create", "edit"], "titleField": "title",
+          "fields": [ { "slug": "title", "type": "text", "maxLength": 100, "title": { "en": "Title", "fa": "عنوان" } } ] }
+        """;
+
+    /// <summary>Grants the permissions it is given, and no other.</summary>
+    private sealed class Grants(params string[] granted) : PEMS.Application.Definitions.IDefinitionAccess
+    {
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(granted.Contains(permission, StringComparer.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("desk.ticket.create", true)]
+    [InlineData("desk.ticket.edit", true)]
+    [InlineData("desk.ticket.read", false)]
+    public async Task With_split_rights_a_picture_needs_the_create_or_the_edit_permission(string granted, bool stored)
+    {
+        await using var services = new ServiceCollection()
+            .AddSingleton<PEMS.Application.Definitions.IDefinitionStore>(new PEMS.Tests.TestSupport.StubDefinitionStore(
+                new PEMS.Application.Definitions.PublishedDefinition("model", "desk.ticket", "core", 1, SplitTicket, "h1", """{ "en": "Ticket", "fa": "تیکت" }""")))
+            .AddSingleton<PEMS.Application.Definitions.IDefinitionAccess>(new Grants(granted))
+            .AddScoped<RecordTypeRegistry>()
+            .BuildServiceProvider();
+        var images = new Images();
+        var action = new EditorImageAction(Guard(), images, services.GetRequiredService<IServiceScopeFactory>());
+        var parameters = EditorImageAction.Definition("desk", "ticket", ["create", "edit"])["parameters"]!.AsObject();
+        var outcome = await action.ExecuteAsync(new ActionInvocation(new Dictionary<string, string?>(), "en", ["Desk.Agent"], "desk.agent", parameters,
+            Files: [Picture("site plan.png", Png)]), default);
+        Assert.Equal(stored, outcome.Ok);
+        Assert.Equal(stored ? 1 : 0, images.Saved.Count);
+        if (!stored) Assert.Equal(EditorImageAction.NotAllowed, outcome.FormError);   // neither right: refused before the picture is read
     }
 }
