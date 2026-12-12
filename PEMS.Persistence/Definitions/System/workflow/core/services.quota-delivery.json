@@ -1,0 +1,106 @@
+{
+  "kind": "workflow",
+  "key": "services.quota-delivery",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تحویل سهمیه‌ی ماهانه",
+    "en": "Monthly quota delivery"
+  },
+  "description": {
+    "en": "Monthly quota delivery: the flow of the model services.quota-delivery, converted from the record workflow services-quota-delivery-flow (SCRUM-1308). Its records, history and open tasks are cut over once (legacy).",
+    "fa": "تحویل سهمیه‌ی ماهانه: گردش کار مدل services.quota-delivery، برگردانده از گردش کار رکورد services-quota-delivery-flow (SCRUM-1308). رکوردها، تاریخچه و کارهای باز آن یک بار منتقل می‌شوند (legacy)."
+  },
+  "payload": {
+    "slug": "approval",
+    "model": "quota-delivery",
+    "legacy": {
+      "workflow": "services-quota-delivery-flow",
+      "recordType": "services-quota-delivery",
+      "stages": {
+        "delivery": "delivery",
+        "receipt": "receipt"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "delivery",
+      "cancelled": "rejected"
+    },
+    "statuses": [
+      {
+        "slug": "delivery",
+        "title": {
+          "fa": "تحویل توسط مسئول اسکان",
+          "en": "Delivery by the accommodation officer"
+        },
+        "initial": true
+      },
+      {
+        "slug": "receipt",
+        "title": {
+          "fa": "تأیید تحویل‌گیرنده",
+          "en": "Receiver confirmation"
+        },
+        "responsible": {
+          "kind": "record-field",
+          "field": "receiver",
+          "skip": "confirm-receipt"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "delivered",
+        "title": {
+          "fa": "تحویل شد",
+          "en": "Delivered"
+        },
+        "from": [
+          "delivery"
+        ],
+        "to": "receipt",
+        "roles": [
+          "Services.AccommodationOfficer"
+        ]
+      },
+      {
+        "slug": "confirm-receipt",
+        "title": {
+          "fa": "دریافت تأیید شد",
+          "en": "Receipt confirmed"
+        },
+        "from": [
+          "receipt"
+        ],
+        "to": "completed"
+      },
+      {
+        "slug": "back-to-delivery",
+        "title": {
+          "fa": "مغایرت: بازگشت به تحویل",
+          "en": "Not as listed: back to delivery"
+        },
+        "from": [
+          "receipt"
+        ],
+        "to": "delivery"
+      }
+    ]
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "kind": "workflow",
+  "key": "services.travel-cost-claim",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأیید هزینه‌ی ایاب‌وذهاب",
+    "en": "Travel cost claim approval"
+  },
+  "description": {
+    "en": "Travel cost claim approval: the flow of the model services.travel-cost-claim, converted from the record workflow services-travel-cost-approval (SCRUM-1308). Its records, history and open tasks are cut over once (legacy).",
+    "fa": "تأیید هزینه‌ی ایاب‌وذهاب: گردش کار مدل services.travel-cost-claim، برگردانده از گردش کار رکورد services-travel-cost-approval (SCRUM-1308). رکوردها، تاریخچه و کارهای باز آن یک بار منتقل می‌شوند (legacy)."
+  },
+  "payload": {
+    "slug": "approval",
+    "model": "travel-cost-claim",
+    "legacy": {
+      "workflow": "services-travel-cost-approval",
+      "recordType": "services-travel-cost-claim",
+      "stages": {
+        "manager-approval": "manager-approval",
+        "travel-check": "travel-check",
+        "head-approval": "head-approval",
+        "finance-handoff": "finance-handoff"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "manager-approval",
+      "cancelled": "rejected"
+    },
+    "statuses": [
+      {
+        "slug": "manager-approval",
+        "title": {
+          "fa": "تأیید مدیر مستقیم",
+          "en": "Direct manager approval"
+        },
+        "initial": true,
+        "responsible": {
+          "kind": "requester-manager",
+          "level": 1,
+          "skip": "approve-manager"
+        }
+      },
+      {
+        "slug": "travel-check",
+        "title": {
+          "fa": "بررسی مسئول سفر",
+          "en": "Travel officer check"
+        }
+      },
+      {
+        "slug": "head-approval",
+        "title": {
+          "fa": "تأیید رئیس خدمات",
+          "en": "Services head approval"
+        }
+      },
+      {
+        "slug": "finance-handoff",
+        "title": {
+          "fa": "ارسال به مالی",
+          "en": "Sent to finance"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve-manager",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "manager-approval"
+        ],
+        "to": "travel-check"
+      },
+      {
+        "slug": "reject-manager",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "manager-approval"
+        ],
+        "to": "rejected"
+      },
+      {
+        "slug": "check",
+        "title": {
+          "fa": "بررسی شد",
+          "en": "Checked"
+        },
+        "from": [
+          "travel-check"
+        ],
+        "to": "head-approval",
+        "roles": [
+          "Services.TravelOfficer"
+        ]
+      },
+      {
+        "slug": "reject-check",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "travel-check"
+        ],
+        "to": "rejected",
+        "roles": [
+          "Services.TravelOfficer"
+        ]
+      },
+      {
+        "slug": "approve-head",
+        "title": {
+          "fa": "تأیید و ارسال به مالی",
+          "en": "Approve and send to finance"
+        },
+        "from": [
+          "head-approval"
+        ],
+        "to": "finance-handoff",
+        "roles": [
+          "Services.Manager"
+        ]
+      },
+      {
+        "slug": "reject-head",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "head-approval"
+        ],
+        "to": "rejected",
+        "roles": [
+          "Services.Manager"
+        ]
+      },
+      {
+        "slug": "paid",
+        "title": {
+          "fa": "پرداخت شد",
+          "en": "Paid by finance"
+        },
+        "from": [
+          "finance-handoff"
+        ],
+        "to": "completed",
+        "roles": [
+          "Services.Manager"
+        ]
+      }
+    ]
+  }
+}

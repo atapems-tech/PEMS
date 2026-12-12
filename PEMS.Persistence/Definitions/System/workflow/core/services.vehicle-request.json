@@ -1,0 +1,178 @@
+{
+  "kind": "workflow",
+  "key": "services.vehicle-request",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأیید درخواست خودرو",
+    "en": "Vehicle request approval"
+  },
+  "description": {
+    "en": "Vehicle request approval: the flow of the model services.vehicle-request, converted from the record workflow services-vehicle-request-approval (SCRUM-1308). Its records, history and open tasks are cut over once (legacy).",
+    "fa": "تأیید درخواست خودرو: گردش کار مدل services.vehicle-request، برگردانده از گردش کار رکورد services-vehicle-request-approval (SCRUM-1308). رکوردها، تاریخچه و کارهای باز آن یک بار منتقل می‌شوند (legacy)."
+  },
+  "payload": {
+    "slug": "approval",
+    "model": "vehicle-request",
+    "legacy": {
+      "workflow": "services-vehicle-request-approval",
+      "recordType": "services-vehicle-request",
+      "stages": {
+        "manager-approval": "manager-approval",
+        "head-approval": "head-approval",
+        "allocation": "allocation",
+        "in-use": "in-use"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "manager-approval",
+      "cancelled": "rejected"
+    },
+    "statuses": [
+      {
+        "slug": "manager-approval",
+        "title": {
+          "fa": "تأیید مدیر مستقیم",
+          "en": "Direct manager approval"
+        },
+        "initial": true,
+        "responsible": {
+          "kind": "requester-manager",
+          "level": 1,
+          "skip": "approve-manager"
+        }
+      },
+      {
+        "slug": "head-approval",
+        "title": {
+          "fa": "تأیید رئیس خدمات",
+          "en": "Services head approval"
+        }
+      },
+      {
+        "slug": "allocation",
+        "title": {
+          "fa": "تخصیص خودرو",
+          "en": "Vehicle allocation"
+        }
+      },
+      {
+        "slug": "in-use",
+        "title": {
+          "fa": "در اختیار",
+          "en": "In use"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve-manager",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "manager-approval"
+        ],
+        "to": "head-approval"
+      },
+      {
+        "slug": "reject-manager",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "manager-approval"
+        ],
+        "to": "rejected"
+      },
+      {
+        "slug": "approve-head",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "head-approval"
+        ],
+        "to": "allocation",
+        "roles": [
+          "Services.Manager"
+        ]
+      },
+      {
+        "slug": "reject-head",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "head-approval"
+        ],
+        "to": "rejected",
+        "roles": [
+          "Services.Manager"
+        ]
+      },
+      {
+        "slug": "allocated",
+        "title": {
+          "fa": "تخصیص داده شد",
+          "en": "Allocated"
+        },
+        "from": [
+          "allocation"
+        ],
+        "to": "in-use",
+        "roles": [
+          "Services.VehicleOfficer"
+        ]
+      },
+      {
+        "slug": "not-feasible",
+        "title": {
+          "fa": "امکان‌پذیر نیست",
+          "en": "Not feasible"
+        },
+        "from": [
+          "allocation"
+        ],
+        "to": "rejected",
+        "roles": [
+          "Services.VehicleOfficer"
+        ]
+      },
+      {
+        "slug": "returned",
+        "title": {
+          "fa": "عودت شد",
+          "en": "Returned"
+        },
+        "from": [
+          "in-use"
+        ],
+        "to": "completed",
+        "roles": [
+          "Services.VehicleOfficer"
+        ]
+      }
+    ]
+  }
+}

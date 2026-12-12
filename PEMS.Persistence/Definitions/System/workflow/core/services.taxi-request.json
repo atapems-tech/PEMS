@@ -1,0 +1,120 @@
+{
+  "kind": "workflow",
+  "key": "services.taxi-request",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأیید درخواست آژانس",
+    "en": "Taxi request approval"
+  },
+  "description": {
+    "en": "Taxi request approval: the flow of the model services.taxi-request, converted from the record workflow services-taxi-request-approval (SCRUM-1308). Its records, history and open tasks are cut over once (legacy).",
+    "fa": "تأیید درخواست آژانس: گردش کار مدل services.taxi-request، برگردانده از گردش کار رکورد services-taxi-request-approval (SCRUM-1308). رکوردها، تاریخچه و کارهای باز آن یک بار منتقل می‌شوند (legacy)."
+  },
+  "payload": {
+    "slug": "approval",
+    "model": "taxi-request",
+    "legacy": {
+      "workflow": "services-taxi-request-approval",
+      "recordType": "services-taxi-request",
+      "stages": {
+        "manager-approval": "manager-approval",
+        "head-approval": "head-approval"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "manager-approval",
+      "cancelled": "rejected"
+    },
+    "statuses": [
+      {
+        "slug": "manager-approval",
+        "title": {
+          "fa": "تأیید مدیر مستقیم",
+          "en": "Direct manager approval"
+        },
+        "initial": true,
+        "responsible": {
+          "kind": "requester-manager",
+          "level": 1,
+          "skip": "approve-manager"
+        }
+      },
+      {
+        "slug": "head-approval",
+        "title": {
+          "fa": "تأیید رئیس خدمات",
+          "en": "Services head approval"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve-manager",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "manager-approval"
+        ],
+        "to": "head-approval"
+      },
+      {
+        "slug": "reject-manager",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "manager-approval"
+        ],
+        "to": "rejected"
+      },
+      {
+        "slug": "approve",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "head-approval"
+        ],
+        "to": "completed",
+        "roles": [
+          "Services.Manager"
+        ]
+      },
+      {
+        "slug": "reject",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "head-approval"
+        ],
+        "to": "rejected",
+        "roles": [
+          "Services.Manager"
+        ]
+      }
+    ]
+  }
+}
