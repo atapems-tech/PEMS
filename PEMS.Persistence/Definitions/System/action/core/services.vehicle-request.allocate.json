@@ -14,7 +14,7 @@
   "payload": {
     "kind": "handler",
     "handler": "record.update",
-    "permission": "Services.Vehicle",
+    "permission": "services.vehicle-request.allocated",
     "parameters": {
       "recordType": "services.vehicle-request",
       "map": {

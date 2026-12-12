@@ -13,7 +13,6 @@
   },
   "payload": {
     "kind": "convention",
-    "redirectBack": true,
-    "permission": "Services.Request"
+    "redirectBack": true
   }
 }

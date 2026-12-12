@@ -1757,6 +1757,46 @@
         "pattern": "f/services-vehicle-request-create",
         "target": "/f/services.vehicle-request.create",
         "permanent": false
+      },
+      {
+        "pattern": "p/services-general-dashboard",
+        "target": "/services/general-dashboard",
+        "permanent": false
+      },
+      {
+        "pattern": "services-general-dashboard",
+        "target": "/services/general-dashboard",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-travel-dashboard",
+        "target": "/services/travel-dashboard",
+        "permanent": false
+      },
+      {
+        "pattern": "services-travel-dashboard",
+        "target": "/services/travel-dashboard",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-sport-dashboard",
+        "target": "/services/sport-dashboard",
+        "permanent": false
+      },
+      {
+        "pattern": "services-sport-dashboard",
+        "target": "/services/sport-dashboard",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-report",
+        "target": "/services/report",
+        "permanent": false
+      },
+      {
+        "pattern": "services-report",
+        "target": "/services/report",
+        "permanent": false
       }
     ]
   }

@@ -151,7 +151,7 @@ public static partial class ModuleMenus
             new(16, Page: "productivity-stages"),
             new(17, Page: "productivity-settings", Rule: "Perm:Productivity.Approve", Title: """{"en":"Settings","fa":"تنظیمات"}"""),
         ]),
-        new("services", "Perm:Services.View", 950, """{"fa":"خدمات و پشتیبانی","en":"Services and support"}""", "bi-briefcase", """{"fa":"منوی خدمات و پشتیبانی","en":"Services and support menu"}""", Hidden: true, LinkSuffix: "", Items:
+        new("services", "Perm:services.report.read", 950, """{"fa":"خدمات و پشتیبانی","en":"Services and support"}""", "bi-briefcase", """{"fa":"منوی خدمات و پشتیبانی","en":"Services and support menu"}""", Hidden: true, LinkSuffix: "", Items:
         [
             new(10, Kind: "subheading", Key: "services-travel", Title: """{"fa":"سفر و نقلیه","en":"Travel and vehicle"}"""),
             new(11, Key: "services-vehicle-request", Rule: "Perm:services.vehicle-request.read", Url: "/services/vehicle-request", Title: """{"fa":"درخواست خودرو","en":"Vehicle request"}"""),
@@ -164,7 +164,7 @@ public static partial class ModuleMenus
             new(31, Key: "services-menu-plan", Rule: "Perm:services.menu-plan.read", Url: "/services/menu-plan", Title: """{"fa":"برنامه‌ی غذایی","en":"Menu plan"}"""),
             new(32, Key: "services-meal-count", Rule: "Perm:services.meal-count.read", Url: "/services/meal-count", Title: """{"fa":"آمار روزانه‌ی غذا","en":"Daily meal count"}"""),
             new(33, Key: "services-kitchen-inspection", Rule: "Perm:services.kitchen-inspection.read", Url: "/services/kitchen-inspection", Title: """{"fa":"بازرسی آشپزخانه و سالن","en":"Kitchen and dining-hall inspection"}"""),
-            new(9, Page: "services-travel-dashboard", Icon: "bi-speedometer2"),
+            new(9, Key: "services-travel-dashboard", Icon: "bi-speedometer2", Rule: "Perm:services.travel-dashboard.read", Url: "/services/travel-dashboard", Title: """{"fa":"داشبورد سفر و نقلیه","en":"Travel and vehicle dashboard"}"""),
             new(40, Kind: "subheading", Key: "services-accommodation", Title: """{"fa":"اسکان","en":"Accommodation"}"""),
             new(41, Key: "services-quota-delivery", Rule: "Perm:services.quota-delivery.read", Url: "/services/quota-delivery", Title: """{"fa":"تحویل سهمیه‌ی ماهانه","en":"Monthly quota delivery"}"""),
             new(42, Key: "services-accommodation-inspection", Rule: "Perm:services.accommodation-inspection.read", Url: "/services/accommodation-inspection", Title: """{"fa":"بازرسی اسکان","en":"Accommodation inspection"}"""),
@@ -174,13 +174,13 @@ public static partial class ModuleMenus
             new(53, Key: "services-day-labour-request", Rule: "Perm:services.day-labour-request.read", Url: "/services/day-labour-request", Title: """{"fa":"درخواست نیروی روزمزد","en":"Day-labour request"}"""),
             new(54, Key: "services-staff-evaluation", Rule: "Perm:services.staff-evaluation.read", Url: "/services/staff-evaluation", Title: """{"fa":"ارزیابی ماهانه‌ی نیروی خدماتی","en":"Service-staff monthly evaluation"}"""),
             new(55, Key: "services-grounds-log", Rule: "Perm:services.grounds-log.read", Url: "/services/grounds-log", Title: """{"fa":"گزارش روزانه‌ی فضای سبز","en":"Grounds daily log"}"""),
-            new(56, Page: "services-general-dashboard", Icon: "bi-speedometer2"),
+            new(56, Key: "services-general-dashboard", Icon: "bi-speedometer2", Rule: "Perm:services.general-dashboard.read", Url: "/services/general-dashboard", Title: """{"fa":"داشبورد خدمات عمومی","en":"General services dashboard"}"""),
             new(60, Kind: "subheading", Key: "services-sport", Title: """{"fa":"ورزش و رفاه","en":"Sport and welfare"}"""),
             new(61, Key: "services-sport-activity-plan", Rule: "Perm:services.sport-activity-plan.read", Url: "/services/sport-activity-plan", Title: """{"fa":"برنامه و گزارش فعالیت ورزشی","en":"Sport activity plan and log"}"""),
-            new(62, Page: "services-sport-dashboard", Icon: "bi-speedometer2"),
-            new(8, Page: "services-report", Icon: "bi-clipboard-data"),
-            new(90, Key: "services-settings", Icon: "bi-sliders", Rule: "Perm:Services.Manage", Url: "/services/settings", Title: """{"fa":"تنظیمات خدمات","en":"Services settings"}"""),
-            new(91, Key: "services-person-group", Icon: "bi-people", Rule: "Perm:Services.Manage", Url: "/services/person-group", Title: """{"fa":"گروه‌های پرسنلی و سهمیه‌ی پرواز","en":"Person groups and flight quota"}"""),
+            new(62, Key: "services-sport-dashboard", Icon: "bi-speedometer2", Rule: "Perm:services.sport-dashboard.read", Url: "/services/sport-dashboard", Title: """{"fa":"داشبورد ورزش و رفاه","en":"Sport and welfare dashboard"}"""),
+            new(8, Key: "services-report", Icon: "bi-clipboard-data", Rule: "Perm:services.report.read", Url: "/services/report", Title: """{"fa":"گزارش خدمات و پشتیبانی","en":"Services and support report"}"""),
+            new(90, Key: "services-settings", Icon: "bi-sliders", Rule: "Perm:services.settings.write", Url: "/services/settings", Title: """{"fa":"تنظیمات خدمات","en":"Services settings"}"""),
+            new(91, Key: "services-person-group", Icon: "bi-people", Rule: "Perm:services.person-group.write", Url: "/services/person-group", Title: """{"fa":"گروه‌های پرسنلی و سهمیه‌ی پرواز","en":"Person groups and flight quota"}"""),
         ]),
         new("supply", "Perm:Supply.View", 760, """{"fa":"تأمین و تدارکات","en":"Procurement and supply"}""", "bi-truck", """{"fa":"منوی تأمین و تدارکات","en":"Procurement and supply menu"}""", Hidden: true, LinkSuffix: "", Items:
         [

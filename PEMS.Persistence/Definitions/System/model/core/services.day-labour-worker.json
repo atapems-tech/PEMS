@@ -42,7 +42,12 @@
           "en": "Days worked"
         },
         "default": 0,
-        "min": 0
+        "min": 0,
+        "write": [
+          "Services.Manager",
+          "Services.GeneralServicesOfficer",
+          "Services.GroundsOfficer"
+        ]
       },
       {
         "slug": "rate",
@@ -53,7 +58,12 @@
         },
         "precision": 18,
         "scale": 0,
-        "min": 0
+        "min": 0,
+        "write": [
+          "Services.Manager",
+          "Services.GeneralServicesOfficer",
+          "Services.GroundsOfficer"
+        ]
       },
       {
         "slug": "amount",
@@ -73,7 +83,12 @@
           "fa": "تأیید حضور",
           "en": "Attendance confirmed"
         },
-        "default": false
+        "default": false,
+        "write": [
+          "Services.Manager",
+          "Services.GeneralServicesOfficer",
+          "Services.GroundsOfficer"
+        ]
       },
       {
         "slug": "note",

@@ -14,7 +14,7 @@
   "payload": {
     "kind": "handler",
     "handler": "record.update",
-    "permission": "Services.Sport",
+    "permission": "services.sport-activity-plan.done",
     "parameters": {
       "recordType": "services.sport-activity-plan",
       "map": {
