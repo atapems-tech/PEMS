@@ -1,1 +1,23 @@
-[]
+[
+  {
+    "pointer": "/appliers/permission-set indicators-access: the role 'Admin' does not exist; 'Indicators.Approve' is not granted to it.",
+    "old": true,
+    "reason": "Owner decision 2026-12-11: the grants to the role 'Admin', which does not exist, go to SystemAdmin. SystemAdmin already passes every permission, so no role gains or loses access; the applier no longer reports the dead grant.",
+    "jira": "SCRUM-1303",
+    "kind": "improvement"
+  },
+  {
+    "pointer": "/appliers/permission-set indicators-access: the role 'Admin' does not exist; 'Indicators.Edit' is not granted to it.",
+    "old": true,
+    "reason": "Owner decision 2026-12-11: the grants to the role 'Admin', which does not exist, go to SystemAdmin. SystemAdmin already passes every permission, so no role gains or loses access; the applier no longer reports the dead grant.",
+    "jira": "SCRUM-1303",
+    "kind": "improvement"
+  },
+  {
+    "pointer": "/appliers/permission-set indicators-access: the role 'Admin' does not exist; 'Indicators.View' is not granted to it.",
+    "old": true,
+    "reason": "Owner decision 2026-12-11: the grants to the role 'Admin', which does not exist, go to SystemAdmin. SystemAdmin already passes every permission, so no role gains or loses access; the applier no longer reports the dead grant.",
+    "jira": "SCRUM-1303",
+    "kind": "improvement"
+  }
+]
