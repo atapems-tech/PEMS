@@ -1,0 +1,32 @@
+{
+  "kind": "data-source",
+  "key": "indicators.indicator.total",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Indicator count",
+    "fa": "تعداد شاخص‌ها"
+  },
+  "description": {
+    "en": "Aggregate read over indicators.indicator (SCRUM-1309).",
+    "fa": "خواندن تجمیعی روی indicators.indicator (SCRUM-1309)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "permission": "indicators.indicator.read",
+    "parameters": {
+      "recordType": "indicators.indicator",
+      "groupBy": "is-active",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "is-active": true
+      }
+    }
+  }
+}

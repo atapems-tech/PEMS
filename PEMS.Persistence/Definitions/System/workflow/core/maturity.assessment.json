@@ -1,0 +1,95 @@
+{
+  "kind": "workflow",
+  "key": "maturity.assessment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maturity assessment",
+    "fa": "ارزیابی بلوغ"
+  },
+  "description": {
+    "en": "Maturity assessment: the status lifecycle of maturity.assessment. Converted from the workflow maturity-assessment (SCRUM-1309); legacy maps its stage and ends for the cut-over.",
+    "fa": "ارزیابی بلوغ: چرخه‌ی وضعیت maturity.assessment. برگردانده از گردش‌کار maturity-assessment (SCRUM-1309)؛ legacy مرحله و پایان‌های آن را برای جابه‌جایی نگاشت می‌کند."
+  },
+  "payload": {
+    "slug": "assessment",
+    "model": "assessment",
+    "statuses": [
+      {
+        "slug": "approval",
+        "title": {
+          "en": "Process owner approval",
+          "fa": "تأیید متولی فرآیند"
+        },
+        "initial": true
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "en": "Completed",
+          "fa": "تکمیل‌شده"
+        },
+        "final": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "en": "Rejected",
+          "fa": "ردشده"
+        },
+        "final": true
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "en": "Cancelled",
+          "fa": "لغوشده"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve",
+        "title": {
+          "en": "Approve",
+          "fa": "تأیید"
+        },
+        "from": [
+          "approval"
+        ],
+        "to": "completed",
+        "roles": [
+          "Maturity.ProcessOwner"
+        ],
+        "forbidInitiator": true,
+        "requirePermission": true
+      },
+      {
+        "slug": "return-to-the-assessor",
+        "title": {
+          "en": "Return to the assessor",
+          "fa": "بازگشت به ارزیاب"
+        },
+        "from": [
+          "approval"
+        ],
+        "to": "rejected",
+        "roles": [
+          "Maturity.ProcessOwner"
+        ]
+      }
+    ],
+    "legacy": {
+      "workflow": "maturity-assessment",
+      "recordType": "maturity-assessment",
+      "stages": {
+        "approval": "approval"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "approval",
+      "cancelled": "cancelled"
+    }
+  }
+}

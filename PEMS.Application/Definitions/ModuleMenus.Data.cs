@@ -89,15 +89,15 @@ public static partial class ModuleMenus
             new(21, Page: "erm-checklist-item"),
             new(22, Page: "erm-audit-check"),
             new(23, Page: "erm-initiative"),
-            new(50, Page: "maturity-assessments", Key: "erm-maturity-link", Icon: "bi-bar-chart-steps", Rule: "Perm:Maturity.View", Title: """{"fa":"ارزیابی بلوغ","en":"Maturity assessment"}"""),
-            new(51, Page: "maturity-criteria", Key: "erm-maturity-criteria-link", Icon: "bi-list-check", Rule: "Perm:Maturity.View"),
-            new(52, Page: "indicators-indicators", Key: "erm-indicators-link", Icon: "bi-graph-up", Rule: "Perm:Indicators.View", Title: """{"fa":"شاخص‌ها","en":"Indicators"}"""),
+            new(50, Key: "erm-maturity-link", Url: "/maturity/assessment", Icon: "bi-bar-chart-steps", Rule: "Perm:maturity.assessment.read", Title: """{"fa":"ارزیابی بلوغ","en":"Maturity assessment"}"""),   // SCRUM-1309: the maturity and indicators models
+            new(51, Key: "erm-maturity-criteria-link", Url: "/maturity/criterion", Icon: "bi-list-check", Rule: "Perm:maturity.criterion.read", Title: """{"fa":"معیارهای بلوغ","en":"Maturity criteria"}"""),
+            new(52, Key: "erm-indicators-link", Url: "/indicators/indicator", Icon: "bi-graph-up", Rule: "Perm:indicators.indicator.read", Title: """{"fa":"شاخص‌ها","en":"Indicators"}"""),
         ]),
-        new("indicators", "Perm:Indicators.View", 660, """{"en":"Indicator bank","fa":"بانک شاخص"}""", "bi-speedometer2", """{"en":"Indicator bank: menu","fa":"بانک شاخص: منو"}""", Hidden: true, LinkSuffix: "", Items:
-        [
-            new(0, Page: "indicators-dashboard", Title: """{"en":"Dashboard","fa":"داشبورد"}"""),
-            new(1, Page: "indicators-indicators", Key: "indicators-bank", Title: """{"en":"Indicators","fa":"شاخص‌ها"}"""),
-            new(2, Page: "indicators-values", Title: """{"en":"Values","fa":"مقادیر"}"""),
+        new("indicators", "Perm:indicators.dashboard.read", 660, """{"en":"Indicator bank","fa":"بانک شاخص"}""", "bi-speedometer2", """{"en":"Indicator bank: menu","fa":"بانک شاخص: منو"}""", Hidden: true, LinkSuffix: "", Items:
+        [   // SCRUM-1309: the indicators models' addresses and permissions (indicators.x.read, indicators.dashboard.read); the link keys stay
+            new(0, Key: "indicators-dashboard", Url: "/indicators/dashboard", Rule: "Perm:indicators.dashboard.read", Title: """{"en":"Dashboard","fa":"داشبورد"}"""),
+            new(1, Key: "indicators-bank", Url: "/indicators/indicator", Rule: "Perm:indicators.indicator.read", Title: """{"en":"Indicators","fa":"شاخص‌ها"}"""),
+            new(2, Key: "indicators-values", Url: "/indicators/value", Rule: "Perm:indicators.value.read", Title: """{"en":"Values","fa":"مقادیر"}"""),
         ]),
         new("km", "Perm:Knowledge.View", 950, """{"fa":"مدیریت دانش","en":"Knowledge management"}""", "bi-mortarboard", """{"fa":"منوی مدیریت دانش","en":"Knowledge management menu"}""", Hidden: true, LinkSuffix: "", Items:
         [
@@ -120,15 +120,15 @@ public static partial class ModuleMenus
             new(160, Page: "km-question-list", Icon: "bi-question-circle", Rule: "Perm:Knowledge.Admin"),
             new(170, Page: "km-exit-check-list", Icon: "bi-check2-square", Rule: "Perm:Knowledge.Admin", Title: """{"fa":"چک‌لیست خروج","en":"Exit checklist"}"""),
             new(175, Page: "km-settings", Icon: "bi-sliders", Rule: "Perm:Knowledge.Admin"),
-            new(180, Page: "maturity-assessments", Key: "km-maturity", Icon: "bi-bar-chart-steps", Rule: "Perm:Maturity.View", Title: """{"fa":"ارزیابی بلوغ","en":"Maturity assessment"}"""),
-            new(185, Page: "maturity-criteria", Key: "km-maturity-criteria", Icon: "bi-list-check", Rule: "Perm:Maturity.View"),
-            new(190, Page: "indicators-indicators", Key: "km-indicators", Icon: "bi-graph-up", Rule: "Perm:Indicators.View", Title: """{"fa":"شاخص‌ها","en":"Indicators"}"""),
+            new(180, Key: "km-maturity", Url: "/maturity/assessment", Icon: "bi-bar-chart-steps", Rule: "Perm:maturity.assessment.read", Title: """{"fa":"ارزیابی بلوغ","en":"Maturity assessment"}"""),   // SCRUM-1309: the maturity and indicators models
+            new(185, Key: "km-maturity-criteria", Url: "/maturity/criterion", Icon: "bi-list-check", Rule: "Perm:maturity.criterion.read", Title: """{"fa":"معیارهای بلوغ","en":"Maturity criteria"}"""),
+            new(190, Key: "km-indicators", Url: "/indicators/indicator", Icon: "bi-graph-up", Rule: "Perm:indicators.indicator.read", Title: """{"fa":"شاخص‌ها","en":"Indicators"}"""),
             new(195, Page: "corp-strategy-action", Key: "km-roadmap", Icon: "bi-signpost-split", Rule: "Perm:CorpStrategy.View", Title: """{"fa":"نقشه‌ی راه دانش (اقدام‌های راهبردی)","en":"Knowledge roadmap (strategy actions)"}"""),
         ]),
-        new("maturity", "Perm:Maturity.View", 650, """{"en":"Process maturity","fa":"بلوغ فرآیند"}""", "bi-bar-chart-steps", """{"en":"Process maturity: menu","fa":"بلوغ فرآیند: منو"}""", Hidden: true, LinkSuffix: "", Items:
-        [
-            new(1, Page: "maturity-assessments"),
-            new(2, Page: "maturity-criteria"),
+        new("maturity", "Perm:maturity.assessment.read", 650, """{"en":"Process maturity","fa":"بلوغ فرآیند"}""", "bi-bar-chart-steps", """{"en":"Process maturity: menu","fa":"بلوغ فرآیند: منو"}""", Hidden: true, LinkSuffix: "", Items:
+        [   // SCRUM-1309: the maturity models' addresses and permissions; the link keys stay
+            new(1, Key: "maturity-assessments", Url: "/maturity/assessment", Rule: "Perm:maturity.assessment.read", Title: """{"en":"Maturity assessments","fa":"ارزیابی‌های بلوغ"}"""),
+            new(2, Key: "maturity-criteria", Url: "/maturity/criterion", Rule: "Perm:maturity.criterion.read", Title: """{"en":"Maturity criteria","fa":"معیارهای بلوغ"}"""),
         ]),
         new("productivity", "Perm:Productivity.View", 640, """{"en":"Productivity and transformation","fa":"بهره‌وری و تحول"}""", "bi-graph-up-arrow", """{"en":"Productivity and transformation: menu","fa":"بهره‌وری و تحول: منو"}""", Hidden: true, LinkSuffix: "", Items:
         [

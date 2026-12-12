@@ -854,6 +854,148 @@
         "target": "/p/warehouse-intake?id={id}"
       },
       {
+        "pattern": "p/indicators-dashboard",
+        "target": "/indicators/dashboard",
+        "permanent": false
+      },
+      {
+        "pattern": "indicators-dashboard",
+        "target": "/indicators/dashboard",
+        "permanent": false
+      },
+      {
+        "pattern": "p/indicators-indicators",
+        "target": "/indicators/indicator",
+        "permanent": false
+      },
+      {
+        "pattern": "indicators-indicators",
+        "target": "/indicators/indicator",
+        "permanent": false
+      },
+      {
+        "pattern": "p/indicators-indicator-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/indicators/indicator/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "indicators-indicator-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/indicators/indicator/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "f/indicators-indicator",
+        "target": "/indicators/indicator/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/indicators-indicator/{id}",
+        "target": "/indicators/indicator/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "p/indicators-values",
+        "target": "/indicators/value",
+        "permanent": false
+      },
+      {
+        "pattern": "indicators-values",
+        "target": "/indicators/value",
+        "permanent": false
+      },
+      {
+        "pattern": "f/indicators-value",
+        "target": "/indicators/value/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/indicators-value/{id}",
+        "target": "/indicators/value/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "p/maturity-assessments",
+        "target": "/maturity/assessment",
+        "permanent": false
+      },
+      {
+        "pattern": "maturity-assessments",
+        "target": "/maturity/assessment",
+        "permanent": false
+      },
+      {
+        "pattern": "p/maturity-assessment-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/maturity/assessment/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "maturity-assessment-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/maturity/assessment/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "f/maturity-assessment",
+        "target": "/maturity/assessment/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/maturity-assessment/{id}",
+        "target": "/maturity/assessment/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "p/maturity-criteria",
+        "target": "/maturity/criterion",
+        "permanent": false
+      },
+      {
+        "pattern": "maturity-criteria",
+        "target": "/maturity/criterion",
+        "permanent": false
+      },
+      {
+        "pattern": "f/maturity-criterion",
+        "target": "/maturity/criterion/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/maturity-criterion/{id}",
+        "target": "/maturity/criterion/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "p/maturity-rows",
+        "target": "/maturity/row",
+        "permanent": false
+      },
+      {
+        "pattern": "maturity-rows",
+        "target": "/maturity/row",
+        "permanent": false
+      },
+      {
+        "pattern": "f/maturity-row",
+        "target": "/maturity/row/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/maturity-row/{id}",
+        "target": "/maturity/row/{id}/edit",
+        "permanent": false
+      },
+      {
         "pattern": "p/survey-campaign",
         "target": "/survey/campaign",
         "permanent": false

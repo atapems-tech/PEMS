@@ -8,34 +8,11 @@
     "fa": "بلوغ فرآیند: دسترسی"
   },
   "description": {
-    "en": "Permissions and roles of the maturity model.",
-    "fa": "مجوزها و نقش‌های مدل بلوغ."
+    "en": "Process maturity: the roles and what each may do, through the permissions the maturity models and their flow derive (maturity.x.read, write, delete; maturity.assessment.approve). Grants of the old Maturity.View, Maturity.Edit and Maturity.Approve, to any role, are carried to them.",
+    "fa": "بلوغ فرآیند: نقش‌ها و آنچه هر کدام می‌تواند، با مجوزهایی که مدل‌های بلوغ و گردش‌کار آن می‌سازند (maturity.x.read، write، delete و maturity.assessment.approve). دسترسی‌هایی که پیش‌تر با Maturity.View، Maturity.Edit و Maturity.Approve داده شده بود، به هر نقشی، به این مجوزها منتقل می‌شود."
   },
   "payload": {
     "module": "Maturity",
-    "permissions": [
-      {
-        "name": "Maturity.View",
-        "title": {
-          "en": "View process maturity",
-          "fa": "مشاهده‌ی بلوغ فرآیند"
-        }
-      },
-      {
-        "name": "Maturity.Edit",
-        "title": {
-          "en": "Record maturity assessments",
-          "fa": "ثبت ارزیابی بلوغ"
-        }
-      },
-      {
-        "name": "Maturity.Approve",
-        "title": {
-          "en": "Approve maturity assessments",
-          "fa": "تأیید ارزیابی بلوغ"
-        }
-      }
-    ],
     "roles": [
       {
         "name": "Maturity.Assessor",
@@ -54,25 +31,103 @@
     ],
     "grants": [
       {
-        "permission": "Maturity.View",
+        "permission": "maturity.assessment.read",
         "roles": [
           "Maturity.Assessor",
           "Maturity.ProcessOwner",
-          "Admin"
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "maturity.criterion.read",
+        "roles": [
+          "Maturity.Assessor",
+          "Maturity.ProcessOwner",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "maturity.row.read",
+        "roles": [
+          "Maturity.Assessor",
+          "Maturity.ProcessOwner",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "maturity.assessment.write",
+        "roles": [
+          "Maturity.Assessor",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "maturity.criterion.write",
+        "roles": [
+          "Maturity.Assessor",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "maturity.row.write",
+        "roles": [
+          "Maturity.Assessor",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "maturity.assessment.delete",
+        "roles": [
+          "Maturity.ProcessOwner",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "maturity.criterion.delete",
+        "roles": [
+          "Maturity.ProcessOwner",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "maturity.row.delete",
+        "roles": [
+          "Maturity.ProcessOwner",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "maturity.assessment.approve",
+        "roles": [
+          "Maturity.ProcessOwner",
+          "SystemAdmin"
+        ]
+      }
+    ],
+    "replaces": [
+      {
+        "permission": "Maturity.View",
+        "by": [
+          "maturity.assessment.read",
+          "maturity.criterion.read",
+          "maturity.row.read"
         ]
       },
       {
         "permission": "Maturity.Edit",
-        "roles": [
-          "Maturity.Assessor",
-          "Admin"
+        "by": [
+          "maturity.assessment.write",
+          "maturity.criterion.write",
+          "maturity.row.write"
         ]
       },
       {
         "permission": "Maturity.Approve",
-        "roles": [
-          "Maturity.ProcessOwner",
-          "Admin"
+        "by": [
+          "maturity.assessment.delete",
+          "maturity.criterion.delete",
+          "maturity.row.delete",
+          "maturity.assessment.approve"
         ]
       }
     ]

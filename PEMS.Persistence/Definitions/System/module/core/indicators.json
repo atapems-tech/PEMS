@@ -8,8 +8,8 @@
     "en": "Indicator bank"
   },
   "description": {
-    "fa": "روشن یا خاموش بودن ماژول بانک شاخص در این نصب. با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «indicators-» شروع می‌شود پنهان می‌شوند و چیزی حذف نمی‌شود.",
-    "en": "Whether the Indicator bank module is switched on in this installation. With enabled false every definition whose key starts with \"indicators-\" is hidden; nothing is deleted."
+    "fa": "روشن یا خاموش بودن ماژول بانک شاخص در این نصب. با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «indicators-» یا «indicators.» شروع می‌شود پنهان می‌شوند و چیزی حذف نمی‌شود. داده‌های آن در مدل‌های indicators.indicator و indicators.value است (شِمای [indicators]).",
+    "en": "Whether the Indicator bank module is switched on in this installation. With enabled false every definition whose key starts with \"indicators-\" or \"indicators.\" is hidden; nothing is deleted. Its data lives in the models indicators.indicator and indicators.value (schema [indicators])."
   },
   "payload": {
     "enabled": true

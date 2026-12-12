@@ -85,6 +85,21 @@ public sealed record ModelFieldInfo(string Slug, string Type, JsonObject Label, 
 
     /// <summary>SCRUM-1270: the field's short title (<c>shortTitle</c> of the model, text key <c>m.x.f.short</c>), the header of its list column; null = its title.</summary>
     public JsonObject? ShortLabel { get; init; }
+
+    /// <summary>SCRUM-1302 (E1-A8): a cascading lookup, target field to own field (<see cref="RecordField.Filter"/>); null = not filtered.</summary>
+    public IReadOnlyDictionary<string, string>? Filter { get; init; }
+
+    /// <summary>SCRUM-1302 (E1-A9 part a): the property that labels a lookup to a platform entity (<c>entity:Name</c>, <see cref="RecordField.TargetLabel"/>); null otherwise.</summary>
+    public string? TargetLabel { get; init; }
+
+    /// <summary>SCRUM-1302: the platform entity a lookup points to (<c>entity:Name</c>); null for a lookup to a model.</summary>
+    public string? TargetEntity => RecordEntityLookups.EntityName(Target);
+
+    /// <summary>SCRUM-1302 (A13): the format of a text field (<c>html</c>: rich text, <see cref="RecordField.Format"/>) and whether its editor embeds pictures.</summary>
+    public string? Format { get; init; }
+
+    /// <inheritdoc cref="Format"/>
+    public bool Images { get; init; }
 }
 
 /// <summary>
@@ -117,6 +132,21 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
     public string Key => PEMS.Application.Definitions.Slug.Address(Module, Slug);
     public string Address => "/" + Module + "/" + Slug;
 
+    /// <summary>SCRUM-1302 (G-CE): the verbs (create, edit) the model gives their own permission (<see cref="ModelRights"/>); empty = both are <c>m.x.write</c>.</summary>
+    public IReadOnlyList<string> Rights { get; init; } = [];
+
+    /// <summary>SCRUM-1302 (SCRUM-1292): the engine keeps the model (<see cref="ModelSystemTables"/>): no save, delete or form is derived, the screens are read-only.</summary>
+    public bool System { get; init; }
+
+    /// <summary>SCRUM-1302 (G-CE): the permission of adding a row.</summary>
+    public string CreatePermission => ModelRights.Permission(Module, Slug, ModelRights.Create, Rights);
+
+    /// <summary>SCRUM-1302 (G-CE): the permission of changing a row.</summary>
+    public string EditPermission => ModelRights.Permission(Module, Slug, ModelRights.Edit, Rights);
+
+    /// <summary>SCRUM-1302 (G-CE): the permission of the form and save action that serve both verbs (<see cref="ModelRights.Shared"/>).</summary>
+    public string SavePermission => ModelRights.Shared(Module, Slug, Rights);
+
     /// <summary>The model of a published <c>model</c> definition (key <c>m.x</c>); null for a key that is not a slug address. <paramref name="lookup"/> gives the text resources (<see cref="ModelTexts"/>).</summary>
     public static ModelInfo? From(PublishedDefinition model, Func<string, string, string?>? lookup = null)
     {
@@ -136,13 +166,14 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
             var defaultText = field.Default is JsonValue dv && dv.GetValueKind() is not JsonValueKind.Null && EntityJson.Str(dv) is not ("$now" or "$utcnow" or "$user")
                 ? (EntityJson.Str(dv) ?? dv.ToJsonString()) : null;
             fields.Add(new ModelFieldInfo(field.Name, field.Type, ModelTexts.Text(fieldKey, node["title"], field.Name, lookup), help, field.Required, field.MaxLength, field.Multiline, field.Scale,
-                field.Target, choices, field.Min, field.Max, defaultText) { Formula = field.Compute, Rollup = field.Rollup is not null, Numbering = field.Numbering, ReadRoles = field.ReadRoles?.ToList(), WriteRoles = field.WriteRoles?.ToList(), ShortLabel = shortLabel });
+                field.Target, choices, field.Min, field.Max, defaultText) { Formula = field.Compute, Rollup = field.Rollup is not null, Numbering = field.Numbering, ReadRoles = field.ReadRoles?.ToList(), WriteRoles = field.WriteRoles?.ToList(), ShortLabel = shortLabel,
+                    Filter = field.Filter, TargetLabel = field.TargetLabel, Format = field.Format, Images = field.Images });
         }
         var title = ModelTexts.Text(key, ModelTexts.Parse(model.TitleJson), slug, lookup);
         var titleField = EntityJson.Str(root["titleField"]);
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(model.ContentHash + "|" + title.ToJsonString() + "|" + string.Join("|", fields.Select(f => f.Label.ToJsonString() + f.ShortLabel?.ToJsonString() + string.Concat(f.Choices.Select(c => c.Label.ToJsonString())))))))
             .ToLowerInvariant();
-        return new ModelInfo(module, slug, title, titleField, fields, model.VersionNumber, hash);
+        return new ModelInfo(module, slug, title, titleField, fields, model.VersionNumber, hash) { Rights = ModelRights.Of(root), System = ModelSystemTables.IsSystem(root) };   // SCRUM-1302 (G-CE, SCRUM-1292)
     }
 
     public ModelFieldInfo? Field(string? slug) => Fields.FirstOrDefault(f => f.Slug == slug);
@@ -177,6 +208,9 @@ public sealed record ScreenArrangement(IReadOnlyList<string>? Fields, string? So
     /// <summary>SCRUM-1270: the values <c>openIn</c> takes.</summary>
     public static readonly IReadOnlyList<string> OpenIns = ["dialog", "page"];
 
+    /// <summary>SCRUM-1302 (A13, E2 IB2): the view of the screen (<c>view</c>: cards, board, calendar, tree, org chart, ...; <see cref="ScreenViews"/>); null for none.</summary>
+    public JsonObject? View { get; init; }
+
     /// <summary>SCRUM-1270: where a save of the model's form goes (<c>afterSave</c> of its form screen): <c>list</c> (the list <c>/m/x</c>) or <c>detail</c> (the record <c>/m/x/{id}</c>); null for detail.</summary>
     public string? AfterSave { get; init; }
 
@@ -187,10 +221,10 @@ public sealed record ScreenArrangement(IReadOnlyList<string>? Fields, string? So
     public IReadOnlyList<string>? Buttons { get; init; }
 
     /// <summary>SCRUM-1270: the values <c>buttons</c> takes.</summary>
-    public static readonly IReadOnlyList<string> ButtonNames = ["new", "export", "open", "edit", "delete"];
+    public static readonly IReadOnlyList<string> ButtonNames = ["new", "export", "open", "edit", "delete", ModelDefaults.ToggleSuffix];   // SCRUM-1302: toggle, the active switch, only when named
 
-    /// <summary>SCRUM-1270: true when the derived list offers <paramref name="button"/>.</summary>
-    public bool Offers(string button) => Buttons is null || Buttons.Contains(button, StringComparer.Ordinal);
+    /// <summary>SCRUM-1270: true when the derived list offers <paramref name="button"/>. SCRUM-1302: the active switch (<c>toggle</c>) only when the screen names it.</summary>
+    public bool Offers(string button) => Buttons is null ? button != ModelDefaults.ToggleSuffix : Buttons.Contains(button, StringComparer.Ordinal);
 
     /// <summary>SCRUM-1270: the modes the derived form offers (<c>modes</c> of the model's form screen): <c>create</c>, <c>edit</c>; null for both, empty for none (no derived form, no derived save).</summary>
     public IReadOnlyList<string>? Modes { get; init; }
@@ -221,6 +255,7 @@ public sealed record ScreenArrangement(IReadOnlyList<string>? Fields, string? So
             AfterSave = EntityJson.Str(screen["afterSave"]) is { } afterSave && AfterSaves.Contains(afterSave) ? afterSave : null,
             Buttons = screen["buttons"] is JsonArray buttons ? buttons.Select(EntityJson.Str).OfType<string>().Where(ButtonNames.Contains).ToList() : null,
             Modes = screen["modes"] is JsonArray modes ? modes.Select(EntityJson.Str).OfType<string>().Where(ModeNames.Contains).ToList() : null,
+            View = screen["view"] as JsonObject,
         };
     }
 
@@ -237,6 +272,13 @@ public static class ModelDefaults
 {
     public const string DetailSuffix = "_detail";
     public const string OptionsSuffix = "options";
+    /// <summary>SCRUM-1302 (E1-A8): the grid source <c>m.x.options-grid</c> a cascading lookup to the model reloads its choices from (<see cref="OptionsGrid"/>).</summary>
+    public const string OptionsGridSuffix = "options-grid";
+    /// <summary>SCRUM-1302 (A13, E2 IB7): the action <c>m.x.image</c> the editor of a rich-text field with <c>images</c> posts its pictures to (handler <c>editor.image</c>, IB7b).</summary>
+    public const string ImageSuffix = "image";
+
+    /// <summary>SCRUM-1302: the last slug of a model's active switch <c>m.x.toggle</c> (<see cref="ToggleAction"/>).</summary>
+    public const string ToggleSuffix = "toggle";
     /// <summary>SCRUM-1264: the data source <c>m.x.workflow</c> (the record's statuses, transitions and history) and the action <c>m.x.transition</c> of a model with a workflow.</summary>
     public const string WorkflowSuffix = "workflow", TransitionSuffix = "transition";
     public static readonly IReadOnlyList<string> Actions = ["save", "delete", "export"];
@@ -247,7 +289,7 @@ public static class ModelDefaults
     /// <summary>The label column of a lookup, choice or status field in the grid rows (an underscore never occurs in a slug, so it never meets a field).</summary>
     public static string LabelColumn(string slug) => slug + "_label";
 
-    private static bool HasLabel(ModelFieldInfo f) => f.Type is "lookup" or "choice" or "status";
+    private static bool HasLabel(ModelFieldInfo f) => f.Type is "lookup" or "choice" or "status" or ModelReferences.Type;
 
     private static string ColumnType(string type) => type switch
     {
@@ -269,7 +311,9 @@ public static class ModelDefaults
         foreach (var f in model.Fields.Where(HasLabel))
         {
             var lookup = new JsonObject { ["name"] = LabelColumn(f.Slug), ["field"] = f.Slug };
-            if (f.Type == "lookup") lookup["label"] = (f.Target is not null && targetTitles?.GetValueOrDefault(f.Target) is { } title ? title : null) ?? "id";
+            // SCRUM-1302 (E1-A9 part a): a lookup to a platform entity is labelled by its targetLabel, read through the catalog with the entity's own read rights (RecordLookups)
+            if (f.Type == ModelReferences.Type && f.TargetLabel is { } entityLabel) lookup["label"] = entityLabel;   // SCRUM-1302 (A8): a model target is labelled by its own title field
+            if (f.Type == "lookup") lookup["label"] = f.TargetLabel ?? (f.Target is not null && targetTitles?.GetValueOrDefault(f.Target) is { } title ? title : null) ?? "id";
             lookups.Add(lookup);
         }
         var sort = list?.Sort is { } s && model.Field(s.TrimStart('-')) is not null ? s : "-created-at";
@@ -298,6 +342,45 @@ public static class ModelDefaults
     }
 
     /// <summary>
+    /// SCRUM-1302 (E1-A9 part a): the option source <c>m.x.f.options</c> of the lookup <paramref name="field"/> to a platform entity (<c>entity:Name</c>): provider <c>entity-options</c>, value the
+    /// entity's key in the catalog, label the field's <c>targetLabel</c>, active rows only when the entity has a readable <c>IsActive</c>. Null when the catalog has no such entity.
+    /// </summary>
+    public static JsonObject? EntityOptions(ModelFieldInfo field, EntityCatalog catalog)
+    {
+        if (field.TargetEntity is not { } name || catalog.Get(name) is not { } entity || field.TargetLabel is not { } label) return null;
+        var parameters = new JsonObject { ["entity"] = entity.Name, ["value"] = entity.KeyProperty, ["label"] = label };
+        if (entity.Readable.Contains("IsActive")) parameters["active"] = "IsActive";
+        return new JsonObject { ["kind"] = "provider", ["provider"] = "entity-options", ["parameters"] = parameters };
+    }
+
+    /// <summary>
+    /// SCRUM-1302 (E1-A8): the grid source <c>m.x.options-grid</c> of a model that a cascading lookup points to: its active rows as choices (value the id, label the title field), with the
+    /// target fields the lookups filter by (<paramref name="filterFields"/>), so <c>GET /d/m.x.options-grid?f.{field}={value}</c> answers the choices of the chosen value (FormEngine
+    /// <c>dependsSource</c>). It reads with <c>m.x.read</c>, as the model's grid.
+    /// </summary>
+    public static JsonObject OptionsGrid(ModelInfo model, IEnumerable<string> filterFields)
+    {
+        var label = model.TitleField is { } t && (model.Field(t) is not null || RecordSql.ModelSystemColumns.Contains(t, StringComparer.Ordinal)) ? t : "id";
+        var fields = filterFields.Append(label).Where(n => n != "id").Distinct(StringComparer.Ordinal).Select(n => (JsonNode?)n).ToArray();
+        var parameters = new JsonObject
+        {
+            ["recordType"] = model.Key,
+            ["fields"] = new JsonArray(fields),
+            ["where"] = new JsonObject { ["is-active"] = true },
+            ["value"] = "id",
+            ["label"] = label,
+        };
+        if (label != "id") parameters["sort"] = new JsonArray((JsonNode?)label);
+        return new JsonObject
+        {
+            ["kind"] = "grid",
+            ["provider"] = "record",
+            ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "read"),
+            ["parameters"] = parameters,
+        };
+    }
+
+    /// <summary>
     /// The list screen <c>/m/x</c>: the grid of the fields (or the arranged ones) with open, edit and delete in every row, the new button and the export. SCRUM-1270: each button carries the
     /// permission of the action it calls (open <c>m.x.read</c>, new and edit <c>m.x.write</c>, delete <c>m.x.delete</c>), so the page engine shows it only to who may use it; new and edit only
     /// while the model's form (<paramref name="form"/>, the modes the form <c>m.x</c> really offers) offers create and edit. Open carries the permission of the detail screen it leads to
@@ -309,7 +392,6 @@ public static class ModelDefaults
         form ??= FormOffer.All;
         var read = ModelRecords.Permission(model.Module, model.Slug, "read");
         var open = EntityJson.Str(detail?.Page?["permission"]) is { Length: > 0 } detailPermission ? detailPermission : read;
-        var write = ModelRecords.Permission(model.Module, model.Slug, "write");
         var columns = new JsonArray();
         foreach (var f in arrangement.Pick(model, f => !f.Multiline))
         {
@@ -324,8 +406,14 @@ public static class ModelDefaults
                 ? new JsonObject { ["key"] = "open", ["url"] = model.Address + "/{id}", ["method"] = "get", ["label"] = openLabel.DeepClone(), ["permission"] = open }
                 : new JsonObject { ["key"] = "open", ["url"] = model.Address + "/{id}", ["method"] = "get", ["permission"] = open });
         if (arrangement.Offers("edit") && form.Edit)
-            rowActions.Add(new JsonObject { ["key"] = "edit", ["url"] = model.Address + "/{id}/edit", ["method"] = "get", ["permission"] = write });
-        if (arrangement.Offers("delete"))
+            rowActions.Add(new JsonObject { ["key"] = "edit", ["url"] = model.Address + "/{id}/edit", ["method"] = "get", ["permission"] = model.EditPermission });   // SCRUM-1302 (G-CE)
+        if (arrangement.Offers(ToggleSuffix) && !model.System)   // SCRUM-1302: the active switch of a row, when the list screen names it
+            rowActions.Add(new JsonObject
+            {
+                ["key"] = ToggleSuffix, ["url"] = "/a/" + model.Key + "." + ToggleSuffix, ["method"] = "post",
+                ["confirm"] = T("Change the status?", "وضعیت تغییر کند؟"), ["permission"] = model.EditPermission,
+            });
+        if (arrangement.Offers("delete") && !model.System)   // SCRUM-1302 (SCRUM-1292): a system model is read-only
             rowActions.Add(new JsonObject
             {
                 ["key"] = "delete", ["url"] = "/a/" + model.Key + ".delete", ["method"] = "post", ["tone"] = "danger",
@@ -345,7 +433,7 @@ public static class ModelDefaults
         {
             args["newUrl"] = model.Address + "/new";
             args["newLabel"] = arrangement.NewLabel?.DeepClone() ?? PEMS.UI.Abstractions.DefaultTexts.Json(PEMS.UI.Abstractions.DefaultTexts.Text("new"));   // SCRUM-1270: the screen's label of the new button
-            args["newPermission"] = write;   // SCRUM-1270: shown only to who may save
+            args["newPermission"] = model.CreatePermission;   // SCRUM-1270: shown only to who may save; SCRUM-1302 (G-CE): who may add
         }
         if (arrangement.Offers("export")) args["exportUrl"] = "/api" + model.Address + "/export";   // the export needs m.x.read, as the page itself
         return new JsonObject
@@ -387,7 +475,7 @@ public static class ModelDefaults
                 ["backLabel"] = T("Back to the list", "بازگشت به فهرست"),
                 ["editHref"] = model.Address + "/{{params.id|url}}/edit",   // SCRUM-1260: the slug address of the edit screen, /m/x/{id}/edit
                 ["editLabel"] = PEMS.UI.Abstractions.DefaultTexts.Json(PEMS.UI.Abstractions.DefaultTexts.RowActionLabel("edit")!),   // SCRUM-1279: the standard texts are in default-texts.json
-                ["editPermission"] = ModelRecords.Permission(model.Module, model.Slug, "write"),   // SCRUM-1270: shown only to who may save
+                ["editPermission"] = model.EditPermission,   // SCRUM-1270: shown only to who may save; SCRUM-1302 (G-CE): who may change
             },
         };
         if (!editable && result["args"] is JsonObject noEdit) { noEdit.Remove("editHref"); noEdit.Remove("editLabel"); noEdit.Remove("editPermission"); }
@@ -422,12 +510,30 @@ public static class ModelDefaults
     };
 
     /// <summary>The input of a field in the derived form; null for a field the form does not write (a status belongs to its workflow, a file to an upload action).</summary>
-    public static JsonObject? FormField(ModelFieldInfo f)
+    public static JsonObject? FormField(ModelFieldInfo f) => FormField(f, null);
+
+    /// <summary>The input of a field in the derived form of the model <paramref name="model"/> (<c>m.x</c>; it names the derived options of a lookup to a platform entity).</summary>
+    public static JsonObject? FormField(ModelFieldInfo f, string? model)
     {
-        if (f.Type is "status" or "file") return null;
+        if (f.Type is "status") return null;
         var field = new JsonObject { ["name"] = f.Slug, ["label"] = f.Label.DeepClone() };
         switch (f.Type)
         {
+            case RecordFiles.FileType:
+                // SCRUM-1302 (A13 rest, E2 IB5): the file is stored by the save (file.upload with the field's profile and limit) and the field takes its key; an edit without a file keeps it
+                field["kind"] = "file";
+                break;
+            case ModelReferences.Type:
+                // SCRUM-1302 (A8, IB5): the owner comes with the address (?owner=m.x/5 fills the field of the same name) or the loaded row; the save checks that the user may edit it
+                field["kind"] = "text";
+                field["hidden"] = true;
+                field["maxLength"] = ModelReferences.MaxLength;
+                break;
+            case "text" when RecordHtml.IsHtml(f.Format):
+                // SCRUM-1302 (A13, E2 IB7): rich text in the shared editor; pictures go to the model's editor.image action m.x.image (an address /a/{key}) only when images is true
+                field["kind"] = "richText";
+                if (f.Images && model is not null) field["uploadUrl"] = "/a/" + model + "." + ImageSuffix;
+                break;
             case "text":
                 field["kind"] = f.Multiline ? "textArea" : "text";   // SCRUM-1270: a multiline text with a size is a text area too (a note of 1000 characters)
                 int? maxLength = f.MaxLength ?? (f.Multiline ? null : 200);   // the size of the column (nvarchar(200) when none is given)
@@ -449,14 +555,23 @@ public static class ModelDefaults
                 break;
             case "lookup":
                 field["kind"] = "select";
-                field["optionsFrom"] = f.Target + "." + OptionsSuffix;
+                // SCRUM-1302 (E1-A9 part a): a lookup to a platform entity takes its options from the derived source m.x.<field>.options (entity-options, EntityOptions)
+                field["optionsFrom"] = f.TargetEntity is not null ? model + "." + f.Slug + "." + OptionsSuffix : f.Target + "." + OptionsSuffix;
+                // SCRUM-1302 (E1-A8): a cascading lookup reloads its choices when its first own field changes (FormEngine dependsOn); the save rule checks every entry
+                if (f.Filter is { Count: > 0 } filter)
+                {
+                    var (targetField, own) = filter.First();
+                    field["dependsOn"] = own;
+                    field["dependsSource"] = f.Target + "." + OptionsGridSuffix;
+                    field["dependsArg"] = targetField;
+                }
                 break;
             default:   // user
                 field["kind"] = "text";
                 field["maxLength"] = 256;
                 break;
         }
-        if (f.Required && !f.ByEngine && f.Numbering is null) field["required"] = true;   // SCRUM-1284: a numbered field is given on save
+        if (f.Required && !f.ByEngine && f.Numbering is null && f.Type != RecordFiles.FileType) field["required"] = true;   // SCRUM-1284: a numbered field is given on save; SCRUM-1302: a file is required by its upload on create only
         if (f.Min is { } min) field["min"] = min;
         if (f.Max is { } max) field["max"] = max;
         if (f.Help is { } help) field["helpText"] = help.DeepClone();
@@ -495,13 +610,18 @@ public static class ModelDefaults
     public static JsonObject Form(ModelInfo model, ScreenArrangement? arrangement = null, string? id = null)
     {
         arrangement ??= ScreenArrangement.None;
-        var fields = new JsonArray(arrangement.Pick(model).Select(FormField).OfType<JsonObject>().Select(f => (JsonNode?)f).ToArray());
+        var fields = new JsonArray(arrangement.Pick(model).Select(f => FormField(f, model.Key)).OfType<JsonObject>().Select(f => (JsonNode?)f).ToArray());
         var shown = fields.OfType<JsonObject>().Select(f => EntityJson.Str(f["name"])).ToHashSet(StringComparer.Ordinal);
+        // SCRUM-1302: a cascading lookup whose own field the arrangement leaves out keeps its full list (the save rule still checks it)
+        foreach (var cascading in fields.OfType<JsonObject>().Where(c => c["dependsOn"] is not null && !shown.Contains(EntityJson.Str(c["dependsOn"]))))
+        {
+            cascading.Remove("dependsOn"); cascading.Remove("dependsSource"); cascading.Remove("dependsArg");
+        }
         var form = new JsonObject
         {
             ["id"] = id ?? model.Key,
             ["title"] = T($"New {Lang(model.Title, "en")}", $"ثبت {Lang(model.Title, "fa")}"),
-            ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "write"),
+            ["permission"] = model.SavePermission,   // SCRUM-1302 (G-CE)
             ["actionKey"] = model.Key + ".save",
             ["columns"] = arrangement.Columns ?? 2,
             ["warnOnLeave"] = true,
@@ -575,7 +695,7 @@ public static class ModelDefaults
         {
             ["kind"] = "handler",
             ["handler"] = "record.save",
-            ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "write"),
+            ["permission"] = model.SavePermission,   // SCRUM-1302 (G-CE): the handler checks create or edit per row
             ["parameters"] = parameters,
             ["success"] = T($"{Lang(model.Title, "en")} saved.", $"{Lang(model.Title, "fa")} ذخیره شد."),
             ["redirect"] = exposure?.AfterSave == "list" ? model.Address : model.Address + "/{id}",
@@ -583,6 +703,20 @@ public static class ModelDefaults
     }
 
     /// <summary>The delete action <c>m.x.delete</c> of one row (refused while another row points to it).</summary>
+    /// <summary>
+    /// SCRUM-1302: the active switch <c>m.x.toggle</c> of one row: <c>record.toggle</c> flips the system column is-active, under the model's edit right (m.x.edit with split rights, else
+    /// m.x.write) and the row access, with the same stamps and rollups as any change of the row (RecordWrites writes no history for a change; the flow history is the status moves').
+    /// </summary>
+    public static JsonObject ToggleAction(ModelInfo model) => new()
+    {
+        ["kind"] = "handler",
+        ["handler"] = "record.toggle",
+        ["permission"] = model.EditPermission,
+        ["parameters"] = new JsonObject { ["recordType"] = model.Key },
+        ["success"] = T("Status changed.", "وضعیت تغییر کرد."),
+        ["redirect"] = model.Address,
+    };
+
     public static JsonObject DeleteAction(ModelInfo model) => new()
     {
         ["kind"] = "handler",
@@ -667,9 +801,13 @@ public static class ModelDefaults
 /// Lists hold the stored definitions only. <paramref name="lookup"/> gives the text resources of the text keys <c>m.x.f</c>. SCRUM-1277: <paramref name="offers"/> holds the index that
 /// <c>OfferedAsync</c> reads (<see cref="OfferCache"/>); null for the one the process shares.
 /// </summary>
-public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, string, string?>? lookup = null, DerivedModelStore.OfferCache? offers = null) : IDefinitionStore
+public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, string, string?>? lookup = null, DerivedModelStore.OfferCache? offers = null, EntityCatalog? catalog = null) : IDefinitionStore
 {
     private readonly OfferCache _offers = offers ?? OfferCache.Shared;
+
+    /// <summary>SCRUM-1302: the entity catalog the options of a lookup to a platform entity are read from (<paramref name="catalog"/>, else the platform's own, <see cref="EntityCatalog.Default"/>).</summary>
+    private static readonly Lazy<EntityCatalog> PlatformCatalog = new(EntityCatalog.Default);
+    private EntityCatalog Catalog => catalog ?? PlatformCatalog.Value;
 
     public async Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
     {
@@ -690,12 +828,21 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
         [
             ("page", modelKey), ("page", modelKey + "." + ModelDefaults.DetailSuffix), ("form", modelKey),
             ("data-source", modelKey), ("data-source", modelKey + "." + ModelDefaults.OptionsSuffix), ("data-source", modelKey + "." + ModelDefaults.WorkflowSuffix),
+            ("data-source", modelKey + "." + ModelDefaults.OptionsGridSuffix),   // SCRUM-1302: only while a cascading lookup points to the model
+            ("action", modelKey + "." + ModelDefaults.ImageSuffix),   // SCRUM-1302 (A13): only while a rich-text field takes pictures
+            ("action", modelKey + "." + ModelDefaults.ToggleSuffix),   // SCRUM-1302: only while a screen names the active switch
             .. ModelDefaults.Actions.Append(ModelDefaults.TransitionSuffix).Select(verb => ("action", modelKey + "." + verb)),
         ];
 
     private async Task<PublishedDefinition?> DeriveAsync(string kind, string key, string appKey, CancellationToken ct)
     {
         var parts = key.Split('.');
+        // SCRUM-1302 (E1-A9 part a): m.x.f.options, the options of the lookup f of m.x to a platform entity
+        if (parts.Length == 4 && kind == "data-source" && parts[3] == ModelDefaults.OptionsSuffix && Slug.IsValid(parts[0]) && Slug.IsValid(parts[1]) && Slug.IsValid(parts[2]))
+            return await ModelAsync(parts[0], parts[1], appKey, ct) is { } owner && owner.Field(parts[2]) is { Type: "lookup", TargetEntity: not null } entityLookup
+                   && ModelDefaults.EntityOptions(entityLookup, Catalog) is { } entityOptions
+                ? Make(kind, key, entityOptions, owner, owner.Title)
+                : null;
         if (parts.Length is < 2 or > 3 || !Slug.IsValid(parts[0]) || !Slug.IsValid(parts[1])) return null;
         var last = parts.Length == 3 ? parts[2] : null;
         if (last is not null && last != ModelDefaults.DetailSuffix && !Slug.IsValid(last)) return null;
@@ -704,6 +851,12 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
         var model = await ModelAsync(parts[0], parts[1], appKey, ct);
         if (model is null)
             return parts.Length == 2 && kind is "page" or "form" && await ScreenAsync(key, appKey, ct) is { } moduleScreen ? Whole(kind, key, moduleScreen, null) : null;
+        // SCRUM-1302 (A13, E2 IB2): a screen m.x.s with a view gives its rows (data source, provider model-view) and its move (action view.move) at its own key
+        if (kind is "data-source" or "action" && last is not null && !DerivedKeys(Slug.Address(parts[0], parts[1])).Contains((kind, key))
+            && await ScreenAsync(key, appKey, ct) is { } viewScreen && ScreenArrangement.From(JsonNode.Parse(viewScreen.PayloadJson) as JsonObject).View is { } screenView)
+            return (kind == "data-source" ? ScreenViews.Source(model, screenView) : ScreenViews.MoveAction(model, screenView)) is { } viewPart
+                ? Make(kind, key, viewPart, model, ModelTexts.Parse(viewScreen.TitleJson) ?? model.Title, viewScreen.ContentHash)
+                : null;
         // SCRUM-1283: a fixed key of the model is derived only when DerivedKeys lists it (a screen key m.x.s is a page or form of its own)
         var screenKey = kind is "page" or "form" && last is not null && last != ModelDefaults.DetailSuffix;
         if (!screenKey && !DerivedKeys(Slug.Address(parts[0], parts[1])).Contains((kind, key))) return null;
@@ -711,23 +864,31 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
         switch (kind)
         {
             case "data-source" when last is null:
-            {
-                var titles = new Dictionary<string, string?>(StringComparer.Ordinal);
-                foreach (var target in model.Fields.Where(f => f.Type == "lookup" && f.Target is not null).Select(f => f.Target!).Distinct(StringComparer.Ordinal))
-                    titles[target] = RecordSql.IsModelKey(target, out var tm, out var tx) && await ModelAsync(tm, tx, appKey, ct) is { } t ? t.TitleField : null;
-                return Make(kind, key, ModelDefaults.Grid(model, await ArrangementAsync(model, "list", appKey, ct), titles), model, model.Title);
-            }
+                return Make(kind, key, ModelDefaults.Grid(model, await ArrangementAsync(model, "list", appKey, ct), await TitlesAsync(model, appKey, ct)), model, model.Title);
             case "data-source" when last == ModelDefaults.OptionsSuffix:
                 return Make(kind, key, ModelDefaults.Options(model), model, model.Title);
+            case "data-source" when last == ModelDefaults.OptionsGridSuffix:   // SCRUM-1302 (E1-A8)
+            {
+                var filterFields = await FilteredByAsync(model, appKey, ct);
+                return filterFields.Count == 0 ? null : Make(kind, key, ModelDefaults.OptionsGrid(model, filterFields), model, model.Title);
+            }
             case "data-source" when last == ModelDefaults.WorkflowSuffix:   // SCRUM-1264
                 return await HasWorkflowAsync(model, appKey, ct) ? Make(kind, key, ModelDefaults.WorkflowSource(model), model, model.Title) : null;
+            case "action" when last == ModelDefaults.ImageSuffix:   // SCRUM-1302 (A13, E2 IB7): the pictures of the rich-text editor, under the model's write permission
+                return model.Fields.Any(f => RecordHtml.IsHtml(f.Format) && f.Images) ? Make(kind, key, EditorImageAction.Definition(model), model, model.Title) : null;
             case "action" when last == ModelDefaults.TransitionSuffix:   // SCRUM-1264
                 return await HasWorkflowAsync(model, appKey, ct) ? Make(kind, key, ModelDefaults.TransitionAction(model), model, model.Title) : null;
+            case "action" when last is "save" && model.System:   // SCRUM-1302 (SCRUM-1292): users only read a system model
+            case "action" when last is "delete" && model.System:
+            case "form" when last is null && model.System:
+                return null;
             case "action" when last is "save":   // SCRUM-1270: only the fields and modes the forms of the model offer
             {
                 var (exposure, formsHash) = await ExposureAsync(model, appKey, ct);
                 return ModelDefaults.SaveAction(model, exposure) is { } save ? Make(kind, key, save, model, model.Title, formsHash) : null;
             }
+            case "action" when last == ModelDefaults.ToggleSuffix:   // SCRUM-1302: the active switch, of a model users write, while a list screen names it or a screen calls it
+                return !model.System && await ToggleOfferedAsync(model, appKey, ct) ? Make(kind, key, ModelDefaults.ToggleAction(model), model, model.Title) : null;
             case "action" when last is "delete" or "export":   // SCRUM-1270: only while a screen offers it
                 return await OfferedAsync(model, last!, appKey, ct)
                     ? Make(kind, key, last == "delete" ? ModelDefaults.DeleteAction(model) : ModelDefaults.ExportAction(model), model, model.Title)
@@ -738,7 +899,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
                 if (arrangement.Page is not null) return Whole(kind, key, screen!, model);
                 var (form, formHash) = await FormOfferAsync(model, appKey, ct);   // SCRUM-1270: new and edit only while the form offers them
                 var (detailScreen, detail) = await ScreenOfAsync(model, "detail", appKey, ct);   // SCRUM-1270: open carries the permission of the detail screen
-                return Make(kind, key, ModelDefaults.ListPage(model, arrangement, form, detail), model, TitleOf(screen) ?? model.Title,
+                return Make(kind, key, await WithViewAsync(model, screen?.Key, arrangement, ModelDefaults.ListPage(model, arrangement, form, detail), appKey, ct), model, TitleOf(screen) ?? model.Title,
                     screen?.ContentHash + ":" + formHash + ":" + detailScreen?.ContentHash);
             }
             case "page" when last == ModelDefaults.DetailSuffix:
@@ -746,7 +907,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
                 var (screen, arrangement) = await ScreenOfAsync(model, "detail", appKey, ct);
                 if (arrangement.Page is not null) return Whole(kind, key, screen!, model);
                 var (form, formHash) = await FormOfferAsync(model, appKey, ct);   // SCRUM-1270: edit only while the form offers it
-                return Make(kind, key, ModelDefaults.DetailPage(model, arrangement, await HasWorkflowAsync(model, appKey, ct), form.Edit), model, TitleOf(screen) ?? model.Title,
+                return Make(kind, key, await WithViewAsync(model, screen?.Key, arrangement, ModelDefaults.DetailPage(model, arrangement, await HasWorkflowAsync(model, appKey, ct), form.Edit), appKey, ct), model, TitleOf(screen) ?? model.Title,
                     screen?.ContentHash + ":" + formHash);
             }
             case "form" when last is null:
@@ -769,8 +930,9 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
                 var detail = kind == "page" && purpose == "list" ? (await ScreenOfAsync(model, "detail", appKey, ct)).Arrangement : ScreenArrangement.None;
                 var derived = (kind, purpose) switch
                 {
-                    ("page", "list") => ModelDefaults.ListPage(model, arrangement, form, detail),
-                    ("page", "detail") => ModelDefaults.DetailPage(model, arrangement, workflow, form.Edit),
+                    ("page", "list") => await WithViewAsync(model, key, arrangement, ModelDefaults.ListPage(model, arrangement, form, detail), appKey, ct),
+                    ("page", "detail") => await WithViewAsync(model, key, arrangement, ModelDefaults.DetailPage(model, arrangement, workflow, form.Edit), appKey, ct),
+                    ("page", "custom") when arrangement.View is { } view => ScreenViews.Page(model, key, view, await FlowAsync(model, appKey, ct), await TitlesAsync(model, appKey, ct)),   // SCRUM-1302 (A13, IB2)
                     ("form", "form") when arrangement.Modes is not { Count: 0 } => ModelDefaults.Form(model, arrangement, key),   // SCRUM-1270: no mode, no form
                     _ => null,
                 };
@@ -779,6 +941,22 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
             default:
                 return null;
         }
+    }
+
+    /// <summary>
+    /// SCRUM-1302 (E1-A8): the fields of <paramref name="target"/> that the cascading lookups of the published models filter by (empty when no lookup to it is filtered), in model order.
+    /// </summary>
+    private async Task<IReadOnlyList<string>> FilteredByAsync(ModelInfo target, string appKey, CancellationToken ct)
+    {
+        var names = new List<string>();
+        foreach (var d in await inner.ListPublishedAsync(SlugKinds.Model, appKey, ct))
+        {
+            if (!RecordSql.IsModelKey(d.Key, out var m, out var x)) continue;
+            foreach (var cascade in ModelRecords.Parse(m, x, d.PayloadJson).Fields.Where(l => l.Type == "lookup" && l.Target == target.Key && l.Filter is not null))
+                foreach (var name in cascade.Filter!.Keys)
+                    if (target.Field(name) is not null && !names.Contains(name)) names.Add(name);
+        }
+        return names;
     }
 
     /// <summary>SCRUM-1270: the title of the written screen that arranges a derived one (its heading, as the menu shows it); null without one.</summary>
@@ -790,6 +968,28 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
     private Task<PublishedDefinition?> ScreenAsync(string key, string appKey, CancellationToken ct) => inner.GetPublishedAsync(SlugKinds.Screen, key, appKey, ct);
 
     /// <summary>SCRUM-1264: true when the model has a published redesign workflow <c>m.x</c> that drives a status field of the model (<see cref="ModelFlow"/>).</summary>
+    /// <summary>
+    /// SCRUM-1302 (A13, E2 IB2): a derived list or detail page with the view of its screen <paramref name="screenKey"/> (<see cref="ScreenViews.Expand"/>: a list's view replaces the grid, a
+    /// detail's is added after its parts); the page as it is when the screen has no view.
+    /// </summary>
+    private async Task<JsonObject> WithViewAsync(ModelInfo model, string? screenKey, ScreenArrangement arrangement, JsonObject page, string appKey, CancellationToken ct)
+        => arrangement.View is { } view && screenKey is not null
+            ? ScreenViews.Expand(model, screenKey, view, page, await FlowAsync(model, appKey, ct), await TitlesAsync(model, appKey, ct))
+            : page;
+
+    /// <summary>SCRUM-1302 (A13): the published workflow of the model (a board on its status shows its statuses); null when it has none.</summary>
+    private async Task<ModelFlow?> FlowAsync(ModelInfo model, string appKey, CancellationToken ct)
+        => model.Fields.Any(f => f.Type == "status") ? ModelFlow.Parse(model.Key, (await inner.GetPublishedAsync(SlugKinds.Workflow, model.Key, appKey, ct))?.PayloadJson) : null;
+
+    /// <summary>The title field of each lookup's target model (null when it has none), the labels of the grid's lookups.</summary>
+    private async Task<Dictionary<string, string?>> TitlesAsync(ModelInfo model, string appKey, CancellationToken ct)
+    {
+        var titles = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var target in model.Fields.Where(f => f.Type == "lookup" && f.Target is not null && f.TargetEntity is null).Select(f => f.Target!).Distinct(StringComparer.Ordinal))   // SCRUM-1302: an entity is labelled by targetLabel
+            titles[target] = RecordSql.IsModelKey(target, out var tm, out var tx) && await ModelAsync(tm, tx, appKey, ct) is { } t ? t.TitleField : null;
+        return titles;
+    }
+
     private async Task<bool> HasWorkflowAsync(ModelInfo model, string appKey, CancellationToken ct)
         => model.Fields.Any(f => f.Type == "status")
            && ModelFlow.Parse(model.Key, (await inner.GetPublishedAsync(SlugKinds.Workflow, model.Key, appKey, ct))?.PayloadJson) is not null;
@@ -817,6 +1017,15 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
     /// </list>
     /// The API routes (<c>DELETE /api/m/x/{id}</c>, <c>GET /api/m/x/export</c>) run these actions, so they follow.
     /// </summary>
+    /// <summary>SCRUM-1302: whether a screen offers the active switch: a list screen whose <c>buttons</c> name <c>toggle</c>, or a screen, page or form that calls <c>/a/m.x.toggle</c>.</summary>
+    private async Task<bool> ToggleOfferedAsync(ModelInfo model, string appKey, CancellationToken ct)
+    {
+        var index = await OfferIndexAsync(appKey, ct);
+        if (index.Faults.TryGetValue(model.Key, out var fault)) fault.Throw();
+        return index.Named.Contains(model.Key + "." + ModelDefaults.ToggleSuffix)
+            || index.Lists.TryGetValue(model.Key, out var lists) && lists.Any(l => l.Arrangement.Page is null && l.Arrangement.Offers(ModelDefaults.ToggleSuffix));
+    }
+
     private async Task<bool> OfferedAsync(ModelInfo model, string verb, string appKey, CancellationToken ct)
     {
         var index = await OfferIndexAsync(appKey, ct);
@@ -1034,7 +1243,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
         if (kind == "form") payload["id"] ??= key;
         if (kind == "form" && model is not null) ModelDefaults.FillChoices(model, payload);   // SCRUM-1270: a form lists the model's choices
         if (model is not null && payload["permission"] is null)
-            payload["permission"] = ModelRecords.Permission(model.Module, model.Slug, kind == "page" ? "read" : "write");
+            payload["permission"] = kind == "page" ? ModelRecords.Permission(model.Module, model.Slug, "read") : model.SavePermission;   // SCRUM-1302 (G-CE)
         var json = payload.ToJsonString();
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("screen:" + kind + ":" + key + ":" + screen.ContentHash + ":" + json))).ToLowerInvariant();
         return new PublishedDefinition(kind, key, screen.AppKey, screen.VersionNumber, json, hash, screen.TitleJson);

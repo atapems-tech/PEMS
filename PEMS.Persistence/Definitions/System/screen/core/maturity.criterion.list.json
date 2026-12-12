@@ -1,0 +1,99 @@
+{
+  "kind": "screen",
+  "key": "maturity.criterion.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maturity criteria",
+    "fa": "معیارهای بلوغ"
+  },
+  "description": {
+    "en": "List of maturity criteria (page definition)",
+    "fa": "فهرست معیارهای بلوغ (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "page": {
+      "layout": "list-page",
+      "permission": "maturity.criterion.read",
+      "template": "entity-list",
+      "args": {
+        "id": "maturity.criterion",
+        "url": "/d/maturity.criterion",
+        "idField": "id",
+        "viewsKey": "maturity.criterion",
+        "columns": [
+          {
+            "key": "process",
+            "header": {
+              "en": "Process",
+              "fa": "فرآیند"
+            },
+            "width": 180
+          },
+          {
+            "key": "sub-process",
+            "header": {
+              "en": "Sub-process",
+              "fa": "زیرفرآیند"
+            },
+            "width": 180
+          },
+          {
+            "key": "level",
+            "header": {
+              "en": "Level (1-5)",
+              "fa": "سطح (۱ تا ۵)"
+            },
+            "width": 120,
+            "type": "number"
+          },
+          {
+            "key": "criterion",
+            "header": {
+              "en": "Criterion",
+              "fa": "معیار"
+            },
+            "width": 180
+          },
+          {
+            "key": "is-active",
+            "width": 90,
+            "type": "bool"
+          },
+          {
+            "key": "_actions",
+            "type": "actions",
+            "width": 260,
+            "sortable": false,
+            "filterable": false,
+            "actions": [
+              {
+                "key": "edit",
+                "url": "/maturity/criterion/{id}/edit",
+                "method": "get",
+                "permission": "maturity.criterion.write"
+              },
+              {
+                "key": "toggle",
+                "url": "/a/maturity.criterion.toggle",
+                "method": "post",
+                "confirm": {
+                  "en": "Change the status?",
+                  "fa": "وضعیت تغییر کند؟"
+                },
+                "permission": "maturity.criterion.write"
+              }
+            ]
+          }
+        ],
+        "newUrl": "/maturity/criterion/new",
+        "newLabel": {
+          "en": "New maturity criterion",
+          "fa": "معیار بلوغ جدید"
+        },
+        "newPermission": "maturity.criterion.write"
+      }
+    }
+  }
+}

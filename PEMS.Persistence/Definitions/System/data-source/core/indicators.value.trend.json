@@ -1,0 +1,40 @@
+{
+  "kind": "data-source",
+  "key": "indicators.value.trend",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Values of one indicator by period",
+    "fa": "مقادیر یک شاخص به تفکیک دوره"
+  },
+  "description": {
+    "en": "Aggregate read over indicators.value (SCRUM-1309).",
+    "fa": "خواندن تجمیعی روی indicators.value (SCRUM-1309)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "permission": "indicators.value.read",
+    "parameters": {
+      "recordType": "indicators.value",
+      "groupBy": "period",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "avg",
+          "field": "value"
+        },
+        {
+          "name": "entries",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "is-active": true
+      },
+      "filterable": [
+        "indicator"
+      ]
+    }
+  }
+}

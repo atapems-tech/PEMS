@@ -1,0 +1,95 @@
+{
+  "kind": "model",
+  "key": "maturity.row",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maturity row",
+    "fa": "سطر ارزیابی بلوغ"
+  },
+  "description": {
+    "en": "Current and target level of one sub-process. Converted from the record type maturity-row (SCRUM-1309): its table [mod].[maturity_row] moves to [maturity].[row] once, with every row.",
+    "fa": "سطح فعلی و هدف یک زیرفرآیند. برگردانده از نوع رکورد maturity-row (SCRUM-1309): جدول آن یک بار با همه‌ی ردیف‌ها به [maturity].[row] می‌رود."
+  },
+  "payload": {
+    "titleField": "sub-process",
+    "fields": [
+      {
+        "slug": "assessment",
+        "type": "lookup",
+        "title": {
+          "en": "Assessment",
+          "fa": "ارزیابی"
+        },
+        "required": true,
+        "target": "maturity.assessment"
+      },
+      {
+        "slug": "sub-process",
+        "type": "text",
+        "title": {
+          "en": "Sub-process",
+          "fa": "زیرفرآیند"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "current-level",
+        "type": "number",
+        "title": {
+          "en": "Current level",
+          "fa": "سطح فعلی"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "slug": "evidence",
+        "type": "text",
+        "title": {
+          "en": "Evidence (document, record, indicator)",
+          "fa": "شواهد (سند، سابقه، شاخص)"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "target-level",
+        "type": "number",
+        "title": {
+          "en": "Target level",
+          "fa": "سطح هدف"
+        },
+        "min": 1,
+        "max": 5
+      },
+      {
+        "slug": "action",
+        "type": "text",
+        "title": {
+          "en": "Action to rise",
+          "fa": "اقدام ارتقا"
+        },
+        "multiline": true
+      }
+    ],
+    "legacy": {
+      "recordType": "maturity-row",
+      "columns": {
+        "assessmentId": "assessment",
+        "subProcess": "sub-process",
+        "currentLevel": "current-level",
+        "targetLevel": "target-level"
+      },
+      "views": [
+        {
+          "key": "maturity-rows",
+          "columns": {
+            "assessmentIdName": "assessment"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "kind": "data-source",
+  "key": "indicators.indicator.by-process",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Indicators by process",
+    "fa": "شاخص‌ها به تفکیک فرآیند"
+  },
+  "description": {
+    "en": "Aggregate read over indicators.indicator (SCRUM-1309).",
+    "fa": "خواندن تجمیعی روی indicators.indicator (SCRUM-1309)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "permission": "indicators.indicator.read",
+    "parameters": {
+      "recordType": "indicators.indicator",
+      "groupBy": "process",
+      "measures": [
+        {
+          "name": "indicators",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "is-active": true
+      }
+    }
+  }
+}

@@ -85,7 +85,7 @@
           "fa": "شاخص (بانک شاخص‌ها)",
           "en": "Indicator (indicator bank)"
         },
-        "target": "indicators-indicator"
+        "target": "indicators.indicator"
       },
       {
         "name": "unitOfMeasure",

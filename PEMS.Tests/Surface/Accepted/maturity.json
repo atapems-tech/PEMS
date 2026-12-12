@@ -1,1 +1,127 @@
-[]
+[
+  {
+    "pointer": "/appliers/permission-set maturity-access: the role 'Admin' does not exist; 'Maturity.Approve' is not granted to it.",
+    "old": true,
+    "reason": "Owner decision 2026-12-11: the grants to the role 'Admin', which does not exist, go to SystemAdmin. SystemAdmin already passes every permission, so no role gains or loses access; the applier no longer reports the dead grant.",
+    "jira": "SCRUM-1303",
+    "kind": "improvement"
+  },
+  {
+    "pointer": "/appliers/permission-set maturity-access: the role 'Admin' does not exist; 'Maturity.Edit' is not granted to it.",
+    "old": true,
+    "reason": "Owner decision 2026-12-11: the grants to the role 'Admin', which does not exist, go to SystemAdmin. SystemAdmin already passes every permission, so no role gains or loses access; the applier no longer reports the dead grant.",
+    "jira": "SCRUM-1303",
+    "kind": "improvement"
+  },
+  {
+    "pointer": "/appliers/permission-set maturity-access: the role 'Admin' does not exist; 'Maturity.View' is not granted to it.",
+    "old": true,
+    "reason": "Owner decision 2026-12-11: the grants to the role 'Admin', which does not exist, go to SystemAdmin. SystemAdmin already passes every permission, so no role gains or loses access; the applier no longer reports the dead grant.",
+    "jira": "SCRUM-1303",
+    "kind": "improvement"
+  },
+  {
+    "pointer": "/menus/maturity/rule",
+    "old": "Perm:Maturity.View",
+    "new": "Perm:maturity.assessment.read",
+    "reason": "R1 conversion: the section shows on the derived read permission, which the permission set grants to every role that had Maturity.View; same roles see it.",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/maturity-assessments/url",
+    "old": "/p/maturity-assessments",
+    "new": "/maturity/assessment",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/maturity-assessments/rule",
+    "old": "Perm:Maturity.View",
+    "new": "Perm:maturity.assessment.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Maturity.View.",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/maturity-criteria/url",
+    "old": "/p/maturity-criteria",
+    "new": "/maturity/criterion",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/maturity-criteria/rule",
+    "old": "Perm:Maturity.View",
+    "new": "Perm:maturity.criterion.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Maturity.View.",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/erm-maturity-link/url",
+    "old": "/p/maturity-assessments",
+    "new": "/maturity/assessment",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/erm-maturity-link/rule",
+    "old": "Perm:Maturity.View",
+    "new": "Perm:maturity.assessment.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Maturity.View.",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/erm-maturity-criteria-link/url",
+    "old": "/p/maturity-criteria",
+    "new": "/maturity/criterion",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/erm-maturity-criteria-link/rule",
+    "old": "Perm:Maturity.View",
+    "new": "Perm:maturity.criterion.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Maturity.View.",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/km-maturity/url",
+    "old": "/p/maturity-assessments",
+    "new": "/maturity/assessment",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/km-maturity/rule",
+    "old": "Perm:Maturity.View",
+    "new": "Perm:maturity.assessment.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Maturity.View.",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/km-maturity-criteria/url",
+    "old": "/p/maturity-criteria",
+    "new": "/maturity/criterion",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/km-maturity-criteria/rule",
+    "old": "Perm:Maturity.View",
+    "new": "Perm:maturity.criterion.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Maturity.View.",
+    "jira": "SCRUM-1309",
+    "kind": "change"
+  }
+]
