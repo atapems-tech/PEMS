@@ -344,10 +344,10 @@ public sealed class RecordTypeKind : IDefinitionKind
     /// SCRUM-35: a numbered field is a text field with a <see cref="RecordNumbering.Pattern"/>, and is not also worked out by an expression (<paramref name="computedBy"/>: a record type's
     /// <c>compute</c>, a model's <c>formula</c>). SCRUM-1284: shared with the model kind.
     /// </summary>
-    internal static void ValidateNumbering(JsonObject field, string? type, string at, string computedBy, List<DefinitionFieldError> errors)
+    internal static void ValidateNumbering(JsonObject field, string? type, string at, string computedBy, List<DefinitionFieldError> errors, bool tokens = false)
     {
         if (field["numbering"] is not { } numbering) return;
-        if (type != "text" || EntityJson.Str(numbering) is not { } pattern || !RecordNumbering.Pattern.IsMatch(pattern))
+        if (type != "text" || EntityJson.Str(numbering) is not { } pattern || !(tokens ? RecordNumbering.ModelPattern : RecordNumbering.Pattern).IsMatch(pattern))
             errors.Add(new($"{at}/numbering", "invalid-pattern", "Def_Err_Pattern", Both("numbering is for a text field: fixed letters, digits and - / . _ with {yyyy} {jyyyy} {mm} {jmm}, ending with {seq:N} (N 1 to 9).", "numbering برای فیلد متنی است: حرف، رقم و - / . _ ثابت با {yyyy} {jyyyy} {mm} {jmm}، و در پایان {seq:N} (N از 1 تا 9).")));
         else if (field[computedBy] is not null) errors.Add(new($"{at}/numbering", "overlap", "Def_Err_Overlap", Both("A field is computed or numbered, not both.", "یک فیلد یا محاسبه می‌شود یا شماره می‌گیرد، نه هر دو.")));
     }
@@ -408,6 +408,21 @@ public static class RecordComputed
 public static class RecordNumbering
 {
     public static readonly Regex Pattern = new(@"^([A-Za-z0-9/._-]|\{(yyyy|mm|jyyyy|jmm)\})*\{seq:[1-9]\}$", RegexOptions.Compiled);
+
+    /// <summary>
+    /// SCRUM-1302 (E1-A6 part b, A9): a model's pattern may also hold lookup tokens <c>{field:space.key}</c> (the field <c>key</c> of the row the lookup <c>space</c> points to); since the
+    /// counter counts by prefix, a token gives a sequence of its own per value (per space) with no table of its own.
+    /// </summary>
+    public static readonly Regex ModelPattern = new(@"^([A-Za-z0-9/._-]|\{(yyyy|mm|jyyyy|jmm)\}|\{field:[a-z][a-z0-9]*(-[a-z0-9]+)*\.[a-z][a-z0-9]*(-[a-z0-9]+)*\})*\{seq:[1-9]\}$", RegexOptions.Compiled);
+
+    private static readonly Regex Token = new(@"\{field:([a-z0-9.-]+)\}", RegexOptions.Compiled);
+
+    /// <summary>SCRUM-1302 (A9): the token paths of a pattern (<c>space.key</c>), in order.</summary>
+    public static IReadOnlyList<string> Tokens(string? pattern) => pattern is null ? [] : Token.Matches(pattern).Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList();
+
+    /// <summary>SCRUM-1302 (A9): the prefix with the token values of <paramref name="tokens"/> filled in (by path).</summary>
+    public static string Prefix(string pattern, DateTime now, IReadOnlyDictionary<string, string> tokens)
+        => Prefix(Token.Replace(pattern, m => tokens.GetValueOrDefault(m.Groups[1].Value) ?? ""), now);
     private static readonly System.Globalization.PersianCalendar Jalali = new();
 
     /// <summary>The prefix of a pattern on <paramref name="now"/> (everything before {seq:N}).</summary>
@@ -673,7 +688,7 @@ public static class ModelRecords
                     ReadRoles = Roles(f["read"]), WriteRoles = Roles(f["write"]),
                     Rollup = RecordRollups.Parse(f["rollup"]),   // SCRUM-1260: a total of the child rows of a model or record type, written by the engine
                     // SCRUM-1284: a numbered text field, filled inside the insert as a record type's (RecordNumbering); a pattern that does not validate is never read, so the insert never works out a wrong prefix
-                    Numbering = type == "text" && EntityJson.Str(f["numbering"]) is { } numbering && RecordNumbering.Pattern.IsMatch(numbering) ? numbering : null,
+                    Numbering = type == "text" && EntityJson.Str(f["numbering"]) is { } numbering && RecordNumbering.ModelPattern.IsMatch(numbering) ? numbering : null,   // SCRUM-1302 (A9): with lookup tokens
                     // SCRUM-1302 (A13): the field formats of stream E's components (rich text, file, rank)
                     Format = type == "text" && RecordHtml.IsHtml(EntityJson.Str(f["format"])) ? RecordHtml.Format : null,
                     Images = type == "text" && RecordHtml.IsHtml(EntityJson.Str(f["format"])) && f["images"] is JsonValue iv && iv.TryGetValue<bool>(out var images) && images,

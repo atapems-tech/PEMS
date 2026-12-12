@@ -103,7 +103,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
             if (type is not null) RecordRollups.Validate(f, type, at, errors);   // SCRUM-1260: a total of child rows, as a record type's rollup field
             // SCRUM-1284: a field that is unique among the rows (true or false), and a numbered text field (not with a formula), as a record type's
             RecordTypeKind.ValidateUniqueField(f, at, errors);
-            RecordTypeKind.ValidateNumbering(f, type, at, "formula", errors);
+            RecordTypeKind.ValidateNumbering(f, type, at, "formula", errors, tokens: true);   // SCRUM-1302 (A9): a model's pattern may hold lookup tokens
             if (type == "text" && maxLength is null && f["multiline"] is JsonValue ml && ml.TryGetValue<bool>(out var multi) && multi && slug is not null) unindexable.Add(slug);
             if (f["choices"] is { } choices)
             {
@@ -126,6 +126,12 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         for (var i = 0; i < fields.Count; i++)
         {
             if (fields[i] is JsonObject lf && lf["filter"] is { } filterNode) ValidateFilter(lf, filterNode, $"/fields/{i}/filter", slugs, errors);
+            // SCRUM-1302 (A9): a numbering token {field:x.y} starts with a lookup x of the model (its target's field y is read at the save)
+            if (fields[i] is JsonObject nf && KindChecks.Str(nf["numbering"]) is { } numberingPattern)
+                foreach (var path in RecordNumbering.Tokens(numberingPattern))
+                    if (fields.OfType<JsonObject>().FirstOrDefault(o => KindChecks.Str(o["slug"]) == path.Split('.')[0]) is not { } tokenField || KindChecks.Str(tokenField["type"]) != "lookup"
+                        || RecordEntityLookups.EntityName(KindChecks.Str(tokenField["target"])) is not null)
+                        errors.Add(new($"/fields/{i}/numbering", "unknown-field", "Def_Err_UnknownField", Both($"The token {{field:{path}}} starts with a lookup of the model to a model.", $"توکن {{field:{path}}} با فیلد ارجاعیِ مدل به یک مدل آغاز می‌شود.")));
             if (fields[i] is JsonObject rf && KindChecks.Str(rf["type"]) == "decimal") RecordRanks.Validate(rf["rank"], slugs.Append("is-active").ToList(), $"/fields/{i}/rank", errors);   // SCRUM-1302 (A13)
         }
 
