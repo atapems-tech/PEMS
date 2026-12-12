@@ -95,15 +95,14 @@ public static class ModelAdoptions
     public static IReadOnlyList<(string Column, object? Value)> Split(AdoptedReference columns, object? value)
     {
         var parsed = ModelReferences.Parse(value as string);
-        var key = (columns.Id, (object?)parsed?.Id);
-        return columns.Type is { } typeColumn
-            ? [key, (typeColumn, (object?)(parsed is { } r ? columns.Types.GetValueOrDefault(r.Target) : null))]
-            : [key];
+        var written = new List<(string Column, object? Value)> { (columns.Id, parsed?.Id) };
+        if (columns.Type is { } typeColumn) written.Add((typeColumn, parsed is { } r ? columns.Types.GetValueOrDefault(r.Target) : null));
+        return written;
     }
 
     /// <summary>SCRUM-1302 (A8): the columns a write of the field <paramref name="name"/> sets, with their values: its own column, or the two columns of a reference on an adopted table.</summary>
     public static IReadOnlyList<(string Column, object? Value)> WriteColumns(RecordType type, string name, object? value)
-        => type.Adopt is not null && TableOf(type.Key)?.References.GetValueOrDefault(name) is { } reference ? Split(reference, value) : [(RecordSql.Column(type, name), value)];
+        => type.Adopt is not null && TableOf(type.Key)?.References.GetValueOrDefault(name) is { } reference ? Split(reference, value) : new[] { (RecordSql.Column(type, name), value) };
 
     /// <summary>Whether a field type fits a property's CLR type (nullable or not).</summary>
     public static bool Fits(string? type, Type clr)

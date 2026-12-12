@@ -122,6 +122,7 @@ public sealed class TreeRulesTests
         Assert.Empty(grid.ValidateParameters(Parameters("""{ "parent": "parent", "label": "name" }""")));
         Assert.Contains(grid.ValidateParameters(Parameters("""{ "parent": "owner" }""")), e => e.Pointer == "/nodes/parent");
         Assert.Contains(grid.ValidateParameters(Parameters("""{ "parent": "parent", "label": "code" }""")), e => e.Pointer == "/nodes/label");
+        Assert.Empty(grid.ValidateParameters(Parameters("""{ "parent": "parent", "label": "id" }""")));   // a model without a title field is labelled by its id
         Assert.Contains(grid.ValidateParameters(Parameters("""{ "parent": "parent" }""", """{ "parent": "parent" }""")), e => e.Pointer == "/nodes" && e.Code == "overlap");
     }
 

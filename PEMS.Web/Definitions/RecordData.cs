@@ -315,9 +315,9 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         {
             if (nodesNode is not JsonObject nodesObject || EntityJson.Str(nodesObject["parent"]) is not { } nodesParent || !fields.Contains(nodesParent))
                 errors.Add(new("/nodes/parent", "not-exposed", "Def_Err_NotReadable", "nodes names its parent lookup (parent), one of the fields."));
-            else if (nodesObject["label"] is { } nodesLabel && (EntityJson.Str(nodesLabel) is not { } nodesLabelName || !fields.Contains(nodesLabelName)))
-                errors.Add(new("/nodes/label", "not-exposed", "Def_Err_NotReadable", "The label of the nodes is one of the fields."));
-            if (parameters["tree"] is not null) errors.Add(new("/nodes", "overlap", "Def_Err_Overlap", "A source reads the whole tree in order (tree) or one level at a time (nodes), not both."));
+            else if (nodesObject["label"] is { } nodesLabel && (EntityJson.Str(nodesLabel) is not { } nodesLabelName || !(fields.Contains(nodesLabelName) || nodesLabelName == "id")))
+                errors.Add(new("/nodes/label", "not-exposed", "Def_Err_NotReadable", "The label of the nodes is one of the fields or id."));
+            if (parameters?["tree"] is not null) errors.Add(new("/nodes", "overlap", "Def_Err_Overlap", "A source reads the whole tree in order (tree) or one level at a time (nodes), not both."));
         }
         return errors;
     }
