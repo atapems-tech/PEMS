@@ -41,14 +41,6 @@ public class EngineRegistrationsTests
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.WorkflowTransitionAction>();
     }
 
-    /// <summary>SCRUM-1305 (IA3, IA4b): the staged-import handlers registered after the move, in EngineRegistrations.Imports.cs.</summary>
-    private static readonly string[] AddedImports =
-    [
-        "Singleton PEMS.Web.Definitions.IActionHandler -> PEMS.Web.Definitions.StagedImportRejectAction",
-        "Singleton PEMS.Web.Definitions.IActionHandler -> PEMS.Web.Definitions.StagedImportTemplateAction",
-        "Singleton PEMS.Web.Definitions.IActionHandler -> PEMS.Web.Definitions.StagedImportErrorsAction",
-    ];
-
     private static void BeforeSearch(IServiceCollection services)
     {
         services.AddScoped<ISearchableEntityProvider, PEMS.Web.Definitions.RecordSearchProvider>();
@@ -109,10 +101,7 @@ public class EngineRegistrationsTests
 
         var engines = Added(BeforeEngines);
         Assert.Equal(19, engines.Count);
-        // SCRUM-1305: the handlers the imports stream added after the move, right after the three moved staged-import lines
-        var expected = engines.ToList();
-        expected.InsertRange(expected.FindIndex(d => d.EndsWith(".StagedImportDiscardAction", StringComparison.Ordinal)) + 1, AddedImports);
-        Assert.Equal(expected, Added(s => EngineRegistrations.AddModelEngines(s)));
+        Assert.Equal(engines, Added(s => EngineRegistrations.AddModelEngines(s)));
 
         var search = Added(BeforeSearch);
         Assert.Single(search);
